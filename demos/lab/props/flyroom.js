@@ -439,7 +439,7 @@ export function makeFlyVial(mat, { label, sub, seed = 1, labelColor = '#7c3aed',
   // two pieces of tape: the vial's name, and under it the cross in big type, one line per '\n' in sub
   if (label) {
     const r = R + 0.012;
-    g.add(wrapLabel({ rTop: r, rBot: r, y0: sub ? 6.95 : 6.3, y1: 7.75, arc: sub ? 1.05 : 1.55, center: labelAt, order: 6,
+    g.add(wrapLabel({ rTop: r, rBot: r, y0: sub ? 6.88 : 6.3, y1: 7.78, arc: sub ? 1.05 : 1.55, center: labelAt, order: 6,
       draw: (c, w, hh) => crossLabel(c, w, hh, [label], labelColor) }));
     if (sub) g.add(wrapLabel({ rTop: r, rBot: r, y0: 5.2, y1: 6.8, arc: 1.75, center: labelAt, order: 6,
       draw: (c, w, hh) => crossLabel(c, w, hh, String(sub).split('\n'), labelColor) }));
@@ -927,7 +927,7 @@ function crossLabel(c, w, h, lines, color) {
   roundRect(c, 4, 4, 22, h - 8, 10); c.fill();
   c.fillRect(16, 4, 10, h - 8);
   c.fillStyle = '#0f1d2b'; c.textAlign = 'center'; c.textBaseline = 'middle';
-  const n = lines.length, step = (h - 24) / n, size = Math.min(step * 0.78, h * 0.62), maxW = w - 64;
+  const n = lines.length, step = (h - 24) / n, size = n === 1 ? step * 0.98 : Math.min(step * 0.78, h * 0.42), maxW = w - 64;
   lines.forEach((t, i) => {
     c.font = `650 ${size}px ${FONT}`;
     const tw = c.measureText(t).width;
