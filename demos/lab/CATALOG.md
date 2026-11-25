@@ -70,7 +70,7 @@ not yet in `Lab/` · blank = new
 | Microscope slide and coverslip | plain · frosted label end | 🧪 | P, M |
 | Dialysis tubing | knotted bag with contents | | C, M |
 | Agar cubes | sizes, dye soaking in | | C, M |
-| Chromatography setup | paper strip in a tube or beaker | | C, M, Q |
+| Chromatography setup | paper strip (pencil, loaded line, wetting, bands, front mark) ✅ · 25 × 200 mm tube with cork and paper clip ✅ · coin for loading ✅ · beaker | ◐ | C, M, Q |
 | Respirometer | vials with pipette tips in a water bath | | C |
 | Potometer | plant stem in a tube with a capillary | | C, H |
 | Choice chamber | two- or four-zone dish | | C, D |
@@ -131,7 +131,7 @@ not yet in `Lab/` · blank = new
 | Dissolved-oxygen kit | | | C, Q |
 | Sensor probe and datalogger | CO₂ · O₂ · temperature · heart rate · soil moisture · light | | C, Q |
 | Hobby electronics | microcontroller board with breadboard · muscle sensor pads · multimeter | | C |
-| Ruler / caliper | 15 cm ruler · caliper · measuring grid | | C, D |
+| Ruler / caliper | 30 cm clear ruler ✅ · caliper · measuring grid | ◐ | C, D |
 | Timer / stopwatch | bench timer ✅ · phone as stopwatch, camera, light meter | ◐ | P, C |
 | Geiger counter | radioactivity readout | | H |
 

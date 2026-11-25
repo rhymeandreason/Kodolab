@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en" data-lab-theme="green">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pigments levels bench</title>
+  <script src="../page.js" data-text="text.js"></script>
+  <script src="../../lib/palette.js"></script>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .bench-ctl { position: fixed; left: 12px; top: 64px; z-index: 50; width: 260px; padding: 10px 12px; font: 12px/1.4 system-ui; }
+    .bench-ctl label { display: grid; grid-template-columns: 60px 1fr 40px; gap: 6px; align-items: center; margin: 4px 0; }
+    .bench-ctl select { grid-column: 2 / 4; }
+    .bench-ctl .cue { margin-top: 8px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div id="app"><section class="panel bench-ctl" id="ctl"></section></div>
+  <script>LabPage.chrome(); document.getElementById('intro')?.remove();</script>
+  <script type="module">
+    /* A test bench for the two zoom worlds: every field of the zoom state on a control.
+       ?level=paper|mol opens there. `dev` drives front and sec through model.js. */
+    import { V3, createStage, createMaterials, createZoom, chromeInsets, makeBench } from '../lab.js';
+    import { DIP, STOP, secAt, PIGMENTS } from './model.js';
+    import { createPaper } from './paper.js';
+    import { createMolecule } from './molecule.js';
+
+    const STEP_IDS = ['line', 'load', 'solvent', 'hang', 'develop', 'mark', 'measure', 'ask'];
+    const Z = { step: 'line', pencil: 0, line: 0, press: 0, hung: false, front: 0, dev: 0, sec: 0, rf: PIGMENTS.map((p) => p.rf), dry: 0 };
+    const stage = createStage({ canvas: document.getElementById('scene'), views: { bench: { t: V3(0, 4, 0), p: V3(0, 40, 60) } }, insets: (w, h) => chromeInsets(w, h) });
+    stage.scene.add(makeBench(createMaterials(stage)).group);
+    let stepI = 0;
+    const zoom = createZoom(stage, {
+      levels: [
+        { key: 'paper', world: createPaper(stage.env), name: 'Paper', meta: '≈ 1 mm', bg: '#f4f1e8' },
+        { key: 'mol', world: createMolecule(stage.env), name: 'Molecules', meta: '≈ 5 nm', bg: '#eef1ea' },
+      ],
+      getT: () => Z, getStep: () => stepI,
+    });
+    const ctl = document.getElementById('ctl');
+    const sel = (k, opts) => `<label>${k}<select data-k="${k}">${opts.map((o) => `<option ${String(Z[k]) === String(o) ? 'selected' : ''}>${o}</option>`).join('')}</select></label>`;
+    const sl = (k, max = 1, step = 0.001) => `<label>${k}<input type="range" min="0" max="${max}" step="${step}" value="${Z[k]}" data-k="${k}"><span>${Z[k]}</span></label>`;
+    ctl.innerHTML = sel('step', STEP_IDS) + sl('pencil') + sl('line') + sl('press') + sel('hung', [false, true])
+      + sl('dev', 1, 0.0005) + '<label>front<span id="fr" style="grid-column:2/4"></span></label>' + sl('dry')
+      + '<div class="cue" id="cue"></div>';
+    const setDev = (v) => {
+      Z.dev = v;
+      Z.front = Z.hung ? DIP + v * (STOP - DIP) : 0;
+      Z.sec = Z.hung ? secAt(Z.front) : 0;
+      document.getElementById('fr').textContent = `${Z.front.toFixed(3)} cm · ${Z.sec.toFixed(1)} s`;
+    };
+    ctl.addEventListener('input', (e) => {
+      const k = e.target.dataset.k; if (!k) return;
+      let v = e.target.value;
+      if (e.target.type === 'range') { v = +v; e.target.nextElementSibling.textContent = v.toFixed(3); }
+      if (k === 'hung') { Z.hung = v === 'true'; setDev(Z.dev); return; }
+      if (k === 'dev') { setDev(v); return; }
+      Z[k] = v;
+      if (k === 'step') { stepI = STEP_IDS.indexOf(v); zoom.onStep(); }
+    });
+    setDev(0);
+    stage.onFrame((dt) => { zoom.update(dt); const c = zoom.caption(); document.getElementById('cue').innerHTML = c ? (c.text || c) : ''; });
+    window.BENCH = { Z, zoom, stage, setDev };
+    stage.start();
+    const lv = new URLSearchParams(location.search).get('level');
+    if (lv) setTimeout(() => zoom.go(lv), 300);
+  </script>
+</body>
+</html>

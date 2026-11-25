@@ -20,7 +20,7 @@ import {
   makeFly, makeNozzleBottle, makeTypingTray, makeStirStick, makeStickCup, makeEgg, makeBalance,
   makePea, makePeaPod, makePeaFlower, makePot, makePeaPlant, makePlantTag, makeBrush, makePollinationBag,
 } from '../lab.js';
-import { V3, makeFlyVial, makeFlySwarm, makeFlyPad, makeCO2Gun, makeStereoScope, makeMorgue } from '../lab.js';
+import { V3, makeChromaStrip, makeChromaTube, makeCoin, makeRuler, makeFlyVial, makeFlySwarm, makeFlyPad, makeCO2Gun, makeStereoScope, makeMorgue } from '../lab.js';
 
 // fly room demos: a 3 red : 1 white brood, adults half each sex, and a pile of knocked-out flies
 const flyEyes = (n) => Array.from({ length: n }, (_, i) => (i % 4 === 3 ? 'white' : 'red'));
@@ -32,6 +32,17 @@ function flyPile(swarm, n, r, y = 0) {
     swarm.set(i, V3(Math.cos(a) * d, y, Math.sin(a) * d), Q(0, i * 1.7, 0), { sex: i % 2 ? 'm' : 'f', eye: i % 4 === 3 ? 'white' : 'red' });
   }
   swarm.commit();
+}
+
+// chromatography demo: spinach pigments in 9:1 petroleum ether : acetone (pigments/model.js is the lab's copy)
+const DEMO_PIGMENTS = [['#f0a020', 0.95, 0.32], ['#e2cc22', 0.71, 0.42], ['#1e8c63', 0.55, 1.0], ['#8aa43a', 0.41, 0.38]];
+function stripDemo(s, o) {
+  const d = (s.demo = Object.assign(s.demo || { front: 0, line: 1, mark: false }, o));
+  const run = Math.max(0, d.front - s.origin);
+  s.setPigment(d.line);
+  s.setWet(d.front);
+  s.setBands(DEMO_PIGMENTS.map(([color, rf, amount]) => ({ color, y: s.origin + rf * run, sigma: 0.07 + 0.042 * Math.sqrt(rf * run), amount: amount * d.line })), { color: '#5d6a35', amount: 0.25 * d.line });
+  s.setFrontMark(d.mark && d.front > s.origin ? d.front : null);
 }
 
 const slider = (label, min, max, step, value, unit, set) => ({ label, min, max, step, value, unit, set });
@@ -327,6 +338,38 @@ export const PROPS = [
     desc: 'Glassine bag, 5 × 8 cm, to keep stray pollen off a crossed flower. Origin at the mouth, body along +y (shown mouth up). setOpen 0 flat, 1 open; setTie gathers the mouth with a twist tie.',
     make: (mat) => { const b = makePollinationBag(mat); b.group.rotation.x = Math.PI; b.group.position.y = 8.05; return b; },
     controls: [slider('Open', 0, 1, 0.01, 1, '', (p, v) => p.setOpen(v)), slider('Tie', 0, 1, 0.01, 0, '', (p, v) => p.setTie(v))] },
+  { key: 'chromaStrip', group: 'Chromatography', name: 'Chromatography strip', file: 'chromatography.js', call: 'makeChromaStrip(mat)',
+    desc: 'Chromatography paper, 16 × 1.8 cm, the bottom 1 cm cut to a point. Origin at the tip, standing along +y, printed face +z. anchors tip, origin (pencil line, 1.5 up), top, clip (0.4 below the top). setPencil(k) draws the line; setPigment(line) the coin-rolled green; setWet(front) solvent up to front cm; setBands(bandsAt(...), RESIDUE) Gaussian bands and the residue at the origin; setFrontMark(y|null); setDry(k). One shader, so every setter is cheap enough to call each frame. Front here runs a local copy of bandsAt.',
+    make: (mat) => { const s = makeChromaStrip(mat); s.group.position.y = 0.015; return s; },
+    controls: [
+      slider('Pencil', 0, 1, 0.01, 1, '', (p, v) => p.setPencil(v)),
+      slider('Pigment', 0, 1, 0.01, 1, '', (p, v) => stripDemo(p, { line: v })),
+      slider('Front', 0, 15, 0.01, 15, 'cm', (p, v) => stripDemo(p, { front: v })),
+      toggle('Front mark', true, (p, on) => stripDemo(p, { mark: on })),
+      slider('Dry', 0, 1, 0.01, 0, '', (p, v) => p.setDry(v)),
+    ] },
+  { key: 'chromaTube', group: 'Chromatography', name: 'Chromatography tube', file: 'chromatography.js', call: 'makeChromaTube(mat)',
+    desc: 'Round-bottomed glass tube, 25 × 200 mm, standing in makeTubeRack(mat) (shown). Origin at the lowest point; anchors mouth, floor, seat (the cork\'s seated position). liquid is the solvent (setLevel cm, default 1.2). cork is a removable #4 stopper { group, anchors: { clip, bottom, top } } with a bent paper clip: a strip at cork.anchors.clip − strip.anchors.clip hangs centred, tip 0.6 cm under 1.2 cm of solvent.',
+    make: (mat) => {
+      const rack = makeTubeRack(mat, { holes: 1 }), t = makeChromaTube(mat), s = makeChromaStrip(mat);
+      t.group.position.copy(rack.holes[0]); rack.group.add(t.group);
+      s.group.position.copy(t.cork.anchors.clip).sub(s.anchors.clip); t.cork.group.add(s.group);
+      s.setPencil(1);
+      return { ...t, strip: s, group: rack.group };
+    },
+    controls: [
+      slider('Solvent', 0, 3, 0.01, 1.2, 'cm', (p, v) => p.liquid.setLevel(v)),
+      slider('Front', 0, 15, 0.01, 8, 'cm', (p, v) => stripDemo(p.strip, { front: v })),
+      slider('Cork lift', 0, 12, 0.01, 0, 'cm', (p, v) => { p.cork.group.position.copy(p.anchors.seat).y += v; }),
+      toggle('Strip', true, (p, on) => { p.strip.group.visible = on; }),
+    ] },
+  { key: 'coin', group: 'Chromatography', name: 'Coin', file: 'chromatography.js', call: 'makeCoin(mat)',
+    desc: 'Generic silver coin, 2.4 cm: raised rim, a leaf on one face and a star on the other, reeded edge. Lying flat, origin at the centre of its base; anchors center, top. Rolled on edge over a leaf to load a chromatography strip.',
+    make: (mat) => makeCoin(mat),
+    controls: [toggle('On edge', false, (p, on) => { p.group.rotation.set(on ? Math.PI / 2 : 0, 0, 0); p.group.position.set(0, on ? p.r + 0.015 : 0, on ? p.t / 2 + 0.015 : 0); })] },
+  { key: 'ruler', group: 'Chromatography', name: 'Ruler 30 cm', file: 'chromatography.js', call: 'makeRuler(mat, { len: 30 })',
+    desc: 'Clear plastic ruler printed in mm and cm. Lying flat; origin at the 0 mark on the measuring edge (+z), scale along +x. anchors zero, end, center.',
+    make: (mat) => makeRuler(mat), controls: [] },
   { key: 'fly', group: 'Fly room', name: 'Fruit fly ♀', file: 'fly.js', call: "makeFly(mat, { sex: 'f', eye: 'red' })",
     desc: 'Drosophila, built to be sexed at 40×: faceted eyes, aristae, ocelli, bristles, veined wings, halteres; the female 2.5 mm, pointed and banded with an ovipositor. Shown 10× life size. setPose 0 standing, 1 anesthetized on its side; setTwitch(t); setEye.',
     make: (mat) => { const f = makeFly(mat, { sex: 'f', eye: 'red' }); f.group.scale.setScalar(10); return f; },

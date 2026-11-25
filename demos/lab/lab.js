@@ -44,4 +44,5 @@ export { makeGelBox, makeAgaroseGel, makeGelComb, makePowerSupply, makeLead, mak
 export { makeMicropipette, makeTipBox, makePipetteStand, makePipetteRack, PIPETTE_SIZES } from './props/micropipette.js';
 export { makeFlyVial, makeFlySwarm, makeFlyPad, makeCO2Gun, makeStereoScope, makeMorgue, FLY_COLORS } from './props/flyroom.js';
 export { makeFly } from './props/fly.js';
+export { makeChromaStrip, makeChromaTube, makeCoin, makeRuler } from './props/chromatography.js';
 export { makeStream, ripple, powderFall, drop, makeBubbles, makeSteam } from './props/effects.js';
