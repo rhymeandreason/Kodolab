@@ -180,6 +180,8 @@ LabText.add('en', {
   panel: {
     title: 'Fly counts',
     vial: 'Vial', fRed: 'Red ♀ female', fWhite: 'White ♀ female', mRed: 'Red ♂ male', mWhite: 'White ♂ male',
+    /* the counts table's column heads: the eye dot beside them says the colour */
+    head: { fRed: '♀', fWhite: '♀', mRed: '♂', mWhite: '♂' },
     /* the parent piles: each one is the fly that goes into that vial */
     Af: 'Vial A: red ♀ female', Am: 'Vial A: white ♂ male', Bf: 'Vial B: white ♀ female', Bm: 'Vial B: red ♂ male',
     rows: { A: 'A F₁', B: 'B F₁', C: 'C F₂', morgan: 'Morgan F₂' },

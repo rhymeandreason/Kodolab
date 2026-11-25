@@ -552,7 +552,7 @@ function buildPanel() {
   $('#flyPanel').innerHTML = `
     <div class="panel-head"><span class="panel-title"><i class="ph ph-bug"></i>${P.title}</span><span class="clock" id="flyClock"></span></div>
     <table class="fly-table">
-      <thead><tr><th>${P.vial}</th><th>${eye('r')}${P.fRed}</th><th>${eye('w')}${P.fWhite}</th><th>${eye('r')}${P.mRed}</th><th>${eye('w')}${P.mWhite}</th></tr></thead>
+      <thead><tr><th>${P.vial}</th>${[['fRed', 'r'], ['fWhite', 'w'], ['mRed', 'r'], ['mWhite', 'w']].map(([k, e]) => `<th title="${P[k]}">${eye(e)}${P.head[k]}</th>`).join('')}</tr></thead>
       <tbody>
         ${['A', 'B', 'C'].map((v) => `<tr data-r="${v}"><td>${P.rows[v]}</td><td data-k="fRed"></td><td data-k="fWhite"></td><td data-k="mRed"></td><td data-k="mWhite"></td></tr>`).join('')}
         <tr data-r="morgan"><td>${P.rows.morgan}</td>${['fRed', 'fWhite', 'mRed', 'mWhite'].map((k) => `<td>${MORGAN[k].toLocaleString()}</td>`).join('')}</tr>

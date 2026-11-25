@@ -23,7 +23,7 @@ body[data-scale='cell'] .bg-cell, body[data-scale='mol'] .bg-mol { opacity: 1; }
 }
 .fly-panel .clock:empty { display: none; }
 .fly-table { width: calc(100% - 24px); margin: 0 12px; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
-.fly-table th { font-size: 10.5px; font-weight: 600; letter-spacing: .02em; color: var(--muted); text-align: right; padding: 0 3px 5px; white-space: nowrap; }
+.fly-table th { font-size: 14px; font-weight: 600; letter-spacing: .02em; color: var(--muted); text-align: right; padding: 0 3px 5px; white-space: nowrap; }
 .fly-table th:first-child, .fly-table td:first-child { text-align: left; }
 .fly-table td { padding: 5px 3px; text-align: right; border-top: 1px solid var(--line); white-space: nowrap; }
 .fly-table tr.live td { background: var(--accent-soft); }
