@@ -24,7 +24,9 @@
      thing you go into, not a part.
 
      THE LIST IS lib/lessons.js: a lab is a row whose url is under /labs/.
-     A lab with no row (no short URL yet) is not shown; wire it there.
+     A lab with no row (no short URL yet) is not shown; wire it there. On
+     localhost, the dev server's folder listing finds those and draws them as
+     dashed drafts after the rest.
      =================================================================== -->
 
 <link rel="stylesheet" href="css/kodo.css">
@@ -49,6 +51,14 @@
   .lab .body { padding: 1.05rem 1.2rem 1.15rem; display: flex; flex-direction: column; gap: .5rem; flex: 1; }
   .lab h3 { font-size: 1.3rem; line-height: 1.15; }
   .lab p { margin: 0; font-family: var(--serif); font-style: italic; font-size: .93rem; line-height: 1.42; color: var(--ink-2); }
+
+  /* A DRAFT: a lab with no lessons.js row, shown on localhost only. lessons.html's teaser outline. */
+  .lab.draft { background: transparent; border: 1.5px dashed rgba(var(--ink-t), .22); box-shadow: none; }
+  .lab.draft:hover { transform: none; border-color: rgba(var(--ink-t), .45); box-shadow: none; }
+  .lab.draft .pic { aspect-ratio: 3 / 1.25; background: radial-gradient(rgba(var(--ink-t), .14) 1.2px, transparent 1.3px) 0 0 / 14px 14px; }
+  .lab.draft .tag { color: var(--ink-3); background: var(--paper); }
+  .lab.draft h3 { color: var(--ink-2); }
+  .lab.draft p { font: 400 .8rem/1.3 var(--mono, monospace); font-style: normal; color: var(--ink-3); }
 
   @media (max-width: 560px) {
     .labs { grid-template-columns: 1fr; gap: 1rem; }
@@ -122,6 +132,32 @@ document.getElementById('labs').innerHTML = LABS.map(l => {
 const units = new Set(LABS.map(l => l.unit)).size;
 document.getElementById('tally').textContent =
   `${LABS.length} labs · ${units} unit${units === 1 ? '' : 's'}`;
+
+if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) drafts();
+
+async function drafts() {
+  const links = async dir => {
+    const r = await fetch(dir);
+    if (!r.ok || !(r.headers.get('content-type') || '').includes('html')) return [];
+    return [...(await r.text()).matchAll(/<a href="([^"]+)">/g)].map(m => m[1]);
+  };
+  const published = new Set(Lessons.map(l => l.file).filter(Boolean));
+  const dirs = (await links('/demos/lab/')).filter(h => !/\.[a-z]+$/i.test(h));
+  const files = (await Promise.all(dirs.map(links))).flat()
+    .filter(h => /-lab\.html$/.test(h) && !published.has(h));
+  const rows = await Promise.all(files.map(async file => {
+    const t = (await (await fetch(file)).text()).match(/<title>([^<]*)<\/title>/);
+    return { file, title: t ? t[1].replace(/\s+[—|-].*$/, '') : file.split('/').pop() };
+  }));
+  document.getElementById('labs').insertAdjacentHTML('beforeend', rows.map(l => `<a class="lab draft" href="${l.file}">
+    <div class="pic"><span class="tag">Draft</span></div>
+    <div class="body">
+      <h3>${esc(l.title)}</h3>
+      <p>${esc(l.file.replace('/demos/', ''))}</p>
+    </div>
+  </a>`).join(''));
+  if (rows.length) document.getElementById('tally').textContent += ` · ${rows.length} draft${rows.length === 1 ? '' : 's'}`;
+}
 </script>
 </body>
 </html>
