@@ -179,9 +179,9 @@ LabText.add('en', {
 
   panel: {
     title: 'Fly counts',
-    vial: 'Vial', fRed: '♀ red', fWhite: '♀ white', mRed: '♂ red', mWhite: '♂ white',
+    vial: 'Vial', fRed: 'Red ♀ female', fWhite: 'White ♀ female', mRed: 'Red ♂ male', mWhite: 'White ♂ male',
     /* the parent piles: each one is the fly that goes into that vial */
-    Af: 'Vial A: red ♀', Am: 'Vial A: white ♂', Bf: 'Vial B: white ♀', Bm: 'Vial B: red ♂',
+    Af: 'Vial A: red ♀ female', Am: 'Vial A: white ♂ male', Bf: 'Vial B: white ♀ female', Bm: 'Vial B: red ♂ male',
     rows: { A: 'A F₁', B: 'B F₁', C: 'C F₂', morgan: 'Morgan F₂' },
     morganNote: 'Morgan 1910, from vial A’s cross',
     hints: {
@@ -243,18 +243,17 @@ LabText.add('en', {
     sub: '{n} flies asleep on the CO₂ pad',
     zoom: 'Zoom',
     scroll: 'scroll',
-    piles: 'Piles',
+    piles: 'Sort into',
     start: 'Click a fly to pick it',
-    picked: 'Now click a pile, or press 1 to {n}',
+    picked: 'Now click where it goes on the right, or press 1 to {n}',
     pickFirst: 'Pick a fly first',
-    full: 'That pile is full',
+    full: 'That vial is full',
     progress: '{n} of {total} sorted',
     sortRestNote: 'You have the idea. The brush can sort the rest.',
     sortRest: 'Sort the rest',
     sorting: 'Sorting…',
     done: 'All sorted',
-    doneCap: 'Every pile is full',
-    offscreen: 'Off the field: zoom out to see it',
+    doneCap: 'Every vial is full',
     guide: {
       title: 'Telling them apart',
       female: 'Female',

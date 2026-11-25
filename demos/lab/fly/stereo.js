@@ -1,7 +1,8 @@
 /* The stereo (dissecting) microscope view for sorting anesthetized flies: a full-window view over
  * the bench, sibling to microscope.js. Top-lit by a ring light, low power, real perspective.
- * The view owns the pad, the flies' layout, the brush, the piles and its own state; the lab
- * passes the flies and what each pile accepts.
+ * The view owns the pad, the flies' layout, the brush and its own state; the lab passes the flies
+ * and what each pile accepts. Piles are the round vials in the side panel: a sorted fly is brushed
+ * off the field and counted there.
  *
  *   const scope = createStereoView({ title, words: T.scope })
  *   scope.open({
@@ -24,8 +25,7 @@ import { FLY_COLORS } from '../props/flyroom.js';
 const FIELD_MAX = 6, FIELD_MIN = 0.4;          // cm across the eyepiece: the whole pad, one fly
 const FOV = 24, TILT = 7 * Math.PI / 180;      // vertical fov (deg), and the camera leans toward the student
 const PAD = { w: 9, d: 6.5 };
-const PILE_AT = [[-1.62, -1.5], [1.62, -1.5], [-1.62, 1.5], [1.62, 1.5]];
-const PILE_R = 0.62;
+const MAX_PILES = 4;
 
 const hash = (id) => {
   let h = 2166136261;
@@ -104,7 +104,7 @@ export function createStereoView({ title, words } = {}) {
   let root, eyeEl, canvas, renderer, camera, scene, mat, inited = false, isOpen = false, raf = 0, last = 0;
   let F = FIELD_MAX, Ft = FIELD_MAX, cx = 0, cz = 0, cxT = 0, czT = 0;
   let flies = [], piles = [], sorted = {}, opts = {}, sel = null, hover = null, busy = false, doneFired = false;
-  let brush, brushPivot, brushMats, selRing, hoverRing, flyRoot, pileRoot, blobMat, flashUntil = 0, callout = null;
+  let brush, brushPivot, brushMats, selRing, hoverRing, flyRoot, blobMat, flashUntil = 0, callout = null;
   const anims = new Set();
   const $ = (q) => root.querySelector(q);
 
@@ -144,7 +144,6 @@ export function createStereoView({ title, words } = {}) {
           <div class="eyepiece stereo-eye">
             <canvas></canvas>
             <div class="vignette stereo-vignette"></div>
-            <div class="stereo-chips"></div>
             <div class="stereo-callout" hidden><div class="stereo-callout-body"></div></div>
             <div class="eye-hint"></div>
             <div class="scalebar"><i></i><b></b></div>
@@ -177,7 +176,6 @@ export function createStereoView({ title, words } = {}) {
 
     let drag = null;
     eyeEl.addEventListener('pointerdown', (e) => {
-      if (e.target.closest('.stereo-chip')) return;
       eyeEl.setPointerCapture(e.pointerId);
       drag = { x: e.clientX, y: e.clientY, cx: cxT, cz: czT, moved: 0 };
     });
@@ -192,7 +190,7 @@ export function createStereoView({ title, words } = {}) {
           cx = cxT; cz = czT;
         }
       }
-      if (!(drag && drag.moved > 4)) { hover = busy ? null : flyAt(e.clientX, e.clientY, rect); eyeEl.classList.toggle('can-pick', !!hover || (!!sel && pileAt(e, rect) >= 0)); }
+      if (!(drag && drag.moved > 4)) { hover = busy ? null : flyAt(e.clientX, e.clientY, rect); eyeEl.classList.toggle('can-pick', !!hover); }
     });
     const end = (e) => {
       if (!drag) return;
@@ -250,12 +248,6 @@ export function createStereoView({ title, words } = {}) {
     camera.near = d * 0.03; camera.far = d * 4 + 30;
     camera.updateProjectionMatrix();
   }
-  const ray = new THREE.Raycaster(), plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), ndc = new THREE.Vector2(), hit = new THREE.Vector3();
-  function padPoint(clientX, clientY, rect) {
-    ndc.set(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
-    ray.setFromCamera(ndc, camera);
-    return ray.ray.intersectPlane(plane, hit) ? hit.clone() : null;
-  }
   const pv = new THREE.Vector3();
   /** World point → px in the eyepiece. */
   function toPx(x, y, z, rect) {
@@ -275,15 +267,9 @@ export function createStereoView({ title, words } = {}) {
     }
     return best;
   }
-  function pileAt(e, rect) {
-    const p = padPoint(e.clientX, e.clientY, rect);
-    if (!p) return -1;
-    return piles.findIndex((pl) => Math.hypot(p.x - pl.at[0], p.z - pl.at[1]) < PILE_R * 1.1);
-  }
   function clickAt(e) {
     if (busy) return;
     const rect = eyeEl.getBoundingClientRect();
-    if (sel) { const i = pileAt(e, rect); if (i >= 0) { send(i); return; } }
     const f = flyAt(e.clientX, e.clientY, rect);
     select(f && f !== sel ? f : null);
   }
@@ -359,11 +345,16 @@ export function createStereoView({ title, words } = {}) {
   /* ---------- piles ---------- */
   const count = (p) => (sorted[p.key] || []).length;
   const hasRoom = (p) => p.cap == null || count(p) < p.cap;
-  /* a layer of 3 rows × 4 flies, filled from the middle out; the next layer sits on top, offset */
-  const SLOTS = [...Array(12)].map((_, j) => [Math.floor(j / 4), j % 4]).sort((a, b) => Math.hypot((a[0] - 1) * 2.2, a[1] - 1.5) - Math.hypot((b[0] - 1) * 2.2, b[1] - 1.5));
-  function slot(p, i) {
-    const layer = Math.floor(i / 12), [row, col] = SLOTS[i % 12];
-    return { x: p.at[0] + (row - 1) * 0.31 + 0.035, y: layer * 0.072, z: p.at[1] + (col - 1.5) * 0.14 + (layer % 2) * 0.07, yaw: 0 };
+  /** Where a stroke toward pile i ends: past the field's right edge, level with that vial's row. */
+  function exit(i, from) {
+    const z = clamp(from.z * 0.4 + (cz + ((i + 0.5) / piles.length - 0.5) * F * 0.6) * 0.6, -PAD.d / 2, PAD.d / 2);
+    return { x: cx + F * 0.62 + 0.3, y: 0, z, yaw: 0 };
+  }
+  function stow(f) { f.state = 'pile'; f.prop.group.visible = false; }
+  function bump(i) {
+    const b = root.querySelectorAll('.stereo-pile')[i];
+    if (!b) return;
+    b.classList.remove('got'); void b.offsetWidth; b.classList.add('got');
   }
 
   async function send(i) {
@@ -374,13 +365,13 @@ export function createStereoView({ title, words } = {}) {
     busy = true; select(null); flashUntil = 0;
     const a = { x: f.home.x, y: 0, z: f.home.z, yaw: f.home.yaw };
     if (ok) {
-      const b = slot(p, count(p));
       (sorted[p.key] = sorted[p.key] || []).push(f.id);
-      await stroke([{ f, a, b }], 1.25);
-      f.state = 'pile';
+      await stroke([{ f, a, b: exit(i, a) }], 1.1);
+      stow(f);
+      bump(i);
       afterSort();
     } else {
-      const b = { x: lerp(a.x, p.at[0], 0.3), y: 0, z: lerp(a.z, p.at[1], 0.3), yaw: a.yaw };
+      const b = { x: a.x + Math.min(0.5, F * 0.12), y: 0, z: a.z, yaw: a.yaw };
       const hint = full ? W.full : (p.hint ? p.hint(f.data) : '');
       const done = stroke([{ f, a, b }], 1.45, true);
       setTimeout(() => showCallout(f, hint, p), 560);
@@ -407,15 +398,18 @@ export function createStereoView({ title, words } = {}) {
     $('.stereo-auto-btn').disabled = true;
     flash(W.sorting, 99999);
     for (const [p, list] of plan) {
-      list.sort((u, v) => Math.hypot(v.home.x - p.at[0], v.home.z - p.at[1]) - Math.hypot(u.home.x - p.at[0], u.home.z - p.at[1]));
+      const pi = piles.indexOf(p);
+      list.sort((u, v) => v.home.x - u.home.x);
       for (let i = 0; i < list.length; i += per) {
         const items = list.slice(i, i + per).map((f) => {
-          const b = slot(p, count(p));
           (sorted[p.key] = sorted[p.key] || []).push(f.id);
-          return { f, a: { x: f.home.x, y: 0, z: f.home.z, yaw: f.home.yaw }, b };
+          const a = { x: f.home.x, y: 0, z: f.home.z, yaw: f.home.yaw }, b = exit(pi, a);
+          b.z = a.z;
+          return { f, a, b };
         });
         await stroke(items, 0.75);
-        items.forEach((it) => { it.f.state = 'pile'; });
+        items.forEach((it) => stow(it.f));
+        bump(pi);
         afterSort();
         if (!isOpen) return;
       }
@@ -446,60 +440,24 @@ export function createStereoView({ title, words } = {}) {
     $('.stereo-progress b').textContent = fmt(W.progress, { n: done, total });
     $('.stereo-bar i').style.width = (100 * Math.min(1, done / Math.max(1, total))) + '%';
     root.querySelectorAll('.stereo-pile').forEach((b, i) => {
-      const p = piles[i];
-      b.querySelector('b').textContent = p.cap != null ? `${count(p)}/${p.cap}` : count(p);
+      const p = piles[i], n = count(p);
+      b.querySelector('b').innerHTML = p.cap != null ? `${n}<small>/${p.cap}</small>` : n;
+      b.style.setProperty('--fill', p.cap != null ? Math.min(1, n / p.cap) : Math.min(1, n / Math.max(1, total)));
       b.classList.toggle('full', !hasRoom(p));
     });
-    chips.forEach((c, i) => { c.querySelector('b').textContent = piles[i].cap != null ? `${count(piles[i])}/${piles[i].cap}` : count(piles[i]); });
     const fitsSome = flies.some((f) => f.state === 'pad' && piles.some((p) => hasRoom(p) && p.fits(f.data)));
     const show = opts.autoAfter != null && done >= opts.autoAfter && fitsSome && !isDone();
     $('.stereo-auto').hidden = !show;
     $('.stereo-auto-btn').disabled = busy;
   }
 
-  /* ---------- labels and callout ---------- */
-  let chips = [];
+  /* ---------- vials and callout ---------- */
   function buildPiles() {
-    pileRoot.clear();
     $('.stereo-piles').innerHTML = piles.map((p, i) => `
-      <button class="stereo-pile" data-pile="${i}" style="--c:${p.color}"><i></i><span>${p.label}</span><b></b><kbd>${i + 1}</kbd></button>`).join('');
-    const box = $('.stereo-chips');
-    box.innerHTML = piles.map((p, i) => `<button class="stereo-chip" data-pile="${i}" style="--c:${p.color}"><i class="ph-bold ph-arrow-up"></i><span>${p.label}</span><b></b></button>`).join('');
-    chips = [...box.children];
-    piles.forEach((p) => {
-      const c = new THREE.Color(toLinear(p.color));
-      const ring = new THREE.Mesh(new THREE.RingGeometry(PILE_R - 0.025, PILE_R, 64), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.7, depthWrite: false }));
-      const disc = new THREE.Mesh(new THREE.CircleGeometry(PILE_R, 64), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.07, depthWrite: false }));
-      [ring, disc].forEach((m) => { m.rotation.x = -Math.PI / 2; m.position.set(p.at[0], 0.001, p.at[1]); m.renderOrder = -1; pileRoot.add(m); });
-    });
+      <button class="stereo-pile" data-pile="${i}" style="--c:${p.color}"><span class="stereo-vial"><b></b></span><span class="stereo-pile-name">${p.label}</span><kbd>${i + 1}</kbd></button>`).join('');
   }
   function placeLabels(rect) {
     const R = rect.width / 2;
-    piles.forEach((p, i) => {
-      const lx = p.at[0], lz = p.at[1] + Math.sign(p.at[1]) * (PILE_R - 0.17);   // inside the ring, on its outer side
-      let { x, y } = toPx(lx, 0, lz, rect);
-      const c = chips[i], dx = x - R, dy = y - R, d = Math.hypot(dx, dy);
-      const lim = R * 0.86, edge = d > lim;
-      if (edge) {   // to the rim, clear of the hint and scale bar at top and bottom, far enough in to show whole
-        let th = Math.atan2(dy, dx);
-        for (const v of [-Math.PI / 2, Math.PI / 2]) if (Math.abs(th - v) < 0.49) th = v + Math.sign(th - v || 1) * 0.49;
-        const ux = Math.cos(th), uy = Math.sin(th);
-        const half = Math.abs(ux) * c.offsetWidth / 2 + Math.abs(uy) * c.offsetHeight / 2;
-        const r = Math.min(lim, R - half - 10);
-        x = R + ux * r; y = R + uy * r;
-      }
-      // pull the chip in along its radius until its outer corner clears the rim
-      const hw = c.offsetWidth / 2, hh = c.offsetHeight / 2;
-      for (let k = 0; k < 8; k++) {
-        const cx = x - R, cy = y - R, far = Math.hypot(Math.abs(cx) + hw, Math.abs(cy) + hh), d0 = Math.hypot(cx, cy);
-        if (far <= R - 8 || d0 < 1) break;
-        const s = Math.max(0, d0 - (far - (R - 8))) / d0;
-        x = R + cx * s; y = R + cy * s;
-      }
-      c.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%)`;
-      if (c.classList.contains('edge') !== edge) { c.classList.toggle('edge', edge); c.title = edge ? W.offscreen : ''; }
-      if (edge) c.querySelector('i').style.transform = `rotate(${(Math.atan2(dy, dx) * 180 / Math.PI + 90).toFixed(0)}deg)`;
-    });
     if (callout) {
       const el = $('.stereo-callout'), c = flyCenter(callout.f);
       let { x, y } = toPx(c.x, 0.03, c.z, rect);
@@ -543,8 +501,8 @@ export function createStereoView({ title, words } = {}) {
     const pad = new THREE.Mesh(new THREE.PlaneGeometry(PAD.w, PAD.d), mat.make.standard({ color: toLinear('#f6f5f1'), map: tx.map, bumpMap: tx.bump, bumpScale: 0.8, roughness: 0.92 }));
     pad.rotation.x = -Math.PI / 2;
     scene.add(pad);
-    flyRoot = new THREE.Group(); pileRoot = new THREE.Group();
-    scene.add(flyRoot, pileRoot);
+    flyRoot = new THREE.Group();
+    scene.add(flyRoot);
     blobMat = new THREE.MeshBasicMaterial({ map: blobTexture(), transparent: true, depthWrite: false, toneMapped: false });
     blobMat.userData.shared = true;
     const accent = new THREE.Color(toLinear(themeColor('--accent') || '#16a34a'));
@@ -576,7 +534,6 @@ export function createStereoView({ title, words } = {}) {
       for (let t = 0; t < 600 && !p; t++) {
         const grow = 1 + Math.floor(t / 100) * 0.08, r = Rs * grow * Math.sqrt(R()), a = R() * Math.PI * 2;
         const x = r * Math.cos(a) * 1.15, z = r * Math.sin(a) * 0.9;
-        if (PILE_AT.slice(0, Math.max(piles.length, 4)).some(([px, pz]) => Math.hypot(x - px, z - pz) < PILE_R + 0.32)) continue;
         if (placed.some((q) => Math.hypot(q.x - x, q.z - z) < 0.34)) continue;
         p = { x, z, yaw: R() * Math.PI * 2 };
       }
@@ -645,20 +602,14 @@ export function createStereoView({ title, words } = {}) {
     if (!inited) init();
     finishAll();
     opts = o;
-    piles = (o.piles || []).slice(0, PILE_AT.length).map((p, i) => Object.assign({}, p, { at: PILE_AT[i] }));
+    piles = (o.piles || []).slice(0, MAX_PILES);
     sorted = {};
     const given = o.sorted || {};
     piles.forEach((p) => { if (given[p.key]) sorted[p.key] = given[p.key].slice(); });
     buildPiles();
     populate(o.flies || []);
     const byId = new Map(flies.map((f) => [f.id, f]));
-    piles.forEach((p) => (sorted[p.key] || []).forEach((id, i) => {
-      const f = byId.get(id);
-      if (!f) return;
-      const s = slot(p, i);
-      placeFly(f, s.x, s.y, s.z, s.yaw);
-      f.state = 'pile';
-    }));
+    piles.forEach((p) => (sorted[p.key] || []).forEach((id) => { const f = byId.get(id); if (f) stow(f); }));
     sel = null; hover = null; busy = false; hideCallout();
     doneFired = isDone();
     $('.scope-sub').innerHTML = fmt(W.sub, { n: flies.length });
@@ -677,7 +628,7 @@ export function createStereoView({ title, words } = {}) {
   function close() {
     if (!isOpen) return;
     finishAll();
-    flies.forEach((f) => { if (f.state === 'moving') f.state = 'pile'; });
+    flies.forEach((f) => { if (f.state === 'moving') stow(f); });
     isOpen = false;
     busy = false;
     cancelAnimationFrame(raf);

@@ -34,20 +34,20 @@
       f2: () => ({
         flies: [...Array(60)].map((_, i) => ({ id: 'f2-' + (i + 1), sex: i < 30 ? 'f' : 'm', eye: i < 30 || i % 2 ? 'red' : 'white' })),
         piles: [
-          { key: 'fr', label: '♀ red', color: '#e11d48', fits: is('f', 'red'), hint: hint('f', 'red') },
-          { key: 'fw', label: '♀ white', color: '#a855f7', fits: is('f', 'white'), hint: hint('f', 'white') },
-          { key: 'mr', label: '♂ red', color: '#ea580c', fits: is('m', 'red'), hint: hint('m', 'red') },
-          { key: 'mw', label: '♂ white', color: '#0284c7', fits: is('m', 'white'), hint: hint('m', 'white') },
+          { key: 'fr', label: 'Red ♀ female', color: '#e11d48', fits: is('f', 'red'), hint: hint('f', 'red') },
+          { key: 'fw', label: 'White ♀ female', color: '#a855f7', fits: is('f', 'white'), hint: hint('f', 'white') },
+          { key: 'mr', label: 'Red ♂ male', color: '#ea580c', fits: is('m', 'red'), hint: hint('m', 'red') },
+          { key: 'mw', label: 'White ♂ male', color: '#0284c7', fits: is('m', 'white'), hint: hint('m', 'white') },
         ],
         autoAfter: 6,
       }),
       parents: () => ({
         flies: [...Array(24)].map((_, i) => ({ id: 'p-' + (i + 1), sex: i % 2 ? 'm' : 'f', eye: i < 12 ? 'red' : 'white' })),
         piles: [
-          { key: 'Af', label: 'A ♀', color: '#e11d48', cap: 3, fits: is('f', 'red'), hint: hint('f', 'red') },
-          { key: 'Am', label: 'A ♂', color: '#0284c7', cap: 3, fits: is('m', 'white'), hint: hint('m', 'white') },
-          { key: 'Bf', label: 'B ♀', color: '#a855f7', cap: 3, fits: is('f', 'white'), hint: hint('f', 'white') },
-          { key: 'Bm', label: 'B ♂', color: '#ea580c', cap: 3, fits: is('m', 'red'), hint: hint('m', 'red') },
+          { key: 'Af', label: 'Vial A: red ♀ female', color: '#e11d48', cap: 3, fits: is('f', 'red'), hint: hint('f', 'red') },
+          { key: 'Am', label: 'Vial A: white ♂ male', color: '#0284c7', cap: 3, fits: is('m', 'white'), hint: hint('m', 'white') },
+          { key: 'Bf', label: 'Vial B: white ♀ female', color: '#a855f7', cap: 3, fits: is('f', 'white'), hint: hint('f', 'white') },
+          { key: 'Bm', label: 'Vial B: red ♂ male', color: '#ea580c', cap: 3, fits: is('m', 'red'), hint: hint('m', 'red') },
         ],
         autoAfter: 3,
       }),
