@@ -230,9 +230,9 @@ LabText.add('en', {
   props: {
     stockW: 'Wild type', stockWsub: 'red eyes',
     stockw: 'white', stockwsub: 'white eyes',
-    vialA: 'A', vialAsub: 'red ♀ × white ♂',
-    vialB: 'B', vialBsub: 'white ♀ × red ♂',
-    vialC: 'C', vialCsub: 'F₁ × F₁ (from A)',
+    vialA: 'A', vialAsub: 'red ♀\n× white ♂',
+    vialB: 'B', vialBsub: 'white ♀\n× red ♂',
+    vialC: 'C', vialCsub: 'F₁ × F₁\nfrom A',
     morgue: 'Morgue',
   },
 

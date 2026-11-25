@@ -20,7 +20,7 @@ import * as THREE from 'three';
 import { V3, clamp, lerp, smooth } from '../core/math.js';
 import { seeded } from '../core/random.js';
 import { mesh, lathe, rbox, wrapLabel, roundedRectShape } from '../core/geometry.js';
-import { makeCanvas, canvasTex, FONT } from '../core/canvas.js';
+import { makeCanvas, canvasTex, FONT, roundRect } from '../core/canvas.js';
 import { tapeLabel } from '../core/labels.js';
 import { makeLiquid } from '../core/liquid.js';
 import { LIGHT, DECAY } from '../core/three-compat.js';
@@ -436,9 +436,13 @@ export function makeFlyVial(mat, { label, sub, seed = 1, labelColor = '#7c3aed',
   plugG.add(mesh(lathe([[0.001, PLUG_B], [RP - 0.08, PLUG_B], [RP, PLUG_B + 0.08], [RP, H - 0.02], [RPT - 0.02, H + 0.05], [RPT, H + 0.15], [RPT, PLUG_TOP - 0.16], [RPT - 0.06, PLUG_TOP - 0.04], [RPT - 0.2, PLUG_TOP], [0.001, PLUG_TOP - 0.02]], 40), plugMat));
   g.add(plugG);
 
+  // two pieces of tape: the vial's name, and under it the cross in big type, one line per '\n' in sub
   if (label) {
-    g.add(wrapLabel({ rTop: R + 0.012, rBot: R + 0.012, y0: 6.1, y1: 7.5, arc: 1.55, center: labelAt, order: 6,
-      draw: (c, w, hh) => tapeLabel(c, w, hh, label, sub, labelColor) }));
+    const r = R + 0.012;
+    g.add(wrapLabel({ rTop: r, rBot: r, y0: sub ? 6.95 : 6.3, y1: 7.75, arc: sub ? 1.05 : 1.55, center: labelAt, order: 6,
+      draw: (c, w, hh) => crossLabel(c, w, hh, [label], labelColor) }));
+    if (sub) g.add(wrapLabel({ rTop: r, rBot: r, y0: 5.2, y1: 6.8, arc: 1.75, center: labelAt, order: 6,
+      draw: (c, w, hh) => crossLabel(c, w, hh, String(sub).split('\n'), labelColor) }));
   }
 
   // yeast grains, fixed per seed
@@ -913,6 +917,24 @@ export function makeStereoScope(mat) {
 }
 
 /* ------------------------------------------------------------------ morgue */
+
+/** White tape with a coloured tab and one to three lines of big dark type, each shrunk to fit. */
+function crossLabel(c, w, h, lines, color) {
+  c.clearRect(0, 0, w, h);
+  c.fillStyle = 'rgba(255,255,255,0.97)';
+  roundRect(c, 4, 4, w - 8, h - 8, 18); c.fill();
+  c.fillStyle = color;
+  roundRect(c, 4, 4, 22, h - 8, 10); c.fill();
+  c.fillRect(16, 4, 10, h - 8);
+  c.fillStyle = '#0f1d2b'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  const n = lines.length, step = (h - 24) / n, size = Math.min(step * 0.78, h * 0.62), maxW = w - 64;
+  lines.forEach((t, i) => {
+    c.font = `650 ${size}px ${FONT}`;
+    const tw = c.measureText(t).width;
+    if (tw > maxW) c.font = `650 ${Math.floor(size * maxW / tw)}px ${FONT}`;
+    c.fillText(t, w / 2 + 10, 12 + step * (i + 0.54));
+  });
+}
 
 /** Squat glass jar of mineral oil with a tape label: where sorted flies go. Origin at the centre of
  *  the base. liquid is the oil; setDead(n) sinks n flies to the bottom. */
