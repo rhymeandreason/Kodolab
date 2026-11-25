@@ -20,7 +20,7 @@ import {
   makeFly, makeNozzleBottle, makeTypingTray, makeStirStick, makeStickCup, makeEgg, makeBalance,
   makePea, makePeaPod, makePeaFlower, makePot, makePeaPlant, makePlantTag, makeBrush, makePollinationBag,
 } from '../lab.js';
-import { V3, makeChromaStrip, makeChromaTube, makeCoin, makeRuler, makeFlyVial, makeFlySwarm, makeFlyPad, makeCO2Gun, makeStereoScope, makeMorgue } from '../lab.js';
+import { V3, toLinear, makeChromaStrip, makeChromaTube, makeCoin, makeRuler, makeSpectrophotometer, makeCuvette, makeFlyVial, makeFlySwarm, makeFlyPad, makeCO2Gun, makeStereoScope, makeMorgue } from '../lab.js';
 
 // fly room demos: a 3 red : 1 white brood, adults half each sex, and a pile of knocked-out flies
 const flyEyes = (n) => Array.from({ length: n }, (_, i) => (i % 4 === 3 ? 'white' : 'red'));
@@ -43,6 +43,20 @@ function stripDemo(s, o) {
   s.setWet(d.front);
   s.setBands(DEMO_PIGMENTS.map(([color, rf, amount]) => ({ color, y: s.origin + rf * run, sigma: 0.07 + 0.042 * Math.sqrt(rf * run), amount: amount * d.line })), { color: '#5d6a35', amount: 0.25 * d.line });
   s.setFrontMark(d.mark && d.front > s.origin ? d.front : null);
+}
+
+// spectrophotometry demos: DPIP blue fading as it is reduced, over the chloroplast suspension's green
+const mixHex = (a, b, t) => { const p = (h, k) => (h >> k) & 255, m = (k) => Math.round(p(a, k) + (p(b, k) - p(a, k)) * t); return (m(16) << 16) | (m(8) << 8) | m(0); };
+function cuvetteDemo(c, o) {
+  const d = (c.demo = Object.assign(c.demo || { ox: 1, chl: 0.35, tint: '#7fae4a' }, o));
+  const base = mixHex(toLinear('#f2f6f8'), toLinear(d.tint), Math.min(1, d.chl * 1.8));
+  c.liquid.setColor(mixHex(base, toLinear('#2f52c9'), d.ox * 0.97));
+  c.liquid.setCloud(d.chl * 0.3);
+}
+function spectroDemo(s, o) {
+  const d = (s.demo = Object.assign(s.demo || { nm: 605, abs: false, T: 42.3, on: true }, o));
+  const value = !d.on ? null : d.abs ? 2 - Math.log10(Math.max(d.T, 0.01)) : d.T;
+  s.setReading({ nm: d.nm, mode: d.abs ? 'Abs' : '%T', value });
 }
 
 const slider = (label, min, max, step, value, unit, set) => ({ label, min, max, step, value, unit, set });
@@ -370,6 +384,59 @@ export const PROPS = [
   { key: 'ruler', group: 'Chromatography', name: 'Ruler 30 cm', file: 'chromatography.js', call: 'makeRuler(mat, { len: 30 })',
     desc: 'Clear plastic ruler printed in mm and cm. Lying flat; origin at the 0 mark on the measuring edge (+z), scale along +x. anchors zero, end, center.',
     make: (mat) => makeRuler(mat), controls: [] },
+  { key: 'spectro', group: 'Spectrophotometry', name: 'Spectrophotometer', file: 'spectro.js', call: 'makeSpectrophotometer(mat)',
+    desc: 'Benchtop visible spectrophotometer, 28 × 24 cm, no brand: sample port with a hinged lid on the deck, wavelength knob with a printed 340-950 nm scale (it turns with nm), sloped panel with a seven-segment display, 0 %T and 100 %T knobs, MODE and PRINT keys, power lamp. setReading({ nm, mode: \'%T\' | \'Abs\', value | null }) repaints the display, dashes for null; setLid(k) opens the lid. anchors well (a cuvette\'s origin, index mark to +z, lined up with the collar tick), lid, screen, top. Shown with a cuvette in the well.',
+    make: (mat) => {
+      const s = makeSpectrophotometer(mat), c = makeCuvette(mat, { label: '2' });
+      c.liquid.setVolume(5); cuvetteDemo(c, { ox: 0.55 });
+      c.group.position.copy(s.anchors.well); s.group.add(c.group);
+      return { ...s, cuvette: c };
+    },
+    controls: [
+      slider('%T', 0, 100, 0.1, 42.3, '%', (p, v) => spectroDemo(p, { T: v })),
+      slider('Wavelength', 340, 950, 1, 605, 'nm', (p, v) => spectroDemo(p, { nm: v })),
+      toggle('Absorbance', false, (p, on) => spectroDemo(p, { abs: on })),
+      toggle('Reading', true, (p, on) => spectroDemo(p, { on })),
+      slider('Lid', 0, 1, 0.01, 0.75, '', (p, v) => p.setLid(v)),
+      toggle('Cuvette', true, (p, on) => { p.cuvette.group.visible = on; }),
+    ] },
+  { key: 'cuvette', group: 'Spectrophotometry', name: 'Cuvette 13 × 100 mm', file: 'spectro.js', call: "makeCuvette(mat, { label: '2' })",
+    desc: 'Round glass spectrophotometer tube, 1.3 × 10 cm, bore 1.1, a flattened round bottom. White index line near the top and a write-on patch with label. Origin at the lowest point; anchors top, floor. liquid: setVolume(mL) (5 mL stands 5.35 cm), setColor, setCloud for chloroplast turbidity. setFoil(k) wraps crinkled foil 0..1 up from the bottom; setFilm(on) Parafilm over the mouth. Here DPIP blue over a green suspension.',
+    make: (mat) => { const c = makeCuvette(mat, { label: '2' }); c.liquid.setVolume(5); return c; },
+    controls: [
+      slider('Volume', 0, 8, 0.05, 5, 'mL', (p, v) => p.liquid.setVolume(v)),
+      slider('DPIP oxidized', 0, 1, 0.01, 0.8, '', (p, v) => cuvetteDemo(p, { ox: v })),
+      slider('Chloroplasts', 0, 1, 0.01, 0.35, '', (p, v) => cuvetteDemo(p, { chl: v })),
+      slider('Foil', 0, 1, 0.01, 0, '', (p, v) => p.setFoil(v)),
+      toggle('Parafilm', false, (p, on) => p.setFilm(on)),
+    ] },
+  { key: 'cuvetteRack', group: 'Spectrophotometry', name: 'Cuvette rack (5)', file: 'racks.js', call: 'makeTubeRack(mat, { holes: 5, spacing: 2.6, holeR: 0.8 })',
+    desc: 'The two-tier tube rack sized for five 13 mm cuvettes; each stands at rack.holes[i]. Shown as the DPIP set: 1 blank (chloroplasts, no DPIP), 2 light, 3 dark (foil), 4 boiled, 5 no chloroplasts.',
+    make: (mat) => {
+      const rack = makeTubeRack(mat, { holes: 5, spacing: 2.6, holeR: 0.8 });
+      const set = [[0, '#7fae4a', 0.35], [1, '#7fae4a', 0.35], [1, '#7fae4a', 0.35], [1, '#9a9a52', 0.35], [1, '#7fae4a', 0]];
+      const tubes = set.map(([ox, tint, chl], i) => {
+        const c = makeCuvette(mat, { label: String(i + 1) });
+        c.liquid.setVolume(5); cuvetteDemo(c, { ox, tint, chl });
+        c.group.position.copy(rack.holes[i]); rack.group.add(c.group);
+        return c;
+      });
+      return { ...rack, tubes };
+    },
+    controls: [
+      slider('Reduced (2)', 0, 1, 0.01, 0.3, '', (p, v) => cuvetteDemo(p.tubes[1], { ox: 1 - v })),
+      slider('Foil (3)', 0, 1, 0.01, 1, '', (p, v) => p.tubes[2].setFoil(v)),
+      toggle('Parafilm', false, (p, on) => p.tubes.forEach((t) => t.setFilm(on))),
+    ] },
+  { key: 'stockTube', group: 'Spectrophotometry', name: 'Stock tube on ice', file: 'spectro.js', call: "makeCuvette(mat, { h: 15, r: 0.8, label: 'Chl' })",
+    desc: 'The cuvette at 16 × 150 mm: the chloroplast suspension kept cold, standing in makeIceBath(mat) (shown).',
+    make: (mat) => {
+      const bath = makeIceBath(mat), c = makeCuvette(mat, { h: 15, r: 0.8, label: 'Chl' });
+      c.liquid.setVolume(8); c.liquid.setColor(toLinear('#3f7a2a')); c.liquid.setCloud(0.25);
+      c.group.position.copy(bath.anchors.floor); bath.group.add(c.group);
+      return { ...bath, tube: c };
+    },
+    controls: [slider('Volume', 0, 16, 0.1, 8, 'mL', (p, v) => p.tube.liquid.setVolume(v)), toggle('Parafilm', true, (p, on) => p.tube.setFilm(on))] },
   { key: 'fly', group: 'Fly room', name: 'Fruit fly ♀', file: 'fly.js', call: "makeFly(mat, { sex: 'f', eye: 'red' })",
     desc: 'Drosophila, built to be sexed at 40×: faceted eyes, aristae, ocelli, bristles, veined wings, halteres; the female 2.5 mm, pointed and banded with an ovipositor. Shown 10× life size. setPose 0 standing, 1 anesthetized on its side; setTwitch(t); setEye.',
     make: (mat) => { const f = makeFly(mat, { sex: 'f', eye: 'red' }); f.group.scale.setScalar(10); return f; },

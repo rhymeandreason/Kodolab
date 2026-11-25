@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en" data-lab-theme="indigo">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DPIP levels bench</title>
+  <script src="../page.js" data-text="text.js"></script>
+  <script src="../../lib/palette.js"></script>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .bench-ctl { position: fixed; left: 12px; top: 64px; z-index: 50; width: 260px; padding: 10px 12px; font: 12px/1.4 system-ui; }
+    .bench-ctl label { display: grid; grid-template-columns: 60px 1fr 40px; gap: 6px; align-items: center; margin: 4px 0; }
+    .bench-ctl select { grid-column: 2 / 4; }
+    .bench-ctl .cue { margin-top: 8px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div id="app"><section class="panel bench-ctl" id="ctl"></section></div>
+  <script>LabPage.chrome(); document.getElementById('intro')?.remove();</script>
+  <script type="module">
+    /* A test bench for the two zoom worlds: every field of the zoom state on a control.
+       ?level=chloro|mol opens there. `min` sets ox through model.js for the focus cuvette. */
+    import { V3, createStage, createMaterials, createZoom, chromeInsets, makeBench } from '../lab.js';
+    import { CUVETTES, oxidized, drawRates, STEP_IDS } from './model.js';
+    import { createChloro } from './chloro.js';
+    import { createMolecule } from './molecule.js';
+
+    const rates = drawRates(() => 0);
+    const Z = { step: 'heat', min: 0, lamp: 0, focus: 1, chl: 'live', drops: 0, dpip: 0, ox: 1, lit: false, reading: false };
+    const stage = createStage({ canvas: document.getElementById('scene'), views: { bench: { t: V3(0, 4, 0), p: V3(0, 40, 60) } }, insets: (w, h) => chromeInsets(w, h) });
+    stage.scene.add(makeBench(createMaterials(stage)).group);
+    let stepI = 0;
+    const zoom = createZoom(stage, {
+      levels: [
+        { key: 'chloro', world: createChloro(stage.env), name: 'Chloroplasts', meta: '≈ 10 µm', bg: '#eef3ea' },
+        { key: 'mol', world: createMolecule(stage.env), name: 'Molecules', meta: '≈ 15 nm', bg: '#ecedf7' },
+      ],
+      getT: () => Z, getStep: () => stepI,
+    });
+    const ctl = document.getElementById('ctl');
+    const sel = (k, opts) => `<label>${k}<select data-k="${k}">${opts.map((o) => `<option ${String(Z[k]) === String(o) ? 'selected' : ''}>${o}</option>`).join('')}</select></label>`;
+    const sl = (k, max = 1, step = 0.001) => `<label>${k}<input type="range" min="0" max="${max}" step="${step}" value="${Z[k]}" data-k="${k}"><span>${Z[k]}</span></label>`;
+    ctl.innerHTML = sel('step', STEP_IDS) + sel('focus', [1, 2, 3, 4]) + sl('dpip') + sl('drops') + sl('lamp') + sl('min', 15, 0.01)
+      + sel('lit', [false, true]) + sel('reading', [false, true]) + '<label>ox<span id="ox" style="grid-column:2/4"></span></label>'
+      + '<div class="cue" id="cue"></div>';
+    const sync = () => {
+      Z.chl = CUVETTES[Z.focus].chl;
+      Z.ox = oxidized(Z.focus, Z.min, rates);
+      document.getElementById('ox').textContent = `${Z.ox.toFixed(3)} · ${CUVETTES[Z.focus].key} · ${Z.chl}`;
+    };
+    ctl.addEventListener('input', (e) => {
+      const k = e.target.dataset.k; if (!k) return;
+      let v = e.target.value;
+      if (e.target.type === 'range') { v = +v; e.target.nextElementSibling.textContent = v.toFixed(3); }
+      if (k === 'lit' || k === 'reading') v = v === 'true';
+      if (k === 'focus') v = +v;
+      Z[k] = v;
+      if (k === 'step') { stepI = STEP_IDS.indexOf(v); zoom.onStep(); }
+      sync();
+    });
+    sync();
+    stage.onFrame((dt) => { zoom.update(dt); const c = zoom.caption(); document.getElementById('cue').innerHTML = c ? (c.text || c) : ''; });
+    window.BENCH = { Z, zoom, stage, sync };
+    stage.start();
+    const lv = new URLSearchParams(location.search).get('level');
+    if (lv) setTimeout(() => zoom.go(lv), 300);
+  </script>
+</body>
+</html>

@@ -63,7 +63,7 @@ not yet in `Lab/` · blank = new
 | Small tube | 1.5 mL microcentrifuge 🧪 · 15 / 50 mL conical · PCR strip | 🧪 | P, C |
 | Petri dish | plain dish ✅ · agar plate with lid 🧪 · giant MEGA-plate | ◐ | P, C, H |
 | Spot plate / microplate | ceramic spot plate · 24- and 96-well | | C, M |
-| Cuvette | plastic · quartz | | C |
+| Cuvette | 13 × 100 mm round glass tube (index mark, label, liquid, foil wrap, Parafilm) ✅ · square plastic · quartz | ◐ | C |
 | Watch glass | shallow dish | 🧪 | P |
 | Funnel | glass with coffee filter ✅ · filter funnel for water samples | ◐ | P, Q |
 | Bell jar | glass dome over a plant, candle or plate | | H |
@@ -108,7 +108,7 @@ not yet in `Lab/` · blank = new
 
 | Prop | Variants | Status | Sources |
 |---|---|---|---|
-| Tube rack | solid block 🧪 · two-tier with posts ✅ · test-tube rack | ◐ | P, C |
+| Tube rack | solid block 🧪 · two-tier with posts ✅ · five-cuvette rack (`holes: 5, spacing: 2.6, holeR: 0.8`) ✅ · test-tube rack | ◐ | P, C |
 | Tool holder | small cup for pipettes and loops | 🧪 | P |
 | Tray / bin | open tray ✅ · dissection tray (wax bottom) | ◐ | P, C |
 | Ring stand and clamps | ring · utility clamp · test-tube clamp · burette clamp | | C |
@@ -180,7 +180,7 @@ not yet in `Lab/` · blank = new
 | Vortex mixer | | | C |
 | Thermal cycler | | | C |
 | Gel electrophoresis | gel box 🧪 · power supply 🧪 · transilluminator 🧪 · mini all-in-one kit · sequencing gel (four lanes) | ◐ | P, C, K |
-| Spectrophotometer / colorimeter | | | C |
+| Spectrophotometer / colorimeter | benchtop visible spectrophotometer (sample lid, wavelength knob, %T / Abs display) ✅ · colorimeter | ◐ | C |
 | Kitchen appliances | blender · microwave · stove · fridge (fronts only) | | C, H |
 | Aquarium pump and air stone | | | C |
 | Waste bins | biohazard waste bin ✅ · biohazard waste cup 🧪 · sharps bin · biohazard bag | ◐ | P, C |
@@ -196,7 +196,7 @@ not yet in `Lab/` · blank = new
 | Prop | Variants | Status | Sources |
 |---|---|---|---|
 | Gloves and goggles | | | C |
-| Parafilm and foil | roll · square over a flask | | C |
+| Parafilm and foil | square over a tube ✅ and foil wrap ✅ (on the cuvette) · roll · square over a flask | ◐ | C |
 | Kimwipes box | | | C |
 | Pollination bag | glassine, flat or open, twist tie (Mendel) | ✅ | |
 | Plant tag | white plastic stake, printed (Mendel) | ✅ | |
