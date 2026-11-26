@@ -364,7 +364,8 @@ export function makeBlender(mat, { color = toLinear('#b8423a'), liquidColor = to
     // vortex: the surface climbs the wall and dips at the centre, in the liquid's own colour
     const rise = upright && wet ? run * Math.min(1.8, lvl * 0.25) : 0;
     const vm = vortex.material, lm = liquid.mesh.material;
-    vm.color.copy(lm.color).multiplyScalar(1.15); vm.opacity = Math.min(1, lm.opacity + 0.1);
+    // the sketch pass swaps in colourless normal materials for a frame
+    if (vm.color && lm.color) { vm.color.copy(lm.color).multiplyScalar(1.15); vm.opacity = Math.min(1, lm.opacity + 0.1); }
     const R = rise > 0.01 ? liquid.radiusAt(Math.min(liquid.max, lvl + rise)) - 0.03 : 1e-4;
     vortex.matrix.compose(_p.set(0, FLOOR + lvl, 0), _q.setFromAxisAngle(AY, -spin * 0.08), _s.set(R, Math.max(rise, 1e-4), R));
     vortex.matrixWorld.multiplyMatrices(jar.matrixWorld, vortex.matrix);
