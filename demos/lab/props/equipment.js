@@ -1,4 +1,4 @@
-/* Powered bench equipment: desk lamp, clamp lamp on a ring stand, LED bar task lamp, lab timer, from Ecoli a water bath and a handheld UV lamp, and from Calf a blood analyzer. */
+/* Powered bench equipment: desk lamp, clamp lamp on a ring stand, LED bar task lamp, lab timer, from Ecoli a handheld UV lamp (the water bath is re-exported from cabinets.js), and from Calf a blood analyzer. */
 import * as THREE from 'three';
 import { LIGHT, DECAY } from '../core/three-compat.js';
 import { V3, lerp, clamp } from '../core/math.js';
@@ -384,68 +384,8 @@ export function makeTimer(mat, { color = toLinear('#f08a4b') } = {}) {
   return api;
 }
 
-/** Water bath (from Ecoli): an open tank of water with a float rack and a control panel
- *  showing the setpoint and `label` while active. 15 × 10.4 cm, 5.5 cm deep. slots[] are where tubes stand in the
- *  float (local). setActive(on, blink) lights the panel; update(time) ripples the water
- *  (call it every frame; stronger while active). */
-export function makeWaterBath(mat, { setpoint = '42.0', label = 'HEAT SHOCK', color = toLinear('#e9eef4'), floatColor = toLinear('#fecdd3') } = {}) {
-  const K = 6.5;
-  const W = 2.3 * K, H = 0.85 * K, D = 1.6 * K, t = 0.45;
-  const g = new THREE.Group();
-  const wm = mat.make.solid(color, 0.45), trim = mat.make.solid(toLinear('#cfd8e3'), 0.4);
-  const add = (geo, m, x, y, z, o) => { const b = mesh(geo, m, o); b.position.set(x, y, z); g.add(b); return b; };
-  add(new THREE.BoxGeometry(W, t, D), wm, 0, t / 2, 0);
-  add(new THREE.BoxGeometry(W, H, t), wm, 0, H / 2, D / 2 - t / 2); add(new THREE.BoxGeometry(W, H, t), wm, 0, H / 2, -D / 2 + t / 2);
-  add(new THREE.BoxGeometry(t, H, D - 2 * t), wm, W / 2 - t / 2, H / 2, 0); add(new THREE.BoxGeometry(t, H, D - 2 * t), wm, -W / 2 + t / 2, H / 2, 0);
-  add(new THREE.BoxGeometry(W + 0.26, 0.26, t + 0.26), trim, 0, H, D / 2 - t / 2); add(new THREE.BoxGeometry(W + 0.26, 0.26, t + 0.26), trim, 0, H, -D / 2 + t / 2);
-  add(new THREE.BoxGeometry(t + 0.26, 0.26, D), trim, W / 2 - t / 2, H, 0); add(new THREE.BoxGeometry(t + 0.26, 0.26, D), trim, -W / 2 + t / 2, H, 0);
-  const waterY = 0.73 * K;
-  const water = add(new THREE.BoxGeometry(W - 2 * t, waterY - t, D - 2 * t), mat.make.liquid(toLinear('#4fa8e3'), 0.35), 0, t + (waterY - t) / 2, 0, { cast: false });
-  water.renderOrder = 1;
-  const sg = new THREE.PlaneGeometry(W - 2 * t, D - 2 * t, 28, 20);
-  const surf = add(sg, mat.make.liquid(toLinear('#5fb4ea'), 0.55, { roughness: 0.15, envMapIntensity: 0.6, side: THREE.FrontSide }), 0, waterY, 0, { cast: false });
-  surf.rotation.x = -Math.PI / 2; surf.renderOrder = 2;
-  const base = Float32Array.from(sg.attributes.position.array);
-  const flt = add(new THREE.BoxGeometry(9.4, 0.4, 3.6), mat.make.solid(floatColor, 0.7), 0, 0.74 * K, -0.3);
-  // control panel with a screen (an unlit canvas)
-  const panel = add(new THREE.BoxGeometry(7.2, 2.7, 1.3), mat.make.solid(toLinear('#1e293b'), 0.4), 3.25, 2.35, D / 2 + 0.65);
-  const c = makeCanvas(512, 192); const tex = canvasTex(c);
-  add(new THREE.PlaneGeometry(5.6, 2.1), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }), 3.25, 2.47, D / 2 + 1.31, { cast: false });
-  const knob = add(new THREE.CylinderGeometry(0.4, 0.4, 0.33, 20), mat.make.solid(toLinear('#94a3b8'), 0.3), -2.3, 2.35, D / 2 + 0.15);
-  knob.rotation.x = Math.PI / 2;
-  let last = '';
-  const api = {
-    group: g, surface: surf, active: false,
-    slots: [V3(-2.3, 0.74 * K + 0.2, -0.3), V3(2.3, 0.74 * K + 0.2, -0.3)],
-    anchors: { top: V3(0, H, 0), floor: V3(0, 0.74 * K + 0.2, -0.3), screen: V3(3.25, 2.47, D / 2 + 1.31) },
-    setActive(active, blink = false) {
-      this.active = active;
-      const key = `${active}${blink}`;
-      if (key === last) return;
-      last = key;
-      const x = c.getContext('2d');
-      x.fillStyle = '#0b1220'; x.fillRect(0, 0, 512, 192);
-      x.fillStyle = active ? (blink ? '#fb923c' : '#fdba74') : '#5eead4';
-      x.font = `700 104px ${FONT}`; x.textBaseline = 'middle'; x.textAlign = 'left';
-      x.fillText(setpoint, 34, 104);
-      x.font = `600 46px ${FONT}`; x.fillText('°C', 300, 82);
-      x.fillStyle = active ? '#fb923c' : '#334155';
-      x.font = `700 26px ${FONT}`; x.fillText(active ? label : 'READY', 300, 138);
-      tex.needsUpdate = true;
-    },
-    update(time) {
-      const pos = sg.attributes.position, amp = this.active ? 0.17 : 0.04;
-      for (let i = 0; i < pos.count; i++) {
-        const x = base[i * 3] / K, y = base[i * 3 + 1] / K;
-        pos.array[i * 3 + 2] = (Math.sin(x * 5 + time * 2.2) * amp + Math.cos(y * 6 - time * 1.7) * amp * 0.8 + (this.active ? Math.sin(x * 13 + y * 11 + time * 9) * 0.04 : 0));
-      }
-      pos.needsUpdate = true;
-      sg.computeVertexNormals();
-    },
-  };
-  api.setActive(false);
-  return api;
-}
+// the water bath lives in cabinets.js with the other cabinet instruments
+export { makeWaterBath } from './cabinets.js';
 
 /** Handheld UV lamp (from Ecoli): a dark box with a purple window underneath, a handle on
  *  top and a spotlight pointing down (-y). 8.5 × 2.5 cm. setOn(0..1) lights the window and the spot. */

@@ -1,17 +1,20 @@
-/* Cabinet instruments: a benchtop incubator and a 96-well thermal cycler. Built on the helpers in instruments.js.
+/* Cabinet instruments: a benchtop incubator, a 96-well thermal cycler and a digital water bath.
+ * Built on the helpers in instruments.js.
  *
  *   const inc = makeIncubator(mat);  inc.setDoor(1);  inc.setInnerDoor(1);  plate.group.position.copy(inc.shelves[1]);
  *   const pcr = makeThermalCycler(mat);  pcr.setLid(1);  tube.group.position.copy(pcr.slots[pcr.well('A1')]);
+ *   const wb = makeWaterBath(mat, { setpoint: '42.0' });  wb.setActive(true);  wb.update(t);   // update each frame, or it animates itself
  *
  * Origin: centre of the base. Both face +z. */
 import * as THREE from 'three';
 import { LIGHT, DECAY } from '../core/three-compat.js';
 import { V3, clamp } from '../core/math.js';
 import { makeCanvas, canvasTex, FONT, roundRect } from '../core/canvas.js';
-import { mesh, rbox } from '../core/geometry.js';
+import { mesh, rbox, roundedRectShape } from '../core/geometry.js';
 import { toLinear } from '../materials.js';
 import { live, paint, merge } from './shapes.js';
-import { MONO, screen, printedPanel, sideSlab, slopeFrame, feet, led } from './instruments.js';
+import { MONO, screen, printedPanel, sideSlab, slopeFrame, feet, led, ticker } from './instruments.js';
+import { makeSteam, makeBubbles } from './effects.js';
 
 /** Steel rods merged into one mesh: each [x0, y0, z0, x1, y1, z1, r]. */
 function rods(list, m) {
@@ -183,22 +186,25 @@ export function makeThermalCycler(mat, { color = toLinear('#eceff2'), lidColor =
   top.rotation.x = -Math.PI / 2; top.position.set(0, BT + 0.012, BZ); top.userData.noSketch = true;
   g.add(frameM, block, top);
 
-  // lid: hinged at the back, heated platen underneath
-  const LZ0 = -16, LD = 24, LW = 22, LH = 4.6, SK = 0.4;
-  const pivot = new THREE.Group(); pivot.position.set(0, BT + 0.26, LZ0); g.add(pivot);
+  // lid: hinged at the back. Closed, the heated platen rests 0.98 cm above the block, on the caps
+  // of seated 0.2 mL tubes (a dome cap's top); a deep skirt closes the gap down to the deck.
+  const LZ0 = -16, LD = 24, LW = 22, LH = 4.6, PY = BT + 1.23, SK = PY - Y;
+  const pivot = new THREE.Group(); pivot.position.set(0, PY, LZ0); g.add(pivot);
   const lidM = mat.make.solid(lidColor, 0.4);
   const lid = mesh(rbox(LW, LH, LD, 1.6), lidM); lid.position.z = LD / 2;
   const inlay = mesh(rbox(LW - 4, 0.3, LD - 6, 1.2), mat.make.solid(new THREE.Color(lidColor).lerp(new THREE.Color(1, 1, 1), 0.25), 0.35)); inlay.position.set(0, LH - 0.1, LD / 2 - 0.6);
   const grip = mesh(rbox(13, 1.3, 1.6, 0.5), mat.make.solid(toLinear('#3b424a'), 0.45)); grip.position.set(0, 0.6, LD + 0.4);
   pivot.add(lid, inlay, grip);
   for (const [w, d, x, z] of [[LW - 0.6, 1.2, 0, 0.9], [LW - 0.6, 1.2, 0, LD - 0.9], [1.2, LD - 0.6, -LW / 2 + 0.9, LD / 2], [1.2, LD - 0.6, LW / 2 - 0.9, LD / 2]]) {
-    const b = mesh(new THREE.BoxGeometry(w, SK, d), lidM); b.position.set(x, -SK / 2 + 0.05, z); pivot.add(b);
+    const b = mesh(new THREE.BoxGeometry(w, SK, d), lidM); b.position.set(x, -SK / 2 + 0.02, z); pivot.add(b);
   }
   const platen = mesh(rbox(BW + 0.6, 0.25, BD + 0.6, 0.3), mat.make.standard({ color: toLinear('#b7bec6'), roughness: 0.3, metalness: 0.8 }));
   platen.position.set(0, -0.25, BZ - LZ0);
   const seal = mesh(rbox(BW + 2.4, 0.15, BD + 2.4, 0.8), mat.make.solid(toLinear('#2b3138'), 0.8)); seal.position.set(0, -0.15, BZ - LZ0);
   pivot.add(platen, seal);
-  for (const s of [-1, 1]) { const h = mesh(new THREE.CylinderGeometry(0.6, 0.6, 3, 16), mat.charcoal); h.rotation.z = Math.PI / 2; h.position.set(s * 7, 0.4, -0.2); pivot.add(h); }
+  for (const s of [-1, 1]) { const h = mesh(new THREE.CylinderGeometry(0.6, 0.6, 3, 16), mat.charcoal); h.rotation.z = Math.PI / 2; h.position.set(s * 7, 0.2, -0.2); pivot.add(h);
+    const post = mesh(rbox(3.6, SK + 0.3, 1.8, 0.4), lidM); post.position.set(s * 7, Y - 0.1, LZ0 - 0.4); g.add(post);
+  }
 
   // sloped front: touchscreen in a black glass bezel, power LED
   const face = slopeFrame(21, 4, 14.5, TOP);
@@ -214,7 +220,7 @@ export function makeThermalCycler(mat, { color = toLinear('#eceff2'), lidColor =
   let last = '';
   const api = {
     group: g, lidPivot: pivot, slots, wells, lid: 0,
-    anchors: { block: V3(0, BT, BZ), grip: V3(0, BT + 1, LZ0 + LD + 1.2), screen: face.at(V3(0, 0, 0.3)) },
+    anchors: { block: V3(0, BT, BZ), grip: V3(0, PY + 0.7, LZ0 + LD + 1.2), screen: face.at(V3(0, 0, 0.3)) },
     well(name) { return wells.indexOf(String(name).toUpperCase()); },
     setLid(k) { this.lid = clamp(k); pivot.rotation.x = -1.4 * this.lid; return this; },
     setScreen({ step, temp, cycle, of } = {}) {
@@ -253,5 +259,184 @@ export function makeThermalCycler(mat, { color = toLinear('#eceff2'), lidColor =
   };
   power.set(1, g);
   api.setLid(0); api.setScreen();
+  return api;
+}
+
+/** A rounded-rect ring w × d (hole hw × hd) extruded h up from y = 0. */
+function ringSlab(w, d, r, hw, hd, hr, h, b = 0) {
+  const s = roundedRectShape(w - 2 * b, d - 2 * b, r - b);
+  s.holes.push(roundedRectShape(hw + 2 * b, hd + 2 * b, hr + b));
+  const geo = new THREE.ExtrudeGeometry(s, { depth: h - 2 * b, bevelEnabled: b > 0, bevelThickness: b, bevelSize: b, bevelSegments: 2, curveSegments: 10 });
+  geo.rotateX(-Math.PI / 2); geo.translate(0, b, 0); geo.computeVertexNormals();
+  return geo;
+}
+
+/** Tileable caustic net: bright where two warped sine fields cross zero. */
+function causticTex() {
+  const N = 256, c = makeCanvas(N, N), x = c.getContext('2d'), img = x.createImageData(N, N), T = Math.PI * 2 / N;
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const a = Math.sin(i * T * 3 + 1.3 * Math.sin(j * T * 2)), b = Math.sin(j * T * 3 + 1.3 * Math.sin(i * T * 2 + 1)), e = Math.sin((i + j) * T * 2 + Math.sin(i * T * 4));
+    const v = Math.max(0, 1 - Math.min(Math.abs(a), Math.abs(b), Math.abs(e)) * 3.2) ** 3, k = (j * N + i) * 4;
+    img.data[k] = img.data[k + 1] = img.data[k + 2] = 255 * v; img.data[k + 3] = 255;
+  }
+  x.putImageData(img, 0, 0);
+  const t = canvasTex(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.NoColorSpace;
+  return t;
+}
+
+/** Perforated-sheet alpha: round holes on a staggered grid. */
+function perfTex(w, d) {
+  const S = 40, c = makeCanvas(Math.round(w * S), Math.round(d * S)), x = c.getContext('2d');
+  x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.fillStyle = '#000';
+  for (let row = 0, y = 0.5 * S; y < c.height - 0.3 * S; y += 0.6 * S, row++) {
+    for (let px = (row % 2 ? 0.8 : 0.5) * S; px < c.width - 0.3 * S; px += 0.6 * S) { x.beginPath(); x.arc(px, y, 0.17 * S, 0, 7); x.fill(); }
+  }
+  return canvasTex(c);
+}
+
+/** Digital water bath, 15 × 14 cm with its console, 5.5 cm to the rim: a stainless tank with a
+ *  rolled rim set in a painted housing, a perforated false bottom (top at y 0.75), a foam float
+ *  rack, a stainless gable lid hinged at the back, and a sloped console (screen, keys, HEAT LED).
+ *  setActive(on, blink)  runs the panel: the label shows, the HEAT LED lights (off on blink frames)
+ *  setTemp(°C)           the actual temperature shown (default: the setpoint, a preheated bath);
+ *                        steam rises past ~60 °C, the water boils near 100
+ *  setLid(0..1)          0 closed, 1 open to 110° (default 1)
+ *  update(time)          ripples the water, rocks the float, drifts caustics and steam; without
+ *                        calls it runs on its own clock
+ *  slots[i]              tube holes in the float (local); anchors top, floor, screen */
+export function makeWaterBath(mat, { setpoint = '42.0', label = 'HEAT SHOCK', color = toLinear('#4fb6cf'), floatColor = toLinear('#fecdd3'), float = true, lid = true } = {}) {
+  const g = new THREE.Group(), W = 15, D = 10.4, H = 5.5, FOOT = 0.45, TW = 12.4, TD = 8.4, TR = 0.9, FL = 0.5, WY = 4.75;
+  const add = (geo, m, x, y, z, o) => { const b = mesh(geo, m, o); b.position.set(x, y, z); g.add(b); return b; };
+  const paintM = mat.make.solid(color, 0.4);
+  add(ringSlab(W, D, 1.4, TW + 0.16, TD + 0.16, TR + 0.08, H - FOOT, 0.25), paintM, 0, FOOT, 0);
+  add(rbox(W - 0.4, 0.3, D - 0.4, 1.2), paintM, 0, FOOT, 0);
+  feet(mat, g, W / 2 - 2, D / 2 - 1.6, FOOT, 0.8);
+
+  // tank: brushed stainless walls, floor and a rolled rim
+  const ss = mat.make.standard({ color: toLinear('#c5ccd3'), metalness: 0.85, roughness: 0.32 });
+  add(ringSlab(TW + 0.12, TD + 0.12, TR + 0.06, TW, TD, TR, H - FL), ss, 0, FL, 0, { cast: false });
+  const floorG = new THREE.ShapeGeometry(roundedRectShape(TW, TD, TR), 8); floorG.rotateX(-Math.PI / 2);
+  add(floorG, ss, 0, FL, 0, { cast: false });
+  const rimPts = roundedRectShape(TW + 0.22, TD + 0.22, TR + 0.1).getSpacedPoints(160).slice(0, -1).map((p) => V3(p.x, H, -p.y));
+  add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rimPts, true), 200, 0.13, 8, true), mat.steel, 0, 0, 0);
+
+  // caustics, laid on the false bottom
+  const ctex = causticTex(); ctex.repeat.set(TW / 6, TD / 6);
+  const caus = add(new THREE.ShapeGeometry(roundedRectShape(TW - 0.05, TD - 0.05, TR), 8), new THREE.MeshBasicMaterial({ map: ctex, color: toLinear('#7fd3f2'), transparent: true, opacity: 0.38, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }), 0, 0.75 + 0.02, 0, { cast: false });
+  caus.rotation.x = -Math.PI / 2; caus.renderOrder = 1; caus.userData.noSketch = caus.userData.noHL = true;
+  const uvB = caus.geometry.attributes.uv, posB = caus.geometry.attributes.position;
+  for (let i = 0; i < uvB.count; i++) uvB.setXY(i, posB.getX(i) / TW + 0.5, posB.getY(i) / TD + 0.5);
+
+  // false bottom: a perforated sheet with folded edges
+  const PW = TW - 0.5, PD = TD - 0.5, PB = 0.75;
+  const perf = add(new THREE.PlaneGeometry(PW, PD), mat.make.standard({ color: toLinear('#d3d9df'), metalness: 0.8, roughness: 0.35, alphaMap: perfTex(PW, PD), alphaTest: 0.5, side: THREE.DoubleSide }), 0, PB, 0, { cast: false });
+  perf.rotation.x = -Math.PI / 2;
+  for (const [w, d, x, z] of [[PW, 0.04, 0, PD / 2], [PW, 0.04, 0, -PD / 2], [0.04, PD, PW / 2, 0], [0.04, PD, -PW / 2, 0]]) add(new THREE.BoxGeometry(w, PB - FL, d), ss, x, (PB + FL) / 2, z, { cast: false });
+
+  // water: a tinted body, and a rippling surface whose grid is pulled in to the rounded corners
+  const bodyG = new THREE.ExtrudeGeometry(roundedRectShape(TW - 0.04, TD - 0.04, TR - 0.02), { depth: WY - FL - 0.02, bevelEnabled: false, curveSegments: 10 });
+  bodyG.rotateX(-Math.PI / 2);
+  add(bodyG, mat.make.liquid(toLinear('#1f86c8'), 0.38, { roughness: 0.1 }), 0, FL + 0.01, 0, { cast: false }).renderOrder = 2;
+  const sg = new THREE.PlaneGeometry(TW - 0.04, TD - 0.04, 48, 32), sp = sg.attributes.position;
+  const ax = (TW - 0.04) / 2 - TR, ay = (TD - 0.04) / 2 - TR;
+  for (let i = 0; i < sp.count; i++) {
+    const x = sp.getX(i), y = sp.getY(i), dx = Math.abs(x) - ax, dy = Math.abs(y) - ay;
+    if (dx > 0 && dy > 0 && Math.hypot(dx, dy) > TR) { const k = TR / Math.hypot(dx, dy); sp.setXY(i, Math.sign(x) * (ax + dx * k), Math.sign(y) * (ay + dy * k)); }
+  }
+  const surf = add(sg, mat.make.liquid(toLinear('#4fb0e6'), 0.32, { roughness: 0.03, envMapIntensity: 1.2, clearcoat: 1, side: THREE.FrontSide }), 0, WY, 0, { cast: false });
+  surf.rotation.x = -Math.PI / 2; surf.renderOrder = 3;
+  const base = Float32Array.from(sp.array);
+
+  // foam float rack: two tube holes at the slots, small ones around them
+  const FZ = -0.3, flt = new THREE.Group(); flt.position.set(0, WY, FZ); g.add(flt);
+  if (float) {
+    const fs = roundedRectShape(11, 3.6, 0.5), hole = (x, z, r) => { const h = new THREE.Path(); h.absarc(x, z, r, 0, Math.PI * 2, true); fs.holes.push(h); };
+    hole(-2.3, 0, 1.2); hole(2.3, 0, 1.2);
+    for (const x of [-4.55, 0, 4.55]) { hole(x, -0.85, 0.5); hole(x, 0.85, 0.5); }
+    const fg = new THREE.ExtrudeGeometry(fs, { depth: 0.3, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.05, bevelSegments: 2, curveSegments: 16 });
+    fg.rotateX(-Math.PI / 2); fg.translate(0, -0.05, 0);
+    flt.add(mesh(fg, mat.make.solid(floatColor, 0.85)));
+  }
+
+  // sloped console: screen, HEAT LED, keys
+  add(sideSlab([[4.8, FOOT + 0.3], [8.6, FOOT + 0.3], [8.6, 1.3], [5.6, 4.6], [4.8, 4.6]], W - 0.2, 0.7, 0.3), paintM, 0, 0, 0);
+  const face = slopeFrame(8.6, 1.3, 5.6, 4.6), FW = W - 1.4, FC = 1024, kx = FW / FC;
+  g.add(face.group);
+  const fp = printedPanel(mat, FW, face.len - 0.7, FC, (x, cw, ch) => {
+    x.fillStyle = '#2b3138'; roundRect(x, 0, 0, cw, ch, 22); x.fill();
+    x.fillStyle = '#94a3b8'; x.font = `700 20px ${FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText('HEAT', 560, ch - 26); [['SET', 690], ['▲', 800], ['▼', 910]].forEach(([s, px]) => x.fillText(s, px, ch - 26));
+  });
+  face.group.add(fp.mesh);
+  const pxAt = (px, py) => V3((px - FC / 2) * kx, (fp.ch / 2 - py) * kx, 0);
+  const scr = screen(5.8, 2.7, 640);
+  scr.mesh.position.copy(pxAt(250, fp.ch / 2)).setZ(0.03); face.group.add(scr.mesh);
+  const heatLed = led(mat, '#f97316', 0.24); heatLed.mesh.position.copy(pxAt(560, fp.ch / 2 - 10)).setZ(0.02); face.group.add(heatLed.mesh);
+  for (const px of [690, 800, 910]) { const k = mesh(rbox(1.0, 0.25, 0.8, 0.2), mat.make.solid(toLinear('#4b5563'), 0.5)); k.rotation.x = Math.PI / 2; k.position.copy(pxAt(px, fp.ch / 2 - 10)); face.group.add(k); }
+
+  // gable lid: a stainless shell hinged at the back rim; its skirt rests on the deck
+  const LW = TW + 1.0, LD = TD + 1.0, SKT = 0.6, PK = 2.0, LT = 0.07;
+  const pivot = new THREE.Group(); pivot.position.set(0, H + SKT, -LD / 2); g.add(pivot);
+  if (lid) {
+    const prof = [[0, -SKT], [0, 0], [LD / 2, PK], [LD, 0], [LD, -SKT]];
+    const shellS = new THREE.Shape(); prof.forEach(([z, y], i) => (i ? shellS.lineTo(z, y) : shellS.moveTo(z, y)));
+    [[LD - LT, -SKT], [LD - LT, 0.02], [LD / 2, PK - LT * 1.4], [LT, 0.02], [LT, -SKT]].forEach(([z, y]) => shellS.lineTo(z, y));
+    const across = (s, depth) => { const geo = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: false }); geo.rotateY(-Math.PI / 2); return geo; };
+    const lidM = mat.make.standard({ color: toLinear('#d0d6dc'), metalness: 0.8, roughness: 0.28 });
+    const sh = mesh(across(shellS, LW), lidM); sh.position.x = LW / 2; pivot.add(sh);
+    const endS = new THREE.Shape(); prof.forEach(([z, y], i) => (i ? endS.lineTo(z, y) : endS.moveTo(z, y)));
+    for (const x of [LW / 2, -LW / 2 + LT]) { const e = mesh(across(endS, LT), lidM); e.position.x = x; pivot.add(e); }
+    const hm = mat.make.solid(toLinear('#24282e'), 0.45);
+    const bar = mesh(new THREE.CylinderGeometry(0.22, 0.22, 5, 14), hm); bar.rotation.z = Math.PI / 2; bar.position.set(0, PK + 0.75, LD / 2);
+    for (const s of [-1, 1]) { const st = mesh(new THREE.CylinderGeometry(0.17, 0.2, 0.8, 10), hm); st.position.set(s * 2.2, PK + 0.35, LD / 2); pivot.add(st); }
+    pivot.add(bar);
+    for (const s of [-1, 1]) { const hg = mesh(new THREE.CylinderGeometry(0.28, 0.28, 2, 12), mat.steel); hg.rotation.z = Math.PI / 2; hg.position.set(s * 4.5, -SKT + 0.2, -0.25); pivot.add(hg); }
+  }
+
+  const steam = makeSteam(mat, g, { count: 28, radius: 4, rise: 9 });
+  const bubbles = makeBubbles(mat, g, { count: 40, radius: 3.6, size: [0.06, 0.16], speed: [0.9, 1.4] });
+  const spT = parseFloat(setpoint), spText = Number.isFinite(spT) ? spT.toFixed(1) : String(setpoint);
+  let last = '', extT = -1e9, ownT = 0;
+  const api = {
+    group: g, surface: surf, float: flt, lidPivot: pivot, active: false, temp: Number.isFinite(spT) ? spT : 25, lid: 1,
+    slots: [V3(-2.3, 0.74 * 6.5 + 0.2, FZ), V3(2.3, 0.74 * 6.5 + 0.2, FZ)],
+    anchors: { top: V3(0, H, 0), floor: V3(0, 0.74 * 6.5 + 0.2, FZ), bottom: V3(0, PB, 0), screen: face.at(scr.mesh.position.clone().setZ(0.3)) },
+    setLid(k) { this.lid = clamp(k); pivot.rotation.x = -1.92 * this.lid; return this; },
+    setTemp(t) { this.temp = t; last = ''; return this.setActive(this.active, this._blink); },
+    setActive(active, blink = false) {
+      this.active = active; this._blink = blink;
+      const key = `${active}${blink}`;
+      if (key === last) return this;
+      last = key;
+      const { ctx: x, cw, ch } = scr;
+      x.fillStyle = '#0b1220'; x.fillRect(0, 0, cw, ch);
+      x.textBaseline = 'alphabetic'; x.textAlign = 'right';
+      x.fillStyle = active ? (blink ? '#fb923c' : '#ff7a45') : '#5eead4'; x.font = `700 132px ${MONO}`; x.fillText(this.temp.toFixed(1), 420, 168);
+      x.textAlign = 'left'; x.font = `600 44px ${FONT}`; x.fillText('°C', 432, 98);
+      x.fillStyle = '#5eead4'; x.font = `700 26px ${FONT}`; x.fillText('SET', 432, 150);
+      x.font = `700 36px ${MONO}`; x.fillText(spText, 432, 190);
+      x.fillStyle = active ? '#fb923c' : '#475569'; x.font = `700 30px ${FONT}`; x.fillText(active ? label : 'READY', 26, 262);
+      x.fillStyle = '#64748b'; x.font = `700 22px ${FONT}`; x.fillText('WATER', 26, 40);
+      scr.tex.needsUpdate = true;
+      heatLed.set(active && !blink ? 1 : 0, g);
+      return this;
+    },
+    update(time) { extT = performance.now(); animate(time); },
+  };
+  function animate(time) {
+    const hot = clamp((api.temp - 60) / 35), boil = clamp((api.temp - 95) / 5) * (api.active ? 1 : 0.5), open = clamp(api.lid * 3);
+    const amp = (api.active ? 0.12 : 0.035) + 0.08 * boil;
+    for (let i = 0; i < sp.count; i++) {
+      const x = base[i * 3] / 6.5, y = base[i * 3 + 1] / 6.5;
+      sp.array[i * 3 + 2] = Math.sin(x * 5 + time * 2.2) * amp + Math.cos(y * 6 - time * 1.7) * amp * 0.8 + (api.active ? Math.sin(x * 13 + y * 11 + time * 9) * (0.03 + 0.05 * boil) : 0);
+    }
+    sp.needsUpdate = true; sg.computeVertexNormals();
+    flt.position.y = WY + Math.sin(time * 1.3) * amp * 0.5; flt.rotation.z = Math.sin(time * 0.9) * amp * 0.06; flt.rotation.x = Math.cos(time * 1.1) * amp * 0.05;
+    ctex.offset.set(Math.sin(time * 0.21) * 0.15, time * 0.03);
+    steam.set(hot * open, time, 0, WY + 0.2, 0);
+    bubbles.set(boil, time, 0, 0, PB + 0.1, WY - 0.05);
+  }
+  ticker(surf, (dt) => { ownT += dt; if (performance.now() - extT > 250) animate(ownT); });
+  api.setLid(lid ? 1 : 0); api.setActive(false); animate(0);
   return api;
 }

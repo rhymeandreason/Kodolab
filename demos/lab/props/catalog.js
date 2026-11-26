@@ -258,9 +258,10 @@ export const PROPS = [
     make: (mat) => makeTubeRack(mat, { block: true, holes: 2, spacing: 4, holeR: 1.05, color: 0xc3cdf4 }), controls: [] },
   { key: 'toolholder', group: 'Equipment', name: 'Tool holder', file: 'racks.js', call: 'makeToolHolder(mat)',
     desc: 'Small cup a pipette or loop stands in, from Ecoli.', make: (mat) => makeToolHolder(mat), controls: [] },
-  { key: 'waterbath', group: 'Equipment', name: 'Water bath', file: 'equipment.js', call: "makeWaterBath(mat, { setpoint: '42.0' })",
-    desc: 'Open tank with a float rack and a control panel, from Ecoli. slots[] are where tubes go; setActive() lights the panel; update(time) ripples the water.',
-    make: (mat) => makeWaterBath(mat), controls: [toggle('Heating', false, (p, on) => p.setActive(on))] },
+  { key: 'waterbath', group: 'Equipment', name: 'Water bath', file: 'cabinets.js', call: "makeWaterBath(mat, { setpoint: '42.0' })",
+    desc: 'Digital water bath: stainless tank with a rolled rim in a painted housing, perforated false bottom, foam float rack, gable lid hinged at the back, console with actual and set temperature, keys and a HEAT LED. slots[] are the float holes; setActive(on, blink); setTemp(°C) (steam past 60, boiling near 100); setLid(0..1); update(time) ripples the water, or it runs on its own clock. anchors top, floor, bottom, screen.',
+    make: (mat) => makeWaterBath(mat),
+    controls: [toggle('Heating', false, (p, on) => p.setActive(on)), slider('Temp', 20, 100, 0.5, 42, '°C', (p, v) => p.setTemp(v)), slider('Lid', 0, 1, 0.01, 1, '', (p, v) => p.setLid(v))] },
   { key: 'microfuge', group: 'Equipment', name: 'Microcentrifuge', file: 'equipment.js', call: 'makeMicrocentrifuge(mat)',
     desc: '12-place fixed-angle rotor for 1.5 mL tubes at 45°, hinged lid with a window. seat(tube, i) puts a tube in slot i, hinge out; slots[i].pellet is where the pellet forms. setSpeed(rpm) spins it (blurs when fast), setImbalance(k) shakes it, setScreen() shows ×g from rcf(rpm), which reads the rotor radius rMax.',
     make: (mat) => {
