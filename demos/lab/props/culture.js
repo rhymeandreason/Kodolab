@@ -7,7 +7,10 @@
  *   p.setGlow(1);       // UV fluorescence (only with glow: true)
  *   p.setWet(r, a);     // a drop of culture spread on the agar: radius cm, opacity
  *
- * Origin at the centre of the base; anchors.floor is the agar surface. 8 cm across.
+ * Origin at the centre of the base; anchors.floor is the agar surface. With no `d`, 8 cm
+ * across and 0.9 cm tall (the plate the Ecoli lab was built on); d: 60 / 90 / 100 / 150 (mm)
+ * is a real x15 plastic dish, lid OD = d, 4 mm of agar. Colonies keep their real size; where
+ * they fall, the streak and the lawn scale with the plate.
  * The colony pattern is fixed by `seed` (core/random.js seeded()), so it is the
  * same on every rebuild. */
 import * as THREE from 'three';
@@ -17,8 +20,15 @@ import { makeCanvas, canvasTex } from '../core/canvas.js';
 import { seeded } from '../core/random.js';
 import { toLinear } from '../materials.js';
 
-const R = 4;            // outer radius, cm
-const AGAR_Y = 0.46;    // agar surface
+/** Plastic Petri dishes by nominal diameter (mm): base outer radius R, base height, lid top (cm). */
+export const PLATE_SIZES = {
+  60: { R: 2.83, base: 1.3, top: 1.45 },
+  90: { R: 4.33, base: 1.35, top: 1.5 },
+  100: { R: 4.83, base: 1.35, top: 1.5 },
+  150: { R: 7.33, base: 1.4, top: 1.55 },
+};
+const LEGACY = { R: 4, base: 0.7, top: 0.875 };
+const AGAR_T = 0.4, FLOOR = 0.06, AGAR_Y = FLOOR + AGAR_T;   // agar surface
 const COL_GEO = new THREE.SphereGeometry(1, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2);
 COL_GEO.userData.shared = true;
 const _d = new THREE.Object3D();
@@ -45,14 +55,14 @@ function scatter(rnd, n, rMax, minD) {
   return pts;
 }
 /** Colonies along a four-line streak (a streak plate), fully grown. */
-function streakPts(rnd) {
+function streakPts(rnd, k) {
   const pts = [];
   const lines = [[[-2.5, -1.75], [2.25, -2.25]], [[2.25, -2.25], [-1.75, 0.25]], [[-1.75, 0.25], [2.5, 0.75]], [[2.5, 0.75], [-0.5, 2.5]]];
   lines.forEach(([a, b], li) => {
-    const n = li < 2 ? 28 : 14;
+    const n = Math.round((li < 2 ? 28 : 14) * k);
     for (let i = 0; i < n; i++) {
-      const k = i / n;
-      pts.push({ x: a[0] + (b[0] - a[0]) * k + (rnd() - 0.5) * 0.5, z: a[1] + (b[1] - a[1]) * k + (rnd() - 0.5) * 0.5, r: 0.11 + rnd() * (li < 2 ? 0.09 : 0.165), d: 0 });
+      const u = i / n;
+      pts.push({ x: (a[0] + (b[0] - a[0]) * u) * k + (rnd() - 0.5) * 0.5, z: (a[1] + (b[1] - a[1]) * u) * k + (rnd() - 0.5) * 0.5, r: 0.11 + rnd() * (li < 2 ? 0.09 : 0.165), d: 0 });
     }
   });
   return pts;
@@ -61,24 +71,26 @@ function streakPts(rnd) {
 /** colonies: number of separate colonies; streak: a streaked starter plate instead;
  *  lawn: a solid film of growth; glow: colonies fluoresce green under UV (setGlow).
  *  agar: colour of the agar (picked hex). */
-export function makeAgarPlate(mat, { colonies = 0, streak = false, lawn = false, glow = false, seed = 1, agar = '#ebc97e' } = {}) {
+export function makeAgarPlate(mat, { d, colonies = 0, streak = false, lawn = false, glow = false, seed = 1, agar = '#ebc97e' } = {}) {
+  const { R, base: BH, top: TOP } = d === undefined ? LEGACY : PLATE_SIZES[Object.keys(PLATE_SIZES).map(Number).reduce((a, b) => (Math.abs(b - d) < Math.abs(a - d) ? b : a))];
+  const k = R / 4;   // the plate's size against the one the colony layout was drawn on
   const rnd = seeded(seed);
   const g = new THREE.Group();
-  const base = mesh(lathe([[0, 0], [R, 0], [R, 0.7], [R - 0.075, 0.7], [R - 0.075, 0.06], [0, 0.06]], 64), mat.make.wideGlass({ color: '#e3ebf4', opacity: 0.3 }), { cast: false });
+  const base = mesh(lathe([[0, 0], [R, 0], [R, BH], [R - 0.075, BH], [R - 0.075, FLOOR], [0, FLOOR]], 64), mat.make.wideGlass({ color: '#e3ebf4', opacity: 0.3 }), { cast: false });
   base.renderOrder = 3;
-  const agarMesh = mesh(new THREE.CylinderGeometry(R - 0.085, R - 0.085, 0.4, 64),
+  const agarMesh = mesh(new THREE.CylinderGeometry(R - 0.085, R - 0.085, AGAR_T, 64),
     mat.make.physical({ color: toLinear(agar), roughness: 0.28, clearcoat: 0.7, clearcoatRoughness: 0.15, transparent: true, opacity: 0.95 }), { cast: false });
-  agarMesh.position.y = 0.26;
+  agarMesh.position.y = FLOOR + AGAR_T / 2;
   g.add(base, agarMesh);
   const lid = new THREE.Group();
-  const lidM = mesh(lathe([[0, 0.875], [R + 0.175, 0.875], [R + 0.175, 0.35], [R + 0.09, 0.35], [R + 0.09, 0.8], [0, 0.8]], 64), mat.make.wideGlass({ color: '#eef4fa', opacity: 0.14 }), { cast: false });
+  const lidM = mesh(lathe([[0, TOP], [R + 0.175, TOP], [R + 0.175, TOP - 0.525], [R + 0.09, TOP - 0.525], [R + 0.09, TOP - 0.075], [0, TOP - 0.075]], 64), mat.make.wideGlass({ color: '#eef4fa', opacity: 0.14 }), { cast: false });
   lidM.renderOrder = 4;
   lid.add(lidM);
   g.add(lid);
 
   // colonies (one instanced mesh)
   const colMat = mat.make.standard({ color: 0xfffaf0, roughness: 0.3, emissive: 0x000000 });
-  const pts = streak ? streakPts(rnd) : scatter(rnd, colonies, 3.3, 0.5);
+  const pts = streak ? streakPts(rnd, k) : scatter(rnd, colonies, 3.3 * k, 0.5);
   let col = null;
   if (pts.length) {
     col = new THREE.InstancedMesh(COL_GEO, colMat, pts.length);
@@ -88,12 +100,13 @@ export function makeAgarPlate(mat, { colonies = 0, streak = false, lawn = false,
   // lawn: a speckled film over the agar
   let lawnMesh = null;
   if (lawn) {
-    const c = makeCanvas(512, 512); const x = c.getContext('2d');
-    x.save(); x.beginPath(); x.arc(256, 256, 246, 0, Math.PI * 2); x.clip();
-    x.fillStyle = 'rgba(250,242,218,.55)'; x.fillRect(0, 0, 512, 512);
-    for (let i = 0; i < 5200; i++) {
+    // the canvas grows with the plate so the speckle stays the same size on the agar
+    const N = Math.round(512 * k), c = makeCanvas(N, N), x = c.getContext('2d');
+    x.save(); x.beginPath(); x.arc(N / 2, N / 2, N / 2 - 10, 0, Math.PI * 2); x.clip();
+    x.fillStyle = 'rgba(250,242,218,.55)'; x.fillRect(0, 0, N, N);
+    for (let i = 0, n = Math.round(5200 * k * k); i < n; i++) {
       x.fillStyle = `rgba(255,${246 + rnd() * 9 | 0},${222 + rnd() * 20 | 0},${0.5 + rnd() * 0.5})`;
-      x.beginPath(); x.arc(rnd() * 512, rnd() * 512, 1 + rnd() * 2.4, 0, Math.PI * 2); x.fill();
+      x.beginPath(); x.arc(rnd() * N, rnd() * N, 1 + rnd() * 2.4, 0, Math.PI * 2); x.fill();
     }
     x.restore();
     lawnMesh = mesh(new THREE.CircleGeometry(R - 0.15, 64), mat.make.standard({ map: canvasTex(c), transparent: true, opacity: 0, roughness: 0.45, depthWrite: false }), { cast: false });
@@ -118,7 +131,7 @@ export function makeAgarPlate(mat, { colonies = 0, streak = false, lawn = false,
   const GFP = new THREE.Color(0x19ff5a), DARK = new THREE.Color(0x0b3a18), WHITE = new THREE.Color(0xfffaf0);
   const api = {
     group: g, lid, colonies: pts.length,
-    anchors: { floor: V3(0, AGAR_Y, 0), top: V3(0, 0.875, 0) },
+    anchors: { floor: V3(0, AGAR_Y, 0), top: V3(0, TOP, 0) }, R, d,
     growth: 0, glow: 0,
     /** 0 closed … 1 lid lifted 3 cm and tilted back. */
     setLid(k) { lid.position.set(0, 3.1 * k, -3.1 * k); lid.rotation.x = -0.55 * k; },

@@ -2,7 +2,7 @@
  * and polypropylene conical centrifuge tubes. Every one has `liquid` (core/liquid.js), and its
  * printed marks are placed from that liquid's own volume table, so a mark reads what it holds.
  *
- *   const f = makeFlask(mat, { cap: 250, closure: 'stopper' });   // 'foil', 'cotton', null
+ *   const f = makeFlask(mat, { cap: 250, closure: 'stopper' });   // cap 50..2000; 'foil', 'cotton', null
  *   f.liquid.setVolume(150); f.setClosure('foil');
  *   const v = makeVolumetricFlask(mat, { cap: 100, stopper: '#2563eb' });   // stopper: null for none
  *   v.liquid.setVolume(100);           // fills exactly to the ring, v.anchors.mark
@@ -115,16 +115,22 @@ function drawPatch(c, P, H, label) {
 /* ----- Erlenmeyer flask ----- */
 
 // rubber stopper sizes: [number, top Ø, bottom Ø, length] in cm
-const STOPPERS = [[5, 2.7, 2.3, 2.5], [6, 3.2, 2.6, 2.5], [7, 3.7, 3.0, 2.5], [8, 4.1, 3.3, 2.5]];
-// narrow-mouth borosilicate: base radius, height, neck outer radius, neck length
-const ERLENMEYER = { 125: [3.2, 11.8, 1.4, 2.6], 250: [4.25, 14.5, 1.75, 3.0], 500: [5.25, 17.6, 1.75, 3.4] };
+const STOPPERS = [[2, 2.0, 1.6, 2.5], [3, 2.4, 1.8, 2.5], [4, 2.6, 2.0, 2.5], [5, 2.7, 2.3, 2.5], [6, 3.2, 2.6, 2.5], [7, 3.7, 3.0, 2.5],
+  [8, 4.1, 3.3, 2.5], [9, 4.5, 3.7, 2.5], [10, 5.0, 4.2, 2.5], [10.5, 5.3, 4.5, 2.5], [11, 5.6, 4.8, 2.5]];
+// narrow-mouth borosilicate (DIN ISO 1773): base radius, height, neck outer radius, neck length, wall,
+// graduation step, numbered every (mL)
+const ERLENMEYER = {
+  50: [2.55, 8.0, 1.1, 2.2, 0.11, 10, 10], 125: [3.2, 11.8, 1.4, 2.6, 0.13, 25, 25], 250: [4.25, 14.5, 1.75, 3.0, 0.13, 25, 50],
+  500: [5.25, 17.6, 1.75, 3.4, 0.13, 50, 100], 1000: [6.55, 22.0, 2.1, 4.0, 0.17, 100, 100], 2000: [8.3, 28.0, 2.5, 4.6, 0.2, 250, 500],
+};
 
-/** Erlenmeyer flask, 125 / 250 / 500 mL. White enamel graduations (approximate, ±5%) and marking
- *  patch. closure: 'stopper' (rubber, the size that seats in this neck), 'foil', 'cotton', or null;
- *  setClosure(kind) swaps it. label writes on the patch. */
+/** Erlenmeyer flask, cap 50 / 125 / 250 / 500 / 1000 / 2000 mL. White enamel graduations (approximate,
+ *  ±5%) and marking patch. closure: 'stopper' (rubber, the size that seats in this neck), 'foil',
+ *  'cotton', or null; setClosure(kind) swaps it. label writes on the patch. */
 export function makeFlask(mat, { cap = 250, closure = null, label, liquidColor = WATER, stopperColor = '#34373c' } = {}) {
-  const [R, H, rn, nh] = ERLENMEYER[cap] || ERLENMEYER[250];
-  const g = new THREE.Group(), t = 0.13, tb = 0.22, yN = H - nh, y0 = 0.015;
+  if (!ERLENMEYER[cap]) cap = 250;
+  const [R, H, rn, nh, t, step, num] = ERLENMEYER[cap];
+  const g = new THREE.Group(), tb = t + 0.09, yN = H - nh, y0 = 0.015;
   const outer = rounded([[0.001, y0], [R, y0], [rn, yN], [rn, H - 0.3]], [0, 0.65, 1.2]);
   const innerUp = rounded([[0.001, y0 + tb], [R - t - 0.04, y0 + tb], [rn - t, yN - 0.05], [rn - t, H]], [0, 0.55, 1.1]);
   const bead = [[rn + 0.09, H - 0.25], [rn + 0.12, H - 0.13], [rn + 0.08, H - 0.02], [rn - 0.02, H]];
@@ -136,7 +142,6 @@ export function makeFlask(mat, { cap = 250, closure = null, label, liquidColor =
 
   // the scale sits on the straight cone, between heel and shoulder
   const cone = (y) => lerp(R, rn, (y - y0) / (yN - y0)) + 0.014;
-  const step = cap >= 500 ? 50 : 25, num = cap >= 250 ? step * 2 : step;
   const sy0 = 0.75, sy1 = yN - 1.15, font = 0.3 + R * 0.03;
   printBand(g, { r0: cone(sy0), r1: cone(sy1), y0: sy0, y1: sy1, arc: 0.85, center: -0.3 }, (c, P) => {
     const marks = [];
@@ -146,7 +151,7 @@ export function makeFlask(mat, { cap = 250, closure = null, label, liquidColor =
     c.fillText(`${cap} mL`, P.x(0.05), P.y(sy0 + 0.3));
     c.fillText('±5%', P.x(0.6 * P.W), P.y(sy0 + 0.3));
   });
-  const ph = Math.min(2.2, (sy1 - sy0) * 0.45), py = sy0 + (sy1 - sy0) * 0.35;
+  const ph = Math.min(Math.max(2.2, R * 0.4), (sy1 - sy0) * 0.45), py = sy0 + (sy1 - sy0) * 0.35;
   printBand(g, { r0: cone(py), r1: cone(py + ph), y0: py, y1: py + ph, arc: 0.7, center: 0.55 }, (c, P) => drawPatch(c, P, ph, label));
 
   const kinds = {}, idn = rn - t;
@@ -204,14 +209,20 @@ export function makeFlask(mat, { cap = 250, closure = null, label, liquidColor =
 
 // unit pear: flat base, widest a third of the way up, tapering into the neck
 const PEAR = [[0.6, 0], [0.84, 0.06], [0.97, 0.22], [1.0, 0.42], [0.96, 0.7], [0.83, 1.02], [0.63, 1.36], [0.43, 1.7], [0.3, 1.98]];
-// neck outer radius, neck length above the bulb, ring height above the bulb, tolerance (ASTM class A)
-const VOLUMETRIC = { 100: [0.72, 9.5, 3.8, '±0.08'], 250: [0.86, 11, 4.3, '±0.12'] };
+// neck outer radius, neck length above the bulb, ring height above the bulb, tolerance (ISO 1042 / ASTM E288
+// class A, mL), ground joint length (NS 10/19 to 24/29), stopper head height, head overhang past the neck
+const VOLUMETRIC = {
+  10: [0.55, 5.8, 2.4, '±0.020', 1.9, 0.7, 0.22], 25: [0.6, 6.7, 2.8, '±0.03', 1.9, 0.75, 0.26], 50: [0.66, 8.6, 3.2, '±0.05', 2.1, 0.85, 0.34],
+  100: [0.72, 9.5, 3.8, '±0.08', 2.1, 0.95, 0.42], 250: [0.86, 11, 4.3, '±0.12', 2.1, 0.95, 0.42],
+  500: [1.0, 14.5, 5.0, '±0.20', 2.6, 1.15, 0.5], 1000: [1.3, 15.6, 5.6, '±0.30', 2.9, 1.3, 0.55],
+};
 
-/** Class A volumetric flask, 100 / 250 mL: pear bulb, long neck with the calibration ring
- *  (placed where the bulb holds exactly `cap`), ground joint, octagonal plastic stopper.
- *  stopper: a picked hex, or null. */
+/** Class A volumetric flask, cap 10 / 25 / 50 / 100 / 250 / 500 / 1000 mL: pear bulb, long neck with
+ *  the calibration ring (placed where the bulb holds exactly `cap`), ground joint, octagonal plastic
+ *  stopper. stopper: a picked hex, or null. */
 export function makeVolumetricFlask(mat, { cap = 100, stopper = '#2563eb', liquidColor = WATER } = {}) {
-  const [rn, nl, markH, tol] = VOLUMETRIC[cap] || VOLUMETRIC[100];
+  if (!VOLUMETRIC[cap]) cap = 100;
+  const [rn, nl, markH, tol, jl, hh, ho] = VOLUMETRIC[cap];
   const g = new THREE.Group(), t = 0.11, tb = 0.2, y0 = 0.015, ri = rn - t;
   const curve = (s) => {
     const pts = PEAR.map(([r, y]) => V3(r * s, y0 + y * s, 0));
@@ -222,7 +233,7 @@ export function makeVolumetricFlask(mat, { cap = 100, stopper = '#2563eb', liqui
   const inner = (s) => curve(s).map(([r, y]) => [Math.max(0.001, r - t), Math.max(y, y0 + tb)]);
   let s = 3;
   for (let i = 0; i < 6; i++) { const pts = inner(s); s *= Math.cbrt((cap - Math.PI * ri * ri * (markH - (pts[pts.length - 1][1] - y0 - 2.22 * s))) / vol(pts)); }
-  const bulb = curve(s), yJ = y0 + 2.22 * s, H = yJ + nl, jl = 2.1;
+  const bulb = curve(s), yJ = y0 + 2.22 * s, H = yJ + nl;
   const outer = [[0.001, y0], ...bulb, [rn, H - jl], [rn + 0.07, H - 0.12], [rn + 0.12, H - 0.04], [rn + 0.08, H]];
   const innerUp = [[0.001, y0 + tb], ...inner(s).filter(([, y]) => y > y0 + tb), [ri, H - jl], [ri + 0.03, H]];
   shell(g, lathe([...outer, ...innerUp.slice().reverse()], 72), mat.wideGlass);
@@ -248,11 +259,11 @@ export function makeVolumetricFlask(mat, { cap = 100, stopper = '#2563eb', liqui
   let plug = null;
   if (stopper) {
     plug = new THREE.Group();
-    const pm = mat.make.solid(toLinear(stopper), 0.45), hr = rn + 0.42;
+    const pm = mat.make.solid(toLinear(stopper), 0.45), hr = rn + ho;
     plug.add(mesh(lathe([[0.001, -jl + 0.25], [ri + 0.005, -jl + 0.25], [ri + 0.035, 0], [0.001, 0]], 32), pm));
     plug.add(mesh(lathe([[0.001, 0], [rn + 0.18, 0], [rn + 0.18, 0.18], [0.001, 0.18]], 40), pm));
-    const head = mesh(new THREE.CylinderGeometry(hr, hr, 0.95, 8), pm);
-    head.position.y = 0.18 + 0.475;
+    const head = mesh(new THREE.CylinderGeometry(hr, hr, hh, 8), pm);
+    head.position.y = 0.18 + hh / 2;
     plug.add(head);
     plug.position.y = H;
     g.add(plug);
@@ -267,15 +278,18 @@ export function makeVolumetricFlask(mat, { cap = 100, stopper = '#2563eb', liqui
 
 // inner radius, height, foot circumradius, glass wall, minor / mid / numbered (mL), tolerance (ISO 4788 class B)
 const CYLINDERS = {
+  5: [0.46, 12.5, 2.2, 0.09, 0.1, 0.5, 1, '±0.1'], 50: [1.05, 20.5, 3.7, 0.13, 1, 5, 10, '±1.0'],
+  500: [2.45, 39, 6.5, 0.2, 5, 25, 50, '±5.0'], 1000: [3.1, 46, 8.0, 0.24, 10, 50, 100, '±10'],
   10: [0.6, 14.5, 2.6, 0.1, 0.2, 1, 1, '±0.2'], 25: [0.83, 17.5, 3.1, 0.12, 0.5, 1, 5, '±0.5'],
   100: [1.3, 25, 4.3, 0.14, 1, 5, 10, '±1.0'], 250: [1.76, 33.5, 5.3, 0.16, 2, 10, 20, '±2.0'],
 };
 
-/** Graduated cylinder, 10 / 25 / 100 / 250 mL, glass with a hexagonal foot (glass, or blue
+/** Graduated cylinder, cap 5 / 10 / 25 / 50 / 100 / 250 / 500 / 1000 mL, glass with a hexagonal foot (glass, or blue
  *  polypropylene with plastic: true), pour spout, enamel scale numbered to capacity (ink 'blue' or 'white'),
  *  and a concave meniscus that follows the liquid. markY(mL) is the local y of a line. */
 export function makeGradCylinder(mat, { cap = 100, plastic = false, ink = 'blue', liquidColor = WATER, meniscus = true } = {}) {
-  const [ri, H, fr, t, minor, mid, num, tol] = CYLINDERS[cap] || CYLINDERS[100];
+  if (!CYLINDERS[cap]) cap = 100;
+  const [ri, H, fr, t, minor, mid, num, tol] = CYLINDERS[cap];
   const g = new THREE.Group(), ro = ri + t, fh = 0.6 + fr * 0.05, floor = fh + 0.55 + ri * 0.3;
 
   // foot: a rounded hexagon slab
@@ -311,7 +325,7 @@ export function makeGradCylinder(mat, { cap = 100, plastic = false, ink = 'blue'
   const liquid = makeLiquid(mat, g, { wall: [[ri, floor], [ri, H]], inset: 0.015, segments: 40, lip: V3(ro + sp, H, 0), color: liquidColor, opacity: 0.5 });
   const markY = (mL) => floor + liquid.levelAt(mL), top = markY(cap);
 
-  const font = clamp(0.2 + ri * 0.17, 0.26, 0.5), col = ink === 'white' ? WHITE : BLUE;
+  const font = clamp(0.2 + ri * 0.17, 0.26, 0.8), col = ink === 'white' ? WHITE : BLUE;
   printBand(g, { r0: ro + 0.012, y0: floor - 0.2, y1: top + font * 4.2, arc: 1.75, center: 0.2 }, (c, P) => {
     drawScale(c, P, { levelY: markY, from: minor, top: cap, minor, mid, num, font, color: col });
     setInk(c, col, P.k, font * 0.95);

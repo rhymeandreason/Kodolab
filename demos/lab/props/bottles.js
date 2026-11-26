@@ -107,8 +107,9 @@ export function makeReagentBottle(mat, { title = 'ISOPROPYL', line = 'ALCOHOL 91
   };
 }
 
-// Boston round dropper bottles: body radius, height of the straight side, pipette length below the neck
-const DROPPER = { 30: [1.67, 4.2, 4.5], 60: [2.05, 5.4, 5.8], 125: [2.6, 6.8, 7.8] };
+// Boston round dropper bottles: body radius, height of the straight side, pipette length below the neck,
+// neck outer radius (20-400 finish on 30 and 60 mL, 22-400 on 125)
+const DROPPER = { 30: [1.67, 4.2, 4.5, 0.66], 60: [2.05, 5.4, 5.8, 0.66], 125: [2.6, 6.8, 7.8, 0.73] };
 
 /** Dropper bottle, ml 30 (default, from OnionRoot) / 60 / 125: a Boston round glass bottle with a
  *  band label and a dropper standing in it, a rubber bulb on a glass pipe that reaches near the
@@ -117,7 +118,7 @@ const DROPPER = { 30: [1.67, 4.2, 4.5], 60: [2.05, 5.4, 5.8], 125: [2.6, 6.8, 7.
  *  seat. setSqueeze(0..1) squeezes the bulb, setFill(0..1) fills the pipe. color = the label bands;
  *  tint = the glass. */
 export function makeDropperBottle(mat, { ml = 30, title = '1 M HCl', line = 'HYDROCHLORIC ACID', note, color = '#e8a23a', liquidColor = 0xe6f2ff, liquidOpacity = 0.4, tint = '#eef6ff', bulb: bulbColor = '#24272e' } = {}) {
-  const [R, ys, PIPE] = DROPPER[ml] || DROPPER[30], k = R / 1.67, NECK = ys + 1.68 * k, rn = 0.66;
+  const [R, ys, PIPE, rn] = DROPPER[ml] || DROPPER[30], k = R / 1.67, NECK = ys + 1.68 * k;
   const g = new THREE.Group();
   const shell = mesh(new THREE.LatheGeometry([[0.001, 0.015], [R - 0.13, 0.015], [R, 0.2], [R, ys], [R - 0.24 * k, ys + 0.77 * k], [rn + 0.04, ys + 1.19 * k], [rn, NECK]].map(([r, y]) => V2(r, y)), 48),
     mat.make.glass({ color: tint, opacity: 0.28 }), { cast: false });
@@ -134,7 +135,7 @@ export function makeDropperBottle(mat, { ml = 30, title = '1 M HCl', line = 'HYD
   }));
   const dropper = new THREE.Group();
   dropper.position.y = NECK;
-  const collar = mesh(new THREE.CylinderGeometry(0.74, 0.74, 0.84, 32), mat.charcoal);
+  const collar = mesh(new THREE.CylinderGeometry(rn + 0.08, rn + 0.08, 0.84, 32), mat.charcoal);
   collar.position.y = 0.42;
   const bulb = mesh(new THREE.SphereGeometry(0.53, 24, 16), mat.make.physical({ color: toLinear(bulbColor), roughness: 0.45, clearcoat: 0.6 }));
   bulb.position.y = 1.47; bulb.scale.y = 1.6;
