@@ -80,8 +80,8 @@ Every one has the same shape: arc over the target, act (tilt, squeeze, dip), mov
 * **Callbacks are setters of progress**, and `onPose(u, stage, seconds)` carries channels the verb does not own (gel's tube cap, captions), so a scrub moves them too.
 * **Posed labs fit a verb to their window** with `durs` (stage seconds) and `v.along(x, marks)`.
 * **Chains (built).** `chain(...makers)` plays verbs back to back, each maker handed the pose the last one ended in; `pour`'s `clear` holds the spout high and back between pours, `to` returns somewhere other than the start, and `pivotPose` is the spout pivot for verbs on `makeVerb`. Egg's vinegar bottle (one bottle, three beakers) runs on one chain posed from `S.vin` through `along`.
-* **Two pipettes, two capabilities.** A micropipette (plunger, tip, set volume) and a transfer pipette (`bulb`: squeeze, stem fill, a drop that falls) share the motion skeleton, not the act. Two thin verbs on a shared segment helper, not one with branches. Move ecoli's into `verbs.js` when a second lab uses a bulb pipette (bloodtype and onion's droppers are the candidates).
-* **Segments are serial.** Concurrent motions (lift while filling) are packed into one segment by hand; parallel tracks would fix it. A verb that makes meshes (a drop, an ejected tip) has no dispose.
+* **Two pipettes, two capabilities (built).** A micropipette (plunger, tip, set volume) is `pipette`. Anything squeezed (`bulb`: a dropper, a transfer pipette, a nozzle bottle) is `drops`: optional draw, drops onto one or more points, the falls and ripples on the verb's own clock so they overlap the next squeeze, `lift` for a dropper that leaves its bottle, `onDrops` per point. Ecoli, onion and bloodtype run on it.
+* **Segments are serial.** Concurrent motions (lift while filling) are packed into one segment by hand; `drops` runs its falls off the clock in `after`, which is the pattern parallel tracks would generalise. `drops` has `dispose()` for its meshes; `pipette` (the ejected tip) does not yet.
 
 ## 5. Props cross scales; extract the copies first
 
@@ -107,7 +107,7 @@ The three.js versions match now, but labs are ES modules and components are clas
 
 2. ~~Define the scene contract; port one membrane level and host it in both `zoom.js` and a card.~~ Done: fly's White pump. Left: click-picking in the card host.
 
-3. ~~Capabilities and the first verbs, piloted across five labs.~~ Done (§4). Chains done. Left: parallel segments, the bulb pipette as a shared verb, then strawberry as data.
+3. ~~Capabilities and the first verbs, piloted across five labs.~~ Done (§4). Chains and `drops` done. Left: parallel segments, then strawberry as data.
 
 4. Add the `lab` template and point gen-app at lab requests.
 

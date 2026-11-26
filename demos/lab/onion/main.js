@@ -10,7 +10,7 @@ import {
   anim, moveTo, isInstant, newSession,
   disposeTree, toLinear,
   createStage, createMaterials, createInteraction, createLesson, createFollowCam, createIntro, chromeInsets, bindChrome,
-  makeBench, makeBeaker, makeHotPlate, makeWatchGlass, makeDropperBottle, makeSteam, drop,
+  makeBench, makeBeaker, makeHotPlate, makeWatchGlass, makeDropperBottle, makeSteam, drops as dropsVerb,
   makeOnion, makeScalpel, makePencil, makeSlide, makeCoverslip, makeFilterPaper, makeMicroscope,
   T, fmt,
 } from '../lab.js';
@@ -155,26 +155,15 @@ const glassSpot = () => world(B.glass, B.glass.anchors.floor).add(V3(0.3, 0.12, 
 const lyingInGlass = () => Q(0, 0.6, Math.PI / 2);
 
 /** Lift a bottle's dropper out, squeeze `n` drops onto world point `at` (its surface at world y
- *  `surfY()`), calling onDrop(i) as each lands, and stand the dropper back in its bottle. */
-async function drops(bottle, n, at, surfY, color, onDrop = () => {}) {
-  const d = bottle.dropper, tip = bottle.anchors.tip;
-  root.attach(d);
-  const home = d.position.clone(), up = home.clone().add(V3(0, 6, 0));
-  const over = at.clone().add(V3(0, 2.2 - tip.y, 0));
-  const dropMat = mat.make.liquid(hex(color), 0.85);
-  await moveTo(d, { pos: up, dur: 0.5 });
-  bottle.setFill(0.8);
-  await moveTo(d, { pos: over, dur: 0.9, arc: 3 });
-  for (let i = 0; i < n; i++) {
-    await anim(0.14, (e, t) => bottle.setSqueeze(Math.sin(Math.PI * t)), Ease.linear);
-    bottle.setFill(0.8 * (1 - (i + 1) / n));
-    drop(root, dropMat, d.localToWorld(tip.clone()), surfY()).then(() => onDrop(i));
-    await anim(0.2, () => {}, Ease.linear);
-  }
-  await anim(0.4, () => {}, Ease.linear);
-  await moveTo(d, { pos: up, dur: 0.9, arc: 3 });
-  await moveTo(d, { pos: home, dur: 0.5 });
-  bottle.group.attach(d);
+ *  `surfY()`), and stand the dropper back in its bottle. onDrops(c) poses drops landed so far. */
+async function drops(bottle, n, at, surfY, color, onDrops = () => {}) {
+  const m = mat.make.liquid(hex(color), 0.85);
+  const v = dropsVerb(bottle, {
+    move: bottle.dropper, lift: { parent: root, up: 6 }, at: { at: at.clone().add(V3(0, 2.2, 0)), toY: surfY, n },
+    idle: bottle.fill ?? 0, charge: 0.8, fill: (f) => bottle.setFill(f), material: m, onDrops: (c) => onDrops(c[0]),
+  });
+  await v.run();
+  v.dispose(); m.dispose();
 }
 
 // =========================================================================
@@ -201,7 +190,7 @@ async function acid() {
   const { glass } = B, L = glass.liquid;
   L.setColor(ACID.color);
   await drops(B.acid, 6, world(glass, glass.anchors.floor), () => L.surfaceY(), ACID.color,
-    (i) => anim(0.3, (e) => L.setLevel(ACID.level * (i + e) / 6)));
+    (c) => L.setLevel(ACID.level * c / 6));
   L.setLevel(ACID.level);
 }
 
@@ -229,7 +218,7 @@ async function stain(key) {
   slide.group.attach(onion.tip);
   // a few drops of stain on it
   const top = () => world(slide, V3(0, slide.thickness, 0)).y;
-  await drops(bottle, 3, slideSpot(), top, C.liquid, (i) => anim(0.35, (e) => slide.setDrop((i + e) / 3, hex(C.liquid)), Ease.out));
+  await drops(bottle, 3, slideSpot(), top, C.liquid, (c) => slide.setDrop(c / 3, hex(C.liquid)));
   slide.setDrop(1, hex(C.liquid));
   // two minutes: the meristem darkens most
   await countdown(120, 3, (k) => onion.setTip(hex(C.tip), k));

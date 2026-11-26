@@ -18,6 +18,7 @@
  *   volume   liquid with a wall profile (levelAt)  amounts in mL
  *   liquid   liquid                                receive a pour
  *   pipette  setPlunger, setFill, setTip           micropipette (props/micropipette.js)
+ *   bulb     setSqueeze                            drops: a dropper, transfer pipette, nozzle bottle
  * Amounts are real units (mL; a pipette's own set volume). A pour's tilt comes from the source's
  * liquid level: the angle at which the surface reaches the spout, so it tips further as it empties. */
 import * as THREE from 'three';
@@ -32,6 +33,7 @@ const CAPS = {
   spout: (p) => !!(p.anchors && p.anchors.spout),
   liquid: (p) => !!p.liquid,
   volume: (p) => !!(p.liquid && p.liquid.levelAt && p.liquid.volumeAt(1e3) > 0),
+  bulb: (p) => typeof p.setSqueeze === 'function',
   pipette: (p) => typeof p.setPlunger === 'function' && typeof p.setFill === 'function' && typeof p.setTip === 'function',
 };
 export const can = (prop, cap) => !!prop && CAPS[cap](prop);
@@ -223,6 +225,120 @@ export function chain(...makers) {
   }, Ease.linear);
   return { name: 'chain', parts, dur, stages, pose, stage, run, along };
 }
+
+/* ---------- drops: a squeeze bulb (dropper, transfer pipette, nozzle bottle) ---------- */
+
+/** Drops from a squeezed tip onto one or more points, optionally drawing first. Capability: a
+ *  squeeze (tool.setSqueeze, or `squeeze`); the fill is the lab's call (`fill`), since a stem in cm
+ *  and a pipe in 0..1 are different props. Options:
+ *   move      the Object3D that moves (tool.group); tip: its tip, local (tool.anchors.tip)
+ *   lift      { parent, up }: re-parent move to parent (keeping its world pose) and lift it up cm
+ *             first; it goes back in its own parent, where it began, at the end (a dropper's bottle)
+ *   quat      how it is held while dropping (default: as it starts)
+ *   draw      { above, into }: world points for the tip; it dips, squeezes and releases to fill
+ *   at        [{ at, toY, n }] or one: the tip's release point (world), the surface's world y
+ *             (number or function, read each pose) and drops there (n, default 1)
+ *   above     cm over each point to arrive at before lowering to it (0: arrive at it)
+ *   charge    how full it is when the drops start, if it does not draw (0..1); idle: how full
+ *             before it starts (default charge), for a dropper that fills as it leaves its bottle
+ *   fill(f)   0..1 of a full draw; squeeze(k) 0..1; material: the drop's; ripple: its ring's radius, cm
+ *   onDrops(c) per point, drops landed so far, each ramping 0 → 1 over `land` s after it lands
+ *   hop(d)    [seconds, arc] for the move between points d cm apart (default: as the first move)
+ *   onPoint(i) the point it is moving to or dropping on, -1 before and after
+ *   rest      where it ends ({ pos, quat }, default where it started; false stays put after rising
+ *             `above`) · arc (3) · pulse: { squeeze, gap } s
+ * The drops and their ripples run on the verb's clock, so they overlap the next squeeze and still
+ * pose from u alone. Positions are in move's parent space, or lift.parent's; neither should carry a
+ * transform (hands.js's rule). */
+export function drops(tool, { move = tool.group, tip = tool.anchors.tip, lift = null, quat = null, draw = null, at, above = 0,
+  charge = 1, idle = null, fill = null, squeeze = null, ripple = 2.2, material, onDrops = null, rest = null, arc = 3, land = 0.3,
+  pulse = { squeeze: 0.14, gap: 0.2 }, fall = 0.38, hop = null, onPoint = null } = {}) {
+  need('drops', tool, squeeze ? [] : ['bulb'], 'tool');
+  squeeze = squeeze || ((k) => tool.setSqueeze(k));
+  const pts = (Array.isArray(at) ? at : [at]).map((p) => (p.isVector3 ? { at: p } : p));
+  const own = move.parent, local0 = poseOf(move);
+  const space = lift ? lift.parent : own;
+  // where it starts, in the space it moves in
+  move.updateMatrixWorld(true); space.updateMatrixWorld(true);
+  const m = space.matrixWorld.clone().invert().multiply(move.matrixWorld), h0 = { pos: new THREE.Vector3(), quat: new THREE.Quaternion() };
+  m.decompose(h0.pos, h0.quat, new THREE.Vector3());
+  const q = quat ? quat.clone() : h0.quat.clone();
+  const byTip = (p, qq = q) => ({ pos: p.clone().sub(tip.clone().applyQuaternion(qq)), quat: qq });
+
+  const segs = [], rel = [];   // rel: { t, pt, from, y } a drop leaves the tip at time t
+  let cur = h0, t = 0, r = draw ? 0 : charge;
+  const total = pts.reduce((a, p) => a + (p.n || 1), 0);
+  const push = (sg) => { segs.push(sg); t += sg.dur; };
+  const go = (stage, b, dur, a = 0) => { push({ stage, dur, apply: tween(move, cur, b, a) }); cur = b; };
+  const D = draw ? 1 : charge, per = D / total;
+
+  if (lift) go('lift', { pos: h0.pos.clone().add(new THREE.Vector3(0, lift.up, 0)), quat: h0.quat }, 0.5);
+  if (draw) {
+    go('draw', byTip(draw.above, cur.quat), 0.7, arc);
+    go('draw', byTip(draw.into, cur.quat), 0.35);
+    push({ stage: 'draw', dur: 0.4, apply: (e, k) => { squeeze(Math.sin(Math.PI * k)); fill?.(e); } });
+    go('draw', byTip(draw.above, cur.quat), 0.35);
+  }
+  const pt0 = [];
+  pts.forEach((p, i) => {
+    const over = p.at.clone().add(new THREE.Vector3(0, above, 0));
+    pt0.push(t);
+    const [d, a] = i && hop ? hop(byTip(over).pos.distanceTo(cur.pos)) : [above ? 0.7 : 0.9, arc];
+    go('move', byTip(over), d, a);
+    if (above) go('move', byTip(p.at), 0.3);
+    for (let k = 0; k < (p.n || 1); k++) {
+      const r0 = r; r -= per;
+      rel.push({ t: t + pulse.squeeze / 2, pt: i, from: p.at.clone(), toY: p.toY });
+      push({ stage: 'drops', dur: pulse.squeeze, ease: Ease.linear, apply: (e, kk) => { squeeze(Math.sin(Math.PI * kk)); fill?.(lerp(r0, r0 - per, kk)); } });
+      push({ stage: 'drops', dur: pulse.gap, apply: () => {} });
+    }
+  });
+  const tail = Math.max(0, ...rel.map((d) => d.t + fall + land)) - t;   // let the last drop land
+  if (rest === false && !pts.length) { /* a draw alone ends where it rose to */ } else if (rest === false) {
+    go('rest', { pos: cur.pos.clone().add(new THREE.Vector3(0, Math.max(above, 1.2), 0)), quat: cur.quat }, Math.max(0.3, tail));
+  } else if (lift) {
+    push({ stage: 'rest', dur: Math.max(0.4, tail), apply: () => {} });
+    go('rest', { pos: h0.pos.clone().add(new THREE.Vector3(0, lift.up, 0)), quat: h0.quat }, 0.9, arc);
+    go('rest', rest || h0, 0.5);
+  } else {
+    go('rest', rest || h0, Math.max(0.8, tail), arc);
+  }
+
+  const dropsM = rel.map(() => { const d = new THREE.Mesh(DROP, material); d.visible = false; space.add(d); return d; });
+  const rings = (ripple > 0 ? rel : []).map(() => {
+    const g = new THREE.Mesh(RING, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.8, depthWrite: false, side: THREE.DoubleSide }));
+    g.userData.noSketch = true; g.rotation.x = -Math.PI / 2; g.renderOrder = 6; g.visible = false; space.add(g); return g;
+  });
+  const yOf = (d) => (typeof d.toY === 'function' ? d.toY() : d.toY);
+  const reset = () => {
+    if (lift && move.parent !== own) own.add(move);
+    if (lift) { move.position.copy(local0.pos); move.quaternion.copy(local0.quat); }
+    else { move.position.copy(h0.pos); move.quaternion.copy(h0.quat); }
+    squeeze(0); fill?.(draw ? 0 : idle ?? charge);
+    dropsM.forEach((d) => { d.visible = false; }); rings.forEach((g) => { g.visible = false; });
+  };
+  if (lift) segs[0].apply = ((a) => (e, k) => { if (move.parent !== space) space.attach(move); if (!draw) fill?.(charge); a(e, k); })(segs[0].apply);
+  const after = (u, st, tt) => {
+    const c = pts.map(() => 0);
+    rel.forEach((d, i) => {
+      const k = (tt - d.t) / fall, y = yOf(d);
+      const dm = dropsM[i], rg = rings[i] || null;
+      dm.visible = k >= 0 && k < 1;
+      if (dm.visible) { const e = Ease.in(k); dm.position.set(d.from.x, lerp(d.from.y, y, e), d.from.z); dm.scale.set(1, 1 + 0.5 * e, 1); }
+      const kr = (tt - d.t - fall) / 0.8;
+      if (rg) rg.visible = kr >= 0 && kr < 1;
+      if (rg?.visible) { const e = Ease.out(kr); rg.position.set(d.from.x, y + 0.01, d.from.z); rg.scale.setScalar(0.15 + ripple * e); rg.material.opacity = 0.8 * (1 - e); }
+      c[d.pt] += clamp((tt - d.t - fall) / land);
+    });
+    onDrops?.(c);
+    if (onPoint) { let k = -1; while (k + 1 < pt0.length && tt >= pt0[k + 1]) k++; onPoint(u >= 1 ? -1 : k); }
+    // back in its own parent at the very end, so the scene graph is as it began
+    if (lift && u >= 1 && move.parent !== own) own.attach(move);
+  };
+  return Object.assign(makeVerb('drops', segs, reset, after), { obj: move, dispose() { [...dropsM, ...rings].forEach((x) => { x.parent?.remove(x); }); rings.forEach((g) => g.material.dispose()); } });
+}
+const DROP = new THREE.SphereGeometry(0.17, 14, 10);
+const RING = new THREE.RingGeometry(0.9, 1, 48);
 
 /* ---------- pipette ---------- */
 

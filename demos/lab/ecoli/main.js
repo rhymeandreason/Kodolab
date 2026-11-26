@@ -9,7 +9,7 @@ import * as THREE from 'three';
 import {
   V3, Q, clamp, lerp, Ease,
   rand, newSession, anim, wait, moveTo,
-  disposeTree, toast, mesh, carry, makeVerb, tween, poseOf,
+  disposeTree, toast, mesh, carry, drops,
   createStage, createMaterials, createInteraction, createLesson, createFollowCam, createZoom, createIntro, chromeInsets, bindChrome,
   makeBench, makeMicroTube, makeTubeRack, makeReagentBottle, makeIceBath, makeWaterBath,
   makeAgarPlate, makeBenchCard, makePipette, makeLoop, makeToolHolder, makeWasteBin, makeUvLamp,
@@ -195,56 +195,28 @@ const pipRest = () => POS.pipHolder.clone().add(V3(0, 0.3, 0));
 const loopRest = () => POS.loopHolder.clone().add(V3(0, 0.3, 0));
 const PIP_FLUID = 3.2;   // cm of stem a full draw fills (pipette space)
 
-/* The transfer pipette's verb: a squeeze bulb, not a micropipette (verbs.js pipette), so it reads
-   setSqueeze and setFluid off the prop. One verb per half, built just before it runs, since the
-   dispense starts from wherever the draw left the pipette and its colour.
-     from: { x, z, surfY, topY, color, onDraw(e) }    tip to surfY, squeeze, release: the stem fills
-     to:   { x, z, atY, toY, onLand(f) }               a drop falls from atY to toY, then lands
-   onDraw and onLand are setters of progress, called every pose (0 before their stage). */
-function squeezePipette(pip, { from = null, to = null }) {
-  const g = pip.group, h0 = poseOf(g), q = h0.quat;
-  const fill0 = pip.fluid.visible ? pip.fluid.scale.y : 0, sq0 = pip.squeeze, c0 = pip.fluid.material.color.clone();
-  const P = (x, y, z) => ({ pos: V3(x, y, z), quat: q });
-  const segs = [];
-  let cur = h0, fd = 0, fl = 0, drop = null;
-  const go = (stage, b, dur, arc = 0) => { segs.push({ stage, dur, apply: tween(g, cur, b, arc) }); cur = b; };
-
-  if (from) {
-    const { x, z } = from, up = P(x, from.topY + 1.5, z);
-    go('draw', up, 0.7, 3);
-    go('draw', P(x, from.surfY - 0.5, z), 0.35);
-    segs.push({ stage: 'draw', dur: 0.4, apply: (e, k) => {
-      pip.fluid.material.color.set(from.color);
-      pip.setSqueeze(Math.sin(Math.PI * k)); pip.setFluid(PIP_FLUID * e); fd = e;
-    } });
-    go('draw', up, 0.35);
-  }
-  if (to) {
-    const { x, z, atY, toY } = to, up = P(x, atY + 1.2, z), fill = from ? PIP_FLUID : fill0;
-    drop = mesh(new THREE.SphereGeometry(0.22, 14, 10), mat.make.physical({ color: from ? new THREE.Color(from.color) : c0.clone(), transparent: true, opacity: 0.85, roughness: 0.05, clearcoat: 1 }), { cast: false });
-    drop.visible = false;
-    root.add(drop);
-    go('dispense', up, 0.7, 3);
-    go('dispense', P(x, atY, z), 0.3);
-    segs.push({ stage: 'dispense', dur: 0.3, ease: Ease.linear, apply: (e, k) => {
-      pip.setSqueeze(Math.sin(Math.PI * k)); pip.setFluid(fill * (1 - Ease.inOut(k)));
-      drop.visible = k < 1; drop.position.set(x, lerp(atY - 0.1, toY, Ease.in(k)), z);
-    } });
-    const low = cur;
-    segs.push({ stage: 'land', dur: 0.45, apply: (e, k) => { tween(g, low, up)(Ease.inOut(clamp(k / 0.67))); fl = e; } });
-  }
-  const reset = () => {
-    g.position.copy(h0.pos); g.quaternion.copy(q);
-    pip.setSqueeze(sq0); pip.setFluid(fill0); pip.fluid.material.color.copy(c0);
-    if (drop) drop.visible = false;
-    fd = 0; fl = 0;
-  };
-  return makeVerb('squeezePipette', segs, reset, () => { from?.onDraw?.(fd); to?.onLand?.(fl); });
+/* The transfer pipette is a squeeze bulb (verbs.js drops). Draw and dispense are separate verbs,
+   built just before each runs, since a cap opens between them. onDraw and onLand are setters of
+   progress. */
+async function pipDraw({ x, z, surfY, topY, color, onDraw }) {
+  const pip = B.pip, c0 = pip.fluid.material.color.clone();
+  await drops(pip, {
+    draw: { above: V3(x, topY + 1.5, z), into: V3(x, surfY - 0.5, z) }, at: [], rest: false,
+    fill: (f) => { pip.fluid.material.color.copy(f > 0 ? new THREE.Color(color) : c0); pip.setFluid(PIP_FLUID * f); onDraw?.(f); },
+  }).run();
 }
-/** Draw liquid up from a surface at (x, z): tip down to surfY, squeeze, release. */
-const pipDraw = (from) => squeezePipette(B.pip, { from }).run();
 /** A drop falls from the tip at atY onto toY; onLand(f) poses what it lands in. */
-const pipDispense = (to) => squeezePipette(B.pip, { to }).run();
+async function pipDispense({ x, z, atY, toY, onLand }) {
+  const pip = B.pip;
+  const m = mat.make.physical({ color: pip.fluid.material.color.clone(), transparent: true, opacity: 0.85, roughness: 0.05, clearcoat: 1 });
+  const v = drops(pip, {
+    at: { at: V3(x, atY, z), toY }, above: 1.2, charge: pip.fluid.visible ? pip.fluid.scale.y / PIP_FLUID : 0,
+    fill: (f) => pip.setFluid(PIP_FLUID * f), material: m, onDrops: (c) => onLand?.(c[0]), rest: false, ripple: 0,
+    pulse: { squeeze: 0.3, gap: 0 },
+  });
+  await v.run();
+  v.dispose(); m.dispose();
+}
 /** Leave a used tool lying in the waste bin (a new copy), and bring a fresh one up from its holder. */
 function binCopy(makeCopy) {
   const c = makeCopy();

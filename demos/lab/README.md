@@ -97,7 +97,7 @@ Colours that carry meaning in the experiment (cup A's line on the chart, a stain
 | `zoom.js` | zoom levels: live circles, lens transition, a camera and labels per level | Strawberry |
 | `intro.js` | the intro card, and `createPropArt` (a prop turning on its own renderer) | Ecoli |
 | `microscope.js` | the microscope view: eyepiece, objectives, focus, light, panning, scale bar, and a side panel either side for the lab. The lab draws its specimen into `view.scene` in µm (Onion's squash, Calf's blood slides) | OnionRoot |
-| `verbs.js` | actions as pose functions of progress: `pour` (mL, tilt from the level), `pipette` (micropipette), `chain` (one prop through several verbs), `makeVerb` for a lab's own; `v.pose(u)`, `v.run()`, `v.along(x, marks)` | Strawberry, Egg, Photosynthesis, Gel, Ecoli |
+| `verbs.js` | actions as pose functions of progress: `pour` (mL, tilt from the level), `pipette` (micropipette), `drops` (dropper, transfer pipette, nozzle bottle), `chain` (one prop through several verbs), `makeVerb` for a lab's own; `v.pose(u)`, `v.run()`, `v.along(x, marks)` | Strawberry, Egg, Photosynthesis, Gel, Ecoli, Onion, Bloodtype |
 | `hands.js` | the older tweened actions (carry, dropIn, the micropipette steps); move a caller to `verbs.js` when you touch it | Calf, Catalase, Pigments, Dpip, Ecoli (carry) |
 | `page.js` | the page around a lab: head (import map, fonts, icons, lab.css) and chrome (topbar, procedure panel, info modal, intro frame), so a lab page holds only its content | new |
 | `chrome.js` | `chromeInsets` (the camera's free area) and `bindChrome` (view and restart buttons, `window.LAB`) | new |

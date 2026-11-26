@@ -8,7 +8,7 @@
  * restarts the lab. */
 import * as THREE from 'three';
 import {
-  V3, Q, lerp, Ease, worldOf, anim, moveTo, isInstant, newSession, dropIn, drop,
+  V3, Q, lerp, Ease, worldOf, anim, moveTo, isInstant, newSession, dropIn, drops,
   disposeTree, toast, createStage, createMaterials, createInteraction, createLesson, createFollowCam,
   createIntro, chromeInsets, bindChrome, PHONE, T, fmt,
 } from '../lab.js';
@@ -100,38 +100,26 @@ function rebuild() {
 // =========================================================================
 // Actions
 // =========================================================================
-/** Place a bottle so its nozzle point sits at `tip`, tilted `theta` about z. */
-function poseByTip(b, tip, theta) {
-  b.group.quaternion.copy(Q(0, 0, theta));
-  b.group.position.copy(tip).sub(b.anchors.tip.clone().applyQuaternion(b.group.quaternion));
-}
-/** One drop from a bottle into each listed well, [i, j], then back home. */
+/** One drop from a bottle into each listed well, [i, j], then back home, held nozzle-down. */
 async function dropInto(b, wells, kind) {
-  const g = b.group, home = g.position.clone();
-  let tip = worldOf(g, b.anchors.tip), theta = 0;
-  const go = (to, th, dur, arc = 2) => {
-    const a = tip.clone(), t0 = theta;
-    return anim(dur, (e) => {
-      const p = a.clone().lerp(to, e); p.y += Math.sin(Math.PI * e) * arc;
-      poseByTip(b, p, lerp(t0, th, e));
-    }).then(() => { tip = to.clone(); theta = th; });
-  };
-  for (const [i, j] of wells) {
-    const w = wellPos(i, j), over = w.clone().add(V3(0, 2.4, 0));
-    focusWell(i, j);
-    await go(over, TILT, tip.distanceTo(over) > 12 ? 0.8 : 0.45, tip.distanceTo(over) > 12 ? 3 : 1);
-    await anim(0.15, (e) => g.scale.set(1 - 0.08 * e, 1, 1 - 0.08 * e));
-    const fall = drop(root, kind === 'blood' ? B.dropMat.blood : B.dropMat[WELLS[j]], over.clone().add(V3(0, -0.2, 0)), w.y + 0.05);
-    anim(0.2, (e) => g.scale.set(0.92 + 0.08 * e, 1, 0.92 + 0.08 * e));
-    await fall;
-    const s = S.wells[i][j], tw = B.trays[i].wells[j];
-    if (kind === 'blood') s.blood = true; else s.serum = true;
-    const a0 = kind === 'blood' ? 0 : 0.6, a1 = kind === 'blood' ? 0.6 : 0.8;
-    await anim(0.3, (e) => tw.set({ blood: s.blood, serum: s.serum, amount: lerp(a0, a1, e) }), Ease.out);
-  }
-  const homeTip = home.clone().add(b.anchors.tip);
-  await go(homeTip, 0, 0.8, 3);
-  g.position.copy(home); g.quaternion.identity();
+  const g = b.group, blood = kind === 'blood';
+  const before = wells.map(([i, j]) => ({ ...S.wells[i][j] }));
+  const v = drops(b, {
+    quat: Q(0, 0, TILT), material: blood ? B.dropMat.blood : B.dropMat[WELLS[wells[0][1]]],
+    at: wells.map(([i, j]) => { const w = wellPos(i, j); return { at: w.clone().add(V3(0, 2.4, 0)), toY: w.y + 0.05 }; }),
+    squeeze: (k) => g.scale.set(1 - 0.08 * k, 1, 1 - 0.08 * k), pulse: { squeeze: 0.35, gap: 0.55 }, fall: 0.38,
+    hop: (d) => (d > 12 ? [0.8, 3] : [0.45, 1]), arc: 2,
+    onPoint: (k) => { if (k >= 0) focusWell(...wells[k]); },
+    onDrops: (c) => c.forEach((x, k) => {
+      const [i, j] = wells[k], s = S.wells[i][j];
+      if (blood) s.blood = before[k].blood || x > 0; else s.serum = before[k].serum || x > 0;
+      const a0 = blood ? 0 : 0.6, a1 = blood ? 0.6 : 0.8;
+      if (x > 0) B.trays[i].wells[j].set({ blood: s.blood, serum: s.serum, amount: lerp(a0, a1, Ease.out(x)) });
+      else if (!before[k][kind === 'blood' ? 'blood' : 'serum']) B.trays[i].wells[j].set({ blood: s.blood, serum: s.serum, amount: s.blood ? 0.6 : 0 });
+    }),
+  });
+  await v.run();
+  v.dispose();
 }
 
 async function actBlood(key) {
