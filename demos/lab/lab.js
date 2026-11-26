@@ -17,6 +17,7 @@ export { createZoom } from './zoom.js';
 export { createMicroscopeView, OBJECTIVES } from './microscope.js';
 export { createIntro, createPropArt } from './intro.js';
 export { pourPose, carry, dropIn, takeTip, pipetteDraw, pipetteDispense, ejectTip } from './hands.js';
+export { pour, pipette, can, dropPlan, makeVerb, tween, poseOf } from './verbs.js';
 export { chromeInsets, bindChrome, PHONE } from './chrome.js';
 export { toast, ensureEl, uiRoot, stripTags, THEMES, setTheme, getTheme, themeColor } from './ui.js';
 

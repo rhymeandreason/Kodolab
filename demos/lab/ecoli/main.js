@@ -9,7 +9,7 @@ import * as THREE from 'three';
 import {
   V3, Q, clamp, lerp, Ease,
   rand, newSession, anim, wait, moveTo,
-  disposeTree, toast, mesh, carry,
+  disposeTree, toast, mesh, carry, makeVerb, tween, poseOf,
   createStage, createMaterials, createInteraction, createLesson, createFollowCam, createZoom, createIntro, chromeInsets, bindChrome,
   makeBench, makeMicroTube, makeTubeRack, makeReagentBottle, makeIceBath, makeWaterBath,
   makeAgarPlate, makeBenchCard, makePipette, makeLoop, makeToolHolder, makeWasteBin, makeUvLamp,
@@ -195,34 +195,56 @@ const pipRest = () => POS.pipHolder.clone().add(V3(0, 0.3, 0));
 const loopRest = () => POS.loopHolder.clone().add(V3(0, 0.3, 0));
 const PIP_FLUID = 3.2;   // cm of stem a full draw fills (pipette space)
 
-/** Squeeze the bulb and let it go. */
-function squeeze(k, dur = 0.3) {
-  return anim(dur, (e, t) => B.pip.setSqueeze(Math.sin(Math.PI * t) * k), Ease.linear);
+/* The transfer pipette's verb: a squeeze bulb, not a micropipette (verbs.js pipette), so it reads
+   setSqueeze and setFluid off the prop. One verb per half, built just before it runs, since the
+   dispense starts from wherever the draw left the pipette and its colour.
+     from: { x, z, surfY, topY, color, onDraw(e) }    tip to surfY, squeeze, release: the stem fills
+     to:   { x, z, atY, toY, onLand(f) }               a drop falls from atY to toY, then lands
+   onDraw and onLand are setters of progress, called every pose (0 before their stage). */
+function squeezePipette(pip, { from = null, to = null }) {
+  const g = pip.group, h0 = poseOf(g), q = h0.quat;
+  const fill0 = pip.fluid.visible ? pip.fluid.scale.y : 0, sq0 = pip.squeeze, c0 = pip.fluid.material.color.clone();
+  const P = (x, y, z) => ({ pos: V3(x, y, z), quat: q });
+  const segs = [];
+  let cur = h0, fd = 0, fl = 0, drop = null;
+  const go = (stage, b, dur, arc = 0) => { segs.push({ stage, dur, apply: tween(g, cur, b, arc) }); cur = b; };
+
+  if (from) {
+    const { x, z } = from, up = P(x, from.topY + 1.5, z);
+    go('draw', up, 0.7, 3);
+    go('draw', P(x, from.surfY - 0.5, z), 0.35);
+    segs.push({ stage: 'draw', dur: 0.4, apply: (e, k) => {
+      pip.fluid.material.color.set(from.color);
+      pip.setSqueeze(Math.sin(Math.PI * k)); pip.setFluid(PIP_FLUID * e); fd = e;
+    } });
+    go('draw', up, 0.35);
+  }
+  if (to) {
+    const { x, z, atY, toY } = to, up = P(x, atY + 1.2, z), fill = from ? PIP_FLUID : fill0;
+    drop = mesh(new THREE.SphereGeometry(0.22, 14, 10), mat.make.physical({ color: from ? new THREE.Color(from.color) : c0.clone(), transparent: true, opacity: 0.85, roughness: 0.05, clearcoat: 1 }), { cast: false });
+    drop.visible = false;
+    root.add(drop);
+    go('dispense', up, 0.7, 3);
+    go('dispense', P(x, atY, z), 0.3);
+    segs.push({ stage: 'dispense', dur: 0.3, ease: Ease.linear, apply: (e, k) => {
+      pip.setSqueeze(Math.sin(Math.PI * k)); pip.setFluid(fill * (1 - Ease.inOut(k)));
+      drop.visible = k < 1; drop.position.set(x, lerp(atY - 0.1, toY, Ease.in(k)), z);
+    } });
+    const low = cur;
+    segs.push({ stage: 'land', dur: 0.45, apply: (e, k) => { tween(g, low, up)(Ease.inOut(clamp(k / 0.67))); fl = e; } });
+  }
+  const reset = () => {
+    g.position.copy(h0.pos); g.quaternion.copy(q);
+    pip.setSqueeze(sq0); pip.setFluid(fill0); pip.fluid.material.color.copy(c0);
+    if (drop) drop.visible = false;
+    fd = 0; fl = 0;
+  };
+  return makeVerb('squeezePipette', segs, reset, () => { from?.onDraw?.(fd); to?.onLand?.(fl); });
 }
 /** Draw liquid up from a surface at (x, z): tip down to surfY, squeeze, release. */
-async function pipDraw(x, z, surfY, topY, color) {
-  const g = B.pip.group;
-  await moveTo(g, { pos: V3(x, topY + 1.5, z), dur: 0.7, arc: 3 });
-  await moveTo(g, { pos: V3(x, surfY - 0.5, z), dur: 0.35 });
-  B.pip.fluid.material.color.set(color);
-  await Promise.all([squeeze(1, 0.4), anim(0.4, (e) => B.pip.setFluid(PIP_FLUID * e))]);
-  await moveTo(g, { pos: V3(x, topY + 1.5, z), dur: 0.35 });
-}
-/** A drop falls from the tip at atY onto toY; onLand runs as it lands. */
-async function pipDispense(x, z, atY, toY, onLand) {
-  const g = B.pip.group;
-  await moveTo(g, { pos: V3(x, atY + 1.2, z), dur: 0.7, arc: 3 });
-  await moveTo(g, { pos: V3(x, atY, z), dur: 0.3 });
-  const d = mesh(new THREE.SphereGeometry(0.22, 14, 10), mat.make.physical({ color: B.pip.fluid.material.color.clone(), transparent: true, opacity: 0.85, roughness: 0.05, clearcoat: 1 }), { cast: false });
-  d.position.set(x, atY - 0.1, z);
-  root.add(d);
-  squeeze(1, 0.3);
-  anim(0.3, (e) => B.pip.setFluid(PIP_FLUID * (1 - e)));
-  await anim(0.3, (e) => { d.position.y = lerp(atY - 0.1, toY, e); }, Ease.in);
-  root.remove(d); d.geometry.dispose(); d.material.dispose();
-  if (onLand) onLand();
-  await moveTo(g, { pos: V3(x, atY + 1.2, z), dur: 0.3 });
-}
+const pipDraw = (from) => squeezePipette(B.pip, { from }).run();
+/** A drop falls from the tip at atY onto toY; onLand(f) poses what it lands in. */
+const pipDispense = (to) => squeezePipette(B.pip, { to }).run();
 /** Leave a used tool lying in the waste bin (a new copy), and bring a fresh one up from its holder. */
 function binCopy(makeCopy) {
   const c = makeCopy();
@@ -272,11 +294,20 @@ const cap = (tube, open, dur = 0.35) => { const a = tube.capOpen; return anim(du
 function bottleCap(b, open) {
   return moveTo(b.cap, { pos: open ? V3(2.8, 0.5, 1.4) : V3(0, 9.9, 0), dur: 0.55, arc: 2 });
 }
-const level = (tube, cm, dur = 0.45) => { const a = tube.liquid.level; return anim(dur, (e) => tube.liquid.setLevel(lerp(a, cm, e))); };
 function tint(tube, color, dur = 0.6) {
   const c0 = new THREE.Color(tube.liquid.mesh.material.color), c1 = new THREE.Color(color);
   const c = new THREE.Color();
   return anim(dur, (e) => tube.liquid.setColor(c.copy(c0).lerp(c1, e)));
+}
+/** onLand for a drop into a tube: level and colour from where they are now to cm and color; S.micro
+    reaches micro as the + tube's drop lands. snap: the colour changes at once, as a clear reagent does. */
+function filling(tube, cm, color, micro, snap = false) {
+  const l0 = tube.liquid.level, c0 = new THREE.Color(tube.liquid.mesh.material.color), c1 = new THREE.Color(color), m0 = S.micro, c = new THREE.Color();
+  return (f) => {
+    tube.liquid.setLevel(lerp(l0, cm, f));
+    tube.liquid.setColor(c.copy(c0).lerp(c1, snap ? (f > 0 ? 1 : 0) : f));
+    if (tube === B.plus) S.micro = f > 0 ? micro : m0;
+  };
 }
 const SLOTS = {
   rack: () => B.rack.holes.map((h) => POS.rack.clone().add(h)),
@@ -309,13 +340,10 @@ async function actCacl2() {
   const b = B.cacl2, bp = b.group.position;
   await bottleCap(b, true);
   for (const tube of [B.plus, B.minus]) {
-    await pipDraw(bp.x, bp.z, b.liquid.surfaceY(), 10, COL.cacl2);
+    await pipDraw({ x: bp.x, z: bp.z, surfY: b.liquid.surfaceY(), topY: 10, color: COL.cacl2 });
     const oc = cap(tube, true);
-    const tp = tube.group.position;
-    await pipDispense(tp.x, tp.z, tubeTop(tube) - 0.4, tp.y + Math.max(0.5, tube.liquid.level + 0.2), () => {
-      tube.liquid.setColor(hex(COL.cacl2)); level(tube, 2.3);
-      if (tube === B.plus) S.micro = 1;
-    });
+    const tp = tube.group.position, fill = filling(tube, 2.3, COL.cacl2, 1, true);
+    await pipDispense({ x: tp.x, z: tp.z, atY: tubeTop(tube) - 0.4, toY: tp.y + Math.max(0.5, tube.liquid.level + 0.2), onLand: fill });
     await oc; cap(tube, false);
   }
   await Promise.all([discardPipette(), bottleCap(b, false)]);
@@ -385,13 +413,10 @@ async function actRecover() {
   const b = B.lb, bp = b.group.position;
   await Promise.all([both('rack', 1.4), bottleCap(b, true)]);
   for (const tube of [B.plus, B.minus]) {
-    await pipDraw(bp.x, bp.z, b.liquid.surfaceY(), 10, COL.lb);
+    await pipDraw({ x: bp.x, z: bp.z, surfY: b.liquid.surfaceY(), topY: 10, color: COL.lb });
     const oc = cap(tube, true);
-    const tp = tube.group.position;
-    await pipDispense(tp.x, tp.z, tubeTop(tube) - 0.4, tp.y + tube.liquid.level, () => {
-      level(tube, 4.0, 0.5); tint(tube, COL.recovered, 0.7);
-      if (tube === B.plus) S.micro = 6;
-    });
+    const tp = tube.group.position, fill = filling(tube, 4.0, COL.recovered, 6);
+    await pipDispense({ x: tp.x, z: tp.z, atY: tubeTop(tube) - 0.4, toY: tp.y + tube.liquid.level, onLand: fill });
     await oc; cap(tube, false);
     if (tube === B.plus) await discardPipette();   // a fresh pipette for each tube
   }
@@ -409,10 +434,10 @@ async function actPlate() {
   for (let i = 0; i < 4; i++) {
     const tube = PLATES[i].src === 'plus' ? B.plus : B.minus, p = plates[i], tp = tube.group.position, pp = p.group.position;
     await cap(tube, true, 0.3);
-    await pipDraw(tp.x, tp.z, tube.liquid.surfaceY(), tubeTop(tube), COL.recovered);
-    level(tube, tube.liquid.level - 0.4, 0.3);
+    const l0 = tube.liquid.level;
+    await pipDraw({ x: tp.x, z: tp.z, surfY: tube.liquid.surfaceY(), topY: tubeTop(tube), color: COL.recovered, onDraw: (e) => tube.liquid.setLevel(l0 - 0.4 * e) });
     cap(tube, false, 0.3);
-    await pipDispense(pp.x, pp.z, 2.5, p.anchors.floor.y, () => anim(0.3, (e) => p.setWet(0.2 + 0.5 * e, 0.75), Ease.out));
+    await pipDispense({ x: pp.x, z: pp.z, atY: 2.5, toY: p.anchors.floor.y, onLand: (f) => p.setWet(f > 0 ? 0.2 + 0.5 * f : 0, f > 0 ? 0.75 : 0) });
     if (i === 1 || i === 3) await discardPipette();   // one pipette per tube
   }
   for (let i = 0; i < 4; i++) {

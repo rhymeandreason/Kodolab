@@ -9,7 +9,7 @@ import {
   makeBeaker, makeCup, makeSyringe, SYRINGE_ML as ML, SYRINGE_BOT as SY_BOT,
   makePipette, makeDish, makeRod, makeTray, makeLamp, makeTimer, makePunch,
   makeJar, makeJarLid, makeScoop, makeSqueezeBottle, makeBench, makeWorkMat, makePaperTowel,
-  makeStream, ripple, powderFall, drop, makeLeaf, makeLeafDisk,
+  makeStream, ripple, pour as pourVerb, powderFall, drop, makeLeaf, makeLeafDisk,
   createIntro, chromeInsets, bindChrome, PHONE, T, fmt,
 } from '../lab.js';
 
@@ -261,35 +261,9 @@ async function actFill(key) {
 }
 
 async function pour(b, cup, mL) {
-  const g = b.group; const rp = g.position.clone(), rq = g.quaternion.clone();
+  await pourVerb(b, cup, { mL, stream: B.stream, arc: 6 }).run();
   const cp = cup.group.position;
-  const rimL = b.anchors.spout;
-  const target = V3(cp.x - 1.2, cup.h + 2.6, cp.z);
-  const poseFor = (th) => { const q = Q(0, 0, th); return { pos: target.clone().sub(rimL.clone().applyQuaternion(q)), quat: q }; };
-  const thFor = (L) => Math.atan((b.t + L - b.h) / b.r) - 0.06;
-  const L0 = b.liquid.level, L1 = b.liquid.levelAt(b.liquid.volume - mL);
-  const pre = poseFor(-0.25); pre.pos.y += 2;
-  await moveTo(g, { pos: pre.pos, quat: pre.quat, dur: 1.3, arc: 6 });
-  const th1 = thFor(L0);
-  await anim(0.6, (e) => {
-    const p = poseFor(lerp(-0.25, th1, e));
-    g.position.copy(p.pos); g.position.y += 2 * (1 - e); g.quaternion.copy(p.quat);
-  });
-  const v0 = cup.liquid.volume;
-  await anim(1.9, (e) => {
-    b.liquid.setLevel(lerp(L0, L1, e));
-    const p = poseFor(thFor(b.liquid.level)); g.position.copy(p.pos); g.quaternion.copy(p.quat);
-    cup.liquid.setVolume(v0 + mL * e);
-    B.stream.set(worldOf(g, rimL).add(V3(0.15, -0.05, 0)), cup.liquid.surfaceY(), e > 0.92 ? (1 - e) / 0.08 : 1);
-  }, Ease.linear);
-  B.stream.hide();
-  ripple(root, V3(target.x, cup.liquid.surfaceY() + 0.01, cp.z), 2.4);
-  const thE = thFor(L1), pE = g.position.clone();
-  await anim(0.6, (e) => {
-    g.quaternion.copy(Q(0, 0, lerp(thE, 0, e)));
-    g.position.copy(pE); g.position.y += 3 * e;
-  });
-  await moveTo(g, { pos: rp, quat: rq, dur: 1.2, arc: 6 });
+  ripple(root, V3(cp.x - 1.2, cup.liquid.surfaceY() + 0.01, cp.z), 2.4);
 }
 
 async function actPunch() {

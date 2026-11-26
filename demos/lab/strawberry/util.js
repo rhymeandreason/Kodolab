@@ -11,10 +11,7 @@ export const easeOut = (t) => 1 - Math.pow(1 - t, 3);
 export const easeIn = (t) => t * t * t;
 export const linear = (t) => t;
 export const smooth = (t) => t * t * (3 - 2 * t);
-// progress of t inside [a, b], eased
-export const ph = (t, a, b, ease = easeInOut) => ease(clamp((t - a) / (b - a)));
-// rises over [a, b], falls over [c, d]
-export const win = (t, a, b, c, d) => ph(t, a, b) * (1 - ph(t, c, d));
+export { ph, win } from '../core/math.js';
 
 export function rng(seed) {
   let s = seed >>> 0 || 1;

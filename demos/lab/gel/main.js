@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import {
   V3, Q, lerp, clamp, Ease, worldOf,
   newSession, anim, wait, moveTo, isInstant,
-  takeTip, pipetteDraw, pipetteDispense, ejectTip,
+  pipette,
   disposeTree, toast, mesh, makeCanvas, canvasTex, FONT,
   createStage, createMaterials, createInteraction, createLesson, createFollowCam, createZoom, createIntro, chromeInsets, bindChrome, PHONE,
   makeBench, makeMicroTube, makeTubeRack, makeReagentBottle, makeWasteBin, makeStream,
@@ -269,34 +269,34 @@ async function actComb() {
 }
 
 const tubeTop = (t) => t.group.position.y + t.h;
-const capTube = (tube, open, dur = 0.3) => { const a = tube.capOpen; return anim(dur, (e) => tube.setCap(lerp(a, open ? 1 : 0, e))); };
+const CAP_S = 0.3;   // seconds the tube's cap takes to open or close
 
 /** Pipette 10 µL from sample i into well i: fresh tip, draw, load, eject, hang it back up. */
 async function load(i) {
   const pip = B.pip, tube = B.tubes[i], C = T.steps.ladder.captions;
-  const say = (c) => { if (i === 0) S.cap = c; };
-  say(C.tip);
-  await takeTip(pip, POS.tips.clone().add(B.tipBox.tips[S.tipsUsed]), { onSeat: () => B.tipBox.setTaken(++S.tipsUsed) });
-
-  say(fmt(C.draw, { ul: LOAD_UL }));
-  const tpos = tube.group.position, lv = tube.liquid.level;
-  capTube(tube, true);
-  await pipetteDraw(pip, {
-    above: V3(tpos.x, tubeTop(tube) + 1.4, tpos.z), into: V3(tpos.x, tube.liquid.surfaceY() - 0.3, tpos.z),
-    color: hex(COL.dye), onDraw: (e) => tube.liquid.setLevel(lv - 0.2 * e),
-  });
-  capTube(tube, false);
-
-  say(C.load);
+  const tpos = tube.group.position, lv = tube.liquid.level, cap0 = tube.capOpen, used = S.tipsUsed;
   const well = worldOf(B.gel.group, B.gel.anchors.wells[i]);
-  await pipetteDispense(pip, {
-    above: well.clone().add(V3(0, 2.5, 0)), into: well.clone().add(V3(0, -0.15, 0)),   // inside the well, above its floor
-    onDispense: (e) => { S.loaded[i] = e; },
+  const say = { tip: C.tip, draw: fmt(C.draw, { ul: LOAD_UL }), dispense: C.load, eject: C.eject, rest: C.eject };
+  const v = pipette(pip, {
+    tip: { at: POS.tips.clone().add(B.tipBox.tips[used]), onSeat: (on) => B.tipBox.setTaken(S.tipsUsed = used + (on ? 1 : 0)) },
+    from: {
+      above: V3(tpos.x, tubeTop(tube) + 1.4, tpos.z), into: V3(tpos.x, tube.liquid.surfaceY() - 0.3, tpos.z),
+      color: hex(COL.dye), onDraw: (e) => tube.liquid.setLevel(lv - 0.2 * e),
+    },
+    to: {
+      above: well.clone().add(V3(0, 2.5, 0)), into: well.clone().add(V3(0, -0.15, 0)),   // inside the well, above its floor
+      onDispense: (e) => { S.loaded[i] = e; },
+    },
+    eject: { parent: root, over: POS.waste.clone().add(V3(0, 9.5, 0)), floor: POS.waste.clone().setY(0.9), within: 1.7 },
+    rest: pipRest(B.stand, pip),
+    // the cap opens as the draw starts and shuts once the point is back out
+    onPose: (u, stage, t) => {
+      const [d0, d1] = v.stages.draw.map((x) => x * v.dur);
+      tube.setCap(lerp(cap0, 1, clamp((t - d0) / CAP_S)) * (1 - clamp((t - d1) / CAP_S)));
+      if (i === 0) S.cap = say[stage];
+    },
   });
-
-  say(C.eject);
-  await ejectTip(pip, root, POS.waste.clone().add(V3(0, 9.5, 0)), POS.waste.clone().setY(0.9), { within: 1.7 });
-  await moveTo(pip.group, { pos: pipRest(B.stand, pip), dur: 0.7, arc: 2 });
+  await v.run();
   S.cap = null;
 }
 

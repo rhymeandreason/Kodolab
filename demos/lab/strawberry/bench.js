@@ -12,19 +12,17 @@
  */
 import * as THREE from 'three';
 import {
-  V3, Q, clamp, lerp, Ease, seeded,
+  V3, Q, clamp, lerp, Ease, ph, win, seeded,
   makeBench, makeBeaker, makeWasteBin, makeJar, makeSqueezeBottle,
   makeStrawberry, makeCalyx, STRAWBERRY_H as BH, strawberrySeed,
   makeZipBag, makeTestTube, makeTubeRack, makeFunnel, makePlate, makeBowl,
-  makeReagentBottle, makeIceBath, makeSkewer, makeDnaPrecipitate, makeStream, makeBubbles, mesh, T, pourPose,
+  makeReagentBottle, makeIceBath, makeSkewer, makeDnaPrecipitate, makeStream, makeBubbles, mesh, T, pour,
 } from '../lab.js';
 
 const linear = (k) => k;
-const ph = (t, a, b, ease = Ease.inOut) => ease(clamp((t - a) / (b - a)));
-const win = (t, a, b, c, d) => ph(t, a, b) * (1 - ph(t, c, d));
 const lin = (hex) => new THREE.Color(hex).convertSRGBToLinear();
 const srgb = (hex) => lin(hex).getHex();
-const X = V3(1, 0, 0), Y = V3(0, 1, 0), Z = V3(0, 0, 1);
+const Y = V3(0, 1, 0), Z = V3(0, 0, 1);
 
 // Layout (cm, bench top at y = 0)
 export const POS = {
@@ -186,8 +184,22 @@ export function buildBench(mat, root) {
   const SK_TILT = new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.45, 0, 0.25));
   const DNA_HOME = V3(POS.rack.x, interfaceY + 0.6, POS.rack.z);
 
+  /* The three pours as verbs: each takes its t window [t0, t1], and its flow stage maps back to
+     t, which keys the levels and streams. `flow` (s) sets the share of the window spent pouring.
+     No mL: the levels are this lab's own. The verbs also set each liquid's setPour. */
+  const pourIn = (src, dst, at, axis, tilt, arc, flow, t0, t1) => {
+    const v = pour(src, dst, { at, axis, tilt, arc, flow });
+    const [f0, f1] = v.stages.flow;
+    return { v, t0, t1, u: (t) => clamp((t - t0) / (t1 - t0)), f0: lerp(t0, t1, f0), f1: lerp(t0, t1, f1) };
+  };
+  const pBk = pourIn(beaker, bag, BK_TARGET, V3(0, 0, -1), 1.85, 3, 1.25, 2.0, 2.68);
+  const pBag = pourIn(bag, funnel, BAG_TARGET, V3(-1, 0, 0), 1.85, 4, 1.9, 3.0, 3.92);
+  const pBt = pourIn(bottle, tube, BT_TARGET, Z, 2.0, 4, 1.8, 4.15, 4.92);
+  const pourLevel = (p, t) => ph(t, p.f0 - 0.03, p.f1 + 0.02, linear);   // drains while it flows
+  const pourStream = (p, t) => win(t, p.f0 - 0.03, p.f0 + 0.01, p.f1 - 0.02, p.f1 + 0.02);
+
   // what pose() works out and tick() needs
-  const P = { t: -1, bagLevel: 0, bagTilt: 0, T: 0.5, bkLevel: 0, bkTilt: 0, btLevel: 0.8, btTilt: 0, fl: 0, aTopY: 0, fTopY: 0, wind: 0, appear: 0 };
+  const P = { t: -1, bagLevel: 0, T: 0.5, bkLevel: 0, btLevel: 0.8, fl: 0, aTopY: 0, fTopY: 0, wind: 0, appear: 0 };
 
   /* Pulp: world-space instances placed from the bag and the funnel. Re-placed from tick()
    * whenever either moves (the hover lift), so the mush lifts with the funnel and filter. */
@@ -240,9 +252,7 @@ export function buildBench(mat, root) {
     const mix = mixWin * Math.pow(Math.max(0, Math.sin(((t - 2.7) / 0.29) * Math.PI * 6)), 2);
 
     // bag
-    const bagMove = win(t, 3.0, 3.17, 3.75, 3.92);
-    P.bagTilt = win(t, 3.17, 3.3, 3.62, 3.75);
-    pourPose(bag.group, POS.bag, bagHomeQ, bag.anchors.spout, BAG_TARGET, X, -1.85, bagMove, P.bagTilt, 4);
+    pBag.v.pose(pBag.u(t));
     let T = 0.5 + 2.9 * ph(t, 0.9, 1.28) - 1.3 * ph(t, 1.3, 1.9) - squish * 0.8;
     T += 0.5 * ph(t, 2.22, 2.47) - mix * 0.45;
     T -= 1.8 * ph(t, 3.35, 3.62);
@@ -250,8 +260,8 @@ export function buildBench(mat, root) {
     P.T = T = Math.max(0.35, T);
     bag.setPuff(T, squish * 0.035 + mix * 0.02);
     const juice = 0.35 * ph(t, 1.5, 1.9);
-    P.bagLevel = (juice + 0.65 * ph(t, 2.22, 2.47)) * (1 - ph(t, 3.28, 3.6, linear));
-    bag.liquid.setFraction(P.bagLevel).setPour(P.bagTilt)
+    P.bagLevel = (juice + 0.65 * ph(t, 2.22, 2.47)) * (1 - pourLevel(pBag, t));
+    bag.liquid.setFraction(P.bagLevel)
       .setColor(BAG_JUICE.copy(lin('#c8284a')).lerp(lin('#ec7891'), ph(t, 2.22, 2.55)));
     bag.group.updateMatrixWorld(true);
 
@@ -270,11 +280,9 @@ export function buildBench(mat, root) {
     bag.setFoam(ph(t, 2.4, 2.65) * (1 - ph(t, 3.05, 3.25)));
 
     // beaker pour (toward +x, into the bag)
-    const bkMove = win(t, 2.0, 2.15, 2.53, 2.68);
-    P.bkTilt = win(t, 2.15, 2.25, 2.43, 2.53);
-    pourPose(beaker.group, POS.beaker, qI, beaker.anchors.spout, BK_TARGET, Z, -1.85, bkMove, P.bkTilt, 3);
-    P.bkLevel = 0.04 + 0.7 * (1 - ph(t, 2.22, 2.45, linear));
-    beaker.liquid.setLevel(P.bkLevel * (BK_H - 0.4)).setPour(P.bkTilt);
+    pBk.v.pose(pBk.u(t));
+    P.bkLevel = 0.04 + 0.7 * (1 - pourLevel(pBk, t));
+    beaker.liquid.setLevel(P.bkLevel * (BK_H - 0.4));
 
     // funnel out of the tube, into the waste bin
     const kF = ph(t, 4.0, 4.14);
@@ -283,12 +291,11 @@ export function buildBench(mat, root) {
     funnel.group.rotation.z = Math.sin(Math.PI * kF) * 0.25;
 
     // bottle pour
-    const btMove = win(t, 4.15, 4.3, 4.78, 4.92);
-    P.btTilt = win(t, 4.3, 4.42, 4.68, 4.78);
-    pourPose(bottle.group, BOTTLE_HOME, qI, bottle.anchors.spout, BT_TARGET, Z, 2.0, btMove, P.btTilt, 4);
-    bottle.cap.visible = btMove < 0.02;
-    P.btLevel = 0.8 - 0.3 * ph(t, 4.38, 4.7, linear);
-    bottle.liquid.setFraction(P.btLevel).setPour(P.btTilt);
+    const uBt = pBt.u(t);
+    pBt.v.pose(uBt);
+    bottle.cap.visible = uBt < 0.01 || uBt > 0.99;
+    P.btLevel = 0.8 - 0.3 * pourLevel(pBt, t);
+    bottle.liquid.setFraction(P.btLevel);
 
     // skewer
     const kA = ph(t, 5.0, 5.17), kB = ph(t, 5.17, 5.3), kCc = ph(t, 5.72, 5.9);
@@ -309,7 +316,7 @@ export function buildBench(mat, root) {
     const fLevel = FILTRATE * ph(t, 3.35, 3.95);
     P.fTopY = levelY(fLevel);
     filtrate.setRange(0, fLevel);
-    const aLevel = FILTRATE + (ALC - FILTRATE) * ph(t, 4.38, 4.7);
+    const aLevel = FILTRATE + (ALC - FILTRATE) * pourLevel(pBt, t);
     P.aTopY = levelY(aLevel);
     alcohol.setRange(fLevel, aLevel);
 
@@ -350,9 +357,9 @@ export function buildBench(mat, root) {
 
     // streams (radius in cm; Lab's stream is 0.17 cm across at scale 1)
     const stream = (s, from, toY, r) => { if (r < 0.01 || from.y <= toY) s.hide(); else s.set(from, toY, r / 0.17); };
-    stream(streamBuffer, bkSpoutW, bagBottom + 1.4, 0.28 * win(t, 2.22, 2.26, 2.43, 2.47));
-    stream(streamBag, bagOpenW, funnelBase + Math.max(0.3, P.fl * 3.65), 0.34 * win(t, 3.27, 3.31, 3.58, 3.63));
-    stream(streamAlc, btSpoutW, P.aTopY, 0.12 * win(t, 4.38, 4.42, 4.66, 4.7));
+    stream(streamBuffer, bkSpoutW, bagBottom + 1.4, 0.28 * pourStream(pBk, t));
+    stream(streamBag, bagOpenW, funnelBase + Math.max(0.3, P.fl * 3.65), 0.34 * pourStream(pBag, t));
+    stream(streamAlc, btSpoutW, P.aTopY, 0.12 * pourStream(pBt, t));
 
     // drips from the funnel stem into the tube
     const dripOn = t > 3.36 && t < 3.97;

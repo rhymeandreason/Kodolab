@@ -75,7 +75,13 @@ Every one has the same shape: arc over the target, act (tilt, squeeze, dip), mov
 
 **The set the labs ask for**: pour, drop, pipette, move/carry, discard, dip/scoop (ecoli's loop, catalase's forceps), stir, cap/lid, wait (a time-lapse). Pour, drop and pipette alone cover about 10 of the 13 labs. Molecule-scale verbs stay in `reaction/`. Free build means writing a `make()` that follows the prop contract and declares its capabilities; the verbs then work on it with no extra code.
 
-**Pilot on several labs, not one**, so no lab's habits get built in: pour on strawberry, egg and photosynthesis (posed, state-driven, tweened), pipette on gel and ecoli (removes ecoli's copy). The new lab outlines in `demos/lab/plans/` are the next check: verbs that recur in two or more get built.
+**Pilot (built)**: `demos/lab/verbs.js` has `pour`, `pipette` and `makeVerb`. Ported: photosynthesis (pour in mL, tilt from the level), strawberry (posed from t), egg's drains and fills (posed from state through `v.along`), gel (micropipette), ecoli (a squeeze-bulb pipette, written on `makeVerb` in the lab). What the pilot turned up:
+
+* **Callbacks are setters of progress**, and `onPose(u, stage, seconds)` carries channels the verb does not own (gel's tube cap, captions), so a scrub moves them too.
+* **Posed labs fit a verb to their window** with `durs` (stage seconds) and `v.along(x, marks)`.
+* **Chains don't fit yet.** Egg's vinegar bottle (one bottle, three beakers, hops between) stays on `pourPose`. It needs a clearance offset held between pours, a return pose apart from the start, and `chain(...verbs)` that starts each verb where the last ended. `pour`'s pivot-about-the-spout math should be exported for verbs written on `makeVerb`.
+* **Two pipettes, two capabilities.** A micropipette (plunger, tip, set volume) and a transfer pipette (`bulb`: squeeze, stem fill, a drop that falls) share the motion skeleton, not the act. Two thin verbs on a shared segment helper, not one with branches. Move ecoli's into `verbs.js` when a second lab uses a bulb pipette (bloodtype and onion's droppers are the candidates).
+* **Segments are serial.** Concurrent motions (lift while filling) are packed into one segment by hand; parallel tracks would fix it. A verb that makes meshes (a drop, an ejected tip) has no dispose.
 
 ## 5. Props cross scales; extract the copies first
 
@@ -101,7 +107,7 @@ The three.js versions match now, but labs are ES modules and components are clas
 
 2. ~~Define the scene contract; port one membrane level and host it in both `zoom.js` and a card.~~ Done: fly's White pump. Left: click-picking in the card host.
 
-3. Capabilities and the first verbs, per §4's pilot: pour (strawberry, egg, photosynthesis), pipette (gel, ecoli). Then strawberry as data.
+3. ~~Capabilities and the first verbs, piloted across five labs.~~ Done (§4). Left: chains (egg's vinegar), parallel segments, the bulb pipette as a shared verb, then strawberry as data.
 
 4. Add the `lab` template and point gen-app at lab requests.
 

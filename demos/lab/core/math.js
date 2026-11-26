@@ -21,6 +21,11 @@ export const Ease = {
   outBack: (t) => { const c1 = 1.5, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); },
 };
 
+/** Eased 0→1 as t crosses [a, b]. */
+export const ph = (t, a, b, ease = Ease.inOut) => ease(clamp((t - a) / (b - a)));
+/** Up across [a, b], held, down across [c, d]. */
+export const win = (t, a, b, c, d) => ph(t, a, b) * (1 - ph(t, c, d));
+
 /** World position of a point given in an object's local space. */
 export function worldOf(obj, local) {
   obj.updateMatrixWorld(true);

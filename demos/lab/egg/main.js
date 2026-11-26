@@ -10,14 +10,12 @@ import * as THREE from 'three';
 import {
   V3, Q, clamp, lerp, smooth, Ease, anim, newSession, reseed, gauss, seeded, disposeTree, toast, isInstant, debugSpeed,
   createStage, createMaterials, createInteraction, createLesson, createFollowCam, createIntro, chromeInsets, bindChrome, PHONE,
-  makeBench, makeBeaker, makeReagentBottle, makeStream, makeEgg, makeBalance, pourPose, cues, toLinear, T, fmt,
+  makeBench, makeBeaker, makeReagentBottle, makeStream, makeEgg, makeBalance, pourPose, pour, ph, win, cues, toLinear, T, fmt,
 } from '../lab.js';
 
 const $ = (s) => document.querySelector(s);
 const tx = (s, vars) => (typeof s === 'string' ? fmt(s, vars) : s && { ...s, text: fmt(s.text, vars), note: s.note && fmt(s.note, vars) });
 const LETTER = ['A', 'B', 'C'];
-const ph = (t, a, b, ease = Ease.inOut) => ease(clamp((t - a) / (b - a)));
-const win = (t, a, b, c, d) => ph(t, a, b) * (1 - ph(t, c, d));
 
 // =========================================================================
 // The science: masses and rates
@@ -137,6 +135,7 @@ function rebuild() {
   const streams = { vinegar: makeStream(mat, root, { color: VINEGAR.color }), waste: makeStream(mat, root, { color: VINEGAR.color }),
     bottles: LIQ.map((L) => makeStream(mat, root, { color: L.color })) };
   B = { balance, beakers, waste, vinegar, bottles, eggs, streams, fx: eggs.map((e, i) => makeEggFx(i)), where: [] };
+  B.pours = buildPours();
 
   eggs.forEach((e, i) => ix.register('egg' + i, e.group, { ...objText('egg', i), anchor: V3(0, 2.4, 0), ringShape: 'circle' }));
   beakers.forEach((b, i) => ix.register('beaker' + i, b.group, { ...objText('beaker', i), anchor: V3(0, BK.h + 0.4, 0) }));
@@ -285,6 +284,20 @@ function eggStage(i) {
   return e.w0 >= 1 ? 'beaker' : 'bench';
 }
 
+/* The pours, built once per bench: each verb captures its prop's home. Levels and streams stay
+   this lab's (setFraction, tickStreams), so no mL. */
+function buildPours() {
+  // high enough that the upright beaker clears the waste rim
+  const drainAt = V3(POS.waste.x - 3.6, B.waste.h + 9, POS.waste.z);
+  return {
+    drain: B.beakers.map((b) => pour(b, B.waste, { at: drainAt, axis: zBK.clone().negate(), tilt: 1.9, arc: 13 })),
+    fill: B.bottles.map((b, i) => pour(b, B.beakers[i], { at: V3(BX[i] + 0.4, BK.h + 3.4, BZ - 2.4), axis: X, tilt: 1.95 })),
+  };
+}
+// state values at the edges of approach, tip, flow, untip, return
+const DRAIN_AT = [0.2, 0.36, 0.42, 0.54, 0.6, 0.72];
+const FILL_AT = [0, 0.22, 0.36, 0.64, 0.78, 1];
+/** Pose verb v from state number t, each stage spanning its slice of `marks`. */
 function pose(force = false) {
   const changed = (k, v) => { if (!force && S.key[k] === v) return false; S.key[k] = v; return true; };
 
@@ -313,18 +326,11 @@ function pose(force = false) {
   }
   LIQ.forEach((L, i) => {
     const e = S.E[i];
-    if (changed('bk' + i, e.w1)) {
-      const kMove = win(e.w1, 0.2, 0.36, 0.6, 0.72), kTilt = win(e.w1, 0.36, 0.42, 0.54, 0.6);
-      const target = V3(POS.waste.x - 3.6, B.waste.h + 9, POS.waste.z);   // high enough that the upright beaker clears the rim
-      pourPose(B.beakers[i].group, V3(BX[i], 0, BZ), qBK, B.beakers[i].anchors.spout, target, zBK, -1.9, kMove, kTilt, 13);
-      B.beakers[i].liquid.setPour(kTilt);
-    }
+    if (changed('bk' + i, e.w1)) B.pours.drain[i].along(e.w1, DRAIN_AT);
     if (changed('bt' + i, e.fill)) {
-      const u = e.fill, kMove = win(u, 0, 0.22, 0.78, 1), kTilt = win(u, 0.22, 0.36, 0.64, 0.78);
-      const target = V3(BX[i] + 0.4, BK.h + 3.4, BZ - 2.4);
-      pourPose(B.bottles[i].group, V3(BX[i], 0, BOTTLE_Z), qI, B.bottles[i].anchors.spout, target, X, 1.95, kMove, kTilt, 4);
-      B.bottles[i].cap.visible = kMove < 0.02;
-      B.bottles[i].liquid.setFraction(0.85 - 0.45 * solFill(i)).setPour(kTilt);
+      B.pours.fill[i].along(e.fill, FILL_AT);
+      B.bottles[i].cap.visible = e.fill <= 0.02 || e.fill >= 0.98;
+      B.bottles[i].liquid.setFraction(0.85 - 0.45 * solFill(i));
     }
   });
 
