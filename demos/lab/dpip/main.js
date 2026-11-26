@@ -10,7 +10,7 @@ import * as THREE from 'three';
 import {
   V3, Q, clamp, lerp, smooth, Ease, anim, newSession, reseed, gauss, disposeTree, toast,
   createStage, createMaterials, createInteraction, createLesson, createFollowCam, createIntro, createZoom, chromeInsets, bindChrome, PHONE,
-  toLinear, makeBench, makeLamp, makeBeaker, makeReagentBottle, makeSqueezeBottle, makeIceBath, makePipette, makeTimer, makeTubeRack, T, fmt,
+  toLinear, makeBench, makeLamp, makeBeaker, makeReagentBottle, makeIceBath, makePipette, makeMicropipette, makePipetteRack, makeSyringe, SYRINGE_ML, SYRINGE_BOT, makeTimer, makeTubeRack, T, fmt,
   makeSpectrophotometer, makeCuvette,
 } from '../lab.js';
 import { READ_MIN, RUN_MIN, NM, DROPS, STEP_IDS, CUVETTES, COLORS, drawRates, oxidized, transmittance } from './model.js';
@@ -32,17 +32,19 @@ const DROP_ML = 0.05 * DROPS;
  * the spectrophotometer at the right. */
 const POS = {
   lamp: V3(-36, 0, 2), sinkHome: V3(-22, 0, 20), sink: V3(-11, 0, 2), rack: V3(4, 0, 4),
-  buffer: V3(-6, 0, -15), water: V3(5, 0, -16), dpip: V3(16, 0, -15),
+  buffer: V3(-6, 0, -15), water: V3(5, 0, -16), dpip: V3(16, 0, -15), pipRack: V3(5, 0, -25), syrRest: V3(1, 0.85, -9),   // lying, nozzle toward +x
   ice: V3(-24, 0, -14), spec: V3(31, 0, -3), timer: V3(21, 0, 15),
 };
 const Q_LAMP = Q(0, Math.PI / 2, 0);
 const Q_SPEC = Q(0, -0.45, 0);
 const Q_LIE = Q(0, 0, Math.PI / 2);       // a pipette lying with its bulb toward −x
 const QI = new THREE.Quaternion();
-const PIPETTES = {                        // each reagent keeps its own pipette, lying in front of it
-  buffer: { rest: V3(-1, 0.32, -8) }, water: { rest: V3(10, 0.32, -9) }, dpip: { rest: V3(21, 0.32, -8) },
-  live: { rest: V3(-18, 0.32, -5) }, boiled: { rest: V3(-18, 0.32, -2.5) },
+const PIPETTES = {                        // transfer pipettes for drops, lying in front of their source
+  water: { rest: V3(10, 0.32, -9) }, live: { rest: V3(-18, 0.32, -5) }, boiled: { rest: V3(-18, 0.32, -2.5) },
 };
+/* 1 mL portions go by P1000, one per reagent, so each keeps its tip on between uses. Rack slot order. */
+const MICRO = ['buffer', 'dpip'];
+const MICRO_UL = 1000;
 const STOCK = { live: V3(-25.3, 0, -14), boiled: V3(-22.7, 0, -14) };
 
 const VIEWS = {
@@ -82,11 +84,60 @@ const lampK = () => (S ? ph(S.read[0], 0.9, 1) : 0);
 // =========================================================================
 // Who gets what, and when: the pipette and cuvette plans every pose and colour reads
 // =========================================================================
-/* A pipette run: draw from the source in [0.1, 0.2], then one window per destination across
+/* A transfer pipette run: draw from the source in [0.1, 0.2], then one window per destination across
  * [0.2, 0.9], dispensing in the middle of each. dispensed(k, n, j) is how much destination j has had. */
 const DST = [0.2, 0.9];
 const dispensed = (k, n, j) => { const w = (DST[1] - DST[0]) / n, a = DST[0] + j * w; return ph(k, a + w * 0.5, a + w * 0.8, Ease.linear); };
-const FILL_DST = { buffer: [0, 1, 2, 3, 4], water: [0, 1, 2, 3, 4], dpip: [1, 2, 3, 4] };
+/* A micropipette run: off the rack in [0, MR[0]], back on in [MR[1], 1], and one equal window per
+ * stroke between. A stroke draws at most the set volume, so 3 mL is three strokes into one cuvette. */
+const MR = [0.08, 0.92];
+const STROKE = { draw: [0.27, 0.45], out: [0.74, 0.88], blow: [0.88, 0.91] };
+const STROKES = Object.fromEntries(MICRO.map((r) => [r, CUVETTES.flatMap((c, i) => {
+  const n = Math.ceil(c[r] * 1000 / MICRO_UL - 1e-9);
+  return Array.from({ length: n }, () => ({ i, ml: c[r] / n }));
+})]));
+const strokeAt = (k, n) => { const w = (MR[1] - MR[0]) / n, x = (k - MR[0]) / w, j = clamp(Math.floor(x), 0, n - 1); return { j, u: clamp(x - j) }; };
+/** mL of reagent r in cuvette i at run progress k. */
+function delivered(r, k, i) {
+  const L = STROKES[r], w = (MR[1] - MR[0]) / L.length;
+  return L.reduce((v, s, j) => (s.i !== i ? v : v + s.ml * ph((k - MR[0]) / w - j, ...STROKE.out, Ease.linear)), 0);
+}
+/* Water goes by a 10 mL syringe from a beaker: filled once, pushed out a cuvette at a time by the
+ * graduations, refilled only for what is still to go. Off the bench in [0, SR[0]], back in [SR[1], 1]. */
+const SYR_ML = 10;
+const WATER_ML = 40;                      // in the beaker at the start
+const SR = [0.08, 0.92];
+const SYR_W = { draw: 1.3, out: 1 };
+const SYR_EVENTS = (() => {
+  const ev = [];
+  let held = 0, left = CUVETTES.reduce((v, c) => v + c.water, 0);
+  CUVETTES.forEach((c, i) => {
+    if (!c.water) return;
+    if (held < c.water - 1e-9) { const ml = Math.min(SYR_ML, left) - held; ev.push({ kind: 'draw', ml }); held += ml; }
+    ev.push({ kind: 'out', i, ml: c.water }); held -= c.water; left -= c.water;
+  });
+  let t = 0; const total = ev.reduce((v, e) => v + SYR_W[e.kind], 0);
+  for (const e of ev) { e.a = t / total; t += SYR_W[e.kind]; e.b = t / total; }
+  return ev;
+})();
+const SYR_DRAW = [0.4, 0.85], SYR_OUT = [0.5, 0.85];
+/** The syringe event at run progress k, how far through it, and the mL in the syringe. */
+function syrAt(k) {
+  const x = clamp((k - SR[0]) / (SR[1] - SR[0]));
+  let held = 0, drawn = 0;
+  for (let j = 0; j < SYR_EVENTS.length; j++) {
+    const e = SYR_EVENTS[j], u = clamp((x - e.a) / (e.b - e.a));
+    const f = e.kind === 'draw' ? ph(u, ...SYR_DRAW, Ease.linear) : ph(u, ...SYR_OUT, Ease.linear);
+    if (x < e.b || j === SYR_EVENTS.length - 1) return { j, u, held: held + (e.kind === 'draw' ? 1 : -1) * e.ml * f, drawn: drawn + (e.kind === 'draw' ? e.ml * f : 0) };
+    held += (e.kind === 'draw' ? 1 : -1) * e.ml;
+    if (e.kind === 'draw') drawn += e.ml;
+  }
+}
+/** mL of water in cuvette i at run progress k. */
+function syrDelivered(k, i) {
+  const x = clamp((k - SR[0]) / (SR[1] - SR[0]));
+  return SYR_EVENTS.reduce((v, e) => (e.kind !== 'out' || e.i !== i ? v : v + e.ml * ph((x - e.a) / (e.b - e.a), ...SYR_OUT, Ease.linear)), 0);
+}
 const ofRun = (k, list, i) => { const j = list.indexOf(i); return j < 0 ? 0 : dispensed(k, list.length, j); };
 /* Sub-runs inside one step's progress: [from, to] of the step. */
 const sub = (k, a, b) => clamp((k - a) / (b - a));
@@ -96,9 +147,9 @@ const BLANK = { live: [0, 0.25], mix: [0.25, 0.5], read: [0.5, 1] };
 /** mL of each reagent in cuvette i now, and the drops. */
 function contents(i) {
   const C = CUVETTES[i];
-  const buffer = C.buffer * ofRun(S.fill.buffer, FILL_DST.buffer, i);
-  const water = C.water * ofRun(S.fill.water, FILL_DST.water, i);
-  const dpip = C.dpip * ofRun(S.fill.dpip, FILL_DST.dpip, i);
+  const buffer = delivered('buffer', S.fill.buffer, i);
+  const water = syrDelivered(S.fill.water, i);
+  const dpip = delivered('dpip', S.fill.dpip, i);
   let drops = 0;
   if (i === 0) drops = ofRun(sub(S.blank, ...BLANK.live), [0], 0);
   else if (C.chl === 'live') drops = ofRun(sub(S.start, ...START.live), [1, 2], i);
@@ -184,7 +235,8 @@ function rebuild() {
   const rack = place(makeTubeRack(mat, { holes: N, spacing: 2.6, holeR: 0.8 }), POS.rack);
   const cuvettes = CUVETTES.map((C, i) => place(makeCuvette(mat, { label: String(i + 1) }), V3()));
   const buffer = place(makeReagentBottle(mat, { ...T.props.buffer, color: '#64748b', liquidColor: 0xeef4f8 }), POS.buffer, Q(0, 0.3, 0));
-  const water = place(makeSqueezeBottle(mat, { color: 0xe4eef6, title: T.props.water.title, line: T.props.water.line, ink: '#1e3a8a', cap: toLinear('#f1f5f9') }), POS.water);
+  const water = place(makeBeaker(mat, { r: 2.2, h: 4.8, cap: 50, ...T.props.water, color: '#0e7490', liquidColor: 0xeef4f8 }), POS.water);
+  water.liquid.setVolume(WATER_ML);
   const dpip = place(makeReagentBottle(mat, { ...T.props.dpip, color: '#1e3a8a', liquidColor: 0x2f52c9 }), POS.dpip, Q(0, -0.3, 0));
   dpip.liquid.setColor(toLinear(COLORS.dpip));
   const ice = place(makeIceBath(mat), POS.ice);
@@ -200,9 +252,21 @@ function rebuild() {
     const color = k === 'dpip' ? COLORS.dpip : k === 'live' ? '#3f7a2c' : k === 'boiled' ? '#6f6a35' : '#e6eef4';
     return [k, place(makePipette(mat, { fluid: mat.make.liquid(toLinear(color)) }), p.rest, Q_LIE)];
   }));
+  const pipRack = place(makePipetteRack(mat, { slots: MICRO.length, height: 24.5 }), POS.pipRack);   // tall enough to hang with tips on
+  const micro = Object.fromEntries(MICRO.map((r, i) => {
+    const m = makeMicropipette(mat, { size: 'P1000', volume: MICRO_UL });
+    m.rest = POS.pipRack.clone().add(pipRack.rest(m, i));
+    m.qRest = Q(0, pipRack.ry, 0);
+    m.color = toLinear(r === 'dpip' ? COLORS.dpip : COLORS.water);
+    return [r, place(m, m.rest, m.qRest)];
+  }));
+  const syr = makeSyringe(mat);
+  syr.rest = POS.syrRest; syr.qRest = Q_LIE.clone().multiply(Q(0, Math.PI / 2, 0));   // flange flat on the bench
+  syr.liquid.material.color.set(toLinear(COLORS.water));
+  place(syr, syr.rest, syr.qRest);
   const spec = place(makeSpectrophotometer(mat), POS.spec, Q_SPEC);
   const timer = place(makeTimer(mat), POS.timer, Q(0, -0.3, 0));
-  B = { lamp, sink, rack, cuvettes, buffer, water, dpip, ice, stock, pip, spec, timer };
+  B = { lamp, sink, rack, cuvettes, buffer, water, dpip, ice, stock, pip, pipRack, micro, syr, spec, timer };
 
   ix.register('lamp', lamp.group, { ...objText('lamp'), anchor: V3(0, 30, 12) });
   ix.register('sink', sink.group, objText('beaker'));
@@ -252,6 +316,49 @@ function posePipette(P, rest, k, src, dsts) {
   P.setFluid(3 * ph(k, 0.14, 0.18) * (1 - gone / n));
 }
 
+/** A micropipette's pose for run progress k: off the rack, the strokes from src into cuvettes, back on. */
+function poseMicro(P, k, src, strokes) {
+  if (k <= 0 || k >= 1) { P.group.position.copy(P.rest); P.group.quaternion.copy(P.qRest); P.setPlunger(0); P.setFill(0); return; }
+  const hi = (p, h) => up(p, p.y + h);
+  const srcHi = hi(src, 4), srcIn = hi(src, -4.5), restHi = hi(P.rest, 4);
+  const dHi = (i) => hi(cuvTop(i), 2.5), dIn = (i) => hi(cuvTop(i), -1.2);
+  const n = strokes.length;
+  let plunger = 0, fill = 0;
+  if (k < MR[0]) track(k / MR[0], [[0, P.rest], [0.4, restHi], [1, srcHi]], P.group.position);
+  else if (k > MR[1]) track((k - MR[1]) / (1 - MR[1]), [[0, dHi(strokes[n - 1].i)], [0.6, restHi], [1, P.rest]], P.group.position);
+  else {
+    const { j, u } = strokeAt(k, n), d = strokes[j].i, from = j ? dHi(strokes[j - 1].i) : srcHi;
+    track(u, [[0, from], [0.15, srcHi], [0.25, srcIn], [STROKE.draw[1], srcIn], [0.52, srcHi], [0.66, dHi(d)], [STROKE.out[0], dIn(d)], [0.92, dIn(d)], [1, dHi(d)]], P.group.position);
+    // first stop before going in, released while drawing; first stop to dispense, second to blow out
+    plunger = 0.75 * ph(u, 0.17, 0.24) * (1 - ph(u, ...STROKE.draw)) + (0.75 * ph(u, ...STROKE.out) + 0.25 * ph(u, ...STROKE.blow)) * (1 - ph(u, 0.94, 1));
+    fill = ph(u, ...STROKE.draw, Ease.linear) * strokes[j].ml * 1000 / MICRO_UL * (1 - ph(u, ...STROKE.out, Ease.linear));
+  }
+  P.group.quaternion.copy(P.qRest).slerp(QI, ph(k, 0.02, MR[0]) * (1 - ph(k, MR[1], 0.98)));
+  P.setPlunger(plunger);
+  P.setFill(fill, P.color);
+}
+
+/** Fill the syringe to `ml`: the stopper sits on the liquid. */
+function syringeHolds(P, ml) { P.setVol(ml); P.setPlunger(SYRINGE_BOT + ml * SYRINGE_ML + 0.4 * clamp(ml / 0.5)); }
+/** The syringe for run progress k: up off the bench, its fills and portions, back down. */
+function poseSyringe(P, k, src, floor) {
+  if (k <= 0 || k >= 1) { P.group.position.copy(P.rest); P.group.quaternion.copy(P.qRest); syringeHolds(P, 0); return; }
+  const hi = (p, h) => up(p, p.y + h);
+  const srcHi = hi(src, 2), srcIn = up(src, floor.y + 0.4), restHi = hi(P.rest, 6);
+  const dHi = (i) => hi(cuvTop(i), 2), dIn = (i) => hi(cuvTop(i), -0.5);
+  const E = SYR_EVENTS, hiOf = (e) => (e.kind === 'draw' ? srcHi : dHi(e.i));
+  const { j, u, held } = syrAt(k);
+  if (k < SR[0]) track(k / SR[0], [[0, P.rest], [0.5, restHi], [1, srcHi]], P.group.position);
+  else if (k > SR[1]) track((k - SR[1]) / (1 - SR[1]), [[0, hiOf(E[E.length - 1])], [0.5, restHi], [1, P.rest]], P.group.position);
+  else {
+    const e = E[j], from = j ? hiOf(E[j - 1]) : srcHi;
+    if (e.kind === 'draw') track(u, [[0, from], [0.25, srcHi], [SYR_DRAW[0], srcIn], [SYR_DRAW[1], srcIn], [1, srcHi]], P.group.position);
+    else track(u, [[0, from], [0.35, dHi(e.i)], [SYR_OUT[0], dIn(e.i)], [SYR_OUT[1], dIn(e.i)], [1, dHi(e.i)]], P.group.position);
+  }
+  P.group.quaternion.copy(P.qRest).slerp(QI, ph(k, 0.01, SR[0]) * (1 - ph(k, SR[1], 0.99)));
+  syringeHolds(P, held);
+}
+
 /** Cuvette i lifted, covered with film and inverted twice, set back (u 0..1). */
 function mixPose(i, u, G) {
   const C = B.cuvettes[i], h = C.anchors.top.y;
@@ -283,15 +390,15 @@ function pose(force = false) {
   // the pipettes
   const fillKey = `${S.fill.buffer}|${S.fill.water}|${S.fill.dpip}|${S.blank}|${S.start}`;
   if (changed('pip', fillKey)) {
-    for (const r of ['buffer', 'dpip']) posePipette(B.pip[r], PIPETTES[r].rest, S.fill[r], mouthOf(B[r]), FILL_DST[r].map(cuvTop));
-    const wk = S.fill.water > 0 && S.fill.water < 1 ? S.fill.water : sub(S.start, ...START.water);
-    const wd = S.fill.water > 0 && S.fill.water < 1 ? FILL_DST.water : [4];
-    posePipette(B.pip.water, PIPETTES.water.rest, wk, mouthOf(B.water), wd.map(cuvTop));
+    for (const r of MICRO) poseMicro(B.micro[r], S.fill[r], mouthOf(B[r]), STROKES[r]);
+    poseSyringe(B.syr, S.fill.water, mouthOf(B.water), B.water.group.localToWorld(B.water.anchors.floor.clone()));
+    B.water.liquid.setVolume(WATER_ML - syrAt(S.fill.water).drawn - DROP_ML * ofRun(sub(S.start, ...START.water), [4], 4));
+    posePipette(B.pip.water, PIPETTES.water.rest, sub(S.start, ...START.water), mouthOf(B.water), [4].map(cuvTop));
     const lb = sub(S.blank, ...BLANK.live);
     const lkk = lb > 0 && lb < 1 ? lb : sub(S.start, ...START.live);
     posePipette(B.pip.live, PIPETTES.live.rest, lkk, mouthOf(B.stock.live), (lb > 0 && lb < 1 ? [0] : [1, 2]).map(cuvTop));
     posePipette(B.pip.boiled, PIPETTES.boiled.rest, sub(S.start, ...START.boiled), mouthOf(B.stock.boiled), [3].map(cuvTop));
-    for (const r of ['buffer', 'dpip']) B[r].cap.visible = !(S.fill[r] > 0.05 && S.fill[r] < 0.95);
+    for (const r of FILLS) if (B[r].cap) B[r].cap.visible = !(S.fill[r] > 0.05 && S.fill[r] < 0.95);
   }
 
   // the cuvettes: where each is, and what is in it
@@ -448,7 +555,7 @@ const STEPS = [
     targets: FILLS, activeTargets: () => FILLS.filter((r) => S.fill[r] <= 0),
     hint: () => (nFilled() === 0 ? T.steps.fill.hint : fmt(T.steps.fill.hintMore, { n: nFilled(), total: FILLS.length })),
     caption: () => { const r = FILLS.find((x) => S.fill[x] > 0 && S.fill[x] < 1) || FILLS.find((x) => S.fill[x] <= 0) || 'dpip'; return C.fill[r]; },
-    run: (key) => (S.fill[key] > 0 ? null : go((k) => { S.fill[key] = k; }, 6)),
+    run: (key) => (S.fill[key] > 0 ? null : go((k) => { S.fill[key] = k; }, 1.5 + (key === 'water' ? 1.1 * SYR_EVENTS.length : 0.9 * STROKES[key].length))),
     isDone: () => nFilled() === FILLS.length, progress: () => nFilled() / FILLS.length },
   { id: 'foil', ...card('foil'), targets: ['cuv2'], view: 'rack', caption: T.steps.foil.caption, run: () => go((k) => { S.foil = k; }, 2.5) },
   { id: 'blank', ...card('blank', { drops: DROPS, nm: NM }), targets: ['spec'], view: 'spec', caption: fmt(T.steps.blank.caption, { nm: NM }), run: () => go((k) => { S.blank = k; }, 9) },

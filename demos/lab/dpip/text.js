@@ -263,7 +263,7 @@ LabText.add('en', {
   props: {
     buffer: { title: 'PHOSPHATE BUFFER', line: 'pH 7.0', note: '' },
     dpip: { title: 'DPIP', line: '0.1 mM', note: 'electron acceptor' },
-    water: { title: ['DISTILLED', 'WATER'], line: 'deionized' },
+    water: { label: 'Water', sub: 'distilled' },
     live: { title: 'CHLOROPLASTS', sub: 'on ice' },
     boiled: { title: 'BOILED', sub: 'chloroplasts' },
   },

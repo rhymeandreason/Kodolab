@@ -120,7 +120,7 @@ not yet in `Lab/` · blank = new
 |---|---|---|---|
 | Transfer pipette | ribbed bulb ✅ · smooth squeeze bulb · glass Pasteur pipette with rubber bulb | ◐ | P, C |
 | Micropipette | P10 · P20 🧪 · P200 · P1000 | ◐ | P, C, M |
-| Serological pipette and pump | 5 · 10 · 25 mL | | C |
+| Serological pipette and pump | 5 · 10 ✅ · 25 mL (thumbwheel pump) | ◐ | C |
 | Syringe | 10 mL | ✅ | P |
 | Balance / scale | top-loading · analytical · kitchen scale · large scale under a pot | | C, H |
 | Weigh boat | | | C |

@@ -66,6 +66,7 @@ also share one **label** sub-part (section 8).
 | Prop | From | Variants | Parameters | State / hooks |
 |---|---|---|---|---|
 | **Transfer pipette** ◐ | Photosynthesis ✅, Ecoli | ribbed bulb (Photosynthesis) · smooth squeezable bulb (Ecoli) | `length`, `fluidColor`, `bulbStyle` | `squeeze()`, `setFill(0–1)`, `tipPoint` |
+| **Serological pipette** ◐ | none yet | 10 mL in a thumbwheel pump; `ml` sets the size, `band` its colour code | `ml`, `band`, `pump` | `setFill(mL)`, `setWheel(0–1)`, `markY(m)`, `anchors.tip` |
 | **Syringe** ✅ | Photosynthesis | 10 mL | `capacity`, `liquidColor`, `cap` (on/off), `contents` (e.g. leaf disks) | `setPlunger(mL)`, `setLiquid(mL)`, `tipPoint` |
 | **Inoculation loop** | Ecoli | disposable plastic | `color`, `payload` (none, colony blob, liquid film) | `setPayload()`, `twirl()` |
 | **Scoop / spatula** ✅ | Photosynthesis | with a powder heap | `length`, `heap` (on/off) | `setHeap(bool)` |

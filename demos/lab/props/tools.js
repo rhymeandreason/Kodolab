@@ -1,8 +1,8 @@
-/* Hand tools: transfer pipette, 10 mL syringe, scoop, stirring rod, wooden skewer,
+/* Hand tools: transfer pipette, serological pipette and pump, 10 mL syringe, scoop, stirring rod, wooden skewer,
  * hole punch, inoculation loop, scalpel, forceps, pencil. Each file notes its origin where it isn't the base centre. */
 import * as THREE from 'three';
-import { V2, V3, lerp } from '../core/math.js';
-import { mesh, rbox, roundedRectShape, wrapLabel } from '../core/geometry.js';
+import { V2, V3, lerp, clamp } from '../core/math.js';
+import { mesh, lathe, rbox, roundedRectShape, wrapLabel } from '../core/geometry.js';
 import { FONT } from '../core/canvas.js';
 import { toLinear } from '../materials.js';
 import { powderMaterial } from './ingredients.js';
@@ -121,6 +121,93 @@ export function makeSyringe(mat, { plunger: plungerColor = toLinear('#7cc4e8') }
       liquid.scale.y = Math.max(0.001, b - a);
     },
   };
+}
+
+/* Disposable serological pipette, 10 mL by default, in a thumbwheel pipette pump. Falcon-style
+ * proportions: 0.36 cm bore, so 1 mL is 2.5 cm of column; a 3 cm tapered tip; the scale reads 0 at
+ * the top down to the full volume at the tip end, and the colour band is the size code (10 mL
+ * orange, 5 blue, 25 red). */
+const SERO = { tipL: 3, ri: 0.36, ro: 0.43, above: 4.5 };
+
+/** Serological pipette in a pipette pump. Origin at the tip, pump up. setFill(mL, color) is the
+ *  liquid it holds above the bottom graduation (the reading is ml − mL), with the tip full under
+ *  it; setWheel(k) turns the thumbwheel and runs the piston rod out 0..1. markY(m) is where
+ *  graduation m sits, in pipette space. */
+export function makeSerologicalPipette(mat, { ml = 10, band = toLinear('#f08a24'), pump = toLinear('#2f9e6a') } = {}) {
+  const { tipL, ri, ro, above } = SERO;
+  const perCm = Math.PI * ri * ri, scaleH = ml / perCm, y0 = tipL, yTop = y0 + scaleH + above;
+  const markY = (m) => y0 + (ml - m) / perCm;
+  const g = new THREE.Group();
+  const tube = mesh(new THREE.LatheGeometry([
+    V2(0.001, 0), V2(0.07, 0), V2(0.12, 0.6), V2(ro, tipL), V2(ro, yTop), V2(ri, yTop), V2(ri, tipL + 0.05), V2(0.08, 0.6), V2(0.03, 0.02), V2(0.001, 0.02),
+  ], 28), mat.plastic, { cast: false });
+  tube.renderOrder = 3;
+  g.add(tube);
+  g.add(wrapLabel({
+    rTop: ro + 0.004, rBot: ro + 0.004, y0: markY(ml) - 0.2, y1: markY(0) + 0.6, arc: 2.0, w: 128, h: 2048, order: 4,
+    draw: (c, w, h) => {
+      const yOf = (m) => h * (1 - ((markY(m) - (markY(ml) - 0.2)) / (markY(0) + 0.8 - markY(ml))));
+      c.clearRect(0, 0, w, h);
+      c.strokeStyle = c.fillStyle = 'rgba(15,25,35,0.9)';
+      c.textBaseline = 'middle'; c.textAlign = 'left';
+      for (let i = 0; i <= ml * 10; i++) {
+        const y = yOf(i / 10), major = i % 10 === 0, half = i % 5 === 0;
+        c.lineWidth = major ? 3.5 : 2;
+        c.beginPath(); c.moveTo(20, y); c.lineTo(major ? 70 : half ? 56 : 44, y); c.stroke();
+        if (major) { c.font = `700 30px ${FONT}`; c.fillText(String(i / 10), 76, y); }
+      }
+    },
+  }));
+  const bandM = mesh(new THREE.CylinderGeometry(ro + 0.01, ro + 0.01, 0.9, 24, 1, true), mat.make.solid(band, 0.5), { cast: false });
+  bandM.position.y = yTop - 3.0;   // just below the pump's chuck
+  g.add(bandM);
+  const plug = mesh(new THREE.CylinderGeometry(ri - 0.02, ri - 0.02, 1.2, 16), mat.make.solid(toLinear('#f4f1ea'), 0.9), { cast: false });
+  plug.position.y = yTop - 1.4;
+  g.add(plug);
+
+  // liquid: the tip, full whenever there is any, and the column above the bottom graduation
+  const liqMat = mat.make.liquid();
+  const tipLiq = mesh(new THREE.LatheGeometry([V2(0.001, 0.03), V2(0.03, 0.03), V2(0.08, 0.6), V2(ri - 0.02, tipL), V2(0.001, tipL)], 20), liqMat, { cast: false });
+  const colGeo = new THREE.CylinderGeometry(ri - 0.02, ri - 0.02, 1, 20); colGeo.translate(0, 0.5, 0);
+  const col = mesh(colGeo, liqMat, { cast: false });
+  col.position.y = y0;
+  tipLiq.renderOrder = col.renderOrder = 1;
+  g.add(tipLiq, col);
+
+  // the pump: a silicone chuck the pipette's top sits in, the body, a thumbwheel, and the piston rod
+  const P = new THREE.Group(); P.position.y = yTop - 2.2; g.add(P);
+  const pumpMat = mat.make.solid(pump, 0.4), grey = mat.make.solid(toLinear('#d9dee3'), 0.45);
+  P.add(mesh(lathe([[0, 0], [0.62, 0], [0.7, 2.6], [0, 2.6]], 24), mat.make.physical({ color: toLinear('#e8eef0'), roughness: 0.3, transparent: true, opacity: 0.85 })));
+  const body = mesh(lathe([[0, 2.6], [1.0, 2.6], [1.1, 3.2], [1.1, 12.2], [0.85, 12.8], [0, 12.8]], 32), pumpMat);
+  P.add(body);
+  const wheel = mesh(new THREE.CylinderGeometry(1.25, 1.25, 0.5, 28), grey);
+  wheel.rotation.z = Math.PI / 2; wheel.position.set(0, 9.5, 0.75);
+  for (let i = 0; i < 14; i++) {
+    const r = mesh(new THREE.BoxGeometry(0.18, 0.52, 0.08), pumpMat);
+    const a = (i / 14) * Math.PI * 2; r.position.set(Math.cos(a) * 1.25, 0, Math.sin(a) * 1.25); r.rotation.y = -a;
+    wheel.add(r);
+  }
+  P.add(wheel);
+  const piston = new THREE.Group(); piston.position.y = 12.8; P.add(piston);
+  const rod = mesh(new THREE.CylinderGeometry(0.28, 0.28, 6, 16), grey); rod.position.y = -2.4;   // 0.6 out of the body at rest
+  const knob = mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.5, 20), pumpMat); knob.position.y = 0.85;
+  piston.add(rod, knob);
+  const ROD = 5;
+
+  const api = {
+    group: g, ml, fill: 0, markY, wheel, piston,
+    anchors: { tip: V3(0, 0, 0), top: V3(0, yTop - 2.2 + 12.8 + 1.1, 0), bottom: V3(0, y0, 0) },
+    setFill(v, c) {
+      this.fill = clamp(v, 0, ml);
+      if (c !== undefined) liqMat.color.set(c);
+      tipLiq.visible = v > 0.005;
+      col.visible = v > 0.01;
+      col.scale.y = Math.max(0.001, this.fill / perCm);
+    },
+    setWheel(k) { wheel.rotation.x = k * Math.PI * 6; piston.position.y = 12.8 + ROD * clamp(k); },
+  };
+  api.setFill(0);
+  return api;
 }
 
 /** Steel scoop lying along +x; the bowl is at the origin. heap = powder in the bowl; powder is a material or a picked hex for it (white by default). */

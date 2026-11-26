@@ -9,7 +9,7 @@
  */
 import {
   Q, SYRINGE_ML, SYRINGE_BOT,
-  makeBeaker, makeCup, makeSyringe, makePipette, makeDish, makeRod, makeTray, makeLamp, makeTimer, makeAnalyzer, makePunch,
+  makeBeaker, makeCup, makeSyringe, makePipette, makeSerologicalPipette, makeDish, makeRod, makeTray, makeLamp, makeTimer, makeAnalyzer, makePunch,
   makeJar, makeJarLid, makeScoop, makeSqueezeBottle, makeWorkMat, makePaperTowel,
   makeTestTube, makeTubeRack, makeFunnel, makeZipBag, makeIVBag, makeReagentBottle, makeIceBath, makeSkewer,
   makeStrawberry, makeCalyx, makePlate, makeBowl, makeDnaPrecipitate, makeWasteBin, makeLeaf, makeLeafDisk,
@@ -94,6 +94,10 @@ export const PROPS = [
     desc: 'LDPE transfer pipette. Origin at the tip, bulb up.',
     make: (mat) => makePipette(mat),
     controls: [slider('Fluid', 0, 5, 0.05, 2, 'cm', (p, v) => p.setFluid(v)), slider('Squeeze', 0, 1, 0.01, 0, '', (p, v) => p.setSqueeze(v))] },
+  { key: 'serological', group: 'Plastic', name: 'Serological pipette 10 mL', file: 'tools.js', call: 'makeSerologicalPipette(mat)',
+    desc: 'Disposable 10 mL serological pipette in a thumbwheel pump. Scale reads 0 at the top to 10 at the tip; orange band is the 10 mL code. Origin at the tip.',
+    make: (mat) => makeSerologicalPipette(mat),
+    controls: [slider('Fill', 0, 10, 0.1, 6, 'mL', (p, v) => p.setFill(v, 0x5aa9e6)), slider('Wheel', 0, 1, 0.01, 0.6, '', (p, v) => p.setWheel(v))] },
   { key: 'tray', group: 'Plastic', name: 'Tray', file: 'surfaces.js', call: 'makeTray(mat)',
     desc: 'Shallow sky-blue plastic tray for syringes and small tools.', make: (mat) => makeTray(mat), controls: [] },
   { key: 'jar', group: 'Reagents', name: 'Powder jar', file: 'bottles.js', call: "makeJar(mat, { ingredient: 'bakingSoda' })",
