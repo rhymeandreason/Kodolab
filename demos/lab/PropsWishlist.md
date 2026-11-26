@@ -4,12 +4,39 @@ What to build next for the bench library, in priority order: the one doc to buil
 
 ## How props get built
 
-* Batches of 4 to 6 props, one agent per file, all working at once. Each agent screenshots its props on `props.html#<key>` with `tools/shot.js` and iterates until they read as the real thing. Then the gallery gets a click-through with a console error check.
-* **The fidelity bar** is the microcentrifuge, water bath, hot plate and spray bottle: real parts in real proportions, a screen in the house style where the real device has one, and every moving part on a setter.
-* **Colour:** take the microscope's tone and saturation (`#82bdb3`, `#4f7b9e`): clean hues at mid-to-light value. Keep each device distinct from its neighbours. White only where the real material is white (PTFE, porcelain, labels).
+A batch of about 60 props took 30 minutes this way: five agents for about 20 minutes, then review. Follow it.
+
+### Running a batch
+
+1. **Pick from this doc**, about 10 props per agent. Read `README.md`'s prop conventions and `docs/AddingALab.md` §8 once yourself, so the brief can name the rules instead of each agent rediscovering them.
+2. **Write one shared brief** to a scratch file and point every agent at it. It names:
+   * the conventions: cm, origin at the base centre on y = 0, lowest face at y ≥ 0.015, materials from `mat`, raw hex through `toLinear`, every moving part on a setter, liquids through `core/liquid.js`
+   * the fidelity bar, colour and size rules below
+   * how to verify (below) and the report format: key, call, origin, anchors, setters, screenshot paths, what isn't right yet
+   * no git, no edits outside its files, no em dashes, comments in active voice
+3. **Split by file, not by prop.** Each agent gets new files of its own (`flasks.js`, `stand.js`, ...). Five ran at once with no conflicts. The only shared files are `lab.js` and `props/catalog.js`: an agent adds a new import line and appends entries before the final `];`, and re-reads and retries if its edit fails because someone else got there first. Name overlaps up front (two agents each built a stir bar).
+4. **Opus, in the background.** Prop work is design-heavy. Give each agent its file list, the props with real anatomy named (a strap hinge, ribbed closure, knurled cap: "a spray bottle" alone gets boxes), and a scratch folder for screenshots.
+5. **Review, then commit.** Read each agent's contact sheet. Run one click-through of every row in `gallery.html` with a page-error and console-error listener. Commit by naming paths (`git commit -- <paths>`): parallel sessions share the index, and a broad `git add` sweeps up their work or yours.
+
+### What each agent does
+
+* **Verify with Playwright, not the pane.** `node tools/shot.js "http://localhost:8817/demos/lab/props.html#<key>" --out <file> --dpr 1`, with the Bash sandbox off (the CDN). Read every image, fix, shoot again. Also shoot the states: lid open, trigger pulled, heat at max.
+* **Shoot the labs that use a prop** whenever a changed prop already has callers (`grep -rn "makeX(" lab`). Keep the footprint, slots and anchors so a lab needs no edit; prove it with `node tools/shot.js <lab> --step <id>`. Dumping bounding boxes, anchors and liquid volumes before and after is the strongest check that defaults did not move.
+* **Report weak spots honestly.** They become the next round's fix list. A still frame cannot show flicker, and nobody but the human can check Safari: say so.
+
+### The bar
+
+* **Fidelity:** the microcentrifuge, water bath, hot plate, balance and spray bottle. Real parts in real proportions; lathe, extrude or loft with bevels, not boxes; a screen in the house style where the real device has one; a knob that turns with its setter; every moving part on a setter.
+* **Colour:** the microscope's tone and saturation (`#82bdb3`, `#4f7b9e`): clean hues at mid-to-light value, moderately saturated. Give agents this reference at the start: without it the first round came out muted. Keep each device distinct from its neighbours, in silhouette as well as colour (the balance got a raised display pod so it stopped reading as another hot plate). White only where the real material is white (PTFE, porcelain, labels).
 * **Sizes:** the size option is the real spec (mL, mm OD), and it sets dimensions, graduations, labels and stopper. Defaults never change, because labs depend on them.
+* **Flicker:** check every pair of faces that meet. Coplanar faces flicker; inset one by 0.03 to 0.04 cm (the incubator's floor and liner shipped coplanar).
 * **Shared parts:** one screen part (`instruments.js`) for every readout, a `slots[]` convention for every holder (racks, rotor, gel comb, shelves, ice bucket, float), one `open` 0–1 setting for every gripping tool, and `color` on everything a real lab colour-codes.
+* **A setter that repaints a material** goes through `live()` / `paint()` (`props/shapes.js`). The sketch pass swaps in colourless normal materials for a frame, so a per-frame hook that reads `material.color` must guard for it (the blender threw until it did).
 * **Not wanted:** glass vs plastic, frosted vs clear, or plastic-only shapes. They render the same here, or are too small a difference to matter.
+
+### After a batch
+
+Tell the human what to open in Safari (`props.html#<key>` and which slider to drag) and what still looks off. Remove what was built from the lists below.
 
 ## 1. School bench staples
 
