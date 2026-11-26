@@ -58,6 +58,7 @@ npm i && node tools/check-handedness.js
 ```bash
 node tools/shot.js pigments --step hang            # a lab step; --steps for every one
 node tools/shot.js water-lab.html --dpr 0.5        # any page under demos/, at half size
+node tools/bake-prop-thumbs.js beaker tube         # bench prop thumbnails → media/props/<key>.webp; no keys = all
 ```
 
 Headless Chromium at 1440x900 on the Metal GPU, so rAF, glides and shader compiles all run, and the shot waits for them to settle. `--eval "<js>"` drives the page first (click a target, scrub a slider); `--size`, `--dark`, `--out` are in its header. It prints the paths it wrote. **An agent runs it with the Bash sandbox off**, since the pages load three.js from a CDN. Chromium, not Safari: a Safari-only bug still needs the human. `tools/fit-views.js <lab>` is the same harness walking every step and reporting the camera's target-fit moves.

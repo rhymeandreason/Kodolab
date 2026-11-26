@@ -38,6 +38,8 @@ A batch of about 60 props took 30 minutes this way: five agents for about 20 min
 
 Send the human a contact sheet: every new catalog key shot fresh on `props.html#<key>`, the side panels cropped off, tiled with labels into one PNG (ImageMagick: `magick <shot> -crop 820x780+290+110 +repage -resize 50%` on each, then `montage -label '%t' -geometry +6+6 -tile 6x`). Each shot shows only the default, so add a strip for any prop whose point is a change (a colour going from 0 to 1, a lid open and shut). Tall thin glassware reads as a hairline at its default framing: say so, or shoot it closer.
 
+Bake the new keys' thumbnails (`node tools/bake-prop-thumbs.js <keys>`, sandbox off) so the browser shows them.
+
 Tell the human what to open in Safari (`props.html#<key>` and which slider to drag) and what still looks off. Remove what was built from the lists below.
 
 ## 1. School bench staples

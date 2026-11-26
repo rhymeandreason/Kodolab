@@ -7,7 +7,7 @@ Built here; the `Experiments/Lab` repo it came from is archived with the origina
 | Bench | What it checks |
 | --- | --- |
 | `gallery.html` | every prop on one bench: the catalog, and the check that a change broke nothing |
-| `props.html` | one prop on a turntable with its size, anchors and state sliders. `props.html#syringe` |
+| `props.html` | one prop on a turntable with its size, anchors and state sliders (`props.html#syringe`), and the catalog to browse: search, group chips, `G` for every prop as a tile. Shows `media/props/<key>.webp`, which `node tools/bake-prop-thumbs.js [keys]` bakes: the prop alone on transparency, square, for UI. The inspector downloads one as PNG |
 | `themes.html` | the colour themes side by side, with the UI in each |
 
 ## The lesson UI
@@ -114,4 +114,4 @@ Colours that carry meaning in the experiment (cup A's line on the chart, a stain
 
 Every lab and bench runs r186.1, pinned by `THREE_VERSION` in `page.js`. The rest of the site loads the same version as a global script, `lib/three.r186.min.js`, which `tools/vendor-three.js` rebuilds from that pin. `?three=128` on any page loads r128 instead, to compare, and still works for a lab built on `core/` alone (a classic kit/ scene loaded through `kit.js` is written for r186): `core/three-compat.js` holds every difference the labs hit (colour space, the ×π on lights, punctual decay, the glass shader's chunk name, render targets that are no longer tone mapped, and r163+ ignoring a material's `envMapIntensity` under `scene.environment`). It keeps colour management off, so a hex means the same on both. Once r128 is no longer worth comparing against, inline it and delete the file.
 
-`core/sketch.js` is the sketch outline: ink silhouettes and creases from a normal + depth pass, liquid edges stronger. Every stage has it (`stage.sketch`), on the bench only, never inside a zoom level. Off in the labs while it is tuned: `?sketch=1` turns it on, and `?sketch=0` off on the benches, which default it on (`createStage({ sketch: true })`). Tune it in `props.html` (View → Sketch outline). A marker or effect that should not be inked sets `userData.noSketch`.
+`core/sketch.js` is the sketch outline: ink silhouettes and creases from a normal + depth pass, liquid edges stronger. Every stage has it (`stage.sketch`), on the bench only, never inside a zoom level. Off in the labs while it is tuned: `?sketch=1` turns it on, and `?sketch=0` off on the benches, which default it on (`createStage({ sketch: true })`). Tune it in `props.html` (Glass and outline). A marker or effect that should not be inked sets `userData.noSketch`.
