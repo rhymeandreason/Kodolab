@@ -3,7 +3,7 @@
 **What the student learns:** a population is estimated from a sample, and where, how many and how you sample decide whether the estimate is right (bias) and how sure you can be (standard error). Quadrats for plants that stay put; mark-recapture for animals that move, and what happens when its assumptions fail.
 **What this lab tests for the platform:** a stage that isn't a bench. An outdoor scene in metres, a camera that travels across ground, sampling strategy as the decision, and a statistic (with its sampling distribution) as the outcome.
 
-Builds on LabsWishlist.md §7 (design-your-own mode, cited as DM) and YEAST-DESIGN.md (design screen, critique, run-100, data panel). LabsWishlist §3 lists "Quadrat / biodiversity sampling" for observational mode; §4e's Kettlewell moths are the historic mark-recapture story.
+Builds on [DESIGN-MODE.md](DESIGN-MODE.md) (cited as DM) and YEAST-DESIGN.md (design screen, critique, run-100, data panel). LabsWishlist §3 lists "Quadrat / biodiversity sampling" for observational mode; §4e's Kettlewell moths are the historic mark-recapture story.
 
 **One lab, two chapters, quadrats first.** Same meadow, same seed, same data panel and run-100. Quadrats is the main chapter because it is the stage test (choosing where to stand on a field) and its decision space is spatial. Mark-recapture is chapter 2 because its decisions are temporal (interval, days, mark type) and its organism moves: the student cannot quadrat a beetle that walks off, and cannot mark-recapture a clover. Splitting into two labs would build the field twice; merging into one procedure would give a 30-step card. The bridge: chapter 2 opens with "why not count beetles in quadrats?" on the field they already know.
 

@@ -3,7 +3,7 @@
 * **The student learns:** an ectotherm's heart rate follows the temperature of its water, drugs shift it, and a count made by eye is itself a measurement with an error they can see.
 * **The platform tests:** timed live input. The microscope view runs live, the student taps beats against a clock, and the taps are graded against a beat schedule the model knows exactly.
 
-LabsWishlist #30 (first year, "Classic, D": levels B, M, rated for the heartbeat under the microscope). Design-mode notes are LabsWishlist §7, cited as DM; its table already lists this lab's traps (individual variation, counting error, order effects).
+LabsWishlist #30 (first year, "Classic, D": levels B, M, rated for the heartbeat under the microscope). Design-mode notes are [DESIGN-MODE.md](DESIGN-MODE.md), cited as DM; its table already lists this lab's traps (individual variation, counting error, order effects).
 
 ## 1. The science
 
@@ -74,7 +74,7 @@ LabsWishlist #30 (first year, "Classic, D": levels B, M, rated for the heartbeat
 | Caffeine | 0 (vehicle), low, high | ~3 to 5 min uptake (**source check**) | Vehicle control is pond water |
 | Ethanol | 0, 1%, 2%, 5% (**source check**) | ~2 to 5 min; washout reverses | High dose arrests: an ethics prompt |
 
-**Design mode applies** (DM §7 table). Units are animals. Traps the model carries:
+**Design mode applies** (DM §8 table). Units are animals. Traps the model carries:
 * Individual variation: three counts of one animal are not three replicates.
 * Order effects: drug then temperature on one animal, carryover, stress over time.
 * Counting error that grows with rate (§3).

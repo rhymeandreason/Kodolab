@@ -206,5 +206,5 @@ Built from `hands.js` (`takeTip`, `pipetteDraw`, `pipetteDispense`, `ejectTip`, 
 7. When are hidden errors revealed: as they happen (tube level shows a plume), or only in review?
 8. Duplicate plates required, so disagreement exposes a skipped mix?
 9. Calculation graded, or shown beside the correct working without a score?
-10. Contamination at realistic rates (DM §2: LabsWishlist §7, full text in git at 6d4accfc^), or only when technique slips?
+10. Contamination at realistic rates ([DESIGN-MODE.md](DESIGN-MODE.md) §2), or only when technique slips?
 11. Which countable-range convention: 30 to 300 or 25 to 250?
