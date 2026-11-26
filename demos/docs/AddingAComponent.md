@@ -21,6 +21,7 @@ c.sim; c.box;                    // the layers under it
 Two layers, both exported:
 
 * `X.create(THREE, root, camera, opts)` is the scene. It adds to a `root` it was handed, owns everything it adds, and knows nothing about canvases, loops or the DOM. It returns `{ step(dt), state(), set(next), on(ev, fn), ... }`.
+* **`create` is the scene contract**, shared with lab zoom levels: `lab/scene-level.js`'s header lists the fields (`anchors`, `library`, `pick`, named `views`, `cue`) and `CardStage.mountScene(el, X, params, opts)` is a generic mount for any module that meets it. A new component can use it in place of a hand-written mount.
 * `X.mount(el, params)` is one `kit/card-stage.js` box around it: `CardStage.create({ mount: el, cam, stage, step, afterFrame, onResize, viewOffset: params.viewOffset })`. Pass `viewOffset` through; that is what centres the scene beside a lesson shell's panel. Do not write your own render loop, resize observer, or destroy. CardStage's are the ones that give the context back and stop rendering when the box scrolls off screen.
 
 `set` reconciles: it adds and removes the difference, and never tears the scene down to apply a number. A parameter that requires a rebuild (a seed, a layer height) may rebuild, and the header says which ones do.

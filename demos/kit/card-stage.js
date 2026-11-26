@@ -568,5 +568,76 @@
     }
   }
 
-  global.CardStage = { showPanel, create, pool, tweens, EASE, fire };
+  /* ---- a scene in a box ---------------------------------------------------
+   * The scene contract is lab/scene-level.js's header: create(THREE, root,
+   * camera, opts) → set · step · state · on · anchors · library · pick ·
+   * views. This is its card host, and the mount a component would otherwise
+   * write by hand:
+   *
+   *   const c = CardStage.mountScene(el, X, params, { text, cam, stage });
+   *   c.set({...}); c.lookAt('work'); c.note('white'); c.destroy();
+   *
+   * X is the scene module or global (anything with create; camera and views
+   * are read off it too). Stage's camera-borne lamps light it: a scene adds
+   * none of its own. A view given as { pos, target } becomes a turntable
+   * pose about that target, so flyTo still swings round the model. */
+  function mountScene(el, X, params = {}, opts = {}) {
+    let s = null, nb = null;
+    const camSpec = X.camera || {};
+    const box = create({
+      mount: el,
+      cam: opts.cam,
+      stage: Object.assign({}, camSpec.minDist ? { rMin: camSpec.minDist, rMax: camSpec.maxDist } : {}, opts.stage || {}),
+      step: dt => { if (s) s.step(dt); },
+      afterFrame: () => { if (nb) nb.step(); },
+      viewOffset: params.viewOffset,
+    });
+    if (camSpec.fov) { box.camera.fov = camSpec.fov; box.camera.near = camSpec.near || box.camera.near; box.camera.far = camSpec.far || box.camera.far; box.camera.updateProjectionMatrix(); }
+    s = X.create(global.THREE, box.root, box.camera, Object.assign({}, opts, { params: Object.assign({}, X.DEFAULTS || {}, params) }));
+
+    const views = s.views || X.views || {};
+    const arr = v => (v && v.isVector3 ? [v.x, v.y, v.z] : v);
+    function pose(name) {
+      const v = views[name];
+      if (!v) return null;
+      const t = arr(v.target) || [0, 0, 0];
+      if (!v.pos) return { target: t, theta: v.theta, phi: v.phi, r: v.r };
+      const p = arr(v.pos), d = [p[0] - t[0], p[1] - t[1], p[2] - t[2]], r = Math.hypot(...d);
+      return { target: t, theta: Math.atan2(d[0], d[2]), phi: Math.acos(d[1] / r), r };
+    }
+    function lookAt(name, dur) {
+      const p = pose(name);
+      if (!p) return;
+      box.cam.target.set(...p.target);
+      if (dur === 0) { Object.assign(box.cam, { theta: p.theta, phi: p.phi, r: p.r }); box.applyCam(); if (!box.running) box.draw(); }
+      else box.flyTo({ theta: p.theta, phi: p.phi, r: p.r }, dur);
+    }
+    if (!opts.cam && s.view) lookAt(s.view, 0);
+
+    /* Notebook reads text and card as fields; the library may hold functions, read when shown */
+    const lib = {};
+    const val = x => (typeof x === 'function' ? x() : x);
+    for (const k of Object.keys(s.library || {})) {
+      const e = s.library[k];
+      lib[k] = { get text() { return val(e.text) || val(e.title); }, get card() { return val(e.card); }, offset: e.offset };
+    }
+    if (global.Notebook && s.anchors) nb = global.Notebook.create({ box, anchors: s.anchors, facings: s.facings, library: lib });
+    box.pump();
+
+    return {
+      sim: s, box,
+      set(next, o) { s.set(next, o); if (!box.running) box.pump(0); return this; },
+      state: () => s.state(),
+      on: (ev, fn) => s.on(ev, fn),
+      views: () => views,
+      lookAt(name, dur) { lookAt(name, dur); return this; },
+      cue: () => (s.cue ? s.cue() : null),
+      note: (n, o) => nb && nb.note(n, o), notes: n => nb && nb.notes(n), clearNotes: () => nb && nb.clear(),
+      anchors: () => (nb ? nb.list() : []),
+      start: box.start, stop: box.stop, pump: box.pump,
+      destroy() { if (s.destroy) s.destroy(); box.destroy(); },
+    };
+  }
+
+  global.CardStage = { showPanel, create, pool, tweens, EASE, fire, mountScene };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

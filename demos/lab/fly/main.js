@@ -17,7 +17,7 @@ import {
 } from '../lab.js';
 import { createStereoView } from './stereo.js';
 import { createCell } from './cell.js';
-import { createMolecule } from './molecule.js';
+import { molLevel } from './levels.js';
 
 const $ = (s) => document.querySelector(s);
 const ph = (t, a, b, ease = Ease.inOut) => ease(clamp((t - a) / (b - a)));
@@ -170,7 +170,7 @@ function zoomState() {
 const zoom = createZoom(stage, {
   levels: [
     { key: 'cell', world: createCell(stage.env, { stepIds: STEP_IDS }), name: T.levels.cell.name, meta: T.levels.cell.meta, bg: '#eef1f7' },
-    { key: 'mol', world: createMolecule(stage.env, { stepIds: STEP_IDS }), name: T.levels.mol.name, meta: T.levels.mol.meta, bg: '#edf0f5' },
+    { key: 'mol', world: () => molLevel(stage.env, STEP_IDS), name: T.levels.mol.name, meta: T.levels.mol.meta, bg: '#edf0f5' },
   ],
   getT: zoomState,
   getStep: () => (lesson ? Math.min(lesson.step, STEPS.length) : 0),

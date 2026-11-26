@@ -17,16 +17,25 @@
  * What the state drives: the offspring's genotype (mother[pick[0]], father[pick[1]]) sets how many
  * White halves there are, and t.pigment how full the granule is. A male's one X is read about twice
  * as hard (dosage compensation), so X^W Y draws as many Whites as X^W X^W; X^W X^w draws half;
- * no X^W, none, and Brown and Scarlet sit alone and idle. `time` only runs the pump strokes and
- * the drifting precursors, and only while the granule is filling. */
+ * no X^W, none, and Brown and Scarlet sit alone and idle. step(dt) only runs the pump strokes and
+ * the drifting precursors, and only while the granule is filling.
+ *
+ * A scene (lab/scene-level.js's header has the contract): a lab hosts it as a zoom level, a card as
+ * CardStage.mountScene. Params: mother, father (allele pairs), pick ([egg, sperm] index), pigment
+ * (0..1 of the pupal pigment window), started (false before the cross is set up). text is the
+ * lab's levels.mol block. */
 import * as THREE from 'three';
-import { LIGHT } from '../core/three-compat.js';
 import { clamp, smooth } from '../core/math.js';
 import { makeBilayer } from '../props/bilayer.js';
-import { T, fmt } from '../lab.js';
+import { fmt } from '../text.js';
 
-const LEVELS = T.levels;
 const PAL = globalThis.MolPalette;
+
+export const SCALE = { rung: 'membrane', form: 'single', unit: 1e-9, sceneUnits: [], exag: {}, down: {} };
+export const DEFAULTS = { mother: ['W', 'W'], father: ['w', 'Y'], pick: [0, 1], pigment: 0, started: true };
+export const camera = { fov: 38, near: 0.5, far: 1000, minDist: 12, maxDist: 160 };
+export const lighting = { hemi: [0xffffff, 0xe6e0dc, 0.6], key: [0xffffff, 0.95, [-30, 60, 50]], back: [0xfff0f0, 0.35, [40, -30, -60]] };
+export const views = { over: { pos: [2, 7, 74], target: [2, 0.5, 0] }, work: { pos: [2, 5, 62], target: [2, 1.5, 0] } };
 
 const GRANULE_R = 250;                 // nm, the curvature of the patch
 const PATCH = { x: 30, back: -22, front: 4 };   // x half-extent; z runs back to front, the front a cut face
@@ -74,19 +83,8 @@ function blobGeometry(seed) {
   return g;
 }
 
-export function createMolecule(env, { stepIds = [] } = {}) {
-  const TX = LEVELS.mol, L = TX.labels, I = TX.info, W = TX.words, CU = TX.cues;
-  const scene = new THREE.Scene();
-  scene.environment = env;
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xe6e0dc, 0.6 * LIGHT));
-  const key = new THREE.DirectionalLight(0xffffff, 0.95 * LIGHT);
-  key.position.set(-30, 60, 50);
-  scene.add(key);
-  const back = new THREE.DirectionalLight(0xfff0f0, 0.35 * LIGHT);
-  back.position.set(40, -30, -60);
-  scene.add(back);
-  const root = new THREE.Group();
-  scene.add(root);
+export function create(_THREE, root, _camera, { text, params } = {}) {
+  const TX = text, L = TX.labels, I = TX.info, W = TX.words, CU = TX.cues;
   const tmp = V3(), tmp2 = V3(), mat4 = new THREE.Matrix4(), qI = new THREE.Quaternion();
   const std = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.5, metalness: 0, envMapIntensity: 0.4, ...extra });
   const P_COL = PAL ? PAL.atoms.P : 0xe07b1f;
@@ -196,8 +194,10 @@ export function createMolecule(env, { stepIds = [] } = {}) {
   }
   const phase = (i, time) => (time * 0.27 + i * 0.29) % 1;
 
-  function update(t, time) {
-    t = t || {};
+  const P = { ...DEFAULTS, ...params };
+  let time = 0;
+  function apply() {
+    const t = P;
     const gt = genotype(t), pig = clamp(t.pigment || 0);
     S.male = gt.male; S.nAlleles = gt.nAlleles; S.doses = gt.doses; S.nW = Math.min(4, gt.doses * WHITES_PER_DOSE); S.pig = pig;
     S.fill = S.nW ? clamp(pig * RATE[S.nW]) : 0;
@@ -264,44 +264,42 @@ export function createMolecule(env, { stepIds = [] } = {}) {
   const TAG = { g: nearest('guanine', V3(-15, 12, -4)), h: nearest('hk', V3(15, 12, -4)) };
   const firstAlone = (kind) => { const i = pumps.findIndex((p, k) => p.kind === kind && !hasW(k)); return i < 0 ? 0 : i; };
   const fillWord = () => (S.fill >= 0.999 ? W.full : S.fill > 0.01 ? W.filling : W.empty);
-  const labels = [
-    { key: 'membrane', text: L.membrane.text, sub: L.membrane.sub, anchor: () => at('m').set(-14, yMem(14, PATCH.front) - HALF_T - 0.4, PATCH.front), show: () => S.pig < 0.01 },
-    { key: 'cytoplasm', text: L.cytoplasm.text, anchor: () => at('c').set(0, 15, -6), show: () => S.pig < 0.01 },
+  /* a part not on stage answers null */
+  const anchors = {
+    membrane: () => (S.pig < 0.01 ? at('m').set(-14, yMem(14, PATCH.front) - HALF_T - 0.4, PATCH.front) : null),
+    cytoplasm: () => (S.pig < 0.01 ? at('c').set(0, 15, -6) : null),
     /* a White sits 4 nm from its partner, closer than two tags fit, so each tag takes a different pump */
-    { key: 'white', text: L.white.text, sub: L.white.sub, anchor: () => top(pumps[S.nW === 4 ? 2 : 0].white, at('w')), show: () => S.nW > 0 },
-    { key: 'brown', text: L.brown.text, sub: L.brown.sub, anchor: () => top(pumps[0].partner, at('b')), show: () => S.nW === 4 },
-    { key: 'scarlet', text: L.scarlet.text, sub: L.scarlet.sub, anchor: () => top(pumps[3].partner, at('s')), show: () => S.nW === 4 },
-    { key: 'brownAlone', text: L.brownAlone.text, sub: L.brownAlone.sub, anchor: () => top(pumps[firstAlone('brown')].partner, at('ba')), show: () => S.nW < 4 },
-    { key: 'scarletAlone', text: L.scarletAlone.text, sub: L.scarletAlone.sub, anchor: () => top(pumps[firstAlone('scarlet')].partner, at('sa')), show: () => S.nW < 4 },
-    { key: 'atp', text: L.atp.text, sub: L.atp.sub, anchor: () => at('a').copy(atps[1][0].g.position).add(V3(0, 0.6, 0)), show: () => S.active && atps[1][0].g.visible },
-    { key: 'guanine', text: L.guanine.text, sub: L.guanine.sub, anchor: () => at('g').copy(free[TAG.g].g.position).add(V3(0, 0.5, 0)), show: () => S.pig > 0.004 && S.fill < 0.999 },
-    { key: 'hk', text: L.hk.text, sub: L.hk.sub, anchor: () => at('h').copy(free[TAG.h].g.position).add(V3(0, 0.5, 0)), show: () => S.pig > 0.004 && S.fill < 0.999 },
-    { key: 'lumen', text: L.lumen.text, sub: () => fmt(L.lumen.sub, { fill: fillWord() }), anchor: () => at('l').set(4, -9, PATCH.front - 1), show: () => S.pig > 0.004 },
-  ];
-  const whiteInfo = () => ({ title: I.white.title, text: S.nAlleles === 1 ? `${I.white.text} ${I.dose.text}` : I.white.text });
-  const interactives = [
-    { root: headMesh, priority: 0, info: () => I.membrane },
-    { root: depMesh, priority: 1, info: () => I.pigment },
-  ];
+    white: () => (S.nW > 0 ? top(pumps[S.nW === 4 ? 2 : 0].white, at('w')) : null),
+    brown: () => (S.nW === 4 ? top(pumps[0].partner, at('b')) : null),
+    scarlet: () => (S.nW === 4 ? top(pumps[3].partner, at('s')) : null),
+    brownAlone: () => (S.nW < 4 ? top(pumps[firstAlone('brown')].partner, at('ba')) : null),
+    scarletAlone: () => (S.nW < 4 ? top(pumps[firstAlone('scarlet')].partner, at('sa')) : null),
+    atp: () => (S.active && atps[1][0].g.visible ? at('a').copy(atps[1][0].g.position).add(V3(0, 0.6, 0)) : null),
+    guanine: () => (S.pig > 0.004 && S.fill < 0.999 ? at('g').copy(free[TAG.g].g.position).add(V3(0, 0.5, 0)) : null),
+    hk: () => (S.pig > 0.004 && S.fill < 0.999 ? at('h').copy(free[TAG.h].g.position).add(V3(0, 0.5, 0)) : null),
+    lumen: () => (S.pig > 0.004 ? at('l').set(4, -9, PATCH.front - 1) : null),
+  };
+  /* name → { text, sub, title, card }: the tag, and the card a click opens; any field may be a function */
+  const library = {};
+  for (const k of new Set([...Object.keys(L), ...Object.keys(I)])) {
+    library[k] = { text: L[k] && L[k].text, sub: L[k] && L[k].sub, title: I[k] && I[k].title, card: I[k] && I[k].text };
+  }
+  library.lumen.sub = () => fmt(L.lumen.sub, { fill: fillWord() });
+  library.white.card = () => (S.nAlleles === 1 ? `${I.white.text} ${I.dose.text}` : I.white.text);
+  /* what a click can land on, and the library entry it opens */
+  const pick = [{ root: headMesh, priority: 0, name: 'membrane' }, { root: depMesh, priority: 1, name: 'pigment' }];
   pumps.forEach((p, i) => {
-    interactives.push({ root: p.white.g, priority: 2, info: whiteInfo });
-    interactives.push({ root: p.partner.g, priority: 2, info: () => (hasW(i) ? I[p.kind] : I.alone) });
-    atps[i].forEach((a) => interactives.push({ root: a.g, priority: 3, info: () => I.atp }));
-    pis[i].forEach((m) => interactives.push({ root: m, priority: 3, info: () => I.atp }));
-    interactives.push({ root: cargo[i].g, priority: 3, info: () => (p.kind === 'brown' ? I.guanine : I.hk) });
+    pick.push({ root: p.white.g, priority: 2, name: 'white' });
+    pick.push({ root: p.partner.g, priority: 2, name: () => (hasW(i) ? p.kind : 'alone') });
+    atps[i].forEach((a) => pick.push({ root: a.g, priority: 3, name: 'atp' }));
+    pis[i].forEach((m) => pick.push({ root: m, priority: 3, name: 'atp' }));
+    pick.push({ root: cargo[i].g, priority: 3, name: p.kind === 'brown' ? 'guanine' : 'hk' });
   });
-  free.forEach((m) => interactives.push({ root: m.g, priority: 2, info: () => (m.kind === 'guanine' ? I.guanine : I.hk) }));
+  free.forEach((m) => pick.push({ root: m.g, priority: 2, name: m.kind }));
 
-  const OVER = { pos: V3(2, 7, 74), target: V3(2, 0.5, 0) };
-  const WORK = { pos: V3(2, 5, 62), target: V3(2, 1.5, 0) };
-  const VIEW_OF = { hatch1: WORK, count1: OVER, hatch2: WORK, count2: OVER, test: OVER, wait1: WORK, wait2: WORK, clear1: WORK, clear2: WORK };
-  const views = [...stepIds.map((id) => VIEW_OF[id] || OVER), OVER];
-
-  const EARLY = new Set(['knock', 'sort', 'setup', 'predict1', 'mate2', 'predict2']);
-  function cue(t) {
-    if (!t) return null;
-    const pig = clamp(t.pigment || 0);
-    if (EARLY.has(t.step) && pig < 0.004) return { text: CU.before, mark: 'membrane' };
+  function cue() {
+    const t = P, pig = clamp(t.pigment || 0);
+    if (!t.started && pig < 0.004) return { text: CU.before, mark: 'membrane' };
     const gt = genotype(t), nW = Math.min(4, gt.doses * WHITES_PER_DOSE);
     if (!nW) return pig < 0.4 ? { text: CU.none, mark: 'brownAlone' } : { text: CU.empty, mark: 'lumen' };
     const fill = clamp(pig * RATE[nW]);
@@ -314,9 +312,14 @@ export function createMolecule(env, { stepIds = [] } = {}) {
 
   /* the circle and the backdrop warm toward the eye's red as the granule fills */
   const RED = new THREE.Color('#e8c4bd');
+  const listeners = { frame: [] };
+  apply();
   return {
-    scene, update, labels, interactives, views, cue,
-    fov: 38, near: 0.5, far: 1000, minDist: 12, maxDist: 160,
-    insetBg: (bg) => bg.clone().lerp(RED, S.fill * 0.6),
+    set(next) { Object.assign(P, next); apply(); return this; },
+    step(dt) { time += dt; apply(); for (const fn of listeners.frame) fn(S, dt); },
+    state: () => ({ ...S, params: { ...P } }),
+    on(ev, fn) { (listeners[ev] = listeners[ev] || []).push(fn); return () => { const l = listeners[ev], i = l.indexOf(fn); if (i >= 0) l.splice(i, 1); }; },
+    anchors, library, pick, views, view: 'over', cue,
+    backdrop: (bg) => bg.clone().lerp(RED, S.fill * 0.6),
   };
 }

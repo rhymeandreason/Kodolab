@@ -47,6 +47,8 @@ Built here; the `Experiments/Lab` repo it came from is archived with the origina
 
 `zoom.js` draws the levels you're not looking at into circles (render-to-texture) and runs the lens transition when you click one; keys 1, 2, 3 switch too. It takes over the frame's render with `stage.setRender()` and gives each level its own camera and orbit controls on the same `stage.insets()`. Pass the zoom to `createLesson({ zoom, levelWhy })` and `createInteraction(stage, { zoom })`: the card and Watch follow the level, and picking, hover and markers turn off outside the Lab view (`AddingALab.md` §6).
 
+A level can be a **scene** instead of a hand-built world: `levelFromScene(X, { params, view, stepIds, text, env })` in `scene-level.js`, whose header is the scene contract. The same module then mounts in a card with `CardStage.mountScene`. Fly's molecule level is the first (`fly/levels.js` binds it; `fly/granule-card.html` is the card).
+
 ### Colour themes
 
 A lab picks its accent with `data-lab-theme` on its root: green (default), teal, sky, blue, indigo, violet, rose, orange. Each sets five tokens in `lab.css`, and every Lab component uses only these:
