@@ -2,9 +2,11 @@
 import * as THREE from 'three';
 import { V2, V3 } from '../core/math.js';
 import { bandLabel, cardLabel } from '../core/labels.js';
-import { mesh, wrapLabel } from '../core/geometry.js';
+import { mesh, lathe, wrapLabel } from '../core/geometry.js';
 import { makeLiquid } from '../core/liquid.js';
 import { toLinear } from '../materials.js';
+import { FONT, makeCanvas, canvasTex } from '../core/canvas.js';
+import { sheet, weld } from './shapes.js';
 import { ingredient as getIngredient, powderMaterial } from './ingredients.js';
 
 /** Open jar of white powder with a printed label, coloured by ingredient (props/ingredients.js;
@@ -224,12 +226,28 @@ export function makeWashBottle(mat, { contents = 'water', liquidColor = 0xcfe3f5
   };
 }
 
-/** 500 mL trigger spray bottle of 70% ethanol, 23.5 cm: clear body, sprayer head in `head` colour, nozzle
- *  toward +z. setTrigger(0..1) pulls the trigger. anchors.nozzle = the orifice; liquid on the body. */
+const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const sp = (c, e) => Math.sign(c) * Math.abs(c) ** e;
+
+/** Text on a flat of the nozzle cap: a small plane facing +y in the cap's frame. */
+function capMark(mat, txt, w, d) {
+  const c = makeCanvas(256, 160), x = c.getContext('2d');
+  x.fillStyle = '#ffffff'; x.font = `800 ${txt.length > 4 ? 54 : 70}px ${FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillText(txt, 128, 84);
+  const m = mesh(new THREE.PlaneGeometry(w, d), mat.make.standard({ map: canvasTex(c), transparent: true, depthWrite: false, roughness: 0.5, polygonOffset: true, polygonOffsetFactor: -2 }), { cast: false });
+  m.rotation.x = -Math.PI / 2; m.renderOrder = 5; m.userData.noSketch = true;
+  return m;
+}
+
+/** 500 mL trigger spray bottle of 70% ethanol, 23.5 cm: clear PET body on a threaded 28 mm neck,
+ *  a ribbed screw closure, and a trigger sprayer in `head` colour whose shroud tapers forward to a
+ *  square nozzle cap (`color`) toward +z. setTrigger(0..1) pulls the trigger about its pivot under
+ *  the shroud; setNozzle('spray' | 'stream' | 'off') turns the cap so that word is on top.
+ *  anchors.nozzle = the orifice; liquid on the body. */
 export function makeSprayBottle(mat, { title = '70% ETHANOL', line = 'disinfectant · flammable', color = '#d62828', head = '#5b9bd5', liquidColor = 0xeef5fb } = {}) {
   const NECK = 18.4, g = new THREE.Group();
-  const shell = mesh(new THREE.LatheGeometry([[0.001, 0.015], [3.1, 0.015], [3.4, 0.4], [3.4, 14.4], [3.1, 15.9], [1.9, 17.3], [1.35, 17.7], [1.35, NECK]].map(([r, y]) => V2(r, y)), 56),
-    mat.make.plastic({ color: '#e8f0f6', opacity: 0.24 }), { cast: false });
+  const clear = mat.make.plastic({ color: '#e8f0f6', opacity: 0.24 });
+  const shell = mesh(new THREE.LatheGeometry([[0.001, 0.015], [3.1, 0.015], [3.4, 0.4], [3.4, 14.4], [3.1, 15.9], [1.9, 17.3], [1.35, 17.6], [1.35, NECK]].map(([r, y]) => V2(r, y)), 56), clear, { cast: false });
   shell.renderOrder = 3;
   g.add(shell);
   const liquid = makeLiquid(mat, g, {
@@ -241,39 +259,93 @@ export function makeSprayBottle(mat, { title = '70% ETHANOL', line = 'disinfecta
     rTop: 3.43, rBot: 3.43, y0: 4.0, y1: 10.8, arc: 2.6, center: 0, order: 5,
     draw: (c, w, h) => bandLabel(c, w, h, { header: 'SPRAY · WIPE · AIR DRY', title, line, color, ink: '#141b26' }),
   }));
-  const hm = mat.make.solid(toLinear(head), 0.4);
-  const collar = mesh(new THREE.CylinderGeometry(1.8, 1.8, 1.5, 36), hm);
-  collar.position.y = NECK + 0.75;
-  for (let i = 0; i < 24; i++) {
-    const rib = mesh(new THREE.BoxGeometry(0.12, 1.3, 0.12), hm, { cast: false });
-    const a = (i / 24) * Math.PI * 2; rib.position.set(Math.cos(a) * 1.8, NECK + 0.75, Math.sin(a) * 1.8);
-    g.add(rib);
+  // neck finish: a support ring under the closure, and the thread it screws onto
+  const ring = mesh(new THREE.LatheGeometry([[1.34, 17.6], [1.62, 17.64], [1.66, 17.72], [1.62, 17.8], [1.34, 17.82]].map(([r, y]) => V2(r, y)), 48), clear, { cast: false });
+  ring.renderOrder = 3;
+  const helix = new THREE.CatmullRomCurve3(Array.from({ length: 49 }, (_, i) => { const a = (i / 48) * Math.PI * 2 * 1.6; return V3(1.37 * Math.cos(a), 17.98 + (i / 48) * 0.36, 1.37 * Math.sin(a)); }));
+  const thread = mesh(new THREE.TubeGeometry(helix, 96, 0.05, 6), clear, { cast: false });
+  thread.renderOrder = 3;
+  g.add(ring, thread);
+
+  const hm = mat.make.physical({ color: toLinear(head), roughness: 0.38, clearcoat: 0.35, clearcoatRoughness: 0.3, side: THREE.DoubleSide });
+  // closure: one solid lathe seated on the neck ring, fine grip ribs pushed out of its skirt
+  const C0 = 17.84, C1 = 19.5;
+  const closure = new THREE.LatheGeometry([[1.42, C0], [1.72, C0], [1.79, C0 + 0.08], [1.79, C0 + 0.2], [1.79, 19.06], [1.79, 19.2], [1.73, 19.33], [1.32, 19.45], [1.12, C1], [0.001, C1]].map(([r, y]) => V2(r, y)), 360);
+  const cp = closure.attributes.position;
+  for (let i = 0; i < cp.count; i++) {
+    const x = cp.getX(i), y = cp.getY(i), z = cp.getZ(i), r = Math.hypot(x, z);
+    if (y < C0 + 0.16 || y > 19.12 || r < 1.7) continue;
+    const k = 1 + (0.065 * smooth(-0.3, 0.45, Math.cos(Math.atan2(z, x) * 72))) / r;
+    cp.setXYZ(i, x * k, y, z * k);
   }
-  // shroud: side profile in (z, y), extruded across x
-  const Y = NECK + 1.5;
-  const prof = new THREE.Shape([[-1.5, Y], [-1.4, Y + 2.6], [-0.9, Y + 3.7], [0.6, Y + 4.0], [3.1, Y + 3.7], [3.9, Y + 3.2], [3.9, Y + 2.3], [1.6, Y + 1.9], [1.5, Y]].map(([z, y]) => V2(z, y)));
-  const shroud = mesh(new THREE.ExtrudeGeometry(prof, { depth: 2.2, bevelEnabled: true, bevelThickness: 0.25, bevelSize: 0.2, bevelSegments: 3, curveSegments: 6 }), hm);
-  shroud.geometry.rotateY(-Math.PI / 2); shroud.geometry.translate(1.1, 0, 0);
+  closure.computeVertexNormals();
+  g.add(mesh(closure, hm));
+  const column = mesh(new THREE.CylinderGeometry(1.0, 1.08, 0.9, 40), hm);
+  column.position.y = C1 + 0.4;
+  g.add(column);
+
+  // shroud: lofted superellipse sections back to front; tall over the closure, a nose under which the trigger hangs
+  const Y0 = C1, ZB = -1.75, ZF = 3.75;
+  const top = (z) => Y0 + 3.45 + 0.35 * Math.exp(-(((z + 0.4) / 1.9) ** 2)) - 0.3 * smooth(1.2, 3.7, z);
+  const bot = (z) => Y0 + 0.5 + 1.75 * smooth(0.9, 2.3, z);
+  const half = (z) => 1.38 - 0.62 * smooth(0.4, 3.3, z);
+  const shroud = mesh(weld(sheet(48, 64, (u, v, p) => {
+    // the back rounds in plan over 1.2 cm but stays nearly upright in profile
+    const z = ZB + v * (ZF - ZB), t = Math.min(1, (z - ZB) / 1.2), kw = Math.sqrt(1 - (1 - t) ** 2), kh = 1 - 0.3 * (1 - t) ** 2;
+    const a = u * Math.PI * 2, yt = top(z), yb = bot(z), mid = (yt + yb) / 2 + 0.15 * (1 - kh);
+    p.set(half(z) * kw * sp(Math.cos(a), 0.55), mid + ((yt - yb) / 2) * kh * sp(Math.sin(a), 0.45), z);
+  })), hm);
   g.add(shroud);
-  const nozzle = mesh(new THREE.BoxGeometry(1.4, 1.4, 0.9), mat.make.solid(toLinear(color), 0.45));
-  nozzle.position.set(0, Y + 2.75, 4.5);
-  const orifice = mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.05, 12), mat.charcoal, { cast: false });
-  orifice.rotation.x = Math.PI / 2; orifice.position.set(0, Y + 2.75, 4.97);
-  g.add(nozzle, orifice);
-  // trigger: hangs from a pivot under the nozzle, pulled back toward the neck
-  const trigger = new THREE.Group();
-  trigger.position.set(0, Y + 2.0, 2.7);
-  const tp = new THREE.Shape([[0, 0], [0.9, -0.3], [1.1, -1.6], [0.9, -3.0], [1.2, -3.9], [0.7, -4.2], [0.2, -3.2], [0.15, -1.6], [-0.45, -0.4]].map(([z, y]) => V2(z, y)));
-  const tm = mesh(new THREE.ExtrudeGeometry(tp, { depth: 1.5, bevelEnabled: true, bevelThickness: 0.15, bevelSize: 0.12, bevelSegments: 2, curveSegments: 4 }), hm);
-  tm.geometry.rotateY(-Math.PI / 2); tm.geometry.translate(0.75, 0, 0);
-  trigger.add(tm);
-  g.add(trigger);
-  const dip = mesh(new THREE.CylinderGeometry(0.2, 0.2, NECK - 0.6, 10), mat.make.plastic({ opacity: 0.5 }), { cast: false });
-  dip.position.y = (NECK + 0.6) / 2; dip.renderOrder = 3;
+  // pump cylinder under the nose, behind the trigger
+  const pump = mesh(lathe([[0.001, -0.75], [0.45, -0.75], [0.45, 0.55], [0.4, 0.68], [0.001, 0.68]], 28), hm);
+  pump.rotation.x = Math.PI / 2; pump.position.set(0, Y0 + 1.6, 1.45);
+  g.add(pump);
+
+  // nozzle cap: a square knob with rounded flats, the orifice in a boss on its face
+  const NY = (top(ZF) + bot(ZF)) / 2, S = 1.6, CD = 0.75;
+  const nozzle = new THREE.Group(); nozzle.position.set(0, NY, ZF - 0.15); g.add(nozzle);
+  const nm = mat.make.physical({ color: toLinear(color), roughness: 0.4, clearcoat: 0.3 });
+  const sq = new THREE.Shape(), q = S / 2 - 0.08, rr = 0.32;
+  sq.moveTo(-q + rr, -q); sq.lineTo(q - rr, -q); sq.quadraticCurveTo(q, -q, q, -q + rr); sq.lineTo(q, q - rr); sq.quadraticCurveTo(q, q, q - rr, q);
+  sq.lineTo(-q + rr, q); sq.quadraticCurveTo(-q, q, -q, q - rr); sq.lineTo(-q, -q + rr); sq.quadraticCurveTo(-q, -q, -q + rr, -q);
+  const knob = mesh(new THREE.ExtrudeGeometry(sq, { depth: CD - 0.16, bevelEnabled: true, bevelThickness: 0.08, bevelSize: 0.08, bevelSegments: 3, curveSegments: 6 }), nm);
+  knob.position.z = 0.08;
+  const boss = mesh(new THREE.CylinderGeometry(0.3, 0.36, 0.14, 24), nm);
+  boss.rotation.x = Math.PI / 2; boss.position.z = CD + 0.06;
+  const orifice = mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.02, 12), mat.charcoal, { cast: false });
+  orifice.rotation.x = Math.PI / 2; orifice.position.z = CD + 0.135;
+  nozzle.add(knob, boss, orifice);
+  // flats, round from the top: SPRAY, OFF, STREAM, OFF
+  ['SPRAY', 'OFF', 'STREAM', 'OFF'].forEach((txt, i) => {
+    const f = new THREE.Group(); f.rotation.z = -i * Math.PI / 2; nozzle.add(f);
+    const m = capMark(mat, txt, 0.95, 0.6); m.position.set(0, S / 2 + 0.003, CD / 2); f.add(m);
+  });
+
+  // trigger: a curved finger lever swept down from its pivot, convex front with grip ribs, curling forward at the foot
+  const trigger = new THREE.Group(); trigger.position.set(0, Y0 + 2.15, 2.55); g.add(trigger);
+  const path = new THREE.CatmullRomCurve3([V3(0, 0.4, -0.15), V3(0, -0.7, 0.3), V3(0, -1.8, 0.42), V3(0, -3.0, 0.22), V3(0, -3.75, 0.36), V3(0, -4.05, 0.72)]);
+  const L = path.getLength(), T = V3(), N = V3();
+  const lever = mesh(weld(sheet(32, 72, (u, v, p) => {
+    path.getPointAt(v, p); path.getTangentAt(v, T); N.set(0, -T.z, T.y); if (N.z < 0) N.negate();
+    const a = u * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a);
+    const end = v > 0.94 ? Math.sqrt(Math.max(0, 1 - ((v - 0.94) / 0.06) ** 2)) : 1;
+    const w = (0.78 - 0.16 * v) * end, d = 0.21 * end;
+    const rib = sa > 0 && v > 0.32 && v < 0.9 ? 0.05 * Math.max(0, Math.sin(v * L * Math.PI * 2 / 0.32)) ** 2 * sa : 0;
+    const bow = 0.1 * (1 - ca * ca);  // front face crowned across its width
+    p.x += w * sp(ca, 0.6);
+    p.addScaledVector(N, (d + rib + (sa > 0 ? bow : 0)) * sp(sa, 0.6));
+  })), hm);
+  trigger.add(lever);
+
+  // dip tube: through the closure to the floor
+  const dip = mesh(new THREE.CylinderGeometry(0.2, 0.2, C1 - 0.6, 10), mat.make.plastic({ opacity: 0.5 }), { cast: false });
+  dip.position.y = (C1 + 0.6) / 2; dip.renderOrder = 3;
   g.add(dip);
+  const MODES = ['spray', 'off', 'stream'];
   return {
-    group: g, liquid, trigger,
-    anchors: { nozzle: V3(0, Y + 2.75, 5.0), top: V3(0, Y + 4.0, 0), floor: V3(0, 0.35, 0) },
-    setTrigger(k) { trigger.rotation.x = 0.32 * k; },
+    group: g, liquid, trigger, nozzleCap: nozzle,
+    anchors: { nozzle: V3(0, NY, ZF - 0.15 + CD + 0.15), top: V3(0, top(-0.2), 0), floor: V3(0, 0.35, 0) },
+    setTrigger(k) { trigger.rotation.x = 0.28 * Math.max(0, Math.min(1, k)); },
+    setNozzle(mode) { nozzle.rotation.z = Math.max(0, MODES.indexOf(mode)) * Math.PI / 2; },
   };
 }

@@ -730,7 +730,7 @@ export const PROPS = [
     desc: 'The wash bottle in ethanol red.',
     make: (mat) => makeWashBottle(mat, { contents: 'ethanol' }), controls: [slider('Squeeze', 0, 1, 0.01, 0, '', (p, v) => p.setSqueeze(v))] },
   { key: 'spraybottle', group: 'Reagents', name: 'Spray bottle', file: 'bottles.js', call: 'makeSprayBottle(mat)',
-    desc: '500 mL trigger spray bottle of 70% ethanol for wiping down the bench. Nozzle toward +z; setTrigger(0..1); anchors.nozzle; liquid.',
+    desc: '500 mL trigger spray bottle of 70% ethanol for wiping down the bench: ribbed screw closure on a threaded neck, lofted shroud, curved ribbed trigger, square nozzle cap marked SPRAY / OFF / STREAM. Nozzle toward +z; setTrigger(0..1) pivots the trigger; setNozzle(mode); anchors.nozzle; liquid.',
     make: (mat) => makeSprayBottle(mat), controls: [slider('Trigger', 0, 1, 0.01, 0, '', (p, v) => p.setTrigger(v)), slider('Level', 0, 1, 0.01, 0.7, '', (p, v) => p.liquid.setFraction(v))] },
   { key: 'vortex', group: 'Equipment', name: 'Vortex mixer', file: 'instruments.js', call: 'makeVortex(mat)',
     desc: 'Vortex mixer, 13 × 16 cm: heavy body, rubber cup head, speed dial, on / off / touch rocker. setSpeed(0..1) orbits the head 2.5 mm off centre (a shake and a blur when fast); setMode(m); seat(tube) holds a tube in the cup and it wobbles with the head. anchors cup, dial, switch.',
