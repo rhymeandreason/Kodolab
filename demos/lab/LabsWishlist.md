@@ -394,6 +394,8 @@ These run at home or in class with household materials, last days or weeks, and 
 
 ## 7. Design-your-own mode
 
+The full design is [plans/DESIGN-MODE.md](plans/DESIGN-MODE.md); this is the summary.
+
 The student makes the design decisions, the sim plays nature (realistic noise and hidden traps), and the feedback grades the design, not only the result. It meets a college experimental design course and sits on the guided labs' benches, props and zoom levels.
 
 **What it adds:**
