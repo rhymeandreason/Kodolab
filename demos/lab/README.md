@@ -16,6 +16,7 @@ Built here; the `Experiments/Lab` repo it came from is archived with the origina
 | `props.html` | one prop on a turntable with its size, anchors and state sliders. `props.html#syringe` |
 | `themes.html` | the colour themes side by side, with the UI in each |
 | [PROPS.md](PROPS.md), [CATALOG.md](CATALOG.md) | the prop spec, and the build status of every prop and effect |
+| [PropsWishlist.md](PropsWishlist.md) | what to build next: school staples, props the roadmap labs need, household substitutes, sizes, fixes |
 | `plans/` | which labs to build and why: [ROADMAP.md](plans/ROADMAP.md) picks; MICRO, HISTORIC, HOW-DO-WE-KNOW, QUESTIONS, DESIGN-MODE, PROPS-COVERAGE are the pools it picks from |
 
 ## The lesson UI
