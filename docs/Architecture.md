@@ -19,11 +19,11 @@ The lab world and `X.mount` are the same idea, split differently. `Membrane.crea
 
 * `set(params)` / `state()`, as now.
 
-* **`pose(t)` separate from `step(dt)`.** Watch mode, scrubbing and static bakes all need the scene to be a function of the clock. A live simulation can stay a simulation, but it has to say which of its parameters can be posed from the clock.
+* **What is drawn is a function of params and the scene's own clock.** `step(dt)` only advances idle motion; nothing a lesson claims may depend on how long it has run. Watch mode, scrubbing and static bakes all need this.
 
 * `views`, `anchors`, `cue(t)`: the parts of the lab world and the mount contract that are the same idea under different names.
 
-Then `zoom.js` and `card-stage.js` become two hosts for one scene, and the dpip PSII level could also sit in a step lesson.
+Then `zoom.js` and `card-stage.js` become two hosts for one scene. **Built**: the contract is `demos/lab/scene-level.js`'s header; `levelFromScene` is the zoom host, `CardStage.mountScene` the card host. Fly's White-pump level is the first scene (`fly/molecule.js`, bound by `fly/levels.js`, mounted bare in `fly/granule-card.html`).
 
 **How lab state reaches a level** is where the real design work is. Today each lab hand-writes how `t` poses its cell and molecule worlds. In the Builder, a lab should hold a few named quantities (`lit`, `boiled`, `[H₂O₂]`), verbs change them, and each level is a scene whose `set(params)` is bound to them. That binding is the whole lab-to-zoom-level hookup, and it's short enough for a model to write.
 
@@ -46,11 +46,36 @@ Rules that come with it:
 * **An explainer agrees with the bench or says it is generic.** It reads lab state at entry (which cuvette, boiled or not) and holds it, or declares itself idealized. It must say which.
 * **Modes mix.** One level can run live during the procedure and turn into an explainer on request: dpip's PSII live while the lamp is on, then one electron walked from water to DPIP.
 
-## 4. Props with capabilities, so verbs are typed
+## 4. Verbs: posed from progress, typed by capabilities
 
-`pour(a, b, mL)` should only accept an `a` that has a `spout` and a `b` that has a `liquid`. A prop declares what it can do (holds liquid, has spout, has lid, can be carried, can be clicked) next to its anchors, and a verb checks those before it runs. That stops the model pouring from scissors, and the check sits in the library rather than in prompt wording.
+### What the labs do today
 
-Start with the verbs labs already repeat: `pour`, `carry`, `place`, `add` (drops or a scoop), `open`, `heat`, `wait` (a time-lapse). Molecule-scale verbs stay in `reaction/`. Free build means writing a `make()` that follows the prop contract and declares its capabilities. Once it does, the verbs work on it with no extra code.
+Read across 13 labs. Two incompatible styles:
+
+* **Posed from progress**: strawberry, egg, catalase, pigments, dpip. Pose is computed from a number (strawberry's `t`, egg's `S.vin` and `e.w1`). Scrubbable, bakeable, fits the scene contract.
+* **Tweened**: gel, calf, ecoli, bloodtype, onion, photosynthesis. An `await` chain that plays once, in order. Can't be scrubbed or posed.
+
+Each action is written several times over:
+
+| Action | Copies |
+| --- | --- |
+| Pour | `pourPose` in 5 labs, each hand-tuning its windows and a fixed tilt (`-1.85`, `1.95`). Photosynthesis's own `pour` is the better physics: tilt follows the liquid level, amount in mL |
+| Pipette | `hands.js` in gel and calf; ecoli rewrote it as `pipDraw` / `pipDispense` |
+| Dropper | bloodtype's `dropInto`, onion's `drops` |
+| Carry | `carry` used once (ecoli); elsewhere an inline lerp with an arc (strawberry's funnel and berry, egg's `vinHop`) |
+
+Every one has the same shape: arc over the target, act (tilt, squeeze, dip), move liquid source → target, change the target's state, return home. Captions key off its stages (gel's `say(C.tip)`, `C.draw`, `C.load`, `C.eject`).
+
+### How a verb is built
+
+* **A pose function of progress.** `pour.pose(u)`, u ∈ [0, 1] split into approach, act, return windows. `await run(verb)` only tweens u 0 → 1. One verb serves hands-on, Watch scrubbing and bakes, and the two styles merge.
+* **Amounts in real units; tilt derived.** `pour(bottle, beaker, { mL: 20 })` computes tilt from the bottle's liquid level, as photosynthesis does. The angle argument goes.
+* **Capabilities are anchors plus a liquid interface.** Pour needs `anchors.spout` and a liquid with volume (`levelAt`, `setVolume`, from photosynthesis). Dropper and pipette need `anchors.tip`. A receiver needs a mouth and a surface height. A verb checks these before it runs, so the model can't pour from scissors, and the check sits in the library rather than in prompt wording.
+* **Named stages.** `tip`, `draw`, `load`, `eject` drive captions; `onTransfer(e)` keeps lab state (`S.loaded[i]`) in step.
+
+**The set the labs ask for**: pour, drop, pipette, move/carry, discard, dip/scoop (ecoli's loop, catalase's forceps), stir, cap/lid, wait (a time-lapse). Pour, drop and pipette alone cover about 10 of the 13 labs. Molecule-scale verbs stay in `reaction/`. Free build means writing a `make()` that follows the prop contract and declares its capabilities; the verbs then work on it with no extra code.
+
+**Pilot on several labs, not one**, so no lab's habits get built in: pour on strawberry, egg and photosynthesis (posed, state-driven, tweened), pipette on gel and ecoli (removes ecoli's copy). The new lab outlines in `demos/lab/plans/` are the next check: verbs that recur in two or more get built.
 
 ## 5. Props cross scales; extract the copies first
 
@@ -72,14 +97,12 @@ The three.js versions match now, but labs are ES modules and components are clas
 
 ## Order
 
-1. Extract the bilayer patch and the 5XNL helper as props. Little risk, removes copied code now.
+1. ~~Extract the bilayer patch and the 5XNL helper as props.~~ Done: `lab/props/bilayer.js`, `proteins/photosystems/read-bake.js`.
 
-2. Define the scene contract. Port one level that has a membrane (dpip's PSII or fly's White pump) and host it in both `zoom.js` and a card.
+2. ~~Define the scene contract; port one membrane level and host it in both `zoom.js` and a card.~~ Done: fly's White pump. Left: click-picking in the card host.
 
-3. Add capabilities to props and build the first verbs from `hands.js`. Rewrite strawberry as data (two levels, a membrane, DNA already from kit).
+3. Capabilities and the first verbs, per §4's pilot: pour (strawberry, egg, photosynthesis), pipette (gel, ecoli). Then strawberry as data.
 
 4. Add the `lab` template and point gen-app at lab requests.
 
 5. Move to modules alongside the bake work.
-
-Want me to start with step 1, the shared bilayer and 5XNL props, or settle the names first?
