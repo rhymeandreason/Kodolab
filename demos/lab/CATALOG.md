@@ -57,12 +57,12 @@ not yet in `Lab/` · blank = new
 | Prop | Variants | Status | Sources |
 |---|---|---|---|
 | Beaker | standard ✅ · edge-tinted glass (EggLab) · with spout · capacities 50–600 mL | ◐ | P |
-| Flask | Erlenmeyer · volumetric · side-arm · swan-neck (Pasteur) · flat "lollipop" flask (Calvin) | | C, H |
-| Graduated cylinder | glass · plastic, 10–500 mL | | C |
+| Flask | Erlenmeyer 125–500 mL (stopper, foil, cotton) ✅ · volumetric 100 / 250 mL ✅ · side-arm · swan-neck (Pasteur) · flat "lollipop" flask (Calvin) | ◐ | C, H |
+| Graduated cylinder | glass or plastic foot, 10–250 mL, meniscus ✅ | ✅ | C |
 | Test tube | plain ✅ · culture tube with cap · stoppered · with balloon | ◐ | P, C |
-| Small tube | 1.5 mL microcentrifuge 🧪 · 15 / 50 mL conical · PCR strip | 🧪 | P, C |
+| Small tube | 1.5 mL microcentrifuge ✅ · 15 / 50 mL conical ✅ · PCR strip | ◐ | P, C |
 | Petri dish | plain dish ✅ · agar plate with lid 🧪 · giant MEGA-plate | ◐ | P, C, H |
-| Spot plate / microplate | ceramic spot plate · 24- and 96-well | | C, M |
+| Spot plate / microplate | ceramic spot plate ✅ · 6-, 24- and 96-well ✅ | ✅ | C, M |
 | Cuvette | 13 × 100 mm round glass tube (index mark, label, liquid, foil wrap, Parafilm) ✅ · square plastic · quartz | ◐ | C |
 | Watch glass | shallow dish | 🧪 | P |
 | Funnel | glass with coffee filter ✅ · filter funnel for water samples | ◐ | P, Q |
@@ -81,8 +81,8 @@ not yet in `Lab/` · blank = new
 | Ice bath | ice in a cup · ice water in a bowl ✅ · foam ice bucket with lid | ◐ | P, C |
 | Reagent bottle | media bottle · dropper bottle · narrow-neck bottle ✅ | ◐ | P |
 | Squeeze bottle | dish soap | ✅ | P |
-| Wash bottle | water · ethanol | | C |
-| Spray bottle | 70% ethanol · plain water | | C |
+| Wash bottle | water · ethanol · acetone · isopropanol · methanol | ✅ | C |
+| Spray bottle | 70% ethanol · plain water | ✅ | C |
 | Shaker | salt | 🧪 | P |
 | Jar with powder | coloured by ingredient (`props/ingredients.js`): baking soda, salt, yeast; lid to match | ✅ | P, S |
 | Food coloring bottle | squeeze drops | | C |
@@ -111,21 +111,21 @@ not yet in `Lab/` · blank = new
 | Tube rack | solid block 🧪 · two-tier with posts ✅ · five-cuvette rack (`holes: 5, spacing: 2.6, holeR: 0.8`) ✅ · test-tube rack | ◐ | P, C |
 | Tool holder | small cup for pipettes and loops | 🧪 | P |
 | Tray / bin | open tray ✅ · dissection tray (wax bottom) | ◐ | P, C |
-| Ring stand and clamps | ring · utility clamp · test-tube clamp · burette clamp | | C |
+| Ring stand and clamps | ring ✅ · utility clamp ✅ · test-tube clamp ✅ · wire gauze ✅ · burette clamp | ◐ | C |
 | Pipette tip box | 10 · 200 · 1000 µL (one generic 🧪) | ◐ | P, C |
 
 ## 5. Measuring, testing and transfer
 
 | Prop | Variants | Status | Sources |
 |---|---|---|---|
-| Transfer pipette | ribbed bulb ✅ · smooth squeeze bulb · glass Pasteur pipette with rubber bulb | ◐ | P, C |
+| Transfer pipette | ribbed bulb ✅ · smooth squeeze bulb · glass Pasteur pipette with rubber bulb ✅ | ◐ | P, C |
 | Micropipette | P10 · P20 🧪 · P200 · P1000 | ◐ | P, C, M |
 | Serological pipette and pump | 5 · 10 ✅ · 25 mL (thumbwheel pump) | ◐ | C |
 | Syringe | 10 mL | ✅ | P |
 | Balance / scale | top-loading · analytical · kitchen scale · large scale under a pot | | C, H |
-| Weigh boat | | | C |
-| Thermometer | glass · digital probe | | C |
-| pH meter and strips | handheld meter · strips with color chart | | C, Q |
+| Weigh boat | small · medium, powder heap | ✅ | C |
+| Thermometer | glass · digital probe | ✅ | C |
+| pH meter and strips | benchtop meter with electrode ✅ · strips with color chart ✅ | ✅ | C, Q |
 | Test strips | glucose strip · rapid-test strip (and a paper model) | | Q |
 | UV-color beads | | | Q |
 | Dissolved-oxygen kit | | | C, Q |
@@ -140,26 +140,26 @@ not yet in `Lab/` · blank = new
 | Prop | Variants | Status | Sources |
 |---|---|---|---|
 | Inoculation loop | plastic, with or without a sample | 🧪 | P |
-| Spreader | L-shaped | | C |
-| Cotton swab / toothpick | | | C, Q |
+| Spreader | L-shaped plastic · glass hockey stick | ✅ | C |
+| Cotton swab / toothpick | wood or plastic stick | ✅ | C, Q |
 | Scoop / spatula | with powder heap | ✅ | P |
 | Stirring rod | glass | ✅ | P |
-| Stir bar | magnetic | | C |
+| Stir bar | magnetic, three sizes · retriever | ✅ | C |
 | Skewer | wooden | ✅ | P |
 | Scalpel | | 🧪 | P, C |
 | Forceps | stainless, opens 0..1 | 🧪 | P, C |
 | Paintbrush | fine round, pollen on the tip (Mendel) | ✅ | |
-| Razor blade | single-edge | | C |
+| Razor blade | single-edge | ✅ | C |
 | Forceps | fine · blunt | | C |
-| Dissecting scissors | | | C |
-| Probe / teasing needle | | | C |
+| Dissecting scissors | | ✅ | C |
+| Probe / teasing needle | wood or plastic handle | ✅ | C |
 | T-pins | | | C |
-| Tongs | beaker tongs · crucible tongs · test-tube holder | | C |
-| Mortar and pestle | | | C |
+| Tongs | beaker tongs · crucible tongs · test-tube holder | ✅ | C |
+| Mortar and pestle | powder or paste, coarse to fine | ✅ | C |
 | Cork borer | set of sizes | | C |
 | Hole punch | | ✅ | P |
 | Knife and cutting board | | | C |
-| Pencil / marker | pencil 🧪 · marker with label tape | 🧪 | P, C |
+| Pencil / marker | pencil ✅ · marker ✅ · label tape ✅ | ✅ | P, C |
 | Watering can | | | C |
 | Velvet stamp | for replica plating | | H |
 | Physical DNA model | metal plates and rods | | H |
@@ -171,14 +171,14 @@ not yet in `Lab/` · blank = new
 | Lamp | desk lamp ✅ · handheld UV lamp 🧪 · grow light · clip lamp with color filter · phone flashlight with filter · blue light with amber viewer · prism and light beam | ◐ | P, C, Q, H |
 | Display / screen | bench timer ✅ · built-in panel screen 🧪 (shared by every device with a readout) | ◐ | P, C |
 | Water bath | tank with float rack | 🧪 | P |
-| Hot plate | plain 🧪 · with magnetic stirrer | 🧪 | P, C |
+| Hot plate | plain ✅ · with magnetic stirrer ✅ | ✅ | P, C |
 | Compound microscope | modern 🧪 · Hooke's 17th-century microscope | 🧪 | P, H |
 | Other microscopes | stereo (dissecting) · Leeuwenhoek's single-lens · paper microscope · phone adapter | | C, H |
-| Incubator | benchtop with glass door and shelves | | C, D |
-| Bunsen burner / alcohol lamp | | | C |
+| Incubator | benchtop with glass door and shelves | ✅ | C, D |
+| Bunsen burner / alcohol lamp | flame from gas and air | ✅ | C |
 | Centrifuge | microcentrifuge (12-place, 45° fixed-angle) ✅ · ultracentrifuge with a density-gradient tube · cell fractionation (layered tube) | ◐ | P, C, H, R, K |
-| Vortex mixer | | | C |
-| Thermal cycler | | | C |
+| Vortex mixer | | ✅ | C |
+| Thermal cycler | 96-well, heated lid | ✅ | C |
 | Gel electrophoresis | gel box 🧪 · power supply 🧪 · transilluminator 🧪 · mini all-in-one kit · sequencing gel (four lanes) | ◐ | P, C, K |
 | Spectrophotometer / colorimeter | benchtop visible spectrophotometer (sample lid, wavelength knob, %T / Abs display) ✅ · colorimeter | ◐ | C |
 | Kitchen appliances | blender · microwave · stove · fridge (fronts only) | | C, H |
@@ -195,9 +195,9 @@ not yet in `Lab/` · blank = new
 
 | Prop | Variants | Status | Sources |
 |---|---|---|---|
-| Gloves and goggles | | | C |
-| Parafilm and foil | square over a tube ✅ and foil wrap ✅ (on the cuvette) · roll · square over a flask | ◐ | C |
-| Kimwipes box | | | C |
+| Gloves and goggles | glove box · flat glove · goggles | ✅ | C |
+| Parafilm and foil | square over a tube ✅ and foil wrap ✅ (on the cuvette) · rolls in boxes ✅ · foil cap on a flask ✅ | ✅ | C |
+| Wipes box | | ✅ | C |
 | Pollination bag | glassine, flat or open, twist tie (Mendel) | ✅ | |
 | Plant tag | white plastic stake, printed (Mendel) | ✅ | |
 | Lab notebook | open with handwriting (auto-logged in design mode) | 🧪 | P, C, D |

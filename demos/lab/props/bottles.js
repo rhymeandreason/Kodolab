@@ -165,3 +165,115 @@ export function makeNozzleBottle(mat, { title = 'Anti-A', sub = 'Antiserum', foo
   }));
   return { group: g, liquid, collar, anchors: { tip: V3(0, TIP, 0), top: V3(0, TIP, 0) }, radius: 1.7, h: TIP };
 }
+
+/** Wash bottle colours by contents: the safety colour on cap and label. */
+export const WASH_CONTENTS = {
+  water: { title: 'DISTILLED WATER', line: 'dH₂O', color: '#2f6fd0', cap: '#f4f6f8' },
+  ethanol: { title: 'ETHANOL', line: 'FLAMMABLE', color: '#d62828' },
+  acetone: { title: 'ACETONE', line: 'FLAMMABLE', color: '#ee7d1c' },
+  isopropanol: { title: 'ISOPROPANOL', line: 'FLAMMABLE', color: '#e3bb12' },
+  methanol: { title: 'METHANOL', line: 'TOXIC · FLAMMABLE', color: '#2f9e44' },
+};
+const ldpeShell = (mat, o = {}) => {
+  const m = mat.make.physical(Object.assign({ color: 0xeef2ef, roughness: 0.38, transparent: true, opacity: 0.42, depthWrite: false, side: THREE.DoubleSide, envMapIntensity: 1.1 }, o));
+  m.userData.shell = true;
+  return m;
+};
+
+/** 500 mL LDPE wash bottle with a bent delivery tube, 7.8 × 19 cm. contents: a WASH_CONTENTS key
+ *  (water, ethanol, acetone, isopropanol, methanol) sets cap and label colour. liquid on the body;
+ *  setSqueeze(0..1) pinches the sides. anchors.spout = the delivery tip, pointing +z. */
+export function makeWashBottle(mat, { contents = 'water', liquidColor = 0xcfe3f5 } = {}) {
+  const C = WASH_CONTENTS[contents] ?? WASH_CONTENTS.water, NECK = 17.4, CAP = 1.6;
+  const g = new THREE.Group(), body = new THREE.Group();
+  g.add(body);
+  const shell = mesh(new THREE.LatheGeometry([[0.001, 0.015], [3.6, 0.015], [3.9, 0.35], [3.9, 14.2], [3.6, 15.6], [2.4, 16.7], [1.45, 17.0], [1.45, NECK]].map(([r, y]) => V2(r, y)), 56), ldpeShell(mat), { cast: false });
+  shell.renderOrder = 3;
+  body.add(shell);
+  const liquid = makeLiquid(mat, body, {
+    wall: [[3.78, 0.3], [3.78, 14.1], [3.48, 15.5], [2.3, 16.55], [1.32, 16.9]], inset: 0,
+    color: liquidColor, opacity: 0.5, matOpts: { roughness: 0.1, clearcoat: 0.6 },
+  });
+  liquid.setFraction(0.6);
+  body.add(wrapLabel({
+    rTop: 3.93, rBot: 3.93, y0: 4.2, y1: 10.6, arc: 2.3, center: 0, order: 5,
+    draw: (c, w, h) => bandLabel(c, w, h, { header: contents === 'water' ? 'WASH' : 'SAFETY WASH', title: C.title, line: C.line, color: C.color, ink: '#141b26' }),
+  }));
+  const capMat = mat.make.solid(toLinear(C.cap ?? C.color), 0.42);
+  const cap = mesh(new THREE.CylinderGeometry(1.75, 1.8, CAP, 32), capMat);
+  cap.position.y = NECK + CAP / 2;
+  const boss = mesh(new THREE.CylinderGeometry(0.55, 0.75, 0.6, 20), capMat);
+  boss.position.y = NECK + CAP + 0.3;
+  g.add(cap, boss);
+  // delivery tube up out of the cap, over and down to a tapered tip; dip tube to the floor inside
+  const top = NECK + CAP + 0.6, tip = V3(0, top - 1.4, 7.0);
+  const path = new THREE.CatmullRomCurve3([V3(0, top - 0.3, 0), V3(0, top + 1.0, 0), V3(0, top + 1.6, 0.8), V3(0, top + 1.4, 2.6), V3(0, top - 0.6, 6.0), tip]);
+  const tubeMat = ldpeShell(mat, { opacity: 0.8, color: 0xf2f4f2 });
+  const tube = mesh(new THREE.TubeGeometry(path, 48, 0.24, 10), tubeMat, { cast: false });
+  const dir = path.getTangentAt(1);
+  const nib = mesh(new THREE.CylinderGeometry(0.08, 0.24, 0.7, 12), tubeMat, { cast: false });
+  nib.position.copy(tip).addScaledVector(dir, 0.35); nib.quaternion.setFromUnitVectors(V3(0, -1, 0), dir.clone().negate());
+  const dip = mesh(new THREE.CylinderGeometry(0.22, 0.22, NECK - 0.5, 10), tubeMat, { cast: false });
+  dip.position.y = (NECK + 0.5) / 2;
+  tube.renderOrder = nib.renderOrder = dip.renderOrder = 3;
+  g.add(tube, nib, dip);
+  return {
+    group: g, body, liquid, cap,
+    anchors: { spout: tip.clone().addScaledVector(dir, 0.7), top: V3(0, NECK + CAP, 0), floor: V3(0, 0.3, 0) },
+    setSqueeze(k) { body.scale.set(1 - 0.16 * k, 1 - 0.02 * k, 1 + 0.05 * k); },
+  };
+}
+
+/** 500 mL trigger spray bottle of 70% ethanol, 23.5 cm: clear body, white sprayer head, nozzle
+ *  toward +z. setTrigger(0..1) pulls the trigger. anchors.nozzle = the orifice; liquid on the body. */
+export function makeSprayBottle(mat, { title = '70% ETHANOL', line = 'disinfectant · flammable', color = '#d62828', head = '#f3f4f6', liquidColor = 0xeef5fb } = {}) {
+  const NECK = 18.4, g = new THREE.Group();
+  const shell = mesh(new THREE.LatheGeometry([[0.001, 0.015], [3.1, 0.015], [3.4, 0.4], [3.4, 14.4], [3.1, 15.9], [1.9, 17.3], [1.35, 17.7], [1.35, NECK]].map(([r, y]) => V2(r, y)), 56),
+    mat.make.plastic({ color: '#e8f0f6', opacity: 0.24 }), { cast: false });
+  shell.renderOrder = 3;
+  g.add(shell);
+  const liquid = makeLiquid(mat, g, {
+    wall: [[3.28, 0.35], [3.28, 14.3], [2.98, 15.8], [1.8, 17.15], [1.23, 17.6]], inset: 0,
+    color: liquidColor, opacity: 0.35, matOpts: { roughness: 0.08, clearcoat: 0.7 },
+  });
+  liquid.setFraction(0.7);
+  g.add(wrapLabel({
+    rTop: 3.43, rBot: 3.43, y0: 4.0, y1: 10.8, arc: 2.6, center: 0, order: 5,
+    draw: (c, w, h) => bandLabel(c, w, h, { header: 'SPRAY · WIPE · AIR DRY', title, line, color, ink: '#141b26' }),
+  }));
+  const hm = mat.make.solid(toLinear(head), 0.4);
+  const collar = mesh(new THREE.CylinderGeometry(1.8, 1.8, 1.5, 36), hm);
+  collar.position.y = NECK + 0.75;
+  for (let i = 0; i < 24; i++) {
+    const rib = mesh(new THREE.BoxGeometry(0.12, 1.3, 0.12), hm, { cast: false });
+    const a = (i / 24) * Math.PI * 2; rib.position.set(Math.cos(a) * 1.8, NECK + 0.75, Math.sin(a) * 1.8);
+    g.add(rib);
+  }
+  // shroud: side profile in (z, y), extruded across x
+  const Y = NECK + 1.5;
+  const prof = new THREE.Shape([[-1.5, Y], [-1.4, Y + 2.6], [-0.9, Y + 3.7], [0.6, Y + 4.0], [3.1, Y + 3.7], [3.9, Y + 3.2], [3.9, Y + 2.3], [1.6, Y + 1.9], [1.5, Y]].map(([z, y]) => V2(z, y)));
+  const shroud = mesh(new THREE.ExtrudeGeometry(prof, { depth: 2.2, bevelEnabled: true, bevelThickness: 0.25, bevelSize: 0.2, bevelSegments: 3, curveSegments: 6 }), hm);
+  shroud.geometry.rotateY(-Math.PI / 2); shroud.geometry.translate(1.1, 0, 0);
+  g.add(shroud);
+  const nozzle = mesh(new THREE.BoxGeometry(1.4, 1.4, 0.9), mat.make.solid(toLinear(color), 0.45));
+  nozzle.position.set(0, Y + 2.75, 4.5);
+  const orifice = mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.05, 12), mat.charcoal, { cast: false });
+  orifice.rotation.x = Math.PI / 2; orifice.position.set(0, Y + 2.75, 4.97);
+  g.add(nozzle, orifice);
+  // trigger: hangs from a pivot under the nozzle, pulled back toward the neck
+  const trigger = new THREE.Group();
+  trigger.position.set(0, Y + 2.0, 2.7);
+  const tp = new THREE.Shape([[0, 0], [0.9, -0.3], [1.1, -1.6], [0.9, -3.0], [1.2, -3.9], [0.7, -4.2], [0.2, -3.2], [0.15, -1.6], [-0.45, -0.4]].map(([z, y]) => V2(z, y)));
+  const tm = mesh(new THREE.ExtrudeGeometry(tp, { depth: 1.5, bevelEnabled: true, bevelThickness: 0.15, bevelSize: 0.12, bevelSegments: 2, curveSegments: 4 }), hm);
+  tm.geometry.rotateY(-Math.PI / 2); tm.geometry.translate(0.75, 0, 0);
+  trigger.add(tm);
+  g.add(trigger);
+  const dip = mesh(new THREE.CylinderGeometry(0.2, 0.2, NECK - 0.6, 10), mat.make.plastic({ opacity: 0.5 }), { cast: false });
+  dip.position.y = (NECK + 0.6) / 2; dip.renderOrder = 3;
+  g.add(dip);
+  return {
+    group: g, liquid, trigger,
+    anchors: { nozzle: V3(0, Y + 2.75, 5.0), top: V3(0, Y + 4.0, 0), floor: V3(0, 0.35, 0) },
+    setTrigger(k) { trigger.rotation.x = 0.32 * k; },
+  };
+}

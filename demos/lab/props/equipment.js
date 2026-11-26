@@ -5,6 +5,7 @@ import { V3, lerp, clamp } from '../core/math.js';
 import { makeCanvas, canvasTex, FONT } from '../core/canvas.js';
 import { mesh, rbox, lathe, roundedRectShape } from '../core/geometry.js';
 import { toLinear } from '../materials.js';
+import { makeRingStand } from './stand.js';
 
 /** Light shaft: soft at the edges (alpha falls off where you look along the cone's
  *  wall, i.e. its silhouette) and fading out away from the lamp. Unlit effect, so its own
@@ -103,20 +104,11 @@ export function makeLamp(mat, { color = toLinear('#2f8f8a'), glow = 0xffc93c } =
 export function makeClampLamp(mat, { height = 12, color = toLinear('#3b4652'), glow = toLinear('#f1f4fa') } = {}) {
   const g = new THREE.Group();
   const h = Math.max(9, height);
-  const paint = mat.make.solid(color, 0.55);
   const alu = mat.make.standard({ color: toLinear('#c9cfd6'), roughness: 0.38, metalness: 0.85 });
   const rodX = -9, rodZ = -2, rodTop = Math.max(40, h + 22);
 
-  // ring stand: cast base, rod, a right-angle boss clamp and the short rod it grips
-  const base = mesh(rbox(25, 1.6, 15, 0.6), paint);
-  const pad = mesh(rbox(23.4, 0.3, 13.4, 0.5), paint);   // the raised casting panel
-  pad.position.y = 1.6;
-  const boss = mesh(new THREE.CylinderGeometry(1.3, 1.5, 1.2, 20), paint);
-  boss.position.set(rodX, 2.2, rodZ);
-  const rod = mesh(new THREE.CylinderGeometry(0.6, 0.6, rodTop - 1.6, 16), mat.steel);
-  rod.position.set(rodX, 1.6 + (rodTop - 1.6) / 2, rodZ);
-  const cap = mesh(new THREE.SphereGeometry(0.62, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), mat.steel);
-  cap.position.set(rodX, rodTop, rodZ);
+  // ring stand, then a right-angle boss clamp and the short rod it grips
+  const stand = makeRingStand(mat, { height: rodTop, w: 25, d: 15, rodX, rodZ, rodR: 0.6, color });
   const armY = h - 4.2;
   // boss head: two blocks with crossed bores, the stand rod through one and the lamp's rod through the other
   const clamp = new THREE.Group();
@@ -214,7 +206,7 @@ export function makeClampLamp(mat, { height = 12, color = toLinear('#3b4652'), g
   const lever = new THREE.Group(); lever.position.y = 0.6; lever.add(rocker); lever.rotation.x = -0.18;
   sw.add(swBody, lever);
 
-  g.add(base, pad, boss, rod, cap, clamp, arm, knuckle, wing, stem, socket, strain, domeOut, domeIn, lip, domeBack,
+  g.add(stand.group, clamp, arm, knuckle, wing, stem, socket, strain, domeOut, domeIn, lip, domeBack,
     housing, fins, lens, cone, cord, tail, sw);
   return {
     group: g, lever, on: false,

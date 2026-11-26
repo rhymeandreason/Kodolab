@@ -22,7 +22,7 @@ export { toast, ensureEl, uiRoot, stripTags, THEMES, setTheme, getTheme, themeCo
 
 export { makeBench, makeWorkMat, makePaperTowel, makeTray, makeWasteBin, makeBenchCard } from './props/surfaces.js';
 export { makeBeaker, makeCup, makeDish, makeTestTube, makeFunnel, makeMicroTube, makeWatchGlass } from './props/glassware.js';
-export { makeJar, makeJarLid, makeSqueezeBottle, makeReagentBottle, makeDropperBottle, makeNozzleBottle } from './props/bottles.js';
+export { makeJar, makeJarLid, makeSqueezeBottle, makeReagentBottle, makeDropperBottle, makeNozzleBottle, makeWashBottle, makeSprayBottle, WASH_CONTENTS } from './props/bottles.js';
 export { makeTypingTray, makeStirStick, makeStickCup, STICK_COLORS } from './props/serology.js';
 export { INGREDIENTS, ingredient, powderMaterial } from './props/ingredients.js';
 export { makeZipBag, makeIVBag, pillowH } from './props/bag.js';
@@ -46,4 +46,14 @@ export { makeFlyVial, makeFlySwarm, makeFlyPad, makeCO2Gun, makeStereoScope, mak
 export { makeFly } from './props/fly.js';
 export { makeChromaStrip, makeChromaTube, makeCoin, makeRuler } from './props/chromatography.js';
 export { makeSpectrophotometer, makeCuvette } from './props/spectro.js';
+export { makeFlask, makeVolumetricFlask, makeGradCylinder, makeConicalTube } from './props/flasks.js';
+export { makeWipesBox, makeGloveBox, makeGlove, GLOVE_COLORS, makeGoggles, makeParafilmRoll, makeFoilRoll, makeTapeRoll, makePhStrips, makePhStrip, PH_COLORS, phColor } from './props/consumables.js';
+export { makeWellPlate, makeSpotPlate, PLATE_FORMATS } from './props/plates.js';
 export { makeStream, ripple, powderFall, drop, makeBubbles, makeSteam } from './props/effects.js';
+export { makeRingStand, makeSupportRing, makeUtilityClamp, makeTestTubeClamp, makeWireGauze } from './props/stand.js';
+export { makeBunsenBurner, makeAlcoholLamp } from './props/burners.js';
+export { makeTongs, makeThermometer } from './props/handling.js';
+export { makeScissors, makeRazorBlade, makeProbe, makeMarker, makeSwab, makeToothpick, makeSpreader } from './props/handtools.js';
+export { makeMortarPestle, makeWeighBoat, makePasteurPipette, makeStirBar, makeStirBarRetriever } from './props/benchtools.js';
+export { makeVortex, makeStirHotPlate, makePhMeter } from './props/instruments.js';
+export { makeIncubator, makeThermalCycler } from './props/cabinets.js';
