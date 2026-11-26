@@ -152,8 +152,9 @@ function rebuild() {
   ix.register('coin', coin.group, objText('coin'));
   ix.register('leaf', leaf.group, objText('leaf'));
   ix.register('ruler', ruler.group, objText('ruler'));
-  ix.register('strip', strip.group, objText('strip'));
-  ix.register('bottle', bottle.group, objText('bottle'));
+  ix.register('strip', strip.group, { ...objText('strip'), anchor: strip.anchors.top });   // the far end, clear of the towel's edge
+  const bottleTop = new THREE.Box3().setFromObject(bottle.group).max.y - bottle.group.position.y;
+  ix.register('bottle', bottle.group, { ...objText('bottle'), anchor: V3(0, bottleTop + 0.5, 0) });
   ix.register('tube', tube.group, { ...objText('tube'), anchor: V3(0, 21, 0) });
   pose(true);
 }
