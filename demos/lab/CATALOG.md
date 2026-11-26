@@ -176,7 +176,7 @@ not yet in `Lab/` · blank = new
 | Other microscopes | stereo (dissecting) · Leeuwenhoek's single-lens · paper microscope · phone adapter | | C, H |
 | Incubator | benchtop with glass door and shelves | | C, D |
 | Bunsen burner / alcohol lamp | | | C |
-| Centrifuge | microcentrifuge · ultracentrifuge with a density-gradient tube · cell fractionation (layered tube) | | C, H, R, K |
+| Centrifuge | microcentrifuge (12-place, 45° fixed-angle) ✅ · ultracentrifuge with a density-gradient tube · cell fractionation (layered tube) | ◐ | P, C, H, R, K |
 | Vortex mixer | | | C |
 | Thermal cycler | | | C |
 | Gel electrophoresis | gel box 🧪 · power supply 🧪 · transilluminator 🧪 · mini all-in-one kit · sequencing gel (four lanes) | ◐ | P, C, K |

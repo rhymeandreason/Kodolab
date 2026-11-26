@@ -16,7 +16,7 @@ import {
   makeMicroTube, makeAgarPlate, makeLoop, makeToolHolder, makeWaterBath, makeUvLamp, makeBenchCard,
   makeOnion, makeScalpel, makeForceps, makePencil, makeSlide, makeCoverslip, makeFilterPaper, makePaperDisk, makeMicroscope,
   makeGelBox, makeAgaroseGel, makeGelComb, makePowerSupply, makeTransilluminator, makeMicropipette, makeTipBox, makePipetteStand, makePipetteRack,
-  makeHotPlate, makeWatchGlass, makeDropperBottle,
+  makeHotPlate, makeMicrocentrifuge, makeWatchGlass, makeDropperBottle,
   makeFly, makeNozzleBottle, makeTypingTray, makeStirStick, makeStickCup, makeEgg, makeBalance,
   makePea, makePeaPod, makePeaFlower, makePot, makePeaPlant, makePlantTag, makeBrush, makePollinationBag,
 } from '../lab.js';
@@ -229,6 +229,19 @@ export const PROPS = [
   { key: 'waterbath', group: 'Equipment', name: 'Water bath', file: 'equipment.js', call: "makeWaterBath(mat, { setpoint: '42.0' })",
     desc: 'Open tank with a float rack and a control panel, from Ecoli. slots[] are where tubes go; setActive() lights the panel; update(time) ripples the water.',
     make: (mat) => makeWaterBath(mat), controls: [toggle('Heating', false, (p, on) => p.setActive(on))] },
+  { key: 'microfuge', group: 'Equipment', name: 'Microcentrifuge', file: 'equipment.js', call: 'makeMicrocentrifuge(mat)',
+    desc: '12-place fixed-angle rotor for 1.5 mL tubes at 45°, hinged lid with a window. seat(tube, i) puts a tube in slot i, hinge out; slots[i].pellet is where the pellet forms. setSpeed(rpm) spins it (blurs when fast), setImbalance(k) shakes it, setScreen() shows ×g from rcf(rpm), which reads the rotor radius rMax.',
+    make: (mat) => {
+      const m = makeMicrocentrifuge(mat);
+      [0, 6].forEach((i) => { const t = makeMicroTube(mat, { color: toLinear(i ? '#94a3b8' : '#6366f1') }); t.liquid.setLevel(2.2); m.seat(t, i); });
+      return m;
+    },
+    controls: [
+      slider('Lid', 0, 1, 0.01, 1, '', (p, v) => p.setLid(v)),
+      slider('Speed', 0, 14000, 100, 0, 'rpm', (p, v) => { p.setSpeed(v); p.setScreen({ rpm: v, time: 60, running: v > 0 }); }),
+      slider('Imbalance', 0, 1, 0.01, 0, '', (p, v) => p.setImbalance(v)),
+      toggle('Show rpm', false, (p, on) => p.setScreen({ rpm: p.rpm, time: 60, running: p.rpm > 0, units: on ? 'rpm' : 'rcf' })),
+    ] },
   { key: 'hotplate', group: 'Equipment', name: 'Hot plate', file: 'equipment.js', call: 'makeHotPlate(mat)',
     desc: 'Small hot plate, from OnionRoot. anchors.plate is the top of the plate; setHeat(0..1) glows it and lights the LED.',
     make: (mat) => makeHotPlate(mat), controls: [slider('Heat', 0, 1, 0.01, 0, '', (p, v) => p.setHeat(v))] },

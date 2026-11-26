@@ -84,6 +84,7 @@ also share one **label** sub-part (section 8).
 | **Timer / display** ◐ | Photosynthesis ✅ (timer), Ecoli (water-bath readout) | standalone timer · panel screen built into another device | `text` / `digits`, `color`, `activeColor` | `setText()`, `setActive(bool, blink)` |
 | **Water bath** | Ecoli | open tank with float rack | `w`, `d`, `h`, `waterColor`, `setpoint`, `floatColor` | `setActive(bool)`, rippling water surface, `slots[]` in the float |
 | **Hot plate** | OnionRoot | small single-plate | `w`, `d`, `bodyColor` | `setHeat(0–1)` (plate glow and LED) |
+| **Microcentrifuge** ✅ | none yet | benchtop, 12-place fixed-angle rotor (45°) for 1.5 mL tubes, hinged lid with a smoked window | `color`, `lidColor`, `slots` | `seat(tube, i)` (hinge out), `slots[i].pellet`, `rcf(rpm)` / `rpmFor(g)` from `rMax`, `setLid()`, `setSpeed(rpm)` (blur when fast), `setImbalance()`, `setScreen({ rpm, time, running, units })` |
 | **Microscope** | OnionRoot | compound, 4 objectives | `bodyColor`, `objectiveRingColors[]` | `setObjective(i)` (nosepiece turns), `setLamp(bool)` (beam), `stageSlot`, `eyePoint` (camera target) |
 
 Implied by the prototypes but never modeled: an **incubator** (Ecoli incubates in place), a

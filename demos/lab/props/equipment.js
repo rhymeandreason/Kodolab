@@ -1,9 +1,9 @@
 /* Powered bench equipment: desk lamp, lab timer, from Ecoli a water bath and a handheld UV lamp, and from Calf a blood analyzer. */
 import * as THREE from 'three';
 import { LIGHT, DECAY } from '../core/three-compat.js';
-import { V3, lerp } from '../core/math.js';
+import { V3, lerp, clamp } from '../core/math.js';
 import { makeCanvas, canvasTex, FONT } from '../core/canvas.js';
-import { mesh, rbox } from '../core/geometry.js';
+import { mesh, rbox, lathe, roundedRectShape } from '../core/geometry.js';
 import { toLinear } from '../materials.js';
 
 /** Desk lamp with a working spotlight and a warm yellow glow. setOn(0..1) fades it. The head is at local (0, 27.6, 24).
@@ -300,5 +300,172 @@ export function makeAnalyzer(mat, { color = toLinear('#e9edf2') } = {}) {
     },
   };
   api.setScreen();
+  return api;
+}
+
+/* A rounded slab with a round hole through it, base at y = 0. Shape coordinates are (x, -z). */
+function slabWithHole(w, d, r, h, hole, b = 0.35) {
+  const shape = roundedRectShape(w - 2 * b, d - 2 * b, r - b);
+  const path = new THREE.Path(); path.absarc(hole.x, -hole.z, hole.r + b, 0, Math.PI * 2, true);
+  shape.holes.push(path);
+  const geo = new THREE.ExtrudeGeometry(shape, { depth: h - 2 * b, bevelEnabled: true, bevelThickness: b, bevelSize: b, bevelSegments: 3, curveSegments: 32 });
+  geo.rotateX(-Math.PI / 2); geo.translate(0, b, 0); geo.computeVertexNormals();
+  return geo;
+}
+
+/** Benchtop microcentrifuge, 26 × 30 cm, 12 cm tall, with a 12-place fixed-angle rotor for
+ *  1.5 mL tubes (makeMicroTube) held at 45°, tops in, bottoms out.
+ *  rotor            group that spins; seat(tube, i) parents a tube into slot i, hinge facing out
+ *  slots[i]         { pos, quat, pellet } in rotor space: a tube's tip, its turn, and where a pellet
+ *                   collects (the outer wall at the bottom, under the hinge)
+ *  rMax             cm from the axis to a tube's tip; rcf(rpm) and rpmFor(g) use it
+ *  setLid(0..1)     opens the lid on its back hinge
+ *  setSpeed(rpm)    rotor speed. The render loop turns the rotor; past a few hundred rpm it blurs
+ *  setImbalance(k)  0 balanced … 1 a lone tube: the machine shakes in proportion to speed
+ *  setScreen({ rpm, time, running, units: 'rcf' | 'rpm' })  the front display; time in seconds
+ *  setAngle(a)      rotor angle, to restore a pose
+ *  Slot 1 faces +z; slot i + 6 is across the rotor from slot i. */
+export function makeMicrocentrifuge(mat, { color = toLinear('#eef1f4'), lidColor = toLinear('#d3d9e0'), slots: N = 12 } = {}) {
+  const W = 26, D = 30, H = 11.5, FOOT = 0.35, ZC = -2.5, RC = 11;
+  const ROT_Y = FOOT + 9.0, RS = 4.9, TILT = Math.PI / 4, SEAT = 4.7;
+  const g = new THREE.Group(), body = new THREE.Group();
+  body.position.y = 0; g.add(body);
+  const add = (geo, m, x, y, z, o) => { const b = mesh(geo, m, o); b.position.set(x, y, z); body.add(b); return b; };
+
+  // housing: a deck with the chamber bored through it, a dark bowl, feet
+  add(slabWithHole(W, D, 4, H, { x: 0, z: ZC, r: RC }), mat.make.solid(color, 0.45), 0, FOOT, 0);
+  const bowlMat = mat.make.solid(toLinear('#3a4048'), 0.65, { side: THREE.BackSide });
+  add(new THREE.CylinderGeometry(RC + 0.05, RC + 0.05, H - 0.9, 64, 1, true), bowlMat, 0, FOOT + 0.6 + (H - 0.9) / 2, ZC, { cast: false });
+  const floor = add(new THREE.CircleGeometry(RC + 0.05, 64), mat.make.solid(toLinear('#2c3138'), 0.7), 0, FOOT + 0.6, ZC, { cast: false });
+  floor.rotation.x = -Math.PI / 2;
+  add(new THREE.CylinderGeometry(1.1, 1.4, ROT_Y - 4.4 - FOOT - 0.6, 24), mat.steel, 0, (ROT_Y - 4.4 + FOOT + 0.6) / 2, ZC);
+  for (const [x, z] of [[-10, -12], [10, -12], [-10, 12], [10, 12]]) add(new THREE.CylinderGeometry(1, 1.1, FOOT + 0.05, 20), mat.rubber, x, FOOT / 2, z);
+
+  // rotor: machined aluminium, holes and slot numbers printed on its top face
+  const rotor = new THREE.Group();
+  rotor.position.set(0, ROT_Y, ZC);
+  body.add(rotor);
+  const alu = mat.make.standard({ color: toLinear('#c4cad1'), roughness: 0.32, metalness: 0.75, side: THREE.DoubleSide });
+  rotor.add(mesh(lathe([[0, -4.4], [6.5, -4.4], [9.2, -3.6], [9.8, -2.4], [9.8, -0.35], [9.45, 0], [0, 0]], 64), alu));
+  const slotAngle = (i) => Math.PI / 2 - (i * Math.PI * 2) / N;
+  const TR = 9.45, c = makeCanvas(1024, 1024), tex = canvasTex(c);
+  {
+    const x = c.getContext('2d'), px = (v) => (v / TR + 1) * 512, s = 512 / TR;
+    x.fillStyle = '#ffffff'; x.fillRect(0, 0, 1024, 1024);
+    x.strokeStyle = '#b9c0c8'; x.lineWidth = 3;
+    for (const rr of [2.4, 7.0]) { x.beginPath(); x.arc(512, 512, rr * s, 0, Math.PI * 2); x.stroke(); }
+    for (let i = 0; i < N; i++) {
+      const a = slotAngle(i);
+      x.save(); x.translate(px(RS * Math.cos(a)), px(RS * Math.sin(a))); x.rotate(a);
+      x.fillStyle = '#9aa3ad'; x.beginPath(); x.ellipse(0, 0, 1.52 * s, 1.1 * s, 0, 0, Math.PI * 2); x.fill();
+      x.fillStyle = '#20252b'; x.beginPath(); x.ellipse(0, 0, 1.4 * s, 1.0 * s, 0, 0, Math.PI * 2); x.fill();
+      x.restore();
+      x.save(); x.translate(px(8.15 * Math.cos(a)), px(8.15 * Math.sin(a))); x.rotate(a - Math.PI / 2);
+      x.fillStyle = '#4b5561'; x.font = `700 46px ${FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.fillText(String(i + 1), 0, 0); x.restore();
+    }
+  }
+  const face = mesh(new THREE.CircleGeometry(TR, 96), mat.make.standard({ map: tex, color: toLinear('#c9cfd6'), roughness: 0.35, metalness: 0.6 }), { cast: false });
+  face.rotation.x = -Math.PI / 2; face.position.y = 0.015;
+  rotor.add(face);
+  const nutMat = mat.make.solid(toLinear('#2f5fa8'), 0.4);
+  const nut = mesh(new THREE.CylinderGeometry(1.5, 1.6, 1.0, 12), nutMat); nut.position.y = 0.5;
+  const knob = mesh(new THREE.CylinderGeometry(0.9, 1.1, 0.7, 24), nutMat); knob.position.y = 1.35;
+  rotor.add(nut, knob);
+  const blurMat = mat.make.standard({ color: toLinear('#b3bac2'), roughness: 0.4, metalness: 0.4, transparent: true, opacity: 0, depthWrite: false });
+  const blur = mesh(new THREE.CylinderGeometry(9.5, 9.5, 1.5, 64, 1, true), blurMat, { cast: false });
+  const blurTop = mesh(new THREE.RingGeometry(1.6, 9.5, 64), blurMat, { cast: false });
+  blur.position.set(0, ROT_Y + 0.75, ZC); blurTop.rotation.x = -Math.PI / 2; blurTop.position.set(0, ROT_Y + 1.5, ZC);
+  blur.renderOrder = blurTop.renderOrder = 4; blur.userData.noHL = blurTop.userData.noHL = true;
+  body.add(blur, blurTop);
+
+  // slots: tube origin is its tip, +y its axis, -z its hinge
+  const UP = V3(0, 1, 0), slots = [];
+  for (let i = 0; i < N; i++) {
+    const a = slotAngle(i), u = V3(Math.cos(a), 0, Math.sin(a));
+    const axis = UP.clone().multiplyScalar(Math.cos(TILT)).addScaledVector(u, -Math.sin(TILT));
+    const hinge = u.clone().multiplyScalar(Math.cos(TILT)).addScaledVector(UP, Math.sin(TILT));
+    const zA = hinge.clone().negate(), xA = new THREE.Vector3().crossVectors(axis, zA);
+    const quat = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(xA, axis, zA));
+    const pos = u.clone().multiplyScalar(RS).addScaledVector(axis, -SEAT);
+    const pellet = V3(0, 0.55, -0.32).applyQuaternion(quat).add(pos);
+    slots.push({ pos, quat, pellet });
+  }
+  const rMax = Math.hypot(slots[0].pos.x, slots[0].pos.z);
+
+  // lid: hinged at the back, a smoked dome over the rotor
+  const LZ0 = -D / 2 + 0.3, LZ1 = 11, LD = LZ1 - LZ0, LC = (LZ0 + LZ1) / 2, LT = 1.0, RW = 8.6;
+  const pivot = new THREE.Group(); pivot.position.set(0, FOOT + H - 0.05, LZ0); body.add(pivot);
+  const lidMat = mat.make.solid(lidColor, 0.4);
+  const lid = mesh(slabWithHole(W - 0.6, LD, 3.7, LT, { x: 0, z: ZC - LC, r: RW }, 0.3), lidMat);
+  lid.position.z = LC - LZ0; pivot.add(lid);
+  const HD = 2.2, RSph = (RW * RW + HD * HD) / (2 * HD), ph0 = Math.asin(RW / RSph);
+  const domePts = Array.from({ length: 17 }, (_, k) => { const ph = ph0 * (1 - k / 16); return [RSph * Math.sin(ph), RSph * Math.cos(ph) - (RSph - HD)]; });
+  const dome = mesh(lathe(domePts, 64), mat.make.plastic({ color: '#8d9dae', opacity: 0.38 }), { cast: false });
+  dome.position.set(0, LT - 0.05, ZC - LZ0); dome.renderOrder = 3; pivot.add(dome);
+  const rim = mesh(new THREE.TorusGeometry(RW + 0.1, 0.22, 10, 64), mat.make.solid(toLinear('#5b6672'), 0.45));
+  rim.rotation.x = Math.PI / 2; rim.position.set(0, LT, ZC - LZ0); pivot.add(rim);
+  const latch = mesh(rbox(5, 0.5, 1.4, 0.2), mat.make.solid(toLinear('#5b6672'), 0.45));
+  latch.position.set(0, 0.25, LD - 0.2); pivot.add(latch);
+
+  // front panel: screen and two buttons
+  const FZ = D / 2;
+  add(rbox(17, 5.6, 0.4, 0.3), mat.make.solid(toLinear('#26303b'), 0.4), 0, FOOT + 3.1, FZ - 0.1);
+  const sc = makeCanvas(512, 192), stex = canvasTex(sc);
+  const screen = add(new THREE.PlaneGeometry(9.6, 3.6), new THREE.MeshBasicMaterial({ map: stex, toneMapped: false }), -2.9, FOOT + 5.9, FZ + 0.12, { cast: false });
+  screen.userData.noSketch = true;
+  const button = (x, col) => { const b = add(new THREE.CylinderGeometry(0.85, 0.85, 0.5, 24), mat.make.solid(col, 0.35), x, FOOT + 5.9, FZ + 0.2); b.rotation.x = Math.PI / 2; return b; };
+  const startBtn = button(4.4, toLinear('#22a06b')), openBtn = button(6.6, toLinear('#64748b'));
+
+  let lastScreen = '';
+  const api = {
+    group: g, rotor, slots, rMax, lidPivot: pivot, startBtn, openBtn,
+    lid: 0, rpm: 0, imbalance: 0, angle: 0, units: 'rcf',
+    anchors: {
+      top: V3(0, FOOT + H + LT, 0), rotor: V3(0, ROT_Y, ZC), screen: V3(-2.9, FOOT + 5.9, FZ + 0.12),
+      start: V3(4.4, FOOT + 5.9, FZ + 0.45), open: V3(6.6, FOOT + 5.9, FZ + 0.45), latch: V3(0, FOOT + H + 0.5, LZ1),
+    },
+    rcf(rpm) { return 1.118e-5 * rMax * rpm * rpm; },
+    rpmFor(xg) { return Math.sqrt(xg / (1.118e-5 * rMax)); },
+    setLid(k) { this.lid = clamp(k); pivot.rotation.x = -1.45 * this.lid; return this; },
+    setSpeed(rpm) { this.rpm = Math.max(0, rpm); return this; },
+    setImbalance(k) { this.imbalance = clamp(k); return this; },
+    setAngle(a) { this.angle = a; rotor.rotation.y = a; return this; },
+    seat(tube, i) { rotor.add(tube.group); tube.group.position.copy(slots[i].pos); tube.group.quaternion.copy(slots[i].quat); return tube; },
+    setScreen({ rpm = 0, time = 0, running = false, units = this.units } = {}) {
+      this.units = units;
+      const big = units === 'rpm' ? Math.round(rpm / 10) * 10 : Math.round(this.rcf(rpm) / 10) * 10;
+      const t = Math.max(0, Math.round(time)), mmss = `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
+      const key = `${big}|${mmss}|${running}|${units}`;
+      if (key === lastScreen) return this;
+      lastScreen = key;
+      const x = sc.getContext('2d');
+      x.fillStyle = '#0b1220'; x.fillRect(0, 0, 512, 192);
+      x.textBaseline = 'middle';
+      x.fillStyle = running ? '#7ef0b5' : '#5eead4';
+      x.font = `700 84px 'JetBrains Mono', ui-monospace, monospace`; x.textAlign = 'right';
+      x.fillText(big.toLocaleString('en-US'), 300, 92);
+      x.font = `600 32px ${FONT}`; x.textAlign = 'left'; x.fillText(units === 'rpm' ? 'rpm' : '× g', 310, 80);
+      x.fillStyle = running ? '#fdba74' : '#94a3b8';
+      x.font = `700 44px 'JetBrains Mono', ui-monospace, monospace`; x.textAlign = 'right'; x.fillText(mmss, 494, 156);
+      x.fillStyle = running ? '#fb923c' : '#475569'; x.font = `700 24px ${FONT}`; x.textAlign = 'left';
+      x.fillText(running ? '● RUN' : 'STOP', 24, 160);
+      stex.needsUpdate = true;
+      return this;
+    },
+  };
+  api.setScreen();
+
+  // the render loop turns the rotor, so a lab only calls the setters
+  let last = performance.now(), clock = 0;
+  nut.onBeforeRender = () => {
+    const now = performance.now(), dt = Math.min(0.05, (now - last) / 1000); last = now;
+    clock += dt;
+    const rps = api.rpm / 60, shown = Math.min(rps, 2.2);   // faster than this strobes at 60 fps: the blur takes over
+    if (shown > 0) api.setAngle(api.angle - shown * Math.PI * 2 * dt);
+    blurMat.opacity = 0.75 * clamp((api.rpm - 200) / 1800);
+    const sh = api.imbalance * 0.18 * clamp(api.rpm / 3000);
+    body.position.set(sh * Math.sin(clock * 47), 0, sh * Math.cos(clock * 53));
+  };
   return api;
 }
