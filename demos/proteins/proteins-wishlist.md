@@ -262,6 +262,34 @@ Ranked by how much biology they teach rather than by how impressive they are. Id
 
 The coiled coils are the cheapest win: tiny structures, well-solved, and they close a fold gap while teaching the one folding rule students can actually predict from a sequence.
 
+## Wanted by the labs (2026-11-26)
+
+Cross-checked against `lab/LabsWishlist.md`: what each lab's zoom needs. **Ids are from memory and unverified**; triage before a baker.
+
+**Already above, now also wanted by a lab:** aquaporin 1J4N (egg, Elodea, potato osmosis) · ADH 1HET/8ADH, yeast 4W6Z (yeast fermentation) · GLUT1 4PYP (yeast fermentation) · Complex I, bc1, Complex IV 1V54/1V55, citrate synthase, TIM (how respiration was cracked) · LHCII, plastocyanin, Fd+FNR (leaf disk, DPIP, pigments) · tubulin 1JFF (onion mitosis) · ribosome 6Y0G (Crick and Brenner) · β-lactamase 1BTL (transformation, antibiotic disks) · lac repressor 1EFA (lac operon) · actin 1J6Z (glycerinated muscle) · KcsA (Hodgkin–Huxley).
+
+**New:**
+
+| candidate | id | lab | the zoom it carries | pairs with | status |
+| --- | --- | --- | --- | --- | --- |
+| **Penicillin-binding protein** | 1VQQ (MRSA PBP2a) or a susceptible PBP with penicillin bound, TBC | antibiotic disks (launch), Fleming, Gram stain | the enzyme that crosslinks the wall, and the drug in its site | **β-lactamase**; **lysozyme**, the other wall cutter; peptidoglycan (molecules-wishlist) | unverified |
+| **Blood group A and B transferases** | 1LZI (GTA) + 1LZJ (GTB) | blood typing | two enzymes 4 residues apart that put a different sugar on the red cell | **antibody** | unverified |
+| **IgM pentamer** | TBC | blood typing | agglutination is IgM: ten arms crosslink cells, which a two-armed IgG does poorly | **antibody** (IgG) | unverified |
+| **Acetylcholinesterase** | 1EA5 (Torpedo) or 4EY4 (human) | Loewi | clears ACh from the synapse; why the signal stops | nicotinic receptor | unverified |
+| **Nicotinic ACh receptor** | 2BG9 (Torpedo, EM) | Loewi, patch clamp | the channel ACh opens | **KcsA**, **napump** | unverified |
+| **Bromelain** (or papain) | bromelain TBC; papain 9PAP | pineapple in gelatin | a cysteine protease cutting collagen | **collagen**, **chymotrypsin** (serine protease) | unverified |
+| **Starch branching enzyme** | TBC | Mendel's peas | Mendel's *r* allele: no SBE1, less amylopectin, more sugar, the seed wrinkles | **amylase** | unverified |
+| **EcoRI on DNA** | 1ERI | gel electrophoresis and restriction digest | a palindrome read and cut | **zif268** | unverified |
+| **Cellulase** (Cel7A) | 7CEL / 8CEL | composting | a tunnel that threads one cellulose chain and cuts it | **petase**, the plastic analogue | unverified |
+| **β-galactosidase** | 1JZ7 / 1JZ8 | lac operon, X-gal, lactase pills | the enzyme the operon makes; cuts X-gal to blue | **lac repressor 1EFA** | unverified |
+| **Cyclin A–CDK2** | 1FIN | onion mitosis (Hunt's cyclin) | a kinase that only works with its partner bound | **ras**, the other switch | unverified |
+| **Chymosin** | 4CMS | cheese (§6b) | clips one bond in κ-casein | **chymotrypsin** | unverified |
+| **Polyphenol oxidase** | 1BT3 (sweet potato) | apple browning (§6b) | two coppers oxidise phenols to brown | **catalase** | unverified |
+| **Firefly luciferase** | 2D1S | glowing waves, quorum sensing (§6b, §3b) | light from ATP and luciferin | **gfp**, the other glow | unverified |
+| **Lactase** | TBC | lactase pills (§6b) | splits lactose to glucose and galactose | **β-galactosidase**, the bacterial version | unverified |
+
+**First picks:** PBP (a launch lab has no zoom without it), the A/B transferases (one structure pair carries a whole lab), AChE + nAChR (Loewi).
+
 ## Ruled out, and why
 
 When a candidate is dropped it moves here with the reason, so it is not re-proposed six months later on the same merits.

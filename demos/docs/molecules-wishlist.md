@@ -149,6 +149,34 @@ Sourcing it from `hemoglobin/data/` would make the spec a derived artefact of a 
 
 THE RISK, and it is the one thing here nothing catches. Unlike `mol-small.js` and `mol-solvation.js`, these two hemes are in different namespaces — one is a registry key, the other is baked data — so `register()` will never throw and a drift is silent. Worth a cheap assertion that the two agree on 34/4/4/1 and on a four-coordinate iron. Topology only: the conformers legitimately differ, and checking coordinates would fail correctly.
 
+## Wanted by the labs (2026-11-26)
+
+Cross-checked against `lab/LabsWishlist.md`. **CIDs are from memory; confirm each before building.**
+
+**Already above, now also wanted by a lab:** chlorophyll a, β-carotene (leaf disk, pigments, Engelmann) · sucrose, fructose, NAD⁺, ADP (yeast fermentation) · uracil (Crick and Brenner) · triacylglycerol (fat food test) · cholesterol (build a membrane).
+
+**New:**
+
+| Molecule | Lab | File | Path | Source | Note |
+| --- | --- | --- | --- | --- | --- |
+| H₂O₂ | catalase | small | `hand` | | lives only in `lab/catalase/molecule.js` now |
+| cyanide, fluoride | how respiration was cracked | small | `hand` | ions | poison-and-pile-up: Complex IV, enolase |
+| malonate | how respiration was cracked | krebs | `pubchem` | CID 867 | succinate's lookalike; Krebs's own blocker |
+| iodoacetate | how respiration was cracked | small | `pubchem` | CID 5240 | GAPDH blocker |
+| I₃⁻ in amylose | food tests, dialysis, amylase | glycans | `built` | amylose helix + linear I₃⁻ | the colour is the complex, not iodine alone |
+| peptidoglycan unit | antibiotic disks, Gram stain | glycans | `built` | NAG-NAM + pentapeptide | the wall PBP crosslinks and lysozyme cuts |
+| penicillin G / ampicillin | antibiotic disks, transformation | **new file** | `pubchem` | CID 5904 / 6249 | contrast: one amino group apart |
+| acetylcholine | Loewi | small | `pubchem` | CID 187 | |
+| L-arabinose | E. coli transformation (pGLO) | sugars | `skel` | | the switch that turns GFP on |
+| X-gal | lac operon | **new file** | `pubchem` | CID 65181 | colourless until cut |
+| DPIP | DPIP photosynthesis (built) | **new file** | `pubchem` | TBC | blue oxidised, clear reduced |
+| methylene blue, crystal violet | cheek cells, Gram stain | **new file** | `pubchem` | CID 6099 / 11057 | |
+| anthocyanin (cyanidin) | red cabbage, leaf colour | **new file** | `pubchem` | CID 128861 | the shape change with pH is the lesson |
+| SDS | strawberry DNA, SDS-PAGE | lipids | `built` | palmitate's method | |
+| caffeine | Daphnia heart rate | **new file** | `pubchem` | CID 2519 | |
+
+Dyes, drugs and indicators have no file. A `mol-dyes.js` (stains, indicators, X-gal) and a `mol-drugs.js` (antibiotics, caffeine, ouabain if it ever moves) would follow the partition's chemical-class rule loosely; decide when the first one is built.
+
 ## Where to start
 
 **Uracil** is the cheapest and closes a real hole. **Hydroxyproline** is the one that finishes a story already half-told on the page. **Cholesterol** is the one that opens a lesson.
