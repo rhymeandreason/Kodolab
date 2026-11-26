@@ -22,6 +22,7 @@
 import * as THREE from 'three';
 import { LIGHT } from '../core/three-compat.js';
 import { clamp, smooth } from '../core/math.js';
+import { makeBilayer } from '../props/bilayer.js';
 import { T, fmt } from '../lab.js';
 
 const LEVELS = T.levels;
@@ -29,7 +30,7 @@ const PAL = globalThis.MolPalette;
 
 const GRANULE_R = 250;                 // nm, the curvature of the patch
 const PATCH = { x: 30, back: -22, front: 4 };   // x half-extent; z runs back to front, the front a cut face
-const HALF_T = 2.0, HEAD_R = 0.34, HEAD_GAP = 0.85;   // bilayer half-thickness to the head centres; lipid head spacing
+const HALF_T = 2.0, HEAD_R = 0.34;   // bilayer half-thickness to the head centres; lipid head radius
 const SLOTS = [V3(-19.5, 0, 1.2), V3(-6.5, 0, 0.6), V3(6.5, 0, 1.2), V3(19.5, 0, 0.6)];   // Brown, Scarlet, Brown, Scarlet: at the cut face
 const PARTNER = ['brown', 'scarlet', 'brown', 'scarlet'];
 const WHITES_PER_DOSE = 2;             // White halves drawn per working X^W dose
@@ -90,44 +91,18 @@ export function createMolecule(env, { stepIds = [] } = {}) {
   const std = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.5, metalness: 0, envMapIntensity: 0.4, ...extra });
   const P_COL = PAL ? PAL.atoms.P : 0xe07b1f;
 
-  /* ---------- the membrane: two leaflets of heads, a pale core between, thinning at the edge ---------- */
-  const R = rng(5113), heads = [];
+  /* ---------- the membrane: two leaflets of heads, a pale core between, thinning at the edge, cut at the front ---------- */
   const footprint = (x, z) => SLOTS.some((s) => Math.abs(x - s.x) < 5.4 && z > s.z - 2.8);   // and the heads in front of a pump, so it shows
-  for (const side of [1, -1]) {
-    for (let x = -PATCH.x; x <= PATCH.x; x += HEAD_GAP) {
-      for (let k = 0, z = PATCH.back; z <= PATCH.front; z += HEAD_GAP * 0.866, k++) {
-        const hx = x + (k % 2) * HEAD_GAP / 2 + (R() - 0.5) * 0.25, hz = Math.min(PATCH.front, z + (R() - 0.5) * 0.25);
-        const e = Math.max(Math.abs(hx) / PATCH.x, (PATCH.front - hz) / (PATCH.front - PATCH.back));
-        if (e > 1 || footprint(hx, hz)) continue;
-        heads.push({ p: V3(hx, yMem(hx, hz) + side * HALF_T + (R() - 0.5) * 0.15, hz), s: 1 - ramp(e, 0.86, 1) * 0.8 });
-      }
-    }
-  }
-  /* the cut face: two tails under each front-row head, down to the bilayer's middle */
-  const front = heads.filter((h) => h.p.z > PATCH.front - 0.75 && h.s > 0.99);
-  const tailMesh = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.09, 0.09, 1, 5), std(COL.tail, { roughness: 0.9 }), front.length * 2);
-  front.forEach((h, i) => {
-    const side = Math.sign(h.p.y - yMem(h.p.x, h.p.z)), len = HALF_T - 0.45;
-    for (let k = 0; k < 2; k++) {
-      tmp.set(h.p.x + (k ? 0.14 : -0.14), h.p.y - side * (HEAD_R + len / 2 - 0.05), h.p.z + 0.05);
-      tailMesh.setMatrixAt(i * 2 + k, mat4.compose(tmp, qI, tmp2.set(1, len, 1)));
-    }
+  const mem = makeBilayer({
+    unit: 'nm', half: HALF_T - HEAD_R * 0.9, headR: HEAD_R, jitterY: 0.15, flat: 1, fade: [0.86, 0.8], seed: 5113,
+    x0: -PATCH.x, x1: PATCH.x, z0: PATCH.back, z1: PATCH.front, cut: 'front', curve: GRANULE_R, keepOut: footprint, core: 'sheets',
+    mats: {
+      head: std(COL.head, { roughness: 0.85 }), tail: std(COL.tail, { roughness: 0.9 }),
+      core: std(COL.core, { transparent: true, opacity: 0.45, depthWrite: false, side: THREE.DoubleSide, roughness: 0.9 }),
+    },
   });
-  root.add(tailMesh);
-  const headMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(HEAD_R, 8, 6), std(COL.head, { roughness: 0.85 }), heads.length);
-  heads.forEach((h, i) => headMesh.setMatrixAt(i, mat4.compose(h.p, qI, tmp.setScalar(h.s))));
-  root.add(headMesh);
-  const coreGeo = new THREE.PlaneGeometry(PATCH.x * 2 - 1, PATCH.front - PATCH.back, 48, 24);
-  coreGeo.rotateX(-Math.PI / 2);
-  coreGeo.translate(0, 0, (PATCH.front + PATCH.back) / 2);
-  { const p = coreGeo.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, yMem(p.getX(i), p.getZ(i))); coreGeo.computeVertexNormals(); }
-  const coreMat = std(COL.core, { transparent: true, opacity: 0.45, depthWrite: false, side: THREE.DoubleSide, roughness: 0.9 });
-  const core = new THREE.Mesh(coreGeo, coreMat);
-  core.renderOrder = -1;     // drawn first, so the pumps through it are not veiled by three sheets
-  root.add(core);
-  const coreTop = core.clone(), coreBot = core.clone();
-  coreTop.position.y = HALF_T * 0.55; coreBot.position.y = -HALF_T * 0.55;
-  root.add(coreTop, coreBot);
+  root.add(mem.group);
+  const headMesh = mem.headMesh;
 
   /* ---------- half transporters ---------- */
   const helixGeo = new THREE.CapsuleGeometry(0.5, 4.4, 4, 12);

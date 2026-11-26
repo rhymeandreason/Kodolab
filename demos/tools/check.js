@@ -37,7 +37,7 @@ const CHECKERS = [
   'tools/check-water.js', 'dna/check-codon.js', 'proteins/check-nucleic-acids.js', 'kit/check-nucleic.js', 'kit/check-duplex.js',
   'proteins/check-proteins.js', 'kit/check-ribbon.js', 'tools/check-residues.js', 'sickle/tools/check-fibre.js', 'sickle/tools/check-population.js',
   `hemoglobin/tools/check-hb.js${full ? '' : ' --quick'}`, 'tools/bake-graph-vectors.js --gate',
-  'diffusion/check-diffusion.js', 'folding/tools/check-folding.js',
+  'diffusion/check-diffusion.js', 'folding/tools/check-folding.js', 'proteins/photosystems/check-read-bake.mjs',
 ];
 /* ~65 s and ~45 s. A bare run skips them; a file or their own path still runs them. */
 const SLOW = ['diffusion/check-diffusion.js', 'folding/tools/check-folding.js'];

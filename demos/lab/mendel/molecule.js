@@ -3,12 +3,9 @@
  * chlorophylls and carotenoids where the structure puts them, and SGR taking chlorophyll apart.
  *
  * LHCII is from 5XNL, the PSII–LHCII supercomplex of pea (Pisum sativum), as baked by
- * proteins/photosystems/tools/prep.js in OPM's membrane frame. Which chains form the trimer is read:
- * antenna chains whose centroids sit within TRIMER Å of each other, three of one name (the minor
- * antennas are monomers and fall out). The cofactor bake carries class per atom but no residue
- * name, so each pigment is a bonded component, owned by the chain nearest its centroid, and
- * chlorophyll b is told from a by its formyl group: a terminal O on a carbon with one other heavy
- * neighbour (Chl a has five O and no such group, Chl b six). Lutein is the carotenoid with two O.
+ * proteins/photosystems/tools/prep.js in OPM's membrane frame. The trimer, the pigments and which
+ * chain owns each are read from the bake by proteins/photosystems/read-bake.js; lutein is the
+ * xanthophyll with two O. The membrane is lab/props/bilayer.js.
  *
  * SGR (STAY-GREEN, Mendel's I gene) is the Mg-dechelatase (Shimoda, Ito & Tanaka 2016): it takes
  * Mg²⁺ out of chlorophyll a, leaving pheophytin a. No structure of it exists, so it is drawn as a
@@ -29,12 +26,10 @@ import { LIGHT } from '../core/three-compat.js';
 import { clamp, smooth } from '../core/math.js';
 import { T as TEXT, fmt } from '../text.js';
 import { ALLELE_COLORS } from './cell.js';
+import { makeBilayer } from '../props/bilayer.js';
+import { loadBake, membraneFrame, lhciiTrimer, chainCentroid, cofactorMolecules } from '../../proteins/photosystems/read-bake.js';
 
 const PAL = globalThis.MolPalette;
-const DATA = new URL('../../proteins/photosystems/data/photosystems-5XNL.json', import.meta.url);
-const COF = new URL('../../proteins/photosystems/data/photosystems-5XNL-cofactors.json', import.meta.url);
-
-const TRIMER = 38;             // Å between the centroids of two subunits of one LHCII trimer (5XNL: ~34)
 const SCALE = 1.9;             // lib/molecules.js's display scale: deposited atoms take PAL.radii / SCALE
 const BALL = 0.85, MG_BALL = 3.2, STICK = 0.36;   // proteinbox.js's pocket proportions, balls a little fuller
 const HEAD = 7.5, TAIL = 0.55;  // Å from the Mg that counts as the ring; the phytol tail beyond is drawn TAIL as thick
@@ -44,7 +39,7 @@ const PER_ALLELE = 1;          // SGR copies drawn per allele
 const START = 0.45, END_ONE = 0.88, LEAVE = 0.05, FREE = 0.05;   // in mature: first pigment, one copy's last, a pigment's exit, an ion's
 const ARRIVE = [0.36, 0.44];    // SGR (working or not) is made as the seed starts to dry
 const SEEN = ARRIVE[1] - 0.02;  // from here SGR's labels and cues show
-const PATCH = 80, HEAD_GAP = 8.5, HEAD_R = 2.1;   // membrane patch radius, lipid spacing (~65 Å² a lipid)
+const PATCH = 80;             // Å, the membrane patch's radius
 
 const C = (hex) => new THREE.Color(hex).convertSRGBToLinear();
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -120,9 +115,7 @@ export function createMolecule(env, { stepIds = [] } = {}) {
   const root = new THREE.Group();
   scene.add(root);
 
-  /* ---------- membrane: two leaflets of lipid heads, thinning out at the patch's edge ---------- */
-  const headMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(PAL.atoms.H).lerp(new THREE.Color(PAL.ss.C), 0.2).lerp(white, 0.6).convertSRGBToLinear(), roughness: 0.9 });
-  const headGeo = new THREE.SphereGeometry(HEAD_R, 8, 6);
+  /* the membrane is built with the protein, since its heads keep off it */
   let heads = null;
 
   /* ---------- the protein, pigments, SGR: built when the data lands ---------- */
@@ -155,22 +148,10 @@ export function createMolecule(env, { stepIds = [] } = {}) {
 
   function build([b, c]) {
     /* the trimer, by role and proximity */
-    const centroid = (id) => { const CA = b.chains[id].CA, m = [0, 0, 0]; CA.forEach((p) => { m[0] += p[0]; m[1] += p[1]; m[2] += p[2]; }); return m.map((x) => x / CA.length); };
-    const dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
-    const ant = b.meta.chains.filter((x) => x.role === 'antenna').map((x) => ({ id: x.chain, name: x.name, c: centroid(x.chain) }));
-    let tri = null;
-    for (const x of ant) {
-      const nb = ant.filter((y) => y !== x && y.name === x.name && dist(x.c, y.c) < TRIMER);
-      if (nb.length === 2 && dist(nb[0].c, nb[1].c) < TRIMER) { tri = [x, ...nb]; break; }
-    }
-    if (!tri) throw new Error('no LHCII trimer among the antenna chains');
-    const ids = tri.map((x) => x.id);
-
-    /* world frame: stroma up. OPM's normal is z; the lumen face is b.meta.lumen, the bilayer middle mid. */
-    const mid = b.meta.membrane.mid, up = b.meta.lumen === '+z' ? -1 : 1;
-    const cx = tri.reduce((s, x) => s + x.c[0], 0) / 3, cy = tri.reduce((s, x) => s + x.c[1], 0) / 3;
-    // (x, y, z) → (x, up·(z − mid), −up·y): a rotation, never a mirror
-    const toW = (x, y, z) => V(x - cx, up * (z - mid), -up * (y - cy));
+    const ids = lhciiTrimer(b);
+    if (!ids) throw new Error('no LHCII trimer among the antenna chains');
+    const cs = ids.map((id) => chainCentroid(b, id));
+    const toW = membraneFrame(b, { centre: [0, 1].map((k) => cs.reduce((t, q) => t + q[k], 0) / 3), make: V });
     const half = b.meta.membrane.half;
 
     /* ribbons: one build per whole chain (ribbon.js: never slice by element) */
@@ -186,57 +167,23 @@ export function createMolecule(env, { stepIds = [] } = {}) {
     caW.forEach((p) => { if (-p.x - 0.7 * p.z > bx) { bx = -p.x - 0.7 * p.z; P.lhciiAnchor.copy(p); } });   // back left
 
     /* membrane heads, kept off the protein */
-    const R = rng(4171), hp = [];
-    for (const side of [1, -1]) {
-      const yH = side * (half + HEAD_R * 0.9);
-      for (let gx = -PATCH; gx <= PATCH; gx += HEAD_GAP) {
-        for (let k = 0, gz = -PATCH; gz <= PATCH; gz += HEAD_GAP * 0.866, k++) {
-          const x = gx + (k % 2) * HEAD_GAP / 2 + (R() - 0.5) * 2.5, z = gz + (R() - 0.5) * 2.5;
-          const r = Math.hypot(x, z);
-          if (r > PATCH) continue;
-          if (caW.some((p) => Math.abs(p.y - yH) < 11 && (p.x - x) ** 2 + (p.z - z) ** 2 < 40)) continue;
-          hp.push({ p: V(x, yH + (R() - 0.5) * 1.2, z), s: 1 - ramp(r, PATCH * 0.7, PATCH) * 0.85 });
-        }
-      }
-    }
-    heads = new THREE.InstancedMesh(headGeo, headMat, hp.length);
-    hp.forEach((h, i) => heads.setMatrixAt(i, tmpM.compose(h.p, tmpQ.identity(), tmp.set(h.s, h.s * 0.6, h.s))));
-    root.add(heads);
+    const mem = makeBilayer({ unit: 'Å', half, r: PATCH, fade: [0.7, 0.85], avoid: { points: caW } });
+    const hp = mem.heads;
+    heads = mem.headMesh;
+    root.add(mem.group);
     let best = -Infinity;
     hp.forEach((h) => { const s = -h.p.x * 0.6 + h.p.z - Math.abs(Math.hypot(h.p.x, h.p.z) - PATCH * 0.8) * 2 + h.p.y * 0.1; if (s > best) { best = s; P.membraneAnchor.copy(h.p); } });
 
     /* pigments: bonded components of the cofactor bake */
-    const n = c.el.length, par = new Int32Array(n).map((_, i) => i);
-    const find = (i) => { while (par[i] !== i) { par[i] = par[par[i]]; i = par[i]; } return i; };
-    const nbrs = Array.from({ length: n }, () => []);
-    for (let k = 0; k < c.bonds.length; k += 2) {
-      const i = c.bonds[k], j = c.bonds[k + 1];
-      nbrs[i].push(j); nbrs[j].push(i);
-      const a = find(i), d = find(j);
-      if (a !== d) par[a] = d;
-    }
-    const comps = new Map();
-    for (let i = 0; i < n; i++) { const r = find(i); if (!comps.has(r)) comps.set(r, []); comps.get(r).push(i); }
-    const allCA = [];
-    for (const id of b.order) for (const p of b.chains[id].CA) allCA.push({ id, p });
-    const CHL = c.classes.indexOf('chlorophyll'), CAR = c.classes.indexOf('carotenoid');
-    const heavy = (i) => nbrs[i].filter((j) => c.el[j] !== 'H');
-    for (const atoms of comps.values()) {
-      const cls = c.cls[atoms[0]];
-      if (cls !== CHL && cls !== CAR) continue;
-      const m = [0, 1, 2].map((k) => atoms.reduce((s, i) => s + c.xyz[3 * i + k], 0) / atoms.length);
-      let bd = Infinity, owner = null;
-      for (const { id, p } of allCA) { const d = dist(p, m); if (d < bd) { bd = d; owner = id; } }
-      if (!ids.includes(owner)) continue;
-      const O = atoms.filter((i) => c.el[i] === 'O');
-      const formyl = O.find((i) => heavy(i).length === 1 && c.el[heavy(i)[0]] === 'C' && heavy(heavy(i)[0]).length === 2);
-      const kind = cls === CAR ? 'car' : formyl != null ? 'b' : 'a';
-      console.assert(kind !== 'a' || O.length === 5, 'mendel: a chlorophyll a without five O');
-      console.assert(kind !== 'b' || O.length === 6, 'mendel: a chlorophyll b without six O');
+    const { mols, nbrs } = cofactorMolecules(c, b);
+    const KIND = { chlA: 'a', chlB: 'b', carotene: 'car', xanthophyll: 'car' };
+    for (const m of mols) {
+      if (!m.kind || !ids.includes(m.owner)) continue;
+      const { atoms, formyl } = m, kind = KIND[m.kind];
       const pos = atoms.map((i) => toW(c.xyz[3 * i], c.xyz[3 * i + 1], c.xyz[3 * i + 2]));
       const centre = pos.reduce((s, p) => s.add(p), V()).divideScalar(pos.length);
       const mgAt = atoms.findIndex((i) => c.el[i] === 'Mg');
-      P.mols.push({ kind, chain: owner, atoms, pos, centre, mgAt, formyl, lutein: kind === 'car' && O.length === 2, mg: mgAt >= 0 ? pos[mgAt].clone() : null });
+      P.mols.push({ kind, chain: m.owner, atoms, pos, centre, mgAt, formyl, lutein: m.kind === 'xanthophyll' && m.nO === 2, mg: mgAt >= 0 ? pos[mgAt].clone() : null });
     }
     P.chl = P.mols.filter((x) => x.kind !== 'car');
     P.car = P.mols.filter((x) => x.kind === 'car');
@@ -308,8 +255,8 @@ export function createMolecule(env, { stepIds = [] } = {}) {
     lastKey = '';
   }
 
-  Promise.all([DATA, COF].map((u) => fetch(u).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })))
-    .then(build)
+  loadBake('5XNL')
+    .then(({ b, c }) => build([b, c]))
     .catch((e) => console.error('mendel molecule: could not load 5XNL', e));
 
   /* ---------- the work plan for nW working SGR copies ----------

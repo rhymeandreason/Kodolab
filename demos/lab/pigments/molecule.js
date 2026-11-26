@@ -4,7 +4,7 @@
  *
  * LITERAL IN STRUCTURE. The pigments are real coordinates from 5XNL (pea PSII–LHCII), as baked by
  * proteins/photosystems/tools/prep.js: each is a bonded component of the cofactor bake, told apart
- * by composition (mendel/molecule.js's method): the carotenoid with no O is β-carotene, the one
+ * by composition (proteins/photosystems/read-bake.js): the carotenoid with no O is β-carotene, the one
  * with two is lutein, chlorophyll b is the one with a formyl O (a terminal O on a carbon with one
  * other heavy neighbour). Heavy atoms only, as deposited, and in the shapes the protein holds them
  * in, not a solution conformer. The cellulose is the checked cellobiose spec repeated by
@@ -39,9 +39,9 @@ import { clamp, smooth } from '../core/math.js';
 import { T as TEXT, fmt } from '../text.js';
 import { loadClassic } from '../kit.js';
 import { PIGMENTS, ORIGIN, mobileFraction } from './model.js';
+import { loadBake, cofactorMolecules } from '../../proteins/photosystems/read-bake.js';
 
 const PAL = globalThis.MolPalette;
-const COF = new URL('../../proteins/photosystems/data/photosystems-5XNL-cofactors.json', import.meta.url);
 /* What the cellulose needs, each loaded only if the page has not already (register() throws on a repeat). */
 const CLASSIC = [
   ['MolLib', '../lib/molecules.js'], ['SkelLib', '../lib/skel.js'],
@@ -269,34 +269,14 @@ export function createMolecule(env) {
 
   /* ======================= pigments ======================= */
   function extractPigments(c) {
-    const n = c.el.length, par = new Int32Array(n).map((_, i) => i);
-    const find = (i) => { while (par[i] !== i) { par[i] = par[par[i]]; i = par[i]; } return i; };
-    const nbrs = Array.from({ length: n }, () => []);
-    for (let k = 0; k < c.bonds.length; k += 2) {
-      const i = c.bonds[k], j = c.bonds[k + 1];
-      nbrs[i].push(j); nbrs[j].push(i);
-      const a = find(i), d = find(j);
-      if (a !== d) par[a] = d;
-    }
-    const comps = new Map();
-    for (let i = 0; i < n; i++) { const r = find(i); if (!comps.has(r)) comps.set(r, []); comps.get(r).push(i); }
-    const CHL = c.classes.indexOf('chlorophyll'), CAR = c.classes.indexOf('carotenoid');
-    const heavy = (i) => nbrs[i].filter((j) => c.el[j] !== 'H');
+    const { mols, nbrs } = cofactorMolecules(c);
     const P = (i) => V(c.xyz[3 * i], c.xyz[3 * i + 1], c.xyz[3 * i + 2]);
     const cand = { carotene: [], xanthophyll: [], chlA: [], chlB: [] };
-    for (const atoms of comps.values()) {
-      const cls = c.cls[atoms[0]];
-      if (cls !== CHL && cls !== CAR) continue;
-      const cnt = (e) => atoms.filter((i) => c.el[i] === e).length;
-      const nO = cnt('O'), nC = cnt('C');
-      const formyl = atoms.find((i) => c.el[i] === 'O' && heavy(i).length === 1 && c.el[heavy(i)[0]] === 'C' && heavy(heavy(i)[0]).length === 2);
-      let k = null;
-      if (cls === CAR && nC === 40) k = nO === 0 ? 'carotene' : nO === 2 ? 'xanthophyll' : null;
-      if (cls === CHL && nC === 55) k = formyl != null ? 'chlB' : 'chlA';   // C55: the phytol tail resolved whole
-      if (!k) continue;
-      const pos = atoms.map(P), cen = pos.reduce((s, p) => s.add(p), V()).divideScalar(pos.length);
+    for (const m of mols) {
+      if (!m.whole || !cand[m.kind] || (m.kind === 'xanthophyll' && m.nO !== 2)) continue;
+      const pos = m.atoms.map(P), cen = pos.reduce((s, p) => s.add(p), V()).divideScalar(pos.length);
       const spread = pos.reduce((s, p) => s + p.distanceToSquared(cen), 0) / pos.length;
-      cand[k].push({ atoms, pos, cen, spread, formyl, nO, nC });
+      cand[m.kind].push({ atoms: m.atoms, pos, cen, spread, formyl: m.formyl, nO: m.nO, nC: m.nC });
     }
     /* the most extended of each kind lies flattest */
     return PIGMENTS.map((pg, i) => {
@@ -416,7 +396,7 @@ export function createMolecule(env) {
     S.ready = true;
   }
   const loaded = Promise.all([
-    fetch(COF).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); }),
+    loadBake('5XNL', { chains: false }).then(({ c }) => c),
     CLASSIC.filter(([k]) => !has(k)).reduce((p, [, src]) => p.then(() => loadClassic([src])), Promise.resolve()),
   ]).then(([c]) => build(c)).catch((e) => console.error('pigments molecule: could not build', e));
 

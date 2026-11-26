@@ -36,6 +36,7 @@
  * and out of a 15 nm window). Unlit, boiled, or no thylakoids: no photons, no electrons. DPIP keeps
  * its thermal drift in every condition, since diffusion does not need light.
  *
+ * The bake is read through proteins/photosystems/read-bake.js and the membrane is lab/props/bilayer.js.
  * palette.js is a classic script on the page (MolPalette); ribbon.js is loaded here if the page has not.
  */
 import * as THREE from 'three';
@@ -44,13 +45,12 @@ import { clamp, smooth } from '../core/math.js';
 import { T as TEXT, fmt } from '../text.js';
 import { loadClassic } from '../kit.js';
 import { COLORS, CONTROLS, NM, PREP, STEP_IDS, joinList } from './model.js';
+import { makeBilayer } from '../props/bilayer.js';
+import { loadBake, membraneFrame, chainCentroid, cofactorMolecules, TRIMER } from '../../proteins/photosystems/read-bake.js';
 
 const PAL = globalThis.MolPalette;
-const DATA = new URL('../../proteins/photosystems/data/photosystems-5XNL.json', import.meta.url);
-const COF = new URL('../../proteins/photosystems/data/photosystems-5XNL-cofactors.json', import.meta.url);
 
 const NEAR = 80;                // Å from the reaction centre an antenna may sit (CP24 is 81)
-const TRIMER = 38;              // Å between centroids of two subunits of one LHCII trimer
 const THETA = (170 * Math.PI) / 180;   // turn about the membrane normal: the free membrane faces left, the dimer face away
 const SCALE = 1.9;              // lib/molecules.js's display scale: atoms take PAL.radii / SCALE
 const BALL = 0.9, STICK = 0.13, HEAD = 7.5, TAIL = 0.55;
@@ -62,7 +62,6 @@ const PH = 1.4;                 // s between photons
 const PER_O2 = 4;               // photons (electrons) per O₂
 const PER_PQ = 2;               // electrons per PQH₂
 const PATCH = [-150, 165, -85, 115];   // membrane extent: x from, x to, z from, z to
-const HEAD_GAP = 8.5, HEAD_R = 2.1;
 const STROMA = [30, 68];        // Å above the bilayer middle where DPIP wanders
 const BEAM = '#ff8f1f';         // 605 nm light, as near as sRGB gets
 const D2R = Math.PI / 180;
@@ -258,40 +257,9 @@ export function createMolecule(env) {
     roughness: 0.9, transparent: true, depthWrite: false,
   });
   const coreMat = new THREE.MeshBasicMaterial({ color: C(0xe9dcb8), transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide });
-  const PX = (PATCH[0] + PATCH[1]) / 2, PZ = (PATCH[2] + PATCH[3]) / 2, PW = (PATCH[1] - PATCH[0]) / 2, PD = (PATCH[3] - PATCH[2]) / 2;
   function buildMembrane(caW) {
-    const R = rng(4171), hp = [];
-    const grid = new Map(), cell = 4;
-    const gk = (x, z) => `${Math.floor(x / cell)},${Math.floor(z / cell)}`;
-    for (const side of [1, -1]) {
-      const yH = side * (S.half + HEAD_R * 0.9);
-      grid.clear();
-      for (const p of caW) if (Math.abs(p.y - yH) < 11) { const k = gk(p.x, p.z); if (!grid.has(k)) grid.set(k, []); grid.get(k).push(p); }
-      const near = (x, z) => {
-        const i0 = Math.floor(x / cell), j0 = Math.floor(z / cell);
-        for (let i = i0 - 2; i <= i0 + 2; i++) for (let j = j0 - 2; j <= j0 + 2; j++) {
-          const l = grid.get(`${i},${j}`);
-          if (l) for (const p of l) if ((p.x - x) ** 2 + (p.z - z) ** 2 < 42) return true;
-        }
-        return false;
-      };
-      for (let k = 0, gz = PATCH[2]; gz <= PATCH[3]; gz += HEAD_GAP * 0.866, k++) {
-        for (let gx = PATCH[0]; gx <= PATCH[1]; gx += HEAD_GAP) {
-          const x = gx + (k % 2) * HEAD_GAP / 2 + (R() - 0.5) * 2.5, z = gz + (R() - 0.5) * 2.5;
-          const e = Math.max(Math.abs(x - PX) / PW, Math.abs(z - PZ) / PD);
-          if (e > 1 || near(x, z)) continue;
-          const s = 1 - ramp(e, 0.72, 1) * 0.85;
-          hp.push({ p: V(x, yH + (R() - 0.5) * 1.2, z), s });
-        }
-      }
-    }
-    const heads = new THREE.InstancedMesh(new THREE.SphereGeometry(HEAD_R, 8, 6), headMat, hp.length);
-    hp.forEach((h, i) => heads.setMatrixAt(i, tmpM.compose(h.p, ID, tmp.set(h.s, h.s * 0.6, h.s))));
-    lipidGroup.add(heads);
-    const slab = new THREE.Mesh(new THREE.BoxGeometry(PW * 1.9, S.half * 2, PD * 1.9), coreMat);
-    slab.position.set(PX, 0, PZ);
-    slab.renderOrder = -1;
-    lipidGroup.add(slab);
+    const [x0, x1, z0, z1] = PATCH;
+    lipidGroup.add(makeBilayer({ unit: 'Å', half: S.half, x0, x1, z0, z1, avoid: { points: caW }, core: 'slab', mats: { head: headMat, core: coreMat } }).group);
   }
 
   /* ======================= PSII ======================= */
@@ -308,9 +276,9 @@ export function createMolecule(env) {
   const P = { chains: [], oecAtoms: [], qbAtoms: null, pq: null };
 
   function build([b, c]) {
-    const meta = b.meta, mid = meta.membrane.mid, up = meta.lumen === '+z' ? -1 : 1;
+    const meta = b.meta;
     S.half = meta.membrane.half;
-    const cen = (id) => { const CA = b.chains[id].CA, m = [0, 0, 0]; CA.forEach((p) => { m[0] += p[0]; m[1] += p[1]; m[2] += p[2]; }); return m.map((x) => x / CA.length); };
+    const cen = (id) => chainCentroid(b, id);
     const d2 = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
     const info = Object.fromEntries(meta.chains.map((x) => [x.chain, Object.assign({ c: cen(x.chain) }, x)]));
     const d1s = meta.chains.filter((x) => /PROTEIN D1$/.test(x.name)), d2s = meta.chains.filter((x) => /D2 PROTEIN$/.test(x.name));
@@ -326,11 +294,7 @@ export function createMolecule(env) {
     }
     console.assert(d2s.length === 2 && keep.has(D2.chain), 'dpip molecule: no D2 beside D1');
 
-    const cs = Math.cos(THETA), sn = Math.sin(THETA);
-    const toW = (x, y, z) => {
-      const X = x - rc[0], Yw = up * (z - mid), Zb = -up * (y - rc[1]);
-      return V(X * cs + Zb * sn, Yw, -X * sn + Zb * cs);
-    };
+    const toW = membraneFrame(b, { centre: rc, theta: THETA, make: V });
 
     /* ribbons: one build per contiguous run */
     const caW = [];
@@ -370,29 +334,11 @@ export function createMolecule(env) {
     P.proxy = proxy;
 
     /* cofactors: bonded components, owned by the nearest Cα */
-    const n = c.el.length, par = new Int32Array(n).map((_, i) => i);
-    const find = (i) => { while (par[i] !== i) { par[i] = par[par[i]]; i = par[i]; } return i; };
-    const nbrs = Array.from({ length: n }, () => []);
-    for (let k = 0; k < c.bonds.length; k += 2) {
-      const i = c.bonds[k], j = c.bonds[k + 1];
-      nbrs[i].push(j); nbrs[j].push(i);
-      const r1 = find(i), r2 = find(j);
-      if (r1 !== r2) par[r1] = r2;
-    }
-    const comps = new Map();
-    for (let i = 0; i < n; i++) { const r = find(i); if (!comps.has(r)) comps.set(r, []); comps.get(r).push(i); }
-    const allCA = [];
-    for (const id of b.order) for (const p of b.chains[id].CA) allCA.push({ id, p });
-    const cls = (i) => c.classes[c.cls[i]];
-    const mols = [];
-    for (const atoms of comps.values()) {
-      const m = [0, 1, 2].map((k) => atoms.reduce((s, i) => s + c.xyz[3 * i + k], 0) / atoms.length);
-      let bd = Infinity, owner = null;
-      for (const { id, p } of allCA) { const d = (p[0] - m[0]) ** 2 + (p[1] - m[1]) ** 2 + (p[2] - m[2]) ** 2; if (d < bd) { bd = d; owner = id; } }
-      if (!keep.has(owner)) continue;
-      const pos = atoms.map((i) => toW(c.xyz[3 * i], c.xyz[3 * i + 1], c.xyz[3 * i + 2]));
-      mols.push({ cls: cls(atoms[0]), owner, atoms, pos, el: atoms.map((i) => c.el[i]) });
-    }
+    const { mols: all, nbrs } = cofactorMolecules(c, b);
+    const mols = all.filter((m) => keep.has(m.owner)).map((m) => ({
+      cls: m.cls, owner: m.owner, atoms: m.atoms,
+      pos: m.atoms.map((i) => toW(c.xyz[3 * i], c.xyz[3 * i + 1], c.xyz[3 * i + 2])), el: m.atoms.map((i) => c.el[i]),
+    }));
     const isD1 = (m) => m.owner === D1.chain, isD2 = (m) => m.owner === D2.chain;
     const chl = mols.filter((m) => m.cls === 'chlorophyll');
     chl.forEach((m) => { m.mg = m.pos[m.el.indexOf('Mg')]; });
@@ -1110,9 +1056,9 @@ export function createMolecule(env) {
   }
 
   Promise.all([
-    ...[DATA, COF].map((u) => fetch(u).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })),
+    loadBake('5XNL'),
     typeof RibbonLib === 'undefined' ? loadClassic(['../kit/ribbon.js']) : Promise.resolve(),
-  ]).then(([b, c]) => build([b, c])).catch((e) => console.error('dpip molecule: could not build PSII', e));
+  ]).then(([{ b, c }]) => build([b, c])).catch((e) => console.error('dpip molecule: could not build PSII', e));
 
   return { scene, update, labels, interactives, views, cue, fov: 30, near: 1, far: 3000, minDist: 40, maxDist: 900 };
 }
