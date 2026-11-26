@@ -72,7 +72,7 @@ also share one **label** sub-part (section 8).
 | **Scoop / spatula** ✅ | Photosynthesis | with a powder heap | `length`, `heap` (on/off) | `setHeap(bool)` |
 | **Stirring rod** ✅ | Photosynthesis | glass | `length`, `r` | none |
 | **Skewer** ✅ | Strawberry | wooden, pivot at the tip | `length`, `woundMaterial` (DNA) | `setWound(0–1)` |
-| **Scalpel** | OnionRoot | steel | `length` | `edgePoint` |
+| **Scalpel** | OnionRoot | disposable, #10 blade, blue plastic handle | none | `anchors.tip` (belly), `point`, `end` |
 | **Pencil** | OnionRoot | yellow with eraser | `color`, `length` | `tipPoint` (reach) |
 | **Hole punch** ✅ | Photosynthesis | single-hole | `color` | `press()` |
 

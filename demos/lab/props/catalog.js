@@ -242,7 +242,7 @@ export const PROPS = [
     make: (mat) => { const o = makeOnion(mat); o.group.position.y = 5; return o; },
     controls: [slider('Stain', 0, 1, 0.01, 0, '', (p, v) => p.setTip(0x6e1238, v))] },
   { key: 'scalpel', group: 'Hand tools', name: 'Scalpel', file: 'tools.js', call: 'makeScalpel(mat)',
-    desc: 'Steel scalpel, 14 cm, lying flat. Origin at the cutting edge; the handle runs along -z.', make: (mat) => makeScalpel(mat), controls: [] },
+    desc: 'Disposable scalpel, 14.5 cm: #10 blade, blue plastic handle, lying flat. Origin on the belly; edge faces -x, handle along -z.', make: (mat) => makeScalpel(mat), controls: [] },
   { key: 'forceps', group: 'Hand tools', name: 'Forceps', file: 'tools.js', call: 'makeForceps(mat)',
     desc: 'Stainless forceps, 11.5 cm, lying flat. Origin at the closed tips; the legs run along -z. setOpen(0..1) spreads the tips to 1 cm. anchors.tip is where a held disk sits.',
     make: (mat) => makeForceps(mat),

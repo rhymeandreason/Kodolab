@@ -299,22 +299,70 @@ export function makeLoop(mat, { color = toLinear('#2563eb') } = {}) {
   };
 }
 
-/** Scalpel (from OnionRoot), 14 cm, lying flat. Origin at the blade's cutting edge on the
- *  bench; the handle runs along -z. */
+/** Disposable scalpel, 14.5 cm, lying flat: a #10 blade in a flat blue plastic handle with a
+ *  ringed thumb rest, a recessed label panel and a hanging hole. Origin on the blade's belly,
+ *  where it cuts; the tip points +z, the cutting edge faces -x, the handle runs along -z. */
 export function makeScalpel(mat) {
   const g = new THREE.Group();
-  const handle = mesh(rbox(1.0, 0.36, 10.8, 0.15), mat.steel);
-  handle.position.set(0, 0, -6.6);
-  const grip = mesh(new THREE.BoxGeometry(1.08, 0.39, 3.6), mat.make.solid(toLinear('#b5bcc5'), 0.55, { metalness: 0.6 }), { cast: false });
-  grip.position.set(0, 0.19, -7.8);
-  const s = new THREE.Shape();
-  s.moveTo(-0.48, -1.2); s.lineTo(0.36, -1.2);
-  s.quadraticCurveTo(0.6, 0.9, -0.36, 2.25);
-  s.quadraticCurveTo(-0.36, 0.6, -0.48, -1.2);
-  const blade = mesh(new THREE.ExtrudeGeometry(s, { depth: 0.06, bevelEnabled: false }), mat.make.standard({ color: toLinear('#eef1f4'), metalness: 1, roughness: 0.12 }));
-  blade.rotation.x = -Math.PI / 2; blade.position.y = 0.12;
-  g.add(handle, grip, blade);
-  return { group: g, anchors: { tip: V3(0, 0.12, 1.2), end: V3(0, 0.2, -12) } };
+  const T = 0.3, BACK = -12.9, FRONT = -2.3;
+  const blue = mat.make.solid(toLinear('#6e92e6'), 0.5);
+  const deep = mat.make.solid(toLinear('#4f72cc'), 0.45);
+  /** Plan-view outline (x, z) extruded up by `depth`, bevelled so edges catch light. */
+  const flat = (pts, depth, m, y, { bevel = 0, holes = [], cast = true } = {}) => {
+    const sh = new THREE.Shape(pts.map(([x, z]) => V2(x, -z)));
+    for (const h of holes) sh.holes.push(h);
+    const geo = new THREE.ExtrudeGeometry(sh, { depth: depth - 2 * bevel, curveSegments: 20, steps: 1,
+      bevelEnabled: bevel > 0, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 2 });
+    geo.rotateX(-Math.PI / 2); geo.translate(0, y + bevel, 0);
+    const o = mesh(geo, m, { cast });
+    g.add(o);
+    return o;
+  };
+  const curve = (pts, n) => new THREE.SplineCurve(pts.map(([x, z]) => V2(x, z))).getPoints(n).map((v) => [v.x, v.y]);
+
+  // Handle: widest at the thumb rest, round-ended, hole near the end.
+  const side = curve([[0.5, FRONT], [0.56, -4.6], [0.52, -8], [0.47, BACK + 0.5]], 16);
+  const end = [];
+  for (let i = 1; i < 12; i++) { const a = Math.PI * i / 12; end.push([0.47 * Math.cos(a), BACK + 0.5 - 0.47 * Math.sin(a)]); }
+  const outline = side.concat(end, side.slice().reverse().map(([x, z]) => [-x, z]));
+  const hole = new THREE.Path().absarc(0.06, -(BACK + 1.15), 0.2, 0, Math.PI * 2, true);
+  flat(outline, T, blue, 0, { bevel: 0.07, holes: [hole] });
+  // Collar where the blade seats: a darker raised band, cut on a slant.
+  flat([[-0.5, FRONT], [0.5, FRONT], [0.52, FRONT - 0.95], [-0.53, FRONT - 0.55]], T + 0.06, deep, -0.03, { bevel: 0.05 });
+  // Thumb rest: raised concentric rings and a centre dimple.
+  const ringM = mat.make.solid(toLinear('#5f84dc'), 0.45);
+  [0.11, 0.22, 0.33, 0.44].forEach((r) => {
+    const ring = mesh(new THREE.TorusGeometry(r, 0.022, 4, 40), ringM, { cast: false });
+    ring.rotation.x = Math.PI / 2; ring.scale.z = 0.6; ring.position.set(-0.04, T, -4.5);
+    g.add(ring);
+  });
+  // Recessed label panel.
+  const panel = mesh(rbox(0.62, 0.02, 3.4, 0.008), mat.make.solid(toLinear('#6387dc'), 0.6), { cast: false });
+  panel.position.set(0, T - 0.004, -7.7);
+  g.add(panel);
+
+  // #10 blade: straight spine on +x, convex belly on -x sweeping up to the point.
+  const by = T / 2 - 0.02;
+  const steel = mat.make.standard({ color: toLinear('#eef1f5'), metalness: 0.8, roughness: 0.3 });
+  const belly = curve([[-0.36, FRONT + 0.4], [-0.44, -0.9], [-0.42, 0.2], [-0.22, 1.0], [0.1, 1.55]], 24);
+  const spine = curve([[0.1, 1.55], [0.3, 1.2], [0.36, 0.5], [0.36, FRONT + 0.4]], 12);
+  flat(belly.concat(spine.slice(1), [[0.36, FRONT - 0.3], [-0.3, FRONT - 0.3]]), 0.04, steel, by);
+  // Ground edge: a brighter band along the belly, inset from the outline.
+  const nrm = (i) => {
+    const [x0, z0] = belly[Math.max(0, i - 1)], [x1, z1] = belly[Math.min(belly.length - 1, i + 1)];
+    const L = Math.hypot(x1 - x0, z1 - z0);
+    return [(z1 - z0) / L, -(x1 - x0) / L];   // points into the blade
+  };
+  const inner = belly.map(([x, z], i) => { const [nx, nz] = nrm(i), w = 0.11 * Math.min(1, i / 4, (belly.length - 1 - i) / 4 + 0.15); return [x + nx * w, z + nz * w]; });
+  flat(belly.concat(inner.reverse()), 0.006, mat.make.standard({ color: toLinear('#f7f9fb'), metalness: 1, roughness: 0.08 }), by + 0.04, { cast: false });
+  // Mounting slot, with the handle's blue tang showing through it.
+  const slot = mesh(rbox(0.13, 0.008, 1.5, 0.06), deep, { cast: false });
+  slot.position.set(0.12, by + 0.046, -1.45);
+  const neck = mesh(rbox(0.07, 0.008, 0.45, 0.03), deep, { cast: false });
+  neck.position.set(0.12, by + 0.046, -0.5);
+  g.add(slot, neck);
+
+  return { group: g, anchors: { tip: V3(-0.42, by + 0.02, 0), point: V3(0.1, by + 0.02, 1.55), end: V3(0, T, BACK) } };
 }
 
 /** Stainless lab forceps, 11.5 cm, lying flat on the bench: two flat spring legs joined at the back,
