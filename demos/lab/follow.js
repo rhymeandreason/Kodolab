@@ -219,12 +219,17 @@ export function createFollowCam(stage, ix, {
     return { right, up, m: [[r[0] - a[0], f[0] - a[0]], [r[1] - a[1], f[1] - a[1]]] };
   }
   let mine = false;   // the last settle was our own slide: don't re-check it
+  let insetSig = '', insetAt = -Infinity;
   function frameTargets() {
     const keys = ix.marked || [];
     const sig = keys.join(',');
-    const settled = wasFocusing && !stage.isFocusing;
-    wasFocusing = stage.isFocusing;
-    if (stage.isFocusing) return;
+    // the chrome still moving (a panel sliding open) counts as the camera still moving: the free area isn't final
+    const ins = stage.insets(), is = `${ins.left}|${ins.right}|${ins.top}|${ins.bottom}`, t = performance.now();
+    if (is !== insetSig) { insetSig = is; insetAt = t; }
+    const busy = stage.isFocusing || t - insetAt < 400 || !!document.querySelector('#intro:not(.hide)');   // the intro card hides the bench
+    const settled = wasFocusing && !busy;
+    wasFocusing = busy;
+    if (busy) return;
     if (settled && mine) { mine = false; return; }
     if (sig === seen && !settled) return;
     if (keys.some((k) => ix.objects[k] && !ix.anchorOf(k))) return;   // markers not placed yet: next frame

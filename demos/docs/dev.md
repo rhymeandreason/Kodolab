@@ -53,7 +53,19 @@ npm i && node tools/check-handedness.js
 
 `tools/check-docs.js` audits what the docs *claim*. Framing, spacing, rotation and captions the human tests in the browser.
 
+## Screenshots
+
+```bash
+node tools/shot.js pigments --step hang            # a lab step; --steps for every one
+node tools/shot.js water-lab.html --dpr 0.5        # any page under demos/, at half size
+```
+
+Headless Chromium at 1440x900 on the Metal GPU, so rAF, glides and shader compiles all run, and the shot waits for them to settle. `--eval "<js>"` drives the page first (click a target, scrub a slider); `--size`, `--dark`, `--out` are in its header. It prints the paths it wrote. **An agent runs it with the Bash sandbox off**, since the pages load three.js from a CDN. Chromium, not Safari: a Safari-only bug still needs the human. `tools/fit-views.js <lab>` is the same harness walking every step and reporting the camera's target-fit moves.
+
 ## Driving a page from a probe tab
+
+Prefer `tools/shot.js` for anything animated: the probe tab below is hidden, so it runs no frames.
+
 
 * **The browser probe tab is hidden**, so `requestAnimationFrame`, `ResizeObserver` and `IntersectionObserver` delivery never fire. Drive `box.pump(dt)` and the page's own `step()` directly. `pump()` exists for this.
 * **`setTimeout` is throttled there too**, so a debounce does not fire on the schedule you typed against. A dropdown that looks empty a second after typing is usually this and not a bug.
