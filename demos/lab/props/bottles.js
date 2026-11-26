@@ -66,57 +66,70 @@ export function makeSqueezeBottle(mat, { color = 0x3fbf7f, title = ['DISH', 'SOA
   return { group: g, anchors: { spout: V3(0, 14.5, 0) } };
 }
 
+// narrow-neck borosilicate reagent bottles: body radius, height of the straight side, neck outer radius,
+// neck length. The side holds about 1.1 × nominal, as a real bottle's brimful volume does.
+const REAGENT = { 100: [2.8, 5.1, 1.1, 1.5], 250: [3.5, 7.75, 1.4, 1.8], 500: [4.3, 10.1, 1.4, 1.9], 1000: [5.15, 13.85, 1.65, 2.2] };
+
 /** Reagent bottle with a printed label, a cap and a liquid (isopropyl alcohol by default).
  *  Origin at the centre of the base; anchors.spout is the open neck. liquid.setFraction(f)
  *  fills 0..1 of the body (below the shoulder); liquid.setPour(k) while you tilt it.
- *  scale: 1 is about 100 mL, 3.6 × 10 cm; 2 is about 500 mL. Anchors are scaled with it.
- *  glass tints the bottle (picked hex) and glassOpacity sets how much it hides: amber peroxide is
- *  { glass: '#8a4a10', glassOpacity: 0.7 }. */
-export function makeReagentBottle(mat, { title = 'ISOPROPYL', line = 'ALCOHOL 91%', note = 'keep ice-cold', color = '#2f6fed', liquidColor = 0xdff0ff, scale = 1, glass = '#eef6ff', glassOpacity = 0.3 } = {}) {
+ *  ml: 100 / 250 / 500 / 1000 sets a real bottle's dimensions (100 mL is 5.6 × 9.3 cm).
+ *  With no ml it is a slim 3.6 × 10 cm bottle (about 60 mL); scale multiplies either, and the
+ *  anchors with it. glass tints the bottle (picked hex) and glassOpacity sets how much it hides:
+ *  amber peroxide is { glass: '#8a4a10', glassOpacity: 0.7 }. */
+export function makeReagentBottle(mat, { title = 'ISOPROPYL', line = 'ALCOHOL 91%', note = 'keep ice-cold', color = '#2f6fed', liquidColor = 0xdff0ff, scale = 1, ml, glass = '#eef6ff', glassOpacity = 0.3 } = {}) {
+  const [R, ys, rn, nl] = REAGENT[ml] || [1.8, 6.8, 0.6, 1.1];
+  // k scales the shoulder with the body; wall and floor thicken with its square root
+  const k = R / 1.8, t = 0.14 * Math.sqrt(k), tb = 0.15 * Math.sqrt(k), H = ys + 1.7 * k + nl + 0.1;
   const outer = new THREE.Group(), g = new THREE.Group();
   g.scale.setScalar(scale);
   outer.add(g);
-  const shell = mesh(new THREE.LatheGeometry([V2(0.001, 0.015), V2(1.7, 0.015), V2(1.8, 0.2), V2(1.8, 6.8), V2(1.6, 7.4), V2(0.75, 8.3), V2(0.6, 8.5), V2(0.6, 9.6), V2(0.55, 9.7)], 56),
+  const shell = mesh(new THREE.LatheGeometry([[0.001, 0.015], [R - 0.1, 0.015], [R, 0.2], [R, ys], [R - 0.2 * k, ys + 0.6 * k], [rn + 0.15, ys + 1.5 * k], [rn, ys + 1.7 * k], [rn, H - 0.1], [rn - 0.05, H]].map(([r, y]) => V2(r, y)), 56),
     mat.make.glass({ color: glass, opacity: glassOpacity }), { cast: false });
   shell.renderOrder = 3;
   g.add(shell);
   const liquid = makeLiquid(mat, g, {
-    wall: [[1.66, 0.15], [1.66, 6.75], [1.46, 7.3], [0.62, 8.2], [0.48, 8.4], [0.48, 9.5]], inset: 0, max: 7,
-    lip: V3(0, 9.7, 0), head: 2.5, color: liquidColor, opacity: 0.45, matOpts: { roughness: 0.1, clearcoat: 0.7 },
+    wall: [[R - t, tb], [R - t, ys - 0.05], [R - 0.2 * k - t, ys + 0.5 * k], [rn + 0.02, ys + 1.4 * k], [rn - t + 0.02, ys + 1.6 * k], [rn - t + 0.02, H - 0.2]], inset: 0, max: ys + 0.2,
+    lip: V3(0, H, 0), head: 2.5 * k, color: liquidColor, opacity: 0.45, matOpts: { roughness: 0.1, clearcoat: 0.7 },
   });
   liquid.setFraction(0.8);
   g.add(wrapLabel({
-    rTop: 1.83, rBot: 1.83, y0: 1.8, y1: 5.4, arc: 2.5, center: 0, order: 5,
+    rTop: R + 0.03, rBot: R + 0.03, y0: ys * 1.8 / 6.8, y1: ys * 5.4 / 6.8, arc: 2.5, center: 0, order: 5,
     draw: (c, w, h) => bandLabel(c, w, h, { title, line, note, color, ink: '#1b2a4a', lineColor: '#1b2a4a' }),
   }));
-  const cap = mesh(new THREE.CylinderGeometry(0.72, 0.72, 1.0, 24), mat.make.physical({ color, roughness: 0.35 }));
-  cap.position.y = 9.9;
+  const hc = Math.max(1, rn * 1.1);
+  const cap = mesh(new THREE.CylinderGeometry(rn + 0.12, rn + 0.12, hc, ml ? 40 : 24), mat.make.physical({ color, roughness: 0.35 }));
+  cap.position.y = H - 0.3 + hc / 2;
   g.add(cap);
   return {
-    group: outer, cap, liquid,
-    anchors: { spout: V3(0, 9.7 * scale, 0), floor: V3(0, 0.15 * scale, 0) },
+    group: outer, cap, liquid, ml: ml ?? null,
+    anchors: { spout: V3(0, H * scale, 0), floor: V3(0, tb * scale, 0) },
   };
 }
 
-/** 30 mL dropper bottle (from OnionRoot): a squat glass bottle with a band label and a dropper
- *  standing in it, a rubber bulb on a glass pipe. Origin at the centre of the base.
- *  dropper is a group of its own at the neck (lift it out with root.attach(b.dropper));
- *  anchors.tip is the pipe's tip in dropper space. setSqueeze(0..1) squeezes the bulb,
- *  setFill(0..1) fills the pipe. color = the label bands; tint = the glass. */
-export function makeDropperBottle(mat, { title = '1 M HCl', line = 'HYDROCHLORIC ACID', note, color = '#e8a23a', liquidColor = 0xe6f2ff, liquidOpacity = 0.4, tint = '#eef6ff', bulb: bulbColor = '#24272e' } = {}) {
-  const NECK = 5.88, PIPE = 4.5;
+// Boston round dropper bottles: body radius, height of the straight side, pipette length below the neck
+const DROPPER = { 30: [1.67, 4.2, 4.5], 60: [2.05, 5.4, 5.8], 125: [2.6, 6.8, 7.8] };
+
+/** Dropper bottle, ml 30 (default, from OnionRoot) / 60 / 125: a Boston round glass bottle with a
+ *  band label and a dropper standing in it, a rubber bulb on a glass pipe that reaches near the
+ *  floor. Origin at the centre of the base. dropper is a group of its own at the neck (lift it out
+ *  with root.attach(b.dropper)); anchors.tip is the pipe's tip in dropper space, anchors.neck its
+ *  seat. setSqueeze(0..1) squeezes the bulb, setFill(0..1) fills the pipe. color = the label bands;
+ *  tint = the glass. */
+export function makeDropperBottle(mat, { ml = 30, title = '1 M HCl', line = 'HYDROCHLORIC ACID', note, color = '#e8a23a', liquidColor = 0xe6f2ff, liquidOpacity = 0.4, tint = '#eef6ff', bulb: bulbColor = '#24272e' } = {}) {
+  const [R, ys, PIPE] = DROPPER[ml] || DROPPER[30], k = R / 1.67, NECK = ys + 1.68 * k, rn = 0.66;
   const g = new THREE.Group();
-  const shell = mesh(new THREE.LatheGeometry([V2(0.001, 0.015), V2(1.54, 0.015), V2(1.67, 0.2), V2(1.67, 4.2), V2(1.43, 4.97), V2(0.7, 5.39), V2(0.66, NECK)], 48),
+  const shell = mesh(new THREE.LatheGeometry([[0.001, 0.015], [R - 0.13, 0.015], [R, 0.2], [R, ys], [R - 0.24 * k, ys + 0.77 * k], [rn + 0.04, ys + 1.19 * k], [rn, NECK]].map(([r, y]) => V2(r, y)), 48),
     mat.make.glass({ color: tint, opacity: 0.28 }), { cast: false });
   shell.renderOrder = 3;
   g.add(shell);
   const liquid = makeLiquid(mat, g, {
-    wall: [[1.58, 0.18], [1.58, 4.15], [1.36, 4.9], [0.62, 5.3], [0.58, 5.8]], inset: 0, max: 4,
+    wall: [[R - 0.09, 0.18], [R - 0.09, ys - 0.05], [R - 0.31 * k, ys + 0.7 * k], [rn - 0.04, ys + 1.1 * k], [rn - 0.08, NECK - 0.08]], inset: 0, max: ys - 0.2,
     color: liquidColor, opacity: liquidOpacity, matOpts: { roughness: 0.1, clearcoat: 0.7 },
   });
   liquid.setFraction(0.75);
   g.add(wrapLabel({
-    rTop: 1.69, rBot: 1.69, y0: 1.0, y1: 3.6, arc: 2.5, center: 0, order: 5,
+    rTop: R + 0.02, rBot: R + 0.02, y0: ys / 4.2, y1: ys * 3.6 / 4.2, arc: 2.5, center: 0, order: 5,
     draw: (c, w, h) => bandLabel(c, w, h, { title, line, note, color, ink: '#151a22', lineColor: '#5b6575' }),
   }));
   const dropper = new THREE.Group();
@@ -134,7 +147,7 @@ export function makeDropperBottle(mat, { title = '1 M HCl', line = 'HYDROCHLORIC
   dropper.add(collar, bulb, pipe, fluid);
   g.add(dropper);
   return {
-    group: g, dropper, bulb, liquid,
+    group: g, dropper, bulb, liquid, ml: DROPPER[ml] ? ml : 30,
     anchors: { tip: V3(0, -PIPE, 0), neck: V3(0, NECK, 0) },
     setSqueeze(a) { bulb.scale.set(1 + 0.15 * a, 1.6 - 0.45 * a, 1 + 0.15 * a); },
     setFill(f) { fluid.visible = f > 0.01; fluid.scale.y = Math.max(0.001, f * (PIPE - 0.6)); },
@@ -182,12 +195,16 @@ const ldpeShell = (mat, o = {}) => {
   return m;
 };
 
-/** 500 mL LDPE wash bottle with a bent delivery tube, 7.8 × 19 cm. contents: a WASH_CONTENTS key
- *  (water, ethanol, acetone, isopropanol, methanol) sets cap and label colour. liquid on the body;
- *  setSqueeze(0..1) pinches the sides. anchors.spout = the delivery tip, pointing +z. */
-export function makeWashBottle(mat, { contents = 'water', liquidColor = 0xcfe3f5 } = {}) {
+/** LDPE wash bottle with a bent delivery tube, ml 250 / 500 (default, 7.8 × 19 cm) / 1000. The sizes are
+ *  one moulding family, so a size scales the whole bottle by the cube root of its volume (250 mL is
+ *  6.2 cm across, 1000 mL 9.8). contents: a WASH_CONTENTS key (water, ethanol, acetone, isopropanol,
+ *  methanol) sets cap and label colour. liquid on the body; setSqueeze(0..1) pinches the sides.
+ *  anchors.spout = the delivery tip, pointing +z. */
+export function makeWashBottle(mat, { ml = 500, contents = 'water', liquidColor = 0xcfe3f5 } = {}) {
   const C = WASH_CONTENTS[contents] ?? WASH_CONTENTS.water, NECK = 17.4, CAP = 1.6;
-  const g = new THREE.Group(), body = new THREE.Group();
+  const s = [250, 500, 1000].includes(ml) ? Math.cbrt(ml / 500) : 1;
+  const outer = new THREE.Group(), g = new THREE.Group(), body = new THREE.Group();
+  g.scale.setScalar(s); outer.add(g);
   g.add(body);
   const shell = mesh(new THREE.LatheGeometry([[0.001, 0.015], [3.6, 0.015], [3.9, 0.35], [3.9, 14.2], [3.6, 15.6], [2.4, 16.7], [1.45, 17.0], [1.45, NECK]].map(([r, y]) => V2(r, y)), 56), ldpeShell(mat), { cast: false });
   shell.renderOrder = 3;
@@ -220,8 +237,8 @@ export function makeWashBottle(mat, { contents = 'water', liquidColor = 0xcfe3f5
   tube.renderOrder = nib.renderOrder = dip.renderOrder = 3;
   g.add(tube, nib, dip);
   return {
-    group: g, body, liquid, cap,
-    anchors: { spout: tip.clone().addScaledVector(dir, 0.7), top: V3(0, NECK + CAP, 0), floor: V3(0, 0.3, 0) },
+    group: outer, body, liquid, cap, ml: s === 1 ? 500 : ml,
+    anchors: { spout: tip.clone().addScaledVector(dir, 0.7).multiplyScalar(s), top: V3(0, (NECK + CAP) * s, 0), floor: V3(0, 0.3 * s, 0) },
     setSqueeze(k) { body.scale.set(1 - 0.16 * k, 1 - 0.02 * k, 1 + 0.05 * k); },
   };
 }
@@ -239,32 +256,46 @@ function capMark(mat, txt, w, d) {
   return m;
 }
 
-/** 500 mL trigger spray bottle of 70% ethanol, 28 cm: clear PET body on a threaded 28 mm neck and a
- *  trigger sprayer. The shroud (`head` colour) runs flat-topped from a wedge overhanging the back to
- *  a square nozzle cap toward +z, on a column over the pump barrel; closure, trigger and cap are
- *  `accent` (default: the label colour). The trigger is a broad lever pinned under the nose, sweeping
- *  down and forward with finger scallops on its front edge. setTrigger(0..1) pulls it about the pin;
- *  setNozzle('spray' | 'stream' | 'off') turns the cap so that word is on top.
- *  anchors.nozzle = the orifice; liquid on the body. */
-export function makeSprayBottle(mat, { title = '70% ETHANOL', line = 'disinfectant · flammable', color = '#d62828', head = '#f2f1ec', accent = color, liquidColor = 0xeef5fb } = {}) {
-  const NECK = 18.4, g = new THREE.Group();
+/** Spray bottle bodies: lathe profile [r, y] from the base edge to the neck, label band, floor. */
+const SPRAY_BODIES = {
+  500: {
+    neck: 15.7, floor: 0.35,
+    profile: [[4.3, 0.015], [4.72, 0.3], [4.88, 1.0], [4.92, 2.0], [4.85, 3.2], [4.62, 5.4], [4.3, 7.4], [3.7, 9.2], [3.0, 10.8], [2.3, 12.2], [1.85, 13.1], [1.68, 13.7], [1.65, 14.6], [1.5, 14.95], [1.35, 15.1]],
+    label: { rTop: 4.72, rBot: 4.96, y0: 1.3, y1: 5.1, arc: 2.3 },
+  },
+  1000: {
+    neck: 22.0, floor: 0.45,
+    profile: [[4.1, 0.015], [4.45, 0.45], [4.45, 17.0], [4.1, 18.6], [2.6, 20.3], [1.45, 21.0], [1.35, 21.3]],
+    label: { rTop: 4.48, rBot: 4.48, y0: 5.0, y1: 13.0, arc: 2.5 },
+  },
+};
+
+/** Trigger spray bottle of 70% ethanol, clear PET on a threaded 28 mm neck. size 500: the teardrop
+ *  500 mL, 24 cm; size 1000: the 32 oz household round, 30 cm. The sprayer is the same on both: a
+ *  flat-topped shroud (`head` colour) with a wedge overhanging the back, a column over the pump
+ *  barrel, and a square nozzle cap toward +z; closure, trigger and cap are `accent` (default: the
+ *  label colour). The trigger is a broad lever pinned under the nose, sweeping down and forward with
+ *  finger scallops on its front edge. setTrigger(0..1) pulls it about the pin; setNozzle('spray' |
+ *  'stream' | 'off') turns the cap so that word is on top. anchors.nozzle = the orifice; liquid on the body. */
+export function makeSprayBottle(mat, { size = 500, title = '70% ETHANOL', line = 'disinfectant · flammable', color = '#d62828', head = '#f2f1ec', accent = color, liquidColor = 0xeef5fb } = {}) {
+  const B = SPRAY_BODIES[size] ?? SPRAY_BODIES[500], NECK = B.neck, g = new THREE.Group();
   const clear = mat.make.plastic({ color: '#e8f0f6', opacity: 0.24 });
-  const shell = mesh(new THREE.LatheGeometry([[0.001, 0.015], [3.1, 0.015], [3.4, 0.4], [3.4, 14.4], [3.1, 15.9], [1.9, 17.3], [1.35, 17.6], [1.35, NECK]].map(([r, y]) => V2(r, y)), 56), clear, { cast: false });
+  const shell = mesh(new THREE.LatheGeometry([[0.001, 0.015], ...B.profile, [1.35, NECK]].map(([r, y]) => V2(r, y)), 56), clear, { cast: false });
   shell.renderOrder = 3;
   g.add(shell);
-  const liquid = makeLiquid(mat, g, {
-    wall: [[3.28, 0.35], [3.28, 14.3], [2.98, 15.8], [1.8, 17.15], [1.23, 17.6]], inset: 0,
-    color: liquidColor, opacity: 0.35, matOpts: { roughness: 0.08, clearcoat: 0.7 },
-  });
+  // liquid follows the wall 0.12 in, from the floor to where the neck closes in
+  const wall = B.profile.filter(([, y]) => y > 0.2 && y < NECK - 0.6).map(([r, y]) => [r - 0.12, y]);
+  const liquid = makeLiquid(mat, g, { wall: [[wall[0][0], B.floor], ...wall], inset: 0, color: liquidColor, opacity: 0.35, matOpts: { roughness: 0.08, clearcoat: 0.7 } });
   liquid.setFraction(0.7);
   g.add(wrapLabel({
-    rTop: 3.43, rBot: 3.43, y0: 4.0, y1: 10.8, arc: 2.6, center: 0, order: 5,
+    ...B.label, center: 0, order: 5,
     draw: (c, w, h) => bandLabel(c, w, h, { header: 'SPRAY · WIPE · AIR DRY', title, line, color, ink: '#141b26' }),
   }));
   // neck finish: a support ring under the closure, and the thread it screws onto
-  const ring = mesh(new THREE.LatheGeometry([[1.34, 17.6], [1.62, 17.64], [1.66, 17.72], [1.62, 17.8], [1.34, 17.82]].map(([r, y]) => V2(r, y)), 48), clear, { cast: false });
+  const R0 = NECK - 0.8;
+  const ring = mesh(new THREE.LatheGeometry([[1.34, R0], [1.62, R0 + 0.04], [1.66, R0 + 0.12], [1.62, R0 + 0.2], [1.34, R0 + 0.22]].map(([r, y]) => V2(r, y)), 48), clear, { cast: false });
   ring.renderOrder = 3;
-  const helix = new THREE.CatmullRomCurve3(Array.from({ length: 49 }, (_, i) => { const a = (i / 48) * Math.PI * 2 * 1.6; return V3(1.37 * Math.cos(a), 17.98 + (i / 48) * 0.36, 1.37 * Math.sin(a)); }));
+  const helix = new THREE.CatmullRomCurve3(Array.from({ length: 49 }, (_, i) => { const a = (i / 48) * Math.PI * 2 * 1.6; return V3(1.37 * Math.cos(a), NECK - 0.42 + (i / 48) * 0.36, 1.37 * Math.sin(a)); }));
   const thread = mesh(new THREE.TubeGeometry(helix, 96, 0.05, 6), clear, { cast: false });
   thread.renderOrder = 3;
   g.add(ring, thread);
@@ -272,7 +303,7 @@ export function makeSprayBottle(mat, { title = '70% ETHANOL', line = 'disinfecta
   const hm = mat.make.physical({ color: toLinear(head), roughness: 0.42, clearcoat: 0.25, clearcoatRoughness: 0.35, side: THREE.DoubleSide });
   const am = mat.make.physical({ color: toLinear(accent), roughness: 0.4, clearcoat: 0.3, clearcoatRoughness: 0.3, side: THREE.DoubleSide });
   // closure: one solid lathe seated on the neck ring, fine grip ribs pushed out of its skirt
-  const C0 = 17.84, C1 = 19.9, RB = C1 - 0.42;
+  const C0 = NECK - 0.56, C1 = C0 + 2.06, RB = C1 - 0.42;
   const closure = new THREE.LatheGeometry([[1.42, C0], [1.72, C0], [1.8, C0 + 0.08], [1.8, C0 + 0.2], [1.8, RB], [1.8, RB + 0.1], [1.72, C1 - 0.2], [1.3, C1 - 0.06], [1.2, C1], [0.001, C1]].map(([r, y]) => V2(r, y)), 360);
   const cp = closure.attributes.position;
   for (let i = 0; i < cp.count; i++) {
@@ -285,13 +316,13 @@ export function makeSprayBottle(mat, { title = '70% ETHANOL', line = 'disinfecta
   g.add(mesh(closure, am));
   // column: a flanged collar on the closure, up into the shroud
   const Y0 = C1;
-  g.add(mesh(lathe([[0.001, Y0], [1.48, Y0], [1.5, Y0 + 0.08], [1.5, Y0 + 0.3], [1.42, Y0 + 0.38], [1.2, Y0 + 0.42], [1.15, Y0 + 4.5], [0.001, Y0 + 4.5]], 48), hm));
+  g.add(mesh(lathe([[0.001, Y0], [1.48, Y0], [1.5, Y0 + 0.08], [1.5, Y0 + 0.3], [1.42, Y0 + 0.38], [1.2, Y0 + 0.42], [1.15, Y0 + 3.4], [0.001, Y0 + 3.4]], 48), hm));
 
   // shroud: lofted superellipse sections back to front; flat top, a wedge overhanging the back,
   // the underside stepping up into a nose barrel at the front
   const ZB = -3.1, ZF = 5.6;
-  const top = (z) => Y0 + 7.9 - 0.2 * smooth(3.2, ZF, z) - 1.75 * Math.max(0, (-1.1 - z) / 2.0) ** 1.6;
-  const bot = (z) => Y0 + 3.95 + 1.9 * smooth(3.0, 5.3, z) + 1.7 * Math.max(0, (-0.9 - z) / 2.2);
+  const top = (z) => Y0 + 6.2 - 0.15 * smooth(3.2, ZF, z) - 1.35 * Math.max(0, (-1.1 - z) / 2.0) ** 1.6;
+  const bot = (z) => Y0 + 2.9 + 1.55 * smooth(3.0, 5.3, z) + 1.35 * Math.max(0, (-0.9 - z) / 2.2);
   const half = (z) => 1.45 - 0.5 * smooth(1.6, 5.0, z) - 0.45 * smooth(-1.0, ZB, z);
   const shroud = mesh(weld(sheet(48, 96, (u, v, p) => {
     const z = ZB + v * (ZF - ZB), tb = Math.min(1, (z - ZB) / 0.7), tf = Math.min(1, (ZF - z) / 0.25);
@@ -301,12 +332,12 @@ export function makeSprayBottle(mat, { title = '70% ETHANOL', line = 'disinfecta
   })), hm);
   g.add(shroud);
   // pump barrel under the shroud, between the column and the trigger
-  const pump = mesh(lathe([[0.001, -2.7], [0.72, -2.7], [0.72, 0.9], [0.62, 1.05], [0.001, 1.05]], 32), hm);
-  pump.rotation.x = Math.PI / 2; pump.position.set(0, Y0 + 3.45, 3.1);
+  const pump = mesh(lathe([[0.001, -2.7], [0.62, -2.7], [0.62, 0.9], [0.53, 1.05], [0.001, 1.05]], 32), hm);
+  pump.rotation.x = Math.PI / 2; pump.position.set(0, Y0 + 2.5, 3.1);
   g.add(pump);
 
   // nozzle cap: a square knob with rounded flats, the orifice in a boss on its face
-  const NY = (top(ZF) + bot(ZF)) / 2, S = 1.8, CD = 1.15;
+  const NY = (top(ZF) + bot(ZF)) / 2, S = 1.6, CD = 1.05;
   const nozzle = new THREE.Group(); nozzle.position.set(0, NY, ZF - 0.2); g.add(nozzle);
   const sq = new THREE.Shape(), q = S / 2 - 0.08, rr = 0.36;
   sq.moveTo(-q + rr, -q); sq.lineTo(q - rr, -q); sq.quadraticCurveTo(q, -q, q, -q + rr); sq.lineTo(q, q - rr); sq.quadraticCurveTo(q, q, q - rr, q);
@@ -326,9 +357,9 @@ export function makeSprayBottle(mat, { title = '70% ETHANOL', line = 'disinfecta
 
   // trigger: a broad lever from its pin under the nose, down and forward to a toe that kicks out;
   // cheeks at the top straddle the nose, finger scallops run down the front edge
-  const PZ = 4.6, PY = Y0 + 5.75;
+  const PZ = 4.6, PY = Y0 + 4.5;
   const trigger = new THREE.Group(); trigger.position.set(0, PY, PZ); g.add(trigger);
-  const path = new THREE.CatmullRomCurve3([V3(0, 0.75, -0.35), V3(0, -0.4, 0.15), V3(0, -2.4, 0.85), V3(0, -4.5, 2.05), V3(0, -6.1, 3.45), V3(0, -6.75, 4.2)]);
+  const path = new THREE.CatmullRomCurve3([V3(0, 0.65, -0.3), V3(0, -0.35, 0.13), V3(0, -2.0, 0.75), V3(0, -3.75, 1.8), V3(0, -5.05, 3.0), V3(0, -5.6, 3.65)]);
   const L = path.getLength(), T = V3(), N = V3(), cheek = half(PZ) + 0.07;
   const lever = mesh(weld(sheet(36, 120, (u, v, p) => {
     path.getPointAt(v, p); path.getTangentAt(v, T); N.set(0, -T.z, T.y); if (N.z < 0) N.negate();
@@ -336,7 +367,7 @@ export function makeSprayBottle(mat, { title = '70% ETHANOL', line = 'disinfecta
     const e0 = v < 0.04 ? Math.sqrt(1 - ((0.04 - v) / 0.04) ** 2) : 1, e1 = v > 0.95 ? Math.sqrt(Math.max(0, 1 - ((v - 0.95) / 0.05) ** 2)) : 1;
     const end = e0 * e1;
     const w = (0.6 + (cheek - 0.6) * (1 - smooth(0.12, 0.26, v)) - 0.12 * v) * end;
-    const d = (1.0 - 0.5 * v) * end;
+    const d = (0.88 - 0.42 * v) * end;
     const s = (v - 0.3) / 0.58;  // four finger scallops on the front edge
     const rib = s > 0 && s < 1 ? 0.16 * Math.sin(Math.PI * ((s * 4) % 1)) ** 1.5 * Math.sin(Math.PI * s) ** 0.3 : 0;
     p.x += w * sp(ca, 0.45);
