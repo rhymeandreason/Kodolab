@@ -86,29 +86,13 @@ function fibrilTexture(R) {
   return tex;
 }
 
-/* leaf epidermis seen through the coin's pressure: wavy-walled cells (a tiling Voronoi) */
+/* leaf epidermis seen through the coin's pressure: wavy-walled cells, a tiling Voronoi baked to
+   leaf-cells.png because drawing it took ~0.6 s (generator: paper.js at 80c5480a). The bake drew
+   its 22 cell centres from R; drawing them here keeps every later R the same. */
+const LEAF_CELLS = new URL('leaf-cells.png', import.meta.url).href;
 function leafTexture(R) {
-  const N = 256, c = document.createElement('canvas'); c.width = c.height = N;
-  const x = c.getContext('2d'), img = x.createImageData(N, N);
-  const pts = Array.from({ length: 22 }, () => [R() * N, R() * N]);
-  for (let j = 0; j < N; j++) {
-    for (let i = 0; i < N; i++) {
-      let d1 = 1e9, d2 = 1e9;
-      for (const [px, py] of pts) {
-        for (let ox = -N; ox <= N; ox += N) {
-          for (let oy = -N; oy <= N; oy += N) {
-            const wob = 3 * Math.sin((i + j) * 0.21) + 2 * Math.sin(i * 0.13 - j * 0.17);
-            const d = Math.hypot(i - px - ox + wob, j - py - oy);
-            if (d < d1) { d2 = d1; d1 = d; } else if (d < d2) d2 = d;
-          }
-        }
-      }
-      const wall = 1 - sm((d2 - d1) / 4), k = (j * N + i) * 4, v = 0.75 + 0.25 * sm(d1 / 30);
-      img.data[k] = 255 * v * (1 - 0.5 * wall); img.data[k + 1] = 255 * v * (1 - 0.35 * wall); img.data[k + 2] = 255 * v * (1 - 0.5 * wall); img.data[k + 3] = 255;
-    }
-  }
-  x.putImageData(img, 0, 0);
-  const tex = srgb(new THREE.CanvasTexture(c));
+  for (let i = 0; i < 44; i++) R();
+  const tex = srgb(new THREE.TextureLoader().load(LEAF_CELLS));
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
   return tex;
 }
