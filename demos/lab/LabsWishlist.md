@@ -40,7 +40,7 @@ Bold = the launch set (one lab per unit, plus a second microscope lab for cells)
 | 5 | | **Elodea plasmolysis** | Classic | The vacuole shrinks and the membrane pulls from the wall; chloroplasts stream (cyclosis) | | |
 | 6 | | Dialysis tubing and amylase | Classic | Small iodine and glucose pass the pores, big starch can't | | |
 | 7 | Cell energy | **Leaf-disk photosynthesis** | Classic, D | O₂ filling the leaf's air spaces | Kok's flashes; Emerson's two light colours | built |
-| 8 | | Yeast fermentation | Classic, D | Sugar to ethanol and CO₂ in the cell | | |
+| 8 | | Yeast fermentation ([outline](plans/YEAST-DESIGN.md)) | Classic, D | Sugar to ethanol and CO₂ in the cell | | |
 | 9 | | Engelmann's spectrum | Historic | Bacteria crowding at red and blue light | | |
 | 10 | | How respiration was cracked | Historic | Poison one step and see what piles up; the Krebs cycle closes; ATP synthase spins | Chapters from §5b | |
 | 11 | Cell division | **Onion root mitosis** | Classic | Chromosomes condensing and splitting | Hunt's cyclin | built |
@@ -50,7 +50,7 @@ Bold = the launch set (one lab per unit, plus a second microscope lab for cells)
 | 15 | Gene expression | **Crick and Brenner's frameshifts** | Historic | Letters added or removed change how the code reads in threes | | |
 | 16 | DNA | **Strawberry DNA extraction** | Classic | Membranes dissolve, DNA clumps | | built |
 | 17 | | Hershey–Chase | Historic | Phages inject DNA; the blender knocks off the coats | | |
-| 18 | | Meselson–Stahl | Historic | Old and new strands in the centrifuge bands | | |
+| 18 | | Meselson–Stahl ([outline](plans/MESELSON-STAHL.md)) | Historic | Old and new strands in the centrifuge bands | | |
 | 19 | Biotech | **E. coli transformation** | Classic | A plasmid enters and the cell glows | | built |
 | 20 | | Gel electrophoresis and restriction digest | Classic | Enzymes cut; fragments thread through the gel | | built (Gel Electrophoresis) |
 | 21 | | PCR | Classic | Strands separate, primers stick, copies double | | |
@@ -62,7 +62,7 @@ Bold = the launch set (one lab per unit, plus a second microscope lab for cells)
 | 27 | | The mass of a tree (van Helmont) | Historic | CO₂ from the air becoming wood | | |
 | 28 | Physiology | **Blood typing** | Classic | Antibodies clump red cells | | built |
 | 29 | | Loewi's two hearts | Historic | Acetylcholine crossing the synapse | The patch clamp | |
-| 30 | | Daphnia heart rate | Classic, D | The heartbeat under the microscope | | |
+| 30 | | Daphnia heart rate ([outline](plans/DAPHNIA-HEART.md)) | Classic, D | The heartbeat under the microscope | | |
 
 Balance: 17 classic, 10 historic, 3 question-driven; seven suit design-your-own mode. Gene expression has one lab plus the mini-sims; Crick and Brenner started on the mini-sim shelf and became a lab because the unit had nothing else. Van Helmont sits in ecology because it is a carbon-cycle story.
 
@@ -87,6 +87,21 @@ Labs are grouped by the engines they share, so each phase builds a piece of the 
 
 Design-your-own mode starts after launch (§7).
 
+## Outlined labs
+
+Labs with a full outline in `plans/`: the science with its source checks, the steps, and what the lab tests for the platform. Build from the outline; the rows below say where each sits on this list.
+
+| Lab | Outline | The student learns | The platform tests | On this list |
+|---|---|---|---|---|
+| Yeast fermentation, design mode | [YEAST-DESIGN.md](plans/YEAST-DESIGN.md) | sugar to ethanol and CO₂ without O₂, and how to design a fair test of what sets the rate | a bench built from the student's design, then run and graded | §2 #8 |
+| Meselson–Stahl | [MESELSON-STAHL.md](plans/MESELSON-STAHL.md) | DNA copies semiconservatively, shown by striking off the models the bands contradict | ruling out hypotheses as the response; Hershey–Chase, Avery and Beadle–Tatum reuse the board | §2 #18, §4c |
+| Daphnia heart rate | [DAPHNIA-HEART.md](plans/DAPHNIA-HEART.md) | an ectotherm's heart rate follows water temperature, drugs shift it, and a count by eye has its own error | timed live input: beats tapped against a clock, graded against a known schedule | §2 #30 |
+| Streak plate and aseptic technique | [STREAK-PLATE.md](plans/STREAK-PLATE.md) | one colony comes from one CFU, and streaking plus clean technique is how you get one | a gesture as the answer: the drawn path is graded, and the plate grows from it | §3a |
+| Serial dilution and plate count | [SERIAL-DILUTION.md](plans/SERIAL-DILUTION.md) | dilute a culture to a countable plate and work back to CFU/mL; one sloppy transfer moves the answer 10× | no single right path: the student's record sets the outcome, and a review finds the first mistake | §3a |
+| Owl pellet dissection | [OWL-PELLET.md](plans/OWL-PELLET.md) | what an owl ate, from bones identified by a key and counted honestly (MNI), into a food web | an order the student chooses, a dichotomous key walked couplet by couplet, drag-to-place | §3a |
+| Your own CO₂ after exercise | [EXERCISE-CO2.md](plans/EXERCISE-CO2.md) | breath CO₂ is made in the student's mitochondria and dumped faster in exercise; body data is noisy until paired and pooled | real data from the student, pooled across a class through class codes | §3a |
+| Field sampling: quadrats and mark-recapture | [FIELD-SAMPLING.md](plans/FIELD-SAMPLING.md) | a population is estimated from a sample, and the sampling decides the bias and the standard error | a stage that isn't a bench: an outdoor scene in metres, sampling strategy as the decision | §3a, §4e, §7 |
+
 ## 3. Standard and advanced labs
 
 ### 3a. School staples
@@ -107,18 +122,19 @@ The labs most curricula share, high school through intro college, not already on
 | Corn-ear counts | Genetics | Kernel ratios from crosses | B | | corn ear |
 | Fast Plants artificial selection | Evolution | | B | | pots, grow light |
 | Hardy-Weinberg | Evolution | Allele frequencies in a population | | | |
-| Aseptic technique and streaking | Microbes | One cell becomes one colony | B, M | | Bunsen burner, loop, plates, spray bottle |
+| Aseptic technique and streaking ([outline](plans/STREAK-PLATE.md)) | Microbes | One cell becomes one colony | B, M | | Bunsen burner, loop, plates, spray bottle |
+| Serial dilution and plate count ([outline](plans/SERIAL-DILUTION.md)) | Microbes | A culture too dense to count, diluted until colonies can be counted, then worked back to CFU/mL | B | | tubes, micropipette, spreader, plates |
 | Gram stain | Microbes | Thick peptidoglycan holds the purple dye; a thin wall plus outer membrane lets alcohol wash it out | M, C | ★★★ | Gram-stain set, staining rack |
-| Heart rate and exercise, lung capacity, reaction time (ruler drop) | Physiology | | B | | stopwatch, balloon, ruler, sensor probe |
+| Heart rate and exercise ([outline](plans/EXERCISE-CO2.md): CO₂ in your own breath), lung capacity, reaction time (ruler drop) | Physiology | | B | | stopwatch, balloon, ruler, sensor probe |
 | Taste, smell, vision and memory tests | Physiology | | B | | |
-| Dissection: earthworm, frog, fetal pig, owl pellet | Physiology, ecology | Organ layers | B | | dissection tray, T-pins, scissors, probe |
+| Dissection: earthworm, frog, fetal pig, owl pellet ([outline](plans/OWL-PELLET.md)) | Physiology, ecology | Organ layers | B | | dissection tray, T-pins, scissors, probe |
 | Transpiration | Plants | Water pulled up the xylem as leaves evaporate (also Hales, §4a) | B, C, Mol | | potometer |
 | Tropisms | Plants | Cells on the shaded side stretch more (also the Darwins, §4a) | B, C | | seedlings, lamp |
 | Seed germination | Plants | Water wakes the embryo; amylase turns stored starch to sugar (also §6) | B, C | | germination tray, seeds |
 | Flower dissection | Plants | Parts separated | B | | flower, stereo microscope |
 | Stomata peel (nail polish at home) | Plants | Guard cells swell with water and bow apart | M, C | ★★ | leaf, slide |
 | Pillbug choice chamber | Behaviour | none (behaviour) | B | | choice chamber, pillbugs |
-| Quadrat / biodiversity sampling | Ecology | (observational mode, §7) | B | | field with quadrats |
+| Quadrat / biodiversity sampling, mark-recapture ([outline](plans/FIELD-SAMPLING.md)) | Ecology | (observational mode, §7) | B | | field with quadrats |
 | Water quality, soil testing | Ecology | | B | | test strips, DO kit |
 | Winogradsky column | Ecology | Colour bands over time | B, M | | Winogradsky column |
 | Spectrophotometry (protein assay, enzyme rates) | Measurement | Molecules absorb some colours; more molecules, more absorbed | Mol | ★★ | spectrophotometer, cuvette |
