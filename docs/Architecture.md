@@ -79,7 +79,7 @@ Every one has the same shape: arc over the target, act (tilt, squeeze, dip), mov
 
 * **Callbacks are setters of progress**, and `onPose(u, stage, seconds)` carries channels the verb does not own (gel's tube cap, captions), so a scrub moves them too.
 * **Posed labs fit a verb to their window** with `durs` (stage seconds) and `v.along(x, marks)`.
-* **Chains don't fit yet.** Egg's vinegar bottle (one bottle, three beakers, hops between) stays on `pourPose`. It needs a clearance offset held between pours, a return pose apart from the start, and `chain(...verbs)` that starts each verb where the last ended. `pour`'s pivot-about-the-spout math should be exported for verbs written on `makeVerb`.
+* **Chains (built).** `chain(...makers)` plays verbs back to back, each maker handed the pose the last one ended in; `pour`'s `clear` holds the spout high and back between pours, `to` returns somewhere other than the start, and `pivotPose` is the spout pivot for verbs on `makeVerb`. Egg's vinegar bottle (one bottle, three beakers) runs on one chain posed from `S.vin` through `along`.
 * **Two pipettes, two capabilities.** A micropipette (plunger, tip, set volume) and a transfer pipette (`bulb`: squeeze, stem fill, a drop that falls) share the motion skeleton, not the act. Two thin verbs on a shared segment helper, not one with branches. Move ecoli's into `verbs.js` when a second lab uses a bulb pipette (bloodtype and onion's droppers are the candidates).
 * **Segments are serial.** Concurrent motions (lift while filling) are packed into one segment by hand; parallel tracks would fix it. A verb that makes meshes (a drop, an ejected tip) has no dispose.
 
@@ -107,7 +107,7 @@ The three.js versions match now, but labs are ES modules and components are clas
 
 2. ~~Define the scene contract; port one membrane level and host it in both `zoom.js` and a card.~~ Done: fly's White pump. Left: click-picking in the card host.
 
-3. ~~Capabilities and the first verbs, piloted across five labs.~~ Done (§4). Left: chains (egg's vinegar), parallel segments, the bulb pipette as a shared verb, then strawberry as data.
+3. ~~Capabilities and the first verbs, piloted across five labs.~~ Done (§4). Chains done. Left: parallel segments, the bulb pipette as a shared verb, then strawberry as data.
 
 4. Add the `lab` template and point gen-app at lab requests.
 

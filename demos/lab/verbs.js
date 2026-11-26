@@ -26,7 +26,7 @@ import { anim } from './core/tween.js';
 import { rand } from './core/random.js';
 
 const UP = new THREE.Vector3(0, 1, 0);
-const _v = new THREE.Vector3(), _q = new THREE.Quaternion();
+const _v = new THREE.Vector3();
 
 const CAPS = {
   spout: (p) => !!(p.anchors && p.anchors.spout),
@@ -94,12 +94,16 @@ export const poseOf = (obj) => ({ pos: obj.position.clone(), quat: obj.quaternio
  *   above     cm over dst's top for the default `at` (2.6)
  *   axis      tilt axis, world (default: horizontal, square to the spout's lean)
  *   tilt      a fixed pour angle, radians, instead of the one read from the level
- *   arc       cm the carry rises (4); home/back: start pose, and false to stay at the end
+ *   arc       cm the carry rises (4)
+ *   clear     offset from `at` (parent space) where the spout waits upright, high and back enough
+ *             that the body clears every rim; the tip and untip then run between there and `at`
+ *   home, to  start and end poses ({ pos, quat }; both default to where src is); back: false
+ *             stays upright at the end, for chain()
  *   flow      seconds of pouring (from mL); durs: { approach, tip, untip, return } seconds, to fit a
  *             posed lab's window; stream: props/effects makeStream
  *   onFlow(f) the fraction poured, every pose (for lab state that is not a liquid level)
  * With no mL the levels are left to the lab (onFlow still runs). */
-export function pour(src, dst, { mL = null, at = null, above = 2.6, axis = null, tilt = null, arc = 4, home = null, back = true, flow = null, durs = {}, stream = null, onFlow = null, onPose = null } = {}) {
+export function pour(src, dst, { mL = null, at = null, above = 2.6, axis = null, tilt = null, arc = 4, clear = null, home = null, to = null, back = true, flow = null, durs = {}, stream = null, onFlow = null, onPose = null } = {}) {
   need('pour', src, ['spout'], 'source');
   if (mL != null) { need('pour', src, ['volume'], 'source'); need('pour', dst, ['volume'], 'target'); }
   const g = src.group, h0 = home || poseOf(g), spout = src.anchors.spout;
@@ -129,12 +133,13 @@ export function pour(src, dst, { mL = null, at = null, above = 2.6, axis = null,
     if (rim) return Math.atan2(spout.y - floorY - level(f), rs) + 0.06;
     return 1.95;   // a neck pours once past horizontal; how far is the lab's call (`tilt`)
   };
-  const poseAt = (th) => {
-    const q = _q.setFromAxisAngle(ax, th).multiply(h0.quat).clone();
-    return { pos: target.clone().sub(spout.clone().applyQuaternion(q)), quat: q };
-  };
-  const th0 = angleAt(0), th1 = angleAt(1), pre = 0.25 * Math.sign(th0 || 1);   // lean in toward the pour
-  const ready = poseAt(pre); ready.pos.y += 2;
+  const poseAt = (th, at = target) => pivotPose(spout, at, ax, th, h0.quat);
+  const th0 = angleAt(0), th1 = angleAt(1), pre = clear ? 0 : 0.25 * Math.sign(th0 || 1);   // lean in toward the pour
+  const wait = clear ? target.clone().add(clear) : null;
+  const ready = clear ? poseAt(0, wait) : poseAt(pre); if (!clear) ready.pos.y += 2;
+  // the spout's path while it tips: down from the waiting point, or straight onto the pour point
+  const tipAt = (th, e) => { if (clear) return poseAt(th, wait.clone().lerp(target, e)); const p = poseAt(th); p.pos.y += 2 * (1 - e); return p; };
+  const untipAt = (th, e) => { if (clear) return poseAt(th, target.clone().lerp(wait, e)); const p = poseAt(th); p.pos.y += 3 * e; return p; };
   const secs = flow ?? (mL != null ? clamp(0.8 + mL / 80, 0.8, 2.5) : 1.4);
 
   const D = { approach: 1.2, tip: 0.6, untip: 0.6, return: 1.1, ...durs };
@@ -147,7 +152,7 @@ export function pour(src, dst, { mL = null, at = null, above = 2.6, axis = null,
   const at_ = (p) => { g.position.copy(p.pos); g.quaternion.copy(p.quat); };
   const segs = [
     { stage: 'approach', dur: D.approach, apply: tween(g, h0, ready, arc) },
-    { stage: 'tip', dur: D.tip, apply: (e) => { const p = poseAt(lerp(pre, th0, e)); p.pos.y += 2 * (1 - e); at_(p); src.liquid?.setPour(e); } },
+    { stage: 'tip', dur: D.tip, apply: (e) => { at_(tipAt(lerp(pre, th0, e), e)); src.liquid?.setPour(e); } },
     { stage: 'flow', dur: secs, ease: Ease.linear, apply: (e) => {
       f = e;
       if (mL != null) { src.liquid.setVolume(v0 - mL * e); dst.liquid.setVolume(w0 + mL * e); }
@@ -158,13 +163,65 @@ export function pour(src, dst, { mL = null, at = null, above = 2.6, axis = null,
         if (e > 0 && e < 1) stream.set(s, y, e > 0.92 ? (1 - e) / 0.08 : Math.min(1, e / 0.05)); else stream.hide();
       }
     } },
-    { stage: 'untip', dur: D.untip, apply: (e) => { stream?.hide(); const p = poseAt(lerp(th1, 0, e)); p.pos.y += 3 * e; at_(p); src.liquid?.setPour(1 - e); } },
+    { stage: 'untip', dur: D.untip, apply: (e) => { stream?.hide(); at_(untipAt(lerp(th1, 0, e), e)); src.liquid?.setPour(1 - e); } },
   ];
   if (back) {
-    const up = poseAt(0); up.pos.y += 3;
-    segs.push({ stage: 'return', dur: D.return, apply: tween(g, up, h0, arc) });
+    segs.push({ stage: 'return', dur: D.return, apply: tween(g, untipAt(0, 1), to || h0, arc) });
   }
-  return makeVerb('pour', segs, reset, (u, st, t) => { onFlow?.(f); onPose?.(u, st, t); });
+  return Object.assign(makeVerb('pour', segs, reset, (u, st, t) => { onFlow?.(f); onPose?.(u, st, t); }), { obj: g });
+}
+
+/** The pose that puts spoutLocal on `at`, turned th about axis from q0: a pour's pivot. */
+export function pivotPose(spoutLocal, at, axis, th, q0) {
+  const q = new THREE.Quaternion().setFromAxisAngle(axis, th).multiply(q0);
+  return { pos: at.clone().sub(spoutLocal.clone().applyQuaternion(q)), quat: q };
+}
+
+/* ---------- chain ---------- */
+
+/** Verbs played back to back, each starting where the last ended:
+ *   chain((start) => pour(bottle, a, { home: start, back: false, clear }),
+ *         (start) => pour(bottle, b, { home: start, to: shelf, clear }))
+ * Each maker gets the moved object's pose at the end of the verb before (null for the first),
+ * built after that verb is posed at 1, so levels and positions carry over. One pose(u) over the
+ * whole, stages named 'i.stage'. `obj` is what moves (default: the first verb's source). */
+export function chain(...makers) {
+  const parts = [];
+  let obj = null;
+  for (const make of makers) {
+    if (parts.length) parts[parts.length - 1].pose(1);
+    const v = make(obj ? poseOf(obj) : null);
+    obj = obj || v.obj;
+    parts.push(v);
+  }
+  for (let i = parts.length - 1; i >= 0; i--) parts[i].pose(0);
+  const dur = parts.reduce((s, v) => s + v.dur, 0);
+  const starts = []; let t = 0;
+  for (const v of parts) { starts.push(t / dur); t += v.dur; }
+  const stages = {};
+  parts.forEach((v, i) => { for (const [k, [a, b]] of Object.entries(v.stages)) stages[`${i}.${k}`] = [starts[i] + a * v.dur / dur, starts[i] + b * v.dur / dur]; });
+  const which = (u) => { let i = parts.length - 1; while (i > 0 && clamp(u) < starts[i]) i--; return i; };
+  const local = (u, i) => clamp((clamp(u) - starts[i]) * dur / parts[i].dur);
+  /* Later verbs first at 0 (their targets back to empty), then earlier ones at 1, then the current. */
+  const pose = (u) => {
+    const i = which(u);
+    for (let k = parts.length - 1; k > i; k--) parts[k].pose(0);
+    for (let k = 0; k < i; k++) parts[k].pose(1);
+    parts[i].pose(local(u, i));
+  };
+  const stage = (u) => { const i = which(u); return `${i}.${parts[i].stage(local(u, i))}`; };
+  const names = Object.keys(stages);
+  const along = (x, marks) => {
+    let k = 0;
+    while (k < names.length - 1 && x > marks[k + 1]) k++;
+    const [u0, u1] = stages[names[k]];
+    pose(lerp(u0, u1, clamp((x - marks[k]) / (marks[k + 1] - marks[k]))));
+  };
+  const run = ({ from = 0, to = 1, onPose = null } = {}) => anim(dur * Math.abs(to - from), (e, k) => {
+    const u = lerp(from, to, k);
+    pose(u); onPose?.(u, stage(u));
+  }, Ease.linear);
+  return { name: 'chain', parts, dur, stages, pose, stage, run, along };
 }
 
 /* ---------- pipette ---------- */
@@ -224,7 +281,7 @@ export function pipette(pip, { tip = null, from, to, eject = null, rest = null, 
     from.onDraw?.(0); to.onDispense?.(0); tip?.onSeat?.(false);
     if (loose) loose.visible = false;
   };
-  return makeVerb('pipette', segs, reset, onPose);
+  return Object.assign(makeVerb('pipette', segs, reset, onPose), { obj: g });
 }
 
 /* Where a dropped object lands: its scatter and tip-over drawn once (core/random.js), so the

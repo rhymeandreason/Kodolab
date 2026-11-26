@@ -10,7 +10,7 @@ import * as THREE from 'three';
 import {
   V3, Q, clamp, lerp, smooth, Ease, anim, newSession, reseed, gauss, seeded, disposeTree, toast, isInstant, debugSpeed,
   createStage, createMaterials, createInteraction, createLesson, createFollowCam, createIntro, chromeInsets, bindChrome, PHONE,
-  makeBench, makeBeaker, makeReagentBottle, makeStream, makeEgg, makeBalance, pourPose, pour, ph, win, cues, toLinear, T, fmt,
+  makeBench, makeBeaker, makeReagentBottle, makeStream, makeEgg, makeBalance, pour, chain, ph, win, cues, toLinear, T, fmt,
 } from '../lab.js';
 
 const $ = (s) => document.querySelector(s);
@@ -264,13 +264,10 @@ const vinFill = (i) => ph(S.vin, i + 0.3, i + 0.7, Ease.linear);
 
 // The vinegar bottle stays in hand for all three pours. Upright between them, its spout rides
 // VIN_LIFT above and behind the pour point, so the body clears every rim.
-const VIN_GO = 0.15, VIN_HOP = 0.18, VIN_LIFT = V3(0, 8, -6);
+const VIN_LIFT = V3(0, 8, -6);
 const vinTarget = (j) => V3(BX[j] - 0.6, BK.h + 3.2, BZ - 2.4);
-const vinCarry = (j) => vinTarget(j).add(VIN_LIFT);
-function vinHop(j, k) {
-  const spout = vinCarry(j).lerp(vinCarry(j + 1), smooth(k));
-  pourPose(B.vinegar.group, POS.vinegar, qI, B.vinegar.anchors.spout, spout, X, 0, 1, 0);
-}
+// S.vin at each stage edge: off the shelf, then per beaker tip, flow, untip, hop to the next; home
+const VIN_AT = [0, 0.15, 0.3, 0.7, 0.82, 1.18, 1.3, 1.7, 1.82, 2.18, 2.3, 2.7, 2.82, 3];
 const drained = (i) => ph(S.E[i].w1, 0.38, 0.56, Ease.linear);
 const solFill = (i) => ph(S.E[i].fill, 0.3, 0.7, Ease.linear);
 
@@ -292,6 +289,11 @@ function buildPours() {
   return {
     drain: B.beakers.map((b) => pour(b, B.waste, { at: drainAt, axis: zBK.clone().negate(), tilt: 1.9, arc: 13 })),
     fill: B.bottles.map((b, i) => pour(b, B.beakers[i], { at: V3(BX[i] + 0.4, BK.h + 3.4, BZ - 2.4), axis: X, tilt: 1.95 })),
+    // one bottle, three beakers: in hand throughout, back to the shelf after the last
+    vinegar: chain(...B.beakers.map((bk, j) => (start) => pour(B.vinegar, bk, {
+      at: vinTarget(j), clear: VIN_LIFT, axis: X, tilt: 1.95, home: start, arc: j ? 0 : 3,
+      back: j === 2, to: { pos: POS.vinegar.clone(), quat: qI.clone() },
+    }))),
   };
 }
 // state values at the edges of approach, tip, flow, untip, return
@@ -304,25 +306,9 @@ function pose(force = false) {
   // bottles and beakers move only for their own pours, so the hover lift is left alone otherwise
   if (changed('vin', S.vin)) {
     const v = S.vin, home = v <= 0 || v >= 3;
-    let tilt = 0;
-    if (home) pourPose(B.vinegar.group, POS.vinegar, qI, B.vinegar.anchors.spout, POS.vinegar, X, 0, 0, 0);
-    else if (v < VIN_GO || v > 3 - VIN_GO) {
-      // off the shelf to the first beaker, back from the last, passing behind the beakers
-      const k = smooth(v < VIN_GO ? v / VIN_GO : (3 - v) / VIN_GO);
-      pourPose(B.vinegar.group, POS.vinegar, qI, B.vinegar.anchors.spout, vinCarry(v < 1 ? 0 : 2), X, 0, k, 0, 3);
-    } else {
-      const j = Math.min(2, Math.floor(v)), u = v - j;
-      if (u < VIN_HOP && j > 0) vinHop(j - 1, (u + VIN_HOP) / (2 * VIN_HOP));
-      else if (u > 1 - VIN_HOP && j < 2) vinHop(j, (u - 1 + VIN_HOP) / (2 * VIN_HOP));
-      else {
-        // tilt in place: the spout comes down from behind the rim as the bottle tips
-        tilt = win(u, VIN_GO, 0.3, 0.7, 1 - VIN_HOP);
-        const spout = vinCarry(j).lerp(vinTarget(j), tilt);
-        pourPose(B.vinegar.group, POS.vinegar, qI, B.vinegar.anchors.spout, spout, X, 1.95, 1, tilt);
-      }
-    }
+    B.pours.vinegar.along(v, VIN_AT);
     B.vinegar.cap.visible = home;
-    B.vinegar.liquid.setFraction(0.85 - 0.2 * (vinFill(0) + vinFill(1) + vinFill(2))).setPour(tilt);
+    B.vinegar.liquid.setFraction(0.85 - 0.2 * (vinFill(0) + vinFill(1) + vinFill(2)));
   }
   LIQ.forEach((L, i) => {
     const e = S.E[i];
