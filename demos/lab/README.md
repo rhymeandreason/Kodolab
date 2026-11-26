@@ -1,6 +1,6 @@
 # Lab
 
-Shared pieces for 3D bench-lab simulations: stage, materials, props, clickable objects, and a lesson with Hands-on and Watch modes and a timeline you can step back and forth on. **Building a lab is `docs/AddingALab.md`**; this file is what the library does. **`LABS.md` is the reference: which labs exist, their testing shortcuts, the prop docs and the plans.**
+Shared pieces for 3D bench-lab simulations: stage, materials, props, clickable objects, and a lesson with Hands-on and Watch modes and a timeline you can step back and forth on. **Building a lab is `docs/AddingALab.md`**; this file is what the library does. **`LABS.md` is the reference: which labs exist, their testing shortcuts, and the wishlists for labs and props.**
 
 Built here; the `Experiments/Lab` repo it came from is archived with the original prototypes the props were taken from.
 
@@ -39,6 +39,17 @@ Built here; the `Experiments/Lab` repo it came from is archived with the origina
 
 `zoom.js` draws the levels you're not looking at into circles (render-to-texture) and runs the lens transition when you click one; keys 1, 2, 3 switch too. It takes over the frame's render with `stage.setRender()` and gives each level its own camera and orbit controls on the same `stage.insets()`. Pass the zoom to `createLesson({ zoom, levelWhy })` and `createInteraction(stage, { zoom })`: the card and Watch follow the level, and picking, hover and markers turn off outside the Lab view (`AddingALab.md` §6).
 
+**The zoom ladder.** Each level has its own unit, so props at one level fit together:
+
+| Level | Unit | What you see |
+| --- | --- | --- |
+| Bench | 1 unit = 1 cm | glassware, hands, equipment |
+| Microscope field | 1 unit = 1 µm, seen through an eyepiece | a field of many stained cells, 40× to 1000× |
+| Cell | 1 unit = 1 µm, free 3D camera | one cell and its organelles, cut away |
+| Molecule | 1 unit = 1 nm | molecules moving, binding, reacting |
+
+Three ways between levels: a scale switcher (the whole view jumps), an inset (the smaller level live in a picture-in-picture while the bench runs), an eyepiece (click the microscope). Every level reads the lesson's timeline, so scrubbing moves the bench and the molecules together.
+
 A level can be a **scene** instead of a hand-built world: `levelFromScene(X, { params, view, stepIds, text, env })` in `scene-level.js`, whose header is the scene contract. The same module then mounts in a card with `CardStage.mountScene`. Fly's molecule level is the first (`fly/levels.js` binds it; `fly/granule-card.html` is the card).
 
 ### Colour themes
@@ -61,7 +72,7 @@ Colours that carry meaning in the experiment (cup A's line on the chart, a stain
 | --- | --- |
 | Units | 1 unit = 1 cm. The bench top is at y = 0. |
 | Origin | Centre of the base, +Y up. Exceptions are noted in each file (a syringe's is its tip, a punch's its die). |
-| Files | One per category, following [PROPS.md](PROPS.md)'s sections: `surfaces`, `glassware`, `bottles`, `bag`, `kitchen`, `racks`, `tools`, `equipment`, `culture`, `specimens`, `onion`, `garden` (pot, plant tag, brush, pollination bag), `plants` (pea plant), `peas` (seed, pod), `flower` (pea flower), `shapes` (their sheets, morphs and caches), `microscopy`, `effects`, `ingredients`, `flasks`, `plates`, `stand` (ring stand and parts), `burners`, `handling` (tongs, thermometers), `handtools` / `benchtools`, `instruments` / `cabinets`, `consumables`. |
+| Files | One per category in `props/`. Surfaces and holders: `surfaces`, `racks`, `stand` (ring stand and parts). Containers: `glassware`, `flasks`, `bottles`, `bag`, `kitchen`, `plates`, `culture`. Tools: `tools`, `handtools`, `benchtools`, `handling` (tongs, thermometers), `micropipette`, `consumables`. Equipment: `equipment`, `hotplate`, `burners`, `cabinets` (incubator, thermal cycler, water bath), `instruments`, `measuring` (balance), `spectro`, `electrophoresis`, `microscopy`, `chromatography`, `serology`. Specimens: `specimens`, `animals` (egg), `onion`, `garden`, `plants`, `peas`, `flower`, `fly`, `flyroom`. Molecule scale: `bilayer`. Shared: `effects`, `ingredients`, `shapes` (sheets, morphs, caches). `catalog.js` lists every prop |
 | Shape | `makeX(mat, opts)` returns `{ group, anchors, ...controls }`. `worldOf(prop.group, prop.anchors.spout)` gives an anchor's world position. |
 | Anchors | Named points in local space: `top` (centre of an opening), `floor` (where contents rest), `spout` (where it pours from), `tip` (a tool's working end), `end`, `center`. A specific name (`powder`, `die`) only when none fit. |
 | Liquids | Every container with a liquid has `prop.liquid` from `core/liquid.js`: `setVolume(mL)`, `setLevel(cm)`, `setFraction(f)`, `setRange(f0, f1)` for layers, `setPour(k)` while tilting, `setColor`, `setCloud`, world-space `surfaceY()`. The container's inner wall profile sets the volume, and the surface stays level as it moves or tilts with no per-frame code. |
@@ -71,6 +82,7 @@ Colours that carry meaning in the experiment (cup A's line on the chart, a stain
 | Draw order | Transparent `renderOrder`: liquid 1, stream 2, glass/plastic 3, rims 4, printed labels 5–6. Glass renders after the liquid inside it. |
 | Glass edges | Every glass and clear-plastic material reads one shared `GLASS_LOOK` (edge strength, width, darkness), so `props.html`'s Glass edges sliders restyle them all live. `mat.glassEdge` is the denser lip and foot ring on beakers, cups, dishes and tubes. `GLASS_BLUR` in `core/stage.js` softens narrow glass's strip reflections, which r186 draws razor-sharp. |
 | Materials | Everything from `createMaterials` is shared (`userData.shared`): never mutate one. `mat.make.glass({...})`, `mat.make.liquid(color)`, `mat.make.solid`, `mat.make.standard({...})`, `mat.make.physical({...})` make your own copy, so a change in `materials.js` reaches every prop. Only unlit effects (light cones, screens) use `MeshBasicMaterial` directly. `ix.register` swaps in a copy per mesh, so a setter that changes a material later writes through `live()` / `paint()` (`props/shapes.js`), or it stops showing once the prop is clickable. |
+| Flicker | Two surfaces on one plane. Offset them 0.01 to 0.03 cm: lift a prop's underside in its own geometry or anchor, not the placer; make the lower of two stacked parts slightly larger, or overlap them; check bevelled and extruded faces, which grow outward. Glass writes no depth, so it fights only with opaque surfaces beneath it. Orbit slowly to check: a still frame hides it. |
 
 ## What's in Lab, and where it came from
 

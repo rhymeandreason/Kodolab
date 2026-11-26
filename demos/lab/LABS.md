@@ -1,14 +1,13 @@
 # Labs: index and special cases
 
-The reference for `demos/lab/`: every bench lab, the shortcuts and quirks worth knowing when testing, and the docs for props and plans. `README.md` is the library's technical detail.
+The reference for `demos/lab/`: every bench lab, the shortcuts and quirks worth knowing when testing, and the wishlists for labs and props. `README.md` is the library's technical detail.
 
 ## Docs
 
 | Doc | What it holds |
 | --- | --- |
-| [PropsWishlist.md](PropsWishlist.md) | what to build next: school staples, props the roadmap labs need, household substitutes, sizes, fixes |
-| [PROPS.md](PROPS.md) | the original prop spec, taken from the prototypes |
-| [plans/ROADMAP.md](plans/ROADMAP.md) | which labs to build and in what order; MICRO, HISTORIC, HOW-DO-WE-KNOW, QUESTIONS, DESIGN-MODE and PROPS-COVERAGE in `plans/` are the pools it picks from |
+| [LabsWishlist.md](LabsWishlist.md) | which labs to build next: the launch and first-year lists with status, build order, the idea pools, design-your-own mode |
+| [PropsWishlist.md](PropsWishlist.md) | which props to build next: school staples, props the first-year labs need, household substitutes, sizes, fixes |
 | `props/catalog.js` | every built prop's call, origin, anchors and setters, read by `gallery.html` and `props.html` |
 
 ## Labs
