@@ -36,11 +36,11 @@ function glowTex() {
 
 /** Digital hot plate, 20 × 22 cm, plate top 3.65 cm: a black glass-ceramic top in a steel trim,
  *  a painted body, and a sloped console with a screen (plate temperature large, setpoint below),
- *  HEAT and HOT TOP lights and ▼ ▲ / power keys.
+ *  HEAT and HOT TOP lights, a set knob over a printed °C scale, and a power key.
  *  setHeat(0..1)    how far the plate has warmed from room temperature to the setpoint (`heat`)
- *  setTemp(°C)      the plate temperature directly; setSetpoint(°C) the target, to `max` (500)
+ *  setTemp(°C)      the plate temperature directly; setSetpoint(°C) the target, to `max` (500); the knob turns to it
  *  HOT TOP stays lit above 50 °C even with the heat off; the zone glows dull red only past ~400 °C.
- *  anchors.plate    centre of the plate's top */
+ *  anchors.plate    centre of the plate's top; anchors.knob, screen, power */
 export function makeHotPlate(mat, { color = toLinear('#e2735f'), setpoint = 300, max = 500 } = {}) {
   const g = new THREE.Group(), W = 20, FOOT = 0.4, TOP = 2.85, PZ = -1, PS = 15.6, PT = 0.5;
   g.add(mesh(sideSlab([[-11, FOOT + 0.3], [11, FOOT + 0.3], [11, 1.1], [7.6, TOP], [-11, TOP]], W, 1.0), mat.make.solid(color, 0.4)));
@@ -61,13 +61,26 @@ export function makeHotPlate(mat, { color = toLinear('#e2735f'), setpoint = 300,
   // console
   const face = slopeFrame(11, 1.1, 7.6, TOP), FW = W - 2, FC = 1024, kx = FW / FC;
   g.add(face.group);
+  // the set knob turns from A0 (OFF, lower left) clockwise through 270° to max, lower right
+  const KX = 790, KR = 0.85, A0 = -0.75 * Math.PI, ticks = [0, 100, 200, 300, 400, 500].filter((t) => t <= max);
   const fp = printedPanel(mat, FW, face.len - 0.55, FC, (x, cw, ch) => {
     x.fillStyle = '#2b3138'; roundRect(x, 0, 0, cw, ch, 22); x.fill();
     x.font = `700 20px ${FONT}`; x.textBaseline = 'middle'; x.textAlign = 'left';
     x.fillStyle = '#fdba74'; x.fillText('HEAT', 548, ch * 0.32);
     x.fillStyle = '#fca5a5'; x.fillText('HOT TOP', 548, ch * 0.68);
-    x.fillStyle = '#94a3b8'; x.textAlign = 'center';
-    [['▼', 760], ['▲', 860], ['⏻', 960]].forEach(([s, px]) => x.fillText(s, px, ch - 18));
+    x.fillStyle = '#94a3b8'; x.textAlign = 'center'; x.fillText('⏻', 960, ch - 18);
+    const k = 1 / kx, cy = ch / 2, at = (v, r) => { const a = A0 - 2 * A0 * v; return [KX + Math.sin(a) * r * k, cy - Math.cos(a) * r * k]; };
+    const grad = x.createLinearGradient(KX - 1.2 * k, 0, KX + 1.2 * k, 0); grad.addColorStop(0, '#5eead4'); grad.addColorStop(0.55, '#fdba74'); grad.addColorStop(1, '#ef4444');
+    x.strokeStyle = grad; x.lineWidth = 0.09 * k; x.lineCap = 'round';
+    x.beginPath(); x.arc(KX, cy, (KR + 0.2) * k, A0 - Math.PI / 2, -A0 - Math.PI / 2); x.stroke();
+    x.strokeStyle = '#cbd5e1'; x.lineWidth = 0.04 * k;
+    for (let i = 0; i <= 20; i++) {
+      const v = i / 20, [x0, y0] = at(v, KR + 0.3), [x1, y1] = at(v, KR + (i % 4 ? 0.4 : 0.5));
+      if (v * 500 <= max) { x.beginPath(); x.moveTo(x0, y0); x.lineTo(x1, y1); x.stroke(); }
+    }
+    x.fillStyle = '#e5e7eb'; x.font = `700 ${Math.round(0.26 * k)}px ${FONT}`;
+    ticks.forEach((t) => { const [lx, ly] = at(t / max, KR + 0.72); x.fillText(t ? String(t) : 'OFF', lx, ly); });
+    x.fillStyle = '#94a3b8'; x.font = `700 ${Math.round(0.2 * k)}px ${FONT}`; x.fillText('°C', KX, cy + (KR + 0.55) * k);
   });
   face.group.add(fp.mesh);
   const pxAt = (px, py) => V3((px - FC / 2) * kx, (fp.ch / 2 - py) * kx, 0);
@@ -76,17 +89,31 @@ export function makeHotPlate(mat, { color = toLinear('#e2735f'), setpoint = 300,
   const heatLed = led(mat, '#f97316', 0.22), hotLed = led(mat, '#ef4444', 0.22);
   heatLed.mesh.position.copy(pxAt(522, fp.ch * 0.32)).setZ(0.02); hotLed.mesh.position.copy(pxAt(522, fp.ch * 0.68)).setZ(0.02);
   face.group.add(heatLed.mesh, hotLed.mesh);
-  [760, 860, 960].forEach((px, i) => {
-    const k = mesh(rbox(1.3, 0.25, 1.0, 0.25), mat.make.solid(toLinear(i === 2 ? '#3f4a56' : '#4b5563'), 0.5));
-    k.rotation.x = Math.PI / 2; k.position.copy(pxAt(px, fp.ch / 2 - 6)); face.group.add(k);
-  });
+  const pk = mesh(rbox(1.3, 0.25, 1.0, 0.25), mat.make.solid(toLinear('#3f4a56'), 0.5));
+  pk.rotation.x = Math.PI / 2; pk.position.copy(pxAt(960, fp.ch / 2 - 6)); face.group.add(pk);
+
+  // knob: a ribbed grip over a skirt, a white pointer line on its face
+  const knob = new THREE.Group(); knob.position.copy(pxAt(KX, fp.ch / 2)); face.group.add(knob);
+  const kd = mat.make.solid(toLinear('#24282e'), 0.5);
+  const grip = new THREE.CylinderGeometry(KR * 0.82, KR * 0.88, 0.9, 72, 1), gp = grip.attributes.position;
+  for (let i = 0; i < gp.count; i++) {
+    const vx = gp.getX(i), vz = gp.getZ(i), r = Math.hypot(vx, vz);
+    if (r > 0.05 && Math.abs(Math.abs(gp.getY(i)) - 0.45) < 1e-4) { const f = 1 - 0.07 * (0.5 + 0.5 * Math.cos(Math.atan2(vz, vx) * 18)); gp.setX(i, vx * f); gp.setZ(i, vz * f); }
+  }
+  grip.computeVertexNormals();
+  const gm = mesh(grip, kd); gm.rotation.x = Math.PI / 2; gm.position.z = 0.75;
+  const skirt = mesh(new THREE.CylinderGeometry(KR, KR * 1.04, 0.3, 40), kd); skirt.rotation.x = Math.PI / 2; skirt.position.z = 0.15;
+  const ptr = mesh(new THREE.BoxGeometry(0.1, KR * 0.6, 0.05), mat.white, { cast: false }); ptr.position.set(0, KR * 0.4, 1.21);
+  const tip = mesh(new THREE.BoxGeometry(0.1, 0.22, 0.32), mat.white, { cast: false }); tip.position.set(0, KR * 0.95, 0.15);
+  knob.add(gm, skirt, ptr, tip);
+  const turn = (sp) => { knob.rotation.z = -(A0 - 2 * A0 * clamp(sp / max)); };
 
   let last = '';
   const api = {
     group: g, plate, heat: 0, temp: ROOM, setpoint,
-    anchors: { plate: V3(0, top, PZ), screen: face.at(scr.mesh.position.clone().setZ(0.3)), keys: face.at(pxAt(860, fp.ch / 2).setZ(0.4)) },
+    anchors: { plate: V3(0, top, PZ), screen: face.at(scr.mesh.position.clone().setZ(0.3)), knob: face.at(pxAt(KX, fp.ch / 2).setZ(1.3)), power: face.at(pxAt(960, fp.ch / 2).setZ(0.4)) },
     setHeat(k) { return this.setTemp(ROOM + clamp(k) * (this.setpoint - ROOM)); },
-    setSetpoint(t) { this.setpoint = clamp(t, ROOM, max); return this.setTemp(this.temp); },
+    setSetpoint(t) { this.setpoint = clamp(t, ROOM, max); turn(this.setpoint); return this.setTemp(this.temp); },
     setTemp(t) {
       this.temp = clamp(t, ROOM, max);
       this.heat = this.setpoint > ROOM ? clamp((this.temp - ROOM) / (this.setpoint - ROOM)) : 0;
@@ -112,6 +139,6 @@ export function makeHotPlate(mat, { color = toLinear('#e2735f'), setpoint = 300,
       return this;
     },
   };
-  api.setTemp(ROOM);
+  turn(api.setpoint); api.setTemp(ROOM);
   return api;
 }
