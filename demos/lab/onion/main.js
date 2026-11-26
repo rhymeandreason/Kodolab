@@ -33,7 +33,7 @@ const SLIDE_ROT = -0.08, SCOPE_ROT = -0.45, PENCIL_YAW = 1.45;
 const ONION_Y = 6.65;      // the bulb rests on the beaker's rim
 const LIFT = 7;            // high enough to clear the rim with the roots
 const PRESSES = 3;         // presses to spread the cells into one layer
-const ACID = { color: 0xdcecff, cleared: '#f7f1df', level: 0.45 };
+const ACID = { color: 0xdcecff, cleared: '#f7f1df', level: 0.45, celsius: 60 };   // the hot plate's setpoint; text.js says 60 °C
 const RINSE = 0xe6f4ff;
 const hex = (c) => new THREE.Color(c).getHex();
 const pencilRest = () => new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, PENCIL_YAW, 0, 'YXZ'));
@@ -95,7 +95,7 @@ function rebuild() {
   const scalpel = place(makeScalpel(mat), POS.scalpel, 1.3);
 
   const acid = place(makeDropperBottle(mat, { ...P.acid, color: '#e8a23a', liquidColor: ACID.color, liquidOpacity: 0.35, bulb: '#e9e4da' }), POS.acid, 0.2);
-  const hot = place(makeHotPlate(mat), POS.hot);
+  const hot = place(makeHotPlate(mat, { setpoint: ACID.celsius }), POS.hot);
   const glass = makeWatchGlass(mat, { liquidColor: ACID.color });
   glass.group.position.copy(hot.anchors.plate);
   hot.group.add(glass.group);   // rides the plate's hover lift, and so does the tip lying in it
