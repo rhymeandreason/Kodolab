@@ -48,7 +48,7 @@ export { makeChromaStrip, makeChromaTube, makeCoin, makeRuler } from './props/ch
 export { makeSpectrophotometer, makeCuvette } from './props/spectro.js';
 export { makeFlask, makeVolumetricFlask, makeGradCylinder, makeConicalTube } from './props/flasks.js';
 export { makeWipesBox, makeGloveBox, makeGlove, GLOVE_COLORS, makeGoggles, makeParafilmRoll, makeFoilRoll, makeTapeRoll, makePhStrips, makePhStrip, PH_COLORS, phColor } from './props/consumables.js';
-export { makeWellPlate, makeSpotPlate, PLATE_FORMATS } from './props/plates.js';
+export { makeWellPlate, makeSpotPlate, makePcrTube, PLATE_FORMATS } from './props/plates.js';
 export { makeStream, ripple, powderFall, drop, makeBubbles, makeSteam } from './props/effects.js';
 export { makeRingStand, makeSupportRing, makeUtilityClamp, makeTestTubeClamp, makeWireGauze } from './props/stand.js';
 export { makeBunsenBurner, makeAlcoholLamp } from './props/burners.js';

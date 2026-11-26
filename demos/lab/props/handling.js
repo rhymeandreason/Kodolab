@@ -26,15 +26,15 @@ function bar(pts, r, m, yOf, n = 60) {
 
 /** variant 'crucible' (23 cm steel scissor tongs, bowed jaws), 'beaker' (25 cm, a ring of two
  *  rubber-coated wires per jaw round a 7 cm beaker) or 'testtube' (18 cm wire holder on a wooden handle,
- *  sprung shut; open presses the lever). */
-export function makeTongs(mat, { variant = 'crucible', open = 0 } = {}) {
+ *  sprung shut; open presses the lever). color: the dipped vinyl grips and the beaker jaws' coating. */
+export function makeTongs(mat, { variant = 'crucible', open = 0, color } = {}) {
   if (variant === 'testtube') return testTubeHolder(mat, open);
   const beaker = variant === 'beaker';
   const g = new THREE.Group();
   const r = beaker ? 0.26 : 0.24, L = beaker ? 25 : 23, Lp = beaker ? 9.5 : 7.5;
   const yA = Y0 + r, lift = 2 * r + 0.02;
   const steel = mat.make.standard({ color: toLinear('#b9c0c8'), roughness: 0.35, metalness: 0.9 });
-  const coat = mat.make.solid(toLinear(beaker ? '#d0452d' : '#2b2f35'), 0.55);
+  const coat = mat.make.solid(color ?? toLinear(beaker ? '#e2674f' : '#4f86c6'), 0.55);
   const R = 3.7, C = -R - 0.15;   // beaker jaw ring: radius and centre z
   const arms = [1, -1].map((s) => {
     // s = side of the handle; the arm crosses at the pivot and its jaw is on -s
@@ -126,10 +126,10 @@ const SPIRIT = toLinear('#c8202a');
 
 /** variant 'glass': red-spirit thermometer, 30 cm, -10 to 110 °C at 1 °C, an enamel stripe behind the
  *  capillary and a 76 mm immersion line. setTemp(°C) runs the column to that line of the printed scale
- *  (both read yAt). variant 'digital': a pocket probe thermometer, 12 cm stainless probe and an LCD case;
- *  setTemp(°C) shows the reading. anchors.tip, bulb (the sensing point), top. */
-export function makeThermometer(mat, { variant = 'glass', temp = 22 } = {}) {
-  return variant === 'digital' ? digital(mat, temp) : glassThermometer(mat, temp);
+ *  (both read yAt). variant 'digital': a pocket probe thermometer, 12 cm stainless probe and an LCD case
+ *  in color; setTemp(°C) shows the reading. anchors.tip, bulb (the sensing point), top. */
+export function makeThermometer(mat, { variant = 'glass', temp = 22, color = toLinear('#f0c75a') } = {}) {
+  return variant === 'digital' ? digital(mat, temp, color) : glassThermometer(mat, temp);
 }
 
 function glassThermometer(mat, temp) {
@@ -182,16 +182,17 @@ function glassThermometer(mat, temp) {
   return api;
 }
 
-function digital(mat, temp) {
+function digital(mat, temp, color) {
   const g = new THREE.Group();
   const PT = 12.5, BW = 3.4, BH = 8, BD = 1.6;
   const probe = mesh(lathe([[0.001, 0], [0.12, 0.2], [0.2, 0.5], [0.2, PT + 0.5], [0.001, PT + 0.5]], 20), mat.steel);
-  const collar = mesh(new THREE.CylinderGeometry(0.42, 0.6, 1.2, 20), mat.make.solid(toLinear('#2e6fd1'), 0.45));
+  const dark = mat.make.solid(toLinear('#3a5d7a'), 0.5);
+  const collar = mesh(new THREE.CylinderGeometry(0.42, 0.6, 1.2, 20), dark);
   collar.position.y = PT + 0.5;
-  const shell = mat.make.solid(toLinear('#f2f3f4'), 0.4);
+  const shell = mat.make.solid(color, 0.4);
   const body = mesh(rbox(BW, BH, BD, 0.7), shell);
   body.position.y = PT + 1;
-  const trim = mesh(rbox(BW + 0.06, 0.5, BD + 0.06, 0.2), mat.make.solid(toLinear('#2e6fd1'), 0.45));
+  const trim = mesh(rbox(BW + 0.06, 0.5, BD + 0.06, 0.2), dark);
   trim.position.y = PT + 0.95;
   const c = makeCanvas(256, 112), tex = canvasTex(c);
   const SY = PT + 1 + BH - 2.2;

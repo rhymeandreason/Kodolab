@@ -8,6 +8,8 @@ import { toLinear } from '../materials.js';
 import { sheet, live, paint, weld } from './shapes.js';
 
 const hexOf = (c) => (typeof c === 'string' ? toLinear(c) : c);
+/** A picked hex mixed toward white (k = 1) or black (k = −1), as a css hex. */
+const tint = (hex, k) => '#' + new THREE.Color(hex).lerp(new THREE.Color(k < 0 ? 0x000000 : 0xffffff), Math.abs(k)).getHexString();
 function text(x, s, px, py, size, { weight = 700, color = '#1b2430', align = 'center', maxW = 1e4 } = {}) {
   x.font = `${weight} ${size}px ${FONT}`;
   const w = x.measureText(s).width;
@@ -41,17 +43,17 @@ function slot(x, cx, cy, rx, ry) {
 
 /** Delicate-task wipes box, 21.5 × 11.8 × 6.2 cm, a wipe standing out of the pop-up slot.
  *  setPopped(0..1) pulls the wipe out (0 hides it). anchors.wipe is the slot. */
-export function makeWipesBox(mat, { color = '#0f8f88' } = {}) {
+export function makeWipesBox(mat, { color = '#76b86a' } = {}) {
   const W = 21.5, D = 11.8, H = 6.2, ppc = 40;
   const band = (x, w, h) => {
     x.fillStyle = color; x.fillRect(0, 0, w, h * 0.3); x.fillRect(0, h * 0.86, w, h * 0.14);
-    x.fillStyle = '#7fd3c7'; x.fillRect(0, h * 0.3, w, h * 0.035);
+    x.fillStyle = tint(color, 0.45); x.fillRect(0, h * 0.3, w, h * 0.035);
   };
   const front = (x, w, h) => {
     band(x, w, h);
     text(x, 'DELICATE TASK WIPERS', w * 0.06, h * 0.5, h * 0.16, { weight: 800, align: 'left', maxW: w * 0.62 });
     text(x, 'low-lint · 1-ply · 280 wipes', w * 0.06, h * 0.7, h * 0.09, { weight: 600, color: '#4b5866', align: 'left', maxW: w * 0.6 });
-    text(x, '11 × 21 cm', w * 0.94, h * 0.6, h * 0.12, { color, align: 'right' });
+    text(x, '11 × 21 cm', w * 0.94, h * 0.6, h * 0.12, { color: tint(color, -0.25), align: 'right' });
     text(x, 'LAB WIPES', w * 0.06, h * 0.15, h * 0.13, { color: '#ffffff', align: 'left' });
   };
   const end = (x, w, h) => { band(x, w, h); text(x, '280', w / 2, h * 0.55, h * 0.2, { weight: 800 }); text(x, 'WIPES', w / 2, h * 0.73, h * 0.09, { color: '#4b5866' }); };
@@ -62,7 +64,7 @@ export function makeWipesBox(mat, { color = '#0f8f88' } = {}) {
     x.save(); x.translate(w * 0.09, h / 2); x.rotate(-Math.PI / 2); text(x, 'LAB WIPES', 0, 0, h * 0.11, { color: '#fff' }); x.restore();
   };
   const g = new THREE.Group();
-  g.add(printedBox(mat, W, H, D, { pz: front, nz: front, px: end, nx: end, py: top }, '#ffffff', ppc));
+  g.add(printedBox(mat, W, H, D, { pz: front, nz: front, px: end, nx: end, py: top }, tint(color, 0.86), ppc));
   // the wipe: pinched to the slot at its foot, flaring into a soft folded sheet above
   const geo = sheet(24, 14, (u, v, p) => {
     const s = u - 0.5, w = 6.5 + 7 * v * v;
@@ -171,12 +173,13 @@ export function makeGloveBox(mat, { color = 'purple', size = 'M' } = {}) {
     text(x, 'NITRILE', w / 2, h * 0.89, h * 0.1, { color: '#fff' });
   };
   const top = (x, w, h) => {
-    x.fillStyle = ink; x.fillRect(0, 0, w, h * 0.1); x.fillRect(0, h * 0.9, w, h * 0.1);
+    x.fillStyle = ink; x.fillRect(0, 0, w, h);
+    x.fillStyle = tint(ink, 0.86); roundRect(x, w * 0.25, h * 0.14, w * 0.5, h * 0.72, h * 0.08); x.fill();
     slot(x, w / 2, h / 2, 5.2 * ppc, 2.1 * ppc);
-    text(x, `NITRILE · ${size}`, w * 0.12, h / 2, h * 0.1, { color: ink });
+    text(x, `NITRILE · ${size}`, w * 0.125, h / 2, h * 0.1, { color: '#fff', maxW: w * 0.22 });
   };
   const g = new THREE.Group();
-  g.add(printedBox(mat, W, H, D, { pz: front, nz: front, px: end, nx: end, py: top }, '#ffffff', ppc));
+  g.add(printedBox(mat, W, H, D, { pz: front, nz: front, px: end, nx: end, py: top }, tint(ink, 0.86), ppc));
   const m = gloveMat(mat, color);
   const a = mesh(poppedGlove(15, 1.1, 1.5, 5.5), m);
   a.position.set(-0.6, H - 0.3, -0.4); a.rotation.y = 0.12;
@@ -234,16 +237,17 @@ export function makeGoggles(mat, { frame = '#3a4a63', strap = '#262a31' } = {}) 
 
 /** Sealing film (paraffin film) dispenser: a carton with a sloped open front, the 10 cm roll on its
  *  core, the film over a serrated cutter on the front edge. setTail(0..1) pulls film out past the
- *  cutter (up to 3 cm). anchors.cutter is the middle of the cutting edge. */
-export function makeParafilmRoll(mat, { color = '#2563a8' } = {}) {
+ *  cutter (up to 3 cm). color: the carton's print. anchors.cutter is the middle of the cutting edge. */
+export function makeParafilmRoll(mat, { color = '#dc6a5c' } = {}) {
   const W = 11.3, D = 10.5, H = 9.5, T = 0.25, FH = 3.0, RC = V3(0, 4.0, -1.2), RR = 3.0;
-  const g = new THREE.Group(), card = mat.make.solid(toLinear('#f3f4f2'), 0.7);
+  const g = new THREE.Group(), card = mat.make.solid(toLinear(color), 0.62), dark = tint(color, -0.3);
   const side = new THREE.Shape([[-D / 2, 0], [D / 2, 0], [D / 2, FH], [-1.4, H], [-D / 2, H]].map(([z, y]) => V2(z, y)));
   const c = makeCanvas(420, 380), x = c.getContext('2d');
-  x.fillStyle = '#f3f4f2'; x.fillRect(0, 0, 420, 380);
-  x.fillStyle = color; x.fillRect(0, 290, 420, 90); x.fillRect(0, 0, 420, 22);
-  text(x, 'SEALING FILM', 150, 200, 34, { weight: 800, maxW: 250 });
-  text(x, '10 cm × 38 m', 150, 245, 22, { weight: 600, color: '#4b5866' });
+  x.fillStyle = color; x.fillRect(0, 0, 420, 380);
+  x.fillStyle = dark; x.fillRect(0, 290, 420, 90);
+  x.fillStyle = '#f6f3ec'; x.fillRect(0, 150, 420, 4); x.fillRect(0, 270, 420, 4);
+  text(x, 'SEALING FILM', 150, 198, 36, { weight: 800, color: '#fff', maxW: 250 });
+  text(x, '10 cm × 38 m', 150, 242, 22, { weight: 600, color: tint(color, 0.7) });
   text(x, 'stretch · seal · cut', 210, 335, 24, { color: '#fff' });
   for (const s of [-1, 1]) {
     const tex = canvasTex(c); tex.repeat.set(-s / D, 1 / H); tex.offset.set(0.5, 0);
@@ -256,8 +260,8 @@ export function makeParafilmRoll(mat, { color = '#2563a8' } = {}) {
   const box = (w, h, d, px, py, pz, m = card) => { const b = mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(px, py, pz); g.add(b); return b; };
   const kraft = mat.make.solid(toLinear('#b89a72'), 0.85);
   box(W - 2 * T, T, D, 0, 0.015 + T / 2, 0, kraft);
-  box(W - 2 * T, H, T, 0, 0.015 + H / 2, -D / 2 + T / 2, kraft);
-  box(W - 2 * T, FH, T, 0, 0.015 + FH / 2, D / 2 - T / 2, mat.make.solid(toLinear(color), 0.6));
+  box(W - 2 * T, H, T, 0, 0.015 + H / 2, -D / 2 + T / 2);
+  box(W - 2 * T, FH, T, 0, 0.015 + FH / 2, D / 2 - T / 2, mat.make.solid(toLinear(dark), 0.6));
   box(W - 2 * T, T, D / 2 - 1.4, 0, H - T / 2 + 0.015, (-D / 2 - 1.4) / 2);
   // cutter: a steel sawtooth strip on the front edge
   const teeth = [[-W / 2 + T, 0]];
@@ -328,7 +332,7 @@ export function makeFoilRoll(mat) {
 
 /** Roll of lab labelling tape lying flat: 1.9 cm wide on a 7.6 cm core. color: a hex.
  *  anchors.end = the loose end, anchors.top = the hole's centre on top. */
-export function makeTapeRoll(mat, { color = '#f2d23c', width = 1.9 } = {}) {
+export function makeTapeRoll(mat, { color = '#ef8fb0', width = 1.9 } = {}) {
   const RI = 3.8, RO = 5.0, Y = 0.015, g = new THREE.Group();
   const tm = mat.make.standard({ color: toLinear(color), roughness: 0.6 });
   const c = makeCanvas(256, 256), x = c.getContext('2d');
@@ -362,18 +366,18 @@ export function phColor(pH) {
 }
 
 /** Vial of pH 1 to 14 indicator strips and its colour chart card, the card lying in front.
- *  setOpen(0..1): 0 capped … 1 cap off beside it, strips showing. anchors.top = the vial mouth,
+ *  color: the vial, cap: its cap. setOpen(0..1): 0 capped … 1 cap off beside it, strips showing. anchors.top = the vial mouth,
  *  anchors.chart = the card centre; chart.swatch(pH) is a swatch's local point on the card. */
-export function makePhStrips(mat, { cap: capColor = '#2f6fd0' } = {}) {
+export function makePhStrips(mat, { color = '#6f86d6', cap: capColor = color } = {}) {
   const VR = 1.55, VH = 7.2, g = new THREE.Group(), vial = new THREE.Group();
   vial.position.set(-3.4, 0, -1.8); g.add(vial);
-  vial.add(mesh(lathe([[0, 0.015], [VR - 0.1, 0.015], [VR, 0.12], [VR, VH], [VR - 0.18, VH], [VR - 0.18, 0.3], [0, 0.3]], 40), mat.make.solid(toLinear('#f4f5f3'), 0.45)));
+  vial.add(mesh(lathe([[0, 0.015], [VR - 0.1, 0.015], [VR, 0.12], [VR, VH], [VR - 0.18, VH], [VR - 0.18, 0.3], [0, 0.3]], 40), mat.make.solid(toLinear(color), 0.45)));
   const row = (x, x0, y0, w, h, from = 1) => { for (let p = from; p <= 14; p++) { const sw = w / (15 - from); x.fillStyle = PH_COLORS[p]; x.fillRect(x0 + (p - from) * sw, y0, sw - 2, h); } };
   vial.add(wrapLabel({
     rTop: VR + 0.02, rBot: VR + 0.02, y0: 1.2, y1: 6.2, arc: 3.6, w: 720,
     draw: (x, w, h) => {
       x.fillStyle = '#fff'; x.fillRect(0, 0, w, h);
-      x.fillStyle = capColor; x.fillRect(0, 0, w, h * 0.12);
+      x.fillStyle = color; x.fillRect(0, 0, w, h * 0.12);
       text(x, 'pH 1 – 14', w / 2, h * 0.3, h * 0.16, { weight: 800 });
       text(x, 'INDICATOR STRIPS', w / 2, h * 0.47, h * 0.085, { color: '#4b5866' });
       row(x, w * 0.08, h * 0.6, w * 0.84, h * 0.14);

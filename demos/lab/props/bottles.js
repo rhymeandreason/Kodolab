@@ -224,9 +224,9 @@ export function makeWashBottle(mat, { contents = 'water', liquidColor = 0xcfe3f5
   };
 }
 
-/** 500 mL trigger spray bottle of 70% ethanol, 23.5 cm: clear body, white sprayer head, nozzle
+/** 500 mL trigger spray bottle of 70% ethanol, 23.5 cm: clear body, sprayer head in `head` colour, nozzle
  *  toward +z. setTrigger(0..1) pulls the trigger. anchors.nozzle = the orifice; liquid on the body. */
-export function makeSprayBottle(mat, { title = '70% ETHANOL', line = 'disinfectant · flammable', color = '#d62828', head = '#f3f4f6', liquidColor = 0xeef5fb } = {}) {
+export function makeSprayBottle(mat, { title = '70% ETHANOL', line = 'disinfectant · flammable', color = '#d62828', head = '#5b9bd5', liquidColor = 0xeef5fb } = {}) {
   const NECK = 18.4, g = new THREE.Group();
   const shell = mesh(new THREE.LatheGeometry([[0.001, 0.015], [3.1, 0.015], [3.4, 0.4], [3.4, 14.4], [3.1, 15.9], [1.9, 17.3], [1.35, 17.7], [1.35, NECK]].map(([r, y]) => V2(r, y)), 56),
     mat.make.plastic({ color: '#e8f0f6', opacity: 0.24 }), { cast: false });

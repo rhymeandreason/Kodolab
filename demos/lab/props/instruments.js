@@ -111,7 +111,7 @@ export function ticker(m, fn) {
  *  setMode(m)         'on' runs at the set speed, 'touch' only with a tube seated, 'off' never
  *  seat(tube)         holds tube.group in the cup (origin at its bottom); seat(null) lets go
  *  anchors.cup        the bottom of the cup's dimple, at rest */
-export function makeVortex(mat, { color = toLinear('#e8ebef'), panel = toLinear('#2c333b') } = {}) {
+export function makeVortex(mat, { color = toLinear('#6f8fd8'), panel = toLinear('#2c333b') } = {}) {
   const g = new THREE.Group(), W = 13, FOOT = 0.5, TOP = 11.2, HZ = -2.2, E = 0.25;
   g.add(mesh(sideSlab([[-7.5, FOOT + 0.3], [7.5, FOOT + 0.3], [7.5, 4.6], [3.6, TOP], [-7.5, TOP]], W, 1.4), mat.make.solid(color, 0.4)));
   feet(mat, g, 4.6, 5.6, FOOT, 1.0);
@@ -184,9 +184,9 @@ export function makeVortex(mat, { color = toLinear('#e8ebef'), panel = toLinear(
  *  setStir(rpm)     0 to 1500; `spin` is the magnet's angle, read it to turn your own bar
  *  seatBar(bar)     turns bar.group with the magnet; puts it on the plate unless it already has a parent
  *  anchors.plate    centre of the ceramic top */
-export function makeStirHotPlate(mat, { color = toLinear('#d3d8de'), panel = toLinear('#2b3138') } = {}) {
+export function makeStirHotPlate(mat, { color = toLinear('#8cc084'), panel = toLinear('#2b3138') } = {}) {
   const g = new THREE.Group(), W = 18.5, FOOT = 0.4, TOP = 8.1, PZ = -4.6, PT = 0.6;
-  g.add(mesh(sideSlab([[-14.5, FOOT + 0.3], [14.5, FOOT + 0.3], [14.5, 2.4], [9.6, TOP], [-14.5, TOP]], W, 1.0), mat.make.solid(color, 0.35, { metalness: 0.25 })));
+  g.add(mesh(sideSlab([[-14.5, FOOT + 0.3], [14.5, FOOT + 0.3], [14.5, 2.4], [9.6, TOP], [-14.5, TOP]], W, 1.0), mat.make.solid(color, 0.4, { metalness: 0.08 })));
   feet(mat, g, 7, 12, FOOT);
   const Y = TOP + 0.3;
   const ceramic = live(mat.make.physical({ color: toLinear('#f7f7f4'), roughness: 0.18, clearcoat: 0.6, emissive: 0x000000 }));
@@ -268,7 +268,7 @@ function makeElectrode(mat) {
  *  setArm(0..1)       slides the arm up the post: the tip from 1.5 to 13.5 cm above the bench
  *  setReading(pH, { temp = 25, stable = true })   the LCD, pH to 2 decimals; null shows dashes
  *  anchors.under      the bench point under the electrode, where a beaker goes */
-export function makePhMeter(mat, { color = toLinear('#e4e8ec') } = {}) {
+export function makePhMeter(mat, { color = toLinear('#e0909c') } = {}) {
   const g = new THREE.Group(), W = 15, FOOT = 0.4, PX = -W / 2 - 2.6, PZ = -4.5, EZ = 5.5;
   g.add(mesh(sideSlab([[-8.5, FOOT + 0.3], [8.5, FOOT + 0.3], [8.5, 2.2], [-5.5, 6.6], [-8.5, 6.6]], W, 1.2), mat.make.solid(color, 0.4)));
   feet(mat, g, 5.5, 6.5, FOOT, 0.8);

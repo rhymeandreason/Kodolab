@@ -33,17 +33,17 @@ function rods(list, m) {
  *  setScreen({ temp, setpoint })   °C, to 0.1; HEAT lights while temp is below the setpoint
  *  shelves[i]           top of shelf i (0 lowest), at its centre, local; shelfSize [w, d]
  *  anchors.handle       the outer door's handle when closed */
-export function makeIncubator(mat, { color = toLinear('#eef1f4') } = {}) {
+export function makeIncubator(mat, { color = toLinear('#eef1f4'), accent = toLinear('#e5bd5f') } = {}) {
   const g = new THREE.Group();
   const W = 45, H = 50, FOOT = 1.2, T = 3, DOOR = 3.5, ZF = 22.5 - DOOR, ZB = -22.5, HC = 41.5;
-  const body = mat.make.solid(color, 0.38, { metalness: 0.15 });
+  const body = mat.make.solid(color, 0.38, { metalness: 0.15 }), trim = mat.make.solid(accent, 0.42);
   const add = (geo, m, x, y, z, o) => { const b = mesh(geo, m, o); b.position.set(x, y, z); g.add(b); return b; };
   const DB = ZF - ZB, ZC = (ZF + ZB) / 2;
   add(rbox(W, T, DB, 0.6), body, 0, FOOT, ZC);
   add(rbox(T, HC - FOOT, DB, 0.6), body, -W / 2 + T / 2, FOOT, ZC);
   add(rbox(T, HC - FOOT, DB, 0.6), body, W / 2 - T / 2, FOOT, ZC);
   add(rbox(W - 2 * T + 0.2, HC - FOOT, T, 0.3), body, 0, FOOT, ZB + T / 2);
-  add(rbox(W, H - HC, 45, 1.0), body, 0, HC, 0);
+  add(rbox(W, H - HC, 45, 1.0), trim, 0, HC, 0);
   feet(mat, g, W / 2 - 4, 18, FOOT, 1.2);
 
   // chamber: a steel liner seen from inside (its front face culls away)
@@ -89,7 +89,7 @@ export function makeIncubator(mat, { color = toLinear('#eef1f4') } = {}) {
   gasket.position.set(W / 2, CY0 - 1.1, -0.1);
   const liner = mesh(new THREE.BoxGeometry(CW - 1, CH - 1, 0.2), mat.make.solid(toLinear('#cfd5db'), 0.32, { metalness: 0.55 }));
   liner.position.set(W / 2, CY0 + CH / 2, -0.2);
-  const handle = mesh(rbox(1.6, 18, 2.2, 0.6), mat.make.solid(toLinear('#5b6672'), 0.4)); handle.position.set(W - 3, FOOT + DH / 2 - 9, DOOR + 0.9);
+  const handle = mesh(rbox(1.6, 18, 2.2, 0.6), trim); handle.position.set(W - 3, FOOT + DH / 2 - 9, DOOR + 0.9);
   door.add(slab, gasket, liner, handle);
 
   // control panel: power rocker, keys, screen
@@ -151,7 +151,7 @@ export function makeIncubator(mat, { color = toLinear('#eef1f4') } = {}) {
  *  well(name)          'C7' → its index; wells[i] is the name
  *  setScreen({ step, temp, cycle, of })   step a name ('Denature', 'Anneal', 'Extend', 'Hold' …),
  *                      temp °C; the cycle profile lights the matching stage; nothing passed reads READY */
-export function makeThermalCycler(mat, { color = toLinear('#eceff2'), lidColor = toLinear('#5a6470') } = {}) {
+export function makeThermalCycler(mat, { color = toLinear('#eceff2'), lidColor = toLinear('#a08fd8') } = {}) {
   const g = new THREE.Group(), W = 26, FOOT = 0.6, TOP = 12.5, BZ = -3.5, PITCH = 0.9;
   g.add(mesh(sideSlab([[-21, FOOT + 0.3], [21, FOOT + 0.3], [21, 4], [14.5, TOP], [-21, TOP]], W, 1.6), mat.make.solid(color, 0.38)));
   feet(mat, g, 10, 17, FOOT, 1.1);
@@ -188,7 +188,7 @@ export function makeThermalCycler(mat, { color = toLinear('#eceff2'), lidColor =
   const pivot = new THREE.Group(); pivot.position.set(0, BT + 0.26, LZ0); g.add(pivot);
   const lidM = mat.make.solid(lidColor, 0.4);
   const lid = mesh(rbox(LW, LH, LD, 1.6), lidM); lid.position.z = LD / 2;
-  const inlay = mesh(rbox(LW - 4, 0.3, LD - 6, 1.2), mat.make.solid(toLinear('#7b8693'), 0.35)); inlay.position.set(0, LH - 0.1, LD / 2 - 0.6);
+  const inlay = mesh(rbox(LW - 4, 0.3, LD - 6, 1.2), mat.make.solid(new THREE.Color(lidColor).lerp(new THREE.Color(1, 1, 1), 0.25), 0.35)); inlay.position.set(0, LH - 0.1, LD / 2 - 0.6);
   const grip = mesh(rbox(13, 1.3, 1.6, 0.5), mat.make.solid(toLinear('#3b424a'), 0.45)); grip.position.set(0, 0.6, LD + 0.4);
   pivot.add(lid, inlay, grip);
   for (const [w, d, x, z] of [[LW - 0.6, 1.2, 0, 0.9], [LW - 0.6, 1.2, 0, LD - 0.9], [1.2, LD - 0.6, -LW / 2 + 0.9, LD / 2], [1.2, LD - 0.6, LW / 2 - 0.9, LD / 2]]) {

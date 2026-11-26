@@ -5,7 +5,7 @@ import { V2, V3, clamp, smooth } from '../core/math.js';
 import { mesh, lathe } from '../core/geometry.js';
 import { seeded } from '../core/random.js';
 import { toLinear } from '../materials.js';
-import { powderMaterial, ingredient as ingredientOf } from './ingredients.js';
+import { ingredient as ingredientOf } from './ingredients.js';
 import { live, paint } from './shapes.js';
 import { axial, hash3 } from './handtools.js';
 
@@ -125,12 +125,12 @@ function diamond(h, rc, n = 6) {
   return pts;
 }
 
-const BOATS = { small: { top: 2.05, bot: 1.3, H: 0.8, heap: 0.85 }, medium: { top: 4.45, bot: 2.6, H: 2.5, heap: 1.9 } };
+const BOATS = { small: { top: 2.05, bot: 1.3, H: 0.8, heap: 0.85 }, medium: { top: 4.45, bot: 2.6, H: 2.5, heap: 2.05 } };
 
 /** Anti-static polystyrene weigh boat, diamond in plan with sloped walls and a flat rim. size 'small'
- *  (41 × 41 × 8 mm) or 'medium' (89 × 89 × 25 mm). setHeap(0..1) piles powder on the floor: a hex, or
+ *  (41 × 41 × 8 mm) or 'medium' (89 × 89 × 25 mm), in rose pink (color). setHeap(0..1) piles powder on the floor: a hex, or
  *  an ingredient key from ingredients.js for its powder colour. anchors floor, top, spout (the +x corner, where it pinches to pour). */
-export function makeWeighBoat(mat, { size = 'medium', color = toLinear('#f4f4ef'), powder, ingredient } = {}) {
+export function makeWeighBoat(mat, { size = 'medium', color = toLinear('#e88ea4'), powder, ingredient } = {}) {
   powder = powder || (ingredient && ingredientOf(ingredient).powder) || '#ece6d6';
   const S = BOATS[size] || BOATS.medium, Y0 = 0.015, rcB = S.bot * 0.3, rcT = S.top * 0.22;
   const rings = [[S.bot, rcB, Y0], [S.bot + 0.06, rcB + 0.05, Y0 + 0.05], [S.top, rcT, S.H], [S.top + 0.07, rcT + 0.06, S.H + 0.035], [S.top + 0.3, rcT + 0.25, S.H + 0.035], [S.top + 0.33, rcT + 0.27, S.H - 0.01]];
@@ -147,16 +147,22 @@ export function makeWeighBoat(mat, { size = 'medium', color = toLinear('#f4f4ef'
   geo.setIndex(idx); geo.computeVertexNormals();
   const g = new THREE.Group();
   g.add(mesh(geo, mat.make.physical({ color, roughness: 0.38, clearcoat: 0.3, side: THREE.DoubleSide })));
-  // heap at the angle of repose, grainy
-  const hg = lathe([[1, 0.004], [0.92, 0.08], [0.75, 0.24], [0.45, 0.48], [0.2, 0.6], [0.001, 0.62]], 40);
-  const hp = hg.attributes.position;
+  // heap at a powder's angle of repose (about 40°), lumpy, with a speckle of lighter and darker grains
+  const prof = new THREE.SplineCurve([V2(1, 0.004), V2(0.93, 0.12), V2(0.72, 0.4), V2(0.45, 0.68), V2(0.2, 0.86), V2(0.08, 0.915), V2(0.001, 0.92)]).getPoints(24);
+  const hg = lathe(prof, 96);
+  const hp = hg.attributes.position, hc = new Float32Array(hp.count * 3);
   for (let i = 0; i < hp.count; i++) {
-    const x = hp.getX(i), y = hp.getY(i), z = hp.getZ(i), r = Math.hypot(x, z);
-    const k = 1 + 0.07 * (hash3(x.toFixed(3), y.toFixed(3), z.toFixed(3)) - 0.5) * (r > 0.97 ? 0 : 1);
-    hp.setX(i, x * k); hp.setZ(i, z * k); hp.setY(i, y * k);
+    const x = hp.getX(i), y = hp.getY(i), z = hp.getZ(i), r = Math.hypot(x, z), a = Math.atan2(z, x);
+    const key = [x.toFixed(3), y.toFixed(3), z.toFixed(3)];
+    // low lumps from the pour, none at the rim so it stays on the floor
+    const k = 1 + (0.06 * Math.sin(3 * a + 5 * y) + 0.04 * Math.sin(7 * a - 9 * y + 1.3)) * Math.min(1, (1 - Math.min(r, 1)) * 6);
+    hp.setX(i, x * k); hp.setZ(i, z * k); hp.setY(i, y * (1 + 0.05 * Math.sin(5 * a + 2)));
+    const grain = hash3(...key), c = (grain > 0.82 ? 0.7 : grain < 0.14 ? 1.12 : 0.9 + 0.12 * grain) * (0.8 + 0.2 * clamp(y / 0.3));
+    hc[i * 3] = hc[i * 3 + 1] = hc[i * 3 + 2] = c;
   }
+  hg.setAttribute('color', new THREE.BufferAttribute(hc, 3));
   hg.computeVertexNormals();
-  const heap = mesh(hg, powderMaterial(mat, powder), { cast: false });
+  const heap = mesh(hg, mat.make.solid(toLinear(powder), 1, { vertexColors: true }), { cast: false });
   heap.position.y = Y0 + 0.004; heap.visible = false; heap.userData.noHL = true;
   g.add(heap);
   const out = {

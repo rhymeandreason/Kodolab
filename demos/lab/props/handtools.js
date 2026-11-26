@@ -2,7 +2,7 @@
  * needle, fine-point marker, cotton swab, toothpick, L-shaped cell spreader. Like the scalpel and
  * forceps, each has its origin at the working end and runs along -z, resting on y = 0. */
 import * as THREE from 'three';
-import { V2, V3, clamp } from '../core/math.js';
+import { V2, V3, clamp, lerp, smooth } from '../core/math.js';
 import { mesh, lathe, rbox } from '../core/geometry.js';
 import { toLinear } from '../materials.js';
 
@@ -29,61 +29,116 @@ export const hash3 = (x, y, z) => { const s = Math.sin(x * 127.1 + y * 311.7 + z
 
 const spline = (pts, n) => new THREE.SplineCurve(pts.map(([x, z]) => V2(x, z))).getPoints(n).map((v) => [v.x, v.y]);
 
-/** Outline of a band of half-width w0 → w1 along a centreline. */
-function band(centre, w0, w1, n = 20) {
-  const c = spline(centre, n), L = [], R = [];
-  c.forEach(([x, z], i) => {
-    const [ax, az] = c[Math.max(0, i - 1)], [bx, bz] = c[Math.min(c.length - 1, i + 1)];
-    const d = Math.hypot(bx - ax, bz - az), w = w0 + (w1 - w0) * i / (c.length - 1);
-    const nx = -(bz - az) / d * w, nz = (bx - ax) / d * w;
-    L.push([x + nx, z + nz]); R.push([x - nx, z - nz]);
-  });
-  return L.concat(R.reverse());
+/** Skin through stations, each a loop of V3 with the same count; a point listed twice in a loop is a
+ *  hard crease. closed joins the last station to the first; otherwise each end gets a fan cap.
+ *  Winding is checked against a middle station's centroid, so a mirrored section still faces out. */
+function loft(stations, m, { closed = false, shade = null } = {}) {
+  const n = stations.length, k = stations[0].length, pos = [], idx = [], col = [];
+  stations.forEach((s) => s.forEach((p, j) => { pos.push(p.x, p.y, p.z); if (shade) col.push(shade[j], shade[j], shade[j]); }));
+  const ctr = (s) => s.reduce((a, p) => a.add(p), V3(0, 0, 0)).multiplyScalar(1 / s.length);
+  const last = closed ? n : n - 1;
+  for (let i = 0; i < last; i++) for (let j = 0; j < k; j++) {
+    const a = i * k + j, b = i * k + ((j + 1) % k), c = ((i + 1) % n) * k + j, d = ((i + 1) % n) * k + ((j + 1) % k);
+    idx.push(a, c, b, b, c, d);
+  }
+  if (!closed) for (const [si, flip] of [[0, true], [n - 1, false]]) {
+    const c = ctr(stations[si]), ci = pos.length / 3;
+    pos.push(c.x, c.y, c.z); if (shade) col.push(1, 1, 1);
+    for (let j = 0; j < k; j++) { const a = si * k + j, b = si * k + ((j + 1) % k); idx.push(...(flip ? [ci, a, b] : [ci, b, a])); }
+  }
+  // flip everything if a quad on the middle station faces its centroid
+  const mi = Math.floor(n / 2), s0 = stations[mi], s1 = stations[(mi + 1) % n], c = ctr(s0);
+  let dot = 0;
+  for (let j = 0; j < k; j++) {
+    const a = s0[j], b = s0[(j + 1) % k], cc = s1[j];
+    const nrm = V3().subVectors(cc, a).cross(V3().subVectors(b, a));
+    dot += nrm.dot(V3().addVectors(a, b).multiplyScalar(0.5).sub(c));
+  }
+  if (dot < 0) for (let i = 0; i < idx.length; i += 3) { const t = idx[i + 1]; idx[i + 1] = idx[i + 2]; idx[i + 2] = t; }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  if (shade) geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  geo.setIndex(idx); geo.computeVertexNormals();
+  return mesh(geo, m);
 }
 
+/** Blade cross-section, edge (f 0) to spine (f 1), height as a fraction of the spine thickness: a
+ *  ground edge facet, a hollow main grind, a rounded back, the flat inner face. Repeats are creases. */
+const BLADE_SEC = [[0, 0], [0, 0.08], [0.14, 0.3], [0.14, 0.3], [0.4, 0.6], [0.62, 0.84], [0.8, 0.96], [0.9, 1], [0.96, 0.94], [0.99, 0.76], [1, 0.5], [0.99, 0.25], [0.96, 0.06], [0.93, 0], [0.93, 0], [0, 0]];
+/** Reflectance across that section: a bright honed edge, a grind that darkens toward the spine and a
+ *  lit roll over the back, the polish banding a flat face cannot pick up from the room. */
+const BLADE_SHADE = [1, 1, 1, 0.62, 0.78, 0.95, 0.8, 0.7, 1, 1, 0.85, 0.7, 0.7, 0.75, 0.75, 1];
+
 /** Stainless dissecting scissors, 11.5 cm, lying flat. Origin at the closed tips, the rings along -z.
- *  tips 'sharp-blunt' (default), 'sharp' or 'blunt'. setOpen(0..1) swings the halves about the screw,
- *  1 about 35° between the blades. anchors.tip, pivot, grip (between the rings). */
+ *  tips 'sharp-blunt' (default), 'sharp' or 'blunt'. Two forged halves meet on their flat inner
+ *  faces at the screw, the lower one under the upper. setOpen(0..1) swings the halves about the
+ *  screw, 1 about 35° between the blades. anchors.tip, pivot, grip (between the rings). */
 export function makeScissors(mat, { tips = 'sharp-blunt', open = 0 } = {}) {
-  const T = 0.11, Y0 = 0.015, BL = 4.2, PZ = -BL;
-  const steel = mat.make.standard({ color: toLinear('#dde2e8'), metalness: 0.95, roughness: 0.22 });
-  const edge = mat.make.standard({ color: toLinear('#f4f6f9'), metalness: 1, roughness: 0.08 });
+  const BL = 4.2, PZ = -BL, YC = 0.16, BOSS = 0.13;
+  // the glass room's strip lights give polished steel its bright streaks; the soft studio room alone reads flat grey
+  const strips = (mat.glass && mat.glass.envMap) || null;
+  const steel = mat.make.standard({ color: toLinear('#eef1f5'), metalness: 0.88, roughness: 0.16, envMap: strips, envMapIntensity: 1.9 });
+  const bladeM = mat.make.standard({ color: toLinear('#f4f6f9'), metalness: 0.85, roughness: 0.14, envMap: strips, envMapIntensity: 2.4, vertexColors: true });
+  const satin = mat.make.standard({ color: toLinear('#9aa3ad'), metalness: 0.9, roughness: 0.4 });
   const g = new THREE.Group();
-  const kinds = tips === 'sharp' ? ['sharp', 'sharp'] : tips === 'blunt' ? ['blunt', 'blunt'] : ['sharp', 'blunt'];
-  /** One half in its pivot frame (x, u forward from the screw); s = +1 has its ring on +x. */
+  const kinds = tips === 'sharp' ? ['sharp', 'sharp'] : tips === 'blunt' ? ['blunt', 'blunt'] : ['blunt', 'sharp'];
   const halves = [1, -1].map((s, i) => {
-    const y = Y0 + i * (T + 0.004), kind = kinds[i];
-    const h = new THREE.Group();
+    // v: the side of the contact plane this half lies on (lower -1, upper +1); s: its ring side
+    const v = i ? 1 : -1, kind = kinds[i], h = new THREE.Group();
     h.position.z = PZ;
-    const side = kind === 'sharp'
-      ? spline([[0.34, -0.6], [0.33, 1.0], [0.27, 2.5], [0.15, 3.6], [0.0, BL]], 18)
-      : spline([[0.34, -0.6], [0.33, 1.0], [0.29, 2.5], [0.23, 3.7]], 14);
-    let right = side;
-    if (kind === 'blunt') for (let k = 1; k < 10; k++) { const a = Math.PI * k / 20; right = right.concat([[0.23 * Math.cos(a), 3.7 + 0.5 * Math.sin(a)]]); }
-    const blade = right.concat(right.slice(0, -1).reverse().map(([x, u]) => [-x, u])).map(([x, u]) => [x - s * 0.05, u]);
-    h.add(flat(blade, T, steel, y, { bevel: 0.025 }));
-    // ground cutting edge on the inner side of each blade
-    const e = spline([[-0.05, -0.2], [0.21, 1.0], [0.15, 2.6], [0.03, 3.7]], 12).map(([x, u]) => [s * x, u]);
-    const eIn = e.map(([x, z]) => [x - s * 0.07, z]);
-    h.add(flat(e.concat(eIn.reverse()), 0.004, edge, y + T, { cast: false }));
-    // shank and finger ring
-    h.add(flat(band([[0, 0.2], [s * 0.12, -1.2], [s * 0.5, -3.4], [s * 0.86, -5.3]], 0.3, 0.2), T - 0.012, steel, y + 0.006));
-    const rc = [s * 1.0, -6.2], ring = [];
-    for (let k = 0; k < 48; k++) { const a = k / 48 * Math.PI * 2; ring.push([rc[0] + 0.86 * Math.cos(a), rc[1] + 0.8 * Math.sin(a)]); }
-    const hole = new THREE.Path().absellipse(rc[0], -rc[1], 0.58, 0.52, 0, Math.PI * 2, true);
-    h.add(flat(ring, T + 0.02, steel, y - 0.01 + (i ? 0 : 0.01), { bevel: 0.045, holes: [hole] }));
+    // blade: edge on the +s side, the side it closes toward
+    const hw = kind === 'sharp'
+      ? (u) => 0.35 * (1 - Math.pow(clamp(u / BL), 2.3)) * (u < 0 ? 1 : 1 - 0.04 * u / BL)
+      : (u) => (u < 3.7 ? 0.35 - 0.1 * clamp(u / 3.7) : 0.25 * Math.sqrt(Math.max(0, 1 - ((u - 3.7) / 0.46) ** 2)));
+    const uEnd = kind === 'sharp' ? BL : 4.16, th = (u) => 0.13 - 0.085 * clamp((u - 0.3) / (BL - 0.3));
+    const blade = [];
+    for (let q = 0; q <= 34; q++) {
+      const u = -0.6 + (uEnd + 0.6) * (1 - (1 - q / 34) ** 1.6), w = hw(u), t = th(u), cx = -s * 0.03;
+      blade.push(BLADE_SEC.map(([f, b]) => V3(cx + s * w * (1 - 2 * f), YC + v * (b * t + 0.001), u)));
+    }
+    h.add(loft(blade, bladeM, { shade: BLADE_SHADE }));
+    // pivot boss, chamfered
+    const boss = mesh(lathe([[0.001, 0], [0.4, 0], [0.45, 0.035], [0.45, BOSS - 0.035], [0.4, BOSS], [0.001, BOSS]], 32), steel);
+    boss.position.y = v > 0 ? YC : YC - BOSS;
+    h.add(boss);
+    // shank: chamfered section, tapering, dropping to the ring's height
+    const ringY = v > 0 ? YC + 0.05 : 0.015 + 0.105;
+    const path = new THREE.SplineCurve([V2(0, 0.25), V2(s * 0.12, -1.2), V2(s * 0.48, -3.4), V2(s * 0.8, -5.5)]).getPoints(26);
+    const shank = path.map((p, q) => {
+      const t = q / (path.length - 1), nb = path[Math.min(q + 1, path.length - 1)], pb = path[Math.max(q - 1, 0)];
+      const dx = nb.x - pb.x, dz = nb.y - pb.y, L = Math.hypot(dx, dz), nx = -dz / L, nz = dx / L;
+      const w = 0.25 - 0.1 * t, hh = 0.065 - 0.01 * t, c = 0.35 * hh, y = lerp(YC + v * 0.065, ringY, smooth(t));
+      const sec = [[w, 0], [w - 0.3 * c, hh - 0.5 * c], [w - c, hh], [0, hh * 1.08], [-w + c, hh], [-w + 0.3 * c, hh - 0.5 * c], [-w, 0],
+        [-w + 0.3 * c, -hh + 0.5 * c], [-w + c, -hh], [0, -hh * 1.08], [w - c, -hh], [w - 0.3 * c, -hh + 0.5 * c]];
+      return sec.map(([a, b]) => V3(p.x + nx * a, y + b, p.y + nz * a));
+    });
+    h.add(loft(shank, steel));
+    // finger ring: an oval loop of rounded section
+    const rc = [s * 1.0, -6.2], rx = 0.72, rz = 0.66, ring = [];
+    for (let q = 0; q < 44; q++) {
+      const a = q / 44 * Math.PI * 2, nx0 = Math.cos(a) / rx, nz0 = Math.sin(a) / rz, nl = Math.hypot(nx0, nz0);
+      const cx = rc[0] + rx * Math.cos(a), cz = rc[1] + rz * Math.sin(a);
+      const sec = [];
+      for (let p = 0; p < 14; p++) { const f = -p / 14 * Math.PI * 2; sec.push(V3(cx + nx0 / nl * 0.16 * Math.cos(f), ringY + 0.105 * Math.sin(f), cz + nz0 / nl * 0.16 * Math.cos(f))); }
+      ring.push(sec);
+    }
+    h.add(loft(ring, steel, { closed: true }));
     g.add(h);
     return h;
   });
-  const top = Y0 + 2 * T + 0.004;
-  const screw = mesh(new THREE.CylinderGeometry(0.27, 0.29, 0.06, 28), mat.chrome);
-  screw.position.set(0, top + 0.03, PZ);
-  const slot = mesh(new THREE.BoxGeometry(0.42, 0.02, 0.06), mat.charcoal, { cast: false });
-  slot.position.set(0, top + 0.06, PZ); slot.rotation.y = 0.6;
-  g.add(screw, slot);
+  // screw: a domed slotted head on the upper half, a flat nut face under the lower
+  const top = YC + BOSS;
+  const head = mesh(lathe([[0.001, 0.07], [0.12, 0.066], [0.24, 0.045], [0.29, 0.015], [0.3, 0]], 32), mat.chrome);
+  head.position.y = top;
+  const slot = mesh(new THREE.BoxGeometry(0.46, 0.05, 0.05), satin, { cast: false });
+  slot.position.set(0, top + 0.055, 0); slot.rotation.y = 0.6;
+  const screw = new THREE.Group();
+  screw.position.z = PZ;
+  screw.add(head, slot);
+  g.add(screw);
   const out = {
     group: g, open: 0, halves,
-    anchors: { tip: V3(0, top, -0.15), pivot: V3(0, top, PZ), grip: V3(0, top, PZ - 6.2) },
+    anchors: { tip: V3(0, YC, -0.15), pivot: V3(0, top, PZ), grip: V3(0, YC, PZ - 6.2) },
     /** 0 closed … 1 open. */
     setOpen(k) {
       out.open = k;
@@ -174,8 +229,8 @@ export function makeMarker(mat, { ink = 'black', cap = true } = {}) {
 }
 
 /** Cotton swab, 15 cm, lying flat. Origin at the end of the cotton tip, stick along -z.
- *  stick 'wood' (sterile birch, default) or 'plastic'. setPayload(color | null) stains the tip. */
-export function makeSwab(mat, { stick = 'wood' } = {}) {
+ *  stick 'wood' (sterile birch, default) or 'plastic' (in color). setPayload(color | null) stains the tip. */
+export function makeSwab(mat, { stick = 'wood', color = toLinear('#6aa8de') } = {}) {
   const g = new THREE.Group(), CR = 0.27, y = CR + 0.015, L = 15;
   const prof = spline([[0.001, 0], [0.16, 0.05], [0.25, 0.25], [CR, 0.7], [0.26, 1.2], [0.2, 1.6], [0.13, 1.85]], 24).map(([r, u]) => [r, u]);
   const geo = lathe(prof.map(([r, u]) => V2(Math.max(r, 0.001), u)), 24);
@@ -193,7 +248,7 @@ export function makeSwab(mat, { stick = 'wood' } = {}) {
   geo.rotateX(-Math.PI / 2); geo.translate(0, y, 0);
   const cotton = mesh(geo, mat.make.standard({ color: 0xffffff, roughness: 1, vertexColors: true }));
   const plastic = stick === 'plastic';
-  const stickM = plastic ? mat.make.physical({ color: toLinear('#f2f4f6'), roughness: 0.3, clearcoat: 0.4 }) : mat.make.solid(toLinear('#dcc196'), 0.75);
+  const stickM = plastic ? mat.make.physical({ color, roughness: 0.3, clearcoat: 0.4 }) : mat.make.solid(toLinear('#dcc196'), 0.75);
   const sr = plastic ? 0.1 : 0.115;
   g.add(cotton, axial([[sr, 0.5], [sr, L - 0.05], [sr * 0.7, L], [0, L + 0.01]], stickM, y, 12));
   const out = {

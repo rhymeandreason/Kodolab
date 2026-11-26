@@ -26,6 +26,7 @@ import { makeScissors, makeRazorBlade, makeProbe, makeMarker, makeSwab, makeToot
 import { makeRingStand, makeSupportRing, makeUtilityClamp, makeTestTubeClamp, makeWireGauze, makeBunsenBurner, makeAlcoholLamp, makeTongs, makeThermometer } from '../lab.js';
 import { makeWipesBox, makeGloveBox, makeGlove, makeGoggles, makeParafilmRoll, makeFoilRoll, makeTapeRoll, makePhStrips, makePhStrip, phColor, makeWellPlate, makeSpotPlate, makeWashBottle, makeSprayBottle } from '../lab.js';
 import { makeVortex, makeStirHotPlate, makePhMeter, makeIncubator, makeThermalCycler } from '../lab.js';
+import { makePcrTube } from '../lab.js';
 
 // fly room demos: a 3 red : 1 white brood, adults half each sex, and a pile of knocked-out flies
 const flyEyes = (n) => Array.from({ length: n }, (_, i) => (i % 4 === 3 ? 'white' : 'red'));
@@ -597,7 +598,7 @@ export const PROPS = [
     make: (mat) => makeSwab(mat),
     controls: [toggle('Payload', false, (p, on) => p.setPayload(on ? toLinear('#d9a441') : null))] },
   { key: 'swabPlastic', group: 'Hand tools', name: 'Swab, plastic stick', file: 'handtools.js', call: "makeSwab(mat, { stick: 'plastic' })",
-    desc: 'The swab on a white polystyrene stick.', make: (mat) => makeSwab(mat, { stick: 'plastic' }),
+    desc: 'The swab on a polystyrene stick, blue by default (color).', make: (mat) => makeSwab(mat, { stick: 'plastic' }),
     controls: [toggle('Payload', true, (p, on) => p.setPayload(on ? toLinear('#c0392b') : null))] },
   { key: 'toothpick', group: 'Hand tools', name: 'Toothpick', file: 'handtools.js', call: 'makeToothpick(mat)',
     desc: 'Round birch toothpick, 6.5 cm, pointed both ends. Origin at one point, along -z.', make: (mat) => makeToothpick(mat), controls: [] },
@@ -619,7 +620,7 @@ export const PROPS = [
     make: (mat) => makeWeighBoat(mat, { ingredient: 'yeast' }),
     controls: [slider('Heap', 0, 1, 0.01, 0.5, '', (p, v) => p.setHeap(v))] },
   { key: 'weighboatSmall', group: 'Hand tools', name: 'Weigh boat, small', file: 'benchtools.js', call: "makeWeighBoat(mat, { size: 'small' })",
-    desc: 'The 41 mm boat.', make: (mat) => makeWeighBoat(mat, { size: 'small', powder: '#c9b6e4' }),
+    desc: 'The 41 mm boat.', make: (mat) => makeWeighBoat(mat, { size: 'small' }),
     controls: [slider('Heap', 0, 1, 0.01, 0.6, '', (p, v) => p.setHeap(v))] },
   { key: 'pasteur', group: 'Hand tools', name: 'Pasteur pipette', file: 'benchtools.js', call: "makePasteurPipette(mat, { bulb: 'red' })",
     desc: 'Glass Pasteur pipette, 150 mm, with a red rubber bulb. Origin at the tip, bulb up; shown lying down. setSqueeze(0..1), setFill(0..1, color).',
@@ -695,7 +696,7 @@ export const PROPS = [
   { key: 'foil', group: 'Bench', name: 'Aluminium foil', file: 'consumables.js', call: 'makeFoilRoll(mat)',
     desc: 'Box of foil, 32 cm, lid open over the roll with its serrated edge. setLid(0..1).',
     make: (mat) => makeFoilRoll(mat), controls: [slider('Lid', 0, 1, 0.01, 1, '', (p, v) => p.setLid(v))] },
-  { key: 'tape', group: 'Bench', name: 'Labelling tape', file: 'consumables.js', call: "makeTapeRoll(mat, { color: '#f2d23c' })",
+  { key: 'tape', group: 'Bench', name: 'Labelling tape', file: 'consumables.js', call: "makeTapeRoll(mat, { color: '#ef8fb0' })",
     desc: 'Roll of 1.9 cm lab labelling tape on a 7.6 cm core, lying flat, the end lifting. anchors end, top.',
     make: (mat) => makeTapeRoll(mat), controls: [] },
   { key: 'phstrips', group: 'Bench', name: 'pH strips and chart', file: 'consumables.js', call: 'makePhStrips(mat)',
@@ -766,10 +767,26 @@ export const PROPS = [
       slider('Temp', 20, 45, 0.1, 37, '°C', (p, v) => p.setScreen({ temp: v, setpoint: 37 })),
     ] },
   { key: 'thermalcycler', group: 'Equipment', name: 'Thermal cycler', file: 'cabinets.js', call: 'makeThermalCycler(mat)',
-    desc: 'PCR thermal cycler: 96-well aluminium block (A to H, 1 to 12) under a heated lid hinged at the back, touchscreen on the sloped front. setLid(0..1); slots[i] is where a 0.2 mL tube tip rests in well i, well(name) its index; setScreen({ step, temp, cycle, of }) lights the stage on the cycle profile.',
-    make: (mat) => { const t = makeThermalCycler(mat); t.setScreen({ step: 'Anneal', temp: 55, cycle: 12, of: 30 }); return t; },
+    desc: 'PCR thermal cycler: 96-well aluminium block (A to H, 1 to 12) under a heated lid hinged at the back, touchscreen on the sloped front. setLid(0..1); slots[i] is where a 0.2 mL tube tip rests in well i, well(name) its index; setScreen({ step, temp, cycle, of }) lights the stage on the cycle profile. Shown with an 8-strip in column 1 and three coloured tubes.',
+    make: (mat) => {
+      const t = makeThermalCycler(mat), strip = makePcrTube(mat, { strip: 8 });
+      strip.group.position.copy(t.slots[t.well('A1')]); strip.setVolume(25); t.group.add(strip.group);
+      [['D5', '#7cc49a'], ['D6', '#e88aa8'], ['D7', '#6fa8dc']].forEach(([w, c]) => {
+        const p = makePcrTube(mat, { color: c, cap: 'dome' }); p.group.position.copy(t.slots[t.well(w)]); p.setVolume(25); t.group.add(p.group);
+      });
+      t.setScreen({ step: 'Anneal', temp: 55, cycle: 12, of: 30 });
+      return t;
+    },
     controls: [
       slider('Lid', 0, 1, 0.01, 1, '', (p, v) => p.setLid(v)),
       slider('Stage', 0, 2, 1, 1, '', (p, v) => p.setScreen([{ step: 'Denature', temp: 95, cycle: 12, of: 30 }, { step: 'Anneal', temp: 55, cycle: 12, of: 30 }, { step: 'Extend', temp: 72, cycle: 12, of: 30 }][v])),
     ] },
+  { key: 'pcrtube', group: 'Plastic', name: 'PCR tube', file: 'plates.js', call: 'makePcrTube(mat)',
+    desc: '0.2 mL thin-walled PCR tube, 2 cm, natural translucent polypropylene, flat cap on a hinge strap toward -x (cap: dome for domed). Origin at the tip, so it seats on a thermal cycler slot. setCap(0..1); setVolume(uL) 0 to 200; color tints a coloured tube. anchors top, floor, tip.',
+    make: (mat) => { const t = makePcrTube(mat); t.setVolume(25); return t; },
+    controls: [slider('Cap', 0, 1, 0.01, 0, '', (p, v) => p.setCap(v)), slider('Volume', 0, 200, 1, 25, 'µL', (p, v) => p.setVolume(v))] },
+  { key: 'pcrstrip', group: 'Plastic', name: 'PCR 8-tube strip', file: 'plates.js', call: 'makePcrTube(mat, { strip: 8 })',
+    desc: 'Eight 0.2 mL tubes along +z at the 9 mm plate pitch, joined at the rims, with a joined cap strip on one hinge. Origin at tube 1 tip: seated on slots[well(\'A1\')] it fills column 1. tips[i], tops[i]; setVolume(uL, i); setCap(0..1).',
+    make: (mat) => { const t = makePcrTube(mat, { strip: 8 }); t.setVolume(25); t.group.position.z = -3.15; return t; },
+    controls: [slider('Cap', 0, 1, 0.01, 0, '', (p, v) => p.setCap(v)), slider('Volume', 0, 200, 1, 25, 'µL', (p, v) => p.setVolume(v))] },
 ];
