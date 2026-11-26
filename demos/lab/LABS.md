@@ -4,7 +4,7 @@ Every bench lab in `demos/lab/`, and the shortcuts and quirks worth knowing when
 
 ## Labs
 
-The four with a short URL are rows in `lib/lessons.js`; the rest are not wired to the lessons page yet.
+Those with a short URL are rows in `lib/lessons.js`; the rest are not wired to the lessons page yet.
 
 | Lab | Page | Short URL | What it does |
 | --- | --- | --- | --- |
@@ -18,7 +18,7 @@ The four with a short URL are rows in `lib/lessons.js`; the rest are not wired t
 | Mendel's Peas | `mendel/mendel-lab.html` | none | Cross a green-pea bud with yellow-pea pollen, open the F₁ pod, grow and self the F₁, shell and count the F₂, fill a Punnett square. Cell (meiosis) and molecule (SGR, chlorophyll) zoom levels |
 | Egg Osmosis | `egg/egg-lab.html` | /labs/egg-osmosis | Dissolve three shells in vinegar, then weigh the eggs before and after a day in water, saline and corn syrup. Predictions live in the mass table |
 | Fruit Fly Genetics | `fly/fly-lab.html` | none | Morgan's white eye, crossed both ways: knock out stocks, sex flies under a stereo microscope, raise vials A and B, sort the F₁, cross A's F₁ in vial C, sort the F₂, then χ² and a Punnett square. Cell (X and Y in meiosis) and molecule (the White pump) zoom levels |
-| Plant Pigments | `pigments/pigments-lab.html` | none | Paper chromatography of spinach: pencil line, coin over a leaf, strip hung in solvent, four bands part, R<sub>f</sub> measured in a panel. Paper (fibres) and molecule zoom levels |
+| Plant Pigments | `pigments/pigments-lab.html` | /labs/plant-pigments | Paper chromatography of spinach: pencil line, coin over a leaf, strip hung in solvent, four bands part, R<sub>f</sub> measured in a panel. Paper (fibres) and molecule zoom levels |
 | DPIP Photosynthesis | `dpip/dpip-lab.html` | none | The Hill reaction: isolated spinach chloroplasts bleach blue DPIP in light. Five cuvettes, a spectrophotometer at 605 nm, readings every 5 minutes graphed. Chloroplast and molecule (PSII) zoom levels |
 | Juniper's Seizures | `calf/calf-lab.html` | none | Calf seizure case, drawn from frame art in `calf/art/`. Not in `README.md` |
 

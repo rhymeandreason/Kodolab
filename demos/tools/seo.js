@@ -114,6 +114,8 @@ const PAGES = {
     description: 'Osmosis in a 3D virtual lab: dissolve three eggshells in vinegar, soak the bare eggs in water, saline and corn syrup, and weigh which way the water moved.' },
   '/labs/yeast-catalase': {
     description: 'Enzymes in a 3D virtual lab: float yeast-soaked paper disks in five strengths of hydrogen peroxide, time them, then boil the yeast and zoom to the catalase molecule to see why it stops.' },
+  '/labs/plant-pigments': {
+    description: 'Paper chromatography in a 3D virtual lab: separate spinach pigments on a paper strip, measure each band\'s Rf, then zoom into the paper and to the molecules to see why they travel different distances.' },
   '/nodes': {
     description: 'All of Bio 101 as one interactive map: how the concepts connect, from molecules to cells to organisms and ecosystems.' },
   '/labs':
