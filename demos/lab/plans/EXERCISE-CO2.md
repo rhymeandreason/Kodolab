@@ -231,10 +231,10 @@ Each a Scene (Arch. §2) bound to lab state. Calf (`calf/patient.js`, `capillary
 | Goggles | `goggles` | |
 | BTB liquid colour | **needed**: `setPH()` on a liquid with a BTB curve | not a prop; a liquid mode |
 | Drinking straw with hole | **needed** | bubble emitter at the tip; PropsWishlist lists straw only as a substitute |
-| Handheld stopwatch | **needed** (PropsWishlist §1 Measuring) | |
+| Handheld stopwatch | built: `stopwatch` | |
 | Colour reference card | **needed** | BTB swatches; like `phstrips` chart |
 | Human figure | **needed** | rest / exercise / recover poses, breathing; calf uses art frames, a 3D figure is open (§11) |
-| Heart rate / CO₂ sensor + datalogger | **needed** (PropsWishlist §1 Bench apparatus) | optional advanced kit |
+| Heart rate / CO₂ sensor + datalogger | **needed** (PropsWishlist §5 Later) | optional advanced kit |
 | Bubbles in liquid | **needed** as a shared effect | also yeast, leaf disks |
 
 ---

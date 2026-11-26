@@ -187,10 +187,10 @@ Explainer content can come from `demos/fermentation-lab.html` (ethanol branch) a
 | Prop | Exists (catalog key) / needed | Notes |
 | --- | --- | --- |
 | Erlenmeyer flask | `erlenmeyer`, `erlenmeyer125/500` | balloon over the neck; the bottle unit |
-| Plastic drink bottle 500 mL | **needed** | home version; PropsWishlist §3 substitute |
+| Plastic drink bottle 500 mL | **needed** | home version; PropsWishlist §2 substitute |
 | Balloon | **needed** | `setVolume(mL)`, latex P-V shape, `leak`, `setTaped()`; neck anchor |
 | Gas syringe 100 mL | **needed** | glass, graduated, plunger driven by gas; `syringe` is 10 mL liquid |
-| Stopper with delivery tube + tubing | **needed** | PropsWishlist §1 Separation |
+| Stopper with delivery tube + tubing | built: `stopper` (holes: 1) + `glasstubing`, `rubbertubing` | |
 | Fermentation (Smith) tube / Durham tube | **needed** | gas column `setGas(mL)` |
 | Yeast jar | `yeastjar` | |
 | Sugar jars | **needed as ingredients** | glucose, sucrose, lactose, maltose, (galactose, starch, sweetener) in `props/ingredients.js`, distinct colours |
@@ -206,7 +206,7 @@ Explainer content can come from `demos/fermentation-lab.html` (ethanol branch) a
 | Tape, marker | `tape`, `marker` | seal balloon, code labels |
 | Timer | `timer` | |
 | Microscope, slide, coverslip | `microscope`, `slide`, `coverslip` | viability count |
-| CO₂ sensor + datalogger | **needed** (PropsWishlist §1 Bench apparatus) | optional advanced apparatus |
+| CO₂ sensor + datalogger | **needed** (PropsWishlist §5 Later) | optional advanced apparatus |
 
 ---
 

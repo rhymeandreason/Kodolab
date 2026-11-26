@@ -42,21 +42,7 @@ Send the human a contact sheet tiled from those thumbnails: `montage -label '%t'
 
 Tell the human what to open in Safari (`props.html#<key>` and which slider to drag) and what still looks off. Remove what was built from the lists below.
 
-## 1. School bench staples
-
-What every school prep room has that the library lacks.
-
-| Area | Props |
-|---|---|
-| Measuring | spring scale (newton meter), kitchen scale, red and blue litmus paper, stopwatch, hand lens, caliper |
-| Volume | pipette pump (green 10 mL, blue 2 mL), graduated plastic transfer pipettes (1 and 3 mL) |
-| Heating | crucible and lid on a clay triangle, evaporating dish, round-bottom flask, boiling chips, test-tube brush, electric kettle |
-| Separation | Büchner funnel on a filter flask with vacuum hose, separatory funnel, stoppers with one or two holes, glass and rubber tubing, side-arm flask |
-| Biology bench | dissection tray (wax bottom) with T-pins, cork borer set, prepared-slide box, depression slide, lens paper, immersion oil, culture tube with cap, germination tray, staining rack, lab notebook (open, handwriting) |
-| Molecular | swing-bucket centrifuge for 15 / 50 mL tubes, rocker / shaker, light box |
-| Room and safety | sink with gooseneck tap, gas tap, eyewash station, apron or lab coat on a hook, broken-glass box, sharps bin, biohazard bag, spill kit, fridge front |
-
-## 2. Props the first-year labs need
+## 1. Props the first-year labs need
 
 Each roadmap lab, and what its bench needs that doesn't exist yet. Labs already built are left out.
 
@@ -81,7 +67,7 @@ Each roadmap lab, and what its bench needs that doesn't exist yet. Labs already 
 | Daphnia heart rate | Daphnia in a depression slide, ice and warm water for temperature |
 | Almost made the list | Gram-stain set, kombucha jar with SCOBY, microplastics filter funnel, pillbug choice chamber |
 
-## 3. Household substitutes
+## 2. Household substitutes
 
 So a lab can run at home or in a classroom with a small budget. Each could be a `variant` of the lab item, or a table a lab reads to swap its bench.
 
@@ -105,7 +91,7 @@ So a lab can run at home or in a classroom with a small budget. Each could be a 
 
 The household props these need: mason jar, measuring cups and spoons, 500 mL and 2 L water bottles, balloon, egg carton, ice-cube tray, saucepan, kettle, picnic cooler, salad spinner, phone, and grocery bottles (vinegar, food colouring, red cabbage), salt shaker.
 
-## 4. Sizes still to add
+## 3. Sizes still to add
 
 The containers have their sizes. These still don't:
 
@@ -114,7 +100,7 @@ The containers have their sizes. These still don't:
 * cup, bowl and jar volumes
 * tube rack hole sizes that follow the test-tube `od`
 
-## 5. Unbuilt variants of built props
+## 4. Unbuilt variants of built props
 
 Variants that are listed as planned but not built:
 
@@ -123,7 +109,7 @@ Variants that are listed as planned but not built:
 * **Equipment:** colorimeter, grow light, clip lamp with a colour filter, blue light with an amber viewer
 * **Effects** a prop needs to look right: a meniscus on the shared liquid, colour change in a liquid, dye spreading through agar or water, condensation fogging glass
 
-## 6. Later
+## 5. Later
 
 Ideas from [LabsWishlist.md](LabsWishlist.md)'s pools that no first-year lab needs yet; the lab rows there have the detail.
 

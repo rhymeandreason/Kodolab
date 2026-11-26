@@ -59,3 +59,13 @@ export { makeScissors, makeRazorBlade, makeProbe, makeMarker, makeSwab, makeToot
 export { makeMortarPestle, makeWeighBoat, makePasteurPipette, makeStirBar, makeStirBarRetriever } from './props/benchtools.js';
 export { makeVortex, makeStirHotPlate, makePhMeter, makeHeatBlock } from './props/instruments.js';
 export { makeIncubator, makeThermalCycler } from './props/cabinets.js';
+export { makeSink, makeGasTap, makeFridge, makeCoatHook } from './props/room.js';
+export { makeEyewash, makeBrokenGlassBox, makeSharpsBin, makeBiohazardBag, makeSpillKit, drawBiohazard } from './props/safety.js';
+export { makeCrucible, makeClayTriangle, makeEvaporatingDish, makeBuchnerFunnel } from './props/porcelain.js';
+export { makeFilterFlask, makeVacuumHose, makeGlassTubing, makeRoundFlask, makeCorkRing, makeSeparatoryFunnel, makeStopper, makeBoilingChips, STOPPER_SIZES } from './props/separation.js';
+export { makeSpringScale, makeKitchenScale, makeStopwatch, makeCaliper, makeHandLens } from './props/gauges.js';
+export { makePipettePump, makeTransferPipette, makeLitmusVial, makeLitmusStrip } from './props/transfer.js';
+export { makeSwingCentrifuge } from './props/centrifuge.js';
+export { makeRocker, makeOrbitalShaker, makeLightBox, makeKettle, makeTubeBrush, makePrism } from './props/benchgear.js';
+export { makeDissectionTray, makeTPin, makeCorkBorer, makeCorkBorerSet, BORER_SIZES, makeDepressionSlide, makeLensPaper, makeImmersionOil } from './props/dissection.js';
+export { makeSlideBox, makeCultureTube, CULTURE_SIZES, makeGerminationTray, makeStainingRack, makeLabNotebook } from './props/biobench.js';
