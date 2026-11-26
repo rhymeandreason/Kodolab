@@ -98,7 +98,7 @@ export function createZoom(stage, { levels, getT, getStep, onChange = () => {}, 
   worlds.lab.insetCam = new THREE.PerspectiveCamera(36, 1, 0.5, 900);
   worlds.lab.bg = new THREE.Color(INSET_BG.lab);
   const live = () => DEEP.filter((k) => ready[k]);
-  function setupWorld(k, world) {
+  function setupWorld(k, world, eager) {
     const w = worlds[k] = Object.assign(world, { key: k });
     w.insetCam = new THREE.PerspectiveCamera(36, 1, w.near || 0.1, w.far || 500);
     w.bg = new THREE.Color(INSET_BG[k]);
@@ -108,7 +108,8 @@ export function createZoom(stage, { levels, getT, getStep, onChange = () => {}, 
       enableDamping: true, dampingFactor: 0.08, minDistance: w.minDist, maxDistance: w.maxDist,
       enabled: false, rotateSpeed: 0.7, zoomSpeed: 0.9, panSpeed: 0.8, screenSpacePanning: true,
     });
-    const v = viewFor(w);
+    // eager worlds are built inside createZoom, before the caller's getStep can run; onStep aligns them
+    const v = eager ? w.views[0] : viewFor(w);
     w.camera.position.copy(v.pos);
     w.controls.target.copy(v.target);
     w.controls.update();
@@ -463,7 +464,7 @@ export function createZoom(stage, { levels, getT, getStep, onChange = () => {}, 
     renderer.autoClear = true;
   }
 
-  levels.forEach((l) => { if (typeof l.world !== 'function') setupWorld(l.key, l.world); });
+  levels.forEach((l) => { if (typeof l.world !== 'function') setupWorld(l.key, l.world, true); });
   stage.onFirstFrame(bringUp);
   stage.onResize(resize);
   stage.setRender(render);
