@@ -8,8 +8,8 @@ and so do Photosynthesis and Strawberry. Ecoli (about 1 unit = 5.5 cm), EggLab a
 stylized units, so their props need rescaling to real sizes. The defaults below are real-world sizes.
 
 **Legend.** ✅ already in `Lab/props` (built from Photosynthesis or Strawberry) · ◐ in Lab, but other
-prototypes have variants to merge in · blank = not built yet. This file is the spec; for what's built,
-[CATALOG.md](CATALOG.md) has the up-to-date status. Each section's props live in one file
+prototypes have variants to merge in · blank = not built yet. This file is the original spec from the prototypes.
+`props.html` shows what is built, and [PropsWishlist.md](PropsWishlist.md) is what to build next. Each section's props live in one file
 in `Lab/props/` (see the Conventions table in the README).
 
 **Conventions for every prop** (Lab already follows these):

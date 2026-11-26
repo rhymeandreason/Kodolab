@@ -7,7 +7,6 @@ The reference for `demos/lab/`: every bench lab, the shortcuts and quirks worth 
 | Doc | What it holds |
 | --- | --- |
 | [PropsWishlist.md](PropsWishlist.md) | what to build next: school staples, props the roadmap labs need, household substitutes, sizes, fixes |
-| [CATALOG.md](CATALOG.md) | the build status of every planned prop, effect and engine |
 | [PROPS.md](PROPS.md) | the original prop spec, taken from the prototypes |
 | [plans/ROADMAP.md](plans/ROADMAP.md) | which labs to build and in what order; MICRO, HISTORIC, HOW-DO-WE-KNOW, QUESTIONS, DESIGN-MODE and PROPS-COVERAGE in `plans/` are the pools it picks from |
 | `props/catalog.js` | every built prop's call, origin, anchors and setters, read by `gallery.html` and `props.html` |

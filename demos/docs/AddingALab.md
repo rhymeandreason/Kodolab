@@ -155,7 +155,7 @@ Its text is `intro` in `text.js`, built by `page.js` before any module loads, so
 
 ## 8. Props
 
-Reuse first: `lab/gallery.html` shows every prop, and `lab/props.html#<key>` one at a time with its sliders. **For a prop's call, origin, anchors and state setters, read its entry in `props/catalog.js`, not its source**; `PROPS.md` is the spec for new props and `CATALOG.md` the build status of every planned one. A new prop:
+Reuse first: `lab/gallery.html` shows every prop, and `lab/props.html#<key>` one at a time with its sliders. **For a prop's call, origin, anchors and state setters, read its entry in `props/catalog.js`, not its source**; `lab/PropsWishlist.md` is what to build next, and how. A new prop:
 
 1. goes in its category file in `lab/props/`, even if only this lab uses it, so the next lab finds it. Start a new file when one passes about 300 lines
 2. is exported from `lab/lab.js`

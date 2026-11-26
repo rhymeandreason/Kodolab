@@ -2,7 +2,7 @@
 
 What to build and in what order, so the site launches as a resource teachers can rely on. The other
 docs catalog what *could* be built; this one picks. For details on any lab or prop, see
-[CATALOG.md](../CATALOG.md) and the docs it links to.
+[PropsWishlist.md](../PropsWishlist.md) and the docs it links to.
 
 ---
 

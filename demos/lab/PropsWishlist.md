@@ -1,6 +1,6 @@
 # Props wishlist
 
-What to build next for the bench library, in priority order. [CATALOG.md](CATALOG.md) is the full status of every planned prop; this file is the short list, drawn from it, from [ROADMAP.md](plans/ROADMAP.md)'s first-year labs, and from what a school lab actually stocks.
+What to build next for the bench library, in priority order: the one doc to build from. What is already built is `props.html` (every prop, its call, anchors and sliders) and `props/catalog.js` behind it. The lists here come from [ROADMAP.md](plans/ROADMAP.md)'s first-year labs, from what a school lab actually stocks, and from the pools in `plans/`, which hold the detail for each idea.
 
 ## How props get built
 
@@ -85,7 +85,7 @@ The containers have their sizes. These still don't:
 * cup, bowl and jar volumes
 * tube rack hole sizes that follow the test-tube `od`
 
-## 5. Partial props, from CATALOG.md
+## 5. Unbuilt variants of built props
 
 Variants that are listed as planned but not built:
 
@@ -98,4 +98,25 @@ Variants that are listed as planned but not built:
 
 * The balance's mauve default renders pink, close to the pH meter's rose.
 * The 10 mL volumetric flask's stopper head looks large for its bulb.
-* CATALOG.md's status column is stale for props built since it was written: scalpel, forceps, water bath, microscope, balance, agar plate and others still show 🧪 or blank.
+
+## 7. Later
+
+Ideas from the planning pools that no first-year lab needs yet. The pool in brackets has the detail: MICRO, HISTORIC, QUESTIONS, DESIGN-MODE, RESPIRATION-HISTORY, HOW-DO-WE-KNOW and PROPS-COVERAGE, all in `plans/`.
+
+**Settings.** Period rooms: a 17th-century study, a 19th-century lab, a 1950s lab (HISTORIC). Outdoor scenes: garden patch, woods, tide pool, stream, island, field with quadrats (PROPS-COVERAGE, HISTORIC, DESIGN-MODE). Shelves that hold experiment units (DESIGN-MODE).
+
+**Bench apparatus.** Bell jar; flat "lollipop" flask (Calvin); respirometer; potometer; choice chamber; Winogradsky column; agar cubes soaking in dye; filter funnel for water samples; food colouring bottle; shoebox maze; vase with cut stems; terrarium and fish bowl; plastic bottle cut open; paper bag with fruit; peat pot, hydroponic net cup, burial pot with sample tags; seed packet; soil, compost bag and bin; watering can; velvet stamp for replica plating; metal-plate DNA model; aquarium pump and air stone; kitchen appliance fronts (microwave, stove, fridge); test strips (glucose, rapid test); UV-colour beads; sensor probes and datalogger (CO₂, O₂, temperature, heart rate, soil moisture, light); microcontroller with breadboard, muscle sensor pads, multimeter; Geiger counter; Hooke's and Leeuwenhoek's microscopes, paper microscope, phone adapter.
+
+**Historical apparatus** (HISTORIC, RESPIRATION-HISTORY, HOW-DO-WE-KNOW). Miller–Urey spark apparatus, X-ray diffraction setup, ice calorimeter, Warburg manometer, spectroscope with absorption bands, flash lamp with oxygen electrode, laser trap, patch pipette.
+
+**Organisms and specimens.** Seedlings (bean, radish, grass, duckweed, celery taking up dye, grass bending to light); corn ear with kernel ratios; Acetabularia; crawlers (pillbugs, mealworms, ants, earthworms); swimmers (planaria, Daphnia, brine shrimp, guppies); dissection specimens (earthworm, frog); owl pellet; peppered moths, finches, sea stars; embryos (frog, sea urchin, zebrafish); muscle samples; glowing jellyfish; bread mould; mycelium block; SCOBY; sourdough starter; glowing dinoflagellate flask; slime mould in a maze.
+
+**Microscope field and cell scale** (MICRO). Eyepiece modes: darkfield, phase, fluorescence. Specimen generators: onion epidermis, cheek cells, leaf section, stomata, Elodea, blood smear, Gram stain, yeast, pond water. Cell bodies: animal, yeast, red blood cell, neuron, guard cells, Paramecium, sperm and egg, muscle cell. Organelles: chloroplast, mitochondrion, ER, Golgi, lysosomes, starch grains; cell walls (plant, Gram positive and negative); xylem, villi, synapse; virus and phage; hyphae; biofilm.
+
+**Molecule scale** (MICRO, HISTORIC). DNA ladder, supercoil, fragments, old and new strands; mRNA and primers; enzymes with active sites (amylase, lactase, protease, bromelain, luciferase), antibodies; cholesterol, liposomes; glucose, starch with iodine, ATP, dyes; polymer chains (starch, cellulose, collagen, agarose mesh, plastics); crystal lattices; isotope labels.
+
+**Effects.** Dye spreading, solvent front, fog and condensation, sparks, light beam and spectrum, X-ray diffraction pattern.
+
+**Overlays** (MICRO, DESIGN-MODE). Labels with leader lines, concentration heatmap, flow arrows, molecule counter, cutaway, scale bar on the zoom ladder, ghosting, live graphs, predicted vs actual, bar chart of intermediates, signal traces, molecule cards, blind labels.
+
+**Engines** (MICRO, QUESTIONS, HISTORIC, DESIGN-MODE). Days-long timeline; molecule swarm with membrane, reaction and binding rules; drift through a gel mesh; polymer breakdown; crystals dissolving; wicking; growth and division; biofilm growth; microbe communities; swimmers and crawlers; inheritance; populations over generations; isotope tracking; pathway puzzle; sequence puzzles and trees; image averaging; experiment-set layout with variability and truth models; design worksheet, data tables and tests.
