@@ -7,7 +7,8 @@
        ?lab=<folder> runs <folder>/still.js if the lab has one, else its intro-art.js, so the card
        shows the intro card's prop unless a lab says otherwise. A still.js draws into .intro-art
        the same way intro-art.js does (createPropArt), e.g. three bottles where the intro has one.
-       tools/bake-lab-still.js drives this headless and writes media/components/lab-<slug>.webp. -->
+       tools/bake-lab-still.js drives this headless and writes media/components/lab-<slug>.webp.
+       ?box=WxH draws in another box: tools/bake-intro-art.js bakes a square intro card image. -->
   <script src="page.js"></script>  <!-- the import map; no data-text, no chrome -->
   <style>
     html, body { margin: 0; background: transparent; }
@@ -19,6 +20,8 @@
   <script type="module">
     const lab = new URLSearchParams(location.search).get('lab');
     if (!/^[a-z0-9-]+$/.test(lab || '')) throw new Error('still.html: ?lab=<folder>');
+    const size = /^(\d+)x(\d+)$/.exec(new URLSearchParams(location.search).get('box') || '');
+    if (size) Object.assign(document.querySelector('.intro-art').style, { width: size[1] + 'px', height: size[2] + 'px' });
     try { await import(`./${lab}/still.js`); }
     catch (e) {
       if (!/failed to fetch|import/i.test(e.message)) throw e;
