@@ -42,15 +42,16 @@ export function makeIncubator(mat, { color = toLinear('#eef1f4'), accent = toLin
   const body = mat.make.solid(color, 0.38, { metalness: 0.15 }), trim = mat.make.solid(accent, 0.42);
   const add = (geo, m, x, y, z, o) => { const b = mesh(geo, m, o); b.position.set(x, y, z); g.add(b); return b; };
   const DB = ZF - ZB, ZC = (ZF + ZB) / 2;
-  add(rbox(W, T, DB, 0.6), body, 0, FOOT, ZC);
+  // the floor and back sit a hair inside the side walls: shared faces flicker
+  add(rbox(W - 0.08, T, DB - 0.08, 0.6), body, 0, FOOT + 0.03, ZC);
   add(rbox(T, HC - FOOT, DB, 0.6), body, -W / 2 + T / 2, FOOT, ZC);
   add(rbox(T, HC - FOOT, DB, 0.6), body, W / 2 - T / 2, FOOT, ZC);
-  add(rbox(W - 2 * T + 0.2, HC - FOOT, T, 0.3), body, 0, FOOT, ZB + T / 2);
+  add(rbox(W - 2 * T + 0.2, HC - FOOT - 0.06, T, 0.3), body, 0, FOOT + 0.03, ZB + T / 2 + 0.04);
   add(rbox(W, H - HC, 45, 1.0), trim, 0, HC, 0);
   feet(mat, g, W / 2 - 4, 18, FOOT, 1.2);
 
   // chamber: a steel liner seen from inside (its front face culls away)
-  const CW = W - 2 * T - 0.1, CY0 = FOOT + T, CH = HC - CY0 - 0.05, CZ0 = ZB + T + 0.05, CD = ZF - CZ0;
+  const CW = W - 2 * T - 0.1, CY0 = FOOT + T + 0.04, CH = HC - CY0 - 0.05, CZ0 = ZB + T + 0.09, CD = ZF - CZ0;
   const steel = mat.make.standard({ color: toLinear('#cfd5db'), metalness: 0.55, roughness: 0.32, side: THREE.BackSide });
   add(new THREE.BoxGeometry(CW, CH, CD), steel, 0, CY0 + CH / 2, CZ0 + CD / 2, { cast: false });
 
