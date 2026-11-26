@@ -21,7 +21,12 @@
  * A world: { scene, views: [{ pos, target }], labels: [{ text, sub?, anchor(), show(t) }],
  *   interactives: [{ root, info(t) → { title, text }, priority? }], update(t, time),
  *   fov?, near?, far?, minDist?, maxDist?, insetBg?(bg) → THREE.Color,
- *   cue?(t) → { text, note?, mark? } | null }.
+ *   cue?(t) → { text, note?, mark? } | null, loaded?: Promise }.
+ * Pass `world: () => createCell(stage.env)`, a function, so the level is built after the bench
+ * has drawn its first frame instead of holding it up. Either way a level's shaders compile in the
+ * background before its circle draws; `loaded` (resolving once fetched data is in the scene) makes
+ * that wait for the meshes the data builds. Until then its circle is its flat colour and
+ * zoom.go(key) waits for it. zoom.worlds[key] is undefined until the level is built.
  * cue(t) is what is happening at this level now, shown as Watch's caption while it is the main
  * view. mark names one of its labels by key (or text, if it has no key): that tag is spotlit
  * while the cue is up, the others dim. A world's labels: [{ key?, text, sub?, anchor(), show(t) }].
@@ -85,40 +90,57 @@ export function createZoom(stage, { levels, getT, getStep, onChange = () => {}, 
   const listeners = [onChange];
 
   /* ---------- worlds ---------- */
+  /* worlds[k] exists once built; ready[k] once its shaders have compiled. Until then its circle is
+     its flat colour, it is not updated, and go(k) waits (wanted) for it. */
   const worlds = { lab: { key: 'lab', scene: stage.scene, camera: stage.camera, controls: stage.controls, views: null } };
-  levels.forEach((l) => { worlds[l.key] = Object.assign(l.world, { key: l.key }); });
-  for (const k of ORDER) {
-    const w = worlds[k];
-    w.insetCam = new THREE.PerspectiveCamera(36, 1, k === 'lab' ? 0.5 : (w.near || 0.1), k === 'lab' ? 900 : (w.far || 500));
+  const ready = { lab: true };
+  let wanted = null;
+  worlds.lab.insetCam = new THREE.PerspectiveCamera(36, 1, 0.5, 900);
+  worlds.lab.bg = new THREE.Color(INSET_BG.lab);
+  const live = () => DEEP.filter((k) => ready[k]);
+  function setupWorld(k, world) {
+    const w = worlds[k] = Object.assign(world, { key: k });
+    w.insetCam = new THREE.PerspectiveCamera(36, 1, w.near || 0.1, w.far || 500);
     w.bg = new THREE.Color(INSET_BG[k]);
-    if (k === 'lab') continue;
     w.camera = new THREE.PerspectiveCamera(w.fov || 38, 1, w.near || 0.1, w.far || 500);
     w.controls = new OrbitControls(w.camera, canvas);
     Object.assign(w.controls, {
       enableDamping: true, dampingFactor: 0.08, minDistance: w.minDist, maxDistance: w.maxDist,
       enabled: false, rotateSpeed: 0.7, zoomSpeed: 0.9, panSpeed: 0.8, screenSpacePanning: true,
     });
-    w.camera.position.copy(w.views[0].pos);
-    w.controls.target.copy(w.views[0].target);
+    const v = viewFor(w);
+    w.camera.position.copy(v.pos);
+    w.controls.target.copy(v.target);
     w.controls.update();
     w.controls.addEventListener('start', () => { if (active === k) w.tween = null; });
-    w.labelEls = [];
+    w.labelEls = w.labels.map((L) => {
+      const el = document.createElement('div');
+      el.className = 'zoom-tag';
+      const sub = typeof L.sub === 'function' ? L.sub() : L.sub;
+      el.innerHTML = `<div class="zt-inner"><div class="zt-pill"><b>${L.text}</b>${sub ? `<small>${sub}</small>` : ''}</div><div class="zt-stem"></div></div><div class="zt-dot"></div>`;
+      if (typeof L.sub === 'function') { L.subEl = el.querySelector('small'); L.subText = sub; }
+      labelLayer.appendChild(el);
+      return el;
+    });
+    w.interactives.forEach((it) => { it.root.userData.interactive = it; });
+    sizeCam(k);
   }
   const viewFor = (w) => w.views[clamp(getStep(), 0, w.views.length - 1)];
 
   /* ---------- sizing: same free area as the bench (stage.insets) ---------- */
-  function resize(W, H) {
+  function sizeCam(k, W = window.innerWidth, H = window.innerHeight) {
     const i = stage.insets();
-    for (const k of DEEP) {
-      const cam = worlds[k].camera;
-      cam.aspect = W / H;
-      // widen the vertical FOV on narrow / portrait screens so the scene still fits
-      const base = THREE.MathUtils.degToRad(worlds[k].fov || 38);
-      const widen = Math.pow(Math.max(1, 1.3 / cam.aspect), 0.75);
-      cam.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(base / 2) * widen));
-      cam.setViewOffset(W, H, ((i.right || 0) - (i.left || 0)) / 2, ((i.bottom || 0) - (i.top || 0)) / 2, W, H);
-      cam.updateProjectionMatrix();
-    }
+    const cam = worlds[k].camera;
+    cam.aspect = W / H;
+    // widen the vertical FOV on narrow / portrait screens so the scene still fits
+    const base = THREE.MathUtils.degToRad(worlds[k].fov || 38);
+    const widen = Math.pow(Math.max(1, 1.3 / cam.aspect), 0.75);
+    cam.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(base / 2) * widen));
+    cam.setViewOffset(W, H, ((i.right || 0) - (i.left || 0)) / 2, ((i.bottom || 0) - (i.top || 0)) / 2, W, H);
+    cam.updateProjectionMatrix();
+  }
+  function resize(W, H) {
+    for (const k of DEEP) if (worlds[k]) sizeCam(k, W, H);
     overlayCam.right = W; overlayCam.top = H; overlayCam.updateProjectionMatrix();
     const pr = renderer.getPixelRatio();
     insets.forEach((ins) => {
@@ -179,19 +201,31 @@ export function createZoom(stage, { levels, getT, getStep, onChange = () => {}, 
   const others = () => ORDER.filter((k) => k !== active);
   /* On r155+ a circle (a linear render target) and the full screen are different shader
      variants, so the first time a level fills the screen, or the bench shrinks into a circle,
-     every material compiles then: a stall of most of a second. Compile both up front, in the
-     background where the browser can (KHR_parallel_shader_compile). */
-  function warm() {
-    if (LEGACY || !renderer.compileAsync) return;
+     every material compiles then: a stall of most of a second. Compile both in the background
+     where the browser can (KHR_parallel_shader_compile). */
+  function compile(w) {
+    if (LEGACY || !renderer.compileAsync) return Promise.resolve();
     const prev = renderer.getRenderTarget();
-    ORDER.forEach((k) => {
-      const w = worlds[k];
-      renderer.setRenderTarget(null); renderer.compileAsync(w.scene, w.camera);
-      renderer.setRenderTarget(insets[0].rt); renderer.compileAsync(w.scene, w.insetCam);
-    });
+    renderer.setRenderTarget(null); const a = renderer.compileAsync(w.scene, w.camera);
+    renderer.setRenderTarget(insets[0].rt); const b = renderer.compileAsync(w.scene, w.insetCam);
     renderer.setRenderTarget(prev);
+    return Promise.all([a, b]).catch(() => {});
   }
-  stage.onFirstFrame(warm);
+  const idle = () => new Promise((r) => (window.requestIdleCallback ? requestIdleCallback(() => r(), { timeout: 400 }) : setTimeout(r, 50)));
+  /* After the bench's first frame: build the deferred levels one at a time, wait for any data a
+     world says it is loading (world.loaded), compile, then let its circle draw. */
+  async function bringUp() {
+    compile(worlds.lab);
+    for (const l of levels) {
+      if (!worlds[l.key]) { await idle(); setupWorld(l.key, l.world()); }
+      const w = worlds[l.key];
+      if (w.loaded) await Promise.resolve(w.loaded).catch(() => {});
+      await compile(w);
+      ready[l.key] = true;
+      if (wanted === l.key) { wanted = null; go(l.key, wantedAt); }
+    }
+  }
+  let wantedAt = null;
   function refreshInsets() {
     const ai = ORDER.indexOf(active);
     others().forEach((k, i) => {
@@ -216,7 +250,7 @@ export function createZoom(stage, { levels, getT, getStep, onChange = () => {}, 
 
   /* ---------- cameras follow the step (cell, molecule) ---------- */
   function onStep() {
-    for (const k of DEEP) {
+    for (const k of live()) {
       const w = worlds[k], v = viewFor(w);
       w.tween = { fp: w.camera.position.clone(), ft: w.controls.target.clone(), tp: v.pos.clone(), tt: v.target.clone(), t: 0, dur: 1.6 };
     }
@@ -234,7 +268,9 @@ export function createZoom(stage, { levels, getT, getStep, onChange = () => {}, 
   /* ---------- the lens transition (from the original) ---------- */
   const lens = $('#zoomLens');
   function go(to, origin) {
-    if (transition || to === active || !worlds[to]) return;
+    if (!ORDER.includes(to)) return;
+    if (!ready[to]) { wanted = to; wantedAt = origin; return; }
+    if (transition || to === active) return;
     const from = worlds[active];
     origin = origin || { x: window.innerWidth / 2, y: window.innerHeight / 2 };
     transition = {
@@ -298,18 +334,6 @@ export function createZoom(stage, { levels, getT, getStep, onChange = () => {}, 
 
   /* ---------- labels in the cell and molecule views (names only) ---------- */
   const labelLayer = $('#zoomLabels');
-  for (const k of DEEP) {
-    const w = worlds[k];
-    w.labelEls = w.labels.map((L) => {
-      const el = document.createElement('div');
-      el.className = 'zoom-tag';
-      const sub = typeof L.sub === 'function' ? L.sub() : L.sub;
-      el.innerHTML = `<div class="zt-inner"><div class="zt-pill"><b>${L.text}</b>${sub ? `<small>${sub}</small>` : ''}</div><div class="zt-stem"></div></div><div class="zt-dot"></div>`;
-      if (typeof L.sub === 'function') { L.subEl = el.querySelector('small'); L.subText = sub; }
-      labelLayer.appendChild(el);
-      return el;
-    });
-  }
   const _v = new THREE.Vector3();
   function caption() {
     if (active === 'lab' || transition) return null;
@@ -320,7 +344,7 @@ export function createZoom(stage, { levels, getT, getStep, onChange = () => {}, 
     const W = window.innerWidth, H = window.innerHeight;
     const cue = caption(), mark = cue && cue.mark;
     labelLayer.classList.toggle('marking', !!mark);
-    for (const k of DEEP) {
+    for (const k of live()) {
       const w = worlds[k];
       w.labels.forEach((L, i) => {
         const el = w.labelEls[i];
@@ -342,7 +366,6 @@ export function createZoom(stage, { levels, getT, getStep, onChange = () => {}, 
   const ray = new THREE.Raycaster();
   const mouse = new THREE.Vector2(-9, -9);
   let pointer = null, needPick = false;
-  for (const k of DEEP) worlds[k].interactives.forEach((it) => { it.root.userData.interactive = it; });
   const shown = (o) => { while (o) { if (!o.visible) return false; o = o.parent; } return true; };
   const itemOf = (o) => { while (o) { if (o.userData.interactive) return o.userData.interactive; o = o.parent; } return null; };
   function pick() {
@@ -389,9 +412,9 @@ export function createZoom(stage, { levels, getT, getStep, onChange = () => {}, 
   function update(dt) {
     time += dt;
     const t = getT();
-    DEEP.forEach((k) => worlds[k].update(t, time));
+    live().forEach((k) => worlds[k].update(t, time));
     updateTransition(dt);
-    for (const k of DEEP) {
+    for (const k of live()) {
       updateTween(worlds[k], dt);
       if (active === k && !transition) worlds[k].controls.update();
     }
@@ -407,6 +430,14 @@ export function createZoom(stage, { levels, getT, getStep, onChange = () => {}, 
   function render() {
     others().forEach((k, i) => {
       const w = worlds[k], ins = insets[i];
+      if (!ready[k]) {   // its flat colour until it is ready
+        ins.mat.uniforms.uBg.value.set(INSET_BG[k]);
+        const clear = renderer.getClearColor(new THREE.Color()), clearA = renderer.getClearAlpha();
+        renderer.setClearColor(0x000000, 0);
+        renderer.setRenderTarget(ins.rt); renderer.clear();
+        renderer.setClearColor(clear, clearA);
+        return;
+      }
       positionInsetCam(w);
       const bg = w.scene.background, ibg = w.insetBg ? w.insetBg(w.bg) : w.bg;
       if (LEGACY) w.scene.background = ibg;
@@ -428,6 +459,8 @@ export function createZoom(stage, { levels, getT, getStep, onChange = () => {}, 
     renderer.autoClear = true;
   }
 
+  levels.forEach((l) => { if (typeof l.world !== 'function') setupWorld(l.key, l.world); });
+  stage.onFirstFrame(bringUp);
   stage.onResize(resize);
   stage.setRender(render);
   document.body.dataset.scale = active;

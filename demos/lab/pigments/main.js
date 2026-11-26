@@ -104,8 +104,8 @@ function zoomState() {
 }
 const zoom = createZoom(stage, {
   levels: [
-    { key: 'paper', world: createPaper(stage.env), name: T.levels.paper.name, meta: T.levels.paper.meta, bg: '#f4f1e8' },
-    { key: 'mol', world: createMolecule(stage.env), name: T.levels.mol.name, meta: T.levels.mol.meta, bg: '#eef1ea' },
+    { key: 'paper', world: () => createPaper(stage.env), name: T.levels.paper.name, meta: T.levels.paper.meta, bg: '#f4f1e8' },
+    { key: 'mol', world: () => createMolecule(stage.env), name: T.levels.mol.name, meta: T.levels.mol.meta, bg: '#eef1ea' },
   ],
   getT: zoomState,
   getStep: () => (lesson ? Math.min(lesson.step, STEPS.length) : 0),

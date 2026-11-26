@@ -415,7 +415,7 @@ export function createMolecule(env) {
     buildSolvent();
     S.ready = true;
   }
-  Promise.all([
+  const loaded = Promise.all([
     fetch(COF).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); }),
     CLASSIC.filter(([k]) => !has(k)).reduce((p, [, src]) => p.then(() => loadClassic([src])), Promise.resolve()),
   ]).then(([c]) => build(c)).catch((e) => console.error('pigments molecule: could not build', e));
@@ -691,5 +691,5 @@ export function createMolecule(env) {
     }
   }
 
-  return { scene, update, labels, interactives, views, cue, fov: 26, near: 1, far: 2000, minDist: 30, maxDist: 520 };
+  return { scene, update, labels, interactives, views, cue, loaded, fov: 26, near: 1, far: 2000, minDist: 30, maxDist: 520 };
 }
