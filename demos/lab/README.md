@@ -1,23 +1,14 @@
 # Lab
 
-Shared pieces for 3D bench-lab simulations: stage, materials, props, clickable objects, and a lesson with Hands-on and Watch modes and a timeline you can step back and forth on. **Building a lab is `docs/AddingALab.md`**; this file is what the library does. **Which labs exist and their testing shortcuts: `LABS.md`.**
+Shared pieces for 3D bench-lab simulations: stage, materials, props, clickable objects, and a lesson with Hands-on and Watch modes and a timeline you can step back and forth on. **Building a lab is `docs/AddingALab.md`**; this file is what the library does. **`LABS.md` is the reference: which labs exist, their testing shortcuts, the prop docs and the plans.**
 
 Built here; the `Experiments/Lab` repo it came from is archived with the original prototypes the props were taken from.
 
-| | |
+| Bench | What it checks |
 | --- | --- |
-| `photosynthesis/photosynthesis-lab.html` | Floating leaf disks. The first lab, and the timed, scrubbable observation step |
-| `strawberry/strawberry-lab.html` | DNA extraction. Two zoom levels (a cell, the molecules) posed from one clock |
-| `ecoli/ecoli-lab.html` | Bacterial transformation with GFP. One zoom level, a UV step that darkens the room, results on the complete card |
-| `onion/onion-lab.html` | Onion root tip squash. The microscope view (`microscope.js`) with a cell counter, and cell-division/'s plant mitosis loaded on the lab's three (`kit.js`) |
-| `gel/gel-lab.html` | Gel electrophoresis: crime-scene DNA against three suspects. A micropipette, a watch step for the run, a blue-light box, a gel level where DNA reptates through agarose (posed from the run alone), and a panel that measures the ladder to size the bands |
-| `mendel/mendel-lab.html` | Mendel's peas: a hand cross, F₁ and F₂ grown on the bench, pods shelled into a sorting tray. Plants with growth (`props/plants.js`), and zoom levels posed from the plants' calendar |
 | `gallery.html` | every prop on one bench: the catalog, and the check that a change broke nothing |
 | `props.html` | one prop on a turntable with its size, anchors and state sliders. `props.html#syringe` |
 | `themes.html` | the colour themes side by side, with the UI in each |
-| [PROPS.md](PROPS.md), [CATALOG.md](CATALOG.md) | the prop spec, and the build status of every prop and effect |
-| [PropsWishlist.md](PropsWishlist.md) | what to build next: school staples, props the roadmap labs need, household substitutes, sizes, fixes |
-| `plans/` | which labs to build and why: [ROADMAP.md](plans/ROADMAP.md) picks; MICRO, HISTORIC, HOW-DO-WE-KNOW, QUESTIONS, DESIGN-MODE, PROPS-COVERAGE are the pools it picks from |
 
 ## The lesson UI
 

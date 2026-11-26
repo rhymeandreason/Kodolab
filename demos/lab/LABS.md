@@ -1,6 +1,16 @@
 # Labs: index and special cases
 
-Every bench lab in `demos/lab/`, and the shortcuts and quirks worth knowing when testing. `README.md` is what the library does; this is what each lab does differently.
+The reference for `demos/lab/`: every bench lab, the shortcuts and quirks worth knowing when testing, and the docs for props and plans. `README.md` is the library's technical detail.
+
+## Docs
+
+| Doc | What it holds |
+| --- | --- |
+| [PropsWishlist.md](PropsWishlist.md) | what to build next: school staples, props the roadmap labs need, household substitutes, sizes, fixes |
+| [CATALOG.md](CATALOG.md) | the build status of every planned prop, effect and engine |
+| [PROPS.md](PROPS.md) | the original prop spec, taken from the prototypes |
+| [plans/ROADMAP.md](plans/ROADMAP.md) | which labs to build and in what order; MICRO, HISTORIC, HOW-DO-WE-KNOW, QUESTIONS, DESIGN-MODE and PROPS-COVERAGE in `plans/` are the pools it picks from |
+| `props/catalog.js` | every built prop's call, origin, anchors and setters, read by `gallery.html` and `props.html` |
 
 ## Labs
 
@@ -20,7 +30,7 @@ Those with a short URL are rows in `lib/lessons.js`; the rest are not wired to t
 | Fruit Fly Genetics | `fly/fly-lab.html` | none | Morgan's white eye, crossed both ways: knock out stocks, sex flies under a stereo microscope, raise vials A and B, sort the F₁, cross A's F₁ in vial C, sort the F₂, then χ² and a Punnett square. Cell (X and Y in meiosis) and molecule (the White pump) zoom levels |
 | Plant Pigments | `pigments/pigments-lab.html` | /labs/plant-pigments | Paper chromatography of spinach: pencil line, coin over a leaf, strip hung in solvent, four bands part, R<sub>f</sub> measured in a panel. Paper (fibres) and molecule zoom levels |
 | DPIP Photosynthesis | `dpip/dpip-lab.html` | none | The Hill reaction: isolated spinach chloroplasts bleach blue DPIP in light. Five cuvettes, a spectrophotometer at 605 nm, readings every 5 minutes graphed. Chloroplast and molecule (PSII) zoom levels |
-| Juniper's Seizures | `calf/calf-lab.html` | none | Calf seizure case, drawn from frame art in `calf/art/`. Not in `README.md` |
+| Juniper's Seizures | `calf/calf-lab.html` | none | Calf seizure case, drawn from frame art in `calf/art/` |
 
 Benches: `gallery.html` (every prop), `props.html#<prop>` (one prop on a turntable), `themes.html` (colour themes).
 
@@ -40,7 +50,7 @@ Benches: `gallery.html` (every prop), `props.html#<prop>` (one prop on a turntab
 | Fruit Fly Genetics | Sort, count and question steps wait on the stereo view or the card, not the bench; Watch sorts for you. After 8 correct manual sorts, **Sort the rest** finishes a set. Flies are drawn once per session, so **restart** gives new counts. `stereo-test.html` and `levels-test.html` are its benches; `granule-card.html` mounts its molecule scene in a card |
 | Plant Pigments | The measure step waits on the panel's strip (click each band), the question on the card; Watch fills the table and skips the question. With the paper level open, the time-lapse slows while the front crosses its window. R<sub>f</sub> is drawn once per session, so **restart** gives new values. `levels-test.html` poses both zoom worlds. Its views are fitted at 1440x900 so Hands-on's target correction (`follow.js`) never fires there; on a smaller screen it may. Too much motion: `fitTargets: false` on `createFollowCam` (compare with `?fit=0`) |
 | DPIP Photosynthesis | The version is `model.js`'s `PROTOCOL`; cuvettes, steps and the words naming them derive from it. `?controls=dark,none` runs only the controls listed (`?controls=` none of them, which also drops the question). `?prep=ready` skips making the chloroplasts (blend, filter, boil, store) and starts with them on ice. `?lamp=desk` swaps the LED bar lamp behind the rack for the desk lamp. The panel's **Zoom shows** buttons pick which cuvette the zoom levels show; during a read step they follow the cuvette in the spectrophotometer. The question waits on the card; Watch skips it. Rates and readings are drawn once per session, so **restart** gives new data. `levels-test.html` poses both zoom worlds. Its views are fitted at 1440x900 so Hands-on's target correction (`follow.js`) never fires there; on a smaller screen it may. Too much motion: `fitTargets: false` on `createFollowCam` (compare with `?fit=0`) |
-| Juniper's Seizures | Not in `lessons.js` or `README.md`; status unknown |
+| Juniper's Seizures | Not in `lessons.js`; status unknown |
 
 ## Every lab
 
