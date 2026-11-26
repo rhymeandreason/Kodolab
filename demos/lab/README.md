@@ -34,7 +34,7 @@ Built here; the `Experiments/Lab` repo it came from is archived with the origina
 
 ### Watch camera
 
-`follow.js` takes every `stage.focus()` in Watch mode (`stage.setFocusFilter`). Hands-on plays each authored view, then slides the camera once if a target to click, label included, sits outside the free area (`stage.insets()`), so a view need not be framed for every screen. Too much motion in a lab: `createFollowCam(..., { fitTargets: false })`; `?fit=0` turns it off in any lab, to compare. Its Watch rules avoid nausea:
+`follow.js` takes every `stage.focus()` in Watch mode (`stage.setFocusFilter`). Hands-on plays each authored view, then slides the camera once if a target to click, label included, sits outside the free area (`stage.insets()`), so a view need not be framed for every screen. Too much motion in a lab: `createFollowCam(..., { fitTargets: false })`; `?fit=0` turns it off in any lab, to compare. `node tools/fit-views.js <lab>` walks every step at 1440x900 and prints each move with the view it settled on, to copy into the lab's `VIEWS`. Its Watch rules avoid nausea:
 
 * **One default zoom per lab** (`rig`). Normal moves only pan left and right, keeping the rig's height, distance and angle.
 * **Only named close-ups zoom in** (`special`). The next normal view zooms back out, unless it's in `keepClose` (a step between two close-ups, like Strawberry's 'spool').

@@ -56,8 +56,9 @@ const COIN_EDGE = Q(Math.PI / 2, 0, 0);    // coin on its edge, rolling along x
 const VIEWS = {
   overview: { t: V3(8, 3, 0), p: V3(8, 62, 84) },
   strip: { t: V3(-5, 0, 6), p: V3(-2, 27, 29) },     // pencil clear of the zoom insets on the right
-  tube: { t: V3(21, 14, -5), p: V3(20, 28, 68) },   // high enough for the strip lifted over the tube; towel's strip in frame on the left
-  develop: { t: V3(31, 11, -5), p: V3(29, 17, 50) },   // the tube left of the card, all of it in frame
+  tube: { t: V3(21, 14, -5), p: V3(20, 28, 68) },   // the bottle and the tube
+  hang: { t: V3(4.5, 13, -5), p: V3(3.4, 29, 77) },   // the towel's strip and the tube, high enough for the strip lifted over it
+  develop: { t: V3(31, 12.5, -5), p: V3(29, 18.5, 50) },   // the tube left of the card, all of it in frame
   mark: { t: V3(-4, 4, 1), p: V3(-2, 38, 44) },
   measure: { t: V3(-10, 0, 3), p: V3(-9, 30, 24) },
   done: { t: V3(4, 3, 1), p: V3(4, 46, 62) },
@@ -499,7 +500,7 @@ const STEPS = [
   { id: 'load', ...card('load', { n: PASSES }), targets: ['coin'], view: 'strip',
     caption: () => (S.load < 0.9 ? C.load.roll : C.load.dark), run: () => go('load', 11) },
   { id: 'solvent', ...card('solvent', { cm: SOLVENT.level }), targets: ['bottle'], view: 'tube', caption: T.steps.solvent.caption, run: () => go('pour', 7) },
-  { id: 'hang', ...card('hang'), targets: ['strip'], view: 'tube', caption: T.steps.hang.caption, run: () => go('hang', 6.5) },
+  { id: 'hang', ...card('hang'), targets: ['strip'], view: 'hang', caption: T.steps.hang.caption, run: () => go('hang', 6.5) },
   { id: 'develop', ...card('develop', { min: DEV_MIN, top: STRIP.len - STOP }), targets: [], view: 'develop',
     clock: () => clockOf(secAt(frontNow() || DIP)),
     caption: () => {
