@@ -55,8 +55,8 @@ const COIN_EDGE = Q(Math.PI / 2, 0, 0);    // coin on its edge, rolling along x
 
 const VIEWS = {
   overview: { t: V3(8, 3, 0), p: V3(8, 62, 84) },
-  strip: { t: V3(-10, 0, 7), p: V3(-7, 24, 27) },
-  tube: { t: V3(28, 14, -6), p: V3(27, 28, 68) },   // high enough for the strip lifted over the tube
+  strip: { t: V3(-5, 0, 6), p: V3(-2, 27, 29) },     // pencil clear of the zoom insets on the right
+  tube: { t: V3(21, 14, -5), p: V3(20, 28, 68) },   // high enough for the strip lifted over the tube; towel's strip in frame on the left
   develop: { t: V3(31, 11, -5), p: V3(29, 17, 50) },   // the tube left of the card, all of it in frame
   mark: { t: V3(-4, 4, 1), p: V3(-2, 38, 44) },
   measure: { t: V3(-10, 0, 3), p: V3(-9, 30, 24) },
@@ -479,6 +479,19 @@ const card = (id, vars = {}) => {
   return Object.fromEntries(Object.entries({ title, short, action, hint: f(hint), detail: f(detail), why: f(why) }).filter(([, v]) => v !== undefined));
 };
 const go = (key, dur) => anim(dur, (e, k) => { S[key] = k; }, Ease.linear);
+/* The mark step's camera, locked to S.mark rather than timed: it rises with the lift out of the
+ * tube, then pans to the towel on the same window and easing as corkPose's carry (0.12..0.3), so
+ * the strip never leaves frame. */
+const CARRY = { t: V3(), p: V3() };
+function carryCam(k) {
+  if (stage.lastView === VIEWS.mark) return;
+  if (k >= 0.3) { stage.glide(VIEWS.mark, 0); return; }
+  const w = k < 0.12 ? 0 : smooth((k - 0.12) / 0.18);
+  const rise = k < 0.24 ? 8 * Math.sin(Math.PI * k / 0.24) : 0;
+  CARRY.t.lerpVectors(VIEWS.develop.t, VIEWS.mark.t, w).y += rise;
+  CARRY.p.lerpVectors(VIEWS.develop.p, VIEWS.mark.p, w).y += rise;
+  stage.glide(CARRY, 0);
+}
 const clockOf = (sec) => fmt(T.steps.develop.clock, { m: Math.floor(sec / 60), s: String(Math.floor(sec % 60)).padStart(2, '0') });
 
 const STEPS = [
@@ -499,7 +512,12 @@ const STEPS = [
       duration: 1, get: () => S.u, set: (u) => { S.u = u; },
       rate: () => { const f = frontNow(); return (zoom.scale === 'paper' && f > SLOW.lo && f < SLOW.hi ? SLOW.rate : 1) / DEV_REAL; },
     } },
-  { id: 'mark', ...card('mark'), targets: ['tube'], view: 'mark', caption: T.steps.mark.caption, run: () => go('mark', 8) },
+  // opens on the tube so it can be clicked; the camera moves to the towel as the strip comes out
+  { id: 'mark', ...card('mark'), targets: ['tube'], view: 'develop', caption: T.steps.mark.caption,
+    run: () => {
+      follow.hold();
+      return anim(8, (e, k) => { S.mark = k; carryCam(k); }, Ease.linear);
+    } },
   /* Measuring and answering happen in the panel and on the card, off the bench: they read MEAS,
      so a rebuild leaves them alone. Watch fills the table and skips the answer. */
   { id: 'measure', respond: true, ...card('measure'), targets: [], view: 'measure', caption: T.steps.measure.caption,
