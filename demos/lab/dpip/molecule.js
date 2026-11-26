@@ -43,7 +43,7 @@ import { LIGHT } from '../core/three-compat.js';
 import { clamp, smooth } from '../core/math.js';
 import { T as TEXT, fmt } from '../text.js';
 import { loadClassic } from '../kit.js';
-import { COLORS, NM } from './model.js';
+import { COLORS, CONTROLS, NM, PREP, STEP_IDS, joinList } from './model.js';
 
 const PAL = globalThis.MolPalette;
 const DATA = new URL('../../proteins/photosystems/data/photosystems-5XNL.json', import.meta.url);
@@ -1070,20 +1070,26 @@ export function createMolecule(env) {
     { root: lipidGroup, info: () => ({ title: I.membrane.title, text: I.membrane.text }) },
   ];
 
-  /* one per step (heat fill foil blank start read0 run5 read5 run10 read10 run15 read15 ask) plus the complete card */
   const OVER = { pos: V(0, 52, 370), target: V(0, -2, 10) };
   const SOL = { pos: V(-10, 88, 300), target: V(-10, 34, 0) };
   const CHAIN = { pos: V(-30, 24, 330), target: V(-30, -4, 0) };
-  const views = [OVER, SOL, SOL, SOL, OVER, SOL, OVER, SOL, CHAIN, SOL, OVER, SOL, OVER, OVER];
+  // a camera per step id, the solution for any step not named; zoom.js indexes them by step, then the complete card
+  const VIEW_OF = { blend: OVER, filter: OVER, boil: OVER, store: OVER, start: OVER, run5: OVER, run10: CHAIN, run15: OVER, ask: OVER };
+  const views = [...STEP_IDS.map((id) => VIEW_OF[id] || SOL), OVER];
 
-  const READ = new Set(['read0', 'read5', 'read10', 'read15']);
+  const READ = new Set(STEP_IDS.filter((id) => id.startsWith('read')));
+  const stayed = joinList(CONTROLS.map((k) => TEXT.controls[k].stayed), TEXT.list.and, TEXT.list.sep);
+  const DONE = CONTROLS.length ? `${CU.done} ${fmt(CU.doneControls, { list: stayed.charAt(0).toUpperCase() + stayed.slice(1) })}` : CU.done;
   function cue(t) {
     t = t || {};
     const n = nums(), chl = t.chl || 'live', step = t.step, dropsIn = (t.drops || 0) > 0.5;
-    if (!step) return { text: CU.done, mark: 'dpipClear' };
+    if (!step) return { text: DONE, mark: 'dpipClear' };
     if (t.reading || READ.has(step)) return { text: fmt(CU.reading, n), mark: S.blueN ? 'dpipBlue' : 'dpipClear' };
     switch (step) {
-      case 'heat': return { text: CU.heat };
+      case 'blend': return dropsIn ? { text: CU.prepLive, mark: 'psii' } : { text: CU.prepEmpty };
+      case 'filter': return { text: CU.prepLive, mark: 'psii' };
+      case 'boil': return chl === 'boiled' ? { text: fmt(CU.prepBoiled, { c: PREP.boilC }), mark: 'psii' } : { text: CU.prepLive, mark: 'psii' };
+      case 'store': return { text: CU.prepStore, mark: 'psii' };
       case 'fill': return { text: (t.dpip || 0) > 0.05 ? CU.fill : CU.empty, mark: 'dpipBlue' };
       case 'foil': return { text: CU.foil, mark: 'dpipBlue' };
       case 'blank': return { text: CU.blank, mark: 'dpipBlue' };

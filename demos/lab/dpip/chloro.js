@@ -23,7 +23,7 @@ import { clamp, smooth } from '../core/math.js';
 import { seeded } from '../core/random.js';
 import { cueAt } from '../lesson.js';
 import { T, fmt } from '../text.js';
-import { COLORS, CUVETTES, NM, STEP_IDS } from './model.js';
+import { COLORS, CUVETTES, NM, PREP, STEP_IDS } from './model.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const sm = (x) => smooth(clamp(x));
@@ -441,7 +441,7 @@ export function createChloro(env) {
     s.pivot.updateMatrixWorld(true);
   };
   const stepIndex = (t) => (t.step == null ? STEPS.length : STEPS.indexOf(t.step));
-  const foiled = (t) => CUVETTES[t.focus] && !CUVETTES[t.focus].light && stepIndex(t) >= STEPS.indexOf('foil');
+  const foiled = (t) => CUVETTES[t.focus] && !CUVETTES[t.focus].light && STEPS.includes('foil') && stepIndex(t) >= STEPS.indexOf('foil');
 
   function update(t, time) {
     Object.assign(lastT, t);
@@ -570,7 +570,7 @@ export function createChloro(env) {
       sub: () => (lastT.ox > 0.03 ? fmt(L.dpip.sub, { p: Math.round(clamp(lastT.ox) * 100) }) : L.dpipClear),
       show: (t) => (t.dpip || 0) > 0.25 },
     { key: 'buffer', text: L.buffer.text, sub: L.buffer.sub, anchor: () => bufferAnchor,
-      show: (t) => stepIndex(t) >= 1 && ((t.dpip || 0) < 0.25 || t.step === 'fill') },
+      show: (t) => stepIndex(t) >= STEPS.indexOf('fill') && ((t.dpip || 0) < 0.25 || t.step === 'fill') },
     { key: 'beam', text: fmt(L.beam.text, { nm: NM }), sub: L.beam.sub, anchor: () => V(-3.5, -2.8, 3), show: (t) => !!t.reading },
     { key: 'light', text: L.light.text, sub: L.light.sub, anchor: () => V(-5, 2.7, 2.5), show: (t) => !!t.lit && !t.reading && (t.lamp || 0) > 0.3 },
   ];
@@ -588,25 +588,23 @@ export function createChloro(env) {
   const view = (tx, ty, tz, px, py, pz) => ({ pos: V(px, py, pz), target: V(tx, ty, tz) });
   const wide = view(0, 0, -1, 2.5, 3.5, 27), arrive = view(0, 0.5, -1, 1.5, 3, 24), read = view(0, 0, -1, 2, 2, 25);
   const close = view(loose0.home.x, loose0.home.y, loose0.home.z, loose0.home.x + 2.6, loose0.home.y + 2.6, loose0.home.z + 11.5);
-  const views = [
-    wide, wide, wide, wide,  // heat, fill, foil, blank
-    arrive, read,            // start, read0
-    close, read,             // run5, read5
-    close, read,             // run10, read10
-    close, read,             // run15, read15
-    wide, wide,              // ask, complete
-  ];
+  // a camera per step id, wide for any step not named; zoom.js indexes them by step, then the complete card
+  const VIEW_OF = { blend: arrive, start: arrive, read0: read, run5: close, read5: read, run10: close, read10: read, run15: close, read15: read };
+  const views = [...STEPS.map((id) => VIEW_OF[id] || wide), wide];
 
   /* Watch's caption: one line per step; the run's beats follow how much DPIP is left */
   const Q = TX.cues;
-  const cueOf = (k, mark = null) => (C['cue:' + k] = C['cue:' + k] || { text: fmt(Q[k], { nm: NM }), mark });
+  const cueOf = (k, mark = null) => (C['cue:' + k] = C['cue:' + k] || { text: fmt(Q[k], { nm: NM, c: PREP.boilC }), mark });
   const RUN_CUES = [[0, cueOf('light', 'light')], [0.06, cueOf('electrons', 'granum')], [0.3, cueOf('fading', 'dpip')], [0.9, cueOf('clear', 'dpip')]];
   const byChl = (t, live, boiled, none) => (t.chl === 'none' ? none : t.chl === 'boiled' ? boiled : live);
   function cue(t) {
     const s = t.step;
     if (t.reading) return cueOf('read', 'beam');
     switch (s) {
-      case 'heat': return cueOf('heat');
+      case 'blend': return (t.drops || 0) < 0.05 ? cueOf('prepEmpty') : cueOf('prepBlend', 'envelope');
+      case 'filter': return cueOf('prepFilter', 'granum');
+      case 'boil': return t.chl === 'boiled' ? cueOf('prepBoil', 'clump') : cueOf('prepBoilWait', 'granum');
+      case 'store': return cueOf('prepStore', 'granum');
       case 'fill': return (t.dpip || 0) < 0.05 ? cueOf('fillBuffer', 'buffer') : cueOf('fillDpip', 'dpip');
       case 'foil': return foiled(t) ? cueOf('foilOn') : cueOf('foilOther', 'dpip');
       case 'blank': return cueOf('blank', 'dpip');
