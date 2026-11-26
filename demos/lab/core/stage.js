@@ -179,6 +179,20 @@ export function createStage({
     });
   }
 
+  /** Slide the camera and its target by `d` (world cm), keeping the angle and distance. */
+  function slide(d, dur = 1) {
+    lastView = { t: lastView.t.clone().add(d), p: lastView.p.clone().add(d) };
+    const token = ++focusToken;
+    const t0 = controls.target.clone(), p0 = camera.position.clone();
+    focusing = performance.now() + dur * 1000 + 100;
+    return anim(dur, (e, k) => {
+      if (token !== focusToken) return;
+      controls.target.copy(t0).addScaledVector(d, e);
+      camera.position.copy(p0).addScaledVector(d, e);
+      if (k >= 1) focusing = 0;
+    });
+  }
+
   // resize: keep the subject centred in the part of the screen not covered by panels
   const resizeHooks = [];
   function resize() {
@@ -217,7 +231,7 @@ export function createStage({
     renderer, scene, camera, controls, canvas, sketch,
     env, glassEnv: gEnv, wideGlassEnv: wgEnv,
     lights: { hemi, sun, fill },
-    views, focus, glide,
+    views, focus, glide, slide,
     /** f(view, name, dur) → { view, dur } to move (possibly rewritten), or null to stay put. */
     setFocusFilter: (f) => { focusFilter = f; },
     get lastView() { return lastView; },

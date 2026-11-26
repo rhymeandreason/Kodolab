@@ -12,6 +12,8 @@
  *                                          // the sim shows another view, like a zoom level)
  *   });
  *   ix.register('beakerA', beaker.group, { name, short, desc, anchor: V3(0, 11, 0) });
+ *   // anchor: where the marker points, in the group's space. Without one: the top of an upright
+ *   // object, or the end of a flat one that lies deeper inside the free screen area (autoAnchor)
  *   // thin objects (a skewer, a leaf) get an invisible hit box at least minHit cm thick
  *   // in every direction (default 2.4; 0 = off), so they are easy to click
  *   // ringAround: size the 'circle' ring from another group, e.g. the ice bath a bottle stands in
@@ -370,6 +372,40 @@ export function createInteraction(stage, { targets = () => [], busy = () => fals
     stage.scene.remove(r); r.geometry.dispose(); r.material.dispose(); delete rings[k];
   }
 
+  /* Where a marker points when the lab gives no anchor, picked each time the object becomes a
+   * target. Upright (taller than a quarter of its footprint): the top centre, so the label clears a
+   * bottle's cap rather than covering its label. Flat (a strip, a pencil): one end of its long side, whichever lies
+   * deeper inside the free screen area, so a strip's label avoids the edge of the towel. */
+  const aBox = new THREE.Box3(), aTmp = new THREE.Box3();
+  function autoAnchor(o) {
+    const g = o.group;
+    g.updateWorldMatrix(true, true);
+    aBox.makeEmpty();
+    g.traverseVisible((m) => {
+      if (!m.isMesh || !m.geometry || m.userData.hitProxy) return;
+      if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
+      aBox.union(aTmp.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld));
+    });
+    if (aBox.isEmpty()) return V3();
+    const c = aBox.getCenter(new THREE.Vector3()), sz = aBox.getSize(new THREE.Vector3());
+    const top = aBox.max.y;
+    let picks;
+    if (sz.y >= 0.25 * Math.max(sz.x, sz.z)) picks = [V3(c.x, top, c.z)];
+    else if (sz.x >= sz.z) picks = [V3(aBox.min.x + sz.x * 0.1, top, c.z), V3(aBox.max.x - sz.x * 0.1, top, c.z)];
+    else picks = [V3(c.x, top, aBox.min.z + sz.z * 0.1), V3(c.x, top, aBox.max.z - sz.z * 0.1)];
+    const best = picks.length < 2 ? picks[0] : picks.reduce((a, b) => (roomAt(b) > roomAt(a) ? b : a));
+    return g.worldToLocal(best.clone());
+  }
+  // px from a world point (its label above it) to the nearest edge of the screen not under the chrome
+  function roomAt(p) {
+    camera.updateMatrixWorld();
+    const q = p.clone().project(camera);
+    if (q.z > 1) return -Infinity;
+    const W = window.innerWidth, H = window.innerHeight, i = stage.insets();
+    const x = ((q.x + 1) / 2) * W, y = ((1 - q.y) / 2) * H - 40;   // 40: the pill above the point
+    return Math.min(x - (i.left || 0), W - (i.right || 0) - x, y - Math.max(i.top || 0, 64), H - (i.bottom || 0) - y - 40);
+  }
+
   function updateMarkers() {
     readTheme();
     const keys = busy() ? [] : targets();
@@ -397,7 +433,9 @@ export function createInteraction(stage, { targets = () => [], busy = () => fals
         el.classList.toggle('hot', hoverKey === k);
         if (!upright(k)) placeRing(k, o, t);
       }
-      const w = worldOf(o.group, o.anchor || V3()).project(camera);
+      if (o.anchor) el.anchor = o.anchor;
+      else if (!el.anchor || stage.isFocusing) el.anchor = autoAnchor(o);   // judged from where the camera settles
+      const w = worldOf(o.group, el.anchor).project(camera);
       const visible = w.z < 1 && Math.abs(w.x) < 1.1 && Math.abs(w.y) < 1.1;
       el.style.opacity = visible ? 1 : 0;
       el.style.transform = `translate(${((w.x + 1) / 2) * r.width}px, ${((1 - w.y) / 2) * r.height}px) translate(-50%, -100%)`;
@@ -415,6 +453,10 @@ export function createInteraction(stage, { targets = () => [], busy = () => fals
     get markerStyle() { return style; },
     setMarkerStyle(s) { style = s === 'circle' ? 'circle' : 'dot'; },
     get objects() { return objects; },
+    /** The keys marked right now: none while busy, or off the bench in a zoom level. */
+    /** Where key's marker points, in its group's space (null before it is first marked). */
+    anchorOf(k) { return markerEls[k]?.anchor || objects[k]?.anchor || null; },
+    get marked() { return enabled() && !busy() ? targets() : []; },
     update() {
       if (!enabled()) {
         if (wasEnabled) { wasEnabled = false; clearHover(); dropLifts(); canvas.classList.remove('pointer'); }

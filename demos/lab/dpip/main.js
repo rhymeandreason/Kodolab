@@ -47,9 +47,9 @@ const STOCK = { live: V3(-25.3, 0, -14), boiled: V3(-22.7, 0, -14) };
 
 const VIEWS = {
   overview: { t: V3(2, 6, 0), p: V3(2, 62, 86) },
-  setup: { t: V3(-12, 10, 2), p: V3(-10, 36, 70) },
-  rack: { t: V3(5, 5, -2), p: V3(6, 28, 42) },
-  ice: { t: V3(-10, 5, -5), p: V3(-7, 32, 42) },
+  setup: { t: V3(-12, 19, 2), p: V3(-10, 45, 70) },   // the lamp's label below the top bar
+  rack: { t: V3(5, 10.5, -2), p: V3(6, 33.5, 42) },   // the bottles' labels below the top bar
+  ice: { t: V3(-12, 5, -5), p: V3(-9, 32, 42) },     // the bowl clear of the procedure panel
   spec: { t: V3(20, 6, 0), p: V3(18, 32, 52) },
   run: { t: V3(-4, 8, 3), p: V3(-2, 26, 50) },
   done: { t: V3(8, 5, 0), p: V3(8, 48, 66) },

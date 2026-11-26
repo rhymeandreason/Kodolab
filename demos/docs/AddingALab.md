@@ -78,7 +78,7 @@ lesson.start();
 stage.start();
 ```
 
-`ix.register(key, group, { name, short, desc, anchor })` makes an object clickable: `short` is its marker label, `anchor` where the marker points.
+`ix.register(key, group, { name, short, desc, anchor })` makes an object clickable: `short` is its marker label, `anchor` where the marker points. Leave `anchor` out unless the default is wrong: the top of an upright object, or the end of a flat one that lies deeper in the free screen area.
 
 ## 3. Write the steps
 

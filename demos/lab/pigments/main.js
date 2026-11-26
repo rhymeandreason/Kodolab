@@ -152,9 +152,8 @@ function rebuild() {
   ix.register('coin', coin.group, objText('coin'));
   ix.register('leaf', leaf.group, objText('leaf'));
   ix.register('ruler', ruler.group, objText('ruler'));
-  ix.register('strip', strip.group, { ...objText('strip'), anchor: strip.anchors.top });   // the far end, clear of the towel's edge
-  const bottleTop = new THREE.Box3().setFromObject(bottle.group).max.y - bottle.group.position.y;
-  ix.register('bottle', bottle.group, { ...objText('bottle'), anchor: V3(0, bottleTop + 0.5, 0) });
+  ix.register('strip', strip.group, objText('strip'));
+  ix.register('bottle', bottle.group, objText('bottle'));
   ix.register('tube', tube.group, { ...objText('tube'), anchor: V3(0, 21, 0) });
   pose(true);
 }
@@ -481,16 +480,16 @@ const card = (id, vars = {}) => {
 };
 const go = (key, dur) => anim(dur, (e, k) => { S[key] = k; }, Ease.linear);
 /* The mark step's camera, locked to S.mark rather than timed: it rises with the lift out of the
- * tube, then pans to the towel on the same window and easing as corkPose's carry (0.12..0.3), so
+ * tube, then pans from wherever the step left it to the towel on the same window and easing as corkPose's carry (0.12..0.3), so
  * the strip never leaves frame. */
 const CARRY = { t: V3(), p: V3() };
-function carryCam(k) {
+function carryCam(k, from) {
   if (stage.lastView === VIEWS.mark) return;
   if (k >= 0.3) { stage.glide(VIEWS.mark, 0); return; }
   const w = k < 0.12 ? 0 : smooth((k - 0.12) / 0.18);
   const rise = k < 0.24 ? 8 * Math.sin(Math.PI * k / 0.24) : 0;
-  CARRY.t.lerpVectors(VIEWS.develop.t, VIEWS.mark.t, w).y += rise;
-  CARRY.p.lerpVectors(VIEWS.develop.p, VIEWS.mark.p, w).y += rise;
+  CARRY.t.lerpVectors(from.t, VIEWS.mark.t, w).y += rise;
+  CARRY.p.lerpVectors(from.p, VIEWS.mark.p, w).y += rise;
   stage.glide(CARRY, 0);
 }
 const clockOf = (sec) => fmt(T.steps.develop.clock, { m: Math.floor(sec / 60), s: String(Math.floor(sec % 60)).padStart(2, '0') });
@@ -517,7 +516,8 @@ const STEPS = [
   { id: 'mark', ...card('mark'), targets: ['tube'], view: 'develop', caption: T.steps.mark.caption,
     run: () => {
       follow.hold();
-      return anim(8, (e, k) => { S.mark = k; carryCam(k); }, Ease.linear);
+      const from = { t: stage.lastView.t.clone(), p: stage.lastView.p.clone() };   // the step's view, as the camera left it
+      return anim(8, (e, k) => { S.mark = k; carryCam(k, from); }, Ease.linear);
     } },
   /* Measuring and answering happen in the panel and on the card, off the bench: they read MEAS,
      so a rebuild leaves them alone. Watch fills the table and skips the answer. */

@@ -34,7 +34,7 @@ Built here; the `Experiments/Lab` repo it came from is archived with the origina
 
 ### Watch camera
 
-`follow.js` takes every `stage.focus()` in Watch mode (`stage.setFocusFilter`); Hands-on keeps every authored view. Its rules avoid nausea:
+`follow.js` takes every `stage.focus()` in Watch mode (`stage.setFocusFilter`). Hands-on plays each authored view, then slides the camera once if a target to click, label included, sits outside the free area (`stage.insets()`), so a view need not be framed for every screen. Too much motion in a lab: `createFollowCam(..., { fitTargets: false })`; `?fit=0` turns it off in any lab, to compare. Its Watch rules avoid nausea:
 
 * **One default zoom per lab** (`rig`). Normal moves only pan left and right, keeping the rig's height, distance and angle.
 * **Only named close-ups zoom in** (`special`). The next normal view zooms back out, unless it's in `keepClose` (a step between two close-ups, like Strawberry's 'spool').
@@ -87,7 +87,7 @@ Colours that carry meaning in the experiment (cup A's line on the chart, a stain
 | `interact.js` | picking, hover highlight, target markers, hover label with a status line | Photosynthesis, BloodType, OnionRoot |
 | `halo.js` | a screen-space band round an object's silhouette, for a held target (`ringPlane: 'vertical'`) | Strawberry |
 | `lesson.js` | steps, both modes and autoplay, procedure list, instruction card, timeline | Strawberry (timeline, play), OnionRoot (list, card) |
-| `follow.js` | Watch mode's camera | new |
+| `follow.js` | Watch mode's camera; Hands-on's one correction for an off-screen target | new |
 | `zoom.js` | zoom levels: live circles, lens transition, a camera and labels per level | Strawberry |
 | `intro.js` | the intro card, and `createPropArt` (a prop turning on its own renderer) | Ecoli |
 | `microscope.js` | the microscope view: eyepiece, objectives, focus, light, panning, scale bar, and a side panel either side for the lab. The lab draws its specimen into `view.scene` in µm (Onion's squash, Calf's blood slides) | OnionRoot |
