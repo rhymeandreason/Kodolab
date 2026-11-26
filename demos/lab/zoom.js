@@ -25,7 +25,7 @@
  * Pass `world: () => createCell(stage.env)`, a function, so the level is built after the bench
  * has drawn its first frame instead of holding it up. Either way a level's shaders compile in the
  * background before its circle draws; `loaded` (resolving once fetched data is in the scene) makes
- * that wait for the meshes the data builds. Until then its circle is its flat colour and
+ * that wait for the meshes the data builds. Until then its circle is its flat colour with a spinner and
  * zoom.go(key) waits for it. zoom.worlds[key] is undefined until the level is built.
  * cue(t) is what is happening at this level now, shown as Watch's caption while it is the main
  * view. mark names one of its labels by key (or text, if it has no key): that tag is spotlit
@@ -213,8 +213,10 @@ export function createZoom(stage, { levels, getT, getStep, onChange = () => {}, 
   }
   const idle = () => new Promise((r) => (window.requestIdleCallback ? requestIdleCallback(() => r(), { timeout: 400 }) : setTimeout(r, 50)));
   /* After the bench's first frame: build the deferred levels one at a time, wait for any data a
-     world says it is loading (world.loaded), compile, then let its circle draw. */
+     world says it is loading (world.loaded), compile, then let its circle draw. The wait first lets
+     the intro card put up its Start button (intro.js, 150 ms after that frame) before any of it. */
   async function bringUp() {
+    await new Promise((r) => setTimeout(r, 300));
     compile(worlds.lab);
     for (const l of levels) {
       if (!worlds[l.key]) { await idle(); setupWorld(l.key, l.world()); }
@@ -222,6 +224,7 @@ export function createZoom(stage, { levels, getT, getStep, onChange = () => {}, 
       if (w.loaded) await Promise.resolve(w.loaded).catch(() => {});
       await compile(w);
       ready[l.key] = true;
+      refreshInsets();
       if (wanted === l.key) { wanted = null; go(l.key, wantedAt); }
     }
   }
@@ -232,6 +235,7 @@ export function createZoom(stage, { levels, getT, getStep, onChange = () => {}, 
       const el = insets[i].el;
       const dirIn = ORDER.indexOf(k) > ai;
       el.dataset.scale = k;
+      el.classList.toggle('loading', !ready[k]);
       el.querySelector('.zi-dir').textContent = dirIn ? UI.zoomIn : UI.zoomOut;
       el.querySelector('.zi-name').textContent = NAMES[k];
       el.querySelector('.zi-meta').textContent = META[k];

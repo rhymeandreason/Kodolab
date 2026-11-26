@@ -548,6 +548,12 @@ html, body {
   transform: scale(1.04); box-shadow: 0 0 0 4px #fff, 0 0 0 6px var(--accent), var(--shadow);
 }
 .zoom-inset:focus { outline: none; }
+/* a level still building or compiling: its flat colour and a spinner (zoom.js) */
+.zoom-inset.loading { cursor: progress; }
+.zoom-inset.loading::after {
+  content: ''; position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -13px 0 0 -13px;
+  border-radius: 50%; border: 2px solid var(--muted); border-right-color: transparent; animation: lab-spin .8s linear infinite;
+}
 .zi-cap {
   position: absolute; left: 50%; bottom: -13px; transform: translateX(-50%);
   display: flex; align-items: center; gap: 6px; white-space: nowrap;
