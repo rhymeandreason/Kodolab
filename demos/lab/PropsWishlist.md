@@ -38,7 +38,7 @@ A batch of about 60 props took 30 minutes this way: five agents for about 20 min
 
 Bake the thumbnails of every new key, and every changed one: `node tools/bake-prop-thumbs.js <keys>`, sandbox off. Each is the prop alone, transparent, square, at its catalog starting state; `props.html`'s browser shows them, UI uses them, and a stale one shows the old look. `--png --out <dir>` for a design file.
 
-Send the human a contact sheet tiled from those thumbnails: `montage media/props/{a,b,c}.webp -label '%t' -geometry 256x256+6+6 -tile 6x -background '#f4f2ee' sheet.png`. A thumbnail shows only the starting state, so add a strip for any prop whose point is a change (a colour going from 0 to 1, a lid open and shut), shot with `tools/shot.js` and its sliders set through `--eval`. Tall thin glassware is a hairline in a square: say so, or shoot it closer.
+Send the human a contact sheet tiled from those thumbnails: `montage -label '%t' -geometry 256x256+6+6 -tile 6x -background '#f4f2ee' media/props/{a,b,c}.webp sheet.png` (options before the files, or the labels drop). A thumbnail shows only the starting state, so add a strip for any prop whose point is a change (a colour going from 0 to 1, a lid open and shut), shot with `tools/shot.js` and its sliders set through `--eval`. Tall thin glassware is a hairline in a square: say so, or shoot it closer.
 
 Tell the human what to open in Safari (`props.html#<key>` and which slider to drag) and what still looks off. Remove what was built from the lists below.
 
