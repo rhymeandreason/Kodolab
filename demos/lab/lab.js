@@ -26,10 +26,10 @@ export { makeJar, makeJarLid, makeSqueezeBottle, makeReagentBottle, makeDropperB
 export { makeTypingTray, makeStirStick, makeStickCup, STICK_COLORS } from './props/serology.js';
 export { INGREDIENTS, ingredient, powderMaterial } from './props/ingredients.js';
 export { makeZipBag, makeIVBag, pillowH } from './props/bag.js';
-export { makePlate, makeBowl, makeIceBath } from './props/kitchen.js';
+export { makePlate, makeBowl, makeIceBath, makeBlender } from './props/kitchen.js';
 export { makeTubeRack, makeToolHolder } from './props/racks.js';
 export { makePipette, makeSerologicalPipette, makeSyringe, SYRINGE_ML, SYRINGE_BOT, makeScoop, makeRod, makeSkewer, makePunch, makeLoop, makeScalpel, makeForceps, makePencil } from './props/tools.js';
-export { makeLamp, makeTimer, makeWaterBath, makeUvLamp, makeHotPlate, makeAnalyzer, makeMicrocentrifuge } from './props/equipment.js';
+export { makeLamp, makeLedLamp, makeClampLamp, makeTimer, makeWaterBath, makeUvLamp, makeHotPlate, makeAnalyzer, makeMicrocentrifuge } from './props/equipment.js';
 export { makeAgarPlate } from './props/culture.js';
 export { makeStrawberry, makeCalyx, STRAWBERRY_H, strawberrySeed, makeDnaPrecipitate, makeLeaf, makeLeafDisk } from './props/specimens.js';
 export { makeOnion } from './props/onion.js';

@@ -1,10 +1,35 @@
-/* Powered bench equipment: desk lamp, lab timer, from Ecoli a water bath and a handheld UV lamp, and from Calf a blood analyzer. */
+/* Powered bench equipment: desk lamp, clamp lamp on a ring stand, LED bar task lamp, lab timer, from Ecoli a water bath and a handheld UV lamp, and from Calf a blood analyzer. */
 import * as THREE from 'three';
 import { LIGHT, DECAY } from '../core/three-compat.js';
 import { V3, lerp, clamp } from '../core/math.js';
 import { makeCanvas, canvasTex, FONT } from '../core/canvas.js';
 import { mesh, rbox, lathe, roundedRectShape } from '../core/geometry.js';
 import { toLinear } from '../materials.js';
+
+/** Light shaft: soft at the edges (alpha falls off where you look along the cone's
+ *  wall, i.e. its silhouette) and fading out away from the lamp. Unlit effect, so its own
+ *  small shader rather than a mat.make material. Expects a CylinderGeometry whose top (uv.y = 1) is at the lamp. */
+function beamMaterial(glow) {
+  return new THREE.ShaderMaterial({
+    uniforms: { color: { value: new THREE.Color(glow) }, opacity: { value: 0 } },
+    vertexShader: `
+      varying vec3 vN; varying vec3 vV; varying float vY;
+      void main() {
+        vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        vN = normalize(normalMatrix * normal); vV = -mv.xyz; vY = uv.y;   // uv.y: 0 at the far end, 1 at the lamp
+        gl_Position = projectionMatrix * mv;
+      }`,
+    fragmentShader: `
+      uniform vec3 color; uniform float opacity;
+      varying vec3 vN; varying vec3 vV; varying float vY;
+      void main() {
+        float face = abs(dot(normalize(vN), normalize(vV)));       // 1 facing you, 0 at the sides
+        float a = opacity * pow(face, 2.0) * smoothstep(0.0, 0.85, vY);
+        gl_FragColor = vec4(color, a);
+      }`,
+    transparent: true, depthWrite: false, side: THREE.DoubleSide,
+  });
+}
 
 /** Desk lamp with a working spotlight and a warm yellow glow. setOn(0..1) fades it. The head is at local (0, 27.6, 24).
  *  color = body and shade; glow = the light's colour. */
@@ -50,28 +75,7 @@ export function makeLamp(mat, { color = toLinear('#2f8f8a'), glow = 0xffc93c } =
   spot.shadow.mapSize.set(1024, 1024);
   spot.shadow.bias = -0.0005;
   g.add(spot, spot.target);
-  // Light shaft: soft at the edges (alpha falls off where you look along the cone's
-  // wall, i.e. its silhouette) and fading out toward the table. Unlit effect, so
-  // its own small shader rather than a mat.make material.
-  const coneMat = new THREE.ShaderMaterial({
-    uniforms: { color: { value: new THREE.Color(glow) }, opacity: { value: 0 } },
-    vertexShader: `
-      varying vec3 vN; varying vec3 vV; varying float vY;
-      void main() {
-        vec4 mv = modelViewMatrix * vec4(position, 1.0);
-        vN = normalize(normalMatrix * normal); vV = -mv.xyz; vY = uv.y;   // uv.y: 0 at the table, 1 at the shade
-        gl_Position = projectionMatrix * mv;
-      }`,
-    fragmentShader: `
-      uniform vec3 color; uniform float opacity;
-      varying vec3 vN; varying vec3 vV; varying float vY;
-      void main() {
-        float face = abs(dot(normalize(vN), normalize(vV)));       // 1 facing you, 0 at the sides
-        float a = opacity * pow(face, 2.0) * smoothstep(0.0, 0.85, vY);
-        gl_FragColor = vec4(color, a);
-      }`,
-    transparent: true, depthWrite: false, side: THREE.DoubleSide,
-  });
+  const coneMat = beamMaterial(glow);
   const cone = mesh(new THREE.CylinderGeometry(7.2, 16, 25, 48, 1, true), coneMat, { cast: false, receive: false });
   cone.position.set(0, 13, 24);
   cone.renderOrder = 8;
@@ -89,6 +93,266 @@ export function makeLamp(mat, { color = toLinear('#2f8f8a'), glow = 0xffc93c } =
       cone.material.uniforms.opacity.value = 0.2 * e;
     },
     setLever(e) { lever.rotation.x = lerp(-0.35, 0.35, e); },
+  };
+}
+
+/** Clamp lamp: LED flood bulb in an aluminium dome reflector, on a ring stand, shining along +x.
+ *  The rod rises at x = -9 from a 25 × 15 cm base; the reflector face is at x = 8.
+ *  height = reflector centre above the bench; color = the stand's paint; glow = the LED's colour (≈5000 K).
+ *  setOn(0..1) fades it; setLever(0..1) rocks the inline cord switch. */
+export function makeClampLamp(mat, { height = 12, color = toLinear('#3b4652'), glow = toLinear('#f1f4fa') } = {}) {
+  const g = new THREE.Group();
+  const h = Math.max(9, height);
+  const paint = mat.make.solid(color, 0.55);
+  const alu = mat.make.standard({ color: toLinear('#c9cfd6'), roughness: 0.38, metalness: 0.85 });
+  const rodX = -9, rodZ = -2, rodTop = Math.max(40, h + 22);
+
+  // ring stand: cast base, rod, a right-angle boss clamp and the short rod it grips
+  const base = mesh(rbox(25, 1.6, 15, 0.6), paint);
+  const pad = mesh(rbox(23.4, 0.3, 13.4, 0.5), paint);   // the raised casting panel
+  pad.position.y = 1.6;
+  const boss = mesh(new THREE.CylinderGeometry(1.3, 1.5, 1.2, 20), paint);
+  boss.position.set(rodX, 2.2, rodZ);
+  const rod = mesh(new THREE.CylinderGeometry(0.6, 0.6, rodTop - 1.6, 16), mat.steel);
+  rod.position.set(rodX, 1.6 + (rodTop - 1.6) / 2, rodZ);
+  const cap = mesh(new THREE.SphereGeometry(0.62, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), mat.steel);
+  cap.position.set(rodX, rodTop, rodZ);
+  const armY = h - 4.2;
+  // boss head: two blocks with crossed bores, the stand rod through one and the lamp's rod through the other
+  const clamp = new THREE.Group();
+  clamp.position.set(rodX, armY, 0);
+  const blockA = mesh(new THREE.BoxGeometry(2, 2.4, 2), mat.charcoal);
+  blockA.position.set(0, 0, rodZ);
+  const blockB = mesh(new THREE.BoxGeometry(2, 2, 2), mat.charcoal);
+  const screw = (x, y, z, rx, rz) => {
+    const s = new THREE.Group();
+    const shaft = mesh(new THREE.CylinderGeometry(0.2, 0.2, 1.2, 8), mat.steel);
+    const knob = mesh(new THREE.CylinderGeometry(0.7, 0.7, 0.5, 14), mat.charcoal);
+    shaft.position.y = 0.6; knob.position.y = 1.3;
+    s.add(shaft, knob);
+    s.position.set(x, y, z); s.rotation.set(rx, 0, rz);
+    return s;
+  };
+  clamp.add(blockA, blockB, screw(-1, 0, rodZ, 0, Math.PI / 2), screw(0, 1, 0, 0, 0));
+  const arm = mesh(new THREE.CylinderGeometry(0.5, 0.5, 5.4, 12), mat.steel);
+  arm.rotation.z = Math.PI / 2;
+  arm.position.set(rodX + 3.2, armY, 0);
+
+  // clamp lamp: swivel knuckle under the socket, socket, dome reflector, LED flood bulb
+  const knuckle = mesh(new THREE.CylinderGeometry(0.95, 0.95, 1.6, 16), mat.charcoal);
+  knuckle.rotation.x = Math.PI / 2;
+  knuckle.position.set(-3.6, armY, 0);
+  const wing = mesh(new THREE.BoxGeometry(0.35, 2, 0.5), mat.charcoal);   // wing nut on the swivel bolt
+  wing.position.set(-3.6, armY, 1.05);
+  const stem = mesh(new THREE.CylinderGeometry(0.45, 0.45, 2.6, 10), mat.charcoal);
+  stem.position.set(-3.6, armY + 1.6, 0);
+  const socket = mesh(new THREE.CylinderGeometry(1.7, 1.9, 5.2, 18), mat.make.solid(toLinear('#2a2e33'), 0.5));
+  socket.rotation.z = -Math.PI / 2;
+  socket.position.set(-4.4, h, 0);
+  const strain = mesh(new THREE.CylinderGeometry(0.55, 0.9, 1.4, 10), mat.rubber);
+  strain.rotation.z = Math.PI / 2;
+  strain.position.set(-7.6, h, 0);
+
+  // dome profile along the lathe's y, then turned so +y points along +x
+  const faceX = 8, backX = -1.8, R = 7;
+  const prof = [];
+  for (let i = 0; i <= 7; i++) {
+    const t = i / 7;
+    prof.push([2.1 + (R - 2.1) * (1 - (1 - t) ** 2.2), t * (faceX - backX)]);
+  }
+  const domeGeo = lathe(prof, 32);
+  domeGeo.rotateZ(-Math.PI / 2); domeGeo.translate(backX, h, 0);
+  const domeOut = mesh(domeGeo, mat.make.standard({ color: toLinear('#b9c0c8'), roughness: 0.42, metalness: 0.8, side: THREE.FrontSide }));
+  const innerMat = mat.make.standard({ color: toLinear('#e9edf1'), roughness: 0.22, metalness: 0.7, side: THREE.BackSide, emissive: glow, emissiveIntensity: 0 });
+  const domeIn = mesh(domeGeo, innerMat, { cast: false });
+  domeIn.userData.noHL = true;
+  const lip = mesh(new THREE.TorusGeometry(R, 0.22, 5, 32), alu, { cast: false });
+  lip.rotation.y = Math.PI / 2; lip.position.set(faceX, h, 0);
+  const domeBack = mesh(new THREE.CircleGeometry(2.1, 18), alu);
+  domeBack.rotation.y = -Math.PI / 2; domeBack.position.set(backX, h, 0);
+
+  // BR-style LED flood: finned white housing, frosted face that glows
+  const bulbX0 = -1.2, faceBulbX = 4.2;
+  const housing = mesh(new THREE.CylinderGeometry(4.3, 1.5, faceBulbX - bulbX0, 20, 1, true), mat.make.solid(toLinear('#eef0f2'), 0.5));
+  housing.rotation.z = -Math.PI / 2;
+  housing.position.set((bulbX0 + faceBulbX) / 2, h, 0);
+  const fins = mesh(new THREE.CylinderGeometry(2.6, 1.9, 1.6, 12, 1, true), mat.make.solid(toLinear('#9aa3ad'), 0.45, { metalness: 0.4 }));
+  fins.rotation.z = -Math.PI / 2; fins.position.set(bulbX0 + 0.8, h, 0);
+  const lensMat = mat.make.standard({ color: toLinear('#f6f6f3'), roughness: 0.35, emissive: glow, emissiveIntensity: 0 });
+  const lensGeo = new THREE.SphereGeometry(5.2, 24, 4, 0, Math.PI * 2, 0, 0.98);   // a shallow cap, 4.3 cm across the rim
+  lensGeo.rotateZ(-Math.PI / 2); lensGeo.translate(faceBulbX - 5.2 * Math.cos(0.98), h, 0);
+  const lens = mesh(lensGeo, lensMat, { cast: false });
+  lens.userData.noHL = true;
+  const lensX = faceBulbX + 5.2 * (1 - Math.cos(0.98));
+
+  const spot = new THREE.SpotLight(new THREE.Color(glow), 0, 0, 0.62, 0.7, DECAY);
+  spot.position.set(lensX + 0.2, h, 0);
+  spot.target.position.set(lensX + 30, h, 0);
+  spot.castShadow = true;
+  spot.shadow.mapSize.set(1024, 1024);
+  spot.shadow.bias = -0.0005;
+  g.add(spot, spot.target);
+
+  const cone = mesh(new THREE.CylinderGeometry(6.6, 13, 22, 40, 1, true), beamMaterial(glow), { cast: false, receive: false });
+  cone.rotation.z = Math.PI / 2;
+  cone.position.set(faceX + 11, h, 0);
+  cone.renderOrder = 8;
+  cone.userData.noHL = true;
+  cone.raycast = () => {};
+
+  // cord: out the back of the socket, down past the rod to the bench, through an inline rocker switch
+  const swPos = V3(-12, 0.55, 10.5);
+  const cordPts = [V3(-8.3, h, 0), V3(-11, h - 0.5, 0.4), V3(-12.5, h * 0.5, 2.5), V3(-13.4, 0.5, 6), V3(-12.6, 0.42, 8.6), V3(swPos.x + 0.2, 0.42, swPos.z - 1.6)];
+  const cordMat = mat.make.solid(toLinear('#20242a'), 0.6);
+  const cord = mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(cordPts), 36, 0.28, 6), cordMat);
+  const tail = mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V3(swPos.x, 0.42, swPos.z + 1.6), V3(-13, 0.3, 14), V3(-17, 0.3, 16)]), 14, 0.28, 6), cordMat);
+  const sw = new THREE.Group();
+  sw.position.copy(swPos);
+  const swBody = mesh(new THREE.CapsuleGeometry(0.6, 2.2, 3, 8), mat.make.solid(toLinear('#2a2e33'), 0.45));
+  swBody.rotation.x = Math.PI / 2; swBody.scale.set(1.35, 1, 1);
+  const rocker = mesh(new THREE.BoxGeometry(0.9, 0.35, 1.4), mat.make.solid(toLinear('#e9eef2'), 0.4));
+  const lever = new THREE.Group(); lever.position.y = 0.6; lever.add(rocker); lever.rotation.x = -0.18;
+  sw.add(swBody, lever);
+
+  g.add(base, pad, boss, rod, cap, clamp, arm, knuckle, wing, stem, socket, strain, domeOut, domeIn, lip, domeBack,
+    housing, fins, lens, cone, cord, tail, sw);
+  return {
+    group: g, lever, on: false,
+    anchors: { head: V3(faceX, h, 0), beam: V3(1, 0, 0), switch: V3(swPos.x, swPos.y + 0.75, swPos.z) },
+    setOn(e) {
+      this.on = e > 0.5;
+      spot.intensity = 6 * LIGHT * e;
+      lens.material.emissiveIntensity = 3 * e;
+      domeIn.material.emissiveIntensity = 1 * e;
+      cone.material.uniforms.opacity.value = 0.3 * e;
+    },
+    setLever(e) { lever.rotation.x = lerp(-0.18, 0.18, e); },
+  };
+}
+
+/** LED task lamp: a flat head whose diffuser shows LED dots, on a two-segment spring arm over a round
+ *  weighted base. The panel faces +x; rotate the group to aim it.
+ *  head = 'disc' (14 cm across, dots in concentric rings) or 'bar' (48 cm along z, two rows of dots,
+ *  to shine across a row of tubes set parallel to it).
+ *  height = panel centre above the bench; color = the plastic; glow = the LEDs' colour (cool white).
+ *  setOn(0..1) fades it; setLever(0..1) presses the button on the base. */
+export function makeLedLamp(mat, { head: kind = 'disc', height = 12, color = toLinear('#f1f2f0'), glow = toLinear('#eef3fb') } = {}) {
+  const g = new THREE.Group();
+  const disc = kind !== 'bar';
+  const h = Math.max(disc ? 9.5 : 9, height);   // a lower disc hits the base
+  const body = mat.make.solid(color, 0.62);
+  const hinge = mat.make.solid(toLinear('#9aa1a8'), 0.45, { metalness: 0.3 });
+  const axisZ = (geo) => { geo.rotateX(Math.PI / 2); return geo; };
+
+  // weighted base, with the pivot fork and the power button on top
+  const base = mesh(lathe([[0, 0], [7.6, 0], [8, 0.4], [7.9, 1.4], [7, 2.2], [0, 2.4]], 40), body);
+  const fork = mesh(new THREE.BoxGeometry(1.6, 1.6, 2.8), hinge);
+  const pivot = V3(-1.5, 3.4, 0);
+  fork.position.set(pivot.x, 2.8, 0);
+  const btnPos = V3(3.6, 2.15, 0);
+  const lever = new THREE.Group();
+  lever.position.copy(btnPos);
+  lever.add(mesh(new THREE.CylinderGeometry(0.7, 0.75, 0.5, 16), hinge));
+  const cord = mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V3(-7.4, 0.35, 0), V3(-11, 0.3, 0.6), V3(-17, 0.3, 3.5)]), 14, 0.25, 6), mat.make.solid(toLinear('#e4e6e8'), 0.6));
+
+  // head: 2 deep (x), its +x face the panel. The disc is a lathe turned onto x; the bar a slab 7 tall, 48 long
+  const T = 2, backX = 6.2, panelX = backX + T;
+  const L = 48, W = 7, R = 7;
+  let shell;
+  if (disc) {
+    const geo = lathe([[0, 0], [R - 0.4, 0], [R, 0.4], [R, 1.6], [R - 0.3, T], [0, T]], 40);
+    geo.rotateZ(-Math.PI / 2); geo.translate(backX, h, 0);
+    shell = mesh(geo, body);
+  } else {
+    shell = mesh(rbox(T, W, L, 0.8), body);
+    shell.position.set(backX + T / 2, h - W / 2, 0);
+  }
+  const diffMat = mat.make.standard({ color: toLinear('#f6f7f8'), roughness: 0.3, emissive: glow, emissiveIntensity: 0 });
+  const diffuser = mesh(disc ? new THREE.CircleGeometry(R - 0.8, 40) : new THREE.PlaneGeometry(L - 2.4, W - 1.6), diffMat, { cast: false });
+  diffuser.rotation.y = Math.PI / 2; diffuser.position.set(panelX + 0.01, h, 0);
+  diffuser.userData.noHL = true;
+  const dotMat = mat.make.standard({ color: toLinear('#e9dfb4'), roughness: 0.25,   // phosphor yellow, so the dots read when off
+    emissive: glow, emissiveIntensity: 0 });
+  const at = [];   // [y, z] of each dot on the panel
+  if (disc) {
+    at.push([0, 0]);
+    for (const [r, n] of [[1.4, 6], [2.8, 12], [4.2, 18], [5.5, 22]]) {
+      for (let i = 0; i < n; i++) { const a = (i + (n % 4 ? 0.5 : 0)) / n * Math.PI * 2; at.push([r * Math.sin(a), r * Math.cos(a)]); }
+    }
+  } else {
+    const N = 40, pitch = (L - 4) / N;
+    for (const y of [-1.1, 1.1]) for (let i = 0; i < N; i++) at.push([y, (i - (N - 1) / 2) * pitch]);
+  }
+  const dotGeo = new THREE.CircleGeometry(0.34, 8); dotGeo.rotateY(Math.PI / 2);
+  const dots = new THREE.InstancedMesh(dotGeo, dotMat, at.length);
+  const m4 = new THREE.Matrix4();
+  at.forEach(([y, z], i) => dots.setMatrixAt(i, m4.makeTranslation(panelX + 0.03, h + y, z)));
+  dots.userData.noHL = true;
+  const knuckle = mesh(axisZ(new THREE.CylinderGeometry(1.15, 1.15, 2.4, 18)), body);
+  const knuckleC = V3(backX - 1, h, 0);
+  knuckle.position.copy(knuckleC);
+  const caps = mesh(axisZ(new THREE.CylinderGeometry(0.6, 0.6, 2.9, 12)), hinge);
+  caps.position.copy(knuckleC);
+
+  // two-segment arm: paired rods, a hinge at each joint, a spring along each segment
+  const elbow = V3(-4, h + 13, 0);
+  const segment = (a, b, springFrac) => {
+    const s = new THREE.Group();
+    const d = b.clone().sub(a), len = d.length();
+    s.position.copy(a);
+    s.rotation.z = Math.atan2(-d.x, d.y);
+    for (const z of [-0.95, 0.95]) {
+      const rod = mesh(new THREE.CylinderGeometry(0.32, 0.32, len, 10), body);
+      rod.position.set(0, len / 2, z);
+      s.add(rod);
+    }
+    const turns = 16, sl = len * springFrac, pts = [];
+    for (let i = 0; i <= 72; i++) { const t = i / 72, ang = t * turns * Math.PI * 2; pts.push(V3(Math.cos(ang) * 0.32, len * 0.15 + t * sl, Math.sin(ang) * 0.32)); }
+    const spring = mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 72, 0.06, 3), hinge, { cast: false });
+    s.add(spring);
+    return s;
+  };
+  const lower = segment(pivot, elbow, 0.55), upper = segment(elbow, knuckleC, 0.45);
+  const joint = (p) => { const j = mesh(axisZ(new THREE.CylinderGeometry(0.75, 0.75, 2.8, 14)), hinge); j.position.copy(p); return j; };
+
+  // the disc's cone covers a 15 cm row of tubes 15-20 cm away; the bar takes two along its length
+  const spots = (disc ? [0] : [-12, 12]).map((z) => {
+    const s = new THREE.SpotLight(new THREE.Color(glow), 0, 0, disc ? 0.75 : 0.95, disc ? 0.6 : 0.8, DECAY);
+    s.position.set(panelX + 0.4, h, z);
+    s.target.position.set(panelX + 30, h, z);
+    s.castShadow = true;
+    s.shadow.mapSize.set(1024, 1024);
+    s.shadow.bias = -0.0005;
+    g.add(s, s.target);
+    return s;
+  });
+
+  // faint beam, its narrow end at the panel: a cone for the disc, a square frustum stretched to the bar
+  let beamGeo;
+  if (disc) beamGeo = new THREE.CylinderGeometry(R - 0.8, R + 2.5, 16, 32, 1, true);
+  else {
+    beamGeo = new THREE.CylinderGeometry(1, 1.5, 16, 4, 1, true);
+    beamGeo.rotateY(Math.PI / 4); beamGeo.scale((W - 1.6) / 2 / Math.SQRT1_2, 1, (L - 4) / 2 / Math.SQRT1_2);
+  }
+  beamGeo.rotateZ(Math.PI / 2);
+  const beam = mesh(beamGeo, beamMaterial(glow), { cast: false, receive: false });
+  beam.position.set(panelX + 8, h, 0);
+  beam.renderOrder = 8;
+  beam.userData.noHL = true;
+  beam.raycast = () => {};
+
+  g.add(base, fork, lever, cord, shell, diffuser, dots, knuckle, caps, lower, upper, joint(pivot), joint(elbow), beam);
+  return {
+    group: g, lever, on: false,
+    anchors: { head: V3(panelX, h, 0), beam: V3(1, 0, 0), switch: V3(btnPos.x, btnPos.y + 0.25, 0) },
+    setOn(e) {
+      this.on = e > 0.5;
+      for (const s of spots) s.intensity = (disc ? 5 : 3.5) * LIGHT * e;
+      dotMat.emissiveIntensity = 3 * e;
+      diffMat.emissiveIntensity = 0.45 * e;
+      beam.material.uniforms.opacity.value = 0.12 * e;
+    },
+    setLever(e) { lever.position.y = btnPos.y - 0.18 * e; },
   };
 }
 

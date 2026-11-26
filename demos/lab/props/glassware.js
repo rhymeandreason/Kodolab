@@ -15,12 +15,17 @@
  *   const alcohol  = tube.addLayer(0xc9e3fb, 0.42);
  *   filtrate.setRange(0, 0.42);  alcohol.setRange(0.42, 0.72);   // fractions of the inner height
  *
+ *   const f = makeFunnel(mat, { filter: 'cheesecloth' });   // filter: true is the paper one
+ *   f.setStain(0.6); f.setPulp(0.5); f.liquid.setFraction(0.3); f.setDrip(phase);
+ *
  * Origins: centre of the base, except the test tube and the microcentrifuge tube
  * (lowest point of the bottom) and the funnel (the tip of its stem, so it sits in a tube's mouth).
  */
 import * as THREE from 'three';
-import { V2, V3, worldOf, clamp } from '../core/math.js';
-import { FONT } from '../core/canvas.js';
+import { V2, V3, worldOf, clamp, lerp, smooth } from '../core/math.js';
+import { seeded } from '../core/random.js';
+import { texCache } from './shapes.js';
+import { FONT, makeCanvas, canvasTex } from '../core/canvas.js';
 import { tapeLabel } from '../core/labels.js';
 import { mesh, wrapLabel, lathe } from '../core/geometry.js';
 import { makeLiquid } from '../core/liquid.js';
@@ -139,14 +144,21 @@ export function makeTestTube(mat, { r = 1.3, h = 13 } = {}) {
   return api;
 }
 
-export function makeFunnel(mat, { filter = true, filterColor = toLinear('#cfa978'), glassOpts = {}, liquidColor = 0xd23a5a } = {}) {
+/** Funnel. filter: true is a pleated paper coffee filter, 'cheesecloth' four layers of gauze
+ *  pushed into the cone and draped over the rim (setStain, setPulp), false none.
+ *  setDrip(phase, fall) runs one drop off the stem tip: 0..0.65 swells, then falls `fall` cm. */
+export function makeFunnel(mat, { filter = true, filterColor = toLinear('#cfa978'), glassOpts = {}, liquidColor } = {}) {
+  const cloth = filter === 'cheesecloth';
+  liquidColor ??= cloth ? toLinear('#3d7a26') : 0xd23a5a;
   const g = new THREE.Group();
   const glass = mesh(lathe([[0.42, 0], [0.48, 3], [3.2, 6.8], [3.42, 7.0], [3.3, 7.06]], 56),
     mat.make.wideGlass({ color: '#6aaee6', opacity: 0.55, edge: 0.8, ...glassOpts }), { cast: false }); // blue-tinted; glassOpts override
   glass.renderOrder = 3;
   g.add(glass);
-  let paper = null;
-  if (filter) {
+  let paper = null, gauze = null;
+  if (cloth) {
+    gauze = makeCheesecloth(mat, g);
+  } else if (filter) {
     const fg = lathe([[0.26, 3.25], [0.42, 3.4], [3.0, 7.15], [3.1, 7.7]], 96);
     const p = fg.attributes.position;
     for (let i = 0; i < p.count; i++) { // pleats
@@ -160,10 +172,165 @@ export function makeFunnel(mat, { filter = true, filterColor = toLinear('#cfa978
   }
   // liquid in the cone, inside the filter paper; liquid.setFraction(f) fills 0..1 of the cone
   const liquid = makeLiquid(mat, g, { wall: [[0.38, 3.4], [2.85, 7.05]], inset: 0, color: liquidColor, opacity: 0.85, matOpts: { roughness: 0.1, clearcoat: 0.7 } });
-  return {
+  const api = {
     group: g, glass, paper, liquid,
     anchors: { stem: V3(0, 0, 0), cone: V3(0, 3.4, 0), top: V3(0, 7.06, 0) },
   };
+  if (cloth) {
+    const drop = mesh(new THREE.SphereGeometry(0.12, 16, 12), mat.make.liquid(liquidColor, 0.9, { roughness: 0.08, clearcoat: 0.8 }), { cast: false });
+    drop.renderOrder = 2; drop.visible = false;
+    g.add(drop);
+    Object.assign(api, {
+      gauze: gauze.sheets, pulp: gauze.pulp, drop,
+      setStain: gauze.setStain, setPulp: gauze.setPulp,
+      setDrip(phase, fall = 4) {
+        drop.visible = phase > 0 && phase < 1;
+        if (phase < 0.65) { const u = phase / 0.65; drop.scale.set(u, u * 1.25, u); drop.position.y = 0.05 - 0.15 * u; }
+        else { const u = (phase - 0.65) / 0.35; drop.scale.set(0.9, 1.35, 0.9); drop.position.y = -0.1 - fall * u * u; }
+      },
+    });
+  }
+  return api;
+}
+
+/* ----- cheesecloth: square gauze sheets laid into the funnel cone ----- */
+
+const GAUZE_TILE = 2.4;       // cm of cloth one texture tile covers: 8 threads, so about 3 mm a thread
+const GAUZE_HALF = 6.6;       // half the sheet's side: edges overhang the rim by ~1.5 cm, corners by ~4
+const CLOTH_WHITE = toLinear('#efe9dc'), CLOTH_GREEN = toLinear('#3b6a17');
+
+/** Two layers of loose-weave threads, wobbling, white in RGB with the open holes in alpha. */
+function gauzeTexture() {
+  return texCache('gauze', () => {
+    const N = 256, n = 8, pitch = N / n, c = makeCanvas(N, N), x = c.getContext('2d'), rnd = seeded(7);
+    x.clearRect(0, 0, N, N);
+    x.lineCap = 'round';
+    for (let layer = 0; layer < 2; layer++) {
+      const off = layer * pitch * 0.47 + rnd() * 4;
+      for (const vert of [true, false]) {
+        for (let i = 0; i < n; i++) {
+          const base = off + i * pitch + (rnd() - 0.5) * 4, ph = rnd() * 6.28, amp = 1 + rnd() * 1.6, k = 1 + (rnd() * 3 | 0);
+          const shade = 222 + rnd() * 33 | 0;
+          x.strokeStyle = `rgb(${shade},${shade},${shade - 6})`;
+          x.lineWidth = 3.2 + rnd() * 2;
+          for (const wrap of [-N, 0, N]) {
+            x.beginPath();
+            for (let t = 0; t <= N; t += 8) {
+              const w = base + wrap + amp * Math.sin((t / N) * 6.2832 * k + ph);
+              vert ? (t ? x.lineTo(w, t) : x.moveTo(w, t)) : (t ? x.lineTo(t, w) : x.moveTo(t, w));
+            }
+            x.stroke();
+          }
+        }
+      }
+    }
+    for (let i = 0; i < 260; i++) {   // fuzz: stray fibres across the holes
+      const px = rnd() * N, py = rnd() * N, a = rnd() * 6.28, l = 3 + rnd() * 7;
+      x.strokeStyle = `rgba(240,236,228,${0.5 + rnd() * 0.5})`; x.lineWidth = 0.8;
+      x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(a) * l, py + Math.sin(a) * l); x.stroke();
+    }
+    const t = canvasTex(c);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    return t;
+  });
+}
+
+/** The cloth's cross-section, [r, y] from the centre of the sheet outward: a soft bottom that
+ *  stops short of the throat, up the inside of the cone, over the rim, then hanging free. */
+const CLOTH_PATH = (() => {
+  const pts = [[0, 3.98], [0.6, 4.02], [1.08, 4.13], [1.32, 4.32], [3.08, 6.78], [3.27, 7.02], [3.44, 7.15],
+    [3.6, 7.08], [3.68, 6.85], [3.7, 6.3], [3.66, 5.0], [3.6, 3.0], [3.55, 0]].map(([r, y]) => V2(r, y));
+  const path = new THREE.SplineCurve(pts);
+  const sp = path.getSpacedPoints(240), len = path.getLength();
+  const sRim = (() => { let best = 0; sp.forEach((p, i) => { if (p.y > sp[best].y) best = i; }); return (best / 240) * len; })();
+  return { at: (s) => { const f = clamp(s / len) * 240, i = Math.min(239, f | 0); return sp[i].clone().lerp(sp[i + 1], f - i); }, len, sRim };
+})();
+
+function makeCheesecloth(mat, g) {
+  const tex = gauzeTexture(), N = 72;
+  const sheets = [0, 0.19].map((turn, layer) => {
+    const geo = new THREE.PlaneGeometry(2 * GAUZE_HALF, 2 * GAUZE_HALF, N, N);
+    const p = geo.attributes.position, uv = geo.attributes.uv;
+    const wt = new Float32Array(p.count);   // how much of the stain reaches each vertex
+    const rnd = seeded(31 + layer), phase = rnd() * 6.28;
+    for (let i = 0; i < p.count; i++) {
+      const sx = p.getX(i), sz = -p.getY(i);
+      uv.setXY(i, (sx + GAUZE_HALF) / GAUZE_TILE, (sz + GAUZE_HALF) / GAUZE_TILE);
+      const s = Math.hypot(sx, sz), th = Math.atan2(sz, sx) + turn;
+      const q = CLOTH_PATH.at(s);
+      // the sheet has more cloth at each radius than the cone has room for; the excess gathers into folds
+      const excess = s > 0.01 ? 1 - q.x / s : 0;
+      const wave = Math.sin(9 * th + 0.9 * Math.sin(3 * th + phase) + 0.35 * s);
+      const outside = smooth(clamp((s - CLOTH_PATH.sRim + 0.6) / 0.9));
+      const inward = 0.55 * excess * Math.pow(Math.max(0, wave), 1.4);
+      const free = 0.5 * excess * wave;
+      const r = q.x - layer * 0.035 + lerp(-inward, free, outside);
+      p.setXYZ(i, r * Math.cos(th), q.y + layer * 0.02 + 0.12 * excess * outside * wave, r * Math.sin(th));
+      wt[i] = lerp(1, 0.15, smooth(clamp((s - CLOTH_PATH.sRim + 0.6) / 1.6))) * (0.78 + 0.22 * Math.sin(2.3 * sx + phase) * Math.sin(1.9 * sz));
+    }
+    geo.computeVertexNormals();
+    const col = new Float32Array(p.count * 3);
+    geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    geo.userData.stainWt = wt;
+    const m = mesh(geo, mat.make.standard({ map: tex, vertexColors: true, alphaTest: 0.45, roughness: 1, side: THREE.DoubleSide }), { cast: false });
+    g.add(m);
+    return m;
+  });
+  const white = new THREE.Color(CLOTH_WHITE), green = new THREE.Color(CLOTH_GREEN), c = new THREE.Color();
+  function setStain(k) {
+    sheets.forEach((m) => {
+      const a = m.geometry.attributes.color, wt = m.geometry.userData.stainWt;
+      for (let i = 0; i < a.count; i++) { c.copy(white).lerp(green, clamp(k * wt[i])); a.setXYZ(i, c.r, c.g, c.b); }
+      a.needsUpdate = true;
+    });
+  }
+  setStain(0);
+
+  // pulp: a lumpy mound resting in the bottom of the cloth, rebuilt for each fill, with shreds of leaf on top
+  const pulpMat = mat.make.standard({ roughness: 0.9, vertexColors: true });
+  const pulp = mesh(new THREE.BufferGeometry(), pulpMat);
+  const SHREDS = 40, shreds = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.16, 0), pulpMat, SHREDS);
+  shreds.castShadow = true;
+  const dark = new THREE.Color(toLinear('#0c1c07')), lite = new THREE.Color(toLinear('#223d13'));
+  { const r = seeded(53); for (let i = 0; i < SHREDS; i++) shreds.setColorAt(i, c.copy(dark).lerp(lite, r())); }
+  // instance colours multiply the vertex colours: give the shared geometry white ones
+  shreds.geometry.setAttribute('color', new THREE.BufferAttribute(new Float32Array(shreds.geometry.attributes.position.count * 3).fill(1), 3));
+  pulp.add(shreds);
+  pulp.visible = false;
+  g.add(pulp);
+  const inner = (y) => { for (let s = 0; s < CLOTH_PATH.sRim; s += 0.05) { const q = CLOTH_PATH.at(s); if (q.y >= y) return q.x; } return 3; };
+  const lump = (x, y, z) => Math.sin(2.1 * x + 1.3 * z + 3 * y) * Math.sin(1.7 * z - 2.4 * x + 2 * y + 1.1) + 0.5 * Math.sin(4.3 * x + 3.7 * z - 2.9 * y);
+  const o = new THREE.Object3D();
+  function setPulp(k) {
+    pulp.visible = k > 0.01;
+    if (!pulp.visible) return;
+    const y0 = 4.0, yw = y0 + 0.25 + 2.2 * k, rw = inner(yw) - 0.28, dome = 0.25 + 0.45 * k, prof = [];
+    for (let i = 0; i <= 6; i++) { const y = lerp(y0 + 0.06, yw, i / 6); prof.push([Math.max(0.001, inner(y) - 0.28), y]); }
+    prof[0][0] = 0.001;
+    for (let i = 1; i <= 7; i++) { const a = (i / 7) * Math.PI / 2; prof.push([Math.max(0.001, rw * Math.cos(a)), yw + dome * Math.sin(a)]); }
+    const geo = lathe(prof, 40), p = geo.attributes.position, col = new Float32Array(p.count * 3);
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), y = p.getY(i), z = p.getZ(i), n = lump(x, y, z);
+      const top = smooth(clamp((y - yw + 0.4) / 0.6));
+      const kk = 1 + 0.07 * n * (0.4 + top);
+      p.setXYZ(i, x * kk, y + 0.12 * n * top, z * kk);
+      c.copy(dark).lerp(lite, clamp(0.45 + 0.4 * n)); col.set([c.r, c.g, c.b], i * 3);
+    }
+    geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    geo.computeVertexNormals();
+    pulp.geometry.dispose(); pulp.geometry = geo;
+    const r = seeded(59);
+    for (let i = 0; i < SHREDS; i++) {
+      const a = r() * 6.28, u = Math.sqrt(r()) * 0.9, x = Math.cos(a) * u * rw, z = Math.sin(a) * u * rw;
+      o.position.set(x, yw + dome * Math.sqrt(1 - u * u) + 0.12 * lump(x, yw, z) - 0.02, z);
+      o.rotation.set(r() * 3, r() * 3, r() * 3);
+      const sc = 0.7 + r() * 0.9; o.scale.set(sc * 1.6, sc * 0.45, sc);
+      o.updateMatrix(); shreds.setMatrixAt(i, o.matrix);
+    }
+    shreds.count = Math.round(SHREDS * clamp(k * 1.5));
+    shreds.instanceMatrix.needsUpdate = true;
+  }
+  return { sheets, pulp, setStain, setPulp };
 }
 
 /** 1.5 mL microcentrifuge tube (from Ecoli), 5.2 cm tall, with a hinged snap cap.

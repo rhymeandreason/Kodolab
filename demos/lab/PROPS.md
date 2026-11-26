@@ -48,7 +48,8 @@ also share one **label** sub-part (section 8).
 | **Squeeze bottle** ✅ | Photosynthesis, Strawberry (both dish soap) | flip cap | `color`, `title`, `line`, `ink`, `h` | `spoutPoint` |
 | **Shaker** | Strawberry (salt) | glass with metal cap | `fillColor`, `fill`, `capColor` | none |
 | **Jar with powder** ✅ | Photosynthesis (baking soda) | with separate lid | `title`, `line`, `color`, `powderColor`, `fill`, `lidColor` | lid comes off, `scoop` target point |
-| **Funnel** ✅ | Strawberry | with or without a coffee filter | `rimR`, `stemLen`, `filter` (on/off), `filterLiquid` (level, color) | `setFilterLevel()`, `dripPoint` |
+| **Funnel** ✅ | Strawberry, DPIP | coffee filter · cheesecloth (`filter: 'cheesecloth'`) · none | `filter` (true · 'cheesecloth' · false), `liquidColor` | `liquid.*`; cheesecloth: `setStain()`, `setPulp()`, `setDrip(phase)` |
+| **Blender** ✅ | DPIP | countertop, 1.2 L jar printed to 1000 mL | `color`, `liquidColor` | `jar`, `lid`, `liquid.*`, `setRun()`, `setLeaves(n)`, `setBlend()`, `jarAnchors` |
 | **Watch glass** | OnionRoot | shallow spherical cap | `R`, `theta`, `liquidColor` | `setLiquid(h)` |
 | **Zip-top bag** ✅ | Strawberry | quart bag | `w`, `d`, `zipColor`, `contents` (color, level), `foam` (count) | `setOpen(bool)`, `setContents(level)`, `setFoam(0–1)` |
 | **Microscope slide** | OnionRoot | plain · with frosted label end | `label` (text lines), `specimenColor` | `setSmear(0–1)`, `setDrop(bool)` |
@@ -80,7 +81,7 @@ also share one **label** sub-part (section 8).
 
 | Prop | From | Variants | Parameters | State / hooks |
 |---|---|---|---|---|
-| **Lamp** ◐ | Photosynthesis ✅ (desk lamp), Ecoli (handheld UV lamp) | `desk`: base, arm, shade, bulb, light cone · `uv`: box with handle and purple window, plus a spotlight | `lightColor`, `intensity`, `armHeight`, `armReach`, `coneLength` | `setOn(0–1)`, `aimAt(point)` |
+| **Lamp** ◐ | Photosynthesis ✅ (desk lamp), DPIP (LED task lamp), Ecoli (handheld UV lamp) | `desk`: base, arm, shade, bulb, light cone · `led` (`makeLedLamp`): white task lamp, `head: 'disc'` (14 cm round, default) or `'bar'` (48 cm), beam along +x · `clamp` (`makeClampLamp`): LED flood in a dome reflector on a ring stand · `uv`: box with handle and purple window, plus a spotlight | `lightColor`, `intensity`, `armHeight`, `armReach`, `coneLength` | `setOn(0–1)`, `aimAt(point)` |
 | **Timer / display** ◐ | Photosynthesis ✅ (timer), Ecoli (water-bath readout) | standalone timer · panel screen built into another device | `text` / `digits`, `color`, `activeColor` | `setText()`, `setActive(bool, blink)` |
 | **Water bath** | Ecoli | open tank with float rack | `w`, `d`, `h`, `waterColor`, `setpoint`, `floatColor` | `setActive(bool)`, rippling water surface, `slots[]` in the float |
 | **Hot plate** | OnionRoot | small single-plate | `w`, `d`, `bodyColor` | `setHeat(0–1)` (plate glow and LED) |
