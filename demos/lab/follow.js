@@ -239,6 +239,17 @@ export function createFollowCam(stage, ix, {
       if (hi - lo <= z - a - 2 * comfort) return fit(lo, hi, a, z);
       return ax === 'x' ? fit(L.x0, L.x1, a, z) : fit(L.y0, L.y1, a, z);
     };
+    // close enough already? A body poking out by less than `slack` is left alone, as long as its
+    // labels are wholly clear of the chrome: a small nudge is just motion
+    camera.updateMatrixWorld();
+    const now = targetRect(keys);
+    if (now) {
+      const B = now.body, L = now.label, tx = (r.x1 - r.x0) * slack, ty = (r.y1 - r.y0) * slack;
+      const m = margin;   // labels may use the margin, up to the chrome's own edges
+      const bodyOk = B.x0 >= r.x0 - tx && B.x1 <= r.x1 + tx && B.y0 >= r.y0 - ty && B.y1 <= r.y1 + ty;
+      const labelOk = L.x0 >= r.x0 - m && L.x1 <= r.x1 + m && L.y0 >= r.y0 - m && L.y1 <= r.y1 + m;
+      if (labelOk && (bodyOk || B.x1 - B.x0 > r.x1 - r.x0 || B.y1 - B.y0 > r.y1 - r.y0)) return;
+    }
     // solve on a trial camera, re-measuring after each guess (perspective bends a straight guess), then slide once
     const p0 = camera.position.clone(), t0 = controls.target.clone(), shift = new THREE.Vector3();
     let first = null, b = null;

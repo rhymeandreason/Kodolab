@@ -10,10 +10,11 @@
  * in, not a solution conformer. The cellulose is the checked cellobiose spec repeated by
  * chain-repeat.js (the same walls as capillary/pbf-test.html): β(1→4) chains, edge up so the ring
  * hydroxyls face the solvent, as on a fibril's hydrophilic faces; sheets d(200) apart, alternate
- * ones staggered a quarter repeat, as in cellulose Iβ. Each pigment's resting pose is searched, not
- * placed: rotations that lie flat with O down, then the spot on the surface where the most of its
- * O atoms land 2.55–3.25 Å from a cellulose hydroxyl O at an angle that hydroxyl's H can point
- * along. Those are the H-bonds drawn, and the H turns to make them (an –OH rotamer is free).
+ * ones staggered a quarter repeat, as in cellulose Iβ. Each pigment's resting pose (REST) came from a
+ * search, saved because it took seconds at load: rotations that lie flat with O down, then the spot
+ * on the surface where the most of its O atoms land 2.55–3.25 Å from a cellulose hydroxyl O at an
+ * angle that hydroxyl's H can point along. Those are the H-bonds drawn, and the H turns to make
+ * them (an –OH rotamer is free). A change to the cellulose, LAYOUT or the bake makes REST stale.
  * The solvent is hexane for petroleum ether plus acetone, at the 9:1 mix's mole ratio, drawn at a
  * small fraction of liquid density so the pigments stay visible.
  *
@@ -62,8 +63,14 @@ const LIFT = 6.5;               // Å up into the solvent while moving
 const FEATHER = 9;              // Å over which the window's edges shrink things away
 const ARRIVE = 2.4;             // s for the solvent to sweep across the window
 const N_HEX = 64, N_ACE = 12;   // 9:1 by volume is about 5:1 by molecules (molar volumes 131, 74 mL)
-const OO = [2.55, 3.25];        // Å, an O–H···O hydrogen bond's O···O range
-const HB_ANG = [35, 112];       // degrees between C→O and O→O(pigment) that an O–H can point along (C–O–H ≈ 108°)
+/* Each pigment's rest pose on the surface: rotation q (x, y, z, w) about its centroid, then offset
+   (X, y, Z) in Å. hb: its O atom index k H-bonded to cellulose site key [sheet, residue, atom]. */
+const REST = {
+  carotene: { q: [0.25446796525482934, -0.4492909066344423, 0.023228207788772874, 0.8560631905634007], X: -6.5, y: 3.697464448805167, Z: -36, hb: [] },
+  xanthophyll: { q: [-0.570208451050524, -0.6482475360130557, 0.43524976657419023, 0.2553333019813068], X: 4.5, y: 4.113682782633054, Z: -13.5, hb: [{ k: 20, key: [8, 4, 'O2'] }] },
+  chlA: { q: [-0.2648085853623229, 0.21226634279037354, 0.12399521253933905, 0.9324401321822914], X: -3.5, y: 6.155898964364834, Z: 10.5, hb: [{ k: 14, key: [14, 5, 'O6'] }, { k: 42, key: [15, 5, 'O6'] }] },
+  chlB: { q: [-0.4566801846043017, -0.2595737953847571, 0.7218648782110845, 0.4505283024901205], X: 8.5, y: 5.017215213830491, Z: 36.75, hb: [{ k: 14, key: [21, 7, 'O6'] }, { k: 30, key: [19, 5, 'O6'] }] },
+};
 
 const C = (hex) => new THREE.Color(hex).convertSRGBToLinear();
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -233,17 +240,7 @@ export function createMolecule(env) {
     sites.forEach((s, i) => { hBalls.setColorAt(i, HC); hSticks.setColorAt(2 * i, OC); hSticks.setColorAt(2 * i + 1, HC); });
     [hBalls, hSticks].forEach((m) => m.instanceMatrix.setUsage(THREE.DynamicDrawUsage));
     cellGroup.add(balls, sticks, hBalls, hSticks);
-    /* contact search: the surface's heavy atoms and its hydroxyl O's, binned on x–z */
-    const BIN = 3.5, grid = new Map(), sgrid = new Map();
-    const put = (g, p, v) => { const kk = `${Math.floor(p.x / BIN)},${Math.floor(p.z / BIN)}`; if (!g.has(kk)) g.set(kk, []); g.get(kk).push(v); };
-    atoms.forEach((a) => { if (a.el !== 'H' && a.p.y > -6) put(grid, a.p, a); });
-    sites.forEach((s) => put(sgrid, s.O, s));
-    const near = (g, x, z) => {
-      const out = [], bx = Math.floor(x / BIN), bz = Math.floor(z / BIN);
-      for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const l = g.get(`${bx + i},${bz + j}`); if (l) out.push(...l); }
-      return out;
-    };
-    S.cell = { atoms, sites, siteMap, hBalls, hSticks, rOfH: rOf('H'), sr, near, grid, sgrid, K, NRES, balls, sticks };
+    S.cell = { atoms, sites, siteMap, hBalls, hSticks, rOfH: rOf('H'), sr, K, NRES, balls, sticks };
     updateSites();
   }
 
@@ -322,66 +319,9 @@ export function createMolecule(env) {
     });
   }
 
-  /* Rest pose: flat, O down (rotation search), then the spot with the most H-bonds (placement search). */
   function placePigment(p) {
-    const R = rng(1009 + 77 * p.i), q = new THREE.Quaternion(), n = p.local.length;
-    const rot = p.local.map(() => V());
-    const oriScore = () => {
-      let y0 = Infinity, y1 = -Infinity, z0 = Infinity, z1 = -Infinity;
-      for (const v of rot) { y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); z0 = Math.min(z0, v.z); z1 = Math.max(z1, v.z); }
-      let s = 2 * (y1 - y0) + 0.8 * Math.max(0, z1 - z0 - 14);
-      if (p.O.length) s += 1.2 * p.O.reduce((a, k) => a + rot[k].y - y0, 0) / p.O.length;
-      if (p.formyl >= 0) s += 1.5 * (rot[p.formyl].y - y0);
-      return s;
-    };
-    const cands = [];
-    for (let t = 0; t < 5000; t++) {
-      randQuat(R, q);
-      for (let k = 0; k < n; k++) rot[k].copy(p.local[k]).applyQuaternion(q);
-      cands.push({ q: q.clone(), s: oriScore() });
-    }
-    cands.sort((a, b) => a.s - b.s);
-    const zl = LAYOUT[p.key][0] * LANE, xl = LAYOUT[p.key][1];
-    const { near, grid, sgrid } = S.cell;
-    let best = null;
-    const used = new Set(), at = V(), d = V(), u = V();
-    for (const cd of cands.slice(0, 36)) {
-      for (let k = 0; k < n; k++) rot[k].copy(p.local[k]).applyQuaternion(cd.q);
-      for (let dx = 0; dx < S.c; dx += 0.5) for (let dz = -3; dz <= 3; dz += 0.75) {
-        const X = xl + dx, Zc = zl + dz;
-        let yS = -Infinity;
-        for (let k = 0; k < n; k++) {
-          const isO = p.el[k] === 'O';
-          for (const a of near(grid, X + rot[k].x, Zc + rot[k].z)) {
-            const r = isO && a.el === 'O' ? OO[0] + 0.15 : 3.3;
-            const dd = (a.p.x - X - rot[k].x) ** 2 + (a.p.z - Zc - rot[k].z) ** 2;
-            if (dd < r * r) yS = Math.max(yS, a.p.y + Math.sqrt(r * r - dd) - rot[k].y);
-          }
-        }
-        if (yS === -Infinity) continue;
-        used.clear();
-        const hb = [];
-        for (const k of p.O) {
-          at.set(X + rot[k].x, yS + rot[k].y, Zc + rot[k].z);
-          let bs = null, bd = Infinity;
-          for (const s of near(sgrid, at.x, at.z)) {
-            if (used.has(s)) continue;
-            const dist = s.O.distanceTo(at);
-            if (dist < OO[0] || dist > OO[1]) continue;
-            const ang = THREE.MathUtils.radToDeg(u.subVectors(s.O, s.Cc).normalize().angleTo(d.subVectors(at, s.O)));
-            if (ang < HB_ANG[0] || ang > HB_ANG[1]) continue;
-            if (dist < bd) { bd = dist; bs = s; }
-          }
-          if (bs) { used.add(bs); hb.push({ k, s: bs }); }
-        }
-        let meanY = 0;
-        for (let k = 0; k < n; k++) meanY += yS + rot[k].y;
-        meanY /= n;
-        const score = 10 * hb.length + (hb.some((h) => h.k === p.formyl) ? 6 : 0) - 0.5 * cd.s - 0.3 * meanY;
-        if (!best || score > best.score) best = { score, q: cd.q, X, Z: Zc, y: yS, hb: hb.map((h) => ({ k: h.k, key: [h.s.k, h.s.r, h.s.name] })) };
-      }
-    }
-    p.rest = p.local.map((v) => v.clone().applyQuaternion(best.q).add(V(best.X, best.y, best.Z)));
+    const best = REST[p.key], n = p.local.length, q = new THREE.Quaternion().fromArray(best.q);
+    p.rest = p.local.map((v) => v.clone().applyQuaternion(q).add(V(best.X, best.y, best.Z)));
     p.c = p.rest.reduce((s, v) => s.add(v), V()).divideScalar(n);
     p.top = Math.max(...p.rest.map((v) => v.y)) - p.c.y;
     p.hb = best.hb;
