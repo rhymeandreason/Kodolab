@@ -16,17 +16,22 @@ import {
   makeMicroTube, makeAgarPlate, makeLoop, makeToolHolder, makeWaterBath, makeUvLamp, makeBenchCard,
   makeOnion, makeScalpel, makeForceps, makePencil, makeSlide, makeCoverslip, makeFilterPaper, makePaperDisk, makeMicroscope,
   makeGelBox, makeAgaroseGel, makeGelComb, makePowerSupply, makeTransilluminator, makeMicropipette, makeTipBox, makePipetteStand, makePipetteRack,
-  makeHotPlate, makeMicrocentrifuge, makeWatchGlass, makeDropperBottle,
+  makeHotPlate, makeMicrocentrifuge, makeMiniCentrifuge, makeWatchGlass, makeDropperBottle,
   makeFly, makeNozzleBottle, makeTypingTray, makeStirStick, makeStickCup, makeEgg, makeBalance,
   makePea, makePeaPod, makePeaFlower, makePot, makePeaPlant, makePlantTag, makeBrush, makePollinationBag,
 } from '../lab.js';
 import { V3, toLinear, makeChromaStrip, makeChromaTube, makeCoin, makeRuler, makeSpectrophotometer, makeCuvette, makeFlyVial, makeFlySwarm, makeFlyPad, makeCO2Gun, makeStereoScope, makeMorgue } from '../lab.js';
 import { makeFlask, makeVolumetricFlask, makeGradCylinder, makeConicalTube } from '../lab.js';
+import { makeBurette, makeBuretteClamp, makeVolumetricPipette, makeMohrPipette, makePipetteBulb } from '../lab.js';
 import { makeScissors, makeRazorBlade, makeProbe, makeMarker, makeSwab, makeToothpick, makeSpreader, makeMortarPestle, makeWeighBoat, makePasteurPipette, makeStirBar, makeStirBarRetriever } from '../lab.js';
 import { makeRingStand, makeSupportRing, makeUtilityClamp, makeTestTubeClamp, makeWireGauze, makeBunsenBurner, makeAlcoholLamp, makeTongs, makeThermometer } from '../lab.js';
 import { makeWipesBox, makeGloveBox, makeGlove, makeGoggles, makeParafilmRoll, makeFoilRoll, makeTapeRoll, makePhStrips, makePhStrip, phColor, makeWellPlate, makeSpotPlate, makeWashBottle, makeSprayBottle } from '../lab.js';
 import { makeVortex, makeStirHotPlate, makePhMeter, makeIncubator, makeThermalCycler } from '../lab.js';
+import { makeHeatBlock } from '../lab.js';
 import { makePcrTube } from '../lab.js';
+import { makeIceBucket } from '../lab.js';
+import { makeTripleBeamBalance } from '../lab.js';
+import { makeReagent, makeFoodTest } from '../lab.js';
 
 // fly room demos: a 3 red : 1 white brood, adults half each sex, and a pile of knocked-out flies
 const flyEyes = (n) => Array.from({ length: n }, (_, i) => (i % 4 === 3 ? 'white' : 'red'));
@@ -67,6 +72,14 @@ function spectroDemo(s, o) {
 
 const slider = (label, min, max, step, value, unit, set) => ({ label, min, max, step, value, unit, set });
 const toggle = (label, value, set) => ({ toggle: true, label, value, set });
+const heatBlockControls = (lid) => [
+  slider('Setpoint', 25, 150, 0.5, 37, '°C', (p, v) => p.setSetpoint(v)),
+  slider('Temp', 20, 150, 0.1, 37, '°C', (p, v) => p.setTemp(v)),
+  slider('Timer', 0, 3600, 10, 3600, 's', (p, v) => p.setTimer(v)),
+  slider('Lid', 0, 1, 0.01, lid ? 1 : 0, '', (p, v) => p.setLid(v)),
+  slider('Block out', 0, 1, 0.01, 0, '', (p, v) => p.setBlockOut(v)),
+  toggle('Power', true, (p, on) => p.setPower(on)),
+];
 const syringeFill = (s, v) => { s.setVol(v); s.setPlunger(SYRINGE_BOT + v * SYRINGE_ML + 0.4); };
 
 export const PROPS = [
@@ -214,6 +227,31 @@ export const PROPS = [
     desc: '125 mL Boston round, 52 mm across, with a longer pipette.',
     make: (mat) => makeDropperBottle(mat, { ml: 125, title: 'IODINE', line: "LUGOL'S SOLUTION", color: '#92400e', liquidColor: toLinear('#9a4a12'), liquidOpacity: 0.8, tint: '#c98a4a' }),
     controls: [slider('Level', 0, 1, 0.01, 0.75, '', (p, v) => p.liquid.setFraction(v)), slider('Squeeze', 0, 1, 0.01, 0, '', (p, v) => p.setSqueeze(v))] },
+  ...[['benedicts', "Benedict's reagent", '250 mL reagent bottle of clear blue copper(II) sulfate solution, for reducing sugars.'],
+    ['biuret', 'Biuret reagent', '250 mL reagent bottle of pale blue alkaline copper sulfate, for protein.'],
+    ['lugol', "Lugol's iodine", '60 mL amber dropper bottle: iodine in potassium iodide, for starch.'],
+    ['methyleneblue', 'Methylene blue', '30 mL dropper bottle of 1% stain, for cheek cells and nuclei.'],
+    ['crystalviolet', 'Crystal violet', '30 mL dropper bottle, the Gram stain primary.'],
+    ['safranin', 'Safranin', '30 mL dropper bottle, the Gram counterstain.'],
+    ['peroxide', 'Hydrogen peroxide 3%', 'The drugstore bottle: opaque brown, white cap, because light decomposes H2O2.'],
+  ].map(([key, name, desc]) => ({ key, group: 'Reagents', name, file: 'bottles.js', call: `makeReagent(mat, '${key}')`, desc: desc + ' Any bottle maker takes { reagent } too.',
+    make: (mat) => makeReagent(mat, key), controls: [slider('Level', 0, 1, 0.01, 0.75, '', (p, v) => p.liquid.setFraction(v))] })),
+  { key: 'foodcolour', group: 'Reagents', name: 'Food colouring', file: 'bottles.js', call: "makeReagent(mat, 'foodRed')",
+    desc: "Squeeze bottles of food colouring: 'foodRed', 'foodYellow', 'foodGreen', 'foodBlue'. Shown as the set of four.",
+    make: (mat) => {
+      const [first, ...rest] = ['foodRed', 'foodYellow', 'foodGreen', 'foodBlue'].map((k) => makeReagent(mat, k));
+      rest.forEach((b, i) => { b.group.position.x = 3.8 * (i + 1); first.group.add(b.group); });
+      first.set = rest;
+      return first;
+    },
+    controls: [slider('Level', 0, 1, 0.01, 0.65, '', (p, v) => [p, ...p.set].forEach((b) => b.liquid.setLevel(v * 5.2)))] },
+  ...[['Benedict', 'benedict', "Benedict's test for reducing sugar: blue, green, yellow, orange, then brick red as Cu2O precipitates."],
+    ['Iodine', 'iodine', "Iodine test for starch: Lugol's amber to blue-black."],
+    ['Biuret', 'biuret', 'Biuret test for protein: pale blue through lilac to violet.'],
+  ].map(([name, test, desc]) => ({ key: `foodtest${name}`, group: 'Glassware', name: `Food test: ${name.toLowerCase()}`, file: 'effects.js', call: `makeFoodTest(makeTestTube(mat), '${test}')`,
+    desc: desc + ' set(0..1) drives it on the timeline; colorChange(liquid, path) does the same for any liquid.',
+    make: (mat) => { const t = makeTestTube(mat); t.test = makeFoodTest(t, test); return t; },
+    controls: [slider('Result', 0, 1, 0.01, 0, '', (p, v) => p.test.set(v))] })),
   { key: 'watchglass', group: 'Glassware', name: 'Watch glass', file: 'glassware.js', call: 'makeWatchGlass(mat)',
     desc: 'Shallow 9 cm watch glass, from OnionRoot. liquid.setLevel(cm) fills it from the centre out.',
     make: (mat) => makeWatchGlass(mat), controls: [slider('Level', 0, 1, 0.01, 0.45, 'cm', (p, v) => p.liquid.setLevel(v))] },
@@ -242,6 +280,16 @@ export const PROPS = [
     desc: 'Digital top-loading balance, 0.1 g: round stainless pan on a spider over the deck, display pod with ON/OFF, MODE, CAL, TARE, level bubble, screw feet. show(grams) prints the reading less any tare; tare(g); setStable(on) shows * or ~; shield: true adds a draft ring. anchors.pan is the top of the pan.',
     make: (mat) => makeBalance(mat),
     controls: [slider('Reading', 0, 100, 0.1, 0, 'g', (p, v) => p.show(v > 0 ? v : null)), toggle('Stable', true, (p, on) => p.setStable(on)), toggle('Tare', false, (p, on) => p.tare(on ? undefined : 0))] },
+  { key: 'triplebeam', group: 'Equipment', name: 'Triple beam balance', file: 'measuring.js', call: 'makeTripleBeamBalance(mat)',
+    desc: 'Mechanical triple beam balance, 610 g × 0.1 g: cast base, round stainless pan on a hanger, agate pivot, beams 0-10 g (0.1 g ticks, sliding rider), 0-500 g and 0-100 g (notched riders), pointer and zero mark over a magnetic damper, zero-adjust nut. setLoad(g) tips the beam by load less riders, clamped at the stops, and it swings to rest; setRiders({ r100, r10, r1 }) or setMass(g); reading(); setZero(g); settle(). pan rides the beam; anchors pan, zero, knob.',
+    make: (mat) => makeTripleBeamBalance(mat),
+    controls: [
+      slider('Load', 0, 700, 0.1, 125, 'g', (p, v) => p.setLoad(v)),
+      slider('100 g rider', 0, 500, 100, 100, 'g', (p, v) => p.setRiders({ r100: v })),
+      slider('10 g rider', 0, 100, 10, 20, 'g', (p, v) => p.setRiders({ r10: v })),
+      slider('1 g rider', 0, 10, 0.1, 5, 'g', (p, v) => p.setRiders({ r1: v })),
+      slider('Zero nut', -5, 5, 0.1, 0, 'g', (p, v) => p.setZero(v)),
+    ] },
   { key: 'plate', group: 'Food', name: 'Plate', file: 'kitchen.js', call: 'makePlate(mat)',
     desc: 'Sage china plate, 9 cm.', make: (mat) => makePlate(mat), controls: [] },
   { key: 'bowl', group: 'Food', name: 'Bowl', file: 'kitchen.js', call: 'makeBowl(mat)',
@@ -285,6 +333,20 @@ export const PROPS = [
     make: (mat) => makeTubeRack(mat, { block: true, holes: 2, spacing: 4, holeR: 1.05, color: 0xc3cdf4 }), controls: [] },
   { key: 'toolholder', group: 'Equipment', name: 'Tool holder', file: 'racks.js', call: 'makeToolHolder(mat)',
     desc: 'Small cup a pipette or loop stands in, from Ecoli.', make: (mat) => makeToolHolder(mat), controls: [] },
+  { key: 'icebucket', group: 'Equipment', name: 'Ice bucket (4 L)', file: 'racks.js', call: 'makeIceBucket(mat, { size: 4 })',
+    desc: 'Rectangular foam ice pan, 4 L or 1 L (size), color tints the foam. Crushed ice; slots[i] { pos, quat } are where tubes enter it at a slight lean, seat(tube, i, depth) pushes one in. setIce(0..1) the ice level, setLid(0..1) seated to leaning on the back. anchors top, floor, surface.',
+    make: (mat) => {
+      const b = makeIceBucket(mat);
+      const tubes = [[makeMicroTube(mat, { color: toLinear('#6366f1') }), 0], [makeMicroTube(mat, { color: toLinear('#f43f5e') }), 1], [makeMicroTube(mat, { color: toLinear('#facc15') }), 2],
+        [makePcrTube(mat), 7], [makePcrTube(mat, { capColor: '#4ade80' }), 8], [makeConicalTube(mat, { cap: 15 }), 10], [makeConicalTube(mat, { cap: 50 }), 15]];
+      tubes.forEach(([t, i]) => b.seat(t, i, t.tips ? 0.8 : undefined));
+      return b;
+    },
+    controls: [slider('Lid', 0, 1, 0.01, 1, '', (p, v) => p.setLid(v)), slider('Ice', 0, 1, 0.01, 0.8, '', (p, v) => p.setIce(v))] },
+  { key: 'icebucket1', group: 'Equipment', name: 'Ice bucket (1 L)', file: 'racks.js', call: "makeIceBucket(mat, { size: 1, color: toLinear('#f2a65a') })",
+    desc: 'The 1 L foam ice pan in orange foam, eight slots.',
+    make: (mat) => { const b = makeIceBucket(mat, { size: 1, color: toLinear('#f2a65a') }); [0, 3, 5].forEach((i) => b.seat(makeMicroTube(mat, { color: toLinear('#38bdf8') }), i)); return b; },
+    controls: [slider('Lid', 0, 1, 0.01, 1, '', (p, v) => p.setLid(v)), slider('Ice', 0, 1, 0.01, 0.8, '', (p, v) => p.setIce(v))] },
   { key: 'waterbath', group: 'Equipment', name: 'Water bath', file: 'cabinets.js', call: "makeWaterBath(mat, { setpoint: '42.0' })",
     desc: 'Digital water bath: stainless tank with a rolled rim in a painted housing, perforated false bottom, foam float rack, gable lid hinged at the back, console with actual and set temperature, keys and a HEAT LED. slots[] are the float holes; setActive(on, blink); setTemp(°C) (steam past 60, boiling near 100); setLid(0..1); update(time) ripples the water, or it runs on its own clock. anchors top, floor, bottom, screen.',
     make: (mat) => makeWaterBath(mat),
@@ -302,6 +364,27 @@ export const PROPS = [
       slider('Imbalance', 0, 1, 0.01, 0, '', (p, v) => p.setImbalance(v)),
       toggle('Show rpm', false, (p, on) => p.setScreen({ rpm: p.rpm, time: 60, running: p.rpm > 0, units: on ? 'rpm' : 'rcf' })),
     ] },
+  { key: 'minifuge', group: 'Equipment', name: 'Mini centrifuge', file: 'equipment.js', call: 'makeMiniCentrifuge(mat)',
+    desc: "Palm mini centrifuge for quick spins: fixed 6000 rpm, clear dome hinged at the back, no screen, a power rocker on the right side. rotor: 'tubes' 6 places for 1.5 / 2 mL at 45°, or 'strips' two rows of 0.2 mL 8-tube strips. seat(tube, i); slots[i].pellet; setLid(0..1), setPower(on), setSpin(0..1) of full speed (blurs when fast), setImbalance(k); rcf(rpm) reads rMax.",
+    make: (mat) => {
+      const m = makeMiniCentrifuge(mat);
+      [0, 3].forEach((i) => { const t = makeMicroTube(mat, { color: toLinear(i ? '#94a3b8' : '#f59e0b') }); t.liquid.setLevel(1.6); m.seat(t, i); });
+      return m;
+    },
+    controls: [
+      slider('Lid', 0, 1, 0.01, 1, '', (p, v) => p.setLid(v)),
+      toggle('Power', false, (p, on) => p.setPower(on)),
+      slider('Spin', 0, 1, 0.01, 0, '', (p, v) => p.setSpin(v)),
+      slider('Imbalance', 0, 1, 0.01, 0, '', (p, v) => p.setImbalance(v)),
+    ] },
+  { key: 'minifugestrip', group: 'Equipment', name: 'Mini centrifuge, strip rotor', file: 'equipment.js', call: "makeMiniCentrifuge(mat, { rotor: 'strips' })",
+    desc: 'The mini centrifuge with its strip rotor: two rows for 0.2 mL 8-tube strips, tubes tilted 45° out. seat(strip, i) takes makePcrTube({ strip: 8 }) by tube 1, the strip running along row i.',
+    make: (mat) => {
+      const m = makeMiniCentrifuge(mat, { rotor: 'strips' });
+      [0, 1].forEach((i) => { const s = makePcrTube(mat, { strip: 8 }); s.setVolume(20); m.seat(s, i); });
+      return m;
+    },
+    controls: [slider('Lid', 0, 1, 0.01, 1, '', (p, v) => p.setLid(v)), toggle('Power', false, (p, on) => p.setPower(on)), slider('Spin', 0, 1, 0.01, 0, '', (p, v) => p.setSpin(v))] },
   { key: 'hotplate', group: 'Equipment', name: 'Hot plate', file: 'hotplate.js', call: 'makeHotPlate(mat, { setpoint: 300 })',
     desc: 'Digital hot plate: black glass-ceramic top in a steel trim, console with plate temperature and setpoint, HEAT and HOT TOP lights, a temperature knob with a printed scale, a power key. setHeat(0..1) warms it from room temperature to the setpoint; setTemp(°C); setSetpoint(°C) to 500 turns the knob. HOT TOP stays lit above 50 °C; the zone glows past about 400 °C. anchors.plate is the top of the plate; knob, power, screen.',
     make: (mat) => makeHotPlate(mat),
@@ -595,6 +678,26 @@ export const PROPS = [
     desc: '1000 mL, ±0.30 mL, NS 24/29.',
     make: (mat) => { const f = makeVolumetricFlask(mat, { cap: 1000, stopper: '#16a34a' }); f.liquid.setVolume(1000); return f; },
     controls: [slider('Volume', 0, 1080, 2, 1000, 'mL', (p, v) => p.liquid.setVolume(v))] },
+  { key: 'burette', group: 'Glassware', name: 'Burette 50 mL', file: 'volumetric.js', call: 'makeBurette(mat, { cap: 50 })',
+    desc: 'Class A burette, 0.1 mL lines numbered 0 at the top down to 50, the numbered lines carried round the tube; glass stopcock barrel with a PTFE key and a drip tip. cap 50 / 25 / 10. setReading(mL) / reading(); liquid.setVolume(mL) is the volume above the cap line, so it reads cap - mL. setStopcock(0..1) turns the key; setDrop(0..1) grows a drop on the tip. Origin at the tip; anchors tip, top, stopcock, zero, grip.',
+    make: (mat) => { const b = makeBurette(mat); b.setReading(12.4); return b; },
+    controls: [slider('Reading', 0, 50, 0.05, 12.4, 'mL', (p, v) => p.setReading(v)), slider('Stopcock', 0, 1, 0.01, 0, '', (p, v) => p.setStopcock(v)), slider('Drop', 0, 1, 0.01, 0, '', (p, v) => p.setDrop(v))] },
+  { key: 'buretteclamp', group: 'Equipment', name: 'Double burette clamp', file: 'volumetric.js', call: 'makeBuretteClamp(mat)',
+    desc: 'Butterfly clamp for two burettes on the ring stand rod: cast body and thumbscrew, a vinyl V block and a sprung finger each side. Origin on the rod axis, reaching along +x, so st.attach(clamp, y, angle) mounts it; slots[0..1] at z -5 / +5. setOpen(0..1[, side]); hold(burette, i) stands its grip anchor in slot i and closes on it. Shown on a ring stand holding a 50 mL burette.',
+    make: (mat) => { const st = makeRingStand(mat); const c = st.attach(makeBuretteClamp(mat), 42, -Math.PI / 2); const b = makeBurette(mat); b.setReading(3.2); c.hold(b, 0); st.clamp = c; return st; },
+    controls: [slider('Open (empty side)', 0, 1, 0.01, 0, '', (p, v) => p.clamp.setOpen(v, 1))] },
+  { key: 'volpipette', group: 'Glassware', name: 'Volumetric pipette 10 mL', file: 'volumetric.js', call: 'makeVolumetricPipette(mat, { cap: 10 })',
+    desc: 'Class A bulb pipette: one ring on the suction tube, placed where it holds exactly cap mL from the tip (anchors.mark); ISO 1769 colour ring at the top (red for 10). cap 1 / 5 / 10 / 25. Origin at the tip.',
+    make: (mat) => { const p = makeVolumetricPipette(mat); p.liquid.setVolume(10); return p; },
+    controls: [slider('Volume', 0, 11, 0.02, 10, 'mL', (p, v) => p.liquid.setVolume(v))] },
+  { key: 'mohrpipette', group: 'Glassware', name: 'Mohr pipette 10 mL', file: 'volumetric.js', call: 'makeMohrPipette(mat, { cap: 10 })',
+    desc: 'Class A graduated pipette, Mohr type: 0 at the top, 10 above the taper, 0.1 mL lines; orange code ring. cap 10 / 1. setReading(mL) / reading(); markY(r). Origin at the tip.',
+    make: (mat) => { const p = makeMohrPipette(mat); p.setReading(2.5); return p; },
+    controls: [slider('Reading', 0, 10, 0.05, 2.5, 'mL', (p, v) => p.setReading(v))] },
+  { key: 'pipettebulb', group: 'Plastic', name: 'Pipette bulb (3-valve)', file: 'volumetric.js', call: 'makePipetteBulb(mat)',
+    desc: 'Red rubber safety filler: valve A above the ball, S on the stem, E on the side arm, a tapered nose. fit(pipette) seats it on anchors.top. setSqueeze(0..1); setValve(\'A\' | \'S\' | \'E\', 0..1). Origin at the nose mouth.',
+    make: (mat) => makePipetteBulb(mat),
+    controls: [slider('Squeeze', 0, 1, 0.01, 0, '', (p, v) => p.setSqueeze(v)), slider('Valve A', 0, 1, 0.01, 0, '', (p, v) => p.setValve('A', v)), slider('Valve S', 0, 1, 0.01, 0, '', (p, v) => p.setValve('S', v)), slider('Valve E', 0, 1, 0.01, 0, '', (p, v) => p.setValve('E', v))] },
   { key: 'gradcyl', group: 'Glassware', name: 'Graduated cylinder 100 mL', file: 'flasks.js', call: "makeGradCylinder(mat, { cap: 100 })",
     desc: 'Glass cylinder on a hexagonal glass foot (plastic: true for blue polypropylene), pour spout, white scale numbered to capacity, and a concave meniscus riding the surface. cap 5 / 10 / 25 / 50 / 100 / 250 / 500 / 1000, each with its ISO 4788 subdivision and class B tolerance. markY(mL) is the local y of a line; anchors top, floor, spout.',
     make: (mat) => { const c = makeGradCylinder(mat, { cap: 100 }); c.liquid.setVolume(64); return c; },
@@ -815,6 +918,22 @@ export const PROPS = [
       slider('pH', 0, 14, 0.01, 7.02, '', (p, v) => p.setReading(v)),
       slider('Arm', 0, 1, 0.01, 0, '', (p, v) => p.setArm(v)),
     ] },
+  { key: 'heatblock', group: 'Equipment', name: 'Dry heat block', file: 'instruments.js', call: 'makeHeatBlock(mat)',
+    desc: 'Digital dry bath, 18 × 26 cm: painted housing, removable aluminium block (12 × 1.5 mL, tube-shaped pockets) in a well, smoked lid hinged at the back, console with block temperature, setpoint and timer, HEAT LED, SET ▲ ▼ TIMER keys. block: 1.5, 0.2 (96-well) or 15. slots[i] are tube tips; seat(tube, i). setTemp, setSetpoint, setHeat(0..1), setTimer(s), setPower, setLid(0..1), setBlockOut(0..1). anchors top, screen, set, up, down, timer, lid.',
+    make: (mat) => {
+      const h = makeHeatBlock(mat);
+      [[1, '#6366f1'], [2, '#f59e0b'], [6, '#10b981']].forEach(([i, c]) => { const t = makeMicroTube(mat, { color: toLinear(c) }); t.liquid.setLevel(1.4); h.seat(t, i); });
+      return h;
+    },
+    controls: heatBlockControls(true) },
+  { key: 'heatblock02', group: 'Equipment', name: 'Dry heat block, 0.2 mL', file: 'instruments.js', call: 'makeHeatBlock(mat, { block: 0.2 })',
+    desc: 'The dry bath with the 96-well 0.2 mL block (9 mm pitch) for PCR tubes and strips; a strip seated at slot i runs toward the front.',
+    make: (mat) => { const h = makeHeatBlock(mat, { block: 0.2 }), s = makePcrTube(mat, { strip: 8 }); s.setVolume(25); h.seat(s, 3); return h; },
+    controls: heatBlockControls(true) },
+  { key: 'heatblock15', group: 'Equipment', name: 'Dry heat block, 15 mL', file: 'instruments.js', call: 'makeHeatBlock(mat, { block: 15 })',
+    desc: 'The dry bath with the 12-hole 15 mL conical block; no lid by default, the tubes stand 9 cm proud.',
+    make: (mat) => { const h = makeHeatBlock(mat, { block: 15 }); [0, 5].forEach((i) => { const t = makeConicalTube(mat); h.seat(t, i); }); return h; },
+    controls: heatBlockControls(false) },
   { key: 'incubator', group: 'Equipment', name: 'Incubator', file: 'cabinets.js', call: 'makeIncubator(mat)',
     desc: 'Benchtop incubator, 45 × 45 × 50 cm: insulated outer door, inner glass door, three wire shelves, steel chamber, control panel. setDoor(0..1), setInnerDoor(0..1), setScreen({ temp, setpoint }), setLight(k) (default follows the door). shelves[i] are shelf tops, local. Shown with plates on a shelf.',
     make: (mat) => {

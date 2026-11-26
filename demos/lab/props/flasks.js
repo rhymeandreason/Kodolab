@@ -210,9 +210,10 @@ export function makeFlask(mat, { cap = 250, closure = null, label, liquidColor =
 // unit pear: flat base, widest a third of the way up, tapering into the neck
 const PEAR = [[0.6, 0], [0.84, 0.06], [0.97, 0.22], [1.0, 0.42], [0.96, 0.7], [0.83, 1.02], [0.63, 1.36], [0.43, 1.7], [0.3, 1.98]];
 // neck outer radius, neck length above the bulb, ring height above the bulb, tolerance (ISO 1042 / ASTM E288
-// class A, mL), ground joint length (NS 10/19 to 24/29), stopper head height, head overhang past the neck
+// class A, mL), ground joint length (NS 10/19 to 24/29), stopper head height, head overhang past the neck,
+// collar overhang (0.18 unless given)
 const VOLUMETRIC = {
-  10: [0.55, 5.8, 2.4, '±0.020', 1.9, 0.7, 0.22], 25: [0.6, 6.7, 2.8, '±0.03', 1.9, 0.75, 0.26], 50: [0.66, 8.6, 3.2, '±0.05', 2.1, 0.85, 0.34],
+  10: [0.55, 5.8, 2.4, '±0.020', 1.9, 0.55, 0.12, 0.09], 25: [0.6, 6.7, 2.8, '±0.03', 1.9, 0.75, 0.26], 50: [0.66, 8.6, 3.2, '±0.05', 2.1, 0.85, 0.34],
   100: [0.72, 9.5, 3.8, '±0.08', 2.1, 0.95, 0.42], 250: [0.86, 11, 4.3, '±0.12', 2.1, 0.95, 0.42],
   500: [1.0, 14.5, 5.0, '±0.20', 2.6, 1.15, 0.5], 1000: [1.3, 15.6, 5.6, '±0.30', 2.9, 1.3, 0.55],
 };
@@ -222,7 +223,7 @@ const VOLUMETRIC = {
  *  stopper. stopper: a picked hex, or null. */
 export function makeVolumetricFlask(mat, { cap = 100, stopper = '#2563eb', liquidColor = WATER } = {}) {
   if (!VOLUMETRIC[cap]) cap = 100;
-  const [rn, nl, markH, tol, jl, hh, ho] = VOLUMETRIC[cap];
+  const [rn, nl, markH, tol, jl, hh, ho, co = 0.18] = VOLUMETRIC[cap];
   const g = new THREE.Group(), t = 0.11, tb = 0.2, y0 = 0.015, ri = rn - t;
   const curve = (s) => {
     const pts = PEAR.map(([r, y]) => V3(r * s, y0 + y * s, 0));
@@ -261,9 +262,10 @@ export function makeVolumetricFlask(mat, { cap = 100, stopper = '#2563eb', liqui
     plug = new THREE.Group();
     const pm = mat.make.solid(toLinear(stopper), 0.45), hr = rn + ho;
     plug.add(mesh(lathe([[0.001, -jl + 0.25], [ri + 0.005, -jl + 0.25], [ri + 0.035, 0], [0.001, 0]], 32), pm));
-    plug.add(mesh(lathe([[0.001, 0], [rn + 0.18, 0], [rn + 0.18, 0.18], [0.001, 0.18]], 40), pm));
+    const ct = Math.min(0.18, co + 0.04);
+    plug.add(mesh(lathe([[0.001, 0], [rn + co, 0], [rn + co, ct], [0.001, ct]], 40), pm));
     const head = mesh(new THREE.CylinderGeometry(hr, hr, hh, 8), pm);
-    head.position.y = 0.18 + hh / 2;
+    head.position.y = ct + hh / 2;
     plug.add(head);
     plug.position.y = H;
     g.add(plug);

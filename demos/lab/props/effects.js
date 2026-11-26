@@ -1,10 +1,12 @@
-/* Liquid effects: pour stream, surface ripple, falling powder, a drop, rising bubbles.
+/* Liquid effects: pour stream, surface ripple, falling powder, a drop, rising bubbles, steam,
+ * and the food tests' colour change.
  * Each takes the parent to add itself to (usually the bench root). */
 import * as THREE from 'three';
 import { V3, lerp, Ease } from '../core/math.js';
 import { anim } from '../core/tween.js';
 import { rand, seeded } from '../core/random.js';
 import { mesh } from '../core/geometry.js';
+import { toLinear } from '../materials.js';
 
 const GEO = {
   ripple: new THREE.RingGeometry(0.9, 1, 48),
@@ -137,4 +139,59 @@ export function makeSteam(mat, parent, { count = 18, seed = 5, radius = 2.5, ris
       im.instanceMatrix.needsUpdate = true;
     },
   };
+}
+
+/** Food-test colour paths, as seen in a test tube. stops: [progress, picked hex, cloud 0..1]; the hex is
+ *  what shows, and cloud is how much hangs suspended (more opaque). cloudColor is what the suspension is.
+ *  benedict: reducing sugar, heated. Cu²⁺ blue, then orange-red Cu₂O precipitate builds in it: green
+ *    (blue + a little yellow solid), yellow, orange, brick red.
+ *  iodine: starch. Lugol's amber goes through brown and purple to a near-opaque blue-black (the
+ *    triiodide-amylose complex). Not a precipitate, but as opaque as one.
+ *  biuret: protein, peptide bonds chelating Cu²⁺. Pale blue through lilac (short peptides) to violet;
+ *    stays a clear solution. */
+export const FOOD_TESTS = {
+  benedict: { opacity: 0.78, cloudColor: '#8c2c14', stops: [[0, '#1268c8', 0], [0.25, '#4e8a2c', 0.35], [0.5, '#c9a417', 0.55], [0.75, '#d0661a', 0.75], [1, '#8c2c14', 0.95]] },
+  iodine: { opacity: 0.6, cloudColor: '#12132a', stops: [[0, '#d4922a', 0], [0.3, '#84482a', 0.2], [0.6, '#352466', 0.55], [1, '#14162e', 0.95]] },
+  biuret: { opacity: 0.66, cloudColor: '#4a1a80', stops: [[0, '#5b9de0', 0], [0.35, '#8a86d6', 0.04], [0.65, '#8550c0', 0.12], [1, '#5a2096', 0.25]] },
+};
+
+const toRGB = (hex) => new THREE.Color(toLinear(hex));
+
+/** Drive a liquid along a colour path with progress 0..1 (scrubbable: set(p) is a pure function of p).
+ *    const cc = colorChange(liquid, 'benedict', { cloudColor });
+ *    cc.set(0.6);
+ *  path: a FOOD_TESTS key or its own stops. setCloud blends toward the liquid's own cloudColor, so pass
+ *  the one it was made with (raw hex, as given to addLayer); makeFoodTest does both. */
+export function colorChange(liquid, path, { cloudColor } = {}) {
+  const T = typeof path === 'string' ? FOOD_TESTS[path] : null;
+  const stops = (T ? T.stops : path).map(([at, hex, cloud]) => ({ at, c: toRGB(hex), cloud }));
+  const C = new THREE.Color(cloudColor ?? 0xd9e4ec);  // makeLiquid's default cloud
+  const shown = new THREE.Color(), base = new THREE.Color();
+  return {
+    progress: 0,
+    set(p) {
+      this.progress = p = Math.max(0, Math.min(1, p));
+      let i = 1;
+      while (i < stops.length - 1 && stops[i].at < p) i++;
+      const a = stops[i - 1], b = stops[i], t = b.at > a.at ? Math.max(0, Math.min(1, (p - a.at) / (b.at - a.at))) : 1;
+      shown.copy(a.c).lerp(b.c, t);
+      const cloud = lerp(a.cloud, b.cloud, t), k = cloud * 0.85;
+      // setCloud shows lerp(base, C, k); solve for the base that shows `shown`
+      base.setRGB(...['r', 'g', 'b'].map((ch) => Math.max(0, Math.min(1, (shown[ch] - k * C[ch]) / (1 - k)))));
+      liquid.setColor(base).setCloud(cloud);
+      return this;
+    },
+  };
+}
+
+/** A food test in a test tube (makeTestTube): adds the layer, filled to `fill` of the tube, and returns
+ *  { liquid, set(p), progress } for the timeline. test: 'benedict' | 'iodine' | 'biuret'. */
+export function makeFoodTest(tube, test = 'benedict', { fill = 0.3 } = {}) {
+  const T = FOOD_TESTS[test] ?? FOOD_TESTS.benedict;
+  const cloudColor = toLinear(T.cloudColor);
+  const liquid = tube.addLayer(toLinear(T.stops[0][1]), T.opacity, { cloudColor });
+  liquid.setRange(0, fill);
+  const cc = colorChange(liquid, T.stops, { cloudColor });
+  cc.liquid = liquid; cc.test = test;
+  return cc.set(0);
 }

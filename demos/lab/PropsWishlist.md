@@ -44,14 +44,13 @@ What every school prep room has that the library lacks.
 
 | Area | Props |
 |---|---|
-| Measuring | **triple-beam balance** (schools have it more than digital), spring scale (newton meter), kitchen scale, red and blue litmus paper, stopwatch, hand lens, caliper |
-| Volume | burette with stopcock on a burette clamp, volumetric and Mohr pipettes with a pipette bulb or pump, graduated plastic transfer pipettes (1 and 3 mL) |
+| Measuring | spring scale (newton meter), kitchen scale, red and blue litmus paper, stopwatch, hand lens, caliper |
+| Volume | pipette pump (green 10 mL, blue 2 mL), graduated plastic transfer pipettes (1 and 3 mL) |
 | Heating | crucible and lid on a clay triangle, evaporating dish, round-bottom flask, boiling chips, test-tube brush, electric kettle |
 | Separation | Büchner funnel on a filter flask with vacuum hose, separatory funnel, stoppers with one or two holes, glass and rubber tubing, side-arm flask |
 | Biology bench | dissection tray (wax bottom) with T-pins, cork borer set, prepared-slide box, depression slide, lens paper, immersion oil, culture tube with cap, germination tray, staining rack, lab notebook (open, handwriting) |
-| Molecular | dry heat block, palm mini centrifuge, swing-bucket centrifuge for 15 / 50 mL tubes, rocker / shaker, foam ice bucket with lid, light box |
+| Molecular | swing-bucket centrifuge for 15 / 50 mL tubes, rocker / shaker, light box |
 | Room and safety | sink with gooseneck tap, gas tap, eyewash station, apron or lab coat on a hook, broken-glass box, sharps bin, biohazard bag, spill kit, fridge front |
-| Reagents | Benedict's, biuret, Lugol's iodine, methylene blue, crystal violet, safranin, a brown H₂O₂ bottle, food colouring. Mostly label and colour variants of the existing bottles |
 
 ## 2. Props the first-year labs need
 
@@ -59,7 +58,7 @@ Each roadmap lab, and what its bench needs that doesn't exist yet. Labs already 
 
 | Lab | Missing props |
 |---|---|
-| Food tests | the reagent bottles above, a test-tube colour-change effect (blue to brick red, yellow to blue-black, blue to violet), a boiling-water bath in a beaker |
+| Food tests | a boiling-water bath in a beaker |
 | Pineapple in gelatin | gelatin cups that set and liquefy, pineapple chunks (fresh and canned), knife and cutting board |
 | Elodea plasmolysis | Elodea sprig in a tube of pond water, a salt-solution dropper (the existing dropper with a label) |
 | Dialysis tubing and amylase | knotted dialysis bag that swells, string, iodine colour in the beaker outside |
@@ -68,8 +67,6 @@ Each roadmap lab, and what its bench needs that doesn't exist yet. Labs already 
 | Sordaria crossing over | plate with two strains and the perithecia line where they meet |
 | Hershey–Chase | blender (built) with a phage suspension, centrifuge tube with pellet and supernatant, radioactive-label colours |
 | Meselson–Stahl | ultracentrifuge with a CsCl gradient tube and its bands |
-| Restriction digest | heat block, mini centrifuge, enzyme tubes in the ice bucket |
-| PCR | mini centrifuge, ice bucket; thermal cycler and PCR strip are built |
 | Antibiotic disks | paper antibiotic disks and a disk dispenser, zone-of-inhibition plate, caliper for the zones |
 | Pasteur's swan-neck flask | swan-neck and broken-neck flasks, broth that clouds over days |
 | The MEGA-plate | giant rectangular agar plate with antibiotic bands |
@@ -122,12 +119,7 @@ Variants that are listed as planned but not built:
 * **Equipment:** colorimeter, grow light, clip lamp with a colour filter, blue light with an amber viewer
 * **Effects** a prop needs to look right: a meniscus on the shared liquid, colour change in a liquid, dye spreading through agar or water, condensation fogging glass
 
-## 6. Known fixes
-
-* The balance's mauve default renders pink, close to the pH meter's rose.
-* The 10 mL volumetric flask's stopper head looks large for its bulb.
-
-## 7. Later
+## 6. Later
 
 Ideas from [LabsWishlist.md](LabsWishlist.md)'s pools that no first-year lab needs yet; the lab rows there have the detail.
 

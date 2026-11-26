@@ -1,18 +1,19 @@
-/* Small powered bench instruments: vortex mixer, stirring hot plate, benchtop pH meter.
+/* Small powered bench instruments: vortex mixer, stirring hot plate, benchtop pH meter, dry heat block.
  * The cabinets (incubator, thermal cycler) are in cabinets.js, on the helpers exported here.
  *
  *   const v = makeVortex(mat);  v.seat(makeTestTube(mat));  v.setSpeed(0.8);
  *   const sp = makeStirHotPlate(mat);  sp.seatBar(makeStirBar(mat));  sp.setStir(600);  sp.setHeat(0.4);   // bar: benchtools.js
  *   const ph = makePhMeter(mat);  ph.setReading(7.02);  ph.electrode.group  // move it: the cable follows
+ *   const hb = makeHeatBlock(mat);  hb.seat(makeMicroTube(mat), 5);  hb.setSetpoint(37);  hb.setTemp(37);
  *
  * Origins: centre of the base, except the electrode's (its tip). The render loop runs the motion,
  * so a lab only calls setters. */
 import * as THREE from 'three';
 import { V3, clamp } from '../core/math.js';
 import { makeCanvas, canvasTex, FONT, roundRect } from '../core/canvas.js';
-import { mesh, rbox, lathe } from '../core/geometry.js';
+import { mesh, rbox, lathe, roundedRectShape } from '../core/geometry.js';
 import { toLinear } from '../materials.js';
-import { live, paint, curve } from './shapes.js';
+import { live, paint, curve, merge } from './shapes.js';
 
 export const MONO = `'JetBrains Mono', ui-monospace, monospace`;
 const css = (lin) => '#' + new THREE.Color(lin).convertLinearToSRGB().getHexString();
@@ -348,5 +349,184 @@ export function makePhMeter(mat, { color = toLinear('#e0909c') } = {}) {
   api.setArm(0.45); api.setReading(null);
   g.updateMatrixWorld(true); rebuild();
   cable.onBeforeRender = rebuild;
+  return api;
+}
+
+/* Removable blocks for makeHeatBlock, by tube (mL). The pocket is the tube's own outline plus
+ * clearance, so the tip rests on its floor: [r, y] from the tip up, ending at the bore.
+ * The 1.5 mL block is 3 × 4, not the real 4 × 5: makeMicroTube is drawn larger than life and its
+ * closed caps would collide at the real 17 mm pitch. The other two are real grids. */
+const BLOCKS = {
+  1.5: { cols: 4, rows: 3, px: 2.6, pz: 2.95, bore: 1.02, depth: 3.9, cap: 1.65,
+    pocket: [[0.001, -0.03], [0.3, 0.1], [0.65, 0.76], [0.9, 1.9], [0.97, 2.1]], name: '1.5 mL' },
+  0.2: { cols: 12, rows: 8, px: 0.9, pz: 0.9, bore: 0.315, depth: 1.6, cap: 0.7,
+    pocket: [[0.001, -0.02], [0.06, 0.01], [0.1, 0.05], [0.295, 1.15], [0.305, 1.25]], name: '0.2 mL' },
+  15: { cols: 4, rows: 3, px: 2.6, pz: 2.6, bore: 0.9, depth: 4.4, cap: 8.6,
+    pocket: [[0.001, -0.02], [0.17, 0.05], [0.885, 2.2]], name: '15 mL' },
+};
+
+/** Dry heat block (digital dry bath), 18 × 26 cm, 8.4 cm to the deck: a painted housing with a well
+ *  holding a removable machined-aluminium block, 12 × 9.6 × 5 cm, its top 3 mm proud; a sloped
+ *  console with the screen (block temperature large, setpoint and timer below), a HEAT LED and
+ *  SET ▲ ▼ TIMER keys; an optional smoked hinged lid over the tube caps.
+ *  block            1.5 (12 × makeMicroTube, default), 0.2 (96-well, 9 mm pitch, makePcrTube) or
+ *                   15 (12 × makeConicalTube); a lid defaults on except for 15 mL tubes
+ *  slots[i]         where a tube's tip goes, local, with the block home; i runs left to right
+ *                   along the back row first. seat(tube, i) parents tube.group to `block` there
+ *                   (a PCR strip runs from slot i toward the front)
+ *  setTemp(°C)      the block temperature shown; setSetpoint(°C) the target (to `max`, 150);
+ *                   setHeat(0..1) is room temperature to the setpoint. HEAT lights while below it
+ *  setTimer(s)      the countdown, mm:ss; null shows dashes. setPower(on) blanks the panel
+ *  setLid(0..1)     0 closed, 1 open on its back hinge (default 1)
+ *  setBlockOut(0..1) lifts the block clear of the well; or reparent block.group yourself
+ *  anchors          top (block top, centre), screen, set, up, down, timer, lid (its front grip, closed) */
+export function makeHeatBlock(mat, { block: size = 1.5, color = toLinear('#a796d6'), setpoint = 37, max = 150, lid = size !== 15 } = {}) {
+  const B = BLOCKS[size] || BLOCKS[1.5];
+  const g = new THREE.Group(), W = 18, FOOT = 0.4, TOP = 8.4, ZB = -13, ZD = 8.8, ZF = 12.7, WZ = -3;
+  const BW = 12, BD = 9.6, HB = 5, PROUD = 0.3, BY = TOP + PROUD - HB, ROOM = 25;
+  const paintM = mat.make.solid(color, 0.4);
+  const add = (geo, m, x, y, z, o) => { const b = mesh(geo, m, o); b.position.set(x, y, z); g.add(b); return b; };
+
+  // deck: a ring round the well, bevelled; the console tucks under its front edge
+  {
+    const b = 0.3, DD = ZD - ZB, DC = (ZB + ZD) / 2, s = roundedRectShape(W - 2 * b, DD - 2 * b, 1.4 - b);
+    const hole = roundedRectShape(BW + 0.2 + 2 * b, BD + 0.2 + 2 * b, 0.4 + b).getPoints(6).map((p) => new THREE.Vector2(p.x, p.y - (WZ - DC)));
+    s.holes.push(new THREE.Path(hole.reverse()));
+    const geo = new THREE.ExtrudeGeometry(s, { depth: TOP - FOOT - 2 * b, bevelEnabled: true, bevelThickness: b, bevelSize: b, bevelSegments: 2, curveSegments: 10 });
+    geo.rotateX(-Math.PI / 2); geo.translate(0, b, 0); geo.computeVertexNormals();
+    add(geo, paintM, 0, FOOT, DC);
+  }
+  add(sideSlab([[ZD - 1.2, FOOT + 0.3], [ZF, FOOT + 0.3], [ZF, 2.0], [ZD, TOP - 0.33], [ZD - 1.2, TOP - 0.33]], W - 0.06, 0.7, 0.3), paintM, 0, 0, 0);
+  feet(mat, g, W / 2 - 2.2, 10.5, FOOT, 0.9);
+  {
+    // a dark trim round the well mouth, a touch inside the deck's own bore
+    const s = roundedRectShape(BW + 1.0, BD + 1.0, 0.7);
+    s.holes.push(new THREE.Path(roundedRectShape(BW + 0.14, BD + 0.14, 0.4).getPoints(6).reverse()));
+    const geo = new THREE.ExtrudeGeometry(s, { depth: 0.12, bevelEnabled: false, curveSegments: 8 });
+    geo.rotateX(-Math.PI / 2);
+    add(geo, mat.make.solid(toLinear('#3a4048'), 0.5), 0, TOP - 0.02, WZ);
+  }
+  const wellM = mat.make.solid(toLinear('#30353c'), 0.7, { side: THREE.BackSide });
+  // the well's liner, seen from inside: its top and near walls cull away
+  const LY0 = BY - 0.03, LY1 = TOP - 0.03;
+  add(new THREE.BoxGeometry(BW + 0.16, LY1 - LY0, BD + 0.16), wellM, 0, (LY0 + LY1) / 2, WZ, { cast: false });
+
+  // hot-surface print in front of the well
+  const warn = printedPanel(mat, 12, 1.6, 768, (x, cw, ch) => {
+    x.clearRect(0, 0, cw, ch);
+    const r = ch * 0.36, tx = 40, ty = ch / 2;
+    x.fillStyle = '#facc15'; x.beginPath(); x.moveTo(tx, ty - r); x.lineTo(tx + r * 0.95, ty + r * 0.7); x.lineTo(tx - r * 0.95, ty + r * 0.7); x.closePath(); x.fill();
+    x.fillStyle = '#1f2329'; x.font = `800 ${Math.round(r * 1.1)}px ${FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('!', tx, ty + r * 0.18);
+    x.fillStyle = '#3b3354'; x.font = `700 34px ${FONT}`; x.textAlign = 'left'; x.fillText('CAUTION  HOT SURFACE', 90, ty + 2);
+    x.textAlign = 'right'; x.font = `700 30px ${FONT}`; x.fillText(`${B.name} BLOCK`, cw - 16, ty + 2);
+  });
+  Object.assign(warn.mesh.material, { transparent: true, polygonOffset: true, polygonOffsetFactor: -2 });
+  warn.mesh.rotation.x = -Math.PI / 2; warn.mesh.position.set(0, TOP + 0.005, (WZ + BD / 2 + ZD) / 2 + 0.2); warn.mesh.renderOrder = 5;
+  g.add(warn.mesh);
+
+  // the block: a bored slab whose holes end in tube-shaped pockets
+  const blk = new THREE.Group(); blk.position.set(0, BY, WZ); g.add(blk);
+  const holes = [];
+  for (let row = 0; row < B.rows; row++) for (let col = 0; col < B.cols; col++) {
+    holes.push([(col - (B.cols - 1) / 2) * B.px, (row - (B.rows - 1) / 2) * B.pz]);
+  }
+  {
+    const e = 0.06, s = roundedRectShape(BW - 2 * e, BD - 2 * e, 0.3);
+    for (const [hx, hz] of holes) { const h = new THREE.Path(); h.absarc(hx, -hz, B.bore + e, 0, Math.PI * 2, true); s.holes.push(h); }
+    const geo = new THREE.ExtrudeGeometry(s, { depth: HB - 2 * e, bevelEnabled: true, bevelThickness: e, bevelSize: e, bevelSegments: 1, curveSegments: size === 0.2 ? 5 : 10 });
+    geo.rotateX(-Math.PI / 2); geo.translate(0, e, 0); geo.computeVertexNormals();
+    blk.add(mesh(geo, mat.make.standard({ color: toLinear('#c4cad1'), roughness: 0.38, metalness: 0.75 })));
+    const prof = [...B.pocket, [B.bore + 0.01, B.pocket[B.pocket.length - 1][1]]];
+    const tipY = HB - B.depth, seg = size === 0.2 ? 12 : 24;
+    const pockets = holes.map(([hx, hz]) => lathe(prof, seg).translate(hx, tipY, hz));
+    blk.add(mesh(merge(pockets), mat.make.standard({ color: toLinear('#8a929b'), roughness: 0.5, metalness: 0.6, side: THREE.DoubleSide }), { cast: false }));
+  }
+  const local = holes.map(([hx, hz]) => V3(hx, HB - B.depth, hz));
+  const slots = local.map((p) => p.clone().add(blk.position));
+
+  // console: screen, HEAT LED, keys
+  const face = slopeFrame(ZF, 2.0, ZD, TOP - 0.33), FW = W - 1.4, FC = 1024, kx = FW / FC;
+  g.add(face.group);
+  const KEYS = [['SET', 560], ['▲', 670], ['▼', 780], ['TIMER', 900]];
+  const fp = printedPanel(mat, FW, face.len - 0.7, FC, (x, cw, ch) => {
+    x.fillStyle = '#2b3138'; roundRect(x, 0, 0, cw, ch, 22); x.fill();
+    x.font = `700 20px ${FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillStyle = '#fdba74'; x.fillText('HEAT', 600, ch * 0.3);
+    x.fillStyle = '#94a3b8'; KEYS.forEach(([s, px]) => x.fillText(s, px, ch * 0.66 + 48));
+    x.fillStyle = '#cbd5e1'; x.font = `700 24px ${FONT}`; x.textAlign = 'left'; x.fillText('DRY BATH', 50, ch - 40);
+    x.fillStyle = '#64748b'; x.font = `600 18px ${FONT}`; x.fillText(`AMB +5 ~ ${max} °C`, 190, ch - 40);
+  });
+  face.group.add(fp.mesh);
+  const pxAt = (px, py) => V3((px - FC / 2) * kx, (fp.ch / 2 - py) * kx, 0);
+  const scr = screen(6.4, 3.0, 640);
+  scr.mesh.position.copy(pxAt(250, fp.ch * 0.4)).setZ(0.08); face.group.add(scr.mesh);
+  const bezel = mesh(rbox(6.8, 0.06, 3.4, 0.3), mat.make.solid(toLinear('#1b1f24'), 0.5));
+  bezel.rotation.x = Math.PI / 2; bezel.position.copy(pxAt(250, fp.ch * 0.4)).setZ(0.005); face.group.add(bezel);
+  const heatLed = led(mat, '#f97316', 0.24); heatLed.mesh.position.copy(pxAt(560, fp.ch * 0.3)).setZ(0.02); face.group.add(heatLed.mesh);
+  const keyAt = {};
+  KEYS.forEach(([s, px]) => {
+    const k = mesh(rbox(1.25, 0.28, 0.85, 0.22), mat.make.solid(toLinear(s === 'SET' ? '#5b6b7d' : '#4b5563'), 0.5));
+    k.rotation.x = Math.PI / 2; k.position.copy(pxAt(px, fp.ch * 0.66)); face.group.add(k);
+    keyAt[s] = face.at(pxAt(px, fp.ch * 0.66).setZ(0.4));
+  });
+
+  // power switch and inlet on the back
+  add(rbox(3.2, 2.2, 0.3, 0.2), mat.make.solid(toLinear('#24282e'), 0.5), W / 2 - 4, 3.2, ZB - 0.1);
+  add(rbox(1.1, 1.5, 0.5, 0.15), mat.make.solid(toLinear('#3a4048'), 0.45), W / 2 - 4.7, 3.55, ZB - 0.3);
+
+  // lid: a smoked shell over the tube caps, hinged at the back of the well; it rests on the deck
+  const LW = BW + 0.9, LD = BD + 0.9, LH = B.cap + 0.9, LT = 0.18;
+  const pivot = new THREE.Group(); pivot.position.set(0, TOP + 0.11, WZ - LD / 2); g.add(pivot);
+  let grip = V3(0, TOP + 0.6, WZ + LD / 2 + 0.4);
+  if (lid) {
+    const smoke = mat.make.plastic({ color: '#8d9dae', opacity: 0.38 });
+    for (const [w, h, d, x, y, z] of [[LW, LT, LD, 0, LH - LT, LD / 2], [LW, LH - LT, LT, 0, 0, LT / 2], [LW, LH - LT, LT, 0, 0, LD - LT / 2], [LT, LH - LT, LD - 2 * LT, -LW / 2 + LT / 2, 0, LD / 2], [LT, LH - LT, LD - 2 * LT, LW / 2 - LT / 2, 0, LD / 2]]) {
+      const p = mesh(new THREE.BoxGeometry(w, h, d).translate(0, h / 2, 0), smoke, { cast: false }); p.position.set(x, y, z); p.renderOrder = 3; pivot.add(p);
+    }
+    const frame = mat.make.solid(toLinear('#3a4048'), 0.45);
+    const tab = mesh(rbox(4, 0.8, 0.9, 0.25), frame); tab.position.set(0, 0.05, LD + 0.4); pivot.add(tab);
+    for (const s of [-1, 1]) { const h = mesh(new THREE.CylinderGeometry(0.25, 0.25, 1.8, 12), mat.steel); h.rotation.z = Math.PI / 2; h.position.set(s * (LW / 2 - 2), 0.25, -0.15); pivot.add(h); }
+    grip = V3(0, TOP + 0.5, WZ + LD / 2 + 0.85);
+  }
+
+  let last = '';
+  const api = {
+    group: g, block: blk, slots, lidPivot: pivot, size: BLOCKS[size] ? size : 1.5, pitch: [B.px, B.pz], cols: B.cols, rows: B.rows,
+    temp: ROOM, setpoint, timer: null, power: true, heat: 0, lid: lid ? 1 : 0, blockOut: 0,
+    anchors: { top: V3(0, TOP + PROUD, WZ), screen: face.at(scr.mesh.position.clone().setZ(0.3)), set: keyAt.SET, up: keyAt['▲'], down: keyAt['▼'], timer: keyAt.TIMER, lid: grip },
+    seat(tube, i) { blk.add(tube.group); tube.group.position.copy(local[i]); tube.group.rotation.set(0, 0, 0); return tube; },
+    setLid(k) { this.lid = clamp(k); pivot.rotation.x = -1.9 * this.lid; return this; },
+    setBlockOut(k) { this.blockOut = clamp(k); blk.position.y = BY + this.blockOut * (HB + 1.5); return this; },
+    setHeat(k) { return this.setTemp(ROOM + clamp(k) * (this.setpoint - ROOM)); },
+    setSetpoint(t) { this.setpoint = clamp(t, 0, max); return this.setTemp(this.temp); },
+    setTimer(s) { this.timer = s == null ? null : Math.max(0, Math.round(s)); return this.setTemp(this.temp); },
+    setPower(on) { this.power = !!on; return this.setTemp(this.temp); },
+    setTemp(t) {
+      this.temp = clamp(t, 0, max);
+      this.heat = this.setpoint > ROOM ? clamp((this.temp - ROOM) / (this.setpoint - ROOM)) : 0;
+      const heating = this.power && this.temp < this.setpoint - 0.25;
+      heatLed.set(heating ? 1 : 0, g);
+      const tm = this.timer, mmss = tm == null ? '--:--' : `${String(Math.floor(tm / 60)).padStart(2, '0')}:${String(tm % 60).padStart(2, '0')}`;
+      const key = `${this.temp.toFixed(1)}|${this.setpoint.toFixed(1)}|${mmss}|${this.power}|${heating}`;
+      if (key === last) return this;
+      last = key;
+      const { ctx: x, cw, ch } = scr;
+      x.fillStyle = '#0b1220'; x.fillRect(0, 0, cw, ch);
+      if (this.power) {
+        x.textBaseline = 'alphabetic'; x.textAlign = 'right';
+        x.fillStyle = this.temp > 50 ? '#ff7a45' : '#5eead4'; x.font = `700 132px ${MONO}`; x.fillText(this.temp.toFixed(1), 440, 172);
+        x.textAlign = 'left'; x.font = `600 44px ${FONT}`; x.fillText('°C', 452, 96);
+        x.fillStyle = '#5eead4'; x.font = `700 26px ${FONT}`; x.fillText('SET', 452, 144);
+        x.font = `700 36px ${MONO}`; x.fillText(this.setpoint.toFixed(1), 452, 182);
+        x.fillStyle = '#64748b'; x.font = `700 22px ${FONT}`; x.fillText('BLOCK', 26, 36);
+        x.fillStyle = tm == null ? '#475569' : '#e2e8f0'; x.font = `700 40px ${MONO}`; x.fillText(mmss, 26, 270);
+        x.fillStyle = '#64748b'; x.font = `700 22px ${FONT}`; x.fillText('TIME', 164, 266);
+        if (heating) { x.fillStyle = '#fb923c'; x.font = `700 28px ${FONT}`; x.textAlign = 'right'; x.fillText('HEATING', cw - 26, 266); }
+      }
+      scr.tex.needsUpdate = true;
+      return this;
+    },
+  };
+  api.setLid(api.lid); api.setTemp(ROOM);
   return api;
 }

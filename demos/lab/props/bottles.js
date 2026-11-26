@@ -1,4 +1,5 @@
-/* Reagent containers: powder jar and lid, squeeze bottle, reagent bottle. */
+/* Reagent containers: powder jar and lid, squeeze bottle, reagent, dropper and nozzle bottles,
+ * and the school reagents (REAGENTS) that go in them. */
 import * as THREE from 'three';
 import { V2, V3 } from '../core/math.js';
 import { bandLabel, cardLabel } from '../core/labels.js';
@@ -66,6 +67,46 @@ export function makeSqueezeBottle(mat, { color = 0x3fbf7f, title = ['DISH', 'SOA
   return { group: g, anchors: { spout: V3(0, 14.5, 0) } };
 }
 
+/** School-lab reagents, each in the bottle a supplier ships it in. makeReagentBottle, makeDropperBottle
+ *  and makeNozzleBottle take { reagent: key } and fill in label, liquid and glass (opts still override);
+ *  makeReagent(mat, key) picks the bottle too. liquid is a picked hex; note is the hazard line.
+ *  Lugol's and peroxide go in amber/brown because light breaks them down. */
+export const REAGENTS = {
+  benedicts: { bottle: 'reagent', ml: 250, title: "BENEDICT'S", line: 'QUALITATIVE REAGENT', note: 'harmful · copper(II) sulfate', color: '#2563c9', liquid: '#0d5fc4', opacity: 0.78 },
+  biuret: { bottle: 'reagent', ml: 250, title: 'BIURET', line: 'REAGENT', note: 'corrosive · sodium hydroxide', color: '#7c4dbd', liquid: '#5d9fe0', opacity: 0.6 },
+  lugol: { bottle: 'dropper', ml: 60, title: "LUGOL'S", line: 'IODINE SOLUTION', note: 'irritant · stains', color: '#92400e', liquid: '#3e1504', opacity: 0.96, tint: '#9a4f12', tintOpacity: 0.62 },
+  methyleneblue: { bottle: 'dropper', ml: 30, title: 'METHYLENE BLUE', line: '1% AQUEOUS', note: 'harmful · stains', color: '#1d4ed8', liquid: '#071c5c', opacity: 0.97, tintOpacity: 0.14 },
+  crystalviolet: { bottle: 'dropper', ml: 30, title: 'CRYSTAL VIOLET', line: 'GRAM STAIN', note: 'harmful · stains', color: '#6d28d9', liquid: '#24074f', opacity: 0.97, tintOpacity: 0.14 },
+  safranin: { bottle: 'dropper', ml: 30, title: 'SAFRANIN O', line: 'COUNTERSTAIN', note: 'irritant · stains', color: '#dc2626', liquid: '#8a0a1e', opacity: 0.95, tintOpacity: 0.14 },
+  // the drugstore bottle: opaque brown HDPE, white cap
+  peroxide: { bottle: 'reagent', ml: 500, title: 'HYDROGEN PEROXIDE', line: '3% H₂O₂ TOPICAL', note: 'store away from light', color: '#1e3a8a', cap: '#f2f2ee', liquid: '#eef5fb', opacity: 0.3, glass: '#4a2814', glassOpacity: 1 },
+  foodRed: { bottle: 'nozzle', title: 'RED', sub: 'Food colour', footer: 'Red 40', color: '#d62828', liquid: '#c4101f', opacity: 0.96 },
+  foodYellow: { bottle: 'nozzle', title: 'YELLOW', sub: 'Food colour', footer: 'Yellow 5', color: '#f0b400', liquid: '#f2ae00', opacity: 0.94 },
+  foodGreen: { bottle: 'nozzle', title: 'GREEN', sub: 'Food colour', footer: 'Yellow 5 · Blue 1', color: '#1f9d4a', liquid: '#0f8a3a', opacity: 0.96 },
+  foodBlue: { bottle: 'nozzle', title: 'BLUE', sub: 'Food colour', footer: 'Blue 1', color: '#1f5fd6', liquid: '#0d4fc8', opacity: 0.96 },
+};
+
+/** opts with its reagent's fields filled in, in every maker's option names; opts win. */
+function withReagent(opts) {
+  const R = opts.reagent && REAGENTS[opts.reagent];
+  if (!R) return opts;
+  const liquid = toLinear(R.liquid);
+  const from = {
+    ml: R.ml, title: R.title, line: R.line, note: R.note, color: R.color, sub: R.sub, footer: R.footer,
+    liquidColor: liquid, liquidOpacity: R.opacity, capColor: R.cap, glass: R.glass, glassOpacity: R.glassOpacity, tint: R.tint, tintOpacity: R.tintOpacity,
+  };
+  for (const k in from) if (from[k] === undefined) delete from[k];
+  return { ...from, ...opts };
+}
+
+/** A REAGENTS key in its own bottle (reagent, dropper or nozzle bottle); opts pass through. */
+export function makeReagent(mat, key, opts = {}) {
+  const R = REAGENTS[key];
+  if (!R) throw new Error(`makeReagent: no reagent '${key}'`);
+  const make = { reagent: makeReagentBottle, dropper: makeDropperBottle, nozzle: makeNozzleBottle }[R.bottle];
+  return make(mat, { ...opts, reagent: key });
+}
+
 // narrow-neck borosilicate reagent bottles: body radius, height of the straight side, neck outer radius,
 // neck length. The side holds about 1.1 × nominal, as a real bottle's brimful volume does.
 const REAGENT = { 100: [2.8, 5.1, 1.1, 1.5], 250: [3.5, 7.75, 1.4, 1.8], 500: [4.3, 10.1, 1.4, 1.9], 1000: [5.15, 13.85, 1.65, 2.2] };
@@ -76,8 +117,10 @@ const REAGENT = { 100: [2.8, 5.1, 1.1, 1.5], 250: [3.5, 7.75, 1.4, 1.8], 500: [4
  *  ml: 100 / 250 / 500 / 1000 sets a real bottle's dimensions (100 mL is 5.6 × 9.3 cm).
  *  With no ml it is a slim 3.6 × 10 cm bottle (about 60 mL); scale multiplies either, and the
  *  anchors with it. glass tints the bottle (picked hex) and glassOpacity sets how much it hides:
- *  amber peroxide is { glass: '#8a4a10', glassOpacity: 0.7 }. */
-export function makeReagentBottle(mat, { title = 'ISOPROPYL', line = 'ALCOHOL 91%', note = 'keep ice-cold', color = '#2f6fed', liquidColor = 0xdff0ff, scale = 1, ml, glass = '#eef6ff', glassOpacity = 0.3 } = {}) {
+ *  amber peroxide is { glass: '#8a4a10', glassOpacity: 0.7 }; glassOpacity 1 is opaque plastic. capColor defaults to color.
+ *  reagent: a REAGENTS key ('benedicts', 'biuret', 'peroxide'). */
+export function makeReagentBottle(mat, opts = {}) { return reagentBottle(mat, withReagent(opts)); }
+function reagentBottle(mat, { title = 'ISOPROPYL', line = 'ALCOHOL 91%', note = 'keep ice-cold', color = '#2f6fed', liquidColor = 0xdff0ff, liquidOpacity = 0.45, capColor = color, scale = 1, ml, glass = '#eef6ff', glassOpacity = 0.3, reagent = null } = {}) {
   const [R, ys, rn, nl] = REAGENT[ml] || [1.8, 6.8, 0.6, 1.1];
   // k scales the shoulder with the body; wall and floor thicken with its square root
   const k = R / 1.8, t = 0.14 * Math.sqrt(k), tb = 0.15 * Math.sqrt(k), H = ys + 1.7 * k + nl + 0.1;
@@ -85,12 +128,12 @@ export function makeReagentBottle(mat, { title = 'ISOPROPYL', line = 'ALCOHOL 91
   g.scale.setScalar(scale);
   outer.add(g);
   const shell = mesh(new THREE.LatheGeometry([[0.001, 0.015], [R - 0.1, 0.015], [R, 0.2], [R, ys], [R - 0.2 * k, ys + 0.6 * k], [rn + 0.15, ys + 1.5 * k], [rn, ys + 1.7 * k], [rn, H - 0.1], [rn - 0.05, H]].map(([r, y]) => V2(r, y)), 56),
-    mat.make.glass({ color: glass, opacity: glassOpacity }), { cast: false });
+    glassOpacity >= 1 ? mat.make.standard({ color: toLinear(glass), roughness: 0.42 }) : mat.make.glass({ color: glass, opacity: glassOpacity }), { cast: glassOpacity >= 1 });
   shell.renderOrder = 3;
   g.add(shell);
   const liquid = makeLiquid(mat, g, {
     wall: [[R - t, tb], [R - t, ys - 0.05], [R - 0.2 * k - t, ys + 0.5 * k], [rn + 0.02, ys + 1.4 * k], [rn - t + 0.02, ys + 1.6 * k], [rn - t + 0.02, H - 0.2]], inset: 0, max: ys + 0.2,
-    lip: V3(0, H, 0), head: 2.5 * k, color: liquidColor, opacity: 0.45, matOpts: { roughness: 0.1, clearcoat: 0.7 },
+    lip: V3(0, H, 0), head: 2.5 * k, color: liquidColor, opacity: liquidOpacity, matOpts: { roughness: 0.1, clearcoat: 0.7 },
   });
   liquid.setFraction(0.8);
   g.add(wrapLabel({
@@ -98,11 +141,11 @@ export function makeReagentBottle(mat, { title = 'ISOPROPYL', line = 'ALCOHOL 91
     draw: (c, w, h) => bandLabel(c, w, h, { title, line, note, color, ink: '#1b2a4a', lineColor: '#1b2a4a' }),
   }));
   const hc = Math.max(1, rn * 1.1);
-  const cap = mesh(new THREE.CylinderGeometry(rn + 0.12, rn + 0.12, hc, ml ? 40 : 24), mat.make.physical({ color, roughness: 0.35 }));
+  const cap = mesh(new THREE.CylinderGeometry(rn + 0.12, rn + 0.12, hc, ml ? 40 : 24), mat.make.physical({ color: capColor, roughness: 0.35 }));
   cap.position.y = H - 0.3 + hc / 2;
   g.add(cap);
   return {
-    group: outer, cap, liquid, ml: ml ?? null,
+    group: outer, cap, liquid, ml: ml ?? null, reagent,
     anchors: { spout: V3(0, H * scale, 0), floor: V3(0, tb * scale, 0) },
   };
 }
@@ -116,12 +159,13 @@ const DROPPER = { 30: [1.67, 4.2, 4.5, 0.66], 60: [2.05, 5.4, 5.8, 0.66], 125: [
  *  floor. Origin at the centre of the base. dropper is a group of its own at the neck (lift it out
  *  with root.attach(b.dropper)); anchors.tip is the pipe's tip in dropper space, anchors.neck its
  *  seat. setSqueeze(0..1) squeezes the bulb, setFill(0..1) fills the pipe. color = the label bands;
- *  tint = the glass. */
-export function makeDropperBottle(mat, { ml = 30, title = '1 M HCl', line = 'HYDROCHLORIC ACID', note, color = '#e8a23a', liquidColor = 0xe6f2ff, liquidOpacity = 0.4, tint = '#eef6ff', bulb: bulbColor = '#24272e' } = {}) {
+ *  tint = the glass, tintOpacity how much it hides. reagent: a REAGENTS key ('lugol', 'methyleneblue', ...). */
+export function makeDropperBottle(mat, opts = {}) { return dropperBottle(mat, withReagent(opts)); }
+function dropperBottle(mat, { ml = 30, title = '1 M HCl', line = 'HYDROCHLORIC ACID', note, color = '#e8a23a', liquidColor = 0xe6f2ff, liquidOpacity = 0.4, tint = '#eef6ff', tintOpacity = 0.28, bulb: bulbColor = '#24272e', reagent = null } = {}) {
   const [R, ys, PIPE, rn] = DROPPER[ml] || DROPPER[30], k = R / 1.67, NECK = ys + 1.68 * k;
   const g = new THREE.Group();
   const shell = mesh(new THREE.LatheGeometry([[0.001, 0.015], [R - 0.13, 0.015], [R, 0.2], [R, ys], [R - 0.24 * k, ys + 0.77 * k], [rn + 0.04, ys + 1.19 * k], [rn, NECK]].map(([r, y]) => V2(r, y)), 48),
-    mat.make.glass({ color: tint, opacity: 0.28 }), { cast: false });
+    mat.make.glass({ color: tint, opacity: tintOpacity }), { cast: false });
   shell.renderOrder = 3;
   g.add(shell);
   const liquid = makeLiquid(mat, g, {
@@ -148,7 +192,7 @@ export function makeDropperBottle(mat, { ml = 30, title = '1 M HCl', line = 'HYD
   dropper.add(collar, bulb, pipe, fluid);
   g.add(dropper);
   return {
-    group: g, dropper, bulb, liquid, ml: DROPPER[ml] ? ml : 30,
+    group: g, dropper, bulb, liquid, ml: DROPPER[ml] ? ml : 30, reagent,
     anchors: { tip: V3(0, -PIPE, 0), neck: V3(0, NECK, 0) },
     setSqueeze(a) { bulb.scale.set(1 + 0.15 * a, 1.6 - 0.45 * a, 1 + 0.15 * a); },
     setFill(f) { fluid.visible = f > 0.01; fluid.scale.y = Math.max(0.001, f * (PIPE - 0.6)); },
@@ -157,8 +201,10 @@ export function makeDropperBottle(mat, { ml = 30, title = '1 M HCl', line = 'HYD
 
 /** Squeeze dropper bottle with a pointed nozzle, from BloodType: the antisera and the
  *  blood samples. 9.6 cm tall. color = cap and label band; title, sub, footer = the label;
- *  liquid.setFraction() sets the level. anchors.tip = the nozzle's point, where a drop forms. */
-export function makeNozzleBottle(mat, { title = 'Anti-A', sub = 'Antiserum', footer = 'Typing reagent', color = '#2f6fe4', liquidColor = 0x2a66e0, liquidOpacity = 0.9 } = {}) {
+ *  liquid.setFraction() sets the level. anchors.tip = the nozzle's point, where a drop forms.
+ *  reagent: a REAGENTS key; the food colourings ('foodRed', ...) are this bottle. */
+export function makeNozzleBottle(mat, opts = {}) { return nozzleBottle(mat, withReagent(opts)); }
+function nozzleBottle(mat, { title = 'Anti-A', sub = 'Antiserum', footer = 'Typing reagent', color = '#2f6fe4', liquidColor = 0x2a66e0, liquidOpacity = 0.9, reagent = null } = {}) {
   const TIP = 8.6;
   const g = new THREE.Group();
   const body = mesh(new THREE.LatheGeometry([[0, 0.015], [1.35, 0.015], [1.55, 0.08], [1.62, 0.3], [1.62, 4.5], [1.56, 5.0], [1.3, 5.4], [0.92, 5.66], [0.8, 5.78], [0.8, 6.0], [0, 6.0]].map((p) => V2(p[0], p[1])), 56),
@@ -179,7 +225,7 @@ export function makeNozzleBottle(mat, { title = 'Anti-A', sub = 'Antiserum', foo
     rTop: 1.645, rBot: 1.645, y0: 2.2, y1: 4.5, arc: Math.PI, center: 0, w: 576, h: 256, order: 5,
     draw: (c, w, h) => bandLabel(c, w, h, { header: sub.toUpperCase(), title, line: footer, color, ink: '#141b2d', lineColor: '#8a93a6' }),
   }));
-  return { group: g, liquid, collar, anchors: { tip: V3(0, TIP, 0), top: V3(0, TIP, 0) }, radius: 1.7, h: TIP };
+  return { group: g, liquid, collar, reagent, anchors: { tip: V3(0, TIP, 0), top: V3(0, TIP, 0) }, radius: 1.7, h: TIP };
 }
 
 /** Wash bottle colours by contents: the safety colour on cap and label. */

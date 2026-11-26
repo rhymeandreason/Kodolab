@@ -635,3 +635,186 @@ export function makeMicrocentrifuge(mat, { color = toLinear('#eef1f4'), lidColor
   };
   return api;
 }
+
+/** Mini centrifuge for quick spins, 14.5 × 16.5 cm, 11 cm tall: fixed 6000 rpm, a clear dome
+ *  hinged at the back, no screen. A rocker on the right side is the power; closing the dome starts
+ *  the real one and lifting it brakes, which a lab drives with setSpin.
+ *  rotor: 'tubes' (default) 6 places for 1.5 / 2 mL tubes (makeMicroTube) at 45°, tops in;
+ *         'strips' two rows for 0.2 mL 8-tube strips (makePcrTube({ strip: 8 })), tubes tilted 45° out.
+ *  rotor            group that spins; seat(tube, i) parents a tube (or strip) into slot i
+ *  slots[i]         { pos, quat, pellet } in rotor space. Tubes: a tube's tip, hinge out, slot i + 3
+ *                   across from slot i. Strips: tube 1's tip, the strip running along the row
+ *  rMax             cm from the axis to the farthest tip; rcf(rpm), rpmFor(g) use it; maxRpm 6000
+ *  setLid(0..1)     opens the dome on its back hinge
+ *  setPower(on)     rocker and the green LED
+ *  setSpin(0..1)    fraction of full speed; past a few hundred rpm the rotor blurs
+ *  setImbalance(k)  0 balanced … 1 a lone tube: it shakes in proportion to speed
+ *  setAngle(a)      rotor angle, to restore a pose */
+export function makeMiniCentrifuge(mat, { color = toLinear('#86b4dc'), domeColor = '#c8d6e4', rotor: kind = 'tubes' } = {}) {
+  const W = 14.5, D = 16.5, H = 6.2, FOOT = 0.3, TOPY = FOOT + H, ZC = -0.7, RC = 5.8, BASE = 1.25;
+  const ROT_Y = TOPY - 0.35, TILT = Math.PI / 4, MAX_RPM = 6000;
+  const g = new THREE.Group(), body = new THREE.Group();
+  g.add(body);
+  const add = (geo, m, x, y, z, o) => { const b = mesh(geo, m, o); b.position.set(x, y, z); body.add(b); return b; };
+
+  // housing: a white base tray, the coloured cover with the chamber bored through, a dark bowl
+  const baseMat = mat.make.solid(toLinear('#eef1f3'), 0.5), coverMat = mat.make.solid(color, 0.4);
+  add(rbox(W + 0.06, BASE, D + 0.06, 3.5), baseMat, 0, FOOT, 0);
+  add(slabWithHole(W, D, 3.5, H - BASE + 0.05, { x: 0, z: ZC, r: RC }, 0.3), coverMat, 0, FOOT + BASE - 0.05, 0);
+  const bowlMat = mat.make.solid(toLinear('#363c44'), 0.65, { side: THREE.BackSide });
+  const FL = FOOT + BASE + 0.05;
+  add(new THREE.CylinderGeometry(RC + 0.03, RC + 0.03, TOPY - FL - 0.1, 64, 1, true), bowlMat, 0, (TOPY - 0.1 + FL) / 2, ZC, { cast: false });
+  const floor = add(new THREE.CircleGeometry(RC + 0.03, 64), mat.make.solid(toLinear('#2a2f36'), 0.7), 0, FL, ZC, { cast: false });
+  floor.rotation.x = -Math.PI / 2;
+  add(new THREE.CylinderGeometry(0.5, 0.7, ROT_Y - 3 - FL, 20), mat.steel, 0, (ROT_Y - 3 + FL) / 2, ZC);
+  for (const [x, z] of [[-5, -6], [5, -6], [-5, 6], [5, 6]]) add(new THREE.CylinderGeometry(0.7, 0.8, FOOT + 0.05, 16), mat.rubber, x, FOOT / 2, z);
+
+  // rotor: grey polycarbonate, holes and numbers printed on its top face
+  const rotor = new THREE.Group();
+  rotor.position.set(0, ROT_Y, ZC);
+  body.add(rotor);
+  const rotMat = mat.make.solid(toLinear('#5d6670'), 0.45, { side: THREE.DoubleSide });
+  rotor.add(mesh(lathe([[0, -3.0], [4.4, -3.0], [5.3, -2.1], [5.3, -0.3], [5.0, 0], [0, 0]], 64), rotMat));
+  const strips = kind === 'strips', UP = V3(0, 1, 0), slots = [];
+  const N = strips ? 2 : 6, RS = 2.4, SEAT = strips ? 1.3 : 3.6, XS = 2.4, PITCH = 0.9, ROW = 8;
+  // slot frame: Qy(phi) turns +x outward, Qz(TILT) leans the axis in at the top
+  const frame = (phi) => new THREE.Quaternion().setFromAxisAngle(UP, phi).multiply(new THREE.Quaternion().setFromAxisAngle(V3(0, 0, 1), TILT));
+  for (let i = 0; i < N; i++) {
+    if (strips) {
+      const phi = i * Math.PI, quat = frame(phi), axis = UP.clone().applyQuaternion(quat);
+      const pos = V3(XS, 0, -((ROW - 1) * PITCH) / 2).applyAxisAngle(UP, phi).addScaledVector(axis, -SEAT);
+      slots.push({ pos, quat, pellet: V3(0.12, 0.25, 0).applyQuaternion(quat).add(pos) });
+    } else {
+      const phi = -(Math.PI / 2 - (i * Math.PI * 2) / N), quat = frame(phi).multiply(new THREE.Quaternion().setFromAxisAngle(UP, -Math.PI / 2));
+      const axis = UP.clone().applyQuaternion(quat), u = V3(1, 0, 0).applyAxisAngle(UP, phi);
+      const pos = u.multiplyScalar(RS).addScaledVector(axis, -SEAT);
+      slots.push({ pos, quat, pellet: V3(0, 0.55, -0.32).applyQuaternion(quat).add(pos) });
+    }
+  }
+  const rMax = strips
+    ? Math.hypot(XS + SEAT * Math.sin(TILT), ((ROW - 1) * PITCH) / 2)
+    : Math.hypot(slots[0].pos.x, slots[0].pos.z);
+  const TR = 5.0, c = makeCanvas(1024, 1024), tex = canvasTex(c);
+  {
+    const x = c.getContext('2d'), px = (v) => (v / TR + 1) * 512, s = 512 / TR;
+    x.fillStyle = '#ffffff'; x.fillRect(0, 0, 1024, 1024);
+    x.strokeStyle = '#b9c0c8'; x.lineWidth = 4;
+    x.beginPath(); x.arc(512, 512, 4.55 * s, 0, Math.PI * 2); x.stroke();
+    const hole = (cx, cz, a, rr, rt) => {
+      x.save(); x.translate(px(cx), px(cz)); x.rotate(a);
+      x.fillStyle = '#9aa3ad'; x.beginPath(); x.ellipse(0, 0, rr + 0.1 * s, rt + 0.08 * s, 0, 0, Math.PI * 2); x.fill();
+      x.fillStyle = '#1d2228'; x.beginPath(); x.ellipse(0, 0, rr, rt, 0, 0, Math.PI * 2); x.fill();
+      x.restore();
+    };
+    const label = (t, cx, cz, a) => {
+      x.save(); x.translate(px(cx), px(cz)); x.rotate(a);
+      x.fillStyle = '#4b5561'; x.font = `700 54px ${FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.fillText(t, 0, 0); x.restore();
+    };
+    if (strips) {
+      for (const sx of [XS, -XS]) {
+        x.fillStyle = '#7d8691';
+        x.fillRect(px(sx) - 0.62 * s, px(-((ROW - 1) * PITCH) / 2) - 0.55 * s, 1.24 * s, ((ROW - 1) * PITCH + 1.1) * s);
+        for (let k = 0; k < ROW; k++) hole(sx, -((ROW - 1) * PITCH) / 2 + k * PITCH, 0, 0.41 * s, 0.3 * s);
+      }
+      label('A', 3.9, 0, Math.PI / 2); label('B', -3.9, 0, -Math.PI / 2);
+    } else {
+      for (let i = 0; i < N; i++) {
+        const a = Math.PI / 2 - (i * Math.PI * 2) / N;
+        hole(RS * Math.cos(a), RS * Math.sin(a), a, 1.4 * s, 1.0 * s);
+        label(String(i + 1), 4.25 * Math.cos(a), 4.25 * Math.sin(a), a - Math.PI / 2);
+      }
+    }
+  }
+  const face = mesh(new THREE.CircleGeometry(TR, 96), mat.make.standard({ map: tex, color: toLinear('#8a939d'), roughness: 0.45, metalness: 0.1 }), { cast: false });
+  face.rotation.x = -Math.PI / 2; face.position.y = 0.015;
+  rotor.add(face);
+  // a low snap knob: the caps crowd the centre at 45°
+  const hubMat = mat.make.solid(toLinear('#3f464e'), 0.4);
+  const hub = mesh(new THREE.CylinderGeometry(0.42, 0.5, 0.4, 20), hubMat); hub.position.y = 0.2;
+  rotor.add(hub);
+  const blurMat = mat.make.standard({ color: toLinear('#9aa3ad'), roughness: 0.45, metalness: 0.2, transparent: true, opacity: 0, depthWrite: false });
+  const BT = 1.6;
+  const blur = mesh(new THREE.CylinderGeometry(5.4, 5.4, 3.1 + BT, 64, 1, true), blurMat, { cast: false });
+  const blurTop = mesh(new THREE.RingGeometry(0.7, 5.4, 64), blurMat, { cast: false });
+  blur.position.set(0, ROT_Y + (BT - 3.1) / 2, ZC); blurTop.rotation.x = -Math.PI / 2; blurTop.position.set(0, ROT_Y + BT, ZC);
+  blur.renderOrder = blurTop.renderOrder = 4; blur.userData.noHL = blurTop.userData.noHL = true;
+  body.add(blur, blurTop);
+
+  // dome lid: a coloured ring on the deck, a clear dome, a front grip; hinged behind the chamber
+  const RW = RC + 0.3, HD = 4.3, ZH = ZC - RW - 0.55;
+  const pivot = new THREE.Group(); pivot.position.set(0, TOPY + 0.35, ZH); body.add(pivot);
+  const ringMat = mat.make.solid(color, 0.4);
+  const ring = mesh(lathe([[RW - 0.45, -0.33], [RW + 0.4, -0.33], [RW + 0.5, -0.23], [RW + 0.5, 0.25], [RW + 0.3, 0.38], [RW - 0.45, 0.38], [RW - 0.45, -0.33]], 72), ringMat);
+  ring.position.z = ZC - ZH; pivot.add(ring);
+  const domePts = Array.from({ length: 17 }, (_, k) => { const t = (k / 16) * Math.PI / 2; return [(RW - 0.1) * Math.cos(t), 0.36 + HD * Math.sin(t)]; });
+  domePts[16][0] = 0;
+  const dome = mesh(lathe(domePts, 64), mat.make.plastic({ color: domeColor, opacity: 0.28 }), { cast: false });
+  dome.position.z = ZC - ZH; dome.renderOrder = 3; pivot.add(dome);
+  const grip = mesh(rbox(3.2, 0.45, 1.2, 0.3), ringMat);
+  grip.position.set(0, -0.2, ZC - ZH + RW + 0.6); pivot.add(grip);
+  const knuckle = mesh(new THREE.CylinderGeometry(0.35, 0.35, 3.4, 16), mat.make.solid(toLinear('#4a5560'), 0.45));
+  knuckle.rotation.z = Math.PI / 2; pivot.add(knuckle);
+  add(rbox(4.2, 0.4, 1.0, 0.25), mat.make.solid(toLinear('#4a5560'), 0.45), 0, TOPY - 0.02, ZH);
+
+  // front: lid release button, power LED, printed spec from the rotor's own numbers
+  const FZ = D / 2;
+  const relZ = ZC + RW + 1.05;
+  add(new THREE.CylinderGeometry(0.75, 0.8, 0.3, 24), mat.make.solid(toLinear('#4a5560'), 0.45), 0, TOPY - 0.02, relZ);
+  const ledMat = new THREE.MeshBasicMaterial({ color: toLinear('#3a4a42'), toneMapped: false });
+  const led = add(new THREE.SphereGeometry(0.2, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), ledMat, 3.6, TOPY - 0.02, FZ - 1.2, { cast: false });
+  led.userData.noSketch = true;
+  const rcfAt = (rpm) => 1.118e-5 * rMax * rpm * rpm;
+  {
+    const lc = makeCanvas(512, 128), x = lc.getContext('2d');
+    x.fillStyle = '#ffffff'; x.fillRect(0, 0, 512, 128);
+    x.fillStyle = '#2b3440'; x.font = `700 46px ${FONT}`; x.textBaseline = 'middle'; x.textAlign = 'left';
+    x.fillText('mini spin', 26, 46);
+    x.fillStyle = '#5b6672'; x.font = `600 30px ${FONT}`;
+    x.fillText(`${MAX_RPM.toLocaleString('en-US')} rpm · ${(Math.round(rcfAt(MAX_RPM) / 100) * 100).toLocaleString('en-US')} × g`, 26, 98);
+    const deck = add(new THREE.PlaneGeometry(5.2, 1.3), new THREE.MeshStandardMaterial({ map: canvasTex(lc), roughness: 0.6 }), 0, FOOT + BASE + (H - BASE) / 2, FZ + 0.02, { cast: false });
+    deck.userData.noSketch = true; deck.renderOrder = 5;
+  }
+  // power rocker on the right side, near the front
+  const SX = W / 2;
+  const bezel = add(rbox(1.3, 0.25, 2.0, 0.2), mat.make.solid(toLinear('#2c333b'), 0.5), SX + 0.01, FOOT + BASE + 1.6, 4.6);
+  bezel.rotation.z = -Math.PI / 2;
+  const rocker = new THREE.Group(); rocker.position.set(SX + 0.22, FOOT + BASE + 2.25, 4.6); body.add(rocker);
+  const rk = mesh(new THREE.BoxGeometry(0.3, 1.0, 1.5), mat.make.solid(toLinear('#3a424b'), 0.45)); rk.position.x = 0.1; rocker.add(rk);
+  const mark = mesh(new THREE.BoxGeometry(0.02, 0.38, 0.12), new THREE.MeshBasicMaterial({ color: 0xe5e7eb }), { cast: false });
+  mark.position.set(0.26, 0.22, 0); mark.userData.noSketch = true; rocker.add(mark);
+
+  const api = {
+    group: g, rotor, slots, rMax, maxRpm: MAX_RPM, lidPivot: pivot, rocker, kind,
+    lid: 0, spin: 0, rpm: 0, power: false, imbalance: 0, angle: 0,
+    anchors: {
+      top: V3(0, TOPY + 0.35 + HD, ZC), rotor: V3(0, ROT_Y, ZC), release: V3(0, TOPY + 0.15, relZ),
+      power: V3(SX + 0.4, FOOT + BASE + 2.25, 4.6), grip: V3(0, TOPY + 0.2, ZC + RW + 0.9),
+    },
+    rcf: rcfAt,
+    rpmFor(xg) { return Math.sqrt(xg / (1.118e-5 * rMax)); },
+    setLid(k) { this.lid = clamp(k); pivot.rotation.x = -1.75 * this.lid; return this; },
+    setPower(on) {
+      this.power = !!on; rocker.rotation.z = on ? 0.18 : -0.18;
+      ledMat.color.set(on ? toLinear('#4ade80') : toLinear('#3a4a42'));
+      return this;
+    },
+    setSpin(k) { this.spin = clamp(k); this.rpm = this.spin * MAX_RPM; return this; },
+    setImbalance(k) { this.imbalance = clamp(k); return this; },
+    setAngle(a) { this.angle = a; rotor.rotation.y = a; return this; },
+    seat(tube, i) { rotor.add(tube.group); tube.group.position.copy(slots[i].pos); tube.group.quaternion.copy(slots[i].quat); return tube; },
+  };
+  api.setPower(false);
+
+  let last = performance.now(), clock = 0;
+  hub.onBeforeRender = () => {
+    const now = performance.now(), dt = Math.min(0.05, (now - last) / 1000); last = now;
+    clock += dt;
+    const shown = Math.min(api.rpm / 60, 2.2);   // faster than this strobes at 60 fps: the blur takes over
+    if (shown > 0) api.setAngle(api.angle - shown * Math.PI * 2 * dt);
+    blurMat.opacity = 0.75 * clamp((api.rpm - 200) / 1800);
+    const sh = api.imbalance * 0.12 * clamp(api.rpm / 3000);
+    body.position.set(sh * Math.sin(clock * 47), 0, sh * Math.cos(clock * 53));
+  };
+  return api;
+}
