@@ -5,8 +5,9 @@
  * This is the hand-tuned reference: every len, start and run is an override of what the library
  * would time on its own. What the props do follows from their contents and clips: the bag puffs
  * from what is in it and the air its seal traps, the berry turns into pulp and juice as the bag is
- * squished (rules.js's mash), the filter holds the pulp back and passes the rest, and the DNA comes
- * out at the alcohol boundary over five real minutes (precipitate), wound up by the spin.
+ * squished (rules.js's mash), the minute of mixing (a lapse) frees its DNA (lysis), the filter holds
+ * the pulp back and passes the rest, and the DNA comes out at the alcohol boundary over five real
+ * minutes (precipitate), wound up by the spin.
  *
  * Two timings differ from the original so every click ends at rest: the buffer pour is done by
  * 2.68, before mixing at 2.7, and the funnel is in the bin by 4.14, before the alcohol at 4.15.
@@ -93,7 +94,10 @@ export default {
     {
       id: 'mix', beat: 2, targets: ['bag'], view: 'mix', captions: 'mix',
       run: [{ to: 3.0, dur: 2.8 }],
-      acts: [{ verb: 'play', obj: 'bag', clip: 'squish', n: 3, strength: 0.57, len: 0.29 }],   // gently: the detergent lathers
+      acts: [
+        { name: 'mixing', verb: 'play', obj: 'bag', clip: 'squish', n: 3, strength: 0.57, len: 0.29 },   // gently: the detergent lathers
+        { verb: 'lapse', obj: 'bag', with: 'mixing' },   // the protocol's minute, so lysis finishes
+      ],
     },
     {
       id: 'filter', beat: 3, targets: ['bag'], view: 'filter',

@@ -86,6 +86,7 @@ LabText.add('en', {
       action: 'mix it gently',
       hint: 'Click the <b>bag</b> to mix it gently',
       detail: 'Mash gently for 1 more minute without making lots of bubbles.',
+      clock: '{m}:{ss} min',
       captions: {
         mix: { text: 'Mix it gently for another minute', note: 'Rough mixing breaks the DNA into pieces' },
       },
