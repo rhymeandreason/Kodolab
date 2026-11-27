@@ -1,4 +1,4 @@
-/* Liquid effects: pour stream, surface ripple, falling powder, a drop, rising bubbles, steam,
+/* Liquid effects: pour stream, surface ripple, falling powder, a drop, drips, rising bubbles, steam,
  * and the food tests' colour change.
  * Each takes the parent to add itself to (usually the bench root). */
 import * as THREE from 'three';
@@ -80,6 +80,29 @@ export async function drop(parent, material, from, surfY) {
   await anim(0.38, (e) => { d.position.y = lerp(y0, surfY, e); d.scale.set(1, 1 + 0.5 * e, 1); }, Ease.in);
   parent.remove(d);
   ripple(parent, V3(from.x, surfY + 0.01, from.z), 2.2);
+}
+
+/** Drops falling one after another from a point (a funnel's stem) onto a surface, as one instanced
+ *  mesh, posed from time alone:
+ *    const drips = makeDrips(mat, root, { color });
+ *    drips.set(on, time, fromWorld, toY, rate);   // rate: falls per second, each; on false hides them
+ *  size: a drop's radii [x, y, z], cm. */
+export function makeDrips(mat, parent, { count = 5, color = 0xe3346a, opacity = 0.9, size = [0.12, 0.17, 0.12] } = {}) {
+  const im = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 10, 8), mat.make.liquid(color, opacity), count);
+  im.frustumCulled = false; im.renderOrder = 1;
+  parent.add(im);
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), p = V3(), sc = V3(...size), hide = V3(0, -999, 0), zero = V3(0, 0, 0);
+  return {
+    mesh: im,
+    set(on, time = 0, from = null, toY = 0, rate = 1.4) {
+      for (let i = 0; i < count; i++) {
+        if (!on) { im.setMatrixAt(i, m4.compose(hide, q, zero)); continue; }
+        const u = (time * rate + i / count) % 1;
+        im.setMatrixAt(i, m4.compose(p.set(from.x, lerp(from.y - 0.1, toY, u * u), from.z), q, sc));
+      }
+      im.instanceMatrix.needsUpdate = true;
+    },
+  };
 }
 
 /** Bubbles rising through a liquid column (e.g. a test tube), as one instanced mesh.

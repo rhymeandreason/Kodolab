@@ -16,7 +16,7 @@ export { createFollowCam } from './follow.js';
 export { createZoom } from './zoom.js';
 export { createMicroscopeView, OBJECTIVES } from './microscope.js';
 export { createIntro, createPropArt } from './intro.js';
-export { pour, pipette, drops, move, spin, discard, lid, stir, dip, lapse, chain, can, dropPlan, makeVerb, tween, poseOf, pivotPose } from './verbs.js';
+export { pour, pipette, drops, move, spin, transfer, attach, discard, lid, stir, dip, lapse, chain, can, dropPlan, makeVerb, tween, poseOf, pivotPose } from './verbs.js';
 export { chromeInsets, bindChrome, PHONE } from './chrome.js';
 export { toast, ensureEl, uiRoot, stripTags, THEMES, setTheme, getTheme, themeColor } from './ui.js';
 
@@ -50,7 +50,7 @@ export { makeFlask, makeVolumetricFlask, makeGradCylinder, makeConicalTube } fro
 export { makeBurette, makeBuretteClamp, makeVolumetricPipette, makeMohrPipette, makePipetteBulb } from './props/volumetric.js';
 export { makeWipesBox, makeGloveBox, makeGlove, GLOVE_COLORS, makeGoggles, makeParafilmRoll, makeFoilRoll, makeTapeRoll, makePhStrips, makePhStrip, PH_COLORS, phColor } from './props/consumables.js';
 export { makeWellPlate, makeSpotPlate, makePcrTube, PLATE_FORMATS } from './props/plates.js';
-export { makeStream, ripple, powderFall, drop, makeBubbles, makeSteam, FOOD_TESTS, colorChange, makeFoodTest } from './props/effects.js';
+export { makeStream, ripple, powderFall, drop, makeDrips, makeBubbles, makeSteam, FOOD_TESTS, colorChange, makeFoodTest } from './props/effects.js';
 export { makeRingStand, makeSupportRing, makeUtilityClamp, makeTestTubeClamp, makeWireGauze } from './props/stand.js';
 export { makeBunsenBurner, makeAlcoholLamp } from './props/burners.js';
 export { makeTongs, makeThermometer } from './props/handling.js';

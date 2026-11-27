@@ -12,7 +12,7 @@
  *   views, controls, start           stage cameras ({ t: [x,y,z], p: [x,y,z] }), orbit limits, the
  *                                    view the page opens on
  *   watch: { rig, special, keepClose }  follow.js's Watch camera
- *   props: [{ id, prop, opts, at, ry, rot, scale, in, orient, pivot, seat, layers }]   built in
+ *   props: [{ id, prop, opts, at, ry, rot, scale, in, orient, pivot, seat, layers, mL }]   built in
  *                                    order. prop: a catalog key ('bag'), a lab.js maker without
  *                                    'make' ('bench'), or a key of `local` (a lab's own make(mat,
  *                                    ctx), ctx = { root, props, point, opts }). opts: the maker's
@@ -22,25 +22,36 @@
  *                                    an inner rotation, and 'center' to turn it about its middle
  *                                    (anchors.center). seat: 'id.anchor', resting on that anchor
  *                                    and turned as that prop is. layers: { name: [color, opacity] }
- *                                    on a prop with addLayer (a test tube), read as id.layers.name
+ *                                    on a prop with addLayer (a test tube), stacked bottom up in
+ *                                    order, read as id.layers.name. mL: what its liquid starts with
  *   state: { name: 'expr' }          quantities of t (EXPRESSIONS below)
  *   bind: [[path, expr | [expr...]]] in order, whenever t changes: 'bag.setPuff' calls, 'berry.visible'
  *                                    assigns, 'berry.scale' with three exprs sets a vector
  *   frame: [...]                     every frame, in order, after bind: [path, exprs] as bind, or
  *                                    { turn: id, axis, by }      turn it by `by` rad about its own axis
- *                                    { follow: id, of: id, when, rot }  ride on another prop while
- *                                                                `when`, slerped `rot` toward its turn
- *                                    { stream: name, color, from: 'id.anchor', toY, width }  cm wide
- *                                    { drips: id, toY, when, count, rate, color, opacity, size }
- *                                    { bubbles: id, count, amount, from, to }  y range, world
  *   steps: [{ id, beat, view, targets, captions, run, clicks, clock, why, acts }]
- *     acts: [{ name, verb, obj, span: [t0, t1], ...opts }]   a verb from verbs.js (VERBS) posed
- *                                    across [t0, t1] of the clock. obj is the prop it acts on (pour:
- *                                    into, the target; move: to, a point); `to`, `home`, `at`,
- *                                    `over`, `floor` are points, `axis` a vector, `ease` a name, the
- *                                    rest pass as they are. One prop through several acts picks up
- *                                    where the last left it, as in chain(). name: what u(), prog()
- *                                    and stageWin() call it
+ *     acts: [{ name, verb, obj, ...timing, ...opts }]   a verb from verbs.js (VERBS) posed across a
+ *                                    window of the clock. obj is the prop it acts on (pour: into,
+ *                                    the target; move: to, a point; transfer: from and into, no
+ *                                    obj; attach: to, 'id.anchor' it holds obj at); `to`, `home`,
+ *                                    `at`, `over`, `floor` are points, `axis` a vector, `ease` and
+ *                                    `*Ease` names, the rest pass as they are. One prop through several acts
+ *                                    picks up where the last left it, as in chain(). name: what
+ *                                    u(), prog(), stageWin(), `after` and `with` call it
+ *       timing                       an act starts where the one before it in its step ends (the
+ *                                    step's start, for the first) and runs `len` of clock, or to the
+ *                                    step's end. start: offset from the step's start instead;
+ *                                    after: an act's name to follow instead; delay: added to the
+ *                                    start; with: an act's name, sharing its window and, for a
+ *                                    transfer, its flow; span: [t0, t1] outright. A step starts
+ *                                    where the one before it stops (its last run `to` or click)
+ *       amounts                      mL on pour and transfer: real mL (or 'all', what the source
+ *                                    holds when the act starts). into/from name a liquid: 'id' (a
+ *                                    prop's liquid) or 'id.layer'; a prop with no liquid, or none,
+ *                                    is off the bench (juice from a berry, liquid to waste)
+ *       effects                      pour: stream: { color, width, fade }, bubbles: { count, at };
+ *                                    transfer: drips: { count, rate, color, opacity, size }. The
+ *                                    verb times them (verbs.js)
  *     run: [{ to, dur } | { focus, dur }]   clock to `to` over dur s; or, outside a replay, hold
  *                                    Watch's camera on a close-up
  *     clicks: [[to, dur], ...]       a step clicked several times, one segment each; T.steps[id].
@@ -57,7 +68,13 @@
  * POINTS: [x, y, z] in bench space; 'id' or 'id.anchor', a prop's origin or anchor in the world;
  * { at: 'id.anchor', add: [dx, dy, dz], level: f, rest: dy, ry, rot }. level puts y at that
  * fraction of the prop's liquid height (levelY); rest puts y where the prop rests on the bench
- * (its minY) plus dy. As a verb's `to`, ry or rot also turns it.
+ * (its minY) plus dy. As a verb's `to`, ry or rot also turns it, and live: true reads it on every
+ * pose instead of once at build (a target that moves).
+ *
+ * LEVELS follow amounts: every liquid a transfer touches, or a prop's mL starts, is a ledger entry.
+ * Each pose sums every pour's and transfer's mL so far into each liquid after bind (a bag's puff
+ * changes what a volume reads as) and sets it; layers stack on what is under them. Nothing else
+ * should set those liquids' levels.
  *
  * EXPRESSIONS: numbers, + - * / ( ), < > <= >= && ||, t (the clock), time (s, frame only),
  * state names, and: ramp(a, b, ease?) 0 → 1 across [a, b] (ease: inOut default, linear, in, out);
@@ -68,31 +85,36 @@
  * picked (converted to linear), a number is raw.
  *
  * GAPS: what Strawberry needed that this vocabulary says badly, worst first.
- *   1. Levels are curves, not amounts. A liquid's level is a typed ramp that restates its pour's
- *      window (prog(pourBag, "flow", -0.03, 0.02)); nothing ties it to mL, so a writer must keep
- *      the curve and the verb in step by hand. pour's mL would, at the cost of today's levels.
- *   2. Effects are not the verb's. Streams, drips and bubbles are declared apart from the pour that
- *      causes them and re-time themselves off its flow stage. pour's own `stream` looks different.
+ *   1. No receiver has a capacity, and nothing passes through. Strawberry's bag holds 226 mL and
+ *      its tube 51, so what the filter lets through beyond the tube is a second transfer to waste
+ *      whose mL is matched by hand. A filter that passes liquid on, and a vessel that overflows,
+ *      would let the pour say it once.
+ *   2. The clock is still typed where no verb owns it. Step ends (`run` to, clicks), each act's
+ *      `len`, and state curves no act stands for (the squeezes, the bag's puff, the foam, the
+ *      winding) are clock numbers; a squeeze or a wait as a verb would give them stages to key off.
  *   3. Reaching into a prop. 'dna.glob.material.opacity' overrides what dna.set() works out, and
  *      the berry's squash is its raw scale: neither prop has a setter for what the lab shows.
- *   4. Relations between props. `follow` (DNA riding the skewer) copies a pose each frame instead
- *      of attaching at an anchor, and a verb's `to` is read once at build: Strawberry's berry used
- *      to track the bag's floor after it vanished.
- *   5. Bespoke systems stay code, named: the pulp is a `local` prop posed by bind and frame entries.
- *   6. Levels bind the clock only. Cell and molecule are worlds of t with a view per beat, not
+ *   4. A soft container's shape is not its contents. The bag's puff is a typed curve, so its pour
+ *      takes flowEase to look as if the bag folds up as it empties.
+ *   5. attach holds to the end of the clock: letting go (back to the bench, into another prop) is
+ *      not offered, and while held the prop hovers, lifts and lights with its host.
+ *   6. Bespoke systems stay code, named: the pulp is a `local` prop posed by bind and frame entries.
+ *   7. Levels bind the clock only. Cell and molecule are worlds of t with a view per beat, not
  *      scenes with params (scene-level.js), so no state reaches them but t.
- *   7. drops and pipette are not offered: their options nest points the runner does not convert. */
+ *   8. drops and pipette are not offered: their options nest points the runner does not convert. */
 import * as THREE from 'three';
 import * as LAB from './lab.js';
 import { PROPS as CATALOG } from './props/catalog.js';
 
 const { clamp, lerp, ph, win, Ease, anim, newSession, disposeTree, toast, isInstant, fmt, T,
   createStage, createMaterials, createInteraction, createLesson, createFollowCam, cueAt, createZoom,
-  createIntro, chromeInsets, bindChrome, makeStream, makeBubbles } = LAB;
+  createIntro, chromeInsets, bindChrome, makeStream, makeBubbles, makeDrips } = LAB;
 
 // verbs whose options are all points, vectors and numbers; drops and pipette nest theirs
-const VERBS = { pour: LAB.pour, move: LAB.move, spin: LAB.spin, discard: LAB.discard, lid: LAB.lid, stir: LAB.stir, dip: LAB.dip };
-const ROLES = { pour: ['obj', 'into'], move: ['obj', 'to'] };   // a verb's positional arguments; the rest take obj alone
+const VERBS = { pour: LAB.pour, move: LAB.move, spin: LAB.spin, transfer: LAB.transfer, attach: LAB.attach, discard: LAB.discard, lid: LAB.lid, stir: LAB.stir, dip: LAB.dip };
+const ROLES = { pour: ['obj', 'into'], move: ['obj', 'to'], transfer: ['from', 'into'], attach: ['obj', 'to'] };   // a verb's positional arguments; the rest take obj alone
+const LIQUID_ROLES = ['into', 'from'];        // read as a liquid: 'id' or 'id.layer'
+const TIMING = ['span', 'start', 'after', 'delay', 'len', 'with'];
 const POSES = ['to', 'home'];                 // option keys read as a point, turned by ry / rot
 const POINTS = ['at', 'over', 'floor'];       // option keys read as points
 const VECTORS = ['axis', 'swingAxis', 'clear'];
@@ -200,7 +222,7 @@ export function buildBench(spec, mat, root, local = {}) {
     if (typeof ref === 'string') ref = { at: ref };
     const [id, anchor] = ref.at.split('.');
     const p = objOf(id);
-    if (building) root.updateMatrixWorld(true);
+    if (building) root.updateMatrixWorld(true); else space(p).updateWorldMatrix(true, false);
     const out = anchor ? space(p).localToWorld(p.anchors[anchor].clone()) : p.group.getWorldPosition(new THREE.Vector3());
     if (ref.level != null) out.y = levelY(p, ref.level);
     if (ref.add) out.add(vec(ref.add));
@@ -210,6 +232,7 @@ export function buildBench(spec, mat, root, local = {}) {
   const turnOf = (ref) => (ref && ref.rot ? euler(ref.rot) : ref && ref.ry != null ? euler([0, ref.ry, 0]) : null);
   const levelY = (p, f) => (p.levelY ? p.levelY(f) : p.liquid.yAt(f * p.liquid.max));
 
+  const starts = new Map();   // liquid → the mL its prop's `mL` starts it with
   for (const d of spec.props) {
     const make = makerOf(d.prop, local);
     const p = local[d.prop] ? make(mat, { root, props, point, opts: resolveOpts(d.opts || {}) }) : make(mat, resolveOpts(d.opts || {}));
@@ -224,6 +247,7 @@ export function buildBench(spec, mat, root, local = {}) {
       p.group = g;
     }
     if (d.layers) { p.layers = {}; for (const [k, [c, o]] of Object.entries(d.layers)) p.layers[k] = p.addLayer(linHex(c), o); }
+    if (d.mL != null) starts.set(p.liquid, d.mL);
     if (d.seat) {
       const [id, anchor] = d.seat.split('.');
       const host = objOf(id);
@@ -242,36 +266,150 @@ export function buildBench(spec, mat, root, local = {}) {
   }
   root.updateMatrixWorld(true);
 
+  /* Windows: each step starts where the last stopped; its acts follow one another unless timed. */
+  const stepEnd = (s, s0) => {
+    const tos = s.clicks ? s.clicks.map((c) => c[0]) : (s.run || []).filter((r) => r.to != null).map((r) => r.to);
+    return tos.length ? tos[tos.length - 1] : s0;
+  };
+  const windows = {}, all = [];
+  let clock = 0;
+  for (const s of spec.steps) {
+    const s0 = clock, s1 = stepEnd(s, s0);
+    let prev = null;
+    for (const a of s.acts || []) {
+      const ref = (nm) => { const w = windows[nm]; if (!w) throw new Error(`spec: no earlier act '${nm}'`); return w; };
+      let span = a.span;
+      if (!span && a.with) span = ref(a.with);
+      if (!span) {
+        const t0 = (a.start != null ? s0 + a.start : a.after ? ref(a.after)[1] : prev ? prev.span[1] : s0) + (a.delay || 0);
+        span = [t0, a.len != null ? t0 + a.len : s1];
+      }
+      prev = { ...a, span, n: all.length };
+      all.push(prev);
+      if (a.name) windows[a.name] = span;
+    }
+    clock = s1;
+  }
+
+  /* Liquids: refs, and the ledger that sums every transfer into them. */
+  const vessel = (ref) => {   // 'id' → the prop; 'id.layer' → a prop-like view of that layer
+    if (ref == null) return null;
+    const [id, layer] = ref.split('.');
+    const p = objOf(id);
+    if (!layer) return p;
+    const l = p.layers && p.layers[layer];
+    if (!l) throw new Error(`spec: '${id}' has no layer '${layer}'`);
+    return { group: p.group, anchors: p.anchors, radius: p.radius, liquid: l };
+  };
+  const stackOf = new Map();   // layer liquid → its prop's layers, bottom up
+  for (const p of Object.values(props)) if (p.layers) { const list = Object.values(p.layers); list.forEach((l) => stackOf.set(l, list)); }
+  const held = (l) => l.volumeAt(l.level) - l.volumeAt(l.base);
+  const owned = new Map(starts);   // liquid → mL at t = 0
+  const own = (l) => { if (!l) return; for (const x of stackOf.get(l) || [l]) if (!owned.has(x)) owned.set(x, held(x)); };
+  [...starts.keys()].forEach(own);
+  const flows = [];   // { from, into, mL, k(u), rec }
+  const volumes = (t) => {
+    const vol = new Map(owned);
+    for (const f of flows) {
+      const m = f.mL * f.k(f.rec.u(t));
+      if (f.from) vol.set(f.from, vol.get(f.from) - m);
+      if (f.into) vol.set(f.into, vol.get(f.into) + m);
+    }
+    return vol;
+  };
+  const setLevels = (t) => {
+    const vol = volumes(t), done = new Set();
+    for (const [l, v] of vol) {
+      const stack = stackOf.get(l);
+      if (!stack) { l.setVolume(Math.max(0, v)); continue; }
+      if (done.has(stack)) continue;
+      done.add(stack);
+      let c = 0;
+      for (const x of stack) {
+        const f0 = x.levelAt(c) / x.max;
+        c += Math.max(0, vol.get(x));
+        x.setRange(f0, x.levelAt(c) / x.max);
+      }
+    }
+  };
+
+  /* Effects a verb owns, made here because verbs.js has no materials. */
+  const effects = (verb, o) => {
+    const out = {};
+    if (o.stream) Object.assign(out, { stream: makeStream(mat, root, { color: linHex(o.stream.color) }), width: o.stream.width ?? 0.17, fade: o.stream.fade ?? null });
+    if (o.bubbles) out.bubbles = { mesh: makeBubbles(mat, root, { count: o.bubbles.count || 16 }), at: o.bubbles.at };
+    if (o.drips) {
+      const d = o.drips;
+      out.drips = { mesh: makeDrips(mat, root, { count: d.count, color: linHex(d.color ?? 0xe3346a), opacity: d.opacity, size: d.size }), rate: d.rate ?? 1.4 };
+    }
+    return out;
+  };
+
   /* Acts, built in clock order; one object's later acts start where its earlier ones end. */
-  const acts = spec.steps.flatMap((s) => s.acts || []).map((a, n) => ({ ...a, n })).sort((a, b) => a.span[0] - b.span[0] || a.n - b.n);
-  const byName = {}, chains = new Map();
+  const acts = all.slice().sort((a, b) => a.span[0] - b.span[0] || a.n - b.n);
+  const byName = {}, chains = new Map(), loose = [], recs = [];
   for (const a of acts) {
     const { name, verb, span, n, ...rest } = a;
+    if (!VERBS[verb]) throw new Error(`spec: no verb '${verb}'`);
     const roles = ROLES[verb] || ['obj'];
-    const self = objOf(rest.obj);
-    const asPoint = (k, v) => (POSES.includes(k) && turnOf(v) ? { pos: point(v, self), quat: turnOf(v) } : point(v, self));
-    const pos = roles.map((r) => (POSES.includes(r) || POINTS.includes(r) ? asPoint(r, rest[r]) : objOf(rest[r])));
+    const self = rest.obj ? objOf(rest.obj) : null;
+    let live = false;
+    const asPoint = (k, v) => {
+      const at = () => (POSES.includes(k) && turnOf(v) ? { pos: point(v, self), quat: turnOf(v) } : point(v, self));
+      if (v && v.live) { live = true; return at; }
+      return at();
+    };
+    const pos = roles.map((r) => {
+      if (verb === 'attach' && r === 'to') return null;
+      if (LIQUID_ROLES.includes(r)) return vessel(rest[r]);
+      return POSES.includes(r) || POINTS.includes(r) ? asPoint(r, rest[r]) : objOf(rest[r]);
+    });
     const opts = {};
     for (const [k, v] of Object.entries(rest)) {
-      if (roles.includes(k)) continue;
+      if (roles.includes(k) || TIMING.includes(k) || ['stream', 'bubbles', 'drips'].includes(k)) continue;
       if (POSES.includes(k) || POINTS.includes(k)) opts[k] = asPoint(k, v);
       else if (VECTORS.includes(k) && Array.isArray(v)) opts[k] = vec(v);
-      else if (k === 'ease') opts[k] = EASE[v];
+      else if (/^ease$|Ease$/.test(k) && typeof v === 'string') opts[k] = EASE[v];
       else opts[k] = v;
     }
-    const at = span;
-    const g = pos[0].group;
-    const prior = chains.get(g) || [];
+    if (verb === 'attach') {   // to: 'id.anchor', held in that prop's own space
+      const [id, anchor] = rest.to.split('.'), host = objOf(id);
+      pos[1] = space(host);
+      if (anchor) opts.at = host.anchors[anchor];
+    }
+    Object.assign(opts, effects(verb, rest));
+    if (verb === 'pour' || verb === 'transfer') {
+      opts.levels = false;
+      const vol = volumes(span[0]);
+      [...vol].forEach(([l, v]) => (stackOf.has(l) ? null : l.setVolume(Math.max(0, v))));   // what the verb reads as it builds (pour's tilt)
+      if (rest.mL === 'all') {
+        const src = verb === 'pour' ? pos[0].liquid : pos[0]?.liquid;
+        if (!src || !vol.has(src)) throw new Error(`spec: mL 'all' needs a source the ledger holds`);
+        opts.mL = vol.get(src);
+      }
+      if (rest.with) {
+        const w = byName[rest.with];
+        if (!w || !w.v.transfers) throw new Error(`spec: '${rest.with}' moves no liquid to flow with`);
+        Object.assign(opts, { over: w.v.transfers[0].over, ease: w.v.transfers[0].ease });
+      }
+    }
+    const g = verb === 'transfer' ? null : pos[0].group;
+    const prior = g ? chains.get(g) || [] : [];
     prior.forEach((v) => v.v.pose(1));
     const v = VERBS[verb](...pos, opts);
-    const rec = { v, t0: at[0], t1: at[1], obj: g };
+    const rec = { v, t0: span[0], t1: span[1], obj: g, late: live || verb === 'attach' };
     rec.u = (t) => clamp((t - rec.t0) / (rec.t1 - rec.t0));
+    rec.secs = (t) => ((t - rec.t0) / (rec.t1 - rec.t0)) * v.dur;   // past either end too, for effects that outlast the verb
     rec.edge = (stage) => { const [s0, s1] = v.stages[stage]; return [lerp(rec.t0, rec.t1, s0), lerp(rec.t0, rec.t1, s1)]; };
-    prior.push(rec);
-    chains.set(g, prior);
+    if (g) { prior.push(rec); chains.set(g, prior); } else loose.push(rec);
+    for (const f of v.transfers || []) { own(f.from); own(f.into); flows.push({ ...f, rec }); }
+    recs.push(rec);
     if (name) byName[name] = rec;
   }
   for (const list of chains.values()) for (let k = list.length - 1; k >= 0; k--) list[k].v.pose(0);
+  // chains that read another prop as they pose (a live target, an attach) go after the rest
+  const order = [...chains.values()].sort((a, b) => a.some((r) => r.late) - b.some((r) => r.late));
+  const showing = recs.filter((r) => r.v.fx);
   building = false;
 
   /* Expressions */
@@ -315,11 +453,8 @@ export function buildBench(spec, mat, root, local = {}) {
   const binds = (spec.bind || []).map(binder);
 
   /* Frame entries */
-  const hide = new THREE.Vector3(0, -999, 0), zero = new THREE.Vector3(), qI = new THREE.Quaternion();
-  const tmp = new THREE.Vector3(), tmpM = new THREE.Matrix4(), tmpS = new THREE.Vector3(), tmpQ = new THREE.Quaternion();
+  const tmpQ = new THREE.Quaternion();
   const base = new Map();   // an object's turn as pose() left it, for frame turns
-  let synced = false;
-  const sync = () => { if (!synced) { root.updateMatrixWorld(); synced = true; } };   // once a frame, before the first effect reads the world
   const frames = (spec.frame || []).map((f) => {
     if (Array.isArray(f)) return binder(f);
     if (f.turn) {
@@ -327,71 +462,35 @@ export function buildBench(spec, mat, root, local = {}) {
       base.set(g, null);
       return () => { g.quaternion.copy(base.get(g)).multiply(tmpQ.setFromAxisAngle(ax, evalAt(by))); };
     }
-    if (f.follow) {
-      const g = objOf(f.follow).group, of = objOf(f.of).group, when = compile(f.when), rot = compile(f.rot ?? 1);
-      const home = { pos: g.position.clone(), quat: g.quaternion.clone() };
-      return () => {
-        if (evalAt(when)) { g.position.copy(of.position); g.quaternion.copy(qI).slerp(of.quaternion, evalAt(rot)); } else { g.position.copy(home.pos); g.quaternion.copy(home.quat); }
-      };
-    }
-    if (f.stream) {
-      const s = makeStream(mat, root, { color: linHex(f.color) });
-      const [id, anchor] = f.from.split('.'), p = objOf(id);
-      const toY = compile(f.toY), width = compile(f.width);
-      return () => {
-        sync();
-        const from = space(p).localToWorld(p.anchors[anchor].clone());
-        const r = evalAt(width), y = evalAt(toY);
-        if (r < 0.01 || from.y <= y) s.hide(); else s.set(from, y, r / 0.17);
-      };
-    }
-    if (f.drips) {
-      const n = f.count || 5, size = f.size || [0.12, 0.17, 0.12];
-      const m = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 10, 8), mat.make.liquid(linHex(f.color), f.opacity ?? 0.9), n);
-      m.frustumCulled = false; m.renderOrder = 1;
-      root.add(m);
-      const g = objOf(f.drips).group, toY = compile(f.toY), when = compile(f.when), rate = f.rate || 1.4;
-      return () => {
-        sync();
-        const on = evalAt(when);
-        for (let i = 0; i < n; i++) {
-          if (!on) { m.setMatrixAt(i, tmpM.compose(hide, qI, zero)); continue; }
-          const u = (env.time * rate + i / n) % 1;
-          m.setMatrixAt(i, tmpM.compose(tmp.set(g.position.x, lerp(g.position.y - 0.1, evalAt(toY), u * u), g.position.z), qI, tmpS.set(...size)));
-        }
-        m.instanceMatrix.needsUpdate = true;
-      };
-    }
-    if (f.bubbles) {
-      const b = makeBubbles(mat, root, { count: f.count || 16 });
-      const g = objOf(f.bubbles).group, amount = compile(f.amount), y0 = compile(f.from), y1 = compile(f.to);
-      return () => { sync(); b.set(evalAt(amount), env.time, g.position.x, g.position.z, evalAt(y0), evalAt(y1)); };
-    }
     throw new Error(`spec: frame entry ${JSON.stringify(f)}`);
   });
+  const drawEffects = () => { root.updateMatrixWorld(); for (const r of showing) r.v.fx(r.secs(env.t), env.time); };
 
   let posedAt = NaN;
   function pose(t) {
     posedAt = env.t = t;
     env.memo = {};
-    for (const list of chains.values()) {
+    for (const list of order) {
       let i = 0;
       while (i < list.length - 1 && t >= list[i + 1].t0) i++;
       for (let k = list.length - 1; k > i; k--) list[k].v.pose(0);
       for (let k = 0; k < i; k++) list[k].v.pose(1);
       list[i].v.pose(list[i].u(t));
     }
+    for (const r of loose) r.v.pose(r.u(t));
     root.updateMatrixWorld();
     binds.forEach((b) => b());
+    setLevels(t);
+    drawEffects();
     for (const g of base.keys()) base.set(g, g.quaternion.clone());
   }
   function tick(t, time) {
     if (t !== posedAt) pose(t);
     env.time = time;
-    synced = false;
     frames.forEach((f) => f());
+    drawEffects();
   }
-  return { pose, tick, props, point, q: env.q, acts: byName };
+  return { pose, tick, props, point, q: env.q, acts: byName, volumes };
 }
 
 /* ---------- the page ---------- */

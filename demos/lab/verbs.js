@@ -13,7 +13,7 @@
  * verb does not own: a cap, a caption) are setters, called on every pose with the
  * current progress, never events, so lab state follows a scrub backwards as well as forwards.
  *
- * Verbs: pour · pipette (micropipette) · drops (anything squeezed) · move · spin · discard · lid ·
+ * Verbs: pour · pipette (micropipette) · drops (anything squeezed) · move · spin · transfer · attach · discard · lid ·
  * stir · dip · lapse (a time-lapse), and chain() for one prop through several. makeVerb writes a lab's own.
  *
  * Capabilities are what a verb reads off a prop, checked before it builds (can()):
@@ -127,10 +127,24 @@ export const poseOf = (obj) => ({ pos: obj.position.clone(), quat: obj.quaternio
  *   home, to  start and end poses ({ pos, quat }; both default to where src is); back: false
  *             stays upright at the end, for chain()
  *   flow      seconds of pouring (from mL); durs: { approach, tip, untip, return } seconds, to fit a
- *             posed lab's window; stream: props/effects makeStream
+ *             posed lab's window
+ *   lead, trail  seconds the liquid runs before the tip ends and after the untip starts (0): it
+ *             reaches the lip before the source is fully over, and the last of it follows the untip
+ *   flowEase  how the amount runs across that time (linear): Ease.inOut for a soft bag that
+ *             starts slowly and folds up as it empties
+ *   levels    false leaves the levels to a caller that sums every transfer (spec.js's ledger);
+ *             v.transfers still says what moves and when
  *   onFlow(f) the fraction poured, every pose (for lab state that is not a liquid level)
+ * Effects, timed by the pour. v.fx(seconds, time) draws them for that many seconds into the verb
+ * (pose draws them too; a runner that sets levels after posing calls fx again, and every frame):
+ *   stream    props/effects makeStream, from the spout to dst's surface while the liquid runs;
+ *             width: its thickness, cm (0.17); fade: seconds it thickens and thins over (default:
+ *             a quick linear ramp at each end)
+ *   bubbles   { mesh: makeBubbles, at: [a, b, c, d] }: rising through the poured layer, up across
+ *             a..b and down across c..d, seconds from the flow's start (default [0.6, 2, 5.4, 7.5]),
+ *             so they outlast the verb when fx is called past its end
  * With no mL the levels are left to the lab (onFlow still runs). */
-export function pour(src, dst, { mL = null, at = null, above = 2.6, axis = null, tilt = null, arc = 4, clear = null, clearEase = (e) => e, home = null, to = null, back = true, flow = null, durs = {}, stream = null, onFlow = null, onPose = null } = {}) {
+export function pour(src, dst, { mL = null, at = null, above = 2.6, axis = null, tilt = null, arc = 4, clear = null, clearEase = (e) => e, home = null, to = null, back = true, flow = null, durs = {}, lead = 0, trail = 0, flowEase = Ease.linear, levels = true, stream = null, width = 0.17, fade = null, bubbles = null, onFlow = null, onPose = null } = {}) {
   need('pour', src, ['pours'], 'source');
   if (mL != null) { need('pour', src, ['volume'], 'source'); need('pour', dst, ['volume'], 'target'); }
   const g = src.group, h0 = home || poseOf(g), neck = !!src.anchors.neck, spout = neck ? src.anchors.neck : src.anchors.spout;
@@ -170,33 +184,51 @@ export function pour(src, dst, { mL = null, at = null, above = 2.6, axis = null,
   const secs = flow ?? (mL != null ? clamp(0.8 + mL / 80, 0.8, 2.5) : 1.4);
 
   const D = { approach: 1.2, tip: 0.6, untip: 0.6, return: 1.1, ...durs };
-  let f = 0;   // fraction poured, this pose
+  // the liquid runs across [a, b] s of the verb: the flow stage, widened by lead and trail
+  const f0 = D.approach + D.tip, a = f0 - lead, b = f0 + secs + trail;
+  const kAt = (tt) => clamp((tt - a) / (b - a)), amount = (tt) => flowEase(kAt(tt));
   const reset = () => {
-    f = 0; g.position.copy(h0.pos); g.quaternion.copy(h0.quat);
-    if (mL != null) { src.liquid.setVolume(v0); dst.liquid.setVolume(w0); }
-    src.liquid?.setPour(0); stream?.hide();
+    g.position.copy(h0.pos); g.quaternion.copy(h0.quat);
+    src.liquid?.setPour(0);
   };
   const at_ = (p) => { g.position.copy(p.pos); g.quaternion.copy(p.quat); };
   const segs = [
     { stage: 'approach', dur: D.approach, apply: tween(g, h0, ready, arc) },
     { stage: 'tip', dur: D.tip, apply: (e) => { at_(tipAt(lerp(pre, th0, e), e)); src.liquid?.setPour(e); } },
-    { stage: 'flow', dur: secs, ease: Ease.linear, apply: (e) => {
-      f = e;
-      if (mL != null) { src.liquid.setVolume(v0 - mL * e); dst.liquid.setVolume(w0 + mL * e); }
-      at_(poseAt(angleAt(e))); src.liquid?.setPour(1);
-      if (stream) {
-        g.updateMatrixWorld(true);
-        const s = g.localToWorld(spout.clone()), y = dst.liquid?.surfaceY ? dst.liquid.surfaceY() : dst.group.position.y;
-        if (e > 0 && e < 1) stream.set(s, y, e > 0.92 ? (1 - e) / 0.08 : Math.min(1, e / 0.05)); else stream.hide();
-      }
-    } },
-    { stage: 'untip', dur: D.untip, apply: (e) => { stream?.hide(); at_(untipAt(lerp(th1, 0, e), e)); src.liquid?.setPour(1 - e); } },
+    { stage: 'flow', dur: secs, ease: Ease.linear, apply: (e) => { at_(poseAt(angleAt(e))); src.liquid?.setPour(1); } },
+    { stage: 'untip', dur: D.untip, apply: (e) => { at_(untipAt(lerp(th1, 0, e), e)); src.liquid?.setPour(1 - e); } },
   ];
   if (back) {
     segs.push({ stage: 'return', dur: D.return, apply: tween(g, untipAt(0, 1), to || h0, arc) });
   }
-  return Object.assign(makeVerb('pour', segs, reset, (u, st, t) => { onFlow?.(f); onPose?.(u, st, t); }), { obj: g });
+  const bub = bubbles ? (bubbles.at || [0.6, 2, 5.4, 7.5]).map((d) => f0 + d) : null;
+  let last = 0;
+  const fx = (tt = last, time = 0) => {
+    if (stream) {
+      const e = kAt(tt);
+      const k = fade == null ? (e > 0 && e < 1 ? (e > 0.92 ? (1 - e) / 0.08 : Math.min(1, e / 0.05)) : 0) : winIn(tt, a, a + fade, b - fade, b);
+      g.updateMatrixWorld(true);
+      const s = g.localToWorld(spout.clone()), y = dst.liquid?.surfaceY ? dst.liquid.surfaceY() : dst.group.position.y;
+      if (k * width < 0.01 || s.y <= y) stream.hide(); else stream.set(s, y, (k * width) / 0.17);
+    }
+    if (bubbles) {
+      const l = dst.liquid, p = dst.group.getWorldPosition(_v);
+      bubbles.mesh.set(winIn(tt, ...bub), time, p.x, p.z, l.yAt(l.base) + 0.3, l.surfaceY() - 0.15);
+    }
+  };
+  const v = makeVerb('pour', segs, reset, (u, st, t) => {
+    last = t;
+    const f = amount(t);
+    if (mL != null && levels) { src.liquid.setVolume(v0 - mL * f); dst.liquid.setVolume(w0 + mL * f); }
+    fx(t, performance.now() / 1000);
+    onFlow?.(f); onPose?.(u, st, t);
+  });
+  v.transfers = [{ from: src.liquid, into: dst.liquid, mL, k: (u) => amount(clamp(u) * v.dur), over: [a / v.dur, b / v.dur], ease: flowEase }];
+  return Object.assign(v, { obj: g, fx });
 }
+
+/** Up across [a, b] and down across [c, d], eased: an effect's window. */
+const winIn = (t, a, b, c, d) => Ease.inOut(clamp((t - a) / (b - a))) * (1 - Ease.inOut(clamp((t - c) / (d - c))));
 
 /** The pose that puts spoutLocal on `at`, turned th about axis from q0: a pour's pivot. */
 export function pivotPose(spoutLocal, at, axis, th, q0) {
@@ -260,13 +292,17 @@ const asPose = (p, q) => (p.isVector3 ? { pos: p.clone(), quat: q.clone() } : { 
 /** Carry obj (a prop or an Object3D) to `to` (a point, or { pos, quat }). clear (cm): lift
  *  straight up, carry level, lower straight down, so it leaves and enters a container over its wall;
  *  otherwise an arc `arc` cm high, eased by `ease`. swing: radians it tips about `swingAxis` (its
- *  own, default z) at the top of the arc, back level as it lands. Positions in obj's parent space. */
+ *  own, default z) at the top of the arc, back level as it lands. Positions in obj's parent space.
+ *  `to` may be a function returning either, read on every pose: a target that moves (a bag that
+ *  tips with the berry in it). */
 export function move(obj, to, { dur = 1.4, clear = 0, arc = 0, ease = Ease.inOut, swing = 0, swingAxis = V(0, 0, 1), home = null, onPose = null } = {}) {
-  const g = obj3(obj), h0 = home || poseOf(g), b = asPose(to, h0.quat), qs = new THREE.Quaternion();
-  const carry = tween(g, h0, b, arc);
+  const g = obj3(obj), h0 = home || poseOf(g), qs = new THREE.Quaternion();
+  const fixed = typeof to === 'function' ? null : asPose(to, h0.quat);
+  const end = () => fixed || asPose(to(), h0.quat);
+  const carry = (e, k) => tween(g, h0, end(), arc)(e, k);
   const seg = clear
     ? { stage: 'move', dur, ease: Ease.linear, apply: (e, k) => {
-      const top = Math.max(h0.pos.y, b.pos.y) + clear, hh = smooth(clamp((k - 0.25) / 0.5));
+      const b = end(), top = Math.max(h0.pos.y, b.pos.y) + clear, hh = smooth(clamp((k - 0.25) / 0.5));
       g.position.x = lerp(h0.pos.x, b.pos.x, hh); g.position.z = lerp(h0.pos.z, b.pos.z, hh);
       g.position.y = k < 0.5 ? lerp(h0.pos.y, top, smooth(clamp(k / 0.3))) : lerp(top, b.pos.y, smooth(clamp((k - 0.7) / 0.3)));
       g.quaternion.copy(h0.quat).slerp(b.quat, hh);
@@ -284,6 +320,53 @@ export function spin(obj, { turns = 1, axis = UP, dur = 1.2, ease = Ease.linear,
   const seg = { stage: 'spin', dur, ease, apply: (e) => { g.quaternion.copy(q.setFromAxisAngle(axis, e * turns * Math.PI * 2).multiply(h0.quat)); } };
   const reset = () => { g.position.copy(h0.pos); g.quaternion.copy(h0.quat); };
   return Object.assign(makeVerb('spin', [seg], reset, onPose), { obj: g });
+}
+
+/** mL moving from one liquid to another with nothing carried: a filter dripping through, juice
+ *  running out of a mashed berry, liquid soaking away. from and into are props with a `liquid`, a
+ *  liquid itself, or null: a source or sink off the bench (the berry, waste). over: [u0, u1], the
+ *  part of the verb it runs across (a runner shares another verb's flow this way); ease shapes it.
+ *  levels: false leaves the levels to a caller that sums every transfer, as pour's does.
+ *  drips: { mesh: makeDrips, rate }: drops falling from from's anchors.stem (or tip, or origin)
+ *  to into's surface while it runs. */
+export function transfer(from, into, { mL, dur = 1, ease = Ease.linear, over = [0, 1], levels = true, drips = null, onFlow = null, onPose = null } = {}) {
+  const liq = (p) => (p ? p.liquid || (p.setVolume ? p : null) : null);
+  const src = liq(from), dst = liq(into);
+  const v0 = src?.volume ?? 0, w0 = dst?.volume ?? 0;
+  const kOf = (u) => ease(clamp((clamp(u) - over[0]) / (over[1] - over[0])));
+  let k = 0, last = 0;
+  const reset = () => { k = 0; };
+  const drop = from && (from.anchors?.stem || from.anchors?.tip || V(0, 0, 0));
+  const fx = (tt = last, time = 0) => {
+    if (!drips) return;
+    const u = tt / v.dur;
+    if (!(u > over[0] && u < over[1])) { drips.mesh.set(false); return; }
+    const g = obj3(from);
+    g.updateMatrixWorld(true);
+    drips.mesh.set(true, time, g.localToWorld(drop.clone()), dst ? dst.surfaceY() : 0, drips.rate);
+  };
+  const v = makeVerb('transfer', [{ stage: 'flow', dur, ease: Ease.linear, apply: (e) => { k = kOf(e); } }], reset, (u, st, t) => {
+    last = t;
+    if (levels) { src?.setVolume(v0 - mL * k); dst?.setVolume(w0 + mL * k); }
+    fx(t, performance.now() / 1000);
+    onFlow?.(k); onPose?.(u, st, t);
+  });
+  v.transfers = [{ from: src, into: dst, mL, k: kOf, over }];
+  return Object.assign(v, { fx });
+}
+
+/** Hold obj at a point on host (a prop or an Object3D) once u > 0: obj is re-parented to host at
+ *  `at` (host-local; default host.anchors.tip), turned as host is, so it rides every later move and
+ *  turn of host's. At u = 0 it is back in its own parent where it started, so a scrub either way
+ *  takes it on and off. turn: a quaternion it holds at, host-local (default none). */
+export function attach(obj, host, { at = null, turn = null, dur = 0.01, onPose = null } = {}) {
+  const g = obj3(obj), h = obj3(host), own = g.parent, h0 = poseOf(g);
+  const p = (at || host.anchors?.tip || V(0, 0, 0)).clone(), q = turn ? turn.clone() : new THREE.Quaternion();
+  const hold = () => { if (g.parent !== h) h.add(g); g.position.copy(p); g.quaternion.copy(q); };
+  const release = () => { if (g.parent !== own) own.add(g); g.position.copy(h0.pos); g.quaternion.copy(h0.quat); };
+  const pose = (u) => { if (u > 0) hold(); else release(); onPose?.(u, 'hold', clamp(u) * dur); };
+  const run = ({ from = 0, to = 1, onPose: cb = null } = {}) => anim(dur * Math.abs(to - from), (e, k) => { const u = lerp(from, to, k); pose(u); cb?.(u, 'hold'); }, Ease.linear);
+  return { name: 'attach', dur, stages: { hold: [0, 1] }, pose, stage: () => 'hold', run, along: (x, m) => pose(clamp((x - m[0]) / (m[1] - m[0]))), obj: g };
 }
 
 /** Into a bin: carry obj over it, then let go. It falls to `floor`, scattered and tipped over, and
