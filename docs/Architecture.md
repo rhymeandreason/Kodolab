@@ -110,7 +110,9 @@ The three.js versions match now, but labs are ES modules and components are clas
 
 2. ~~Define the scene contract; port one membrane level and host it in both `zoom.js` and a card.~~ Done: fly's White pump. Left: click-picking in the card host.
 
-3. ~~Capabilities and verbs.~~ Done (§4): every bench lab acts through `verbs.js`. ~~Strawberry as data.~~ Done: `strawberry/lab-spec.js` run by `lab/spec.js` (props, state, bindings, acts on clock windows, steps, levels). What it could not say is the gap list in `lab/spec.js`'s header.
+3. ~~Capabilities and verbs.~~ Done (§4): every bench lab acts through `verbs.js`. ~~Strawberry as data.~~ Done: `strawberry/lab-spec.js` run by `lab/spec.js` (props in real mL, steps of verb acts that time themselves, effects owned by the verbs, levels as scenes bound to state). What it could not say is the gap list in `lab/spec.js`'s header.
+
+   **The generator writes no timing.** Builder labs are written by a fast model (Gemini, one turn under 60 s, no harness to check its work), so a generated spec holds props, ordered verb calls with real amounts, and one caption per step, never a clock number. Positions and camera views can be rough: the student adjusts them in the UI. Watch is derived by playing the steps in order. The test is `strawberry/simple-spec.js`, the same lab under that rule, beside the hand-tuned reference.
 
 4. Add the `lab` template and point gen-app at lab requests.
 
