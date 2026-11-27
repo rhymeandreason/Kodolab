@@ -63,6 +63,8 @@ node tools/bake-prop-thumbs.js beaker tube         # bench prop thumbnails → m
 
 Headless Chromium at 1440x900 on the Metal GPU, so rAF, glides and shader compiles all run, and the shot waits for them to settle. `--eval "<js>"` drives the page first (click a target, scrub a slider); `--size`, `--dark`, `--out` are in its header. It prints the paths it wrote. **An agent runs it with the Bash sandbox off**, since the pages load three.js from a CDN. Chromium, not Safari: a Safari-only bug still needs the human. `tools/fit-views.js <lab>` is the same harness walking every step and reporting the camera's target-fit moves.
 
+`tools/snapshot.js compare <lab|all> --base <port> --port <port>` is the same harness recording every object's pose, liquid levels and captions across a bench lab's procedure from two dev servers (a baseline worktree and yours) and diffing them, exit 1 on any change; `replay` jumps every lab to its end and fails on page errors. Usage in its header.
+
 ## Driving a page from a probe tab
 
 Prefer `tools/shot.js` for anything animated: the probe tab below is hidden, so it runs no frames.
