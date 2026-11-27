@@ -202,7 +202,7 @@ export function makeTypingTray(mat, { name, color = '#e0559a', letters = ['A', '
 
 const STICK_H = 9.1;
 /** Flat plastic stir stick, 9.1 cm, standing on its working end. anchors.tip = that end;
- *  setTip(hex | null) stains the end (blood on it), null = clean. */
+ *  setStain(hex | null, k = 1) stains the end (blood on it) k of the way to hex; null or 0 = clean. */
 export function makeStirStick(mat, { color = '#ff6b81' } = {}) {
   const g = new THREE.Group();
   const m = mat.make.physical({ color: toLinear(color), roughness: 0.35, clearcoat: 0.4 });
@@ -213,7 +213,8 @@ export function makeStirStick(mat, { color = '#ff6b81' } = {}) {
   const clean = tipMat.color.clone();
   return {
     group: g, anchors: { tip: V3(0, 0, 0), end: V3(0, STICK_H, 0) }, h: STICK_H,
-    setTip(hex) { tipMat.color.copy(hex == null ? clean : new THREE.Color(toLinear(hex))); },
+    setStain(hex, k = 1) { tipMat.color.copy(clean); if (hex != null) tipMat.color.lerp(new THREE.Color(toLinear(hex)), k); },
+    setTip(hex) { this.setStain(hex); },   // alias, removed after migration
   };
 }
 
@@ -240,5 +241,5 @@ export function makeStickCup(mat, { count = 11, colors = STICK_COLORS, band = '#
     g.add(s.group);
     sticks.push(s);
   }
-  return { group: g, sticks, anchors: { top: V3(0, 4.8, 0), floor: V3(0, 0.45, 0) }, radius: 2.5 };
+  return { group: g, sticks, anchors: { top: V3(0, 4.8, 0), floor: V3(0, 0.45, 0) }, radius: 2.5, height: 4.8 };
 }

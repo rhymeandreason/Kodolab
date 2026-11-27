@@ -1,9 +1,9 @@
 /* Biology bench: prepared-slide box, screw-cap culture tube, seed germination tray, slide staining
  * rack, open lab notebook.
  *
- *   const box = makeSlideBox(mat, { slides: 6 });  box.setLid(1);  box.seat(makeSlide(mat), 9);
- *   const ct = makeCultureTube(mat, { size: '16x125', color: '#d65a4a' });  ct.liquid.setVolume(7);  ct.setCap(1);
- *   const gt = makeGerminationTray(mat);  gt.setDome(1);  gt.slots[i]   // soil surface of cell i
+ *   const box = makeSlideBox(mat, { slides: 6 });  box.setOpen(1);  box.seat(makeSlide(mat), 9);
+ *   const ct = makeCultureTube(mat, { size: '16x125', color: '#d65a4a' });  ct.liquid.setVolume(7);  ct.setOpen(1);
+ *   const gt = makeGerminationTray(mat);  gt.setOpen(1);  gt.slots[i]   // soil surface of cell i
  *   const sr = makeStainingRack(mat);  slide.group.position.copy(sr.slots[2]);  sr.setPuddle(0.5, color);
  *   const nb = makeLabNotebook(mat, { pen: true });
  *
@@ -79,10 +79,10 @@ function preparedSlide(mat, p, n) {
 
 /** 25-place prepared-slide box, 8.4 × 9.6 × 3.4 cm, moulded plastic: slotted ribs down both end walls
  *  hold slides on their long edge, 3.4 mm apart, numbered 1 to 25 along the rim; a lid on a three-knuckle
- *  hinge along the back (-z) with a snap tab at the front. setLid(0..1) opens it to 110 degrees.
+ *  hinge along the back (-z) with a snap tab at the front. setOpen(0..1) opens it to 110 degrees; open reads it back.
  *  slides: a count of prepared slides (coloured labels, stained sections) or an array of slot numbers.
  *  slots[i] is the bottom centre of slot i (a slide's face toward +z); seat(slide, i) stands a makeSlide
- *  there. anchors.top (box rim centre), lid. */
+ *  there. lid is the hinged lid's group. anchors.top (box rim centre), lid. */
 export function makeSlideBox(mat, { color = '#e39a5b', slides = 0 } = {}) {
   const g = new THREE.Group();
   const N = 25, PITCH = 0.34, IW = 7.84, ID = N * PITCH + 0.5, t = 0.2, W = IW + 2 * t, D = ID + 2 * t, H = 2.55, y0 = 0.015, F = 0.18;
@@ -128,9 +128,10 @@ export function makeSlideBox(mat, { color = '#e39a5b', slides = 0 } = {}) {
   const list = Array.isArray(slides) ? slides : Array.from({ length: slides }, (_, i) => [0, 2, 3, 5, 6, 8, 9, 11, 12, 14][i] ?? i);
   list.forEach((s, i) => { const sg = preparedSlide(mat, PREPARED[i % PREPARED.length], s + 1); sg.position.copy(slots[s]); g.add(sg); });
   return {
-    group: g, lid: hinge, slots,
+    group: g, lid: hinge, slots, open: 0,
     anchors: { top: V3(0, H, 0), lid: V3(0, H + LH, 0) },
-    setLid(k) { hinge.rotation.x = -smooth(clamp(k)) * 1.92; },
+    setOpen(k) { this.open = clamp(k); hinge.rotation.x = -smooth(this.open) * 1.92; return this; },
+    setLid(k) { return this.setOpen(k); },   // alias, removed after migration
     /** Stand a makeSlide (lying, origin at its base) in slot i. */
     seat(slide, i) {
       slide.group.rotation.set(Math.PI / 2, 0, 0);
@@ -152,8 +153,9 @@ export const CULTURE_SIZES = {
 
 /** Borosilicate screw-cap culture tube, round bottom, a moulded thread under a flat rim; a ribbed phenolic
  *  cap with a white liner. size: '13x100' | '16x125' | '20x150' (CULTURE_SIZES). color: the cap (labs
- *  colour-code by medium). liquid (core/liquid.js), setVolume(mL) etc. setCap(0..1): 0..0.6 unscrews
- *  1.75 turns, then the cap lifts off. Origin at the lowest point of the bottom. anchors.top, floor. */
+ *  colour-code by medium). liquid (core/liquid.js), setVolume(mL) etc. setOpen(0..1): 0..0.6 unscrews
+ *  1.75 turns, then the cap lifts off; open reads it back. capacity (mL to the rim), radius (inner),
+ *  height; r is the outer radius. Origin at the lowest point of the bottom. anchors.top, floor. */
 export function makeCultureTube(mat, { size = '16x125', color = '#d65a4a', liquidColor = 0xe9c36c } = {}) {
   const S = CULTURE_SIZES[size] || CULTURE_SIZES['16x125'];
   const r = S.od / 20, h = S.len / 10, wall = TUBE_SIZES[S.od].wall, y0 = 0.015;
@@ -197,14 +199,17 @@ export function makeCultureTube(mat, { size = '16x125', color = '#d65a4a', liqui
   g.add(cap);
   return {
     group: g, glass, cap, liquid, r, h, size: CULTURE_SIZES[size] ? size : '16x125',
+    open: 0, capacity: liquid.volumeAt(liquid.max), radius: ri, height: h,
     anchors: { top: V3(0, h, 0), floor: V3(0, in0, 0) },
     levelY(f) { return worldOf(g, V3(0, in0 + f * (h - 0.1 - in0), 0)).y; },
-    setCap(k) {
-      k = clamp(k);
+    setCap(k) { return this.setOpen(k); },   // alias, removed after migration
+    setOpen(k) {
+      this.open = k = clamp(k);
       const turn = Math.min(1, k / 0.6), lift = smooth(clamp((k - 0.6) / 0.4));
       cap.rotation.y = turn * turns * Math.PI * 2;
       cap.position.set(lift * r * 2.4, capY + turn * pitch * turns + lift * 2.5, 0);
       cap.rotation.z = -lift * 0.35;
+      return this;
     },
   };
 }
@@ -213,7 +218,8 @@ export function makeCultureTube(mat, { size = '16x125', color = '#d65a4a', liqui
 
 /** Seed-starting tray: a 6 × 4 insert of tapered square cells (4.3 cm pitch, 5 cm deep, drain hole) filled
  *  with potting mix, seated on the rolled rim of a solid drip tray, 28 × 19.5 × 5.5 cm; an optional clear
- *  humidity dome with two slide vents. cols, rows; dome (true). setDome(0..1) lifts the dome off and back.
+ *  humidity dome with two slide vents. cols, rows; dome (true). setOpen(0..1) lifts the dome off and back;
+ *  open reads it back.
  *  slots[i] is the soil surface of cell i (row-major from -x, -z). anchors.top (insert web centre). */
 export function makeGerminationTray(mat, { cols = 6, rows = 4, color = '#cf7f55', dome = true, seed = 3 } = {}) {
   const g = new THREE.Group();
@@ -282,13 +288,16 @@ export function makeGerminationTray(mat, { cols = 6, rows = 4, color = '#cf7f55'
     g.add(domeGroup);
   }
   return {
-    group: g, slots, dome: domeGroup,
+    group: g, slots, dome: domeGroup, open: 0,
     anchors: { top: V3(0, WEB + 0.2, 0) },
-    setDome(k) {
-      if (!domeGroup) return;
+    setDome(k) { return this.setOpen(k); },   // alias, removed after migration
+    setOpen(k) {
+      this.open = clamp(k);
+      if (!domeGroup) return this;
       const a = smooth(clamp(k / 0.5)), b = smooth(clamp((k - 0.5) / 0.5));
       domeGroup.position.set(0, H - 0.45 + a * 9 - b * (H - 0.45 + 9 - 0.015), -b * (TD + 2));
       domeGroup.rotation.x = -0.25 * a * (1 - b);
+      return this;
     },
   };
 }

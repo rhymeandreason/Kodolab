@@ -7,7 +7,12 @@ import { FONT } from '../core/canvas.js';
 import { toLinear } from '../materials.js';
 import { powderMaterial } from './ingredients.js';
 
-/** LDPE transfer pipette. Origin at the tip, bulb up. setSqueeze(0..1) squeezes the bulb, setFluid(cm) fills the stem. */
+/* A 3 mL transfer pipette's stem is graduated to 1 mL in 0.25 mL steps: the rings, 0.7 cm apart, so
+ * 2.8 cm of stem per mL. A full 3 mL draw is an 8.4 cm column, just under the bulb. */
+const PIP_ML = 3, PIP_CM_PER_ML = 2.8;
+
+/** LDPE transfer pipette, 3 mL. Origin at the tip, bulb up. setSqueeze(0..1) squeezes the bulb,
+ *  setFill(0..1, color?) fills the stem with that fraction of its capacity. */
 export function makePipette(mat, { fluid: fluidMat = mat.soap } = {}) {
   const g = new THREE.Group();
   const stem = mesh(new THREE.LatheGeometry([
@@ -33,10 +38,20 @@ export function makePipette(mat, { fluid: fluidMat = mat.soap } = {}) {
   const fluid = mesh(fluidGeo, fluidMat, { cast: false });
   fluid.position.y = 0.15; fluid.renderOrder = 1; fluid.visible = false;
   g.add(fluid);
+  const column = (L) => { fluid.visible = L > 0.02; fluid.scale.y = Math.max(0.001, L); };
   return {
-    group: g, bulb, fluid,
+    group: g, bulb, fluid, capacity: PIP_ML, fill: 0,
     anchors: { tip: V3(0, 0, 0) },
-    setFluid(L) { fluid.visible = L > 0.02; fluid.scale.y = Math.max(0.001, L); },
+    /** f of its 3 mL capacity, as a column up the stem; color recolours the fluid, on its own copy of the material. */
+    setFill(f, c) {
+      this.fill = clamp(f, 0, 1);
+      if (c !== undefined) {
+        if (!fluid.userData.own) { fluid.material = fluid.material.clone(); fluid.material.userData.shared = false; fluid.userData.own = true; }
+        fluid.material.color.set(c);
+      }
+      column(this.fill * PIP_ML * PIP_CM_PER_ML);
+    },
+    setFluid(L) { this.fill = clamp(L / (PIP_ML * PIP_CM_PER_ML), 0, 1); column(L); },   // alias, removed after migration
     squeeze: 0,
     /** Squeeze the bulb, 0 (relaxed) … 1 (fully squeezed). */
     setSqueeze(a) { this.squeeze = a; bulb.scale.set(1 - 0.42 * a, 1 - 0.1 * a, 1 - 0.42 * a); },
@@ -44,7 +59,7 @@ export function makePipette(mat, { fluid: fluidMat = mat.soap } = {}) {
 }
 
 /* 10 mL plastic syringe (no needle) with printed mL scale, removable plunger,
- * liquid and a tip cap. Origin at the nozzle tip, barrel along +y. */
+ * liquid and a tip cap (setOpen). Origin at the nozzle tip, barrel along +y. */
 
 export const SYRINGE_ML = 0.65;   // cm of barrel per mL
 export const SYRINGE_BOT = 1.32;  // inner bottom of the barrel (stopper fully depressed)
@@ -105,16 +120,26 @@ export function makeSyringe(mat, { plunger: plungerColor = toLinear('#7cc4e8') }
   cap.position.y = 0.32; cap.visible = false;
   g.add(cap);
 
+  const CAP_ML = 10;
   return {
-    group: g, plunger, liquid, nozzleLiq, cap, py: BOT, vol: 0, capped: false,
+    group: g, plunger, fluid: liquid, nozzleLiq, cap, py: BOT, capacity: CAP_ML, fill: 0, open: 1,
+    get capped() { return this.open < 0.5; }, set capped(v) { this.open = v ? 0 : 1; },   // alias, removed after migration
+    get liquid() { return liquid; },   // alias, removed after migration
+    get vol() { return this.fill * CAP_ML; },   // alias, removed after migration
     anchors: { tip: V3(0, 0, 0), top: V3(0, top, 0) },
     setPlunger(y) { this.py = y; plunger.position.y = y; },
-    setVol(v) {
-      this.vol = v;
+    /** The tip cap: 0 on, 1 off (the default). */
+    setOpen(k) { this.open = k; cap.visible = k < 0.5; },
+    /** f of 10 mL in the barrel, from the stopper's lowest seat; the plunger is the caller's. */
+    setFill(f, c) {
+      this.fill = Math.max(0, f);
+      if (c !== undefined) liquid.material.color.set(c);
+      const v = this.fill * CAP_ML;
       liquid.visible = nozzleLiq.visible = v > 0.02;
       liquid.position.y = BOT;
       liquid.scale.y = Math.max(0.001, v * ML);
     },
+    setVol(v) { this.setFill(v / CAP_ML); },   // alias, removed after migration
     setLiquidRange(a, b) {
       liquid.visible = b - a > 0.02;
       liquid.position.y = a;
@@ -129,9 +154,9 @@ export function makeSyringe(mat, { plunger: plungerColor = toLinear('#7cc4e8') }
  * orange, 5 blue, 25 red). */
 const SERO = { tipL: 3, ri: 0.36, ro: 0.43, above: 4.5 };
 
-/** Serological pipette in a pipette pump. Origin at the tip, pump up. setFill(mL, color) is the
- *  liquid it holds above the bottom graduation (the reading is ml − mL), with the tip full under
- *  it; setWheel(k) turns the thumbwheel and runs the piston rod out 0..1. markY(m) is where
+/** Serological pipette in a pipette pump. Origin at the tip, pump up. setFill(f, color) is the
+ *  liquid it holds above the bottom graduation, f of its capacity (ml; the reading is ml − f·ml),
+ *  with the tip full under it; setWheel(k) turns the thumbwheel and runs the piston rod out 0..1. markY(m) is where
  *  graduation m sits, in pipette space. */
 export function makeSerologicalPipette(mat, { ml = 10, band = toLinear('#f08a24'), pump = toLinear('#2f9e6a') } = {}) {
   const { tipL, ri, ro, above } = SERO;
@@ -195,22 +220,27 @@ export function makeSerologicalPipette(mat, { ml = 10, band = toLinear('#f08a24'
   const ROD = 5;
 
   const api = {
-    group: g, ml, fill: 0, markY, wheel, piston,
+    group: g, capacity: ml, fill: 0, markY, wheel, piston,
+    get ml() { return ml; },   // alias, removed after migration
     anchors: { tip: V3(0, 0, 0), top: V3(0, yTop - 2.2 + 12.8 + 1.1, 0), bottom: V3(0, y0, 0) },
-    setFill(v, c) {
-      this.fill = clamp(v, 0, ml);
+    setFill(f, c) {
+      this.fill = clamp(f, 0, 1);
       if (c !== undefined) liqMat.color.set(c);
+      const v = this.fill * ml;
       tipLiq.visible = v > 0.005;
       col.visible = v > 0.01;
-      col.scale.y = Math.max(0.001, this.fill / perCm);
+      col.scale.y = Math.max(0.001, v / perCm);
     },
+    /** The old setFill(mL): mL above the bottom graduation. */
+    setMl(v, c) { this.setFill(v / ml, c); },   // alias, removed after migration
     setWheel(k) { wheel.rotation.x = k * Math.PI * 6; piston.position.y = 12.8 + ROD * clamp(k); },
   };
   api.setFill(0);
   return api;
 }
 
-/** Steel scoop lying along +x; the bowl is at the origin. heap = powder in the bowl; powder is a material or a picked hex for it (white by default). */
+/** Steel scoop lying along +x; the bowl is at the origin. heap = powder in the bowl; powder is a material or a picked hex for it (white by default).
+ *  setFill(0..1, color?) heaps the bowl: 1 is a full heaped scoop, smaller heaps by volume. */
 export function makeScoop(mat, { powder = mat.powder } = {}) {
   const g = new THREE.Group();
   const blade = mesh(new THREE.BoxGeometry(9.5, 0.07, 0.75), mat.chrome);
@@ -223,7 +253,21 @@ export function makeScoop(mat, { powder = mat.powder } = {}) {
   heap.scale.set(1.3, 0.55, 0.8); heap.position.set(-0.1, 0.02, 0); heap.visible = false;
   heap.userData.noHL = true;
   g.add(blade, spoon, handle, heap);
-  return { group: g, heap, anchors: { bowl: V3(-0.1, 0.25, 0) } };
+  const tip = V3(-0.1, 0.25, 0);
+  const out = {
+    group: g, heap, fill: 0,
+    anchors: { tip, bowl: tip },   // bowl: alias, removed after migration
+    setFill(f, c) {
+      out.fill = clamp(f, 0, 1);
+      if (c !== undefined) {
+        if (!heap.userData.own) { heap.material = heap.material.clone(); heap.material.userData.shared = false; heap.userData.own = true; }
+        heap.material.color.set(c);
+      }
+      heap.visible = out.fill > 0.01;
+      heap.scale.set(1.3, 0.55, 0.8).multiplyScalar(Math.cbrt(out.fill) || 0.001);
+    },
+  };
+  return out;
 }
 
 /** Glass stirring rod, from y = 0 (tip) to y = length. */
@@ -275,8 +319,8 @@ export function makePunch(mat) {
   return { group: g, anchors: { die: V3(0, 0, 0) }, setPress(e) { upper.rotation.z = lerp(-0.04, 0.034, e); } };
 }
 
-/** Disposable inoculation loop (from Ecoli), 7.5 cm. Origin at the centre of the loop,
- *  handle up. setBlob(0..1) shows a dab of colony on the loop, setFilm(0..1) a film of liquid. */
+/** Disposable 10 µL inoculation loop (from Ecoli), 7.5 cm. Origin at the centre of the loop,
+ *  handle up. setBlob(0..1) shows a dab of colony on the loop, setFill(0..1, color?) a film of liquid. */
 export function makeLoop(mat, { color = toLinear('#2563eb') } = {}) {
   const g = new THREE.Group();
   const m = mat.make.solid(color, 0.4);
@@ -292,10 +336,15 @@ export function makeLoop(mat, { color = toLinear('#2563eb') } = {}) {
   film.rotation.x = -Math.PI / 2; film.visible = false;
   g.add(ring, wire, handle, blob, film);
   return {
-    group: g, blob, film,
+    group: g, blob, film, capacity: 0.01, fill: 0,
     anchors: { tip: V3(0, 0, 0), end: V3(-0.275, 7.55, 0) },
     setBlob(k) { blob.scale.setScalar(Math.max(0.001, k)); },
-    setFilm(k) { film.visible = k > 0.01; film.material.opacity = 0.65 * k; },
+    setFill(f, c) {
+      this.fill = f;
+      if (c !== undefined) film.material.color.set(c);
+      film.visible = f > 0.01; film.material.opacity = 0.65 * f;
+    },
+    setFilm(k) { this.setFill(k); },   // alias, removed after migration
   };
 }
 

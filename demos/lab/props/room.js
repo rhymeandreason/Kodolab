@@ -3,7 +3,7 @@
  *
  *   const s = makeSink(mat);  s.setTap(0.6);  beaker.group.position.copy(s.anchors.floor);
  *   const gt = makeGasTap(mat);  gt.setOpen(1);  hose end at gt.anchors.barb
- *   const f = makeFridge(mat);  f.setDoor(1);  bottle.group.position.copy(f.slots[0]);
+ *   const f = makeFridge(mat);  f.setOpen(1);  bottle.group.position.copy(f.slots[0]);
  *   const h = makeCoatHook(mat, { kind: 'apron' });
  *
  * Origins: the sink's counter top (y = 0, like makeBench, so it butts against one), the hook's
@@ -197,7 +197,7 @@ const css = (lin) => '#' + new THREE.Color(lin).convertLinearToSRGB().getHexStri
 /** Undercounter lab fridge, 60 × 62 cm, 85 cm tall: an insulated door hinged on the left with a
  *  magnetic gasket, door shelves, a bar handle and a lock; a control strip with a temperature
  *  screen and alarm light; inside, a white liner with three wire shelves and a light.
- *  setDoor(0..1)    to 110° open; the light follows it
+ *  setOpen(0..1)    the door, to 110° open; the light follows it; open reads it back
  *  setTemp(°C)      the reading (default 4.0); ALARM lights outside 2 to 8 °C
  *  shelves[i]       shelf tops (0 lowest); slots[] four places on each shelf, front to back, local */
 export function makeFridge(mat, { color = toLinear('#eef2f5'), accent = toLinear('#5f9ec9') } = {}) {
@@ -277,11 +277,13 @@ export function makeFridge(mat, { color = toLinear('#eef2f5'), accent = toLinear
 
   let last = '';
   const api = {
-    group: g, door, shelves, slots, lamp, doorK: 0, temp: 4,
+    group: g, door, shelves, slots, lamp, open: 0, temp: 4,
+    get doorK() { return this.open; },   // alias, removed after migration
     anchors: { handle: V3(HX - W / 2, (HY0 + HY1) / 2, ZF + DOOR + 3), chamber: V3(0, CY0 + CH / 2, SZ), screen: scr.mesh.position.clone() },
-    setDoor(k) {
-      this.doorK = clamp(k); door.rotation.y = -1.92 * this.doorK;
-      const on = clamp(this.doorK * 6);
+    setDoor(k) { return this.setOpen(k); },   // alias, removed after migration
+    setOpen(k) {
+      this.open = clamp(k); door.rotation.y = -1.92 * this.open;
+      const on = clamp(this.open * 6);
       lamp.intensity = 1.2 * LIGHT * on;
       paint(g, lampMat, (m) => m.emissive.setRGB(1.5 * on, 1.55 * on, 1.6 * on));
       return this;
@@ -300,7 +302,7 @@ export function makeFridge(mat, { color = toLinear('#eef2f5'), accent = toLinear
       return this;
     },
   };
-  api.setDoor(0); api.setTemp(4);
+  api.setOpen(0); api.setTemp(4);
   return api;
 }
 

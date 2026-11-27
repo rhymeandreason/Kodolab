@@ -2,14 +2,16 @@
  * and polypropylene conical centrifuge tubes. Every one has `liquid` (core/liquid.js), and its
  * printed marks are placed from that liquid's own volume table, so a mark reads what it holds.
  *
- *   const f = makeFlask(mat, { cap: 250, closure: 'stopper' });   // cap 50..2000; 'foil', 'cotton', null
+ *   const f = makeFlask(mat, { capacity: 250, closure: 'stopper' });   // 50..2000; 'foil', 'cotton', null
  *   f.liquid.setVolume(150); f.setClosure('foil');
- *   const v = makeVolumetricFlask(mat, { cap: 100, stopper: '#2563eb' });   // stopper: null for none
+ *   const v = makeVolumetricFlask(mat, { capacity: 100, stopper: '#2563eb' });   // stopper: null for none
  *   v.liquid.setVolume(100);           // fills exactly to the ring, v.anchors.mark
- *   const c = makeGradCylinder(mat, { cap: 100, plastic: true });   // blue PP foot
+ *   const c = makeGradCylinder(mat, { capacity: 100, plastic: true });   // blue PP foot
  *   c.markY(37)                        // local y of the 37 mL line
- *   const t = makeConicalTube(mat, { cap: 50, skirted: true, label: 'A1' });
- *   t.setCap(1)                        // 0 closed, 0..0.6 unscrews, 1 lifted clear (true/false work)
+ *   const t = makeConicalTube(mat, { capacity: 50, skirted: true, label: 'A1' });
+ *   t.setOpen(1)                       // 0 closed, 0..0.6 unscrews, 1 lifted clear (true/false work)
+ *
+ * Each has capacity (mL, nominal) and height (rim height, cm).
  *
  * Origins: centre of the base. An unskirted conical tube's origin is its tip: it does not stand
  * by itself, so it goes in a rack. Anchors: top (centre of the opening), floor (inner floor, or
@@ -127,7 +129,7 @@ const ERLENMEYER = {
 /** Erlenmeyer flask, cap 50 / 125 / 250 / 500 / 1000 / 2000 mL. White enamel graduations (approximate,
  *  ±5%) and marking patch. closure: 'stopper' (rubber, the size that seats in this neck), 'foil',
  *  'cotton', or null; setClosure(kind) swaps it. label writes on the patch. */
-export function makeFlask(mat, { cap = 250, closure = null, label, liquidColor = WATER, stopperColor = '#34373c' } = {}) {
+export function makeFlask(mat, { capacity, cap = capacity ?? 250, closure = null, label, liquidColor = WATER, stopperColor = '#34373c' } = {}) { // cap: alias, removed after migration
   if (!ERLENMEYER[cap]) cap = 250;
   const [R, H, rn, nh, t, step, num] = ERLENMEYER[cap];
   const g = new THREE.Group(), tb = t + 0.09, yN = H - nh, y0 = 0.015;
@@ -192,7 +194,8 @@ export function makeFlask(mat, { cap = 250, closure = null, label, liquidColor =
     },
   };
   const api = {
-    group: g, liquid, cap, closure: null,
+    group: g, liquid, capacity: cap, height: H, closure: null,
+    get cap() { return this.capacity; }, // alias, removed after migration
     anchors: { top: V3(0, H, 0), floor: V3(0, floor, 0), spout: V3(rn + 0.1, H, 0) },
     /** 'stopper', 'foil', 'cotton' or null. */
     setClosure(kind) {
@@ -221,7 +224,7 @@ const VOLUMETRIC = {
 /** Class A volumetric flask, cap 10 / 25 / 50 / 100 / 250 / 500 / 1000 mL: pear bulb, long neck with
  *  the calibration ring (placed where the bulb holds exactly `cap`), ground joint, octagonal plastic
  *  stopper. stopper: a picked hex, or null. */
-export function makeVolumetricFlask(mat, { cap = 100, stopper = '#2563eb', liquidColor = WATER } = {}) {
+export function makeVolumetricFlask(mat, { capacity, cap = capacity ?? 100, stopper = '#2563eb', liquidColor = WATER } = {}) { // cap: alias, removed after migration
   if (!VOLUMETRIC[cap]) cap = 100;
   const [rn, nl, markH, tol, jl, hh, ho, co = 0.18] = VOLUMETRIC[cap];
   const g = new THREE.Group(), t = 0.11, tb = 0.2, y0 = 0.015, ri = rn - t;
@@ -271,7 +274,8 @@ export function makeVolumetricFlask(mat, { cap = 100, stopper = '#2563eb', liqui
     g.add(plug);
   }
   return {
-    group: g, liquid, cap, stopper: plug,
+    group: g, liquid, capacity: cap, height: H, stopper: plug,
+    get cap() { return this.capacity; }, // alias, removed after migration
     anchors: { top: V3(0, H, 0), floor: V3(0, floor, 0), spout: V3(rn + 0.1, H, 0), mark: V3(0, markY, 0) },
   };
 }
@@ -289,7 +293,7 @@ const CYLINDERS = {
 /** Graduated cylinder, cap 5 / 10 / 25 / 50 / 100 / 250 / 500 / 1000 mL, glass with a hexagonal foot (glass, or blue
  *  polypropylene with plastic: true), pour spout, enamel scale numbered to capacity (ink 'blue' or 'white'),
  *  and a concave meniscus that follows the liquid. markY(mL) is the local y of a line. */
-export function makeGradCylinder(mat, { cap = 100, plastic = false, ink = 'blue', liquidColor = WATER, meniscus = true } = {}) {
+export function makeGradCylinder(mat, { capacity, cap = capacity ?? 100, plastic = false, ink = 'blue', liquidColor = WATER, meniscus = true } = {}) { // cap: alias, removed after migration
   if (!CYLINDERS[cap]) cap = 100;
   const [ri, H, fr, t, minor, mid, num, tol] = CYLINDERS[cap];
   const g = new THREE.Group(), ro = ri + t, fh = 0.6 + fr * 0.05, floor = fh + 0.55 + ri * 0.3;
@@ -356,7 +360,8 @@ export function makeGradCylinder(mat, { cap = 100, plastic = false, ink = 'blue'
     liquid.meniscus = men;
   }
   return {
-    group: g, liquid, cap, markY,
+    group: g, liquid, capacity: cap, height: H, markY,
+    get cap() { return this.capacity; }, // alias, removed after migration
     anchors: { top: V3(0, H, 0), floor: V3(0, floor, 0), spout: V3(ro + sp, H, 0) },
   };
 }
@@ -368,9 +373,11 @@ const CONICALS = { 15: [0.85, 11.75, 2.2, 0.12, 0.08, 1.06, 1.25, 0.5, 1], 50: [
 
 /** Polypropylene conical centrifuge tube, 15 or 50 mL: screw cap (blue on a 15, orange on a
  *  50 unless capColor), black printed scale, white writing patch (label writes on it).
- *  skirted (50 only) adds the moulded skirt it stands on. setCap(0..1 or bool). */
-export function makeConicalTube(mat, { cap = 15, skirted = false, capColor, label, liquidColor = WATER } = {}) {
-  const [r, L, ch, rt, t, rc, hc, minor, num] = CONICALS[cap] || CONICALS[15];
+ *  skirted (50 only) adds the moulded skirt it stands on. setOpen(0..1 or bool); open reads it.
+ *  `cap` is still the capacity during the rename; the screw cap's Object3D is capPivot. */
+export function makeConicalTube(mat, { capacity, cap = capacity ?? 15, skirted = false, capColor, label, liquidColor = WATER } = {}) { // cap: alias, removed after migration
+  if (!CONICALS[cap]) cap = 15;
+  const [r, L, ch, rt, t, rc, hc, minor, num] = CONICALS[cap];
   const skirt = skirted && cap >= 50, yo = skirt ? 0.32 : 0;
   const g = new THREE.Group(), body = new THREE.Group();
   body.position.y = yo; g.add(body);
@@ -430,17 +437,21 @@ export function makeConicalTube(mat, { cap = 15, skirted = false, capColor, labe
   pivot.position.y = L - hc + 0.2; pivot.add(capMesh); body.add(pivot);
   const capBase = pivot.position.y;
 
-  return {
-    group: g, liquid, cap, capPivot: pivot, capOpen: 0,
+  const api = {
+    group: g, liquid, capacity: cap, height: yo + L, capPivot: pivot, open: 0,
+    get cap() { return this.capacity; }, // alias, removed after migration
     anchors: { top: V3(0, yo + L, 0), floor: V3(0, yo + floor, 0), spout: V3(r, yo + L, 0) },
     /** 0 closed; to 0.6 unscrews two turns; to 1 lifts the cap 3 cm clear. true / false work. */
-    setCap(k) {
+    setOpen(k) {
       k = k === true ? 1 : k === false ? 0 : clamp(k);
-      this.capOpen = k;
+      this.open = k;
       const u = clamp(k / 0.6), v = clamp((k - 0.6) / 0.4);
       pivot.rotation.y = u * turns * Math.PI * 2;
       pivot.position.y = capBase + u * (y1 - y0) + v * 3;
       return this;
     },
+    get capOpen() { return this.open; }, // alias, removed after migration
+    setCap(k) { return this.setOpen(k); }, // alias, removed after migration
   };
+  return api.setOpen(0);
 }

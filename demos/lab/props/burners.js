@@ -212,10 +212,12 @@ export function makeBunsenBurner(mat, { color = toLinear('#2f3a46'), hose = true
 }
 
 /** Spirit lamp, about 200 mL: a squat glass bottle, a metal wick holder, a cotton wick down to the
- *  bottom, and a glass cap. setLit(0..1) grows its small flame; setCap(on) shows the cap (a lab can
- *  carry `cap` itself). liquid is the alcohol (core/liquid.js). anchors.top is the wick tip,
- *  flameTip the flame's tip, floor the inside bottom. */
-export function makeAlcoholLamp(mat, { level = 0.55, liquidColor = toLinear('#d6e6fb'), lit = 1, cap = false } = {}) {
+ *  bottom, and a glass cap. setLit(0..1) grows its small flame; setOpen(k) takes the cap off (open
+ *  1, the default) or puts it on (0), and open reads it back; a lab can carry `cap` itself.
+ *  liquid is the alcohol (core/liquid.js); capacity in mL, radius and height of the neck's mouth.
+ *  anchors.top is the wick tip, flameTip the flame's tip, floor the inside bottom. */
+export function makeAlcoholLamp(mat, { level = 0.55, liquidColor = toLinear('#d6e6fb'), lit = 1, open = 1, cap } = {}) {
+  if (cap !== undefined) open = cap ? 0 : 1;   // alias, removed after migration
   const g = new THREE.Group();
   const outer = [[0.001, Y0], [3.7, Y0], [4.05, 0.25], [4.25, 1.0], [4.25, 3.6], [3.9, 5.0], [2.8, 6.2], [1.6, 6.85], [1.48, 7.15], [1.48, 7.7]];
   const glass = mesh(lathe(outer, 56), mat.wideGlass, { cast: false });
@@ -253,7 +255,8 @@ export function makeAlcoholLamp(mat, { level = 0.55, liquidColor = toLinear('#d6
   g.add(flame.group);
   const anchors = { top: V3(0, wickTop, 0), flameTip: V3(0, wickTop, 0), floor: V3(0, 0.4, 0) };
   const api = {
-    group: g, liquid, cap: capG, lit: 0, anchors,
+    group: g, liquid, cap: capG, lit: 0, open: 1, anchors,
+    capacity: liquid.volumeAt(liquid.max), radius: 1.28, height: 7.7,
     /** Flame size, 0 (out) … 1 (a full 4 cm flame). */
     setLit(k) {
       api.lit = clamp(k);
@@ -261,8 +264,10 @@ export function makeAlcoholLamp(mat, { level = 0.55, liquidColor = toLinear('#d6
       flame.set({ h, r: 0.62 * Math.pow(api.lit, 0.4), air: 0.42, k: api.lit > 0.02 ? 1 : 0 });
       anchors.flameTip.y = wickTop + h;
     },
-    setCap(on) { capG.visible = on; },
+    /** 0 cap on … 1 cap off; the cap shows below 0.5. */
+    setOpen(k) { api.open = clamp(+k); capG.visible = api.open < 0.5; return api; },
+    setCap(on) { return api.setOpen(on ? 0 : 1); },   // alias, removed after migration
   };
-  api.setLit(lit); api.setCap(cap);
+  api.setLit(lit); api.setOpen(open);
   return api;
 }

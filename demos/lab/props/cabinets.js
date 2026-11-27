@@ -1,8 +1,8 @@
 /* Cabinet instruments: a benchtop incubator, a 96-well thermal cycler and a digital water bath.
  * Built on the helpers in instruments.js.
  *
- *   const inc = makeIncubator(mat);  inc.setDoor(1);  inc.setInnerDoor(1);  plate.group.position.copy(inc.shelves[1]);
- *   const pcr = makeThermalCycler(mat);  pcr.setLid(1);  tube.group.position.copy(pcr.slots[pcr.well('A1')]);
+ *   const inc = makeIncubator(mat);  inc.setOpen(1);  inc.setInnerDoor(1);  plate.group.position.copy(inc.shelves[1]);
+ *   const pcr = makeThermalCycler(mat);  pcr.setOpen(1);  tube.group.position.copy(pcr.slots[pcr.well('A1')]);
  *   const wb = makeWaterBath(mat, { setpoint: '42.0' });  wb.setActive(true);  wb.update(t);   // update each frame, or it animates itself
  *
  * Origin: centre of the base. Both face +z. */
@@ -30,7 +30,7 @@ function rods(list, m) {
 
 /** Benchtop incubator, 45 × 45 cm, 50 cm tall: an insulated outer door hinged on the left, an
  *  inner glass door behind it, three wire shelves, a steel chamber and a control panel on top.
- *  setDoor(0..1)        the outer door, to 105° open
+ *  setOpen(0..1)        the outer door, to 105° open; open reads it back
  *  setInnerDoor(0..1)   the glass door
  *  setLight(k)          the chamber light; null (default) follows the outer door
  *  setScreen({ temp, setpoint })   °C, to 0.1; HEAT lights while temp is below the setpoint
@@ -115,13 +115,15 @@ export function makeIncubator(mat, { color = toLinear('#eef1f4'), accent = toLin
 
   let last = '', lightK = null;
   const api = {
-    group: g, door, innerDoor: inner, shelves, shelfSize: [SW, SD], lamp, doorK: 0, innerK: 0,
+    group: g, door, innerDoor: inner, shelves, shelfSize: [SW, SD], lamp, open: 0, innerK: 0,
+    get doorK() { return this.open; },   // alias, removed after migration
     anchors: { handle: V3(W / 2 - 3, FOOT + DH / 2, ZF + DOOR + 2), chamber: V3(0, CY0 + CH / 2, SZ), screen: scr.mesh.position.clone() },
-    setDoor(k) { this.doorK = clamp(k); door.rotation.y = -1.83 * this.doorK; this.setLight(lightK); return this; },
+    setOpen(k) { this.open = clamp(k); door.rotation.y = -1.83 * this.open; this.setLight(lightK); return this; },
+    setDoor(k) { return this.setOpen(k); },   // alias, removed after migration
     setInnerDoor(k) { this.innerK = clamp(k); inner.rotation.y = -1.7 * this.innerK; return this; },
     setLight(k = null) {
       lightK = k;
-      const on = k == null ? clamp(this.doorK * 6) : clamp(k);
+      const on = k == null ? clamp(this.open * 6) : clamp(k);
       lamp.intensity = 0.9 * LIGHT * on;
       paint(g, lampMat, (m) => m.emissive.setRGB(1.6 * on, 1.5 * on, 1.3 * on));
       lightLed.set(on > 0 ? 1 : 0, g);
@@ -144,13 +146,13 @@ export function makeIncubator(mat, { color = toLinear('#eef1f4'), accent = toLin
       return this;
     },
   };
-  api.setDoor(0); api.setInnerDoor(0); api.setScreen();
+  api.setOpen(0); api.setInnerDoor(0); api.setScreen();
   return api;
 }
 
 /** 96-well thermal cycler, 26 × 42 cm, 18 cm tall: an aluminium block (8 rows A–H × 12 columns,
  *  9 mm pitch) under a heated lid hinged at the back, and a touchscreen on the sloped front.
- *  setLid(0..1)        opens the lid to 80°
+ *  setOpen(0..1)       opens the lid to 80°; open reads it back
  *  slots[i]            where a 0.2 mL tube's tip rests in well i (A1, A2 … H12; A at the back, 1 on the left)
  *  well(name)          'C7' → its index; wells[i] is the name
  *  setScreen({ step, temp, cycle, of })   step a name ('Denature', 'Anneal', 'Extend', 'Hold' …),
@@ -220,10 +222,12 @@ export function makeThermalCycler(mat, { color = toLinear('#eceff2'), lidColor =
   const STAGES = [['denat', 0.15], ['anneal', 0.75], ['exten', 0.45]];
   let last = '';
   const api = {
-    group: g, lidPivot: pivot, slots, wells, lid: 0,
+    group: g, lidPivot: pivot, slots, wells, open: 0,
+    get lid() { return this.open; },   // alias, removed after migration
     anchors: { block: V3(0, BT, BZ), grip: V3(0, PY + 0.7, LZ0 + LD + 1.2), screen: face.at(V3(0, 0, 0.3)) },
     well(name) { return wells.indexOf(String(name).toUpperCase()); },
-    setLid(k) { this.lid = clamp(k); pivot.rotation.x = -1.4 * this.lid; return this; },
+    setOpen(k) { this.open = clamp(k); pivot.rotation.x = -1.4 * this.open; return this; },
+    setLid(k) { return this.setOpen(k); },   // alias, removed after migration
     setScreen({ step, temp, cycle, of } = {}) {
       const key = JSON.stringify([step, temp == null ? null : temp.toFixed(1), cycle, of]);
       if (key === last) return this;
@@ -259,7 +263,7 @@ export function makeThermalCycler(mat, { color = toLinear('#eceff2'), lidColor =
     },
   };
   power.set(1, g);
-  api.setLid(0); api.setScreen();
+  api.setOpen(0); api.setScreen();
   return api;
 }
 
@@ -301,11 +305,12 @@ function perfTex(w, d) {
  *  setActive(on, blink)  runs the panel: the label shows, the HEAT LED lights (off on blink frames)
  *  setTemp(°C)           the actual temperature shown (default: the setpoint, a preheated bath);
  *                        steam rises past ~60 °C, the water boils near 100
- *  setLid(0..1)          0 closed, 1 open to 110° (default 1)
+ *  setOpen(0..1)         0 closed, 1 open to 110° (opts open, default 1); open reads it back. lid: false builds none
+ *  capacity              mL the tank holds to the rim
  *  update(time)          ripples the water, rocks the float, drifts caustics and steam; without
  *                        calls it runs on its own clock
  *  slots[i]              tube holes in the float (local); anchors top, floor, screen */
-export function makeWaterBath(mat, { setpoint = '42.0', label = 'HEAT SHOCK', color = toLinear('#4fb6cf'), floatColor = toLinear('#fecdd3'), float = true, lid = true } = {}) {
+export function makeWaterBath(mat, { setpoint = '42.0', label = 'HEAT SHOCK', color = toLinear('#4fb6cf'), floatColor = toLinear('#fecdd3'), float = true, lid = true, open = 1 } = {}) {
   const g = new THREE.Group(), W = 15, D = 10.4, H = 5.5, FOOT = 0.45, TW = 12.4, TD = 8.4, TR = 0.9, FL = 0.5, WY = 4.75;
   const add = (geo, m, x, y, z, o) => { const b = mesh(geo, m, o); b.position.set(x, y, z); g.add(b); return b; };
   const paintM = mat.make.solid(color, 0.4);
@@ -399,10 +404,13 @@ export function makeWaterBath(mat, { setpoint = '42.0', label = 'HEAT SHOCK', co
   const spT = parseFloat(setpoint), spText = Number.isFinite(spT) ? spT.toFixed(1) : String(setpoint);
   let last = '', extT = -1e9, ownT = 0;
   const api = {
-    group: g, surface: surf, float: flt, lidPivot: pivot, active: false, temp: Number.isFinite(spT) ? spT : 25, lid: 1,
+    group: g, surface: surf, float: flt, lidPivot: pivot, active: false, temp: Number.isFinite(spT) ? spT : 25, open: 1,
+    capacity: (TW * TD - (4 - Math.PI) * TR * TR) * (H - FL),
+    get lid() { return this.open; },   // alias, removed after migration
     slots: [V3(-2.3, 0.74 * 6.5 + 0.2, FZ), V3(2.3, 0.74 * 6.5 + 0.2, FZ)],
     anchors: { top: V3(0, H, 0), floor: V3(0, 0.74 * 6.5 + 0.2, FZ), bottom: V3(0, PB, 0), screen: face.at(scr.mesh.position.clone().setZ(0.3)) },
-    setLid(k) { this.lid = clamp(k); pivot.rotation.x = -1.92 * this.lid; return this; },
+    setOpen(k) { this.open = clamp(k); pivot.rotation.x = -1.92 * this.open; return this; },
+    setLid(k) { return this.setOpen(k); },   // alias, removed after migration
     setTemp(t) { this.temp = t; last = ''; return this.setActive(this.active, this._blink); },
     setActive(active, blink = false) {
       this.active = active; this._blink = blink;
@@ -425,7 +433,7 @@ export function makeWaterBath(mat, { setpoint = '42.0', label = 'HEAT SHOCK', co
     update(time) { extT = performance.now(); animate(time); },
   };
   function animate(time) {
-    const hot = clamp((api.temp - 60) / 35), boil = clamp((api.temp - 95) / 5) * (api.active ? 1 : 0.5), open = clamp(api.lid * 3);
+    const hot = clamp((api.temp - 60) / 35), boil = clamp((api.temp - 95) / 5) * (api.active ? 1 : 0.5), open = clamp(api.open * 3);
     const amp = (api.active ? 0.12 : 0.035) + 0.08 * boil;
     for (let i = 0; i < sp.count; i++) {
       const x = base[i * 3] / 6.5, y = base[i * 3 + 1] / 6.5;
@@ -438,6 +446,6 @@ export function makeWaterBath(mat, { setpoint = '42.0', label = 'HEAT SHOCK', co
     bubbles.set(boil, time, 0, 0, PB + 0.1, WY - 0.05);
   }
   ticker(surf, (dt) => { ownT += dt; if (performance.now() - extT > 250) animate(ownT); });
-  api.setLid(lid ? 1 : 0); api.setActive(false); animate(0);
+  api.setOpen(lid ? open : 0); api.setActive(false); animate(0);
   return api;
 }

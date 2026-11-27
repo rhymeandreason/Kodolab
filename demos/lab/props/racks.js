@@ -153,9 +153,10 @@ function panCap(w, d, r, y, up = true) {
  *  seat(tube, i, depth)  pushes a tube (origin at its tip: makeMicroTube, makePcrTube, makeConicalTube)
  *                  depth cm into the ice at slot i, half its height by default; it follows setIce.
  *  setIce(0..1)    ice level as a fraction of the inner depth (default 0.8); 0 empties the pan.
- *  setLid(0..1)    0 seated, 1 lifted off and leaning against the back wall (default 1).
+ *  setOpen(0..1)   0 seated, 1 lifted off and leaning against the back wall (opts open, default 1);
+ *                  open reads it back. capacity: the pan's rated mL (size in L).
  *  anchors top (opening centre), floor, surface (ice). */
-export function makeIceBucket(mat, { size = 4, color = toLinear('#6f9fd6'), lidColor = color, slots: nSlots, ice = 0.8, seed = 5 } = {}) {
+export function makeIceBucket(mat, { size = 4, color = toLinear('#6f9fd6'), lidColor = color, slots: nSlots, ice = 0.8, seed = 5, open = 1 } = {}) {
   const [W, D, H, R, WALL, FLOOR, LT, defSlots] = ICE_PANS[size] || ICE_PANS[4];
   const g = new THREE.Group(), r = seeded(seed);
   const cx = W / 2 - R, cz = D / 2 - R;
@@ -251,7 +252,8 @@ export function makeIceBucket(mat, { size = 4, color = toLinear('#6f9fd6'), lidC
   });
   const seated = [], box = new THREE.Box3(), up = V3();
   const api = {
-    group: g, slots, ice: 0, lid: 0, iceGroup: iceG, lidPivot,
+    group: g, slots, ice: 0, open: 0, iceGroup: iceG, lidPivot, capacity: (ICE_PANS[size] ? size : 4) * 1000,
+    get lid() { return this.open; },   // alias, removed after migration
     anchors: { top: V3(0, H, 0), floor: V3(0, FLOOR, 0), surface: V3(0, FLOOR, 0) },
     setIce(k) {
       this.ice = clamp(k);
@@ -275,13 +277,14 @@ export function makeIceBucket(mat, { size = 4, color = toLinear('#6f9fd6'), lidC
       seated.push([tube, i, depth]); this._place(tube, i, depth);
       return tube;
     },
-    setLid(k) {
-      this.lid = clamp(k);
-      const a = smooth(clamp(this.lid / 0.15)), b = smooth(clamp((this.lid - 0.15) / 0.5)), c = smooth(clamp((this.lid - 0.65) / 0.35));
+    setLid(k) { return this.setOpen(k); },   // alias, removed after migration
+    setOpen(k) {
+      this.open = clamp(k);
+      const a = smooth(clamp(this.open / 0.15)), b = smooth(clamp((this.open - 0.15) / 0.5)), c = smooth(clamp((this.open - 0.65) / 0.35));
       lidPivot.position.set(0, H + a * LIFT + (0 - H - LIFT) * c, Z0 + (ZP - Z0) * b);
       lidPivot.rotation.x = -(Math.PI / 2 - LEAN) * b;
       return this;
     },
   };
-  return api.setIce(ice).setLid(1);
+  return api.setIce(ice).setOpen(open);
 }

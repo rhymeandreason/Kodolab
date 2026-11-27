@@ -70,7 +70,7 @@ export function makePaperTowel(mat, { w = 17, d = 14 } = {}) {
   return { group: g, anchors: {} };
 }
 
-/** Shallow sky-blue plastic tray. */
+/** Shallow sky-blue plastic tray. anchors top (rim height, centre), floor. */
 export function makeTray(mat, { w = 17, d = 10.5, h = 1.1, color = toLinear('#8fc3ea') } = {}) {
   const th = 0.25;
   const m = mat.make.solid(color, 0.55);
@@ -81,10 +81,11 @@ export function makeTray(mat, { w = 17, d = 10.5, h = 1.1, color = toLinear('#8f
     wall.position.set(x, h / 2, z);
     g.add(wall);
   });
-  return { group: g, anchors: { floor: V3(0, 0.18, 0) } };
+  return { group: g, anchors: { top: V3(0, h, 0), floor: V3(0, 0.18, 0) } };
 }
 
-/** symbol: 'biohazard' or null. color/inside/rim: body, interior and rim colours. */
+/** symbol: 'biohazard' or null. color/inside/rim: body, interior and rim colours. radius is the
+ *  inside of the rim, height the rim height (h kept); outerRadius the rim's outside. */
 export function makeWasteBin(mat, { label = 'BIOHAZARD', symbol = 'biohazard', color = 0xad150d, inside = 0x5a120d, rim: rimColor = 0x9e170f, ink = '#1c0d0b' } = {}) {
   const g = new THREE.Group();
   const H = 6.5;
@@ -112,7 +113,7 @@ export function makeWasteBin(mat, { label = 'BIOHAZARD', symbol = 'biohazard', c
     mat.make.standard({ map: canvasTex(c), transparent: true, roughness: 0.5, alphaTest: 0.05 }), { cast: false });
   lab.position.y = 3.6;
   g.add(lab);
-  return { group: g, h: H, anchors: { top: V3(0, H, 0), floor: V3(0, 0.62, 0) }, radius: 3.8 };
+  return { group: g, h: H, height: H, anchors: { top: V3(0, H, 0), floor: V3(0, 0.62, 0) }, radius: 3.42, outerRadius: 3.8 };
 }
 
 function drawBiohazard(c, cx, cy, R, color) {

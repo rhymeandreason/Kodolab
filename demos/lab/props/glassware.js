@@ -4,10 +4,12 @@
  * Every container with a liquid has `liquid` (core/liquid.js): setVolume(mL),
  * setLevel(cm), setFraction(f), setPour(k), surfaceY() and so on, the same on all of them.
  *
- * Sizes are real catalogue ones, named by their spec: makeBeaker cap (mL), makeTestTube od x len
+ * Sizes are real catalogue ones, named by their spec: makeBeaker capacity (mL), makeTestTube od x len
  * (mm), makeDish d (mm). The tables are exported (BEAKER_SIZES, TUBE_SIZES, DISH_SIZES).
+ * Every container has capacity (mL), height (rim height, cm) and anchors top and floor; radius
+ * (inner radius at the rim) where the size is radial. wallML(wall) is the mL inside an inner wall [[r, y], ...].
  *
- *   const b = makeBeaker(mat, { cap: 250, label: 'Water', sub: 'control' });
+ *   const b = makeBeaker(mat, { capacity: 250, label: 'Water', sub: 'control' });
  *   b.liquid.setVolume(150);
  *   b.anchors.spout           // pouring lip, local space (+x side of the rim)
  *   labelAt: the tape label's angle round the wall (0 faces +z; default 0.55)
@@ -53,10 +55,13 @@ export const BEAKER_SIZES = {
   600: { r: 4.5, h: 12.5, t: 0.16, minor: 50, major: 100 },
   1000: { r: 5.25, h: 14.5, t: 0.18, minor: 50, major: 100 },
 };
+/** mL inside an inner wall profile [[r, y], ...] from the floor up: frustums, as core/liquid.js counts them. */
+export const wallML = (wall) => wall.reduce((v, [r1, y1], i) => (i ? v + (Math.PI / 3) * (y1 - wall[i - 1][1]) * (r1 * r1 + r1 * wall[i - 1][0] + wall[i - 1][0] ** 2) : 0), 0);
+
 const nearestSize = (table, v) => Object.keys(table).map(Number).reduce((a, b) => (Math.abs(b - v) < Math.abs(a - v) ? b : a));
 
-/** cap (mL) picks the real size from BEAKER_SIZES; explicit r/h win and keep the old scale rule. */
-export function makeBeaker(mat, { r, h, level, cap = 250, label, sub, color = '#0891b2', liquidColor = 0x5aa9e6, labelAt = 0.55, labelTop = false } = {}) {
+/** capacity (mL) picks the real size from BEAKER_SIZES; explicit r/h win and keep the old scale rule. */
+export function makeBeaker(mat, { r, h, level, capacity, cap = capacity ?? 250, label, sub, color = '#0891b2', liquidColor = 0x5aa9e6, labelAt = 0.55, labelTop = false } = {}) { // cap: alias, removed after migration
   const sized = r === undefined && h === undefined;
   const S = BEAKER_SIZES[nearestSize(BEAKER_SIZES, cap)];
   const step = cap >= 200 ? 25 : 10;
@@ -103,7 +108,8 @@ export function makeBeaker(mat, { r, h, level, cap = 250, label, sub, color = '#
   const liquid = makeLiquid(mat, g, { wall: [[r - t, t], [r - t, h]], lip: V3(r + 0.12, h + 0.16, 0), color: liquidColor });
   liquid.setLevel(level);
   return {
-    group: g, r, h, t, cap, liquid,
+    group: g, r, h, t, liquid, capacity: cap, radius: r - t, height: h,
+    get cap() { return this.capacity; }, // alias, removed after migration
     anchors: { spout: V3(r + 0.12, h + 0.16, 0), top: V3(0, h, 0), floor: V3(0, t, 0) },
   };
 }
@@ -128,9 +134,10 @@ export function makeCup(mat, { label, sub, color = '#94a3b8', liquidColor = 0x5a
     }));
   }
   const rWall = (y) => rb - w - 0.02 + (rt - rb) * (y / h);
-  const liquid = makeLiquid(mat, g, { wall: [[rWall(base), base], [rWall(h), h]], inset: 0.03, color: liquidColor });
+  const wall = [[rWall(base), base], [rWall(h), h]];
+  const liquid = makeLiquid(mat, g, { wall, inset: 0.03, color: liquidColor });
   return {
-    group: g, h, rb, rt, base, rAt, liquid,
+    group: g, h, rb, rt, base, rAt, liquid, capacity: Math.round(wallML(wall)), height: h,
     anchors: { top: V3(0, h, 0), floor: V3(0, base, 0) },
   };
 }
@@ -153,7 +160,11 @@ export function makeDish(mat, { d = 100, r } = {}) {
   const m = mesh(new THREE.LatheGeometry([V2(0.001, 0), V2(r - 0.1, 0), V2(r, 0.06), V2(r, h), V2(r - w, h), V2(r - w, 0.12), V2(0.001, 0.12)], 64), mat.wideGlass, { cast: false });
   m.renderOrder = 3;
   g.add(m, edgeRing(mat, r - w / 2 + 0.005, h, 0.055 * w / 0.13), edgeRing(mat, r - 0.05, 0.05, 0.05));
-  return { group: g, anchors: { floor: V3(0, 0.12, 0), top: V3(0, h, 0) }, radius: r - 0.1, h };
+  return {
+    group: g, anchors: { floor: V3(0, 0.12, 0), top: V3(0, h, 0) }, radius: r - 0.1, height: h,
+    capacity: Math.round(wallML([[r - w, 0.12], [r - w, h]])),
+    get h() { return this.height; }, // alias, removed after migration
+  };
 }
 
 /** Test tubes by outer diameter (mm): standard lengths (mm, first is the default) and wall (cm). */
@@ -188,7 +199,7 @@ export function makeTestTube(mat, { od, len, r, h } = {}) {
   for (let i = 1; i <= 10; i++) { const a = (i / 10) * Math.PI / 2; inner.push([ri * Math.sin(a), r - ri * Math.cos(a)]); }
   inner.push([ri, h - 0.2]);
   const api = {
-    group: g, glass, r, h, wall,
+    group: g, glass, r, h, wall, radius: ri, height: h, capacity: +wallML(inner).toFixed(1),
     anchors: { top: V3(0, h, 0), floor: V3(0, in0, 0) },
     /** World y of a fraction (0..1) of the inner height. */
     levelY(f) { return worldOf(g, V3(0, in0 + f * inH, 0)).y; },
@@ -227,10 +238,11 @@ export function makeFunnel(mat, { filter = true, filterColor = toLinear('#cfa978
     g.add(paper);
   }
   // liquid in the cone, inside the filter paper; liquid.setFraction(f) fills 0..1 of the cone
-  const liquid = makeLiquid(mat, g, { wall: [[0.38, 3.4], [2.85, 7.05]], inset: 0, color: liquidColor, opacity: 0.85, matOpts: { roughness: 0.1, clearcoat: 0.7 } });
+  const wall = [[0.38, 3.4], [2.85, 7.05]];
+  const liquid = makeLiquid(mat, g, { wall, inset: 0, color: liquidColor, opacity: 0.85, matOpts: { roughness: 0.1, clearcoat: 0.7 } });
   const api = {
-    group: g, glass, paper, liquid,
-    anchors: { stem: V3(0, 0, 0), cone: V3(0, 3.4, 0), top: V3(0, 7.06, 0) },
+    group: g, glass, paper, liquid, capacity: Math.round(wallML(wall)), height: 7.06,
+    anchors: { stem: V3(0, 0, 0), cone: V3(0, 3.4, 0), top: V3(0, 7.06, 0), floor: V3(0, 3.4, 0) },
   };
   if (cloth) {
     const drop = mesh(new THREE.SphereGeometry(0.12, 16, 12), mat.make.liquid(liquidColor, 0.9, { roughness: 0.08, clearcoat: 0.8 }), { cast: false });
@@ -390,7 +402,7 @@ function makeCheesecloth(mat, g) {
 }
 
 /** 1.5 mL microcentrifuge tube (from Ecoli), 5.2 cm tall, with a hinged snap cap.
- *  Origin at the tip. setCap(0..1) opens the cap (1 = flipped back on its hinge).
+ *  Origin at the tip. setOpen(0..1) opens the cap (1 = flipped back on its hinge); open reads it.
  *  label: a short word printed on a strip of tape ('+', '−'); color: the cap and tape tab. */
 export function makeMicroTube(mat, { color = toLinear('#6366f1'), label, liquidColor = 0xcfe6ff } = {}) {
   const K = 5;
@@ -416,13 +428,17 @@ export function makeMicroTube(mat, { color = toLinear('#6366f1'), label, liquidC
       draw: (c, w, h) => tapeLabel(c, w, h, label, null, '#' + new THREE.Color(color).convertLinearToSRGB().getHexString()),
     }));
   }
-  return {
-    group: g, liquid, capPivot: pivot, h: 1.035 * K,
+  const api = {
+    group: g, liquid, capPivot: pivot, capacity: 1.5, height: 1.035 * K,
     anchors: { top: V3(0, 1.0 * K, 0), floor: V3(0, 0.035 * K, 0) },
-    capOpen: 0,
+    open: 0,
     /** 0 closed … 1 open (flipped back on its hinge). */
-    setCap(k) { this.capOpen = k; pivot.rotation.x = -1.95 * k; },
+    setOpen(k) { this.open = k; pivot.rotation.x = -1.95 * k; return this; },
+    get h() { return this.height; }, // alias, removed after migration
+    get capOpen() { return this.open; }, // alias, removed after migration
+    setCap(k) { return this.setOpen(k); }, // alias, removed after migration
   };
+  return api.setOpen(0);
 }
 
 /** Watch glass (from OnionRoot): a shallow spherical cap, r = rim radius (4.5: a 9 cm glass),
@@ -437,7 +453,8 @@ export function makeWatchGlass(mat, { r = 4.5, sag = 1.1, liquidColor = 0xdcecff
   shell.renderOrder = 3;
   const rimY = R - R * Math.cos(th);
   g.add(shell, edgeRing(mat, r - 0.03, rimY, 0.05));
-  const liquid = makeLiquid(mat, g, { wall: cap(R - t - 0.02), inset: 0, color: liquidColor, opacity: 0.42, matOpts: { roughness: 0.05 } });
+  const wall = cap(R - t - 0.02);
+  const liquid = makeLiquid(mat, g, { wall, inset: 0, color: liquidColor, opacity: 0.42, matOpts: { roughness: 0.05 } });
   liquid.setLevel(0);
-  return { group: g, liquid, r, anchors: { floor: V3(0, t, 0), top: V3(0, rimY, 0) } };
+  return { group: g, liquid, r, radius: wall[wall.length - 1][0], height: rimY, capacity: Math.round(wallML(wall)), anchors: { floor: V3(0, t, 0), top: V3(0, rimY, 0) } };
 }

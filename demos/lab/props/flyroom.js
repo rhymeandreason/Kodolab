@@ -2,12 +2,13 @@
  * flies, the CO₂ fly pad and blowgun, a stereo microscope and the morgue. 1 unit = 1 cm.
  *
  *   const v = makeFlyVial(mat, { label: 'A', sub: 'red ♀ × white ♂', seed: 1 });
- *   v.setPlug(k)                  // 0 in, 1 pulled and lifted clear
+ *   v.setOpen(k)                  // the plug: 0 in, 1 pulled and lifted clear; v.open reads it back
  *   v.setLife({ day, eyes })      // eggs, larvae, wanderers, pupae, empty cases; eyes: one 'red'|'white' per offspring
  *   v.setAdults([{ sex, eye, id }])
  *   v.setAsleep(k)                // knocked-out flies lie on whichever wall is down in world space
  *   v.update(time)                // every frame: flies crawl and hop, larvae squirm. A pure function of time
  *   anchors: mouth (rim centre), top (top of the seated plug), floor (food surface), center (mid air space)
+ *   capacity (mL to the rim), radius (inner), height; cap and plug are the plug's group
  *
  *   const s = makeFlySwarm(mat, 200);   s.set(i, pos, quat, { sex, eye, pose }); s.commit();   // set(i, null) hides i
  *   pose 'side' (default): with quat identity the fly lies on its side on a +y surface; 'stand' stands on it.
@@ -612,11 +613,12 @@ export function makeFlyVial(mat, { label, sub, seed = 1, labelColor = '#7c3aed',
   }
 
   const out = {
-    group: g, R, H, RI, foodY: FY,
+    group: g, R, H, RI, foodY: FY, open: 0, capacity: Math.PI * RI * RI * (H - BOT), radius: RI, height: H,
     anchors: { mouth: V3(0, H, 0), top: V3(0, PLUG_TOP, 0), floor: V3(0, FY, 0), center: V3(0, (FY + PLUG_B) / 2, 0) },
-    plug: plugG, flies: flies.group,
+    plug: plugG, cap: plugG, flies: flies.group,
     /** 0 seated, 1 pulled out and lifted clear of the rim. */
-    setPlug(k) { st.plug = clamp(k); plugG.position.y = 3.2 * smooth(st.plug); },
+    setOpen(k) { out.open = st.plug = clamp(k); plugG.position.y = 3.2 * smooth(st.plug); return out; },
+    setPlug(k) { return out.setOpen(k); },   // alias, removed after migration
     /** day since the parents went in; eyes: one 'red' | 'white' per offspring (count = eyes.length). */
     setLife({ day = st.day, eyes } = {}) {
       st.day = day;
@@ -641,7 +643,7 @@ export function makeFlyVial(mat, { label, sub, seed = 1, labelColor = '#7c3aed',
     setAsleep(k) { st.asleep = clamp(k); layoutFlies(); },
     update(time) { st.time = time; layoutFlies(time); if (st.day > 1 && st.day < 5.6) layoutLife(time); },
   };
-  out.setPlug(0);
+  out.setOpen(0);
   out.setLife({ day: 0, eyes: Array(60).fill('red') });
   return out;
 }
@@ -937,7 +939,8 @@ function crossLabel(c, w, h, lines, color) {
 }
 
 /** Squat glass jar of mineral oil with a tape label: where sorted flies go. Origin at the centre of
- *  the base. liquid is the oil; setDead(n) sinks n flies to the bottom. */
+ *  the base. liquid is the oil; setDead(n) sinks n flies to the bottom. capacity in mL, radius and
+ *  height of the mouth. */
 export function makeMorgue(mat, { label = 'Morgue', sub, color = '#475569', seed = 3 } = {}) {
   const g = new THREE.Group();
   const R = 3.1, H = 6.2, t = 0.18, BOT = 0.3;
@@ -963,6 +966,7 @@ export function makeMorgue(mat, { label = 'Morgue', sub, color = '#475569', seed
   const r = seeded(seed), spots = [...Array(60)].map(() => { const a = r() * 6.283, d = Math.sqrt(r()) * (R - t - 0.5); return { p: V3(Math.cos(a) * d, BOT + 0.004, Math.sin(a) * d), q: new THREE.Quaternion().setFromAxisAngle(V3(0, 1, 0), r() * 6.283), sex: r() < 0.5 ? 'f' : 'm', eye: r() < 0.25 ? 'white' : 'red' }; });
   return {
     group: g, liquid, anchors: { top: V3(0, H, 0), floor: V3(0, BOT, 0) },
+    capacity: liquid.volumeAt(liquid.max), radius: R - 0.55 - t, height: H,
     setDead(n) {
       swarm.count = 0;
       spots.slice(0, Math.max(0, Math.round(n))).forEach((s, i) => swarm.set(i, s.p, s.q, { sex: s.sex, eye: s.eye }));

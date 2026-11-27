@@ -6,11 +6,13 @@
  *   const bag = makeZipBag(mat, { liquidColor: 0xc8284a });
  *   bag.setPuff(1.8);          // how full the bag looks: height scale of the pillow (0.35 flat … 3)
  *   bag.liquid.setFraction(0.6); // liquid amount, 0..1 of the puffed height (core/liquid.js)
+ *   bag.liquid.setVolume(120);   // mL, from the pillow's wall at the current puff
  *   bag.liquid.setPour(k);     // while you tilt it to pour from anchors.spout
  *   bag.setFoam(0.8);          // bubbles on the liquid, 0..1
  *
  * Origin: centre of the bag's underside. It lies in the xz plane, w along x,
- * d along z; the zip and the opening are on the -z edge (anchors.spout).
+ * d along z; the zip and the opening are on the -z edge (anchors.spout, anchors.top).
+ * capacity is what it holds at full puff (3).
  */
 import * as THREE from 'three';
 import { V3 } from '../core/math.js';
@@ -31,6 +33,39 @@ function pillow(W, D, sx = 40, sz = 44) {
 }
 /** Height of a unit pillow at (x, z): 1 in the middle, 0 at the seams. */
 export const pillowH = (x, z, W, D) => Math.sqrt(Math.max(0, 1 - Math.pow(Math.abs((2 * x) / W), 5))) * Math.sqrt(Math.max(0, 1 - Math.pow(Math.abs((2 * z) / D), 5)));
+
+/** A lathe wall [[r, y], ...] with the volume of a unit-height pillow of W x D lying on a flat floor at
+ *  y0: at each height u its horizontal section (where pillowH >= u) has area A(u), and r = √(A/π). */
+function pillowWall(W, D, y0, n = 160, steps = 40) {
+  const hs = [];
+  for (let i = 0; i < n; i++) for (let k = 0; k < n; k++) hs.push(pillowH(((i + 0.5) / n - 0.5) * W, ((k + 0.5) / n - 0.5) * D, W, D));
+  hs.sort((a, b) => a - b);
+  const cell = (W * D) / hs.length, wall = [];
+  for (let j = 0; j <= steps; j++) {
+    const u = 1 - (1 - j / steps) ** 2;   // finer near the top, where the section shrinks fastest
+    let lo = 0, hi = hs.length;
+    while (lo < hi) { const m = (lo + hi) >> 1; if (hs[m] < u) lo = m + 1; else hi = m; }
+    wall.push([Math.sqrt(((hs.length - lo) * cell) / Math.PI), y0 + u]);
+  }
+  return wall;
+}
+
+/** A pillow liquid's volume follows its height scale: a section at height y of a pillow s tall is the
+ *  unit pillow's at (y - off) / s. Wraps the unit wall's volumeAt / levelAt / radiusAt with s() and off(). */
+function scalePillow(liquid, s, off) {
+  const v1 = liquid.volumeAt.bind(liquid), r1 = liquid.radiusAt.bind(liquid);
+  liquid.volumeAt = (level) => s() * v1(Math.max(0, level - off()) / s());
+  liquid.levelAt = (mL) => {
+    if (mL <= 0) return 0;
+    let lo = off(), hi = off() + s();
+    for (let i = 0; i < 40; i++) { const mid = (lo + hi) / 2; if (liquid.volumeAt(mid) < mL) lo = mid; else hi = mid; }
+    return lo;
+  };
+  liquid.radiusAt = (level) => r1(Math.max(0, level - off()) / s());
+  // the surface disc is round: a flat bag shows its surface through the film instead
+  liquid.group.remove(liquid.cap);
+  return liquid;
+}
 
 export function makeZipBag(mat, { w = 12, d = 14, liquidColor = 0xc8284a, foamCount = 30, seed = 3 } = {}) {
   const g = new THREE.Group();
@@ -60,10 +95,14 @@ export function makeZipBag(mat, { w = 12, d = 14, liquidColor = 0xc8284a, foamCo
   const lw = w * 0.9, ld = d * 0.86;
   const spout = V3(0, 0.3, -d / 2 + 0.2);
   const liquid = makeLiquid(mat, g, {
-    geometry: pillow(lw, ld, 30, 34), floor: 0.02, max: 0.5 * 0.86 * 0.95,
+    geometry: pillow(lw, ld, 30, 34), wall: pillowWall(lw, ld, 0.02), floor: 0.02, max: 0.5 * 0.86 * 0.95,
     lip: spout, head: 6.5, color: liquidColor, opacity: 0.82, matOpts: { roughness: 0.1, clearcoat: 0.7 },
   });
   liquid.mesh.position.y = 0.04;
+  // the contents pillow is puff * 0.86 tall; its flat underside sits 0.04 + 0.02 * that above the floor's 0.02
+  const tall = (T) => T * 0.86, under = (T) => 0.02 + 0.02 * tall(T);
+  let puffNow = 0.5;
+  scalePillow(liquid, () => tall(puffNow), () => under(puffNow));
 
   const R = seeded(seed);
   const foam = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 10, 8),
@@ -75,10 +114,10 @@ export function makeZipBag(mat, { w = 12, d = 14, liquidColor = 0xc8284a, foamCo
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), p = V3(), s = V3();
   const api = {
     group: g, shell, liquid, foam, w, d, puff: 0.5,
-    anchors: { spout, floor: V3(0, 1.85, 0.5), center: V3(0, 0.5, 0) },
+    anchors: { spout, top: spout.clone(), floor: V3(0, 1.85, 0.5), center: V3(0, 0.5, 0) },
     /** T = pillow height scale; bulge = sideways squash (0 = none) while squeezing. */
     setPuff(T, bulge = 0) {
-      this.puff = T;
+      this.puff = puffNow = T;
       shell.scale.set(1 + bulge, T, 1 + bulge);
       liquid.mesh.scale.set(1, T * 0.86, 1);
       const f = liquid.fraction;
@@ -96,6 +135,8 @@ export function makeZipBag(mat, { w = 12, d = 14, liquidColor = 0xc8284a, foamCo
       foam.instanceMatrix.needsUpdate = true;
     },
   };
+  // what it holds puffed full: the level setFraction(1) means at puff 3
+  puffNow = 3; api.capacity = Math.round(liquid.volumeAt(3 * 0.86 * 0.95)); puffNow = 0.5;
   api.setPuff(0.5);
   return api;
 }
@@ -105,7 +146,8 @@ export function makeZipBag(mat, { w = 12, d = 14, liquidColor = 0xc8284a, foamCo
  *   const bag = makeIVBag(mat, { name: '3% NaCl', sub: '500 mL', band: '#dc2626' });
  *
  * Origin: centre of the underside. Long axis along z: the ports at +z (toward the student),
- * the hanger tab with its hole at -z. anchors.port is the tip of the giving-set port.
+ * the hanger tab with its hole at -z. anchors.port (and top) is the tip of the giving-set port.
+ * liquid (core/liquid.js) starts full; capacity is what the pillow holds.
  */
 export function makeIVBag(mat, { w = 9, d = 15, name = '0.9% NaCl', sub = '1000 mL', band = '#2563eb', puff = 1.1 } = {}) {
   const g = new THREE.Group();
@@ -114,9 +156,15 @@ export function makeIVBag(mat, { w = 9, d = 15, name = '0.9% NaCl', sub = '1000 
     side: THREE.DoubleSide, depthWrite: false, envMapIntensity: 1.3,
   }), { cast: false });
   shell.scale.y = puff; shell.renderOrder = 3;
-  const fluid = mesh(pillow(w * 0.88, d * 0.86, 24, 30), mat.make.physical({ color: 0xd6ebfa, roughness: 0.08, transparent: true, opacity: 0.55, clearcoat: 0.6 }), { cast: false });
-  fluid.scale.y = puff * 0.82; fluid.position.y = 0.03; fluid.renderOrder = 2;
-  g.add(shell, fluid);
+  g.add(shell);
+  // fluid: a liquid on the pillow's wall, drawn in the bag's own material, full to the top of the pillow
+  const fw = w * 0.88, fd = d * 0.86, fs = puff * 0.82, fy = 0.03 + 0.02 * fs;
+  const liquid = makeLiquid(mat, g, { geometry: pillow(fw, fd, 24, 30), wall: pillowWall(fw, fd, 0), floor: fy, max: fs, color: 0xd6ebfa, opacity: 0.55 });
+  scalePillow(liquid, () => fs, () => 0);
+  const fluid = liquid.mesh;
+  fluid.material = mat.make.physical({ color: 0xd6ebfa, roughness: 0.08, transparent: true, opacity: 0.55, clearcoat: 0.6, clippingPlanes: fluid.material.clippingPlanes });
+  fluid.scale.y = fs; fluid.position.y = 0.03; fluid.renderOrder = 2;
+  liquid.setLevel(fs + 0.02);
 
   // the welded rim, wider at the hanger end where the hole is punched
   const rim = roundedRectShape(w + 0.7, d + 2.4, 0.5);
@@ -156,5 +204,8 @@ export function makeIVBag(mat, { w = 9, d = 15, name = '0.9% NaCl', sub = '1000 
     g.add(t, cap);
   };
   port(-1.1, 2.2, 0x2563eb); port(1.1, 1.6, 0xf8fafc);
-  return { group: g, shell, label, w, d, anchors: { port: V3(-1.1, 0.36, d / 2 + 2.4), center: V3(0, puff * 0.5, 0) } };
+  return {
+    group: g, shell, label, liquid, fluid, w, d, capacity: Math.round(liquid.volumeAt(fs)),
+    anchors: { port: V3(-1.1, 0.36, d / 2 + 2.4), top: V3(-1.1, 0.36, d / 2 + 2.4), floor: V3(0, fy, 0), center: V3(0, puff * 0.5, 0) },
+  };
 }

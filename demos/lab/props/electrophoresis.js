@@ -18,7 +18,8 @@ const BLACK = toLinear('#23272e'), RED = toLinear('#d92b2b');
  *  the floor. setBuffer(cm) fills it (anchors.bed.y + 0.9 covers a 0.6 cm gel); setCurrent(0..1)
  *  bubbles the electrodes, twice as many at the cathode (H₂) as at the anode (O₂), and
  *  update(time) moves them. The lid sits closed on top as `lid` (a group: attach it elsewhere
- *  to move it), with its plugs at lidAnchors.black / red. */
+ *  to move it), with its plugs at lidAnchors.black / red. capacity is the mL the tank holds to the rim
+ *  around the bed; anchors.floor is the bed top, where the gel rests. */
 export function makeGelBox(mat, { color = '#a9cbe8', base = '#3a4350' } = {}) {
   const W = 11.3, L = 24.5, H = 7, t = 0.4, BED = 2.4;
   const PX = W / 2 - 2.0;                 // x of the electrode pins and plug housings
@@ -99,8 +100,9 @@ export function makeGelBox(mat, { color = '#a9cbe8', base = '#3a4350' } = {}) {
 
   const api = {
     group: g, lid, buffer, level: 0, current: 0,
+    capacity: (W - 2 * t) * (L - 2 * t) * (H - t - E) - (W - 2 * t - 0.04) * (BED - t) * 13,
     lidAnchors: { black: V3(PX, 0.85, -ELZ), red: V3(PX, 0.85, ELZ) },   // the plug tops, in lid space
-    anchors: { bed: V3(0, BED, 0), top: V3(0, H, 0), lidTop: V3(0, H + 0.35, 0), black: V3(PX, H + 0.55, -ELZ), red: V3(PX, H + 0.55, ELZ), fill: V3(-PX, H, -ELZ) },
+    anchors: { bed: V3(0, BED, 0), floor: V3(0, BED, 0), top: V3(0, H, 0), lidTop: V3(0, H + 0.35, 0), black: V3(PX, H + 0.55, -ELZ), red: V3(PX, H + 0.55, ELZ), fill: V3(-PX, H, -ELZ) },
     size: { W, L, H },
     setBuffer(cm) {
       this.level = cm;
@@ -312,8 +314,8 @@ export function makeLead(mat, { color = RED, r = 0.13, floor = 0.15 } = {}) {
 }
 
 /** Blue-light transilluminator, 18 × 13 cm: a blue window on top (anchors.bed is its surface)
- *  under an amber filter on a hinge at the back. setOn(0..1) lights the window; setCover(0..1)
- *  lowers the filter from open (0) to over the window (1). Blue light (470 nm) excites SYBR
+ *  under an amber filter on a hinge at the back. setOn(0..1) lights the window; setOpen(0..1)
+ *  raises the filter from over the window (0) to open (1, the start), and open reads it back. Blue light (470 nm) excites SYBR
  *  Safe; the amber filter blocks the blue so only the dye's green-yellow glow gets through. */
 export function makeTransilluminator(mat) {
   const g = new THREE.Group();
@@ -335,11 +337,12 @@ export function makeTransilluminator(mat) {
   hinge.add(amber);
   g.add(hinge);
   const api = {
-    group: g, light,
+    group: g, light, open: 1,
     anchors: { bed: V3(0, H + 0.08, 0.4), switch: V3(W / 2 - 1.5, H, D / 2 - 1.2) },
     setOn(e) { winMat.emissiveIntensity = 1.5 * e; light.intensity = 0.8 * LIGHT * e; },
-    setCover(k) { hinge.rotation.x = lerp(-1.25, 0, k); },
+    setOpen(k) { this.open = clamp(k); hinge.rotation.x = lerp(-1.25, 0, 1 - this.open); return this; },
+    setCover(k) { return this.setOpen(1 - k); },   // alias, removed after migration
   };
-  api.setOn(0); api.setCover(0);
+  api.setOn(0); api.setOpen(1);
   return api;
 }

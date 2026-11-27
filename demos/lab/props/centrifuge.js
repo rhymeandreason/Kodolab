@@ -1,6 +1,6 @@
 /* Benchtop swing-bucket centrifuge for 15 / 50 mL conical tubes (makeConicalTube, flasks.js).
  *
- *   const c = makeSwingCentrifuge(mat);  c.seat(makeConicalTube(mat, { cap: 50 }), 0);  c.setLid(0);  c.setSpin(3000);
+ *   const c = makeSwingCentrifuge(mat);  c.seat(makeConicalTube(mat, { cap: 50 }), 0);  c.setOpen(0);  c.setSpin(3000);
  *
  * Origin: centre of the base. Faces +z. The render loop turns the rotor and swings the buckets, so a
  * lab only calls setters. */
@@ -51,7 +51,7 @@ function notchedRotor(ro, rp, w, n, t, a0, b = 0.25) {
  *                   a pellet collects (its tip). seat(tube, i) parents a tube there. Bucket 0 faces +z,
  *                   bucket i + 2 is across from bucket i
  *  rMax             cm from the axis to a tube's tip with the buckets out; rcf(rpm), rpmFor(g) use it
- *  setLid(0..1)     opens the lid on its back hinge
+ *  setOpen(0..1)    opens the lid on its back hinge; open reads it back
  *  setSpin(rpm)     0 to 4400. Buckets hang straight down at rest and swing out to the horizontal by a
  *                   few hundred rpm, at the angle where the pull of the spin balances gravity; past a few
  *                   rev/s the rotor blurs. Turns the speed knob and shows the rpm
@@ -178,7 +178,8 @@ export function makeSwingCentrifuge(mat, { color = toLinear('#8eb2e4'), lidColor
   let lastScreen = '';
   const api = {
     group: g, rotor, buckets, slots, rMax, lidPivot: pivot, startKey: keys[0], stopKey: keys[1], openKey: keys[2],
-    lid: 0, rpm: 0, time: 0, swing: 0, angle: 0, units: 'rpm', maxRpm: MAX,
+    open: 0, rpm: 0, time: 0, swing: 0, angle: 0, units: 'rpm', maxRpm: MAX,
+    get lid() { return this.open; },   // alias, removed after migration
     anchors: {
       top: V3(0, H + LT + HD, ZB + ZC), rotor: V3(0, ROT_Y, ZB + ZC),
       screen: face.at(scr.mesh.position.clone().setZ(0.3)).add(V3(0, 0, ZB)),
@@ -187,7 +188,8 @@ export function makeSwingCentrifuge(mat, { color = toLinear('#8eb2e4'), lidColor
     },
     rcf(rpm) { return 1.118e-5 * rMax * rpm * rpm; },
     rpmFor(xg) { return Math.sqrt(xg / (1.118e-5 * rMax)); },
-    setLid(k) { this.lid = clamp(k); pivot.rotation.x = -1.3 * this.lid; lidLed.set(this.lid > 0.01 ? 1 : 0, g); return this; },
+    setOpen(k) { this.open = clamp(k); pivot.rotation.x = -1.3 * this.open; lidLed.set(this.open > 0.01 ? 1 : 0, g); return this; },
+    setLid(k) { return this.setOpen(k); },   // alias, removed after migration
     setSpin(rpm) {
       this.rpm = clamp(rpm, 0, MAX); speedK.set(this.rpm / MAX); runLed.set(this.rpm > 0 ? 1 : 0, g);
       // conical pendulum: tan φ = ω²(r_p + ℓ sin φ) / g, ℓ the bucket's centre of mass below its pins
@@ -222,7 +224,7 @@ export function makeSwingCentrifuge(mat, { color = toLinear('#8eb2e4'), lidColor
       return this;
     },
   };
-  api.setLid(0); api.setTime(300); api.setSpin(0);
+  api.setOpen(0); api.setTime(300); api.setSpin(0);
 
   ticker(tie, (dt) => {
     const rps = api.rpm / 60, shown = Math.min(rps, 2.2);   // faster strobes at 60 fps: the blur takes over

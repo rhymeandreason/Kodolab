@@ -2,14 +2,15 @@
  * flask on a cork ring, separatory funnel, rubber stoppers and boiling chips. Borosilicate glass,
  * PTFE stopcock, gum rubber.
  *
- *   const f = makeFilterFlask(mat, { cap: 500 });  f.mount(makeBuchnerFunnel(mat));  f.liquid.setVolume(120);
+ *   const f = makeFilterFlask(mat, { capacity: 500 });  f.mount(makeBuchnerFunnel(mat));  f.liquid.setVolume(120);
  *   const h = makeVacuumHose(mat, { from: worldOfBarb, to: tapPoint });   // h.setEnds(a, b) re-routes it
  *   const tube = makeGlassTubing(mat, { bend: 90 });
- *   const rb = makeRoundFlask(mat, { cap: 250 });  makeCorkRing(mat).seat(rb);
- *   const sep = makeSeparatoryFunnel(mat, { cap: 125 });  sep.setLayers(40, 30);  sep.setStopcock(1);
+ *   const rb = makeRoundFlask(mat, { capacity: 250 });  makeCorkRing(mat).seat(rb);
+ *   const sep = makeSeparatoryFunnel(mat, { capacity: 125 });  sep.setLayers(40, 30);  sep.setStopcock(1);
  *   const s = makeStopper(mat, { number: 6, holes: 2 });  s.insert(tube, 0);
  *   const chips = makeBoilingChips(mat, { count: 5 });
  *
+ * The flasks and the funnel have capacity (mL, nominal) and height (rim).
  * Origins: centre of the base, except the round-bottom flask (the bottom of its bulb), the
  * separatory funnel and the glass tubing (the tip of the stem / tube), and the hose (its ends are
  * given in the hose's own space). A stopper's origin is the centre of its narrow end.
@@ -56,7 +57,7 @@ const FILTER = { 250: [4.3, 14.5, 1.9, 4.0, 0.25, 50, 50], 500: [5.3, 18.0, 2.2,
  *  the side arm (+x) 2.2 cm under the rim. White enamel graduations (approximate) and marking patch.
  *  mount(prop) seats a Büchner funnel or a stopper in the neck (anything with seatY(r)) and returns
  *  it. anchors top (rim centre), floor, end (the open end of the barb, where the hose goes). */
-export function makeFilterFlask(mat, { cap = 500, liquidColor = WATER } = {}) {
+export function makeFilterFlask(mat, { capacity, cap = capacity ?? 500, liquidColor = WATER } = {}) { // cap: alias, removed after migration
   if (!FILTER[cap]) cap = 500;
   const [R, H, rn, nh, t, step, num] = FILTER[cap];
   const g = new THREE.Group(), yN = H - nh, tb = t + 0.15;
@@ -108,7 +109,8 @@ export function makeFilterFlask(mat, { cap = 500, liquidColor = WATER } = {}) {
 
   const neckR = rn - t;
   return {
-    group: g, liquid, cap, neckR,
+    group: g, liquid, capacity: cap, height: H, neckR,
+    get cap() { return this.capacity; }, // alias, removed after migration
     anchors: { top: V3(0, H, 0), floor: V3(0, floor, 0), end: V3(a0 + L, ya, 0) },
     /** Seat a funnel or stopper (seatY(r) gives its local y at radius r) in the neck. */
     mount(p) {
@@ -209,7 +211,7 @@ const JOINT = { '14/20': [1.4, 2.0, 0.8], '19/22': [1.9, 2.2, 1.0], '24/40': [2.
  *  socket (joint '14/20', '19/22', '24/40'; ground band frosted). Origin at the bottom of the bulb:
  *  it needs a cork ring (makeCorkRing().seat(flask)) or a clamp to stand. bulbR is the bulb's outer
  *  radius. liquid; anchors top, floor, center (the bulb's centre). */
-export function makeRoundFlask(mat, { cap = 250, joint = '24/40', liquidColor = WATER } = {}) {
+export function makeRoundFlask(mat, { capacity, cap = capacity ?? 250, joint = '24/40', liquidColor = WATER } = {}) { // cap: alias, removed after migration
   if (!ROUND[cap]) cap = 250;
   if (!JOINT[joint]) joint = '24/40';
   const [R, neckL, t] = ROUND[cap], [jd, jL, rn] = JOINT[joint];
@@ -230,7 +232,8 @@ export function makeRoundFlask(mat, { cap = 250, joint = '24/40', liquidColor = 
 
   const liquid = makeLiquid(mat, g, { wall: innerUp.slice(0, -2), inset: 0.02, color: liquidColor, opacity: 0.5 });
   return {
-    group: g, liquid, cap, bulbR: R, joint,
+    group: g, liquid, capacity: cap, height: yt, bulbR: R, joint,
+    get cap() { return this.capacity; }, // alias, removed after migration
     anchors: { top: V3(0, yt, 0), floor: V3(0, Y0 + t, 0), center: V3(0, yc, 0) },
   };
 }
@@ -284,9 +287,10 @@ const SEP_JOINT = { '19/22': [1.9, 2.2], '24/29': [2.4, 2.9] };
  *  the body's outer radius is r (null if a ring that size lets it through; the widest point,
  *  anchors.center, is 3.2 / 4.1 cm in radius, so a 10 cm ring is too big). Two liquids: lower and
  *  upper (core/liquid.js, liquid is lower); setLayers(lowerML, upperML) stacks them. setStopcock(0..1)
- *  turns the key from closed (across the stem) to open (in line), setStopper(0..1) lifts the stopper.
+ *  turns the key from closed (across the stem) to open (in line), setOpen(0..1) lifts the stopper
+ *  (open reads it).
  *  anchors tip, floor (bottom of the bowl), center, top. */
-export function makeSeparatoryFunnel(mat, { cap = 125, lowerColor = WATER, upperColor = ORGANIC, nutColor = '#4f7b9e' } = {}) {
+export function makeSeparatoryFunnel(mat, { capacity, cap = capacity ?? 125, lowerColor = WATER, upperColor = ORGANIC, nutColor = '#4f7b9e' } = {}) { // cap: alias, removed after migration
   if (!SEP[cap]) cap = 125;
   const [Rm, hc, hd, jn, stemL] = SEP[cap], [jd, jL] = SEP_JOINT[jn];
   const g = new THREE.Group(), t = 0.13;
@@ -340,7 +344,9 @@ export function makeSeparatoryFunnel(mat, { cap = 125, lowerColor = WATER, upper
   const upper = makeLiquid(mat, g, { wall: innerBody, inset: 0.02, color: upperColor, opacity: 0.55 });
   const outerUp = [...cone(0), ...shoulder(0).slice(1)];
   const api = {
-    group: g, cap, liquid: lower, lower, upper, stopcock: 0, stopper: 0,
+    group: g, capacity: cap, height: yt, liquid: lower, lower, upper, stopcock: 0, open: 0,
+    get cap() { return this.capacity; }, // alias, removed after migration
+    get stopper() { return this.open; }, // alias, removed after migration
     anchors: { tip: V3(0, 0, 0), floor: V3(0, yb, 0), center: V3(0, yw, 0), top: V3(0, yt, 0) },
     /** Local y where the cone's outer radius is r, for hanging in a ring of inner radius r. */
     seatY(r) {
@@ -360,9 +366,11 @@ export function makeSeparatoryFunnel(mat, { cap = 125, lowerColor = WATER, upper
     },
     /** 0 closed: the key lies across the stem; 1 open: the key, and the bore, in line with it. */
     setStopcock(k) { api.stopcock = k = clamp(k); plug.rotation.z = Math.PI / 2 * (1 - k); },
-    setStopper(k) { api.stopper = k = clamp(k); stopper.position.y = yt + 0.03 + k * 3.5; stopper.position.x = k * 1.5; },
+    setOpen(k) { api.open = k = clamp(k); stopper.position.y = yt + 0.03 + k * 3.5; stopper.position.x = k * 1.5; return api; },
+    setStopper(k) { return api.setOpen(k); }, // alias, removed after migration
   };
   api.setStopcock(0);
+  api.setOpen(0);
   return api;
 }
 

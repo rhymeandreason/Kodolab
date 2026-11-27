@@ -485,7 +485,7 @@ function slabWithHole(w, d, r, h, hole, b = 0.35) {
  *  slots[i]         { pos, quat, pellet } in rotor space: a tube's tip, its turn, and where a pellet
  *                   collects (the outer wall at the bottom, under the hinge)
  *  rMax             cm from the axis to a tube's tip; rcf(rpm) and rpmFor(g) use it
- *  setLid(0..1)     opens the lid on its back hinge
+ *  setOpen(0..1)    opens the lid on its back hinge; open reads it back
  *  setSpeed(rpm)    rotor speed. The render loop turns the rotor; past a few hundred rpm it blurs
  *  setImbalance(k)  0 balanced … 1 a lone tube: the machine shakes in proportion to speed
  *  setScreen({ rpm, time, running, units: 'rcf' | 'rpm' })  the front display; time in seconds
@@ -586,14 +586,16 @@ export function makeMicrocentrifuge(mat, { color = toLinear('#eef1f4'), lidColor
   let lastScreen = '';
   const api = {
     group: g, rotor, slots, rMax, lidPivot: pivot, startBtn, openBtn,
-    lid: 0, rpm: 0, imbalance: 0, angle: 0, units: 'rcf',
+    open: 0, rpm: 0, imbalance: 0, angle: 0, units: 'rcf',
+    get lid() { return this.open; },   // alias, removed after migration
     anchors: {
       top: V3(0, FOOT + H + LT, 0), rotor: V3(0, ROT_Y, ZC), screen: V3(-2.9, FOOT + 5.9, FZ + 0.12),
       start: V3(4.4, FOOT + 5.9, FZ + 0.45), open: V3(6.6, FOOT + 5.9, FZ + 0.45), latch: V3(0, FOOT + H + 0.5, LZ1),
     },
     rcf(rpm) { return 1.118e-5 * rMax * rpm * rpm; },
     rpmFor(xg) { return Math.sqrt(xg / (1.118e-5 * rMax)); },
-    setLid(k) { this.lid = clamp(k); pivot.rotation.x = -1.45 * this.lid; return this; },
+    setOpen(k) { this.open = clamp(k); pivot.rotation.x = -1.45 * this.open; return this; },
+    setLid(k) { return this.setOpen(k); },   // alias, removed after migration
     setSpeed(rpm) { this.rpm = Math.max(0, rpm); return this; },
     setImbalance(k) { this.imbalance = clamp(k); return this; },
     setAngle(a) { this.angle = a; rotor.rotation.y = a; return this; },
@@ -620,7 +622,7 @@ export function makeMicrocentrifuge(mat, { color = toLinear('#eef1f4'), lidColor
       return this;
     },
   };
-  api.setScreen();
+  api.setOpen(0).setScreen();
 
   // the render loop turns the rotor, so a lab only calls the setters
   let last = performance.now(), clock = 0;
@@ -645,7 +647,7 @@ export function makeMicrocentrifuge(mat, { color = toLinear('#eef1f4'), lidColor
  *  slots[i]         { pos, quat, pellet } in rotor space. Tubes: a tube's tip, hinge out, slot i + 3
  *                   across from slot i. Strips: tube 1's tip, the strip running along the row
  *  rMax             cm from the axis to the farthest tip; rcf(rpm), rpmFor(g) use it; maxRpm 6000
- *  setLid(0..1)     opens the dome on its back hinge
+ *  setOpen(0..1)    opens the dome on its back hinge; open reads it back
  *  setPower(on)     rocker and the green LED
  *  setSpin(0..1)    fraction of full speed; past a few hundred rpm the rotor blurs
  *  setImbalance(k)  0 balanced … 1 a lone tube: it shakes in proportion to speed
@@ -786,14 +788,16 @@ export function makeMiniCentrifuge(mat, { color = toLinear('#86b4dc'), domeColor
 
   const api = {
     group: g, rotor, slots, rMax, maxRpm: MAX_RPM, lidPivot: pivot, rocker, kind,
-    lid: 0, spin: 0, rpm: 0, power: false, imbalance: 0, angle: 0,
+    open: 0, spin: 0, rpm: 0, power: false, imbalance: 0, angle: 0,
+    get lid() { return this.open; },   // alias, removed after migration
     anchors: {
       top: V3(0, TOPY + 0.35 + HD, ZC), rotor: V3(0, ROT_Y, ZC), release: V3(0, TOPY + 0.15, relZ),
       power: V3(SX + 0.4, FOOT + BASE + 2.25, 4.6), grip: V3(0, TOPY + 0.2, ZC + RW + 0.9),
     },
     rcf: rcfAt,
     rpmFor(xg) { return Math.sqrt(xg / (1.118e-5 * rMax)); },
-    setLid(k) { this.lid = clamp(k); pivot.rotation.x = -1.75 * this.lid; return this; },
+    setOpen(k) { this.open = clamp(k); pivot.rotation.x = -1.75 * this.open; return this; },
+    setLid(k) { return this.setOpen(k); },   // alias, removed after migration
     setPower(on) {
       this.power = !!on; rocker.rotation.z = on ? 0.18 : -0.18;
       ledMat.color.set(on ? toLinear('#4ade80') : toLinear('#3a4a42'));
@@ -804,7 +808,7 @@ export function makeMiniCentrifuge(mat, { color = toLinear('#86b4dc'), domeColor
     setAngle(a) { this.angle = a; rotor.rotation.y = a; return this; },
     seat(tube, i) { rotor.add(tube.group); tube.group.position.copy(slots[i].pos); tube.group.quaternion.copy(slots[i].quat); return tube; },
   };
-  api.setPower(false);
+  api.setOpen(0).setPower(false);
 
   let last = performance.now(), clock = 0;
   hub.onBeforeRender = () => {

@@ -1,5 +1,7 @@
 /* Kitchen ware for food labs: a plate, a serving bowl, a glass bowl of ice water (from the
- * Strawberry lab) and a countertop blender (DPIP). Origins at the centre of the base. */
+ * Strawberry lab) and a countertop blender (DPIP). Origins at the centre of the base.
+ * Containers have capacity (mL, from the inner wall), height (rim) and anchors top and floor; a
+ * plate's and a bowl's radius is the outer rim's. */
 import * as THREE from 'three';
 import { V3, V2, clamp, lerp } from '../core/math.js';
 import { lathe, mesh, rbox, wrapLabel } from '../core/geometry.js';
@@ -8,13 +10,14 @@ import { makeLiquid } from '../core/liquid.js';
 import { seeded } from '../core/random.js';
 import { toLinear } from '../materials.js';
 import { geoCache, texCache, sheet, remapUV, curve, AY } from './shapes.js';
+import { wallML } from './glassware.js';
 
 /** Sage china plate, 9 cm across. anchors.floor = the eating surface. */
 export function makePlate(mat, { color = toLinear('#9fcfae') } = {}) {
   const g = new THREE.Group();
   g.add(mesh(lathe([[0, 0], [3.4, 0], [3.6, 0.12], [4.4, 0.42], [4.6, 0.62], [4.45, 0.66], [3.7, 0.4], [0, 0.32]], 72),
     mat.make.physical({ color, roughness: 0.22, clearcoat: 0.6 })));
-  return { group: g, anchors: { floor: V3(0, 0.32, 0) }, radius: 4.6 };
+  return { group: g, anchors: { floor: V3(0, 0.32, 0), top: V3(0, 0.66, 0) }, radius: 4.6, height: 0.66 };
 }
 
 /** Cornflower serving bowl, 10.6 cm across. anchors.floor = the bottom of the bowl. */
@@ -22,7 +25,10 @@ export function makeBowl(mat, { color = toLinear('#5b8fd9') } = {}) {
   const g = new THREE.Group();
   g.add(mesh(lathe([[0, 0], [2.4, 0], [2.6, 0.25], [5, 2.4], [5.3, 3.2], [5.15, 3.28], [4.8, 2.55], [2.4, 0.62], [0, 0.55]], 72),
     mat.make.physical({ color, roughness: 0.3, clearcoat: 0.4 })));
-  return { group: g, anchors: { floor: V3(0, 0.55, 0), top: V3(0, 3.28, 0) }, radius: 5.3 };
+  return {
+    group: g, anchors: { floor: V3(0, 0.55, 0), top: V3(0, 3.28, 0) }, radius: 5.3, height: 3.28,
+    capacity: Math.round(wallML([[0, 0.55], [2.4, 0.62], [4.8, 2.55], [5.15, 3.28]])),
+  };
 }
 
 /** Light blue glass bowl of ice water with cubes, for keeping a bottle cold. Origin at the centre of the base.
@@ -72,7 +78,10 @@ export function makeIceBath(mat, { cubes = 10, seed = 11, glassOpts = {} } = {})
     cube.renderOrder = 3;
     g.add(cube);
   }
-  return { group: g, anchors: { floor: V3(0, floorY, 0), top: V3(0, 3.97, 0) } };
+  return {
+    group: g, height: 3.97, capacity: Math.round(wallML(inner.map((p) => [p.x, p.y]).reverse())),
+    anchors: { floor: V3(0, floorY, 0), top: V3(0, 3.97, 0) },
+  };
 }
 
 /** Torn spinach pieces: four shapes in one atlas, each with a midrib and veins; transparent outside. */
@@ -139,8 +148,8 @@ function vortexTex() {
  *
  *  jar      Group resting on the base at y = jarY; lift and tilt it (rotation.z < 0 pours from +x).
  *           jarAnchors (spout, top, floor) are in jar space: worldOf(b.jar, b.jarAnchors.spout).
- *  lid      Group on the jar's rim; lid.position.y lifts it off.
- *  liquid   core/liquid.js in the jar; setVolume(mL) matches the printed scale.
+ *  lid      Group on the jar's rim; setOpen(0..1) lifts it 8 cm off (open reads it).
+ *  liquid   core/liquid.js in the jar; setVolume(mL) matches the printed scale. capacity 1200 (1.2 L).
  *  setRun(0..1)    blade speed; the dial turns, the surface swirls into a vortex.
  *  setLeaves(n)    n torn spinach pieces floating at the surface (resting on the floor when dry).
  *  setBlend(0..1)  pieces shrink to flecks and vanish; the buffer goes opaque spinach green. */
@@ -257,8 +266,8 @@ export function makeBlender(mat, { color = toLinear('#b8423a'), liquidColor = to
   jar.add(blades);
 
   // ----- lid with a removable centre cap -----
-  const lid = new THREE.Group();
-  lid.position.y = TOP + 0.2;
+  const lid = new THREE.Group(), LID_Y = TOP + 0.2;
+  lid.position.y = LID_Y;
   const rl = rIn(TOP) + T + 0.15;
   lid.add(mesh(lathe([[1.9, 0.75], [rl - 0.6, 0.7], [rl, 0.45], [rl + 0.05, 0.05], [rl - 0.2, -0.05], [rIn(TOP) - 0.03, -0.05], [rIn(TOP - 1.2) - 0.03, -1.2], [rIn(TOP - 1.2) - 0.35, -1.2], [1.9, 0.3]], 48), dark));
   const centreCap = mesh(lathe([[0.001, 1.75], [1.4, 1.75], [1.6, 1.6], [1.75, 0.6], [1.95, 0.6], [1.95, 0.35], [0.001, 0.35]], 32),
@@ -291,13 +300,17 @@ export function makeBlender(mat, { color = toLinear('#b8423a'), liquidColor = to
 
   const api = {
     group: g, jar, lid, liquid, blades, knob, jarY: padTop, run: 0, blend: 0, leafCount: 0,
+    capacity: 1200, height: padTop + TOP, open: 0,
     anchors: {
       spout: spoutLocal.clone().add(V3(0, padTop, 0)),
       top: V3(0, padTop + TOP, 0),
+      floor: V3(0, padTop + FLOOR, 0),
       dial: V3(0, dialY, front + 1.1),
     },
     jarAnchors: { spout: spoutLocal, top: V3(0, TOP, 0), floor: V3(0, FLOOR, 0) },
     setRun(k) { this.run = clamp(k); knob.rotation.z = -this.run * 0.85 * 2; return this; },
+    /** 0 lid seated … 1 lifted 8 cm off the rim. */
+    setOpen(k) { this.open = clamp(k); lid.position.y = LID_Y + 8 * this.open; return this; },
     setLeaves(n) {
       while (pieces.length < n) {
         const m = mesh(leafPieceGeo(pieces.length % 4), leafMat, { cast: false });

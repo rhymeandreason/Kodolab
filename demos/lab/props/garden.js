@@ -84,7 +84,11 @@ export function makePot(mat, { r = 6.5, h = 11, color = '#b8643c', soil = true, 
     const y0 = h * 0.3, y1 = y0 + 2.5;
     g.add(wrapLabel({ rTop: outerR(y1) + 0.02, rBot: outerR(y0) + 0.02, y0, y1, arc: 1.15, draw: (c, w, hh) => tapeLabel(c, w, hh, label, sub, labelColor) }));
   }
-  return { group: g, r, h, anchors: { soil: V3(0, sy, 0), top: V3(0, h, 0) } };
+  return {
+    group: g, radius: r - wall - 0.06, height: h,   // radius: inside the rim
+    r, h,   // alias, removed after migration (r is the outer rim radius, radius + 0.48)
+    anchors: { soil: V3(0, sy, 0), top: V3(0, h, 0) },
+  };
 }
 
 
@@ -225,6 +229,7 @@ export function makePollinationBag(mat, { w = 5, h = 8 } = {}) {
   pose();
   return {
     group: g, anchors: { mouth: V3() },
+    get open() { return st.o; },
     setOpen(v) { st.o = clamp(v); pose(); },
     setTie(v) { st.t = clamp(v); pose(); },
   };

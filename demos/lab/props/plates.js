@@ -32,8 +32,10 @@ function footprint(w, d, r, chamfer) {
 
 /** Well plate, 6, 24 or 96 wells, in clear polystyrene with row letters and column numbers moulded
  *  on the rim. wells[i] = the top centre of well i (A1, A2 … row by row, local). setWell(i,
- *  { color, level }) fills a well, level 0..1 of its depth (picked hex or a number); setLid(0..1):
- *  0 off … 1 seated, lifting in between. All wells share one instanced draw, so 96 is cheap. */
+ *  { color, level }) fills a well, level 0..1 of its depth (picked hex or a number); setOpen(0..1):
+ *  0 lid seated … 1 off, lifting in between; open reads it. capacity, radius, height are one
+ *  well's (mL, its rim radius, the plate's rim height). All wells share one instanced draw, so 96 is cheap.
+ *  `liquid` is the wells' instanced mesh, not a core/liquid.js liquid: fill with setWell. */
 export function makeWellPlate(mat, { wells: n = 96, lid: lidOn = false } = {}) {
   const F = PLATE_FORMATS[n] ?? PLATE_FORMATS[96], { rows, cols, pitch, r, depth, H } = F, N = rows * cols;
   const Y0 = 0.015, g = new THREE.Group();
@@ -100,6 +102,7 @@ export function makeWellPlate(mat, { wells: n = 96, lid: lidOn = false } = {}) {
   const fill = new Array(N).fill(null);
   const api = {
     group: g, lid, liquid, meniscus, wells, format: F, wellR: r, wellDepth: depth, floorY: H - depth,
+    capacity: F.ml, radius: r, height: H, open: 1,
     anchors: { top: V3(0, H + 0.35, 0), floor: V3(0, H - depth, 0) },
     /** Well index from a name like 'B7'. */
     index: (name) => ('ABCDEFGH'.indexOf(name[0].toUpperCase())) * cols + (parseInt(name.slice(1), 10) - 1),
@@ -112,15 +115,22 @@ export function makeWellPlate(mat, { wells: n = 96, lid: lidOn = false } = {}) {
       col.setHex(hexOf(f.color));
       for (const im of [liquid, meniscus]) { im.setColorAt(i, col); im.instanceMatrix.needsUpdate = true; im.instanceColor.needsUpdate = true; }
     },
-    setLid(k) { if (k > 0.01) g.add(lid); else g.remove(lid); lid.position.y = (1 - clamp(k)) * 4; },
+    setOpen(k) {
+      api.open = k = clamp(k);
+      if (k < 0.99) g.add(lid); else g.remove(lid);
+      lid.position.y = k * 4;
+      return api;
+    },
+    setLid(k) { return api.setOpen(1 - clamp(k)); }, // alias, removed after migration
   };
-  api.setLid(lidOn ? 1 : 0);
+  api.setOpen(lidOn ? 0 : 1);
   return api;
 }
 
 /** Glazed white porcelain spot plate, 10.4 × 7.9 cm, 12 depressions in 3 rows of 4. spots[i] =
  *  the bottom of depression i (row by row from the back left). setSpot(i, { color, amount }) pools
- *  a reagent in it, amount 0..1 of the depression's depth (picked hex or a number). */
+ *  a reagent in it, amount 0..1 of the depression's depth (picked hex or a number). capacity and
+ *  radius are one depression's (mL to the top of its bowl, rim radius). */
 export function makeSpotPlate(mat, { rows = 3, cols = 4 } = {}) {
   const W = 10.4, D = 7.9, H = 1.4, B = 0.22, R = 0.8, DEP = 0.6, P = 2.4, Y0 = 0.015;
   // the hole's bevel rounds the lip from R + B down to R; the bowl hangs from there
@@ -146,7 +156,8 @@ export function makeSpotPlate(mat, { rows = 3, cols = 4 } = {}) {
     return { pool, m };
   });
   return {
-    group: g, spots, anchors: { top: V3(0, H, 0) },
+    group: g, spots, anchors: { top: V3(0, H, 0), floor: V3(0, H - DEP, 0) },
+    capacity: +(Math.PI * D2 * D2 * (3 * RS - D2) / 3).toFixed(2), radius: R, height: H,
     setSpot(i, { color, amount } = {}) {
       const s = pools[i];
       if (color != null) { const c = hexOf(color); paint(g, s.m, (m) => m.color.setHex(c)); }
@@ -175,15 +186,15 @@ function pcrCap(dome) {
 /** 0.2 mL thin-walled PCR tube in natural translucent polypropylene, origin at the tip, its cap on
  *  a hinge strap toward −x. strip: 8 makes a strip of tubes along +z at the 9 mm plate pitch with a
  *  joined cap strip, origin at tube 1's tip, so seating it on a 96-well slot fills that column.
- *  cap: 'flat' or 'dome'; color tints tube and cap (a coloured tube); capColor the cap alone.
- *  setCap(0..1): 0 closed … 1 flipped open. setVolume(µL, i) fills tube i (all when i is omitted),
+ *  capShape: 'flat' or 'dome'; color tints tube and cap (a coloured tube); capColor the cap alone.
+ *  setOpen(0..1): 0 closed … 1 flipped open; open reads it. setVolume(µL, i) fills tube i (all when i is omitted),
  *  0 to 200 µL. liquids[i] are core/liquid.js liquids; tips[i], tops[i] are each tube's tip and rim
  *  centre (local); anchors top, floor, tip are tube 1's. */
-export function makePcrTube(mat, { strip = 1, cap = 'flat', color = '#eef0e8', capColor = color, liquidColor = 0xcfe6ff } = {}) {
+export function makePcrTube(mat, { strip = 1, cap, capShape = cap ?? 'flat', color = '#eef0e8', capColor = color, liquidColor = 0xcfe6ff } = {}) { // cap: alias, removed after migration
   const n = Math.max(1, Math.round(strip)), g = new THREE.Group();
   const shell = mat.make.plastic({ color, opacity: 0.55, roughness: 0.3, edge: 0.75 });
   const capMat = mat.make.physical({ color: hexOf(capColor), roughness: 0.42, clearcoat: 0.3, transparent: true, opacity: 0.88 });
-  const bodyGeo = lathe(PCR_OUT, 32), capGeo = pcrCap(cap === 'dome');
+  const bodyGeo = lathe(PCR_OUT, 32), capGeo = pcrCap(capShape === 'dome');
   const tips = [], tops = [], liquids = [];
   // cap strip: one hinge along −x; each cap sits over its tube when closed
   const pivot = new THREE.Group(); pivot.position.set(PCR_HX, PCR_RIM + 0.03, 0); g.add(pivot);
@@ -205,12 +216,15 @@ export function makePcrTube(mat, { strip = 1, cap = 'flat', color = '#eef0e8', c
     }
   }
   const api = {
-    group: g, capPivot: pivot, liquids, liquid: liquids[0], tips, tops, pitch: PCR_PITCH, h: PCR_RIM,
+    group: g, capPivot: pivot, liquids, liquid: liquids[0], tips, tops, pitch: PCR_PITCH,
+    capacity: 0.2, height: PCR_RIM, open: 0,
+    get h() { return this.height; }, // alias, removed after migration
     anchors: { top: V3(0, PCR_RIM, 0), floor: V3(0, 0.03, 0), tip: V3(0, 0, 0) },
-    capOpen: 0,
-    setCap(k) { this.capOpen = clamp(k); pivot.rotation.z = 2.3 * this.capOpen; },
+    setOpen(k) { this.open = clamp(k); pivot.rotation.z = 2.3 * this.open; return this; },
+    get capOpen() { return this.open; }, // alias, removed after migration
+    setCap(k) { return this.setOpen(k); }, // alias, removed after migration
     setVolume(uL, i) { (i == null ? liquids : [liquids[i]]).forEach((l) => l.setVolume(clamp(uL, 0, 200) / 1000)); },
   };
-  api.setCap(0);
+  api.setOpen(0);
   return api;
 }

@@ -270,7 +270,9 @@ function makeCork(mat) {
   };
 }
 
-/** 25 × 200 mm round-bottomed tube with a solvent `liquid` and a corked paper clip (see header). */
+/** 25 × 200 mm round-bottomed tube with a solvent `liquid` and a corked paper clip (see header).
+ *  capacity (mL to the rim), radius (inner), height; r is the outer radius. anchors.top is the
+ *  mouth (mouth kept too), floor, seat. */
 export function makeChromaTube(mat, { solvent = 1.2, liquidColor = 0xeef0d8 } = {}) {
   const { r, h, wall } = TUBE, ri = r - wall;
   const g = new THREE.Group();
@@ -291,8 +293,8 @@ export function makeChromaTube(mat, { solvent = 1.2, liquidColor = 0xeef0d8 } = 
   cork.group.position.set(0, CORK.seat, 0);
   g.add(cork.group);
   return {
-    group: g, glass, liquid, cork, r, h,
-    anchors: { mouth: V3(0, h, 0), floor: V3(0, wall, 0), seat: V3(0, CORK.seat, 0) },
+    group: g, glass, liquid, cork, r, h, capacity: liquid.volumeAt(liquid.max), radius: ri, height: h,
+    anchors: { top: V3(0, h, 0), mouth: V3(0, h, 0), floor: V3(0, wall, 0), seat: V3(0, CORK.seat, 0) },
   };
 }
 

@@ -2,9 +2,9 @@
  * chemical spill kit. drawBiohazard() is the printed symbol, to the published construction.
  *
  *   const e = makeEyewash(mat);  e.setActive(1);
- *   const s = makeSharpsBin(mat);  s.setLid(1);
+ *   const s = makeSharpsBin(mat);  s.setOpen(1);
  *   const b = makeBiohazardBag(mat);  b.setFill(0.4);
- *   const k = makeSpillKit(mat);  k.setLid(1);
+ *   const k = makeSpillKit(mat);  k.setOpen(1);
  *
  * Origin: centre of the base. All face +z. */
 import * as THREE from 'three';
@@ -171,7 +171,7 @@ export function makeEyewash(mat, { color = toLinear('#3fae64') } = {}) {
 /** Broken-glass disposal box, 30 × 30 × 38 cm of corrugated card on a powder-coated steel stand
  *  (stand cm tall, default 20): a clear poly liner folded over the rim, four top flaps, BROKEN
  *  GLASS printed on the front and sides.
- *  setFlaps(0..1)   0 closed flat, 1 folded open down the outside (default)
+ *  setOpen(0..1)    the flaps, 0 closed flat, 1 folded open down the outside (default); open reads it back
  *  anchors.top (centre of the opening), floor (inside, on the liner) */
 export function makeBrokenGlassBox(mat, { stand = 20, color = toLinear('#c99a5e'), frame = toLinear('#4f7b9e') } = {}) {
   const g = new THREE.Group(), W = 30, D = 30, H = 38, TH = 0.45, Y0 = stand + 0.7;
@@ -236,18 +236,19 @@ export function makeBrokenGlassBox(mat, { stand = 20, color = toLinear('#c99a5e'
     flaps.push(hinge);
   });
   const api = {
-    group: g, flaps,
+    group: g, flaps, open: 1,
     anchors: { top: V3(0, TOP, 0), floor: V3(0, Y0 + 0.6, 0) },
-    setFlaps(k) { flaps.forEach((h, i) => { h.rotation.x = lerp(-Math.PI / 2, i < 2 ? 1.2 : 1.4, clamp(k)); }); return this; },
+    setOpen(k) { this.open = clamp(k); flaps.forEach((h, i) => { h.rotation.x = lerp(-Math.PI / 2, i < 2 ? 1.2 : 1.4, this.open); }); return this; },
+    setFlaps(k) { return this.setOpen(k); },   // alias, removed after migration
   };
-  api.setFlaps(1);
+  api.setOpen(1);
   return api;
 }
 
 /** Sharps container, 1 gallon: a red polypropylene body 22 × 13.5 cm at the foot, 25 cm with the
  *  lid; the lid has a needle aperture under a hinged flap, the front a printed biohazard label
  *  and fill line.
- *  setLid(0..1)    the aperture flap, shut to 110° open
+ *  setOpen(0..1)   the aperture flap, shut to 110° open; open reads it back
  *  anchors.top     the aperture; floor, inside */
 export function makeSharpsBin(mat, { color = toLinear('#d93a34') } = {}) {
   const g = new THREE.Group(), W0 = 22, D0 = 13.5, W1 = 24, D1 = 15, R = 2.2, H = 21;
@@ -299,11 +300,13 @@ export function makeSharpsBin(mat, { color = toLinear('#d93a34') } = {}) {
   fl.rotation.x = tilt; fl.position.set(0, fy, fr + 0.03); fl.renderOrder = 5; fl.userData.noSketch = true; g.add(fl);
 
   const api = {
-    group: g, flap: hinge, lid: 0,
+    group: g, flap: hinge, open: 0,
+    get lid() { return this.open; },   // alias, removed after migration
     anchors: { top: V3(0, LT, AZ), floor: V3(0, 0.62, 0) },
-    setLid(k) { this.lid = clamp(k); hinge.rotation.x = -1.92 * this.lid; return this; },
+    setOpen(k) { this.open = clamp(k); hinge.rotation.x = -1.92 * this.open; return this; },
+    setLid(k) { return this.setOpen(k); },   // alias, removed after migration
   };
-  api.setLid(0);
+  api.setOpen(0);
   return api;
 }
 
@@ -407,7 +410,7 @@ export function makeBiohazardBag(mat, { color = toLinear('#ee7a35') } = {}) {
 /** Chemical spill kit in a 20 L safety-yellow pail, 30 cm across, 36 cm tall: a stacking-ribbed
  *  body, a lid with a tear strip, a wire bail laid back, a printed SPILL KIT label; inside,
  *  grey absorbent pillows and a stack of white pads.
- *  setLid(0..1)    lifts the lid and tips it back off the rim
+ *  setOpen(0..1)   lifts the lid and tips it back off the rim; open reads it back
  *  anchors.top     centre of the rim; floor, on top of the contents */
 export function makeSpillKit(mat, { color = toLinear('#f3c531') } = {}) {
   const g = new THREE.Group();
@@ -457,13 +460,14 @@ export function makeSpillKit(mat, { color = toLinear('#f3c531') } = {}) {
   const api = {
     group: g, lid, open: 0,
     anchors: { top: V3(0, RIM, 0), floor: V3(0, 32, 0) },
-    setLid(k) {
+    setLid(k) { return this.setOpen(k); },   // alias, removed after migration
+    setOpen(k) {
       this.open = clamp(k);
       lid.position.set(0, PY + 0.4 * ss(0, 0.15, this.open), PZ);
       lid.rotation.x = -1.8 * ss(0.05, 1, this.open);
       return this;
     },
   };
-  api.setLid(0);
+  api.setOpen(0);
   return api;
 }

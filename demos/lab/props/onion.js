@@ -6,7 +6,7 @@
  *   onion.tip               // the last ~5 mm of one root, a Group of its own: cut it free with
  *                           // scene.attach(onion.tip)
  *   onion.anchors.cut       // where the scalpel cuts (local)
- *   onion.setTip(color, k)  // tint the tip toward a colour: the acid clears it, the stain darkens it
+ *   onion.setStain(color, k) // tint the tip toward a colour: the acid clears it, the stain darkens it
  */
 import * as THREE from 'three';
 import { V2, V3 } from '../core/math.js';
@@ -100,13 +100,15 @@ export function makeOnion(mat, { seed = 11, roots: N = 19 } = {}) {
     radius: 0.555 * S,
     /** Tint the tip: k of the way from its own colour to `color` (the end, the meristem, goes
      *  all the way; the side, older cells, three quarters). opacity eases toward `alpha`. */
-    setTip(color, k, alpha = 1) {
+    setStain(color, k, alpha = 1) {
       tmp.set(color);
       tipSide.color.copy(side0).lerp(tmp, k * 0.75);
       tipEnd.color.copy(end0).lerp(tmp, k);
       tipSide.opacity = tipEnd.opacity = 1 - (1 - alpha) * k;
     },
-    /** Make the current tint the tip's own colour, so the next setTip starts from here. */
-    holdTip() { side0.copy(tipSide.color); end0.copy(tipEnd.color); },
+    /** Make the current tint the tip's own colour, so the next setStain starts from here. */
+    holdStain() { side0.copy(tipSide.color); end0.copy(tipEnd.color); },
+    setTip(color, k, alpha) { this.setStain(color, k, alpha); },   // alias, removed after migration
+    holdTip() { this.holdStain(); },   // alias, removed after migration
   };
 }

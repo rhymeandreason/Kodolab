@@ -271,10 +271,11 @@ export function makeLightBox(mat, { color = toLinear('#68b5c6') } = {}) {
  *  a round power base with its cord. Water window on the front (+z) with MIN / 0.5 / 1.0 / 1.5 / MAX
  *  marks read from the jug's own volume table; spout toward +x, handle toward -x.
  *  liquid           core/liquid.js: setVolume(mL) 0 to 1700
- *  setLid(0..1)     the lid on its hinge by the handle; its button sits on the handle top
+ *  setOpen(0..1)    the lid on its hinge by the handle, its button on the handle top; open reads it back
+ *  capacity         1700 mL; radius, height: the jug's inner radius at the rim and the rim height, cm
  *  setOn(on)        the rocker under the handle and its orange light
  *  setBoil(0..1)    bubbles in the water and steam out of the spout and lid
- *  anchors          spout (the beak's tip), top (the lid opening), switch */
+ *  anchors          spout (the beak's tip), top (the lid opening), floor, switch */
 export function makeKettle(mat, { color = toLinear('#7cc4ad') } = {}) {
   const g = new THREE.Group(), BH = 2.2, Y0 = BH + 0.05;
   const trim = mat.make.solid(color, 0.4), dark = mat.make.solid(toLinear('#2a2f36'), 0.5);
@@ -378,13 +379,15 @@ export function makeKettle(mat, { color = toLinear('#7cc4ad') } = {}) {
   const steam = makeSteam(mat, jug, { count: 22, radius: 0.7, rise: 9, seed: 11 });
   const bubbles = makeBubbles(mat, jug, { count: 36, radius: 2.6, size: [0.08, 0.2], speed: [0.9, 1.5] });
   const api = {
-    group: g, liquid, lid: 0, on: false, boil: 0,
+    group: g, liquid, open: 0, on: false, boil: 0, capacity: 1700, radius: rIn(20.6), height: Y0 + 20.8,
+    get lid() { return this.open; },   // alias, removed after migration
     anchors: { top: V3(0, Y0 + 20.9, 0), spout: spoutP.clone().add(V3(0, Y0, 0)), switch: V3(-9.9, Y0 + 4.6, 0), floor: V3(0, Y0 + FLOOR, 0) },
-    setLid(k) { this.lid = clamp(k); lidPivot.rotation.z = 1.45 * this.lid; return this; },
+    setOpen(k) { this.open = clamp(k); lidPivot.rotation.z = 1.45 * this.open; return this; },
+    setLid(k) { return this.setOpen(k); },   // alias, removed after migration
     setOn(on) { this.on = !!on; rocker.rotation.z = on ? 0.35 : 0; light.set(on ? 1 : 0, g); return this; },
     setBoil(k) { this.boil = clamp(k); return this; },
   };
-  api.setLid(0); api.setOn(false);
+  api.setOpen(0); api.setOn(false);
   ticker(btn, () => {
     const t = performance.now() / 1000, b = api.boil;
     steam.set(b, t, spoutP.x - 0.6, spoutP.y, 0);

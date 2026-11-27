@@ -105,8 +105,10 @@ export function makeSupportRing(mat, { r = 5, wire = 0.3 } = {}) {
  *  (three-finger) clamp, two fingers above and below on +z against one on -z; prongs 2 is a test-tube
  *  clamp. jaw = the jaw's radius when open flat, reach = how far the rod runs along +x, lining 'vinyl'
  *  or 'cork'. The rod sits at z = 2.1 beside the stand rod, so anchors.jaw (the jaw centre) is off the
- *  stand's xz plane by that much. setGrip(0..1) closes the fingers from wide open until the tips meet. */
-export function makeUtilityClamp(mat, { prongs = 3, jaw = 2.6, reach = 12, lining = 'vinyl', grip = 0 } = {}) {
+ *  stand's xz plane by that much. setOpen(0..1) opens the fingers from tips meeting (0) to wide open
+ *  (1, the default, opts open); open reads it back. */
+export function makeUtilityClamp(mat, { prongs = 3, jaw = 2.6, reach = 12, lining = 'vinyl', open = 1, grip } = {}) {
+  if (grip !== undefined) open = 1 - grip;   // alias, removed after migration
   const g = new THREE.Group();
   const off = 2.1;
   g.add(bossHead(mat, off));
@@ -163,17 +165,20 @@ export function makeUtilityClamp(mat, { prongs = 3, jaw = 2.6, reach = 12, linin
   const sr = cork ? 0.4 : 0.33, tx = cx + R * Math.cos(0.45) - (reach + 0.9), tz = R * Math.sin(0.45) - 0.55;
   const shut = Math.atan2(tz, tx) - Math.asin(Math.min(1, sr / Math.hypot(tx, tz)));
   const api = {
-    group: g, grip: 0,
+    group: g, open: 1,
+    get grip() { return 1 - api.open; },   // alias, removed after migration
     anchors: { jaw: V3(cx, 0, off) },
-    /** 0 = fingers wide open, 1 = closed until the tips meet. */
-    setGrip(k) {
-      api.grip = k = clamp(k);
-      const a = lerp(0.42, -shut, k);
+    /** 0 = closed until the tips meet, 1 = fingers wide open. */
+    setOpen(k) {
+      api.open = clamp(k);
+      const shutK = 1 - api.open, a = lerp(0.42, -shut, shutK);
       sides[1].rotation.y = -a; sides[-1].rotation.y = a;
-      wing.rotation.z = k * Math.PI * 3;
+      wing.rotation.z = shutK * Math.PI * 3;
+      return api;
     },
+    setGrip(k) { return api.setOpen(1 - clamp(k)); },   // alias, removed after migration
   };
-  api.setGrip(grip);
+  api.setOpen(open);
   return api;
 }
 

@@ -3,7 +3,7 @@
  * left as bare biscuit, as fired porcelain is where it stood in the kiln.
  *
  *   const c = makeCrucible(mat, { size: 15 });         // 15 or 30 mL
- *   c.setLid(0.4); c.setFill(0.3); c.setFillColor('#3f7fd6');
+ *   c.setOpen(0.4); c.setFill(0.3); c.setFillColor('#3f7fd6');
  *   const tri = makeClayTriangle(mat);                 // sits on makeSupportRing({ r: 5 })
  *   tri.group.position.copy(ring.anchors.top); ring.group.add(tri.group);
  *   tri.seat(c);                                       // wedges the crucible into the tubes
@@ -11,6 +11,7 @@
  *   const b = makeBuchnerFunnel(mat, { size: 90, paper: true });
  *   filterFlask.mount(b);                              // the rubber cone seats in the neck
  *
+ * Crucible, dish and funnel have capacity (mL) and height (rim).
  * Origins: centre of the base, except the triangle (centre, on the plane its wire legs rest on,
  * so its tubes dip 0.25 cm below it inside the ring) and the Büchner funnel (the stem tip).
  */
@@ -71,10 +72,11 @@ function mark(r0, r1, y0, y1, text, center = 0) {
 // base outer radius, height, wall (cm)
 const CRUCIBLE = { 15: [1.75, 1.0, 2.9, 0.18], 30: [2.0, 1.3, 3.6, 0.2] };
 
-/** High-form porcelain crucible, size 15 or 30 mL, with its lid. setLid(0..1) lifts the lid and
+/** High-form porcelain crucible, size 15 or 30 mL, with its lid. setOpen(0..1) lifts the lid and
  *  tilts it off the rim; setFill(0..1) a powder up to that fraction of the depth, setFillColor(hex).
- *  outerR(y) is the outer radius at local y (makeClayTriangle's seat uses it). anchors top, floor, center. */
-export function makeCrucible(mat, { size = 15, lid = 0, fill = 0, fillColor = '#4b8fdc' } = {}) {
+ *  outerR(y) is the outer radius at local y (makeClayTriangle's seat uses it). anchors top, floor, center.
+ *  open (option and property) is the lid's state. */
+export function makeCrucible(mat, { size = 15, lid, open = lid ?? 0, fill = 0, fillColor = '#4b8fdc' } = {}) { // lid: alias, removed after migration
   if (!CRUCIBLE[size]) size = 15;
   const [rt, rb, H, t] = CRUCIBLE[size];
   const g = new THREE.Group(), gl = glaze(mat), bis = biscuit(mat);
@@ -105,16 +107,19 @@ export function makeCrucible(mat, { size = 15, lid = 0, fill = 0, fillColor = '#
   const depth = H - fl;
 
   const api = {
-    group: g, size, lid: 0, fill: 0,
+    group: g, size, capacity: size, height: H, open: 0, fill: 0,
+    get lid() { return this.open; }, // alias, removed after migration
     anchors: { top: V3(0, H, 0), floor: V3(0, fl, 0), center: V3(0, H / 2, 0) },
     outerR(y) { return y < Y0 + 0.14 ? rb : rAt(outerSide, y); },
     /** 0 seated, 1 lifted 2.5 cm and tipped back off the rim. */
-    setLid(k) {
-      api.lid = k = clamp(k);
+    setOpen(k) {
+      api.open = k = clamp(k);
       lidPivot.rotation.z = k * 0.55;
       lidPivot.position.y = H + 0.04 + k * 2.2;
       lidPivot.position.x = -rl - k * 0.6;
+      return api;
     },
+    setLid(k) { return api.setOpen(k); }, // alias, removed after migration
     setLidOn(on) { lidPivot.visible = on; },
     /** Powder up to fraction k of the inner depth. */
     setFill(k) {
@@ -129,7 +134,7 @@ export function makeCrucible(mat, { size = 15, lid = 0, fill = 0, fillColor = '#
     },
     setFillColor(hex) { paint(g, pm, (m) => m.color.set(toLinear(hex))); },
   };
-  api.setLid(lid); api.setFill(fill);
+  api.setOpen(open); api.setFill(fill);
   return api;
 }
 
@@ -195,6 +200,7 @@ export function makeClayTriangle(mat, { ring = 5, tube = 4.6 } = {}) {
 // CoorsTek 66196 (60 x 24 mm, 35 mL) and 66201 (100 x 40 mm, 150 mL): rim outer radius, height,
 // foot radius, wall (cm)
 const DISH = { 60: [3.0, 2.4, 1.15, 0.2], 100: [5.0, 4.0, 1.9, 0.26] };
+const DISH_ML = { 60: 35, 100: 150 };
 
 /** Round-form evaporating dish with a pour spout (+x), size 60 or 100 mm across the rim.
  *  Glazed except the foot ring. liquid (core/liquid.js); anchors top, floor, spout. */
@@ -232,7 +238,7 @@ export function makeEvaporatingDish(mat, { size = 60, liquidColor = WATER } = {}
   g.add(mesh(spout(lathe(body, 96)), glaze(mat)), mesh(lathe(foot, 96), biscuit(mat)));
   const liquid = makeLiquid(mat, g, { wall: innerUp, inset: 0.02, lip: V3(R + sp, H, 0), color: liquidColor, opacity: 0.5 });
   return {
-    group: g, liquid, size,
+    group: g, liquid, size, capacity: DISH_ML[size], height: H,
     anchors: { top: V3(0, H, 0), floor: V3(0, innerUp[0][1], 0), spout: V3(R + sp, H + 0.1, 0) },
   };
 }
@@ -295,7 +301,7 @@ export function makeBuchnerFunnel(mat, { size = 90, paper = true, adapter = true
   }
   const liquid = makeLiquid(mat, g, { wall: [[Ri, yPlate + thick + 0.06], [Ri, yTop - 0.05]], inset: 0.03, color: liquidColor, opacity: 0.55 });
   return {
-    group: g, liquid, paper: disk, size,
+    group: g, liquid, paper: disk, size, capacity: mL, height: yTop,
     anchors: { top: V3(0, yTop, 0), floor: V3(0, yPlate + thick, 0), tip: V3(0, 0, 0), seat: V3(0, coneTop - cH / 2, 0) },
     seatY,
     setPaper(on) { disk.visible = !!on; },

@@ -2,7 +2,7 @@
  *
  *   const spec = makeSpectrophotometer(mat);   // origin at the centre of its base, display facing +Z
  *   spec.setReading({ nm: 605, mode: '%T', value: 42.3 });   // value null shows dashes
- *   spec.setLid(1);                            // 0 closed … 1 open on its hinge
+ *   spec.setOpen(1);                           // 0 closed … 1 open on its hinge; spec.open reads it
  *   cuv.group.position.copy(spec.anchors.well); spec.group.add(cuv.group);   // index mark toward +Z
  *
  *   const cuv = makeCuvette(mat, { label: '2' });   // origin at the lowest point of the bottom
@@ -148,7 +148,7 @@ function makeKnob(mat, { r, h, ridges = 30, color = toLinear('#23272e'), pointer
 }
 
 /** Benchtop visible spectrophotometer, 28 × 24 cm (see the header). setReading({ nm, mode, value })
- *  repaints the display; setLid(k) opens the sample lid. anchors.well is where a cuvette's origin
+ *  repaints the display; setOpen(k) opens the sample lid. anchors.well is where a cuvette's origin
  *  goes; anchors.lid the top of the closed lid. */
 export function makeSpectrophotometer(mat, { color = toLinear('#e5e7ea') } = {}) {
   const g = new THREE.Group();
@@ -342,7 +342,8 @@ export function makeSpectrophotometer(mat, { color = toLinear('#e5e7ea') } = {})
 
   let last = '';
   const api = {
-    group: g, lidPivot, knob, knobs, screen, lid: 0, reading: null,
+    group: g, lidPivot, knob, knobs, screen, open: 0, reading: null,
+    get lid() { return this.open; },   // alias, removed after migration
     anchors: { well: V3(WELL.x, 3.4, WELL.z), lid: V3(WELL.x, DECK + CT + LH, WELL.z), top: V3(0, DECK, -5.5) },
     /** { nm, mode: '%T' | 'Abs', value }: value null shows dashes. The wavelength knob follows nm. */
     setReading({ nm = 605, mode = '%T', value = null } = {}) {
@@ -355,11 +356,12 @@ export function makeSpectrophotometer(mat, { color = toLinear('#e5e7ea') } = {})
       ltex.needsUpdate = true;
     },
     /** 0 closed … 1 open on its hinge. */
-    setLid(k) { this.lid = clamp(k); lidPivot.rotation.x = -1.95 * this.lid; },
+    setOpen(k) { this.open = clamp(k); lidPivot.rotation.x = -1.95 * this.open; return this; },
+    setLid(k) { return this.setOpen(k); },   // alias, removed after migration
   };
   g.updateMatrixWorld(true);   // g is fresh at the origin, so panel's world space is g's local space
   api.anchors.screen = panel.localToWorld(V3(DXc, DYc, PZ));
-  api.setReading();
+  api.setReading(); api.setOpen(0);
   return api;
 }
 
@@ -498,7 +500,8 @@ function cuvettePrint(r, h, label) {
 }
 
 /** 13 × 100 mm round glass cuvette (see the header). Origin at the lowest point of the bottom.
- *  Other h, r make the chloroplast stock tube (15, 0.8). */
+ *  Other h, r make the chloroplast stock tube (15, 0.8); r is the outer radius. capacity (mL to the
+ *  rim), radius (inner), height. */
 export function makeCuvette(mat, { label, h = 10, r = 0.65, wall = 0.1, liquidColor = 0xeef4f8, opacity = 0.85, cloudColor = 0xd3dfc6 } = {}) {
   const g = new THREE.Group();
   const b = r * 0.5, ri = r - wall, bi = b * 0.78, floor = wall;
@@ -518,6 +521,7 @@ export function makeCuvette(mat, { label, h = 10, r = 0.65, wall = 0.1, liquidCo
   g.add(foil, film);
   return {
     group: g, glass, liquid, foil, film, r, h, label, foilK: 0, filmOn: false,
+    capacity: liquid.volumeAt(liquid.max), radius: ri, height: h,
     anchors: { top: V3(0, h, 0), floor: V3(0, floor, 0) },
     /** 0 bare … 1 wrapped to the rim in aluminium foil, from the bottom up. */
     setFoil(k) { this.foilK = clamp(k); u.uFoilTop.value = this.foilK * (h + 0.25) - (this.foilK < 1 ? 0.08 : 0); foil.visible = this.foilK > 0; },

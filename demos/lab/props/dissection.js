@@ -5,7 +5,7 @@
  *   const set = makeCorkBorerSet(mat);  set.setSpread(1);      // nested on end -> laid out in a row
  *   const ds = makeDepressionSlide(mat);  ds.setDrop(0.8);   // pond-water green by default
  *   const lp = makeLensPaper(mat);  lp.setPull(0.6);
- *   const oil = makeImmersionOil(mat);  oil.setCap(1);          // unscrewed, rod up with a drop on it
+ *   const oil = makeImmersionOil(mat);  oil.setOpen(1);          // unscrewed, rod up with a drop on it
  *
  * Origins: centre of the base, except the T-pin and the cork borers (the point / the cutting edge).
  * rrRing / rrLoft build rounded-rectangle trays, rims and domes; biobench.js uses them too. */
@@ -241,7 +241,7 @@ export function makeDepressionSlide(mat, { well = 1.6 } = {}) {
   g.add(drop);
   const yAt = (r) => y0 + T - h + (Rs - Math.sqrt(Rs * Rs - r * r));
   return {
-    group: g, drop,
+    group: g, drop, radius: a, capacity: Math.PI * h * h * (3 * Rs - h) / 3,   // the well, as a spherical cap
     anchors: { top: V3(0, y0 + T, 0), floor: V3(0, y0 + T - h, 0) },
     thickness: T + y0,
     setDrop(k, color) {
@@ -333,9 +333,9 @@ export function makeLensPaper(mat, { color = '#5fae9f' } = {}) {
 /* ------------------------------------------------------------------ immersion oil */
 
 /** Immersion oil, 10 mL amber glass bottle with a ribbed black screw cap whose glass applicator rod
- *  dips into the oil; label nD 1.515, Type A. setCap(0..1): 0..0.5 unscrews two turns, then the cap
- *  lifts 6 cm and the rod comes out with a drop on its tip. liquid (core/liquid.js), anchors.tip (the
- *  rod tip, follows the cap), top (the mouth). */
+ *  dips into the oil; label nD 1.515, Type A. setOpen(0..1): 0..0.5 unscrews two turns, then the cap
+ *  lifts 6 cm and the rod comes out with a drop on its tip; open reads it. liquid (core/liquid.js),
+ *  anchors.tip (the rod tip, follows the cap), top (the mouth), floor. */
 export function makeImmersionOil(mat, { color = '#2a8a9c', liquidColor = 0xf1dd9a } = {}) {
   const g = new THREE.Group();
   const R = 1.2, BODY = 3.4, NECK = 4.55, rn = 0.62;
@@ -378,10 +378,10 @@ export function makeImmersionOil(mat, { color = '#2a8a9c', liquidColor = 0xf1dd9
   g.add(cap);
   const tip = V3(0, capY - ROD, 0);
   return {
-    group: g, cap, liquid,
-    anchors: { tip, top: V3(0, NECK, 0) },
-    setCap(k) {
-      k = clamp(k);
+    group: g, cap, liquid, capacity: 10, radius: R - 0.1, height: NECK, open: 0,
+    anchors: { tip, top: V3(0, NECK, 0), floor: V3(0, 0.17, 0) },
+    setOpen(k) {
+      this.open = k = clamp(k);
       const turn = Math.min(1, k / 0.5), lift = smooth(clamp((k - 0.5) / 0.5));
       cap.rotation.y = turn * Math.PI * 4;
       cap.position.y = capY + turn * 0.48 + lift * 6;
@@ -389,5 +389,6 @@ export function makeImmersionOil(mat, { color = '#2a8a9c', liquidColor = 0xf1dd9
       bead.visible = lift > 0.6;
       tip.set(cap.position.x, cap.position.y - ROD - 0.1, 0);
     },
+    setCap(k) { this.setOpen(k); },   // alias, removed after migration
   };
 }

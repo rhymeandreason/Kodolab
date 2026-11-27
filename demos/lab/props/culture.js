@@ -2,7 +2,7 @@
  * colonies, a streak, a lawn, and colonies that glow green under UV light (GFP).
  *
  *   const p = makeAgarPlate(mat, { colonies: 42, seed: 3, glow: true });
- *   p.setLid(1);        // 0 closed … 1 lifted and tilted back
+ *   p.setOpen(1);       // 0 lid closed … 1 lifted and tilted back; p.open reads it
  *   p.setGrowth(0.6);   // colonies or lawn grow in, 0 … 1
  *   p.setGlow(1);       // UV fluorescence (only with glow: true)
  *   p.setWet(r, a);     // a drop of culture spread on the agar: radius cm, opacity
@@ -10,7 +10,8 @@
  * Origin at the centre of the base; anchors.floor is the agar surface. With no `d`, 8 cm
  * across and 0.9 cm tall (the plate the Ecoli lab was built on); d: 60 / 90 / 100 / 150 (mm)
  * is a real x15 plastic dish, lid OD = d, 4 mm of agar. Colonies keep their real size; where
- * they fall, the streak and the lawn scale with the plate.
+ * they fall, the streak and the lawn scale with the plate. capacity (mL in the base), radius (base
+ * inner) and height (base rim); R stays the base's outer radius.
  * The colony pattern is fixed by `seed` (core/random.js seeded()), so it is the
  * same on every rebuild. */
 import * as THREE from 'three';
@@ -132,9 +133,11 @@ export function makeAgarPlate(mat, { d, colonies = 0, streak = false, lawn = fal
   const api = {
     group: g, lid, colonies: pts.length,
     anchors: { floor: V3(0, AGAR_Y, 0), top: V3(0, TOP, 0) }, R, d,
-    growth: 0, glow: 0,
+    capacity: Math.round(Math.PI * (R - 0.075) ** 2 * (BH - FLOOR)), radius: R - 0.075, height: BH,
+    growth: 0, glow: 0, open: 0,
     /** 0 closed … 1 lid lifted 3 cm and tilted back. */
-    setLid(k) { lid.position.set(0, 3.1 * k, -3.1 * k); lid.rotation.x = -0.55 * k; },
+    setOpen(k) { this.open = k; lid.position.set(0, 3.1 * k, -3.1 * k); lid.rotation.x = -0.55 * k; return this; },
+    setLid(k) { return this.setOpen(k); }, // alias, removed after migration
     setGrowth(v) {
       this.growth = v;
       if (col) {
@@ -160,5 +163,6 @@ export function makeAgarPlate(mat, { d, colonies = 0, streak = false, lawn = fal
     setWet(r, a) { wet.visible = a > 0.005 && r > 0.01; wet.scale.setScalar(Math.max(0.01, r)); wet.material.opacity = a; },
   };
   api.setGrowth(streak ? 1 : 0);
+  api.setOpen(0);
   return api;
 }

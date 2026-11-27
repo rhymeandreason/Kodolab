@@ -298,7 +298,7 @@ export function makeParafilmRoll(mat, { color = '#dc6a5c' } = {}) {
 }
 
 /** Box of aluminium foil, 30.5 cm roll, lid open with the serrated edge, foil pulled over the front.
- *  setLid(0..1): 0 closed … 1 open. */
+ *  setOpen(0..1): 0 closed … 1 open; open reads it. */
 export function makeFoilRoll(mat) {
   const L = 32, S = 5.4, T = 0.12, g = new THREE.Group();
   const front = (x, w, h) => {
@@ -325,8 +325,12 @@ export function makeFoilRoll(mat) {
   const flap = mesh(new THREE.BoxGeometry(L + 0.1, 2.2, T), lm); flap.position.set(0, -1.1 + T, S + 0.08);
   const saw = mesh(new THREE.BoxGeometry(L - 1, 0.25, 0.03), mat.steel); saw.position.set(0, -2.2 + T, S + 0.15);
   lid.add(top, flap, saw);
-  const api = { group: g, lid, anchors: { top: V3(0, S, 0) }, setLid(k) { lid.rotation.x = -1.9 * k; roll.visible = sheetM.visible = k > 0.05; } };
-  api.setLid(1);
+  const api = {
+    group: g, lid, open: 0, anchors: { top: V3(0, S, 0) },
+    setOpen(k) { api.open = k; lid.rotation.x = -1.9 * k; roll.visible = sheetM.visible = k > 0.05; },
+    setLid(k) { return api.setOpen(k); },   // alias, removed after migration
+  };
+  api.setOpen(1);
   return api;
 }
 
@@ -366,9 +370,9 @@ export function phColor(pH) {
 }
 
 /** Vial of pH 1 to 14 indicator strips and its colour chart card, the card lying in front.
- *  color: the vial, cap: its cap. setOpen(0..1): 0 capped … 1 cap off beside it, strips showing. anchors.top = the vial mouth,
+ *  color: the vial, capColor: its cap. setOpen(0..1): 0 capped … 1 cap off beside it, strips showing; open reads it. anchors.top = the vial mouth,
  *  anchors.chart = the card centre; chart.swatch(pH) is a swatch's local point on the card. */
-export function makePhStrips(mat, { color = '#6f86d6', cap: capColor = color } = {}) {
+export function makePhStrips(mat, { color = '#6f86d6', cap: capOpt, capColor = capOpt ?? color } = {}) {   // cap: alias of capColor, removed after migration
   const VR = 1.55, VH = 7.2, g = new THREE.Group(), vial = new THREE.Group();
   vial.position.set(-3.4, 0, -1.8); g.add(vial);
   vial.add(mesh(lathe([[0, 0.015], [VR - 0.1, 0.015], [VR, 0.12], [VR, VH], [VR - 0.18, VH], [VR - 0.18, 0.3], [0, 0.3]], 40), mat.make.solid(toLinear(color), 0.45)));
@@ -411,8 +415,9 @@ export function makePhStrips(mat, { color = '#6f86d6', cap: capColor = color } =
   g.add(card);
   const chart = { group: card, swatch: (p) => { const [px, py] = sw(Math.round(clamp(p, 1, 14))); return V3(((px + 42) / 768 - 0.5) * CW, 0.03, ((py + 52) / 448 - 0.5) * CD); } };
   const api = {
-    group: g, vial, cap, chart, anchors: { top: V3(-3.4, VH, -1.8), chart: V3(1.6, 0.07, 2.2) },
+    group: g, vial, cap, chart, open: 0, anchors: { top: V3(-3.4, VH, -1.8), chart: V3(1.6, 0.07, 2.2) },
     setOpen(k) {
+      api.open = k;
       const o = k > 0.5;
       cap.position.set(o ? 3.6 : 0, o ? 2.015 : VH - 1.85, o ? -0.6 : 0);
       cap.rotation.x = o ? Math.PI : 0;
@@ -425,7 +430,7 @@ export function makePhStrips(mat, { color = '#6f86d6', cap: capColor = color } =
 }
 
 /** One pH indicator strip lying flat, 0.6 × 8 cm, the pad at +x. setPh(pH) colours the pad from
- *  PH_COLORS (null = dry paper). anchors.pad, anchors.end (the handling end). */
+ *  PH_COLORS (null = dry paper). anchors.tip (the pad), anchors.end (the handling end). */
 export function makePhStrip(mat, { pH = null } = {}) {
   const g = new THREE.Group();
   const strip = mesh(new THREE.BoxGeometry(8, 0.03, 0.6), mat.make.solid(toLinear('#fafaf8'), 0.6));
@@ -434,8 +439,9 @@ export function makePhStrip(mat, { pH = null } = {}) {
   const pad = mesh(new THREE.BoxGeometry(0.6, 0.06, 0.6), padMat);
   pad.position.set(3.6, 0.075, 0);
   g.add(strip, pad);
+  const PAD = V3(3.6, 0.11, 0);
   const api = {
-    group: g, pad, pH, anchors: { pad: V3(3.6, 0.11, 0), end: V3(-3.8, 0.05, 0) },
+    group: g, pad, pH, anchors: { tip: PAD, pad: PAD, end: V3(-3.8, 0.05, 0) },   // pad: alias, removed after migration
     setPh(p) { this.pH = p; const c = toLinear(phColor(p)); paint(g, padMat, (m) => m.color.setHex(c)); },
   };
   api.setPh(pH);

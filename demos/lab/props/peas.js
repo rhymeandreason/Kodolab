@@ -302,6 +302,7 @@ export function makePeaPod(mat, { peas = ['Y', 'Y', 'y', 'Y', 'Y', 'y'], seed = 
   const out = {
     group: g, anchors,
     get count() { return list.length; },
+    get open() { return st.o; },
     setGrowth(v) { st.g = clamp(v); pose(); },
     setDry(v) { st.d = clamp(v); pose(); },
     setOpen(v) { st.o = clamp(v); pose(); },

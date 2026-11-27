@@ -100,7 +100,7 @@ export function makeMortarPestle(mat, { contents = 'powder', color, amount = 0, 
   const pestle = { group: pg, anchors: { tip: V3(0, 0, 0), end: V3(0, 13, 0) } };
 
   const out = {
-    group: g, pestle, bed, chunks, state,
+    group: g, pestle, bed, chunks, state, radius: IN_R, height: IN_TOP + 0.15,
     anchors: { top: V3(0, IN_TOP + 0.15, 0), floor: V3(0, FLOOR, 0), spout: V3(5.6, 4.7, 0) },
     /** Fill, 0 empty … 1 about half the bowl's depth. */
     setContents(k) { state.amount = clamp(k); rebuild(); recolor(); },
@@ -179,7 +179,8 @@ export function makeWeighBoat(mat, { size = 'medium', color = toLinear('#e88ea4'
 
 /** Glass Pasteur pipette, 150 mm (or length 230), with a 2 mL rubber bulb ('red' or 'black').
  *  Origin at the tip, bulb up +y. setSqueeze(0..1) pinches the bulb; setFill(0..1, color?) draws
- *  liquid from the tip up the capillary into the body. anchors tip, end. */
+ *  liquid from the tip up the capillary into the body, f of the way to a few cm in (by length, not
+ *  volume); capacity is the mL that full column holds. anchors tip, end. */
 export function makePasteurPipette(mat, { length = 150, bulb = 'red', fluid = toLinear('#9ccbe8') } = {}) {
   const g = new THREE.Group();
   const cap = length >= 200 ? 14.5 : 6.5, top = length / 10;
@@ -200,6 +201,8 @@ export function makePasteurPipette(mat, { length = 150, bulb = 'red', fluid = to
   liq.renderOrder = 1; liq.userData.noHL = true;
   g.add(liq);
   const LMAX = cap + 4.5;
+  let capacity = 0;
+  for (let y = 0.025; y < LMAX; y += 0.05) capacity += Math.PI * rIn(y) ** 2 * 0.05;
 
   const rubber = mat.make.standard({ color: toLinear(bulb === 'black' ? '#26282b' : '#b5322b'), roughness: 0.55 });
   const by = top - 1.7;
@@ -210,7 +213,8 @@ export function makePasteurPipette(mat, { length = 150, bulb = 'red', fluid = to
   ball.add(mesh(lathe([[0.42, 0], [0.58, 0.25], [0.82, 0.8], [0.86, 1.5], [0.82, 2.3], [0.6, 2.9], [0.3, 3.2], [0.001, 3.26]], 36), rubber));
   g.add(neck, ball);
   const out = {
-    group: g, ball, liquid: liq, fill: 0, squeeze: 0,
+    group: g, ball, fluid: liq, fill: 0, squeeze: 0, capacity,
+    get liquid() { return liq; },   // alias, removed after migration
     anchors: { tip: V3(0, 0, 0), end: V3(0, by + 4.96, 0) },
     /** 0 relaxed … 1 pinched flat between finger and thumb. */
     setSqueeze(k) { out.squeeze = k; ball.scale.set(1 - 0.55 * k, 1 - 0.06 * k, 1 + 0.12 * k); },

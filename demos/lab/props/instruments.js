@@ -377,10 +377,10 @@ const BLOCKS = {
  *  setTemp(°C)      the block temperature shown; setSetpoint(°C) the target (to `max`, 150);
  *                   setHeat(0..1) is room temperature to the setpoint. HEAT lights while below it
  *  setTimer(s)      the countdown, mm:ss; null shows dashes. setPower(on) blanks the panel
- *  setLid(0..1)     0 closed, 1 open on its back hinge (default 1)
+ *  setOpen(0..1)    0 closed, 1 open on its back hinge (opts open, default 1); open reads it back
  *  setBlockOut(0..1) lifts the block clear of the well; or reparent block.group yourself
  *  anchors          top (block top, centre), screen, set, up, down, timer, lid (its front grip, closed) */
-export function makeHeatBlock(mat, { block: size = 1.5, color = toLinear('#a796d6'), setpoint = 37, max = 150, lid = size !== 15 } = {}) {
+export function makeHeatBlock(mat, { block: size = 1.5, color = toLinear('#a796d6'), setpoint = 37, max = 150, lid = size !== 15, open = 1 } = {}) {
   const B = BLOCKS[size] || BLOCKS[1.5];
   const g = new THREE.Group(), W = 18, FOOT = 0.4, TOP = 8.4, ZB = -13, ZD = 8.8, ZF = 12.7, WZ = -3;
   const BW = 12, BD = 9.6, HB = 5, PROUD = 0.3, BY = TOP + PROUD - HB, ROOM = 25;
@@ -492,10 +492,12 @@ export function makeHeatBlock(mat, { block: size = 1.5, color = toLinear('#a796d
   let last = '';
   const api = {
     group: g, block: blk, slots, lidPivot: pivot, size: BLOCKS[size] ? size : 1.5, pitch: [B.px, B.pz], cols: B.cols, rows: B.rows,
-    temp: ROOM, setpoint, timer: null, power: true, heat: 0, lid: lid ? 1 : 0, blockOut: 0,
+    temp: ROOM, setpoint, timer: null, power: true, heat: 0, open: lid ? open : 0, blockOut: 0,
+    get lid() { return this.open; },   // alias, removed after migration
     anchors: { top: V3(0, TOP + PROUD, WZ), screen: face.at(scr.mesh.position.clone().setZ(0.3)), set: keyAt.SET, up: keyAt['▲'], down: keyAt['▼'], timer: keyAt.TIMER, lid: grip },
     seat(tube, i) { blk.add(tube.group); tube.group.position.copy(local[i]); tube.group.rotation.set(0, 0, 0); return tube; },
-    setLid(k) { this.lid = clamp(k); pivot.rotation.x = -1.9 * this.lid; return this; },
+    setOpen(k) { this.open = clamp(k); pivot.rotation.x = -1.9 * this.open; return this; },
+    setLid(k) { return this.setOpen(k); },   // alias, removed after migration
     setBlockOut(k) { this.blockOut = clamp(k); blk.position.y = BY + this.blockOut * (HB + 1.5); return this; },
     setHeat(k) { return this.setTemp(ROOM + clamp(k) * (this.setpoint - ROOM)); },
     setSetpoint(t) { this.setpoint = clamp(t, 0, max); return this.setTemp(this.temp); },
@@ -527,6 +529,6 @@ export function makeHeatBlock(mat, { block: size = 1.5, color = toLinear('#a796d
       return this;
     },
   };
-  api.setLid(api.lid); api.setTemp(ROOM);
+  api.setOpen(api.open); api.setTemp(ROOM);
   return api;
 }

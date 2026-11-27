@@ -187,10 +187,10 @@ export function makeProbe(mat, { handle = 'wood', color = toLinear('#d33b3b') } 
 const INKS = { black: '#202226', red: '#d22a2a', blue: '#2453c8', green: '#1d9a4c' };
 
 /** Fine-point permanent marker, 13.6 cm capped, lying flat with the clip up. Origin at the felt tip,
- *  barrel along -z. ink: 'black' | 'red' | 'blue' | 'green' or a hex; it colours the tip, cap and end.
- *  setCap(on, post): on covers the tip; off with post true pushes the cap onto the back end, off
- *  without lays it beside the marker. anchors.tip, end. */
-export function makeMarker(mat, { ink = 'black', cap = true } = {}) {
+ *  barrel along -z. ink: 'black' | 'red' | 'blue' | 'green' or a hex; it colours the tip, cap and end. open: starts uncapped.
+ *  setOpen(k, post): k < 0.5 covers the tip; open with post true pushes the cap onto the back end,
+ *  open without lays it beside the marker; open reads 0 or 1. anchors.tip, end. */
+export function makeMarker(mat, { ink = 'black', open, cap = true } = {}) {   // cap: alias of !open, removed after migration
   const g = new THREE.Group(), R = 0.55, CR = 0.63, y = CR + 0.015;
   const inkC = toLinear(INKS[ink] || ink);
   const inkM = mat.make.physical({ color: inkC, roughness: 0.35, clearcoat: 0.6 });
@@ -214,22 +214,25 @@ export function makeMarker(mat, { ink = 'black', cap = true } = {}) {
   capG.add(clip, clipRoot, clipBead);
   g.add(capG);
   const out = {
-    group: g, cap: capG, capOn: true, posted: false,
+    group: g, cap: capG, open: 0, posted: false,
+    get capOn() { return !out.open; },   // alias, removed after migration
     anchors: { tip: V3(0, y, 0), end: V3(0, y, -12.55) },
-    setCap(on, post = false) {
-      out.capOn = !!on; out.posted = !on && !!post;
+    setOpen(k, post = false) {
+      const on = k < 0.5;
+      out.open = on ? 0 : 1; out.posted = !on && !!post;
       capG.rotation.set(0, 0, 0);
       if (on) capG.position.set(0, y, 0.3);
       else if (post) { capG.rotation.y = Math.PI; capG.position.set(0, y, -12.55 - 0.25 - 4.8 + 2.2); }
       else capG.position.set(1.7, y, 0.8);
     },
+    setCap(on, post) { out.setOpen(on ? 0 : 1, post); },   // alias, removed after migration
   };
-  out.setCap(cap);
+  out.setOpen(open ?? (cap ? 0 : 1));
   return out;
 }
 
 /** Cotton swab, 15 cm, lying flat. Origin at the end of the cotton tip, stick along -z.
- *  stick 'wood' (sterile birch, default) or 'plastic' (in color). setPayload(color | null) stains the tip. */
+ *  stick 'wood' (sterile birch, default) or 'plastic' (in color). setStain(color | null, k = 1) stains the tip. */
 export function makeSwab(mat, { stick = 'wood', color = toLinear('#6aa8de') } = {}) {
   const g = new THREE.Group(), CR = 0.27, y = CR + 0.015, L = 15;
   const prof = spline([[0.001, 0], [0.16, 0.05], [0.25, 0.25], [CR, 0.7], [0.26, 1.2], [0.2, 1.6], [0.13, 1.85]], 24).map(([r, u]) => [r, u]);
@@ -252,22 +255,24 @@ export function makeSwab(mat, { stick = 'wood', color = toLinear('#6aa8de') } = 
   const sr = plastic ? 0.1 : 0.115;
   g.add(cotton, axial([[sr, 0.5], [sr, L - 0.05], [sr * 0.7, L], [0, L + 0.01]], stickM, y, 12));
   const out = {
-    group: g, cotton, payload: null,
+    group: g, cotton, stain: null,
+    get payload() { return out.stain; },   // alias, removed after migration
     anchors: { tip: V3(0, y, 0.0), end: V3(0, y, -L) },
-    /** Stain the front of the tip with a colour, or null for clean cotton. */
-    setPayload(c) {
-      out.payload = c;
+    /** Stain the front of the tip k of the way to a colour, or null for clean cotton. */
+    setStain(c, k = 1) {
+      out.stain = c;
       const p = c == null ? null : new THREE.Color(c), tmp = new THREE.Color();
       for (let i = 0; i < pos.count; i++) {
         const u = -pos.getZ(i);
-        const w = p ? clamp(1.25 - u / 0.9) * (0.75 + 0.25 * hash3(pos.getX(i).toFixed(3), u.toFixed(3), 1)) : 0;
+        const w = p ? k * clamp(1.25 - u / 0.9) * (0.75 + 0.25 * hash3(pos.getX(i).toFixed(3), u.toFixed(3), 1)) : 0;
         tmp.copy(base).lerp(p || base, w);
         col[i * 3] = tmp.r; col[i * 3 + 1] = tmp.g; col[i * 3 + 2] = tmp.b;
       }
       geo.attributes.color.needsUpdate = true;
     },
+    setPayload(c) { out.setStain(c); },   // alias, removed after migration
   };
-  out.setPayload(null);
+  out.setStain(null);
   return out;
 }
 

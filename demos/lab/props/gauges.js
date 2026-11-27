@@ -4,7 +4,7 @@
  *   const ns = makeSpringScale(mat, { size: 10 });  ns.setForce(4.2);   // hangs from anchors.top
  *   const ks = makeKitchenScale(mat);  ks.setMass(250);  ks.tare();  ks.setUnit('oz');
  *   const sw = makeStopwatch(mat);  sw.setTime(83.47);  sw.setPress('start', 1);
- *   const cal = makeCaliper(mat);  cal.setOpen(23.5);   // mm between the outside jaws
+ *   const cal = makeCaliper(mat);  cal.setGap(23.5);   // mm between the outside jaws
  *   const lens = makeHandLens(mat, { size: 75 });
  *
  * Origins: centre of the base, except the spring scale (the top of its ring's inside, where a
@@ -240,7 +240,7 @@ export function makeStopwatch(mat, { color = toLinear('#5fb3c9') } = {}) {
  *  it, a lock screw on top, and the depth rod sliding out of the beam's far end.
  *  Origin on the bench under the fixed outside jaw's measuring face, at the beam's lower edge; the
  *  beam runs +x.
- *  setOpen(mm)   0 to 150: the slider, roller, depth rod and readout follow
+ *  setGap(mm)    0 to 150: the slider, roller, depth rod and readout follow; gap reads it back
  *  zero()        the readout zeroes at the current opening;  setUnit('mm' | 'in')
  *  anchors       center (between the outside jaw faces, follows), end (depth rod tip, follows), screen */
 export function makeCaliper(mat, { color = toLinear('#e8c15a') } = {}) {
@@ -268,7 +268,7 @@ export function makeCaliper(mat, { color = toLinear('#e8c15a') } = {}) {
   });
   scale.mesh.material.transparent = true; scale.mesh.position.set((BEAM - 0.5) / 2 - 0.25, 1.28, 0.615); F.add(scale.mesh);
 
-  // slider: built at open = 0, then moved along x
+  // slider: built at gap = 0, then moved along x
   const S = new THREE.Group(); F.add(S);
   S.add(ext([[0, 0.02], [0, -3.6], [0.15, -4.0], [1.1, -3.2], [1.7, -0.6], [2.2, -0.3], [2.2, 0.02]], 0.25, 0.6, steel));
   S.add(ext([[0, 1.45], [0, 2.9], [-0.12, 3.15], [-0.3, 3.15], [-0.95, 1.9], [-0.95, 1.45]], 0.43, 0.62, steel));
@@ -297,27 +297,29 @@ export function makeCaliper(mat, { color = toLinear('#e8c15a') } = {}) {
   lock.position.set(5.6, 2.15, 0.42); S.add(lock);
   const rodL = BEAM - 7.3, rod = mesh(new THREE.BoxGeometry(rodL, 0.3, 0.1), steel); rod.position.set(7.3 + rodL / 2, 0.8, 0.19); S.add(rod);
 
-  let open = 0, zeroAt = 0, unit = 'mm', last = '';
+  let gap = 0, zeroAt = 0, unit = 'mm', last = '';
   const draw = () => {
-    const v = (open - zeroAt) / (unit === 'in' ? 25.4 : 1), str = unit === 'in' ? v.toFixed(4) : v.toFixed(2), key = str + unit;
+    const v = (gap - zeroAt) / (unit === 'in' ? 25.4 : 1), str = unit === 'in' ? v.toFixed(4) : v.toFixed(2), key = str + unit;
     if (key === last) return;
     last = key;
     lcd(scr, str, unit === 'in' ? '8.8888' : '888.88', { unit, size: 0.62, right: 0.8, base: 0.8 });
   };
   const at = (x, y, z) => V3(x, z - 0.1, -y);   // face-frame point → prop space
   const api = {
-    group: g, slider: S, open: 0,
+    group: g, slider: S, gap: 0,
+    get open() { return this.gap; },   // alias, removed after migration
     anchors: { center: at(0, -2, 0.42), end: at(BEAM, 0.8, 0.19), screen: at(3.9, 1.25, 1.6) },
-    setOpen(mm) {
-      open = clamp(mm, 0, MAX); this.open = open;
-      S.position.x = open / 10; roller.rotation.y = -open / 10 / 0.55;
-      this.anchors.center.x = open / 20; this.anchors.end.x = BEAM + open / 10;
+    setGap(mm) {
+      gap = clamp(mm, 0, MAX); this.gap = gap;
+      S.position.x = gap / 10; roller.rotation.y = -gap / 10 / 0.55;
+      this.anchors.center.x = gap / 20; this.anchors.end.x = BEAM + gap / 10;
       draw(); return this;
     },
-    zero() { zeroAt = open; draw(); return this; },
+    setOpen(mm) { return this.setGap(mm); },   // alias, removed after migration
+    zero() { zeroAt = gap; draw(); return this; },
     setUnit(u) { unit = u === 'in' ? 'in' : 'mm'; draw(); return this; },
   };
-  api.setOpen(0);
+  api.setGap(0);
   return api;
 }
 

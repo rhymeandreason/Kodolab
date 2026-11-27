@@ -3,7 +3,7 @@
  *
  *   const pp = makePipettePump(mat, { size: 10 });  pp.setWheel(0.6);  pp.setRelease(1);
  *   const tp = makeTransferPipette(mat);  tp.setVolume(0.75);  tp.setSqueeze(1);
- *   const v = makeLitmusVial(mat, { color: 'red' });  v.setCap(1);
+ *   const v = makeLitmusVial(mat, { color: 'red' });  v.setOpen(1);
  *   const s = makeLitmusStrip(mat, { color: 'red' });  s.setWet(1);           // red turns blue (base)
  *   s.setWet(1, 'acid');                                                      // red stays red, wet
  *
@@ -107,7 +107,7 @@ const T_MARKS = [0.25, 0.5, 0.75, 1];
 /** Graduated transfer pipette, polyethylene, after the Samco ones: size 'large' (default, 15.5 cm,
  *  3.5 mL bulb draw) or 'small' (14 cm, 2.1 mL). One moulded piece: a long stem tapering to the tip,
  *  raised rings at 0.25, 0.5, 0.75 and 1 mL with their numbers, and the bulb. Origin at the tip, bulb up +y.
- *  setVolume(mL)    liquid drawn up from the tip, to the bulb draw; liquid is core/liquid.js
+ *  setVolume(mL)    liquid drawn up from the tip, to the bulb draw (capacity); liquid is core/liquid.js
  *  setColor(c)      the liquid's colour
  *  setSqueeze(0..1) dents the bulb between finger and thumb
  *  anchors          tip, end (bulb top) */
@@ -147,7 +147,8 @@ export function makeTransferPipette(mat, { size = 'large', color = toLinear('#4f
 
   const pos = bulbGeo.attributes.position;
   const api = {
-    group: g, liquid, bulb, squeeze: 0, max: P.draw,
+    group: g, liquid, bulb, squeeze: 0, capacity: P.draw,
+    get max() { return this.capacity; }, // alias, removed after migration
     anchors: { tip: V3(0, 0, 0), end: V3(0, S + 0.3 + BL, 0) },
     setVolume(mL) { liquid.setVolume(clamp(mL, 0, P.draw)); return this; },
     setColor(c) { liquid.setColor(c); return this; },
@@ -170,7 +171,8 @@ const LITMUS_WET = { red: '#b8435f', blue: '#3f57ae' };
 /** Vial of litmus paper, 100 strips, 2.6 × 7.6 cm: a clear plastic vial with a screw neck, the
  *  bundle of strips inside, a reagent label, a ribbed screw cap. color 'red' (default) or 'blue'
  *  sets the paper and the cap.
- *  setCap(0..1)   0 screwed on … 1 lifted off and set upside down beside the vial (+x)
+ *  setOpen(0..1)  0 screwed on … 1 lifted off and set upside down beside the vial (+x); open reads it
+ *  capacity       mL inside the vial; height, the rim
  *  anchors        top (the opening), floor */
 export function makeLitmusVial(mat, { color = 'red' } = {}) {
   const c = LITMUS[color] ? color : 'red', g = new THREE.Group(), R = 1.25, NECK = 6.1, TOP = 6.95;
@@ -204,9 +206,9 @@ export function makeLitmusVial(mat, { color = 'red' } = {}) {
   g.add(cap);
   const up = V3(0, NECK - 0.05, 0), lifted = V3(0, TOP + 1.6, 0), down = V3(R + 2.3, CH + 0.02, 0);
   const api = {
-    group: g, cap, strips, open: 0,
+    group: g, cap, strips, open: 0, capacity: Math.round(Math.PI * (R - 0.17) ** 2 * (TOP - 0.27)), height: TOP,
     anchors: { top: V3(0, TOP, 0), floor: V3(0, 0.27, 0) },
-    setCap(k) {
+    setOpen(k) {
       this.open = clamp(k);
       const a = ph(this.open, 0, 0.35), b = ph(this.open, 0.35, 1);
       cap.position.copy(up).lerp(lifted, a).lerp(down, b);
@@ -214,8 +216,9 @@ export function makeLitmusVial(mat, { color = 'red' } = {}) {
       cap.rotation.z = -Math.PI * b; cap.rotation.y = this.open * 4;
       return this;
     },
+    setCap(k) { return this.setOpen(k); }, // alias, removed after migration
   };
-  api.setCap(0);
+  api.setOpen(0);
   return api;
 }
 

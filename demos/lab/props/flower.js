@@ -272,6 +272,7 @@ export function makePeaFlower(mat, { seed = 1 } = {}) {
   pose();
   return {
     group: g, anchors,
+    get open() { return st.open; },
     setOpen: set('open'), setKeelOpen: set('keel'), setAnthers: set('anthers'),
     setPollen: set('pollen'), setShed: set('shed'), setWither: set('wither'),
     /** How many anthers are left: round(a * 10). */
