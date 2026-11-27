@@ -1,31 +1,39 @@
-/* Cell scale: a strawberry fruit cell, its breakdown, and the DNA released from it. Ported from the original Strawberry lab
- * (/Strawberry/js/cell.js); sim-local. Everything is a pure function of the
- * experiment clock t (0..6, one unit per original step), so the lesson can
- * replay and scrub it. */
+/* Cell scale: a strawberry fruit cell, its breakdown, and the DNA released from it. Ported from
+ * the original Strawberry lab (/Strawberry/js/cell.js).
+ *
+ * A scene (lab/scene-level.js's header has the contract): the lab hosts it as a zoom level, a card
+ * as CardStage.mountScene (cell-card.html). One param, t, the experiment clock (0..6, one unit per
+ * original step): what is drawn is a function of t and the scene's own clock, which only moves
+ * idle motion (wall shake, drifting organelles, a slow turn of the DNA rope), so a host can replay
+ * and scrub it. text is the lab's levels.cell block. */
 import * as THREE from 'three';
-import { LIGHT } from '../core/three-compat.js';
 import { cueAt } from '../lesson.js';
-import { T as TEXT } from '../text.js';
-import { C, V, ph, win, clamp, lerp, rng, linear, easeOut, randDir, fibSphere, makeGlass, makeDissolve, makeTexture, dotTexture, mergeColored } from './util.js';
+import { C, V, ph, win, clamp, lerp, rng, linear, easeOut, randDir, fibSphere, makeGlass, makeDissolve, makeTexture, dotTexture } from './util.js';
+
+export const DEFAULTS = { t: 0 };
+export const camera = { fov: 38, near: 0.1, far: 300, minDist: 5, maxDist: 42 };
+export const lighting = { hemi: [0xffffff, 0xdfe7ee, 0.75], key: [0xffffff, 0.85, [-8, 14, 12]], back: [0xfff0f4, 0.45, [10, -6, -12]] };
+/* one per stage of the procedure: whole, mash, lyse (soap and salt), filter, precipitate, spool */
+export const views = {
+  whole: { pos: [5, 7, 25], target: [0, 0, 0] },
+  mash: { pos: [6, 8, 30], target: [0, 0, 0] },
+  lyse: { pos: [2, 5, 23], target: [-0.5, 0.3, 0] },
+  filter: { pos: [3, 6, 25], target: [0, 0, 0] },
+  precipitate: { pos: [2, 3, 15], target: [0, 0, 0] },
+  spool: { pos: [6, 4, 16], target: [0, 0, 0] },
+};
 
 const phys = (c, o) => new THREE.MeshPhysicalMaterial(Object.assign({ color: C(c), roughness: 0.4, metalness: 0 }, o || {}));
 
-export function createCell(env) {
-  const TX = TEXT.levels.cell;
-  const scene = new THREE.Scene();
-  scene.environment = env;
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xdfe7ee, 0.75 * LIGHT));
-  const key = new THREE.DirectionalLight(0xffffff, 0.85 * LIGHT);
-  key.position.set(-8, 14, 12);
-  scene.add(key);
-  const back = new THREE.DirectionalLight(0xfff0f4, 0.45 * LIGHT);
-  back.position.set(10, -6, -12);
-  scene.add(back);
+export function create(_THREE, root, _camera, { params, text } = {}) {
+  const TX = text;
+  const P = { ...DEFAULTS, ...params };
+  let time = 0;
 
   const R = rng(21);
   const RAD = V(6.2, 5.2, 5.0);
   const dot = dotTexture();
-  const tmp = V(), tmp2 = V(), tmpM = new THREE.Matrix4(), tmpQ = new THREE.Quaternion(), tmpS = V();
+  const tmp = V(), tmpM = new THREE.Matrix4(), tmpQ = new THREE.Quaternion(), tmpS = V();
   const pointsMat = (color, size, opacity) => new THREE.PointsMaterial({
     color: C(color), size, map: dot, transparent: true, opacity, depthWrite: false, sizeAttenuation: true,
   });
@@ -41,7 +49,7 @@ export function createCell(env) {
   const ghostNuc = phys('#a99cf2', { transparent: true, opacity: 0.25, depthWrite: false });
   const neighbors = [];
   const nbRoot = new THREE.Group();
-  scene.add(nbRoot);
+  root.add(nbRoot);
   [[12.9, 0.6, -1], [-12.9, -0.4, -1.5], [0.4, 10.9, -1.2], [-0.6, -10.9, -1], [11.8, 10.2, -3], [-11.6, -10.0, -2.5], [12.0, -9.8, -2.2], [-12.4, 9.9, -2.8], [0, 0, -10.8]].forEach((p, i) => {
     const g = new THREE.Group();
     const shell = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 28), ghostMat);
@@ -73,7 +81,7 @@ export function createCell(env) {
   const wallMat = makeGlass({ color: '#9fd49a', opacity: 0.16, rim: 0.5, roughness: 0.45, env: 0.6 });
   wallMat.map = wallTex;
   const wall = new THREE.Group();
-  scene.add(wall);
+  root.add(wall);
   const patches = [];
   const NP = 8, NT = 6;
   for (let i = 0; i < NP; i++) {
@@ -110,13 +118,13 @@ export function createCell(env) {
   const membrane = new THREE.Mesh(new THREE.SphereGeometry(1, 72, 48), memMat);
   membrane.scale.copy(RAD).multiplyScalar(0.95);
   membrane.renderOrder = 3;
-  scene.add(membrane);
+  root.add(membrane);
 
   // micelles (membrane fragments)
   const MIC = 180;
   const micelles = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 10, 8), phys('#f6a5b8', { roughness: 0.35, clearcoat: 0.5 }), MIC);
   micelles.frustumCulled = false;
-  scene.add(micelles);
+  root.add(micelles);
   const micData = [];
   for (let i = 0; i < MIC; i++) {
     const d = randDir(R);
@@ -131,7 +139,7 @@ export function createCell(env) {
   cytoGeo.setAttribute('position', new THREE.Float32BufferAttribute(cp, 3));
   const cytoMat = pointsMat('#e3a8b6', 0.16, 0.5);
   const cyto = new THREE.Points(cytoGeo, cytoMat);
-  scene.add(cyto);
+  root.add(cyto);
 
   /* ---------- vacuole + pigment ---------- */
   const VAC = V(1.4, -0.4, 0.2);
@@ -152,7 +160,7 @@ export function createCell(env) {
   vacuole.position.copy(VAC);
   vacuole.scale.set(3.0, 2.9, 2.7);
   vacuole.renderOrder = 2;
-  scene.add(vacuole);
+  root.add(vacuole);
   const pigGeo = new THREE.BufferGeometry();
   const pp = [];
   for (let i = 0; i < 650; i++) { const d = randDir(R).multiplyScalar(Math.cbrt(R()) * 2.6); pp.push(d.x, d.y, d.z); }
@@ -160,7 +168,7 @@ export function createCell(env) {
   const pigMat = pointsMat('#e0244a', 0.13, 0.75);
   const pigment = new THREE.Points(pigGeo, pigMat);
   pigment.position.copy(VAC);
-  scene.add(pigment);
+  root.add(pigment);
 
   /* ---------- nucleus ---------- */
   const N0 = V(-2.4, 0.9, 0.6), NR = 1.75;
@@ -170,7 +178,7 @@ export function createCell(env) {
   const envelope = new THREE.Mesh(new THREE.SphereGeometry(NR, 56, 40), envMat);
   envelope.position.copy(N0);
   envelope.renderOrder = 2;
-  scene.add(envelope);
+  root.add(envelope);
   const PORES = 64;
   const poreMat = phys('#7f6ee6', { transparent: true, opacity: 0.8, roughness: 0.4 });
   const pores = new THREE.InstancedMesh(new THREE.TorusGeometry(0.11, 0.035, 6, 14), poreMat, PORES);
@@ -184,10 +192,10 @@ export function createCell(env) {
       pores.setMatrixAt(i, o.matrix);
     }
   }
-  scene.add(pores);
+  root.add(pores);
   const nucleolus = new THREE.Mesh(new THREE.SphereGeometry(0.55, 24, 16), phys('#6f5bd6', { roughness: 0.5, transparent: true, opacity: 0.9 }));
   nucleolus.position.copy(N0).add(V(0.5, 0.35, 0.3));
-  scene.add(nucleolus);
+  root.add(nucleolus);
 
   /* ---------- chromatin / DNA strands (morph: packed → released → clumped → rope) ---------- */
   const chromMat = new THREE.MeshPhysicalMaterial({
@@ -195,7 +203,7 @@ export function createCell(env) {
     emissive: new THREE.Color(0x000000),
   });
   const chromGroup = new THREE.Group();
-  scene.add(chromGroup);
+  root.add(chromGroup);
   const strands = [];
   const ropeA = V(-3.8, -1.3, 0.6), ropeB = V(3.8, 1.5, -0.6);
   const ropeAxis = ropeB.clone().sub(ropeA).normalize();
@@ -250,12 +258,13 @@ export function createCell(env) {
     const home = placeOrg();
     m.position.copy(home);
     m.rotation.set(R() * 3, R() * 3, R() * 3);
-    scene.add(m);
+    root.add(m);
     organelles.push({ m, home, sc, dir: home.clone().normalize(), rot: m.rotation.clone(), sweep: V(22 + R() * 8, (R() - 0.5) * 8, (R() - 0.5) * 6), sd: R() * 0.3, isP });
   }
 
-  /* ---------- update ---------- */
-  function update(t, time) {
+  /* ---------- draw: t from params, time the scene's own clock ---------- */
+  function draw() {
+    const t = P.t;
     // neighbours drift away as tissue is mashed
     const nb = ph(t, 1.15, 1.75);
     neighbors.forEach((n) => n.g.position.copy(n.home).addScaledVector(n.dir, nb * 9));
@@ -349,50 +358,44 @@ export function createCell(env) {
     chromGroup.rotation.y += Math.sin(time * 0.25) * 0.06 * r1;
   }
 
-  /* ---------- labels / interactives / views ---------- */
-  const labels = [
-    { key: 'wall', ...TX.labels.wall, anchor: () => wallLabelPatch.mesh.position.clone(), show: (t) => t < 1.3 },
-    { key: 'membrane', ...TX.labels.membrane, anchor: () => V(0, -RAD.y * 0.95, RAD.z * 0.25), show: (t) => t < 2.1 },
-    { key: 'nucleus', ...TX.labels.nucleus, anchor: () => N0.clone().add(V(0, NR, 0)), show: (t) => t < 2.35 },
-    { key: 'vacuole', ...TX.labels.vacuole, anchor: () => VAC.clone().add(V(0.8, 2.6, 0.5)), show: (t) => t < 2.05 },
-    { key: 'plastid', ...TX.labels.plastid, anchor: () => organelles[0].m.position.clone(), show: (t) => t < 1.0 },
-    { key: 'brokenWall', ...TX.labels.brokenWall, anchor: () => patches[NT * 2 + 2].mesh.position.clone(), show: (t) => t >= 1.75 && t < 2.1 },
-    { key: 'micelles', ...TX.labels.micelles, anchor: () => micelles.localToWorld(tmp2.setFromMatrixPosition(getInst(micelles, 3))), show: (t) => t >= 2.5 && t < 3.1 },
-    { key: 'released', ...TX.labels.released, anchor: () => chromGroup.localToWorld(relPts[2].clone()), show: (t) => t >= 2.85 && t < 4.25 },
-    { key: 'debris', ...TX.labels.debris, anchor: () => patches[NT * 6 + 3].mesh.position.clone(), show: (t) => t >= 3.04 && t < 3.25 },
-    { key: 'clump', ...TX.labels.clump, anchor: () => V(0, 1.7, 0), show: (t) => t >= 4.7 && t < 5.25 },
-    { key: 'fibres', ...TX.labels.fibres, anchor: () => chromGroup.localToWorld(ropeB.clone().lerp(ropeA, 0.2)), show: (t) => t >= 5.65 },
-  ];
+  /* ---------- anchors, library, pick, cues ---------- */
+  const w = (v) => root.localToWorld(v);
   const _m4 = new THREE.Matrix4();
-  function getInst(mesh, i) { mesh.getMatrixAt(i, _m4); return _m4; }
-
-  const interactives = [
-    { root: chromGroup, priority: 3, info: (t) => ({ ...TX.info[t < 2.4 ? 'chromatin' : t < 4.3 ? 'freed' : 'precipitated'], dive: 'mol' }) },
-    { root: envelope, priority: 2, info: () => ({ ...TX.info.nucleus, dive: 'mol' }) },
-    { root: nucleolus, priority: 2, info: () => ({ ...TX.info.nucleolus, dive: 'mol' }) },
-    { root: vacuole, priority: 1, info: () => TX.info.vacuole },
-    { root: membrane, priority: 0, info: () => ({ ...TX.info.membrane, dive: 'mol' }) },
-    { root: wall, priority: 0, info: () => TX.info.wall },
-    { root: micelles, priority: 1, info: () => ({ ...TX.info.micelles, dive: 'mol' }) },
+  const instPos = (mesh, i) => { mesh.getMatrixAt(i, _m4); return V().setFromMatrixPosition(_m4); };
+  /* a part not on stage answers null; each window is the stretch of t its tag is up. f gives a
+     point in root's space; world: f already gives a world point */
+  const during = (a, b, f, world = false) => () => (P.t >= a && P.t < b ? (world ? f() : w(f())) : null);
+  const anchors = {
+    wall: during(-Infinity, 1.3, () => wallLabelPatch.mesh.position.clone()),
+    membrane: during(-Infinity, 2.1, () => V(0, -RAD.y * 0.95, RAD.z * 0.25)),
+    nucleus: during(-Infinity, 2.35, () => N0.clone().add(V(0, NR, 0))),
+    vacuole: during(-Infinity, 2.05, () => VAC.clone().add(V(0.8, 2.6, 0.5))),
+    plastid: during(-Infinity, 1.0, () => organelles[0].m.position.clone()),
+    brokenWall: during(1.75, 2.1, () => patches[NT * 2 + 2].mesh.position.clone()),
+    micelles: during(2.5, 3.1, () => micelles.localToWorld(instPos(micelles, 3)), true),
+    released: during(2.85, 4.25, () => chromGroup.localToWorld(relPts[2].clone()), true),
+    debris: during(3.04, 3.25, () => patches[NT * 6 + 3].mesh.position.clone()),
+    clump: during(4.7, 5.25, () => V(0, 1.7, 0)),
+    fibres: during(5.65, Infinity, () => chromGroup.localToWorld(ropeB.clone().lerp(ropeA, 0.2)), true),
+  };
+  /* name → { text, sub, title, card }: the tag, and the card a click opens */
+  const L = TX.labels, I = TX.info, library = {};
+  for (const k of new Set([...Object.keys(L), ...Object.keys(I)])) {
+    library[k] = { text: L[k] && L[k].text, sub: L[k] && L[k].sub, title: I[k] && I[k].title, card: I[k] && I[k].text };
+  }
+  const pick = [
+    { root: chromGroup, priority: 3, name: () => (P.t < 2.4 ? 'chromatin' : P.t < 4.3 ? 'freed' : 'precipitated') },
+    { root: envelope, priority: 2, name: 'nucleus' },
+    { root: nucleolus, priority: 2, name: 'nucleolus' },
+    { root: vacuole, priority: 1, name: 'vacuole' },
+    { root: membrane, priority: 0, name: 'membrane' },
+    { root: wall, priority: 0, name: 'wall' },
+    { root: micelles, priority: 1, name: 'micelles' },
+    ...organelles.map((o) => ({ root: o.m, priority: 1, name: o.isP ? 'chromoplast' : 'mitochondrion' })),
   ];
-  organelles.forEach((o) => interactives.push({ root: o.m, priority: 1, info: () => TX.info[o.isP ? 'chromoplast' : 'mitochondrion'] }));
 
-  const views = [
-    { pos: V(5, 7, 25), target: V(0, 0, 0) },
-    { pos: V(6, 8, 30), target: V(0, 0, 0) },
-    { pos: V(2, 5, 23), target: V(-0.5, 0.3, 0) },
-    { pos: V(3, 6, 25), target: V(0, 0, 0) },
-    { pos: V(2, 3, 15), target: V(0, 0, 0) },
-    { pos: V(6, 4, 16), target: V(0, 0, 0) },
-  ];
-
-  const legend = [
-    { c: '#9fd49a', l: TX.legend.wall }, { c: '#f39bb0', l: TX.legend.membrane }, { c: '#9d8df1', l: TX.legend.nucleus },
-    { c: '#6a4cf0', l: TX.legend.dna }, { c: '#e2445f', l: TX.legend.vacuole }, { c: '#ff8c42', l: TX.legend.plastids },
-  ];
-
-  /* Watch's caption at this level; times match the labels' windows above */
-  const CUES = [   // [t, caption key in text.js, label key it points at]
+  /* Watch's caption at this level; times match the anchors' windows above */
+  const CUES = [   // [t, caption key in text.js, anchor it points at]
     [0, 'cell', 'wall'], [0.45, 'nucleus', 'nucleus'], [0.9, 'vacuole', 'vacuole'],
     [1.28, 'mash', 'wall'], [1.75, 'separate', 'brokenWall'],
     [2.0, 'soap', 'membrane'], [2.15, 'burst', 'nucleus'], [2.5, 'micelles', 'micelles'], [2.85, 'spill', 'released'],
@@ -400,7 +403,15 @@ export function createCell(env) {
     [4.0, 'invisible', 'released'], [4.7, 'clump', 'clump'],
     [5.0, 'threads', null], [5.65, 'twirl', 'fibres'],
   ].map(([t, k, mark]) => [t, { text: TX.cues[k], mark }]);
-  const cue = (t) => cueAt(CUES, t);
 
-  return { scene, update, labels, interactives, views, legend, cue, minDist: 5, maxDist: 42, fov: 38, near: 0.1, far: 300 };
+  const listeners = { frame: [] };
+  draw();
+  return {
+    set(next) { Object.assign(P, next); draw(); return this; },
+    step(dt) { time += dt; draw(); for (const fn of listeners.frame) fn(P, dt); },
+    state: () => ({ params: { ...P }, time }),
+    on(ev, fn) { (listeners[ev] = listeners[ev] || []).push(fn); return () => { const l = listeners[ev], i = l.indexOf(fn); if (i >= 0) l.splice(i, 1); }; },
+    anchors, library, pick, views, view: 'whole',
+    cue: () => cueAt(CUES, P.t),
+  };
 }

@@ -76,7 +76,8 @@ export default {
     ['bag.setPuff', ['puff', 'squish*0.035 + mix*0.02']],
     ['bag.liquid.setFraction', 'bagLevel'],
     ['bag.liquid.setColor', 'mixColor("#c8284a", "#ec7891", ramp(2.22, 2.55))'],
-    ['berry.scale', ['(1 + 0.5*mash + 0.15*squish)*gone', '(1 - 0.6*mash - 0.2*squish)*gone', '(1 + 0.5*mash + 0.15*squish)*gone']],
+    ['berry.setSquash', ['0.6*mash + 0.2*squish', '0.5*mash + 0.15*squish']],
+    ['berry.scale', 'gone'],
     ['berry.visible', 'gone > 0.01'],
     ['bag.setFoam', 'win(2.4, 2.65, 3.05, 3.25)'],
     ['beaker.liquid.setLevel', '(0.04 + 0.7*(1 - bufferDrain)) * 8.2'],
@@ -92,8 +93,7 @@ export default {
     ['pulp.frame', []],
     { turn: 'skewer', axis: [0, 1, 0], by: '(t > 5.9) * sin(time*0.8)*0.4' },   // it keeps turning slowly once the DNA is out
     { follow: 'dna', of: 'skewer', when: 't >= 5.3', rot: 'wind' },
-    ['dna.set', ['appear', 'wind', 'time']],
-    ['dna.glob.material.opacity', '0.55*ramp(5.45, 5.78)'],
+    ['dna.set', ['appear', 'wind', 'time', 'ramp(5.45, 5.78)']],
     { stream: 'buffer', color: 0xbfe2f5, from: 'beaker.spout', toY: 'y("bag") + 1.4', width: '0.28*stageWin(pourBuffer, "flow", -0.03, 0.01, -0.02, 0.02)' },
     { stream: 'bag', color: 0xd9466a, from: 'bag.spout', toY: 'levelY("funnel", 0) + max(0.3, funnelLevel*3.65)', width: '0.34*stageWin(pourBag, "flow", -0.03, 0.01, -0.02, 0.02)' },
     { stream: 'alcohol', color: 0xe5f3ff, from: 'bottle.neck', toY: 'levelY("tube", alcTop)', width: '0.12*stageWin(pourAlcohol, "flow", -0.03, 0.01, -0.02, 0.02)' },
@@ -177,8 +177,9 @@ export default {
     { key: 'skewer', anchor: [0, 7.5, 0] },
     { key: 'soap' }, { key: 'salt' }, { key: 'tube' }, { key: 'cup' }, { key: 'ice' }, { key: 'bowl' },
   ],
+  // each level's scene is synced to the clock; its views follow the beats
   levels: [
-    { key: 'cell', world: 'cell', bg: '#e9f2ee' },
-    { key: 'mol', world: 'mol', bg: '#eceaf6' },
+    { key: 'cell', scene: 'cell', params: { t: 't' }, views: ['whole', 'mash', 'lyse', 'filter', 'precipitate', 'spool'], bg: '#e9f2ee' },
+    { key: 'mol', scene: 'mol', params: { t: 't' }, views: ['whole', 'mash', 'lyse', 'filter', 'precipitate', 'spool'], bg: '#eceaf6' },
   ],
 };

@@ -3,6 +3,7 @@
  *
  *   const s = makeStrawberry(mat, { seed: 5, calyx: true });
  *   s.anchors.top            // where the calyx sits (local space)
+ *   s.setSquash(flat, spread) // pressed flat about its centre: height × (1 − flat), width × (1 + spread)
  *   const c = makeCalyx(mat, { seed: 6 });    // a loose calyx, origin at its attach point
  *
  * Origin: the strawberry's TIP (it stands on its point), axis +y, 4 cm long.
@@ -15,7 +16,8 @@
  * two layers, then winds up on a skewer into a glossy glob.
  *
  *   const dna = makeDnaPrecipitate(mat);
- *   dna.set(appear, wind, time)   // appear 0..1 (strands form), wind 0..1 (spooled), time = s (slow spin)
+ *   dna.set(appear, wind, time, glob)   // appear 0..1 (strands form), wind 0..1 (spooled), time = s (slow
+ *                                       // spin), glob 0..1 the glossy wound mass (default: follows wind)
  *
  * Its origin is the centre of the clump (about 2 cm tall, 2 cm wide). When wound it
  * stretches up along +y, so parent it to the skewer's tip to spool it.
@@ -134,10 +136,16 @@ export function makeStrawberry(mat, { seed = 5, calyx = false } = {}) {
   const r = seeded(seed);
   const p = [r() * 6, r() * 6];
   const g = new THREE.Group();
+  /* squash pivots about the centre: its axis x is the side the berry lies on, up once laid down
+     with Q(0, 0, π/2) as above */
+  const flesh = new THREE.Group();
+  flesh.position.y = BH / 2;
+  g.add(flesh);
   const body = mesh(berryGeometry(p), mat.make.physical({
     color: 0xffffff, vertexColors: true, roughness: 0.66, clearcoat: 0.08, clearcoatRoughness: 0.7, envMapIntensity: 0.45,
   }));
-  g.add(body);
+  body.position.y = -BH / 2;
+  flesh.add(body);
   const count = 150;
   const seeds = new THREE.InstancedMesh(SEED_GEO, mat.make.standard({ color: lin('#e8bf45'), roughness: 0.6 }), count);
   seeds.castShadow = true;
@@ -156,14 +164,18 @@ export function makeStrawberry(mat, { seed = 5, calyx = false } = {}) {
     d.updateMatrix();
     seeds.setMatrixAt(i, d.matrix);
   }
-  g.add(seeds);
+  seeds.position.y = -BH / 2;
+  flesh.add(seeds);
   let cx = null;
   if (calyx) {
     cx = makeCalyx(mat, { seed: seed + 1 });
-    cx.group.position.y = CALYX_Y;
-    g.add(cx.group);
+    cx.group.position.y = CALYX_Y - BH / 2;
+    flesh.add(cx.group);
   }
-  return { group: g, body, calyx: cx, height: BH, radius: BR, anchors: { tip: V3(0, 0, 0), top: V3(0, CALYX_Y, 0), center: V3(0, BH / 2, 0) } };
+  return {
+    group: g, body, calyx: cx, height: BH, radius: BR, anchors: { tip: V3(0, 0, 0), top: V3(0, CALYX_Y, 0), center: V3(0, BH / 2, 0) },
+    setSquash(flat = 0, spread = 0) { flesh.scale.set(1 - flat, 1 + spread, 1 + spread); },
+  };
 }
 
 /** Strawberry seeds, for pulp: the shared seed geometry and a material. */
@@ -234,12 +246,12 @@ export function makeDnaPrecipitate(mat, { strands: count = 18, seed = 1234 } = {
   return {
     group: g, strands, glob, cloud,
     anchors: { top: V3(0, 1.6, 0) },
-    set(appear, wind, time = 0) {
+    set(appear, wind, time = 0, globK = clamp((wind - 0.35) / 0.55)) {
       g.visible = appear > 0.001;
       g.scale.set(1, 0.45 + 0.55 * appear, 1);
       strandMat.opacity = 0.92 * appear;
       strands.forEach((s, i) => { s.morphTargetInfluences[0] = clamp(wind * 1.2 - (i % 4) * 0.05); });
-      glob.material.opacity = 0.55 * clamp((wind - 0.35) / 0.55);
+      glob.material.opacity = 0.55 * globK;
       cloudMat.opacity = 0.55 * appear * (1 - wind);
       cloud.scale.set(1 - 0.75 * wind, 1, 1 - 0.75 * wind);
       cloud.rotation.y = time * 0.15;
