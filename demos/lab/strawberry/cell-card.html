@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en" data-lab-theme="rose">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Strawberry levels bench</title>
+  <script src="../page.js" data-text="text.js"></script>
+  <script src="../../lib/palette.js"></script>
+  <script src="../../kit/nucleic.js"></script>
+  <script src="../../kit/duplex.js"></script>
+  <link rel="stylesheet" href="../../css/annotate.css">
+  <style>
+    body { margin: 0; background: #f4f1ee; font: 13px/1.45 system-ui; }
+    .wrap { display: grid; grid-template-columns: 260px 1fr; gap: 16px; padding: 16px; height: 100vh; box-sizing: border-box; }
+    .ctl { background: #fff; border-radius: 12px; padding: 12px; }
+    .ctl label { display: grid; grid-template-columns: 64px 1fr 36px; gap: 6px; align-items: center; margin: 6px 0; }
+    .ctl .cue { margin-top: 10px; color: #666; }
+    .ctl button { margin: 4px 4px 0 0; }
+    .card { position: relative; background: #edf0f5; border-radius: 16px; overflow: hidden; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="ctl" id="ctl"></section>
+    <div class="card" id="card"></div>
+  </div>
+  <script type="module">
+    /* Strawberry's cell and molecule scenes (cell.js, molecule.js) in a card, with no lab around
+       them: the scene contract's second host (lab/scene-level.js's header). ?level=mol for the
+       molecules. t is the procedure clock the lab syncs them to. */
+    import { loadClassic } from '../kit.js';
+    import { T } from '../lab.js';
+    import * as Cell from './cell.js';
+    import * as Molecule from './molecule.js';
+
+    const key = new URLSearchParams(location.search).get('level') === 'mol' ? 'mol' : 'cell';
+    const X = key === 'mol' ? Molecule : Cell;
+    await loadClassic(['../lib/molecules.js', '../lib/scene.js', '../lib/annotate.js', '../kit/card-stage.js']);
+    const c = CardStage.mountScene(document.getElementById('card'), X, { t: 0 }, { text: T.levels[key] });
+
+    const ctl = document.getElementById('ctl');
+    ctl.innerHTML = `
+      <div>${['cell', 'mol'].map((k) => `<a href="?level=${k}">${T.levels[k].name}</a>`).join(' · ')}</div>
+      <label>t<input type="range" min="0" max="6" step="0.01" value="0" data-k="t"><span id="tv">0</span></label>
+      <div>${Object.keys(X.views).map((v) => `<button data-view="${v}">${v}</button>`).join('')}</div>
+      <div class="cue" id="cue"></div>`;
+    ctl.addEventListener('input', (e) => {
+      if (e.target.dataset.k !== 't') return;
+      c.set({ t: +e.target.value });
+      document.getElementById('tv').textContent = (+e.target.value).toFixed(2);
+    });
+    ctl.addEventListener('click', (e) => { if (e.target.dataset.view) c.lookAt(e.target.dataset.view); });
+    c.on('frame', () => { const q = c.cue(); document.getElementById('cue').innerHTML = q ? q.text : ''; });
+    window.CARD = c;
+  </script>
+</body>
+</html>

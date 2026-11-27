@@ -4,7 +4,7 @@
  * it. strawberry/lab-spec.js is the worked example.
  *
  *   import { runLab } from '../spec.js';
- *   runLab(SPEC, { local: { pulp: makePulp, cell: createCell } });   // the whole page
+ *   runLab(SPEC, { local: { pulp: makePulp, cell: CellScene } });     // the whole page
  *   const B = buildBench(SPEC, mat, root, local);                       // or just the bench
  *   B.pose(t); B.tick(t, time); B.props.bag; B.q('puff')
  *
@@ -62,7 +62,11 @@
  *   phases: [{ key, steps: [ids] }]  T.phases[key]
  *   targets: [{ key, obj, anchor, ringShape, ringPlane, ringAround, group }]   T.objects[key];
  *                                    group: more prop ids that click as this one
- *   levels: [{ key, world, bg }]     world: a key of `local`, built with stage.env and posed from t
+ *   levels: [{ key, scene, params, views, bg }]   scene: a key of `local` holding a scene module
+ *                                    (scene-level.js's contract), text T.levels[key]. params:
+ *                                    { param: expr }, the bench's state fed to the scene's set()
+ *                                    every frame; { t: 't' } syncs it to the clock. views: one of
+ *                                    the scene's views per beat
  *   complete: { view, dur, icon }
  *
  * POINTS: [x, y, z] in bench space; 'id' or 'id.anchor', a prop's origin or anchor in the world;
@@ -92,19 +96,18 @@
  *   2. The clock is still typed where no verb owns it. Step ends (`run` to, clicks), each act's
  *      `len`, and state curves no act stands for (the squeezes, the bag's puff, the foam, the
  *      winding) are clock numbers; a squeeze or a wait as a verb would give them stages to key off.
- *   3. Reaching into a prop. 'dna.glob.material.opacity' overrides what dna.set() works out, and
- *      the berry's squash is its raw scale: neither prop has a setter for what the lab shows.
- *   4. A soft container's shape is not its contents. The bag's puff is a typed curve, so its pour
+ *   3. A soft container's shape is not its contents. The bag's puff is a typed curve, so its pour
  *      takes flowEase to look as if the bag folds up as it empties.
- *   5. attach holds to the end of the clock: letting go (back to the bench, into another prop) is
+ *   4. attach holds to the end of the clock: letting go (back to the bench, into another prop) is
  *      not offered, and while held the prop hovers, lifts and lights with its host.
- *   6. Bespoke systems stay code, named: the pulp is a `local` prop posed by bind and frame entries.
- *   7. Levels bind the clock only. Cell and molecule are worlds of t with a view per beat, not
- *      scenes with params (scene-level.js), so no state reaches them but t.
- *   8. drops and pipette are not offered: their options nest points the runner does not convert. */
+ *   5. Bespoke systems stay code, named: the pulp is a `local` prop posed by bind and frame entries.
+ *   6. Strawberry's levels take t alone. Cell and molecule are scenes now, but each draws every
+ *      stage from t's windows, so a level bound to amounts (lysed, salted) would need them split.
+ *   7. drops and pipette are not offered: their options nest points the runner does not convert. */
 import * as THREE from 'three';
 import * as LAB from './lab.js';
 import { PROPS as CATALOG } from './props/catalog.js';
+import { levelFromScene } from './scene-level.js';
 
 const { clamp, lerp, ph, win, Ease, anim, newSession, disposeTree, toast, isInstant, fmt, T,
   createStage, createMaterials, createInteraction, createLesson, createFollowCam, cueAt, createZoom,
@@ -490,7 +493,9 @@ export function buildBench(spec, mat, root, local = {}) {
     frames.forEach((f) => f());
     drawEffects();
   }
-  return { pose, tick, props, point, q: env.q, acts: byName, volumes };
+  /** fn compiled by compile(), at the last pose and frame */
+  const value = (fn) => fn(env);
+  return { pose, tick, props, point, q: env.q, value, acts: byName, volumes };
 }
 
 /* ---------- the page ---------- */
@@ -506,8 +511,15 @@ export function runLab(spec, { local = {} } = {}) {
   let S = { t: 0, clicks: {} };
   let root = null, B = null, lesson, ix, follow;
   const beatOf = () => { const s = STEPS[lesson ? lesson.step : 0]; return s ? s.beat : lastBeat; };
+  const levelOf = (l) => {
+    const params = Object.entries(l.params || {}).map(([k, src]) => [k, compile(src)]);
+    return levelFromScene(local[l.scene], {
+      env: stage.env, text: T.levels[l.key], stepIds: l.views, view: (v) => v,
+      params: () => (B ? Object.fromEntries(params.map(([k, fn]) => [k, B.value(fn)])) : {}),
+    });
+  };
   const zoom = spec.levels && spec.levels.length ? createZoom(stage, {
-    levels: spec.levels.map((l) => ({ key: l.key, world: local[l.world](stage.env), name: T.levels[l.key].name, meta: T.levels[l.key].meta, bg: l.bg })),
+    levels: spec.levels.map((l) => ({ key: l.key, world: levelOf(l), name: T.levels[l.key].name, meta: T.levels[l.key].meta, bg: l.bg })),
     getT: () => S.t,
     getStep: beatOf,
   }) : null;

@@ -1,32 +1,40 @@
 /* Molecule scale: chromatin and free DNA, histones, a lipid bilayer, detergent micelles, Na+ ions, alcohol. 1 unit = 1 nm.
- * Sim-local. Poses are a function of the experiment clock t (0..6, one unit per
- * original step), so the lesson can replay and scrub it.
  *
  * DNA is kit/duplex.js drawn by kit/nucleic.js, and every colour is palette.js's,
- * so this view and the protein benches agree. strawberry-lab.html loads all three
- * as classic scripts; Duplex and MolPalette are read by their global names. */
+ * so this view and the protein benches agree. A page loads all three as classic
+ * scripts before this module; Duplex and MolPalette are read by their global names.
+ *
+ * A scene (lab/scene-level.js's header has the contract): the lab hosts it as a zoom level, a card
+ * as CardStage.mountScene (cell-card.html). One param, t, the experiment clock (0..6, one unit per
+ * original step): what is drawn is a function of t and the scene's own clock. step(dt) also turns
+ * the freed duplex and the spooled bundle at a rate t sets, idle motion with no claim in it.
+ * text is the lab's levels.mol block. */
 import * as THREE from 'three';
-import { LIGHT } from '../core/three-compat.js';
 import { cueAt } from '../lesson.js';
-import { T as TEXT } from '../text.js';
-import { C, V, ph, win, clamp, lerp, rng, linear, easeOut, randDir, fibSphere, makeGlass, makeDissolve, makeTexture, dotTexture, mergeColored } from './util.js';
+import { C, V, ph, clamp, lerp, rng, randDir, fibSphere, dotTexture, mergeColored } from './util.js';
 const phys = (c, o) => new THREE.MeshPhysicalMaterial(Object.assign({ color: C(c), roughness: 0.4, metalness: 0 }, o || {}));
 const UP = V(0, 1, 0);
 
 const PAL = globalThis.MolPalette;
 const css = (n) => '#' + n.toString(16).padStart(6, '0');
 
-export function createMolecule(env) {
-  const TX = TEXT.levels.mol;
-  const scene = new THREE.Scene();
-  scene.environment = env;
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xe0e2ee, 0.7 * LIGHT));
-  const key = new THREE.DirectionalLight(0xffffff, 0.9 * LIGHT);
-  key.position.set(-10, 18, 14);
-  scene.add(key);
-  const back = new THREE.DirectionalLight(0xf0ecff, 0.4 * LIGHT);
-  back.position.set(12, -8, -14);
-  scene.add(back);
+export const DEFAULTS = { t: 0 };
+export const camera = { fov: 38, near: 0.1, far: 400, minDist: 6, maxDist: 70 };
+export const lighting = { hemi: [0xffffff, 0xe0e2ee, 0.7], key: [0xffffff, 0.9, [-10, 18, 14]], back: [0xf0ecff, 0.4, [12, -8, -14]] };
+/* one per stage of the procedure: whole, mash, lyse (soap and salt), filter, precipitate, spool */
+export const views = {
+  whole: { pos: [9, 8, 36], target: [0, 2.5, 0] },
+  mash: { pos: [-8, 7, 35], target: [0, 2.5, 0] },
+  lyse: { pos: [5, 11, 37], target: [0, 4, 0] },
+  filter: { pos: [12, 9, 42], target: [0, 1, 0] },
+  precipitate: { pos: [12, 7, 29], target: [0, 0.5, 0] },
+  spool: { pos: [16, 9, 33], target: [0, 0, 0] },
+};
+
+export function create(_THREE, root, _camera, { params, text } = {}) {
+  const TX = text;
+  const P = { ...DEFAULTS, ...params };
+  let time = 0;
 
   const R = rng(99);
   const tmp = V(), tmp2 = V(), tmp3 = V(), tmpM = new THREE.Matrix4(), tmpQ = new THREE.Quaternion(), tmpS = V();
@@ -81,7 +89,7 @@ export function createMolecule(env) {
   const linkerPair = Math.round(NBP / 2);
 
   const dnaRoot = new THREE.Group();
-  scene.add(dnaRoot);
+  root.add(dnaRoot);
   dnaRoot.add(main.group);
   const others = [];
   const HEX = 2.35;
@@ -127,7 +135,7 @@ export function createMolecule(env) {
     const home = V([-78, 78][k] * S, -6 * S, 0);
     g.position.copy(home);
     g.quaternion.copy(histQ);
-    scene.add(g);
+    root.add(g);
     histones.push({ g, home, away: V(home.x * 1.6 + (R() - 0.5) * 4, -10 - R() * 3, (R() - 0.5) * 8), q: histQ.clone(), axis: randDir(R), p: R() * 6 });
   });
 
@@ -174,7 +182,7 @@ export function createMolecule(env) {
   const lTails = new THREE.InstancedMesh(cyl, lipidTailMat, lipids.length * 2);
   const dHeads = new THREE.InstancedMesh(sphereLo, detHeadMat, NDET);
   const dTails = new THREE.InstancedMesh(cyl, detTailMat, NDET);
-  [lHeads, lTails, dHeads, dTails].forEach((m) => { m.frustumCulled = false; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(m); });
+  [lHeads, lTails, dHeads, dTails].forEach((m) => { m.frustumCulled = false; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); root.add(m); });
 
   const _side = V(), _q = new THREE.Quaternion(), _c = V();
   function placeAmphiphile(i, head, dir, headMesh, tailMesh, hs, tailLen, tailR, twoTails, s) {
@@ -196,7 +204,7 @@ export function createMolecule(env) {
   const NION = 70;
   const ions = new THREE.InstancedMesh(sphere, ionMat, NION);
   ions.frustumCulled = false;
-  scene.add(ions);
+  root.add(ions);
   const ionData = [];
   for (let i = 0; i < NION; i++) {
     const pi = Math.floor((i / NION) * main.phosLocal.length);
@@ -217,7 +225,7 @@ export function createMolecule(env) {
   waterGeo.setAttribute('position', new THREE.Float32BufferAttribute(wp, 3));
   const waterMat = new THREE.PointsMaterial({ color: C('#7cc6f2'), size: 0.28, map: dotTexture(), transparent: true, opacity: 0.5, depthWrite: false });
   const water = new THREE.Points(waterGeo, waterMat);
-  scene.add(water);
+  root.add(water);
 
   const alcGeo = mergeColored([
     { geo: sphereLo.clone().scale(0.38, 0.38, 0.38), color: css(PAL.atoms.C) },
@@ -229,7 +237,7 @@ export function createMolecule(env) {
   const NALC = 95;
   const alc = new THREE.InstancedMesh(alcGeo, new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.35, clearcoat: 0.5 }), NALC);
   alc.frustumCulled = false;
-  scene.add(alc);
+  root.add(alc);
   const alcData = [];
   for (let i = 0; i < NALC; i++) {
     const p = V((R() - 0.5) * 32, (R() - 0.5) * 16, (R() - 0.5) * 14 - 2);
@@ -237,13 +245,18 @@ export function createMolecule(env) {
     alcData.push({ p, from: p.clone().add(V((R() - 0.5) * 6, 26 + R() * 10, 0)), axis: randDir(R), sp: 0.3 + R(), delay: R(), q: new THREE.Quaternion().setFromEuler(new THREE.Euler(R() * 6, R() * 6, R() * 6)) });
   }
 
-  /* ---------- update ---------- */
+  /* ---------- draw: t from params, time the scene's own clock ---------- */
   const qI = new THREE.Quaternion();
-  let spin = 0, spoolSpin = 0, lastTime = 0;
+  let spin = 0, spoolSpin = 0;
   const X = V(1, 0, 0), qSpin = new THREE.Quaternion();
-  function update(t, time) {
-    // DNA spin + bundle
-    const ionBind = ph(t, 2.6, 2.95);
+  /* the duplex turns about its own axis only once it is straight, the bundle once it is spooling */
+  function turn(dt) {
+    const d = clamp(dt, 0, 0.1);
+    spin += d * 0.12 * ph(P.t, 2.6, 2.95);
+    spoolSpin += d * 0.35 * ph(P.t, 5.15, 5.9);
+  }
+  function draw() {
+    const t = P.t;
     // unwrap as the octamers leave; the geometry is rebuilt only while it moves
     const uk = ph(t, 2.55, 3.1);
     if (Math.abs(uk - mainK) > 0.02 || ((uk === 0 || uk === 1) && uk !== mainK)) {
@@ -251,10 +264,6 @@ export function createMolecule(env) {
       mainTrace = chromatin(uk);
       main.group.userData.rebuild(mainTrace);
     }
-    // spin about its own axis only once it is a straight duplex
-    const dt = clamp(time - lastTime, 0, 0.1);
-    lastTime = time;
-    spin += dt * 0.12 * ionBind;
     main.group.rotation.x = spin;
     const enter = ph(t, 3.15, 3.75);
     const spool = ph(t, 5.15, 5.9);
@@ -270,7 +279,6 @@ export function createMolecule(env) {
       tmpQ.setFromAxisAngle(o.axis, time * 0.12 + o.p).multiply(o.q0);
       o.h.group.quaternion.copy(tmpQ).slerp(qSpin, k);
     });
-    spoolSpin += dt * 0.35 * spool;
     dnaRoot.rotation.set(spoolSpin, 0, spool * 0.35);
     dnaRoot.position.y = -spool * 0.5;
     // lifted out on the skewer: everything still dissolved falls away below the DNA
@@ -361,61 +369,63 @@ export function createMolecule(env) {
     alc.instanceMatrix.needsUpdate = true;
   }
 
-  /* ---------- labels / interactives / views ---------- */
+  /* ---------- anchors, library, pick, cues ---------- */
+  const w = (v) => root.localToWorld(v);
   const wpos = (obj, local) => obj.localToWorld(local.clone());
   const _m4 = new THREE.Matrix4();
   const instPos = (mesh, i) => { mesh.getMatrixAt(i, _m4); return V().setFromMatrixPosition(_m4); };
-  const labels = [
-    { key: 'backbone', ...TX.labels.backbone, anchor: () => { const p = mainTrace.chains.A.P[linkerPair - 4]; return wpos(main.group, V(p[0] * S, p[1] * S, p[2] * S)); }, show: (t) => t < 2.35 },
-    { key: 'bases', ...TX.labels.bases, anchor: () => wpos(main.group, pairMid(mainTrace, linkerPair + 6)), show: (t) => t < 2.35 },
-    { key: 'histones', ...TX.labels.histones, anchor: () => histones[1].g.position.clone().add(V(0, -3.4, 0)), show: (t) => t < 2.55 },
-    { key: 'membrane', ...TX.labels.membrane, anchor: () => V(-6, BY + 2, 3.2), show: (t) => t < 2.3 },
-    { key: 'soap', ...TX.labels.soap, anchor: () => instPos(dHeads, 5), show: (t) => t >= 2.08 && t < 2.4 },
-    { key: 'micelle', ...TX.labels.micelle, anchor: () => micelles[1].c.clone().add(V(0, MR + 0.6, 0)), show: (t) => t >= 2.72 && t < 3.15 },
-    { key: 'ions', ...TX.labels.ions, anchor: () => instPos(ions, 20), show: (t) => t >= 2.85 && t < 3.9 },
-    { key: 'drift', ...TX.labels.drift, anchor: () => histones[0].g.position.clone(), show: (t) => t >= 2.9 && t < 3.15 },
-    { key: 'passes', ...TX.labels.passes, anchor: () => micelles[2].c.clone().add(V(0, MR + 0.6, 0)), show: (t) => t >= 3.15 && t < 3.55 },
-    { key: 'unwinds', ...TX.labels.unwinds, anchor: () => wpos(main.group, pairMid(mainTrace, linkerPair)), show: (t) => t >= 2.95 && t < 3.15 },
-    { key: 'many', ...TX.labels.many, anchor: () => others[1].h.group.position.clone(), show: (t) => t >= 3.6 && t < 4.3 },
-    { key: 'alcohol', ...TX.labels.alcohol, anchor: () => instPos(alc, 7), show: (t) => t >= 4.45 && t < 4.9 },
-    { key: 'stick', ...TX.labels.stick, anchor: () => dnaRoot.localToWorld(V(-3, 3.6, 0)), show: (t) => t >= 4.85 && t < 5.78 },
-    { key: 'lifted', ...TX.labels.lifted, anchor: () => dnaRoot.localToWorld(V(-3, 3.6, 0)), show: (t) => t >= 5.78 },
+  /* a part not on stage answers null; each window is the stretch of t its tag is up. f gives a
+     point in root's space; world: f already gives a world point */
+  const during = (a, b, f, world = false) => () => (P.t >= a && P.t < b ? (world ? f() : w(f())) : null);
+  const anchors = {
+    backbone: during(-Infinity, 2.35, () => { const p = mainTrace.chains.A.P[linkerPair - 4]; return wpos(main.group, V(p[0] * S, p[1] * S, p[2] * S)); }, true),
+    bases: during(-Infinity, 2.35, () => wpos(main.group, pairMid(mainTrace, linkerPair + 6)), true),
+    histones: during(-Infinity, 2.55, () => histones[1].g.position.clone().add(V(0, -3.4, 0))),
+    membrane: during(-Infinity, 2.3, () => V(-6, BY + 2, 3.2)),
+    soap: during(2.08, 2.4, () => instPos(dHeads, 5)),
+    micelle: during(2.72, 3.15, () => micelles[1].c.clone().add(V(0, MR + 0.6, 0))),
+    ions: during(2.85, 3.9, () => instPos(ions, 20)),
+    drift: during(2.9, 3.15, () => histones[0].g.position.clone()),
+    passes: during(3.15, 3.55, () => micelles[2].c.clone().add(V(0, MR + 0.6, 0))),
+    unwinds: during(2.95, 3.15, () => wpos(main.group, pairMid(mainTrace, linkerPair)), true),
+    many: during(3.6, 4.3, () => others[1].h.group.getWorldPosition(V()), true),
+    alcohol: during(4.45, 4.9, () => instPos(alc, 7)),
+    stick: during(4.85, 5.78, () => dnaRoot.localToWorld(V(-3, 3.6, 0)), true),
+    lifted: during(5.78, Infinity, () => dnaRoot.localToWorld(V(-3, 3.6, 0)), true),
+  };
+  /* name → { text, sub, title, card }: the tag, and the card a click opens */
+  const L = TX.labels, I = TX.info, library = {};
+  for (const k of new Set([...Object.keys(L), ...Object.keys(I)])) {
+    library[k] = { text: L[k] && L[k].text, sub: L[k] && L[k].sub, title: I[k] && I[k].title, card: I[k] && I[k].text };
+  }
+  const pick = [
+    { root: main.group, priority: 2, name: () => (P.t < 2.6 ? 'chromatin' : 'helix') },
+    { root: lHeads, priority: 1, name: 'lipids' },
+    { root: lTails, priority: 1, name: 'lipids' },
+    { root: dHeads, priority: 1, name: 'soap' },
+    { root: ions, priority: 2, name: 'ion' },
+    { root: alc, priority: 1, name: 'alcohol' },
+    ...histones.map((h) => ({ root: h.g, priority: 3, name: 'histones' })),
+    ...others.map((o) => ({ root: o.h.group, priority: 1, name: 'other' })),
   ];
 
-  const interactives = [
-    { root: main.group, priority: 2, info: (t) => TX.info[t < 2.6 ? 'chromatin' : 'helix'] },
-    { root: lHeads, priority: 1, info: () => TX.info.lipids },
-    { root: lTails, priority: 1, info: () => TX.info.lipids },
-    { root: dHeads, priority: 1, info: () => TX.info.soap },
-    { root: ions, priority: 2, info: () => TX.info.ion },
-    { root: alc, priority: 1, info: () => TX.info.alcohol },
-  ];
-  histones.forEach((h) => interactives.push({ root: h.g, priority: 3, info: () => TX.info.histones }));
-  others.forEach((o) => interactives.push({ root: o.h.group, priority: 1, info: () => TX.info.other }));
-
-  const views = [
-    { pos: V(9, 8, 36), target: V(0, 2.5, 0) },
-    { pos: V(-8, 7, 35), target: V(0, 2.5, 0) },
-    { pos: V(5, 11, 37), target: V(0, 4, 0) },
-    { pos: V(12, 9, 42), target: V(0, 1, 0) },
-    { pos: V(12, 7, 29), target: V(0, 0.5, 0) },
-    { pos: V(16, 9, 33), target: V(0, 0, 0) },
-  ];
-  const legend = [
-    { c: css(PAL.bases.A), l: TX.legend.A }, { c: css(PAL.bases.T), l: TX.legend.T }, { c: css(PAL.bases.G), l: TX.legend.G }, { c: css(PAL.bases.C), l: TX.legend.C },
-    { c: css(PAL.strands.a), l: TX.legend.backbone }, { c: css(PAL.strands.b), l: TX.legend.partner }, { c: css(PAL.atoms.Na), l: TX.legend.ion },
-    { c: css(PAL.histones.H3), l: TX.legend.histone }, { c: css(PAL.organelles.plasma.head), l: TX.legend.lipid }, { c: css(PAL.atoms.S), l: TX.legend.soap }, { c: css(PAL.atoms.C), l: TX.legend.alcohol },
-  ];
-
-  /* Watch's caption at this level; times match the labels' windows above */
-  const CUES = [   // [t, caption key in text.js, label key it points at]
+  /* Watch's caption at this level; times match the anchors' windows above */
+  const CUES = [   // [t, caption key in text.js, anchor it points at]
     [0, 'octoploid', null], [0.3, 'helix', 'bases'], [0.6, 'histones', 'histones'], [0.95, 'membrane', 'membrane'],
     [1.28, 'mash', 'membrane'],
     [2.0, 'soap', 'soap'], [2.2, 'pry', 'soap'], [2.72, 'micelles', 'micelle'], [2.85, 'ions', 'ions'], [2.95, 'unwind', 'unwinds'],
     [3.15, 'filter', 'passes'], [3.6, 'free', 'many'],
     [4.45, 'alcohol', 'alcohol'], [4.85, 'stick', 'stick'], [5.78, 'lifted', 'lifted'],
   ].map(([t, k, mark]) => [t, { text: TX.cues[k], mark }]);
-  const cue = (t) => cueAt(CUES, t);
 
-  return { scene, update, labels, interactives, views, legend, cue, minDist: 6, maxDist: 70, fov: 38, near: 0.1, far: 400 };
+  const listeners = { frame: [] };
+  draw();
+  return {
+    set(next) { Object.assign(P, next); draw(); return this; },
+    step(dt) { time += dt; turn(dt); draw(); for (const fn of listeners.frame) fn(P, dt); },
+    state: () => ({ params: { ...P }, time }),
+    on(ev, fn) { (listeners[ev] = listeners[ev] || []).push(fn); return () => { const l = listeners[ev], i = l.indexOf(fn); if (i >= 0) l.splice(i, 1); }; },
+    anchors, library, pick, views, view: 'whole',
+    cue: () => cueAt(CUES, P.t),
+  };
 }
