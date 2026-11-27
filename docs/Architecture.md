@@ -9,7 +9,7 @@ My recommendation: treat a lab as **data** (a list of props, a list of steps, th
 | **Verb** | An action on props that lays down a stretch of the clock you can scrub through. | `lab/verbs.js`, `reaction/` |
 | **Template** | The UI around a scene: steps, lab, sandbox. | `SHELLS` in `kit/app.js` |
 
-**Scene is better than component.** "Component" means a React/UI widget to the model writing Builder apps, and to any teacher who has heard the word. "Scene" also says what the thing owns: a scale and a camera. One catch: it clashes with `THREE.Scene` in code, so name the handle's three.js object `root` and keep "scene" for the handle. Rename now, while `Components.md` is the only prompt that would need rewriting.
+**Scene is better than component.** "Component" means a React/UI widget to the model writing Builder apps, and to any teacher who has heard the word. "Scene" also says what the thing owns: a scale and a camera. One catch: it clashes with `THREE.Scene` in code, so name the handle's three.js object `root` and keep "scene" for the handle. Not done yet: `Components.md` still says component. Rename while it is the only prompt that would need rewriting.
 
 ## 2. One scene contract, two ways to host it
 
@@ -70,10 +70,11 @@ Every one has the same shape: arc over the target, act (tilt, squeeze, dip), mov
 
 * **A pose function of progress.** `pour.pose(u)`, u ∈ [0, 1] split into approach, act, return windows. `await run(verb)` only tweens u 0 → 1. One verb serves hands-on, Watch scrubbing and bakes, and the two styles merge.
 * **Amounts in real units; tilt derived.** `pour(bottle, beaker, { mL: 20 })` computes tilt from the bottle's liquid level, as photosynthesis does. The angle argument goes.
-* **Capabilities are anchors plus a liquid interface.** Pour needs `anchors.spout` and a liquid with volume (`levelAt`, `setVolume`, from photosynthesis). Dropper and pipette need `anchors.tip`. A receiver needs a mouth and a surface height. A verb checks these before it runs, so the model can't pour from scissors, and the check sits in the library rather than in prompt wording.
-* **Named stages.** `tip`, `draw`, `load`, `eject` drive captions; `onTransfer(e)` keeps lab state (`S.loaded[i]`) in step.
+* **Capabilities are anchors plus a liquid interface.** Pour needs `anchors.spout` (a rim lip) or `anchors.neck` (a central mouth) and a liquid with volume (`levelAt`, `setVolume`). Dropper and pipette need `anchors.tip`. A receiver needs `anchors.top`, `anchors.floor` and a liquid. A verb checks these with `can()` before it runs, so the model can't pour from scissors, and the check sits in the library rather than in prompt wording.
+* **Props name what verbs read one way.** `capacity` in mL, inner `radius` and `height`, `cap` only as an Object3D, `setOpen`/`open`, `setFill`/`fill`. The table is `AddingAProp.md`'s "Names verbs read"; `tools/check-props.js` builds every catalog prop and fails a wrong name or type.
+* **Named stages.** `tip`, `draw`, `load`, `eject` drive captions; per-verb setters (`onFlow`, `onDrops`, `onDip`, `onStir`, `onTick`) keep lab state in step.
 
-**The set the labs ask for**: pour, drop, pipette, move/carry, discard, dip/scoop (ecoli's loop, catalase's forceps), stir, cap/lid, wait (a time-lapse). Pour, drop and pipette alone cover about 10 of the 13 labs. Molecule-scale verbs stay in `reaction/`. Free build means writing a `make()` that follows the prop contract and declares its capabilities; the verbs then work on it with no extra code.
+**The set the labs ask for**: pour, drop, pipette, move/carry, discard, dip/scoop (ecoli's loop, catalase's forceps), stir, cap/lid, lapse (a time-lapse). Pour, drop and pipette alone cover about 10 of the 13 labs. Molecule-scale verbs stay in `reaction/`. Free build means writing a `make()` that follows the prop contract and declares its capabilities; the verbs then work on it with no extra code.
 
 **Pilot (built)**: `demos/lab/verbs.js` has `pour`, `pipette` and `makeVerb`. Ported: photosynthesis (pour in mL, tilt from the level), strawberry (posed from t), egg's drains and fills (posed from state through `v.along`), gel (micropipette), ecoli (a squeeze-bulb pipette, written on `makeVerb` in the lab). What the pilot turned up:
 
@@ -89,9 +90,9 @@ Every one has the same shape: arc over the target, act (tilt, squeeze, dip), mov
 
 The first shared molecule-scale props are already sitting in the labs:
 
-* **Bilayer patch**: hand-built four times (strawberry, fly, mendel, dpip). Options: units, radius, curvature, holes for proteins, cut face.
+* **Bilayer patch** (built): `lab/props/bilayer.js`, used by fly, mendel and dpip. Strawberry keeps its own, which breaks into micelles.
 
-* **5XNL loader and pigment classifier**: copied across mendel, dpip and pigments.
+* **5XNL loader and pigment classifier** (built): `proteins/photosystems/read-bake.js`, used by mendel, dpip and pigments.
 
 * `membrane/parts.js` machines and `mol-*.js` renders are props too, and should be offered as props.
 
