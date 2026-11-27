@@ -167,9 +167,9 @@ One prop is a clip or a reaction; between props is a verb. A `play` verb wraps a
 
 5. **Strawberry's props on v2**: bag (squish, seal, inflates, contents), berry (becomes pulp and juice), bottle (open clip, played by pour), DNA (precipitate by rule, wound by spin). First reaction rules: mashing, ethanol precipitation. The hand-tuned lab must still look the same.
 
-6. **Derived Watch and captions**; the hand-tuned timings become overrides.
+6. ~~Derived Watch and captions; the hand-tuned timings become overrides.~~ Done in `lab/spec.js`: a step with no `run` plays its acts at their own seconds, frames what they touch, takes clicks from `times`, captions from its acts and stages, and its time-lapse from a `lapse` act the rules size. Strawberry's typed timings are overrides and replay unchanged.
 
-7. **`strawberry/simple-spec.js`**: the same lab with no clock numbers, beside the reference. What looks wrong becomes library defaults.
+7. ~~`strawberry/simple-spec.js`: the same lab with no clock numbers, beside the reference.~~ Done: `strawberry/simple.html`, zero clock numbers. What looked wrong became defaults (a measured pour's lead, trail, fade and stream width, a soft source's tilt, a pour point that clears the rim, drips from a stem, the Watch rig and a lapse close-up). What is left is `lab/spec.js`'s gap list.
 
 8. **The `lab` template and the real eval.** `lab` in `SHELLS` as a wrapper on `lesson-shell.js` (§6), the spec schema, the lab section of `Components.md` generated from prop descriptions. Gemini gets the doc and "make a strawberry DNA lab": time the turn, check it runs.
 

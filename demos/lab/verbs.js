@@ -135,10 +135,11 @@ export const poseOf = (obj) => ({ pos: obj.position.clone(), quat: obj.quaternio
  *             stays upright at the end, for chain()
  *   flow      seconds of pouring (from mL); durs: { approach, tip, untip, return } seconds, to fit a
  *             posed lab's window
- *   lead, trail  seconds the liquid runs before the tip ends and after the untip starts (0): it
+ *   lead, trail  seconds the liquid runs before the tip ends and after the untip starts: it
  *             reaches the lip before the source is fully over, and the last of it follows the untip
- *   flowEase  how the amount runs across that time (linear): Ease.inOut for a soft bag that
- *             starts slowly and folds up as it empties
+ *             (with mL: a third of the tip and a fifth of the untip; without, 0)
+ *   flowEase  how the amount runs across that time (linear; Ease.inOut from a source that
+ *             inflates, a soft bag that starts slowly and folds up as it empties)
  *   levels    false leaves the levels to a caller that sums every transfer (spec.js's ledger);
  *             v.transfers still says what moves and when
  *   onFlow(f) the fraction poured, every pose (for lab state that is not a liquid level)
@@ -147,13 +148,13 @@ export const poseOf = (obj) => ({ pos: obj.position.clone(), quat: obj.quaternio
  * Effects, timed by the pour. v.fx(seconds, time) draws them for that many seconds into the verb
  * (pose draws them too; a runner that sets levels after posing calls fx again, and every frame):
  *   stream    props/effects makeStream, from the spout to dst's surface while the liquid runs;
- *             width: its thickness, cm (0.17); fade: seconds it thickens and thins over (default:
- *             a quick linear ramp at each end)
+ *             width: its thickness, cm (with mL: from the flow rate; else 0.17); fade: seconds it
+ *             thickens and thins over (with mL 0.25; else a quick linear ramp at each end)
  *   bubbles   { mesh: makeBubbles, at: [a, b, c, d] }: rising through the poured layer, up across
  *             a..b and down across c..d, seconds from the flow's start (default [0.6, 2, 5.4, 7.5]),
  *             so they outlast the verb when fx is called past its end
  * With no mL the levels are left to the lab (onFlow still runs). */
-export function pour(src, dst, { mL = null, at = null, above = 2.6, axis = null, tilt = null, arc = 4, clear = null, clearEase = (e) => e, home = null, to = null, back = true, flow = null, durs = {}, lead = 0, trail = 0, flowEase = Ease.linear, levels = true, stream = null, width = 0.17, fade = null, bubbles = null, open = false, onFlow = null, onPose = null } = {}) {
+export function pour(src, dst, { mL = null, at = null, above = 2.6, axis = null, tilt = null, arc = 4, clear = null, clearEase = (e) => e, home = null, to = null, back = true, flow = null, durs = {}, lead = null, trail = null, flowEase = null, levels = true, stream = null, width = null, fade = null, bubbles = null, open = false, onFlow = null, onPose = null } = {}) {
   need('pour', src, ['pours'], 'source');
   if (mL != null) { need('pour', src, ['volume'], 'source'); need('pour', dst, ['volume'], 'target'); }
   const g = src.group, h0 = home || poseOf(g), neck = !!src.anchors.neck, spout = neck ? src.anchors.neck : src.anchors.spout;
@@ -178,13 +179,24 @@ export function pour(src, dst, { mL = null, at = null, above = 2.6, axis = null,
   const floorY = (src.anchors.floor || new THREE.Vector3()).y, rs = Math.hypot(spout.x, spout.z);
   const v0 = mL != null ? src.liquid.volume : null, w0 = mL != null ? dst.liquid.volume : null;
   const level = (f) => (mL != null ? src.liquid.levelAt(v0 - mL * f) : src.liquid?.level ?? 0);
+  const soft = src.behaviours?.includes('inflates');   // a bag: no rigid lip to read a level against
   const angleAt = (f) => {
     if (tilt != null) return tilt;
+    if (soft) return 1.85;   // held up by its far edge and tipped past horizontal
     if (rim) return Math.atan2(spout.y - floorY - level(f), rs) + 0.06;
     return 1.95;   // a neck pours once past horizontal; how far is the lab's call (`tilt`)
   };
   const poseAt = (th, at = target) => pivotPose(spout, at, ax, th, h0.quat);
   const th0 = angleAt(0), th1 = angleAt(1), pre = clear ? 0 : 0.25 * Math.sign(th0 || 1);   // lean in toward the pour
+  if (!at && mL != null) {   // a measured pour with no point given: high enough that the tipped source clears the target's rim
+    g.updateMatrixWorld(true);
+    const inv = g.matrixWorld.clone().invert(), wb = new THREE.Box3().setFromObject(g), corners = [];
+    for (const x of [wb.min.x, wb.max.x]) for (const y of [wb.min.y, wb.max.y]) for (const z of [wb.min.z, wb.max.z]) corners.push(new THREE.Vector3(x, y, z).applyMatrix4(inv));
+    const rimY = dst.group.localToWorld(dst.anchors.top.clone()).applyMatrix4(toLocal).y;
+    let low = Infinity;
+    for (const th of [th0, th1]) { const p = poseAt(th); for (const c of corners) low = Math.min(low, c.clone().applyQuaternion(p.quat).add(p.pos).y); }
+    if (low < rimY + 1) target.y += rimY + 1 - low;
+  }
   const wait = clear ? target.clone().add(clear) : null;
   const ready = clear ? poseAt(0, wait) : poseAt(pre); if (!clear) ready.pos.y += 2;
   // the spout's path while it tips: down from the waiting point, or straight onto the pour point
@@ -193,6 +205,17 @@ export function pour(src, dst, { mL = null, at = null, above = 2.6, axis = null,
   const secs = flow ?? (mL != null ? clamp(0.8 + mL / 80, 0.8, 2.5) : 1.4);
 
   const D = { approach: 1.2, tip: 0.6, untip: 0.6, return: 1.1, ...durs };
+  /* A measured pour times its own liquid: it reaches the lip a third of the way through the tip,
+     the last of it follows the untip, the stream swells and thins over a quarter second, a soft
+     source (inflates) starts slowly and folds up as it empties, and the stream is as thick as the
+     flow rate makes it (cross-section ∝ mL/s at a fixed fall speed). Unmeasured pours keep the old
+     plain defaults. */
+  const measured = mL != null;
+  lead ??= measured ? 0.35 * D.tip : 0;
+  trail ??= measured ? 0.2 * D.untip : 0;
+  fade ??= measured ? 0.25 : null;
+  flowEase ??= measured && src.behaviours?.includes('inflates') ? Ease.inOut : Ease.linear;
+  width ??= measured ? clamp(0.035 * Math.sqrt(mL / secs), 0.08, 0.4) : 0.17;
   // the liquid runs across [a, b] s of the verb: the flow stage, widened by lead and trail
   const f0 = D.approach + D.tip, a = f0 - lead, b = f0 + secs + trail;
   const kAt = (tt) => clamp((tt - a) / (b - a)), amount = (tt) => flowEase(kAt(tt));
@@ -343,11 +366,13 @@ export function spin(obj, { turns = 1, axis = UP, dur = 1.2, ease = Ease.linear,
  *  liquid itself, or null: a source or sink off the bench (the berry, waste). over: [u0, u1], the
  *  part of the verb it runs across (a runner shares another verb's flow this way); ease shapes it.
  *  levels: false leaves the levels to a caller that sums every transfer, as pour's does.
+ *  dur: seconds (1, or with mL 1 + mL/8, up to 5).
  *  drips: { mesh: makeDrips, rate }: drops falling from from's anchors.stem (or tip, or origin)
  *  to into's surface while it runs. */
-export function transfer(from, into, { mL, dur = 1, ease = Ease.linear, over = [0, 1], levels = true, drips = null, onFlow = null, onPose = null } = {}) {
+export function transfer(from, into, { mL, dur = null, ease = Ease.linear, over = [0, 1], levels = true, drips = null, onFlow = null, onPose = null } = {}) {
   const liq = (p) => (p ? p.liquid || (p.setVolume ? p : null) : null);
   const src = liq(from), dst = liq(into);
+  dur ??= mL > 0 ? clamp(1 + mL / 8, 1, 5) : 1;   // a filter's drip: longer for more
   const v0 = src?.volume ?? 0, w0 = dst?.volume ?? 0;
   const kOf = (u) => ease(clamp((clamp(u) - over[0]) / (over[1] - over[0])));
   let k = 0, last = 0;
@@ -491,9 +516,9 @@ export function play(prop, { clip, dur = null, onPose = null, ...opts } = {}) {
 }
 const durOf = (clip, opts = {}) => (typeof clip.dur === 'function' ? clip.dur(opts) : clip.dur);
 
-/** A time-lapse: `secs` of lab time over `real` seconds (ease: Ease.linear). onTick(k, secsNow) every pose, for a
+/** A time-lapse: `secs` of lab time over `real` seconds (6) (ease: Ease.linear). onTick(k, secsNow) every pose, for a
  *  clock, a colony growing, a colour developing. */
-export function lapse(secs, real, { ease = Ease.linear, onTick = null, onPose = null } = {}) {
+export function lapse(secs, real = 6, { ease = Ease.linear, onTick = null, onPose = null } = {}) {
   let k0 = 0;
   return makeVerb('lapse', [{ stage: 'lapse', dur: real, ease, apply: (e) => { k0 = e; } }], () => { k0 = 0; },
     (u, st, t) => { onTick?.(k0, k0 * secs); onPose?.(u, st, t); });
