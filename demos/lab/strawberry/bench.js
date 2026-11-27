@@ -85,7 +85,7 @@ export function buildBench(mat, root) {
 
   // ----- buffer beaker, soap, salt -----
   const BK_H = 8.6;
-  const beaker = add(makeBeaker(mat, { r: 3.2, h: BK_H, level: 6, cap: 250, ...T.props.beaker, liquidColor: 0xbfe2f5 }), POS.beaker);
+  const beaker = add(makeBeaker(mat, { r: 3.2, h: BK_H, level: 6, capacity: 250, ...T.props.beaker, liquidColor: 0xbfe2f5 }), POS.beaker);
   const soap = add(makeSqueezeBottle(mat), POS.soap, 0.4, 0.62);
   const salt = add(makeJar(mat, { ingredient: 'salt' }), POS.salt, 0.3, 0.62);
 
@@ -352,7 +352,7 @@ export function buildBench(mat, root) {
     const bagBottom = bag.group.localToWorld(tmp.set(0, 0, 0)).y;
     const bagOpenW = bag.group.localToWorld(V3().copy(bag.anchors.spout));
     const bkSpoutW = beaker.group.localToWorld(V3().copy(beaker.anchors.spout));
-    const btSpoutW = bottle.group.localToWorld(V3().copy(bottle.anchors.spout));
+    const btSpoutW = bottle.group.localToWorld(V3().copy(bottle.anchors.neck));
     const funnelBase = funnel.liquid.yAt(0);
 
     // streams (radius in cm; Lab's stream is 0.17 cm across at scale 1)

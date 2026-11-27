@@ -152,7 +152,7 @@ async function stir(i, j) {
       lean: -0.18, wobble: 0.12, dip: 0.18, back: false,
       onStir: (k) => {
         tw.set({ mixed: Math.min(1, k * 1.5), swirl: k * TURNS * Math.PI * 2 * 0.22, amount: lerp(0.8, 0.97, Math.min(1, k * 2)) });
-        stick.setTip(k > 0.25 ? BLOOD : null);
+        stick.setStain(k > 0.25 ? BLOOD : null);
         if (s.stirred !== k >= 1) { s.stirred = k >= 1; notebook.render(); }
       },
     }),

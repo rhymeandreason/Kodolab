@@ -326,7 +326,7 @@ function tickFx() {
   const kTilt = win(S.pour, 0.3, 0.38, 0.64, 0.72);
   if (kTilt > 0.5) {
     const L = B.tube.liquid;
-    B.stream.set(B.bottle.group.localToWorld(B.bottle.anchors.spout.clone()), L.level > 0.01 ? L.surfaceY() : B.tube.group.localToWorld(B.tube.anchors.floor.clone()).y, 0.5);
+    B.stream.set(B.bottle.group.localToWorld(B.bottle.anchors.neck.clone()), L.level > 0.01 ? L.surfaceY() : B.tube.group.localToWorld(B.tube.anchors.floor.clone()).y, 0.5);
   } else B.stream.hide();
 }
 

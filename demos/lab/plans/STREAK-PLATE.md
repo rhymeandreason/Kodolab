@@ -129,7 +129,7 @@ Mouse: left-drag draws only when the pointer starts on the agar and the loop is 
 | Agar plate | exists: `agarplate` (`makeAgarPlate`, culture.js) | **Needs:** colony list input `{x, z, r, color, form}`, confluent-growth texture from the grid, gouge and melt decals, condensation on lid, base label, colony picking. `setLid` exists but only one pose; needs shield angle |
 | Streak plate (reference) | exists: `streakplate` | Fixed four-line pattern; becomes the Watch demo once driven by a recorded path |
 | Inoculating loop, plastic | exists: `loop` (tools.js) | Disposable; no flaming |
-| Inoculating loop, nichrome | **needed** | Metal wire in a handle; `setHeat(0..1)` red glow, `setFilm` |
+| Inoculating loop, nichrome | **needed** | Metal wire in a handle; `setHeat(0..1)` red glow, `setFill(f)` the film |
 | Bunsen burner | exists: `bunsen` | Needs an anchor for the inner-cone tip (hottest zone); `flameTip` exists |
 | Alcohol lamp | exists: `alcohollamp` | Alternative heat source |
 | Micro-incinerator | **needed** (optional) | Modern alternative to the open flame |

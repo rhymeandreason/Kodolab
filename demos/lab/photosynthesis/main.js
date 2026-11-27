@@ -115,7 +115,7 @@ function rebuild() {
   const scoop = place(makeScoop(mat), POS.scoop); scoop.group.quaternion.copy(Q(0, 0.5, 0));
   const beakerA = place(makeBeaker(mat, { ...T.props.beakerA, color: '#16a34a' }), POS.beakerA);
   const beakerB = place(makeBeaker(mat, { ...T.props.beakerB, color: '#94a3b8' }), POS.beakerB);
-  const soapBeaker = place(makeBeaker(mat, { r: 2.2, h: 4.8, level: 1.9, cap: 50, ...T.props.soap, color: '#ca8a04', liquidColor: 0xe0d64a }), POS.soapBeaker);
+  const soapBeaker = place(makeBeaker(mat, { r: 2.2, h: 4.8, level: 1.9, capacity: 50, ...T.props.soap, color: '#ca8a04', liquidColor: 0xe0d64a }), POS.soapBeaker);
   const soapBottle = place(makeSqueezeBottle(mat), POS.soapBottle, 0.3);
   const pipette = place(makePipette(mat), POS.pipette); pipette.group.quaternion.copy(Q_PIPETTE);
   const rodA = place(makeRod(mat), POS.rodA); rodA.group.quaternion.copy(Q_ROD);
@@ -183,19 +183,18 @@ async function actSoda() {
   const jx = POS.jar.x, jz = POS.jar.z;
   await moveTo(sp, { pos: V3(jx, 12, jz), quat: Q(0, 0, 0.85), dur: 0.8, arc: 2 });
   await moveTo(sp, { pos: V3(jx, 4.95, jz), dur: 0.45 });
-  scoop.heap.visible = true;
   await Promise.all([
-    anim(0.3, (e) => scoop.heap.scale.set(1.3 * (0.05 + e), 0.55 * (0.05 + e), 0.8 * (0.05 + e))),
+    anim(0.3, (e) => scoop.setFill((0.05 + e) ** 3)),
     anim(0.3, (e) => { jar.dome.position.y = 4.6 - 0.12 * e; }),
   ]);
   await moveTo(sp, { pos: V3(jx, 12, jz), dur: 0.45 });
   const bp = beakerA.group.position;
   await moveTo(sp, { pos: V3(bp.x - 0.4, 12.5, bp.z), quat: Q(0, 0, 0.35), dur: 0.9, arc: 2 });
-  const fall = powderFall(mat, root, worldOf(sp, scoop.anchors.bowl), beakerA.liquid.surfaceY());
-  anim(0.45, (e) => scoop.heap.scale.set(1.3 * (1 - e) + 0.001, 0.55 * (1 - e) + 0.001, 0.8 * (1 - e) + 0.001));
+  const fall = powderFall(mat, root, worldOf(sp, scoop.anchors.tip), beakerA.liquid.surfaceY());
+  anim(0.45, (e) => scoop.setFill((1 - e) ** 3));
   await moveTo(sp, { quat: Q(0, 0, 1.2), dur: 0.35 });
   await fall;
-  scoop.heap.visible = false;
+  scoop.setFill(0);
   await Promise.all([anim(0.6, (e) => beakerA.liquid.setCloud(e)), moveTo(sp, { pos: rp, quat: rq, dur: 1.1, arc: 3 })]);
   say(TT.soda, 'ph-flask');
 }
@@ -214,15 +213,15 @@ async function actSoap() {
   await squeeze(p, 1, 0.25);
   await moveTo(p.group, { pos: V3(sp.x, 0.6, sp.z), dur: 0.5 });
   const L0 = soapBeaker.liquid.level;
-  await Promise.all([squeeze(p, 0, 0.4), anim(0.6, (e) => p.setFluid(3.4 * e)), anim(0.6, (e) => soapBeaker.liquid.setLevel(L0 - 0.14 * e))]);
+  await Promise.all([squeeze(p, 0, 0.4), anim(0.6, (e) => p.setFill((3.4 / 8.4) * e)), anim(0.6, (e) => soapBeaker.liquid.setLevel(L0 - 0.14 * e))]);
   await moveTo(p.group, { pos: V3(sp.x, 11.5, sp.z), dur: 0.45 });
   for (const b of [beakerA, beakerB]) {
     const bp = b.group.position;
     await moveTo(p.group, { pos: V3(bp.x + 0.8, 11.4, bp.z + 0.6), dur: 0.8, arc: 1.5 });
     const tip = worldOf(p.group, p.anchors.tip);
     await squeeze(p, 0.5, 0.18);
-    const f0 = p.fluid.scale.y;
-    anim(0.2, (e) => p.setFluid(f0 - 0.8 * e));
+    const f0 = p.fill;
+    anim(0.2, (e) => p.setFill(f0 - (0.8 / 8.4) * e));
     await drop(root, mat.soap, tip.clone().add(V3(0, -0.2, 0)), b.liquid.surfaceY());
     await squeeze(p, 0, 0.2);
   }
@@ -353,7 +352,7 @@ async function actDraw(n) {
   await moveTo(sy.group, { pos: V3(bp.x, b.t + 0.4, bp.z), dur: 0.7 });
   const p0 = sy.py, V0 = b.liquid.volume;
   await anim(1.5, (e) => {
-    const v = 5 * e; sy.setVol(v);
+    const v = 5 * e; sy.setFill(v / sy.capacity);
     const top = SY_BOT + v * ML;
     sy.setPlunger(Math.max(p0, top + 0.45));
     b.liquid.setVolume(V0 - v);
@@ -389,14 +388,13 @@ const sunkCount = (n) => B.syr[n].disks.filter((d) => d.sunk).length;
 
 async function actVac(n) {
   const sy = B.syr[n];
-  if (!sy.capped) {
-    sy.cap.visible = true;
+  if (sy.open >= 0.5) {
+    sy.setOpen(0);
     await anim(0.45, (e) => { sy.cap.position.y = lerp(-2.5, 0.32, e); }, Ease.out);
-    sy.capped = true;
     say(TT.capped, 'ph-push-pin');
   }
   const base = sy.py;
-  const top = SY_BOT + sy.vol * ML;
+  const top = SY_BOT + sy.fill * sy.capacity * ML;
   await anim(0.7, (e) => sy.setPlunger(base + 2.6 * e));
   const active = sy.disks.filter((d) => !d.sunk);
   sy.pulls++;
@@ -469,7 +467,7 @@ async function actEmpty(n) {
   const openL = sy.anchors.top;
   const startOpen = worldOf(g, openL);
   const endOpen = V3(cp.x, cup.h + 1.6, cp.z);
-  const len = sy.vol * ML;
+  const len = sy.fill * sy.capacity * ML;
   const disks = sy.disks.slice().sort((a, b) => a.mesh.position.y - b.mesh.position.y);
   const spots = bottomSpots(cup, disks.length);
   disks.forEach((d) => {
@@ -507,8 +505,8 @@ async function actEmpty(n) {
   ripple(root, V3(cp.x, cup.liquid.surfaceY() + 0.01, cp.z), 2.6);
   await Promise.all([...released, moveTo(g, { pos: V3(cp.x - 2, cup.h + 8, cp.z + 5), quat: Q(0, 0, -0.25), dur: 1.0 })]);
   cup.disks.push(...disks);
-  sy.setVol(0); sy.disks = [];
-  if (sy.capped) { sy.cap.visible = false; sy.capped = false; }
+  sy.setFill(0); sy.disks = [];
+  sy.setOpen(1);
   const home = POS['syr' + n];
   await Promise.all([
     moveTo(g, { pos: home, quat: Q_LYING, dur: 1.5, arc: 8 }),

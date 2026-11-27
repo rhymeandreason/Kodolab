@@ -312,7 +312,7 @@ function rebuild() {
   const fillTray = place(makeTray(mat), POS.fillTray), iceTray = place(makeTray(mat), POS.iceTray);
   const cuvettes = CUVETTES.map((C) => place(makeCuvette(mat, { label: String(C.n) }), V3()));
   const buffer = place(makeReagentBottle(mat, { ...T.props.buffer, color: '#64748b', liquidColor: 0xeef4f8 }), POS.buffer, Q(0, 0.3, 0));
-  const water = place(makeBeaker(mat, { r: 2.2, h: 4.8, cap: 50, ...T.props.water, color: '#0e7490', liquidColor: 0xeef4f8 }), POS.water);
+  const water = place(makeBeaker(mat, { r: 2.2, h: 4.8, capacity: 50, ...T.props.water, color: '#0e7490', liquidColor: 0xeef4f8 }), POS.water);
   water.liquid.setVolume(WATER_ML);
   const dpip = place(makeReagentBottle(mat, { ...T.props.dpip, color: '#1e3a8a', liquidColor: 0x2f52c9 }), POS.dpip, Q(0, -0.3, 0));
   dpip.liquid.setColor(toLinear(COLORS.dpip));
@@ -343,7 +343,7 @@ function rebuild() {
   }));
   const syr = makeSyringe(mat);
   syr.rest = POS.syrRest; syr.qRest = Q_LIE.clone().multiply(Q(0, Math.PI / 2, 0));   // flange flat on the bench
-  syr.liquid.material.color.set(toLinear(COLORS.water));
+  syr.fluid.material.color.set(toLinear(COLORS.water));
   place(syr, syr.rest, syr.qRest);
   const spec = place(makeSpectrophotometer(mat), POS.spec, Q_SPEC);
   const timer = place(makeTimer(mat), POS.timer, Q(0, -0.3, 0));
@@ -385,11 +385,11 @@ function buildPrep() {
   iso.liquid.setFraction(0.8);
   const leaves = POS.leaves.map(([p, ry], j) => { const l = place(makeLeaf(mat, { seed: j + 2 }), p, Q(0, ry, 0)); l.home = p; return l; });
   const funnel = makeFunnel(mat, { filter: 'cheesecloth', liquidColor: toLinear(SLURRY) });
-  const beaker = place(makeBeaker(mat, { r: 2.2, h: 10, cap: 100, level: 0, liquidColor: toLinear(FILTRATE) }), POS.filtrate);
+  const beaker = place(makeBeaker(mat, { r: 2.2, h: 10, capacity: 100, level: 0, liquidColor: toLinear(FILTRATE) }), POS.filtrate);
   beaker.liquid.setCloud(0.1);
   // the cone rests on the beaker's rim: the height in the cone where its glass is as wide as the beaker's mouth
-  const seat = 3 + ((beaker.r - beaker.t) - 0.48) / (3.2 - 0.48) * 3.8;
-  funnel.home = beaker.group.position.clone().add(V3(0, beaker.h + 0.05 - seat, 0));
+  const seat = 3 + (beaker.radius - 0.48) / (3.2 - 0.48) * 3.8;
+  funnel.home = beaker.group.position.clone().add(V3(0, beaker.height + 0.05 - seat, 0));
   funnel.aside = POS.filtrate.clone().add(V3(0, 3.45, 16));   // laid on its side in front of the beaker, clear of the tray, cone toward −x
   funnel.qAside = Q(0, 0, Math.PI / 2);
   place(funnel, funnel.home);
@@ -430,11 +430,11 @@ function rackPos(out = V3()) {
 }
 const rackAt = (i) => B.rack.group.position.clone().add(B.rack.holes[i]);
 const cuvTop = (i) => rackAt(i).add(V3(0, B.cuvettes[i].anchors.top.y, 0));
-const mouthOf = (prop) => prop.group.localToWorld((prop.anchors.top || prop.anchors.spout || prop.anchors.nozzle || V3(0, 10, 0)).clone());
+const mouthOf = (prop) => prop.group.localToWorld((prop.anchors.top || prop.anchors.neck || prop.anchors.nozzle || V3(0, 10, 0)).clone());
 
 /** A pipette's pose for run progress k: from its rest, draw at src, dispense into each of dsts. */
 function posePipette(P, rest, k, src, dsts) {
-  if (k <= 0 || k >= 1) { P.group.position.copy(rest); P.group.quaternion.copy(Q_LIE); P.setSqueeze(0); P.setFluid(0); return; }
+  if (k <= 0 || k >= 1) { P.group.position.copy(rest); P.group.quaternion.copy(Q_LIE); P.setSqueeze(0); P.setFill(0); return; }
   const hi = (p, h = 3) => up(p, p.y + h);
   const keys = [[0, rest], [0.06, hi(rest, 8)], [0.11, hi(src)], [0.14, hi(src, -2.5)], [0.17, hi(src, -2.5)], [0.2, hi(src)]];
   const n = dsts.length, w = (DST[1] - DST[0]) / n;
@@ -445,7 +445,7 @@ function posePipette(P, rest, k, src, dsts) {
   let squeeze = win(k, 0.1, 0.13, 0.15, 0.18), gone = 0;
   dsts.forEach((d, j) => { const a = DST[0] + j * w; squeeze = Math.max(squeeze, win(k, a + w * 0.5, a + w * 0.78, a + w * 0.82, a + w)); gone += dispensed(k, n, j); });
   P.setSqueeze(squeeze);
-  P.setFluid(3 * ph(k, 0.14, 0.18) * (1 - gone / n));
+  P.setFill(3 / 8.4 * ph(k, 0.14, 0.18) * (1 - gone / n));   // a 3 cm column of the 8.4 cm full one
 }
 
 /** A micropipette's pose for run progress k: off the rack, the strokes from src into cuvettes, back on. */
@@ -471,7 +471,7 @@ function poseMicro(P, k, src, strokes) {
 }
 
 /** Fill the syringe to `ml`: the stopper sits on the liquid. */
-function syringeHolds(P, ml) { P.setVol(ml); P.setPlunger(SYRINGE_BOT + ml * SYRINGE_ML + 0.4 * clamp(ml / 0.5)); }
+function syringeHolds(P, ml) { P.setFill(ml / P.capacity); P.setPlunger(SYRINGE_BOT + ml * SYRINGE_ML + 0.4 * clamp(ml / 0.5)); }
 /** The syringe for run progress k: up off the bench, its fills and portions, back down. */
 function poseSyringe(P, k, src, floor) {
   if (k <= 0 || k >= 1) { P.group.position.copy(P.rest); P.group.quaternion.copy(P.qRest); syringeHolds(P, 0); return; }
@@ -611,7 +611,7 @@ function pose(force = false) {
     const active = (runs) => runs.find(([k]) => k > 0 && k < 1) || runs[0];
     posePipette(B.pip.live, PIPETTES.live.rest, ...active(liveRuns));
     posePipette(B.pip.boiled, PIPETTES.boiled.rest, ...active(boiledRuns));
-    for (const r of FILLS) if (B[r].cap?.isObject3D) B[r].cap.visible = !(S.fill[r] > 0.05 && S.fill[r] < 0.95);
+    for (const r of FILLS) if (B[r].setOpen) B[r].cap.visible = !(S.fill[r] > 0.05 && S.fill[r] < 0.95);
   }
 
   // the rack, then the cuvettes: where each is, and what is in it
@@ -639,7 +639,7 @@ function pose(force = false) {
     });
     // the spectrophotometer: lid, and the last value it read
     const open = rd ? Math.max(win(rd.u, 0.2, 0.3, 0.42, 0.47), win(rd.u, 0.66, 0.72, 0.9, 0.97)) : 0;
-    B.spec.setLid(open);
+    B.spec.setOpen(open);
     let value = zeroed() ? 100 : null;
     for (let k = 0; k < READ_MIN.length; k++) for (const i of TESTS) if (readDone(i, k)) value = R.vals[i][k];
     B.spec.setReading({ nm: NM, mode: '%T', value });

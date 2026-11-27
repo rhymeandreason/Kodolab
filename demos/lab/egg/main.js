@@ -125,9 +125,9 @@ function rebuild() {
   place(makeBench(mat), V3());
   const balance = place(makeBalance(mat), POS.balance);
   const beakers = LIQ.map((L, i) => place(makeBeaker(mat, {
-    r: BK.r, h: BK.h, level: 0, cap: 500, label: fmt(T.props.beaker, { egg: LETTER[i] }), sub: T.liquids[i].name, color: L.tape, liquidColor: VINEGAR.color, labelAt: BK_LABEL, labelTop: true,
+    r: BK.r, h: BK.h, level: 0, capacity: 500, label: fmt(T.props.beaker, { egg: LETTER[i] }), sub: T.liquids[i].name, color: L.tape, liquidColor: VINEGAR.color, labelAt: BK_LABEL, labelTop: true,
   }), V3(BX[i], 0, BZ), -BK_LABEL));
-  const waste = place(makeBeaker(mat, { r: 5.3, h: 14.5, level: 0, cap: 1000, label: T.props.waste, color: '#64748b', liquidColor: VINEGAR.color, labelAt: 0 }), POS.waste);
+  const waste = place(makeBeaker(mat, { r: 5.3, h: 14.5, level: 0, capacity: 1000, label: T.props.waste, color: '#64748b', liquidColor: VINEGAR.color, labelAt: 0 }), POS.waste);
   const vinegar = place(makeReagentBottle(mat, { ...T.props.vinegar, color: '#b38b1d', liquidColor: VINEGAR.color, scale: 1.6 }), POS.vinegar);
   const bottles = LIQ.map((L, i) => place(makeReagentBottle(mat, { ...T.props.bottles[i], color: L.tape, liquidColor: L.color, scale: 1.25 }), V3(BX[i], 0, BOTTLE_Z)));
   bottles[2].liquid.mesh.material.opacity = LIQ[2].opacity;
@@ -408,13 +408,13 @@ function tickStreams() {
   };
   const j = Math.min(2, Math.floor(S.vin)), u = S.vin - j;
   const vb = B.beakers[j];
-  flow(B.streams.vinegar, B.vinegar.group, B.vinegar.anchors.spout, S.vin < 3 && u > 0.3 && u < 0.7, vb.liquid.level > 0.01 ? vb.liquid.surfaceY() : BK.t, 1.1);
+  flow(B.streams.vinegar, B.vinegar.group, B.vinegar.anchors.neck, S.vin < 3 && u > 0.3 && u < 0.7, vb.liquid.level > 0.01 ? vb.liquid.surfaceY() : BK.t, 1.1);
   const draining = LIQ.findIndex((L, i) => { const d = drained(i); return d > 0 && d < 1; });
   flow(B.streams.waste, draining >= 0 ? B.beakers[draining].group : root, draining >= 0 ? B.beakers[draining].anchors.spout : V3(),
     draining >= 0, B.waste.liquid.level > 0.01 ? B.waste.liquid.surfaceY() : 0.2, 1.2);
   LIQ.forEach((L, i) => {
     const f = solFill(i), b = B.beakers[i];
-    flow(B.streams.bottles[i], B.bottles[i].group, B.bottles[i].anchors.spout, f > 0 && f < 1, b.liquid.level > 0.01 ? b.liquid.surfaceY() : BK.t, i === 2 ? 1.5 : 1);
+    flow(B.streams.bottles[i], B.bottles[i].group, B.bottles[i].anchors.neck, f > 0 && f < 1, b.liquid.level > 0.01 ? b.liquid.surfaceY() : BK.t, i === 2 ? 1.5 : 1);
   });
 }
 

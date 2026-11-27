@@ -168,7 +168,8 @@ function station(pos, { seed, label, tag, sites = 4, yaw = 0 }) {
   plant.sites.forEach((s) => s.setManual(true));
   if (tag) {
     const t = makePlantTag(mat, tag);
-    t.group.position.copy(pot.anchors.soil).add(V3(pot.r * 0.55, -1.5, pot.r * 0.35));
+    const rim = pot.radius + 0.48;   // the outer rim: radius is inside it
+    t.group.position.copy(pot.anchors.soil).add(V3(rim * 0.55, -1.5, rim * 0.35));
     t.group.rotation.y = -0.4;
     g.add(t.group);
   }

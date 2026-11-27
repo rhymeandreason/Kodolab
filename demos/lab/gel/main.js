@@ -242,10 +242,10 @@ async function actBuffer() {
   const r = 1.8 * 2 + 0.6, wallX = POS.box.x - B.box.size.W / 2;
   const beside = V3(wallX - r, POS.box.y + B.box.size.H + 0.8, target.z);
   // Tipping moves the spout in a straight line onto the fill point, so the neck stays high.
-  const sp0 = beside.clone().add(b.anchors.spout.clone().applyQuaternion(q0));
+  const sp0 = beside.clone().add(b.anchors.neck.clone().applyQuaternion(q0));
   const pose = (k) => {   // 0 beside the box, upright … 1 pouring
     g.quaternion.setFromAxisAngle(Z, -1.9 * k).multiply(q0);
-    g.position.lerpVectors(sp0, target, k).sub(b.anchors.spout.clone().applyQuaternion(g.quaternion));
+    g.position.lerpVectors(sp0, target, k).sub(b.anchors.neck.clone().applyQuaternion(g.quaternion));
   };
   b.cap.visible = false;
   await moveTo(g, { pos: beside, dur: 1.1, arc: 4 });
@@ -254,7 +254,7 @@ async function actBuffer() {
   await anim(2.4, (e) => {
     B.box.setBuffer(lerp(0, full, e));
     b.liquid.setFraction(f0 - 0.35 * e).setPour(1);
-    B.stream.set(worldOf(g, b.anchors.spout), POS.box.y + Math.max(B.box.level, 0.4), e > 0.94 ? (1 - e) / 0.06 : 1);
+    B.stream.set(worldOf(g, b.anchors.neck), POS.box.y + Math.max(B.box.level, 0.4), e > 0.94 ? (1 - e) / 0.06 : 1);
   }, Ease.linear);
   B.stream.hide();
   await anim(0.8, (e) => { pose(1 - e); b.liquid.setPour(1 - e); });
@@ -268,13 +268,13 @@ async function actComb() {
   await moveTo(g, { pos: POS.combRest, quat: Q(-Math.PI / 2, 0, 0), dur: 1.0, arc: 3 });
 }
 
-const tubeTop = (t) => t.group.position.y + t.h;
+const tubeTop = (t) => t.group.position.y + t.height;
 const CAP_S = 0.3;   // seconds the tube's cap takes to open or close
 
 /** Pipette 10 µL from sample i into well i: fresh tip, draw, load, eject, hang it back up. */
 async function load(i) {
   const pip = B.pip, tube = B.tubes[i], C = T.steps.ladder.captions;
-  const tpos = tube.group.position, lv = tube.liquid.level, cap0 = tube.capOpen, used = S.tipsUsed;
+  const tpos = tube.group.position, lv = tube.liquid.level, cap0 = tube.open, used = S.tipsUsed;
   const well = worldOf(B.gel.group, B.gel.anchors.wells[i]);
   const say = { tip: C.tip, draw: fmt(C.draw, { ul: LOAD_UL }), dispense: C.load, eject: C.eject, rest: C.eject };
   const v = pipette(pip, {
@@ -292,7 +292,7 @@ async function load(i) {
     // the cap opens as the draw starts and shuts once the point is back out
     onPose: (u, stage, t) => {
       const [d0, d1] = v.stages.draw.map((x) => x * v.dur);
-      tube.setCap(lerp(cap0, 1, clamp((t - d0) / CAP_S)) * (1 - clamp((t - d1) / CAP_S)));
+      tube.setOpen(lerp(cap0, 1, clamp((t - d0) / CAP_S)) * (1 - clamp((t - d1) / CAP_S)));
       if (i === 0) S.cap = say[stage];
     },
   });
@@ -345,7 +345,7 @@ async function actImage() {
   if (!isInstant()) { follow.hold(); stage.focus('image', 2.6); }   // the camera travels with the gel
   await moveTo(g, { pos: POS.light.clone().add(B.light.anchors.bed), dur: 2.6, arc: 6 });
   ix.addGroup('light', g);   // the gel now lies on the light: hovering one lifts both
-  await anim(0.9, (e) => B.light.setCover(e));
+  await anim(0.9, (e) => B.light.setOpen(1 - e));
   await anim(1.4, (e) => { B.light.setOn(e); S.dark = e; S.stain = e; });
 }
 

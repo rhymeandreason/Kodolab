@@ -243,7 +243,7 @@ Each a Scene (Arch. §2) bound to lab state. Calf (`calf/patient.js`, `capillary
 
 | Verb | From | To | Capabilities | NEW? |
 | --- | --- | --- | --- | --- |
-| `pour` | cylinder / bottle | tube | `spout` → `holdsLiquid` | exists |
+| `pour` | cylinder / bottle | tube | `spout` or `neck` → `holdsLiquid` | exists |
 | `add` (drops) | dropper | tube | `drops` → `holdsLiquid` | exists |
 | `insert` | straw | tube | `tube` → `holdsLiquid` | **new** |
 | `blow` | subject | straw | lays down clock; CO₂ flux from `VCO2` | **new** |

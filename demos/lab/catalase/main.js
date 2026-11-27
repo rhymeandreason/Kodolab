@@ -221,7 +221,7 @@ function rebuild() {
   const water = place(makeBeaker(mat, { r: BK.r, h: BK.h, level: 0, label: T.props.water, color: '#b7791f', liquidColor: WATER.color }), V3());
   water.liquid.setVolume(WATER_ML);
   const rod = place(makeRod(mat), POS.rod);
-  const small = place(makeBeaker(mat, { r: SM.r, h: SM.h, level: 0, cap: 50, label: T.props.boiled, color: '#b91c1c', liquidColor: YEAST.color }), V3());
+  const small = place(makeBeaker(mat, { r: SM.r, h: SM.h, level: 0, capacity: 50, label: T.props.boiled, color: '#b91c1c', liquidColor: YEAST.color }), V3());
   const dish = place(makeDish(mat), V3());
   const forceps = place(makeForceps(mat), V3());
   const timer = place(makeTimer(mat), V3());
@@ -398,8 +398,7 @@ function pose(force = false) {
     sc.position.set(p.x, p.y - tap, p.z);
     sc.rotation.set(a.y, yaw, a.x, 'YZX');
     const left = 1 - ph(k, 0.35, 0.42, Ease.linear);
-    B.scoop.heap.visible = k > 0.15 && left > 0;
-    B.scoop.heap.scale.set(1.3 * left, 0.55 * left, 0.8 * left);
+    B.scoop.setFill(k > 0.15 ? left ** 3 : 0);
     // the rod stirs from 0.55 to 0.95
     const stir = win(k, 0.55, 0.62, 0.9, 0.97), ang = k * 40;
     if (stir > 0) {

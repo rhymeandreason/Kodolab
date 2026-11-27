@@ -327,7 +327,7 @@ function vialPose(k) {
   }
   g.position.copy(pos);
   g.quaternion.copy(q);
-  V.setPlug(plug);
+  V.setOpen(plug);
   V.plug.visible = plug < 0.98;     // out: in the hand, off the bench
 }
 

@@ -89,7 +89,7 @@ function rebuild() {
   const P = T.props;
 
   place(makeBench(mat), V3());
-  const beaker = place(makeBeaker(mat, { r: 3, h: 8, cap: 200, label: P.beaker.label, sub: P.beaker.sub, color: '#0891b2', liquidColor: 0x9fd0ee }), POS.beaker);
+  const beaker = place(makeBeaker(mat, { r: 3, h: 8, capacity: 200, label: P.beaker.label, sub: P.beaker.sub, color: '#0891b2', liquidColor: 0x9fd0ee }), POS.beaker);
   beaker.liquid.setLevel(5.5);
   const onion = place(makeOnion(mat), POS.beaker.clone().setY(ONION_Y));
   const scalpel = place(makeScalpel(mat), POS.scalpel, 1.3);
@@ -197,8 +197,8 @@ async function acid() {
 async function heat() {
   const { hot, glass, onion } = B, L = glass.liquid;
   await anim(0.6, (e) => hot.setHeat(e));
-  await countdown(300, 3.6, (k) => onion.setTip(ACID.cleared, k, 0.82));
-  onion.holdTip();
+  await countdown(300, 3.6, (k) => onion.setStain(ACID.cleared, k, 0.82));
+  onion.holdStain();
   await anim(0.6, (e) => hot.setHeat(1 - e));
   // pour off the acid, rinse in water, pour that off too
   await anim(0.6, (e) => L.setLevel(ACID.level * (1 - e)));
@@ -221,8 +221,8 @@ async function stain(key) {
   await drops(bottle, 3, slideSpot(), top, C.liquid, (c) => slide.setDrop(c / 3, hex(C.liquid)));
   slide.setDrop(1, hex(C.liquid));
   // two minutes: the meristem darkens most
-  await countdown(120, 3, (k) => onion.setTip(hex(C.tip), k));
-  onion.holdTip();
+  await countdown(120, 3, (k) => onion.setStain(hex(C.tip), k));
+  onion.holdStain();
 }
 
 async function cover() {

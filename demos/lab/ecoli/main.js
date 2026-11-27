@@ -191,10 +191,10 @@ function applyLights() {
 // =========================================================================
 // Hand tools: pipette and loop
 // =========================================================================
-const tubeTop = (t) => t.group.position.y + t.h;
+const tubeTop = (t) => t.group.position.y + t.height;
 const pipRest = () => POS.pipHolder.clone().add(V3(0, 0.3, 0));
 const loopRest = () => POS.loopHolder.clone().add(V3(0, 0.3, 0));
-const PIP_FLUID = 3.2;   // cm of stem a full draw fills (pipette space)
+const PIP_DRAW = 0.381;   // fraction of the pipette's capacity a full draw fills
 
 /* The transfer pipette is a squeeze bulb (verbs.js drops). Draw and dispense are separate verbs,
    built just before each runs, since a cap opens between them. onDraw and onLand are setters of
@@ -203,7 +203,7 @@ async function pipDraw({ x, z, surfY, topY, color, onDraw }) {
   const pip = B.pip, c0 = pip.fluid.material.color.clone();
   await drops(pip, {
     draw: { above: V3(x, topY + 1.5, z), into: V3(x, surfY - 0.5, z) }, at: [], rest: false,
-    fill: (f) => { pip.fluid.material.color.copy(f > 0 ? new THREE.Color(color) : c0); pip.setFluid(PIP_FLUID * f); onDraw?.(f); },
+    fill: (f) => { pip.setFill(PIP_DRAW * f, f > 0 ? new THREE.Color(color) : c0); onDraw?.(f); },
   }).run();
 }
 /** A drop falls from the tip at atY onto toY; onLand(f) poses what it lands in. */
@@ -211,8 +211,8 @@ async function pipDispense({ x, z, atY, toY, onLand }) {
   const pip = B.pip;
   const m = mat.make.physical({ color: pip.fluid.material.color.clone(), transparent: true, opacity: 0.85, roughness: 0.05, clearcoat: 1 });
   const v = drops(pip, {
-    at: { at: V3(x, atY, z), toY }, above: 1.2, charge: pip.fluid.visible ? pip.fluid.scale.y / PIP_FLUID : 0,
-    fill: (f) => pip.setFluid(PIP_FLUID * f), material: m, onDrops: (c) => onLand?.(c[0]), rest: false, ripple: 0,
+    at: { at: V3(x, atY, z), toY }, above: 1.2, charge: pip.fill / PIP_DRAW,
+    fill: (f) => pip.setFill(PIP_DRAW * f), material: m, onDrops: (c) => onLand?.(c[0]), rest: false, ripple: 0,
     pulse: { squeeze: 0.3, gap: 0 },
   });
   await v.run();
@@ -240,14 +240,14 @@ function binned(tool, makeCopy, rest, overY, depth, fresh) {
   ], () => { d.pose(0); c.group.visible = false; g.position.copy(h0.pos); g.quaternion.copy(h0.quat); fresh(false); });
 }
 function discardPipette() {
-  const pip = B.pip, L0 = pip.fluid.visible ? pip.fluid.scale.y : 0;
+  const pip = B.pip, f0 = pip.fill;
   return binned(pip, () => { const p = makePipette(mat); p.group.scale.setScalar(PIP_SCALE); return p; }, pipRest(), 12, 9,
-    (on) => pip.setFluid(on ? 0 : L0)).run();
+    (on) => pip.setFill(on ? 0 : f0)).run();
 }
 function discardLoop() {
-  const lg = B.loop, blob0 = lg.blob.scale.x, film0 = lg.film.material.opacity / 0.65;
+  const lg = B.loop, blob0 = lg.blob.scale.x, fill0 = lg.fill;
   return binned(lg, () => makeLoop(mat), loopRest(), 11, 8,
-    (on) => { lg.setBlob(on ? 0 : blob0); lg.setFilm(on ? 0 : film0); }).run();
+    (on) => { lg.setBlob(on ? 0 : blob0); lg.setFill(on ? 0 : fill0); }).run();
 }
 /** The loop down into a tube, a twirl at the bottom, and back up. also: segments that run
     alongside ({ delay from the start, dur, apply }), and resetAlso, which puts back what they touch. */
@@ -365,12 +365,12 @@ async function actCells() {
 async function actPlasmid() {
   const v = B.vial, vp = v.group.position, lg = B.loop, at = V3(vp.x, vp.y + 0.8, vp.z);
   await cap(v, true);
-  await dip(lg, { at, above: tubeTop(v) + 1.2 - at.y, onDip: (k) => lg.setFilm(k) }).run();
+  await dip(lg, { at, above: tubeTop(v) + 1.2 - at.y, onDip: (k) => lg.setFill(k) }).run();
   cap(v, false);
   await cap(B.plus, true, 0.3);
   const m0 = S.micro;
-  await loopIn(B.plus, [{ delay: 1.0, dur: 0.4, apply: (e) => { S.micro = 3; lg.setFilm(1 - e); } }],
-    () => { S.micro = m0; lg.setFilm(1); }).run();
+  await loopIn(B.plus, [{ delay: 1.0, dur: 0.4, apply: (e) => { S.micro = 3; lg.setFill(1 - e); } }],
+    () => { S.micro = m0; lg.setFill(1); }).run();
   cap(B.plus, false, 0.3);
   await discardLoop();
 }

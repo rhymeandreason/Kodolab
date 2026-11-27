@@ -247,7 +247,10 @@
       tickA.position.x = -len / 2; tickB.position.x = len / 2;
       scaleBar.position.set(0, 0.01, pr * 0.84);
 
-      const markers = Object.entries(prop.anchors || {}).map(([name, p]) => {
+      // a getter anchor is another name for one already listed (a bottle's spout for its neck)
+      const anchors = prop.anchors || {};
+      const markers = Object.keys(anchors).filter((name) => !Object.getOwnPropertyDescriptor(anchors, name).get).map((name) => {
+        const p = anchors[name];
         const m = new THREE.Mesh(new THREE.SphereGeometry(Math.max(0.12, radius * 0.018), 16, 10),
           new THREE.MeshBasicMaterial({ color: 0x16a34a, depthTest: false, transparent: true }));
         m.renderOrder = 20; m.position.copy(p); m.visible = opts.anchors; m.raycast = () => {};

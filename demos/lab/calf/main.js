@@ -265,7 +265,7 @@ async function transfer(above, into, onDispense, C = null, tube = B.blood) {
   const caps = C && { tip: C.tip, draw: C.draw, dispense: C.load, eject: C.load, rest: C.load };
   const v = pipette(pip, {
     tip: { at: POS.tips.clone().add(B.tipBox.tips[used]), onSeat: (on) => B.tipBox.setTaken(S.tipsUsed = used + (on ? 1 : 0)) },
-    from: { above: V3(tp.x, tp.y + tube.h + 1.4, tp.z), into: V3(tp.x, tube.liquid.surfaceY() - 0.4, tp.z), color: hex(COL.cells) },
+    from: { above: V3(tp.x, tp.y + tube.height + 1.4, tp.z), into: V3(tp.x, tube.liquid.surfaceY() - 0.4, tp.z), color: hex(COL.cells) },
     to: { above, into, onDispense },
     eject: { parent: root, over: POS.waste.clone().add(V3(0, 9.5, 0)), floor: POS.waste.clone().setY(0.9), within: 1.7 },  // bin floor r = 3.0 × 0.7, less the tip's width
     rest: pipRest(B.stand, pip),
