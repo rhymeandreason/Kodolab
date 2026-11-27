@@ -87,7 +87,11 @@ export async function drop(parent, material, from, surfY) {
  *    const drips = makeDrips(mat, root, { color });
  *    drips.set(on, time, fromWorld, toY, rate);   // rate: falls per second, each; on false hides them
  *  size: a drop's radii [x, y, z], cm. */
+/* Instances per effect, so a generated lab stays light on a school Chromebook. */
+const CAP = { drips: 24, bubbles: 64, steam: 64 };
+
 export function makeDrips(mat, parent, { count = 5, color = 0xe3346a, opacity = 0.9, size = [0.12, 0.17, 0.12] } = {}) {
+  count = Math.min(count, CAP.drips);
   const im = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 10, 8), mat.make.liquid(color, opacity), count);
   im.frustumCulled = false; im.renderOrder = 1;
   parent.add(im);
@@ -111,6 +115,7 @@ export function makeDrips(mat, parent, { count = 5, color = 0xe3346a, opacity = 
  *    bub.set(amount, time, x, z, y0, y1);   // amount 0..1 scales them; 0 hides them
  *  radius: how far from the column's axis they rise; size, speed: [min, max]. */
 export function makeBubbles(mat, parent, { count = 16, seed = 7, radius = 0.85, size = [0.05, 0.11], speed = [0.35, 0.65] } = {}) {
+  count = Math.min(count, CAP.bubbles);
   const R = seeded(seed);
   const im = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 10, 8),
     mat.make.physical({ color: 0xffffff, transparent: true, opacity: 0.7, roughness: 0.05, clearcoat: 1 }), count);
@@ -139,6 +144,7 @@ export function makeBubbles(mat, parent, { count = 16, seed = 7, radius = 0.85, 
  *    steam.set(amount, time, x, y, z);   // amount 0..1; 0 hides it. (x, y, z): the surface's centre
  *  radius: how wide a patch it rises from; rise: how high a puff climbs before it fades. */
 export function makeSteam(mat, parent, { count = 18, seed = 5, radius = 2.5, rise = 7, color = 0xffffff } = {}) {
+  count = Math.min(count, CAP.steam);
   const R = seeded(seed);
   const m = mat.make.standard({ color, roughness: 1, transparent: true, opacity: 0.2, depthWrite: false });
   const im = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 10, 8), m, count);

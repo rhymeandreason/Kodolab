@@ -14,7 +14,12 @@
  * current progress, never events, so lab state follows a scrub backwards as well as forwards.
  *
  * Verbs: pour · pipette (micropipette) · drops (anything squeezed) · move · spin · transfer · attach · discard · lid ·
- * stir · dip · lapse (a time-lapse), and chain() for one prop through several. makeVerb writes a lab's own.
+ * stir · dip · lapse (a time-lapse) · play (a prop's own clip), and chain() for one prop through several. makeVerb
+ * writes a lab's own.
+ *
+ * Clips are a v2 prop's own motions (props/behaviours.js): a bag's squish, a bottle's open. play() runs one;
+ * pour plays its source's open and close when asked (open: true; spec.js asks). A verb that plays a clip says
+ * so in v.plays ([{ prop, clip, over: [u0, u1] }]), so a runner that replays prop state can replay it too.
  *
  * Capabilities are what a verb reads off a prop, checked before it builds (can()):
  *   pours    anchors.spout (a lip) or anchors.neck  pour from it
@@ -23,6 +28,7 @@
  *   opens    setOpen(k), open                       lid
  *   pipette  setPlunger, setFill, setTip           micropipette (props/micropipette.js)
  *   bulb     setSqueeze                            drops: a dropper, transfer pipette, nozzle bottle
+ *   clips    clips[name] (a v2 prop)               play
  * Amounts are real units (mL; a pipette's own set volume). A pour's tilt comes from the source's
  * liquid level: the angle at which the surface reaches the spout, so it tips further as it empties. */
 import * as THREE from 'three';
@@ -40,6 +46,7 @@ const CAPS = {
   bulb: (p) => typeof p.setSqueeze === 'function',
   opens: (p) => typeof p.setOpen === 'function',
   pipette: (p) => typeof p.setPlunger === 'function' && typeof p.setFill === 'function' && typeof p.setTip === 'function',
+  clips: (p) => !!(p.clips && p.set),
 };
 export const can = (prop, cap) => !!prop && CAPS[cap](prop);
 function need(verb, prop, caps, role) {
@@ -135,6 +142,8 @@ export const poseOf = (obj) => ({ pos: obj.position.clone(), quat: obj.quaternio
  *   levels    false leaves the levels to a caller that sums every transfer (spec.js's ledger);
  *             v.transfers still says what moves and when
  *   onFlow(f) the fraction poured, every pose (for lab state that is not a liquid level)
+ *   open      true: an openable source (clips.open, closed) plays its open clip as it lifts and its
+ *             close as it lands. Off by default: the labs that hide a cap by hand keep doing so
  * Effects, timed by the pour. v.fx(seconds, time) draws them for that many seconds into the verb
  * (pose draws them too; a runner that sets levels after posing calls fx again, and every frame):
  *   stream    props/effects makeStream, from the spout to dst's surface while the liquid runs;
@@ -144,7 +153,7 @@ export const poseOf = (obj) => ({ pos: obj.position.clone(), quat: obj.quaternio
  *             a..b and down across c..d, seconds from the flow's start (default [0.6, 2, 5.4, 7.5]),
  *             so they outlast the verb when fx is called past its end
  * With no mL the levels are left to the lab (onFlow still runs). */
-export function pour(src, dst, { mL = null, at = null, above = 2.6, axis = null, tilt = null, arc = 4, clear = null, clearEase = (e) => e, home = null, to = null, back = true, flow = null, durs = {}, lead = 0, trail = 0, flowEase = Ease.linear, levels = true, stream = null, width = 0.17, fade = null, bubbles = null, onFlow = null, onPose = null } = {}) {
+export function pour(src, dst, { mL = null, at = null, above = 2.6, axis = null, tilt = null, arc = 4, clear = null, clearEase = (e) => e, home = null, to = null, back = true, flow = null, durs = {}, lead = 0, trail = 0, flowEase = Ease.linear, levels = true, stream = null, width = 0.17, fade = null, bubbles = null, open = false, onFlow = null, onPose = null } = {}) {
   need('pour', src, ['pours'], 'source');
   if (mL != null) { need('pour', src, ['volume'], 'source'); need('pour', dst, ['volume'], 'target'); }
   const g = src.group, h0 = home || poseOf(g), neck = !!src.anchors.neck, spout = neck ? src.anchors.neck : src.anchors.spout;
@@ -216,14 +225,21 @@ export function pour(src, dst, { mL = null, at = null, above = 2.6, axis = null,
       bubbles.mesh.set(winIn(tt, ...bub), time, p.x, p.z, l.yAt(l.base) + 0.3, l.surfaceY() - 0.15);
     }
   };
+  // the cap comes off while it is carried over, and goes back on as it is set down
+  const opens = open && src.clips?.open && (src.state?.open ?? 0) < 1 ? { s0: { ...src.state }, d: Math.min(durOf(src.clips.open), D.approach), e: Math.min(durOf(src.clips.close), D.return || D.untip) } : null;
   const v = makeVerb('pour', segs, reset, (u, st, t) => {
     last = t;
     const f = amount(t);
     if (mL != null && levels) { src.liquid.setVolume(v0 - mL * f); dst.liquid.setVolume(w0 + mL * f); }
+    if (opens) {
+      const s1 = { ...opens.s0, ...src.clips.open.at(1, opens.s0) }, e0 = v.dur - opens.e;
+      src.set(t < e0 ? src.clips.open.at(clamp(t / opens.d), opens.s0) : src.clips.close.at(clamp((t - e0) / opens.e), s1));
+    }
     fx(t, performance.now() / 1000);
     onFlow?.(f); onPose?.(u, st, t);
   });
-  v.transfers = [{ from: src.liquid, into: dst.liquid, mL, k: (u) => amount(clamp(u) * v.dur), over: [a / v.dur, b / v.dur], ease: flowEase }];
+  v.transfers = [{ from: src.liquid, into: dst.liquid, mL, k: (u) => amount(clamp(u) * v.dur), raw: (u) => kAt(clamp(u) * v.dur), over: [a / v.dur, b / v.dur], ease: flowEase }];
+  v.plays = opens ? [{ prop: src, clip: 'open', over: [0, opens.d / v.dur] }, { prop: src, clip: 'close', over: [1 - opens.e / v.dur, 1] }] : [];
   return Object.assign(v, { obj: g, fx });
 }
 
@@ -351,7 +367,7 @@ export function transfer(from, into, { mL, dur = 1, ease = Ease.linear, over = [
     fx(t, performance.now() / 1000);
     onFlow?.(k); onPose?.(u, st, t);
   });
-  v.transfers = [{ from: src, into: dst, mL, k: kOf, over }];
+  v.transfers = [{ from: src, into: dst, mL, k: kOf, raw: (u) => clamp((clamp(u) - over[0]) / (over[1] - over[0])), over }];
   return Object.assign(v, { fx });
 }
 
@@ -460,6 +476,20 @@ export function dip(tool, { at, above = 2.5, hold = 0.35, wiggle = 0, quat = nul
   const reset = () => { k0 = 0; g.position.copy(h0.pos); g.quaternion.copy(h0.quat); };
   return Object.assign(makeVerb('dip', segs, reset, (u, st, t) => { onDip?.(k0); onPose?.(u, st, t); }), { obj: g });
 }
+
+/** Play a v2 prop's clip (props/behaviours.js): play(bag, { clip: 'squish', n: 6 }). dur: seconds
+ *  (default the clip's own for these options); the rest are the clip's options. It starts from the
+ *  prop's state when built, and its stages are the clip's. */
+export function play(prop, { clip, dur = null, onPose = null, ...opts } = {}) {
+  need('play', prop, ['clips'], 'prop');
+  const c = prop.clips[clip];
+  if (!c) throw new Error(`play: no clip '${clip}' (it has ${Object.keys(prop.clips).join(', ') || 'none'})`);
+  const s0 = { ...prop.state }, D = dur ?? durOf(c, opts);
+  const segs = Object.entries(c.stages).map(([stage, [u0, u1]]) => ({ stage, dur: (u1 - u0) * D, ease: Ease.linear, apply: () => {} }));
+  const v = makeVerb('play', segs, () => {}, (u, st, t) => { prop.set(c.at(clamp(u), s0, opts)); onPose?.(u, st, t); });
+  return Object.assign(v, { obj: prop.group, plays: [{ prop, clip, over: [0, 1], opts }] });
+}
+const durOf = (clip, opts = {}) => (typeof clip.dur === 'function' ? clip.dur(opts) : clip.dur);
 
 /** A time-lapse: `secs` of lab time over `real` seconds (ease: Ease.linear). onTick(k, secsNow) every pose, for a
  *  clock, a colony growing, a colour developing. */

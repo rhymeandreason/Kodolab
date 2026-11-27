@@ -1,9 +1,16 @@
 /* Two soft bags: a zip-top bag (Strawberry) and an IV fluid bag (Calf).
  *
  * Zip-top bag lying flat, with a liquid inside and foam on top. From the
- * Strawberry lab.
+ * Strawberry lab. A v2 prop (props/behaviours.js): container, pourable, squeezable,
+ * sealable, inflates. Its look follows its state:
  *
- *   const bag = makeZipBag(mat, { liquidColor: 0xc8284a });
+ *   bag.set({ contents: { juice: 64, buffer: 162 }, air: 0, squash: 0, foam: 0.5 });
+ *   bag.clips.squish · seal · unseal       // played by verbs.js play(), replayed by spec.js
+ *
+ * contents puff it (inflates) and colour it (substances.js, at depth 1.4); a squish presses
+ * the pillow flat and bulges it sideways. The setters below draw it directly, for a lab that
+ * poses it by hand:
+ *
  *   bag.setPuff(1.8);          // how full the bag looks: height scale of the pillow (0.35 flat … 3)
  *   bag.liquid.setFraction(0.6); // liquid amount, 0..1 of the puffed height (core/liquid.js)
  *   bag.liquid.setVolume(120);   // mL, from the pillow's wall at the current puff
@@ -20,6 +27,7 @@ import { seeded } from '../core/random.js';
 import { mesh, roundedRectShape } from '../core/geometry.js';
 import { makeLiquid } from '../core/liquid.js';
 import { makeCanvas, canvasTex, FONT } from '../core/canvas.js';
+import { prop, container, pourable, squeezable, sealable, inflates } from './behaviours.js';
 
 function pillow(W, D, sx = 40, sz = 44) {
   const g = new THREE.BoxGeometry(W, 1, D, sx, 2, sz);
@@ -138,7 +146,20 @@ export function makeZipBag(mat, { w = 12, d = 14, liquidColor = 0xc8284a, foamCo
   // what it holds puffed full: the level setFraction(1) means at puff 3
   puffNow = 3; api.capacity = Math.round(liquid.volumeAt(3 * 0.86 * 0.95)); puffNow = 0.5;
   api.setPuff(0.5);
-  return api;
+  // a pressed bag flattens by 0.8 of its squash and bulges sideways
+  const draw = (puff, st) => { const p = Math.max(0.35, puff - 0.8 * st.squash); api.setPuff(p, 0.035 * st.squash); return p; };
+  // suspended pieces rest across the pillow's floor, clear of the seams
+  const scatter = (R, size, isSeed) => {
+    const a = R() * Math.PI * 2, rr = Math.sqrt(R());
+    return V3(Math.cos(a) * rr * (w / 2 - 1.8), isSeed ? 0.45 + R() * 0.5 : 0.35 + R() * 0.7, Math.sin(a) * rr * (d / 2 - 2.2) + 0.4);
+  };
+  return prop(api, [
+    inflates({ capacity: api.capacity, apply: draw }),
+    container({ capacity: api.capacity, liquid, depth: 1.4, scatter }),
+    pourable({ spout }),
+    squeezable(),
+    sealable({ air: Math.round((2.9 * api.capacity) / 2.5) }),   // pressed shut puffed to 3.4
+  ], { state: { foam: 0 }, keys: ['foam', 'contents', 'air', 'squash'], react: (st) => api.setFoam(st.foam) });
 }
 
 /* IV fluid bag lying flat, printed face up: a colour band, the fluid's name and its volume.

@@ -1,0 +1,248 @@
+/* Behaviours compose a prop. A maker builds the look, then attaches what the prop can do:
+ *
+ *   return prop(api, [
+ *     container({ capacity, liquid }),           // contents, capacity, caps liquid + volume
+ *     pourable({ neck }),                         // anchors.neck, cap pours
+ *     openable({ apply: (k) => turnCap(k) }),     // state open, setOpen/open, clips open + close
+ *   ]);
+ *
+ * Each behaviour brings its state, the reaction that draws the look from that state, its clips,
+ * anchors, capabilities and a description, so every prop names them the same way and the names
+ * verbs read (AddingAProp.md) come from one place. No THREE here.
+ *
+ *   p.state                 { open: 0, contents: {}, ... }: named quantities, JSON-able
+ *   p.set(partial)          merge into state and redraw whatever reads those keys
+ *   p.clips.open            { dur(opts), stages, at(u, from, opts) → partial state }: a named motion
+ *                           posed from progress u, `from` the state it starts in. verbs.js's play()
+ *                           runs one; spec.js replays every clip up to t on each pose
+ *   p.describe()            { behaviours, state, clips, anchors, caps }: data, for docs and schemas
+ *
+ * State is never accumulated across frames: whoever poses the prop hands it the whole state for
+ * that moment (spec.js replays the acts up to t), and set() draws it.
+ *
+ * BEHAVIOURS is each behaviour's description without a prop, for a manifest built with no meshes. */
+import { liquidML, layers, layerColor, layerOpacity, passes } from '../substances.js';
+
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const smooth = (k) => { k = clamp(k); return k < 0.5 ? 4 * k * k * k : 1 - (2 - 2 * k) ** 3 / 2; };   // core/math.js's Ease.inOut
+const lerp = (a, b, k) => a + (b - a) * k;
+const ramp = (u, a, b) => smooth((u - a) / (b - a));
+
+export const BEHAVIOURS = {
+  container: {
+    state: { contents: 'substance → amount (mL; µg for a solute), lab/substances.js' },
+    fields: ['capacity', 'liquid'], caps: ['liquid', 'volume'], anchors: ['top', 'floor'],
+    does: 'holds contents; its liquid shows them: blended within a blend group, stacked by density, coloured by what tints it',
+  },
+  pourable: { caps: ['pours'], anchors: ['spout | neck'], does: 'pours from a rim lip (spout) or a central mouth (neck)' },
+  openable: {
+    state: { open: '0 closed … 1 open' }, fields: ['setOpen(k)', 'open'], caps: ['opens'],
+    clips: { open: 'to 1', close: 'to 0' }, does: 'a cap, lid or hinge; pour plays open before it tips',
+  },
+  squeezable: {
+    state: { squash: '0 … 1, how hard it is pressed' }, fields: ['setSqueeze(k)'], caps: ['bulb'],
+    clips: { squish: '{ n, strength, vent }: n presses; vent, the share of trapped air a sealed bag loses' },
+    does: 'pressed by hand; a squish also presses whatever is inside',
+  },
+  sealable: {
+    state: { sealed: '0 open … 1 sealed', air: 'mL of air trapped inside' }, caps: ['seals'],
+    clips: { seal: 'closes it, trapping its air', unseal: 'opens it' }, does: 'a zip or a heat seal',
+  },
+  inflates: {
+    state: { puff: 'drawn height scale, from its volume, air and squash (read only)' },
+    does: 'a soft container whose shape is its contents: liquid and trapped air puff it; liquid poured in or out pushes the air out',
+  },
+  filters: { caps: ['filters'], does: 'passes liquids and solutes, holds solids; what no vessel takes runs on to waste' },
+  becomes: {
+    state: { whole: '1 … 0 as it turns into contents', mashed: '0 … 1', pressed: 'its container\'s squash, while whole' },
+    does: 'a prop that turns into contents (a berry into pulp and juice) when a rule transforms it',
+  },
+  forms: {
+    state: { formed: '0 … 1, how much has come out of solution', wound: '0 … 1, wound on a spinning tool it is attached to' },
+    does: 'what a rule forms in a container (DNA at an alcohol boundary), shown as its own prop',
+  },
+};
+
+const getter = (api, key, get) => Object.defineProperty(api, key, { get, enumerable: true, configurable: true });
+
+/** Compose: base is the maker's api ({ group, ...look }) or a bare Object3D. react(state, api) is the
+ *  prop's own look, run last, with `keys` the state it reads (default: all); state: its own
+ *  quantities beyond the behaviours' (a bag's foam). */
+export function prop(base, behaviours = [], { react = null, keys = null, state = {} } = {}) {
+  const api = base && base.isObject3D ? { group: base } : base;
+  api.anchors = api.anchors || {};
+  api.behaviours = behaviours.map((b) => b.name);
+  api.state = { ...state };
+  api.clips = {};
+  api.caps = [];
+  const draws = [];
+  for (const b of behaviours) {
+    for (const [k, v] of Object.entries(b.state || {})) api.state[k] = v && typeof v === 'object' ? { ...v } : v;
+    Object.assign(api.clips, b.clips || {});
+    for (const [k, v] of Object.entries(b.anchors || {})) if (v && !api.anchors[k]) api.anchors[k] = v;
+    api.caps.push(...(b.caps || []));
+    b.attach?.(api);
+    if (b.react) draws.push(b);
+  }
+  if (react) draws.push({ name: 'look', keys, react });
+  api.flowHooks = behaviours.filter((b) => b.flow).map((b) => b.flow);
+  api.set = (partial = {}) => {
+    Object.assign(api.state, partial);
+    const changed = Object.keys(partial);
+    for (const d of draws) if (!d.keys || d.keys.some((k) => changed.includes(k))) d.react(api.state, api);
+    return api;
+  };
+  api.describe = () => ({
+    behaviours: api.behaviours.slice(),
+    state: JSON.parse(JSON.stringify(api.state)),
+    clips: Object.fromEntries(Object.entries(api.clips).map(([k, c]) => [k, { dur: durOf(c), stages: c.stages, ...(c.opts ? { opts: c.opts } : {}) }])),
+    anchors: Object.keys(api.anchors),
+    caps: [...new Set(api.caps)],
+  });
+  return api;
+}
+
+/** A clip's duration in seconds for these options. */
+export const durOf = (clip, opts = {}) => (typeof clip.dur === 'function' ? clip.dur(opts) : clip.dur);
+
+/** Every built prop's description: { key: describe() }. */
+export const manifest = (props) => Object.fromEntries(Object.entries(props).filter(([, p]) => p && p.describe).map(([k, p]) => [k, p.describe()]));
+
+/* ---------- the behaviours ---------- */
+
+/** Holds contents. liquid: the core/liquid.js liquid that shows them. layer(opacity): a factory for
+ *  one more liquid on the same wall (a test tube's addLayer), so blend groups stack; without one
+ *  everything shows in `liquid`. clear: the colour a clear liquid shows in this vessel (its
+ *  liquidColor), else a substance's own. depth: how deep the liquid reads, for tinted colours.
+ *  scatter(R, size): a resting place for a suspended piece, local, R a seeded random (particles). */
+export function container({ capacity, liquid = null, layer = null, clear = null, depth = 1, scatter = null } = {}) {
+  const made = new Map();   // blend → liquid, for a vessel that stacks layers
+  return {
+    name: 'container', state: { contents: {} }, keys: ['contents'], caps: ['liquid', 'volume'],
+    attach(api) {
+      if (capacity != null && api.capacity == null) api.capacity = capacity;
+      if (liquid && !api.liquid) api.liquid = liquid;
+      if (scatter) api.scatter = scatter;
+      /** Make the layers these contents will need, densest first, before anything is registered. */
+      api.prepare = (contents) => { if (layer) for (const L of layers(contents)) if (!made.has(L.blend)) made.set(L.blend, layer(layerOpacity(L.subs))); };
+      api.layerOf = (blend) => made.get(blend) || null;
+      if (layer && !api.liquid) api.liquid = stackView(api, made, layer);
+    },
+    react(s, api) {
+      if (!layer) {
+        if (!api.liquid) return;
+        const mL = liquidML(s.contents);
+        api.liquid.setVolume(mL);
+        if (mL > 0) api.liquid.setColor(layerColor(s.contents, { clear, depth }));
+        return;
+      }
+      api.prepare(s.contents);
+      const L = layers(s.contents), on = new Set(L.map((l) => l.blend));
+      for (const [b, liq] of made) if (!on.has(b)) liq.setRange(0, 0);
+      let mL = 0;
+      for (const l of L) {
+        const liq = made.get(l.blend), f0 = liq.levelAt(mL) / liq.max;
+        mL += l.mL;
+        liq.setRange(f0, liq.levelAt(mL) / liq.max);
+        liq.setColor(layerColor(l.subs, { depth }));
+      }
+    },
+  };
+}
+
+/* A stacked vessel's `liquid` as verbs read it: volumes on the shared wall, the surface and base of
+   its top layer (a pour's stream lands there, its bubbles rise through it). */
+function stackView(api, made, layer) {
+  const any = () => { if (!made.size) made.set('aqueous', layer(0.8)); return made.values().next().value; };
+  const top = () => { let t = null; for (const l of made.values()) if (l.level - l.base > 0.002 && (!t || l.level > t.level)) t = l; return t || any(); };
+  return {
+    get group() { return any().group; },
+    get max() { return any().max; },
+    get level() { return top().level; },
+    get base() { return top().base; },
+    get volume() { return liquidML(api.state.contents); },
+    volumeAt: (lv) => any().volumeAt(lv),
+    levelAt: (mL) => any().levelAt(mL),
+    radiusAt: (lv) => any().radiusAt(lv),
+    yAt: (lv) => any().yAt(lv),
+    surfaceY: () => top().surfaceY(),
+    setPour() { return this; },
+  };
+}
+
+/** Pours from a rim lip (spout) or a central mouth (neck): one, never both. */
+export const pourable = ({ spout = null, neck = null } = {}) => ({ name: 'pourable', anchors: { spout, neck }, caps: ['pours'] });
+
+/** Opens: apply(k) draws it at k (0 closed, 1 open). style sets the clips' pace: 'unscrew' a screw
+ *  cap's turns, 'hinge' a snap cap flipping, 'lift' a lid. */
+export function openable({ apply, style = 'lift' } = {}) {
+  const D = { unscrew: 0.8, hinge: 0.45, lift: 0.5 }[style];
+  const to = (end) => ({ dur: D, stages: { [end ? 'open' : 'close']: [0, 1] }, at: (u, s0) => ({ open: lerp(s0.open ?? 0, end, smooth(u)) }) });
+  return {
+    name: 'openable', style, state: { open: 0 }, keys: ['open'], caps: ['opens'],
+    clips: { open: to(1), close: to(0) },
+    attach(api) {
+      api.setOpen = (k) => api.set({ open: clamp(k) });
+      getter(api, 'open', () => api.state.open);
+    },
+    react: (s) => apply(s.open),
+  };
+}
+
+/** Pressed by hand: apply(k) draws the squeeze (a bulb's pinch, a bottle's sides). The squish clip
+ *  is n presses, done just before the hand lets go; on a sealed bag the pressing forces `vent` of
+ *  its trapped air out at the seal. */
+export function squeezable({ apply = null } = {}) {
+  const squish = {
+    dur: ({ n = 1 } = {}) => 0.8 * n,
+    stages: { squish: [0, 1] },
+    opts: { n: 'presses, 0.8 s each (1)', strength: '0..1 (1)', vent: 'share of a sealed bag\'s trapped air pressed out (0.65)' },
+    at(u, s0, { n = 1, strength = 1, vent = 0.65 } = {}) {
+      const press = Math.max(0, Math.sin(Math.min(1, u / 0.97) * Math.PI * 2 * n)) ** 2;
+      const out = { squash: strength * ramp(u, 0, 0.07) * (1 - ramp(u, 0.9, 1)) * press };
+      if (s0.air != null && s0.sealed) out.air = s0.air * (1 - vent * smooth(u));
+      return out;
+    },
+  };
+  return {
+    name: 'squeezable', state: { squash: 0 }, keys: ['squash'], caps: ['bulb'], clips: { squish },
+    attach(api) { api.setSqueeze = (k) => api.set({ squash: clamp(k) }); },
+    react: (s) => apply?.(s.squash),
+  };
+}
+
+/** Seals shut. air: mL a seal traps (a zip bag pressed shut with air in it). */
+export function sealable({ air = 0 } = {}) {
+  const to = (end) => ({
+    dur: 1.2, stages: { [end ? 'seal' : 'unseal']: [0, 1] },
+    at: (u, s0) => (end ? { sealed: smooth(u), air: lerp(s0.air ?? 0, air, smooth(u)) } : { sealed: 1 - smooth(u) }),
+  });
+  return { name: 'sealable', state: { sealed: 0, air: 0 }, caps: ['seals'], clips: { seal: to(1), unseal: to(0) } };
+}
+
+/** A soft container whose shape is its contents. Its puff (height scale) runs from `rest`, empty,
+ *  to `at` holding `capacity` of liquid and air together. apply(puff, state) draws it and returns
+ *  what it drew. Liquid poured in or out pushes trapped air out with it. */
+export function inflates({ capacity, at = 3, rest = 0.5, apply }) {
+  return {
+    name: 'inflates', state: { puff: rest }, keys: ['contents', 'air', 'squash'],
+    flow: (k, s0) => (s0.air ? { air: s0.air * (1 - k) } : {}),
+    react(s, api) { s.puff = apply(rest + ((at - rest) * (liquidML(s.contents) + (s.air || 0))) / capacity, s, api); },
+  };
+}
+
+/** A filter: passes liquids and solutes, holds solids. */
+export const filters = () => ({ name: 'filters', caps: ['filters'], attach(api) { api.holds = (k) => !passes(k); } });
+
+/** Turns into contents when a rule transforms it: a berry mashed into { pulp, juice }. apply(state)
+ *  draws it (squashed as it is mashed, shrinking away at the end). */
+export function becomes({ contents, apply }) {
+  return {
+    name: 'becomes', state: { whole: 1, mashed: 0, pressed: 0 }, keys: ['whole', 'mashed', 'pressed'],
+    attach(api) { api.becomes = { ...contents }; },
+    react: (s) => apply(s),
+  };
+}
+
+/** What a rule forms, shown as a prop of its own: apply(state). */
+export const forms = ({ apply }) => ({ name: 'forms', state: { formed: 0, wound: 0 }, keys: ['formed', 'wound'], react: (s) => apply(s) });

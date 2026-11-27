@@ -25,6 +25,10 @@
  *
  * Origins: centre of the base, except the test tube and the microcentrifuge tube
  * (lowest point of the bottom) and the funnel (the tip of its stem, so it sits in a tube's mouth).
+ *
+ * v2 props (props/behaviours.js): the beaker, tube, funnel and microtube are containers, so
+ * set({ contents }) draws them; the tube stacks its contents in layers by density, the funnel
+ * filters (holds solids), the microtube opens on its hinge.
  */
 import * as THREE from 'three';
 import { V2, V3, worldOf, clamp, lerp, smooth } from '../core/math.js';
@@ -35,6 +39,7 @@ import { tapeLabel } from '../core/labels.js';
 import { mesh, wrapLabel, lathe } from '../core/geometry.js';
 import { makeLiquid } from '../core/liquid.js';
 import { toLinear } from '../materials.js';
+import { prop, container, pourable, openable, filters } from './behaviours.js';
 
 /** A ring of mat.glassEdge: the denser lip or foot of a vessel, at radius r and height y. */
 function edgeRing(mat, r, y, tube) {
@@ -107,10 +112,11 @@ export function makeBeaker(mat, { r, h, level, capacity: cap = 250, label, sub, 
   }
   const liquid = makeLiquid(mat, g, { wall: [[r - t, t], [r - t, h]], lip: V3(r + 0.12, h + 0.16, 0), color: liquidColor });
   liquid.setLevel(level);
-  return {
+  const spout = V3(r + 0.12, h + 0.16, 0);
+  return prop({
     group: g, t, liquid, capacity: cap, radius: r - t, outerRadius: r, height: h,
-    anchors: { spout: V3(r + 0.12, h + 0.16, 0), top: V3(0, h, 0), floor: V3(0, t, 0) },
-  };
+    anchors: { spout, top: V3(0, h, 0), floor: V3(0, t, 0) },
+  }, [container({ capacity: cap, liquid, clear: liquidColor }), pourable({ spout })]);
 }
 
 export function makeCup(mat, { label, sub, color = '#94a3b8', liquidColor = 0x5aa9e6 } = {}) {
@@ -206,7 +212,8 @@ export function makeTestTube(mat, { od, len, r, h } = {}) {
       return makeLiquid(mat, g, { wall: inner, inset: 0, segments: 40, color, opacity, cloudColor, matOpts: { roughness: 0.1, clearcoat: 0.7 } });
     },
   };
-  return api;
+  // contents stack by density, one layer per blend group (filtrate under alcohol), deep enough to read red
+  return prop(api, [container({ capacity: api.capacity, layer: (opacity) => api.addLayer(0xffffff, opacity), depth: 2.6 })]);
 }
 
 /** Funnel. filter: true is a pleated paper coffee filter, 'cheesecloth' four layers of gauze
@@ -242,6 +249,14 @@ export function makeFunnel(mat, { filter = true, filterColor = toLinear('#cfa978
     group: g, glass, paper, liquid, capacity: Math.round(wallML(wall)), height: 7.06,
     anchors: { stem: V3(0, 0, 0), cone: V3(0, 3.4, 0), top: V3(0, 7.06, 0), floor: V3(0, 3.4, 0) },
   };
+  // a piece held back rests inside the cone, whose inner radius is about 0.42 + (y - 3.4) * 0.69
+  const scatter = (R, size, isSeed) => {
+    const hh = 4.2 + R() * 1.9;
+    const room = Math.max(0, 0.42 + (hh - 3.4) * 0.69 - (isSeed ? 0.15 : 0.62 * size()) - 0.12);
+    const cr = room * Math.sqrt(R()), fa = R() * Math.PI * 2;
+    return V3(Math.cos(fa) * cr, hh, Math.sin(fa) * cr);
+  };
+  prop(api, [container({ capacity: api.capacity, liquid, depth: 1.33, scatter }), ...(filter ? [filters()] : [])]);
   if (cloth) {
     const drop = mesh(new THREE.SphereGeometry(0.12, 16, 12), mat.make.liquid(liquidColor, 0.9, { roughness: 0.08, clearcoat: 0.8 }), { cast: false });
     drop.renderOrder = 2; drop.visible = false;
@@ -431,11 +446,12 @@ export function makeMicroTube(mat, { color = toLinear('#6366f1'), label, liquidC
   const api = {
     group: g, liquid, capPivot: pivot, capacity: 1.5, height: 1.035 * K,
     anchors: { top: V3(0, 1.0 * K, 0), floor: V3(0, 0.035 * K, 0) },
-    open: 0,
-    /** 0 closed … 1 open (flipped back on its hinge). */
-    setOpen(k) { this.open = k; pivot.rotation.x = -1.95 * k; return this; },
   };
-  return api.setOpen(0);
+  // setOpen(k): 0 closed … 1 flipped back on its hinge
+  return prop(api, [
+    container({ capacity: 1.5, liquid, clear: liquidColor }),
+    openable({ style: 'hinge', apply: (k) => { pivot.rotation.x = -1.95 * k; } }),
+  ]).setOpen(0);
 }
 
 /** Watch glass (from OnionRoot): a shallow spherical cap, r = rim radius (4.5: a 9 cm glass),

@@ -1,64 +1,77 @@
-/* A lab as data: one procedure clock t, props placed on the bench, verbs laid on windows of t,
- * named quantities of t, setters bound to them, and steps that move t from rest to rest. The
- * spec is what a lab template or a generated app writes; this file is the only code that reads
- * it. strawberry/lab-spec.js is the worked example.
+/* A lab as data: props placed on the bench with what they hold, acts (verbs and props' own clips)
+ * laid on one procedure clock t, and steps that move t from rest to rest. Prop state (contents,
+ * open, squash, air, foam, formed ...) is recomputed on every pose by replaying the acts up to t,
+ * and the props draw themselves from it (props/behaviours.js), so a scrub, Watch and a bake agree.
+ * The spec is what a lab template or a generated app writes; this file is the only code that
+ * reads it. strawberry/lab-spec.js is the worked example, with every timing hand-tuned.
  *
  *   import { runLab } from '../spec.js';
- *   runLab(SPEC, { local: { pulp: makePulp, cell: CellScene } });     // the whole page
+ *   runLab(SPEC, { local: { cell: CellScene } });                     // the whole page
  *   const B = buildBench(SPEC, mat, root, local);                       // or just the bench
- *   B.pose(t); B.tick(t, time); B.props.bag; B.q('puff')
+ *   B.pose(t); B.tick(t, time); B.props.bag; B.contents(t); B.real(t); B.manifest()
  *
  * SPEC
  *   views, controls, start           stage cameras ({ t: [x,y,z], p: [x,y,z] }), orbit limits, the
  *                                    view the page opens on
  *   watch: { rig, special, keepClose }  follow.js's Watch camera
- *   props: [{ id, prop, opts, at, ry, rot, scale, in, orient, pivot, seat, layers, mL }]   built in
- *                                    order. prop: a catalog key ('bag'), a lab.js maker without
- *                                    'make' ('bench'), or a key of `local` (a lab's own make(mat,
- *                                    ctx), ctx = { root, props, point, opts }). opts: the maker's
- *                                    options; an array of them merges, and '@a.b' reads T.a.b.
+ *   props: [{ id, prop, opts, at, ry, rot, scale, in, orient, pivot, seat, contents, of, layers, mL }]
+ *                                    built in order. prop: a catalog key ('bag'), a lab.js maker
+ *                                    without 'make' ('bench'), or a key of `local` (a lab's own
+ *                                    make(mat, ctx), ctx = { root, props, point, opts }). opts: the
+ *                                    maker's options; an array of them merges, and '@a.b' reads T.a.b.
  *                                    at: a point (below); ry or rot: its rotation (y, or an XYZ
  *                                    euler); in: a prop id to parent it to; orient/pivot wrap it:
  *                                    an inner rotation, and 'center' to turn it about its middle
  *                                    (anchors.center). seat: 'id.anchor', resting on that anchor
- *                                    and turned as that prop is. layers: { name: [color, opacity] }
- *                                    on a prop with addLayer (a test tube), stacked bottom up in
- *                                    order, read as id.layers.name. mL: what its liquid starts with
- *   state: { name: 'expr' }          quantities of t (EXPRESSIONS below)
- *   bind: [[path, expr | [expr...]]] in order, whenever t changes: 'bag.setPuff' calls, 'berry.visible'
- *                                    assigns, 'berry.scale' with three exprs sets a vector
- *   frame: [...]                     every frame, in order, after bind: [path, exprs] as bind, or
- *                                    { turn: id, axis, by }      turn it by `by` rad about its own axis
+ *                                    and turned as that prop is. contents: { substance: amount }
+ *                                    a container starts with (lab/substances.js; mL, µg for a
+ *                                    solute). of: a container whose rule product this prop shows
+ *                                    (the DNA precipitate of the tube). A v1 prop (no behaviours):
+ *                                    mL, what its liquid starts with; layers: { name: [color,
+ *                                    opacity] } on a prop with addLayer, read as id.layers.name
  *   steps: [{ id, beat, view, targets, captions, run, clicks, clock, why, acts }]
  *     acts: [{ name, verb, obj, ...timing, ...opts }]   a verb from verbs.js (VERBS) posed across a
  *                                    window of the clock. obj is the prop it acts on (pour: into,
  *                                    the target; move: to, a point; transfer: from and into, no
- *                                    obj; attach: to, 'id.anchor' it holds obj at); `to`, `home`,
+ *                                    obj; attach: to, 'id.anchor' it holds obj at; play: clip, a
+ *                                    clip of obj's, and that clip's options, n: 6). `to`, `home`,
  *                                    `at`, `over`, `floor` are points, `axis` a vector, `ease` and
- *                                    `*Ease` names, the rest pass as they are. One prop through several acts
- *                                    picks up where the last left it, as in chain(). name: what
- *                                    u(), prog(), stageWin(), `after` and `with` call it
+ *                                    `*Ease` names, the rest pass as they are. One prop through
+ *                                    several acts picks up where the last left it, as in chain().
+ *                                    Acts are built in the order listed. name: what u(), prog(),
+ *                                    stageWin(), `after` and `with` call it
  *       timing                       an act starts where the one before it in its step ends (the
- *                                    step's start, for the first) and runs `len` of clock, or to the
- *                                    step's end. start: offset from the step's start instead;
- *                                    after: an act's name to follow instead; delay: added to the
- *                                    start; with: an act's name, sharing its window and, for a
- *                                    transfer, its flow; span: [t0, t1] outright. A step starts
- *                                    where the one before it stops (its last run `to` or click)
+ *                                    step's start, for the first) and lasts its verb's or clip's
+ *                                    own seconds. Overrides: len (its clock), start (offset from
+ *                                    the step's start), after (an act's name to follow), delay
+ *                                    (added to the start), with (an act's name, sharing its window
+ *                                    and, for a transfer, its flow), span: [t0, t1] outright. A step
+ *                                    starts where the one before it stops: its last run `to` or
+ *                                    click, or, with neither, where its acts end
  *       amounts                      mL on pour and transfer: real mL (or 'all', what the source
- *                                    holds when the act starts). into/from name a liquid: 'id' (a
- *                                    prop's liquid) or 'id.layer'; a prop with no liquid, or none,
- *                                    is off the bench (juice from a berry, liquid to waste)
- *       effects                      pour: stream: { color, width, fade }, bubbles: { count, at };
- *                                    transfer: drips: { count, rate, color, opacity, size }. The
- *                                    verb times them (verbs.js)
+ *                                    holds when the act starts: every substance, pieces too).
+ *                                    into/from: a prop, or 'id.layer' on a v1 prop; none is off
+ *                                    the bench. A flow carries the mix its source held as it
+ *                                    started; a filter keeps back what it holds and passes on to
+ *                                    waste whatever no transfer takes from it. pour opens an
+ *                                    openable source as it lifts (open: false to leave it)
+ *       effects                      pour: stream: { color, width, fade } (no color: the source's
+ *                                    liquid), bubbles: { count, at }; transfer: drips: { count,
+ *                                    rate, color, opacity, size }. The verb times them (verbs.js)
  *     run: [{ to, dur } | { focus, dur }]   clock to `to` over dur s; or, outside a replay, hold
- *                                    Watch's camera on a close-up
+ *                                    Watch's camera on a close-up. With no run or clicks a step
+ *                                    plays its acts at their own seconds
  *     clicks: [[to, dur], ...]       a step clicked several times, one segment each; T.steps[id].
  *                                    hintMore ({n}, {total}) is its hint after the first
  *     captions: [[t, key], ...] | key   T.steps[id].captions[key], the last whose t has passed
- *     clock: { over: [t0, t1], secs }   the card's time-lapse, T.steps[id].clock with {m}, {ss}
+ *     clock: { over: [t0, t1], secs }   a time-lapse: that stretch stands for secs real seconds.
+ *                                    The card shows T.steps[id].clock with {m}, {ss}
  *     beat: index into T.why and each level's views; why: false for none on this step
+ *   state: { name: 'expr' }, bind: [[path, expr | [expr...]]], frame: [...]   what no prop owns,
+ *                                    as expressions of t: bind runs whenever t changes ('x.setY'
+ *                                    calls, 'x.visible' assigns, 'x.scale' with three exprs sets a
+ *                                    vector); frame every frame, after bind: [path, exprs] as bind,
+ *                                    or { turn: id, axis, by }, turning it by `by` rad
  *   phases: [{ key, steps: [ids] }]  T.phases[key]
  *   targets: [{ key, obj, anchor, ringShape, ringPlane, ringAround, group }]   T.objects[key];
  *                                    group: more prop ids that click as this one
@@ -73,12 +86,21 @@
  * { at: 'id.anchor', add: [dx, dy, dz], level: f, rest: dy, ry, rot }. level puts y at that
  * fraction of the prop's liquid height (levelY); rest puts y where the prop rests on the bench
  * (its minY) plus dy. As a verb's `to`, ry or rot also turns it, and live: true reads it on every
- * pose instead of once at build (a target that moves).
+ * pose instead of once at build (a target that moves). A move whose `to` is a container's anchor
+ * puts the prop inside it.
  *
- * LEVELS follow amounts: every liquid a transfer touches, or a prop's mL starts, is a ledger entry.
- * Each pose sums every pour's and transfer's mL so far into each liquid after bind (a bag's puff
- * changes what a volume reads as) and sets it; layers stack on what is under them. Nothing else
- * should set those liquids' levels.
+ * TIME: the clock's unit is a second unless overrides say otherwise. Rules run in real seconds:
+ * each step's runs and clicks say how many seconds a stretch of clock plays over, and a time-lapse
+ * replaces that with its own secs (B.real(t)).
+ *
+ * CONTENTS AND RULES (rules.js, asserted by check-lab.mjs): each pose sums every flow into each
+ * container's contents, then applies the rules: mash (a prop with `becomes` inside a container
+ * that plays squish turns into its contents across the clip), lysis (pulp with detergent and salt
+ * frees its DNA over a minute), precipitate (DNA and salt under an alcohol layer come out over five
+ * minutes, shown by an `of` prop), lather (detergent foams while poured into or squished). A soft
+ * container's air and puff, a prop's open and squash, follow from the same replay. Suspended solids
+ * with a look are drawn as particles across the containers they pass through. A v1 prop's liquid
+ * is summed the old way (the mL ledger) and set after bind; nothing else should set those levels.
  *
  * EXPRESSIONS: numbers, + - * / ( ), < > <= >= && ||, t (the clock), time (s, frame only),
  * state names, and: ramp(a, b, ease?) 0 → 1 across [a, b] (ease: inOut default, linear, in, out);
@@ -89,32 +111,34 @@
  * picked (converted to linear), a number is raw.
  *
  * GAPS: what Strawberry needed that this vocabulary says badly, worst first.
- *   1. No receiver has a capacity, and nothing passes through. Strawberry's bag holds 226 mL and
- *      its tube 51, so what the filter lets through beyond the tube is a second transfer to waste
- *      whose mL is matched by hand. A filter that passes liquid on, and a vessel that overflows,
- *      would let the pour say it once.
- *   2. The clock is still typed where no verb owns it. Step ends (`run` to, clicks), each act's
- *      `len`, and state curves no act stands for (the squeezes, the bag's puff, the foam, the
- *      winding) are clock numbers; a squeeze or a wait as a verb would give them stages to key off.
- *   3. A soft container's shape is not its contents. The bag's puff is a typed curve, so its pour
- *      takes flowEase to look as if the bag folds up as it empties.
+ *   1. The clock is still typed where no verb owns it: step ends (`run` to, clicks) and each act's
+ *      len and start in the hand-tuned spec. Defaults exist (seconds), but Watch and captions are
+ *      not yet derived from them.
+ *   2. Rules are found by name in this file (mash on a squish, lysis, precipitate, lather), not
+ *      read from rules.js's table, and "inside" is a move to a container's anchor. A third rule
+ *      means a few lines here until the table drives it.
+ *   3. Nothing overflows: a filter passes what no transfer takes to waste, but a vessel takes
+ *      whatever mL a transfer names, over its capacity or not.
  *   4. attach holds to the end of the clock: letting go (back to the bench, into another prop) is
  *      not offered, and while held the prop hovers, lifts and lights with its host.
- *   5. Bespoke systems stay code, named: the pulp is a `local` prop posed by bind and frame entries.
- *   6. Strawberry's levels take t alone. Cell and molecule are scenes now, but each draws every
- *      stage from t's windows, so a level bound to amounts (lysed, salted) would need them split.
- *   7. drops and pipette are not offered: their options nest points the runner does not convert. */
+ *   5. Strawberry's levels take t alone. Cell and molecule are scenes now, but each draws every
+ *      stage from t's windows; B.contents(t) is there to bind them to (bag.dna, tube.dna-fibres).
+ *   6. drops and pipette are not offered: their options nest points the runner does not convert.
+ *   7. A stream's colour is typed where it should be its source's (the bag's and the bottle's
+ *      keep their tuned colours). */
 import * as THREE from 'three';
 import * as LAB from './lab.js';
 import { PROPS as CATALOG } from './props/catalog.js';
 import { levelFromScene } from './scene-level.js';
+import { substance, liquidML } from './substances.js';
+import * as RULES_ from './rules.js';
 
 const { clamp, lerp, ph, win, Ease, anim, newSession, disposeTree, toast, isInstant, fmt, T,
   createStage, createMaterials, createInteraction, createLesson, createFollowCam, cueAt, createZoom,
-  createIntro, chromeInsets, bindChrome, makeStream, makeBubbles, makeDrips } = LAB;
+  createIntro, chromeInsets, bindChrome, makeStream, makeBubbles, makeDrips, makeParticles } = LAB;
 
 // verbs whose options are all points, vectors and numbers; drops and pipette nest theirs
-const VERBS = { pour: LAB.pour, move: LAB.move, spin: LAB.spin, transfer: LAB.transfer, attach: LAB.attach, discard: LAB.discard, lid: LAB.lid, stir: LAB.stir, dip: LAB.dip };
+const VERBS = { pour: LAB.pour, move: LAB.move, spin: LAB.spin, transfer: LAB.transfer, attach: LAB.attach, discard: LAB.discard, lid: LAB.lid, stir: LAB.stir, dip: LAB.dip, play: LAB.play };
 const ROLES = { pour: ['obj', 'into'], move: ['obj', 'to'], transfer: ['from', 'into'], attach: ['obj', 'to'] };   // a verb's positional arguments; the rest take obj alone
 const LIQUID_ROLES = ['into', 'from'];        // read as a liquid: 'id' or 'id.layer'
 const TIMING = ['span', 'start', 'after', 'delay', 'len', 'with'];
@@ -210,6 +234,10 @@ export function compile(src) {
 
 /* ---------- the bench ---------- */
 
+const isBox = (p) => !!(p && p.state && p.state.contents);
+const addTo = (c, moves, k) => { for (const [s, v] of Object.entries(moves)) c[s] = (c[s] || 0) + v * k; };
+const AFTER = 1e-6;   // just past a flow's start, where its first drop has moved
+
 /** Build the bench a spec describes under root. pose(t) whenever t changes; tick(t, time) every
  *  frame (it poses first if t moved). */
 export function buildBench(spec, mat, root, local = {}) {
@@ -234,8 +262,11 @@ export function buildBench(spec, mat, root, local = {}) {
   }
   const turnOf = (ref) => (ref && ref.rot ? euler(ref.rot) : ref && ref.ry != null ? euler([0, ref.ry, 0]) : null);
   const levelY = (p, f) => (p.levelY ? p.levelY(f) : p.liquid.yAt(f * p.liquid.max));
+  const idOf = (ref) => (typeof ref === 'string' ? ref : ref && ref.at)?.split('.')[0];
 
-  const starts = new Map();   // liquid → the mL its prop's `mL` starts it with
+  const starts = new Map();   // v1 liquid → the mL its prop's `mL` starts it with
+  const init = new Map();     // v2 container → its contents at t = 0
+  const showsOf = new Map();  // a prop → the container whose rule product it shows (`of`)
   for (const d of spec.props) {
     const make = makerOf(d.prop, local);
     const p = local[d.prop] ? make(mat, { root, props, point, opts: resolveOpts(d.opts || {}) }) : make(mat, resolveOpts(d.opts || {}));
@@ -250,7 +281,9 @@ export function buildBench(spec, mat, root, local = {}) {
       p.group = g;
     }
     if (d.layers) { p.layers = {}; for (const [k, [c, o]] of Object.entries(d.layers)) p.layers[k] = p.addLayer(linHex(c), o); }
-    if (d.mL != null) starts.set(p.liquid, d.mL);
+    if (isBox(p)) init.set(p, { ...(d.contents || (d.mL != null ? { [d.substance || 'water']: d.mL } : {})) });
+    else if (d.mL != null) starts.set(p.liquid, d.mL);
+    if (d.of) showsOf.set(p, d.of);
     if (d.seat) {
       const [id, anchor] = d.seat.split('.');
       const host = objOf(id);
@@ -267,34 +300,14 @@ export function buildBench(spec, mat, root, local = {}) {
     }
     props[d.id] = p;
   }
+  for (const [p, of] of showsOf) showsOf.set(p, objOf(of));
   root.updateMatrixWorld(true);
+  const v2 = Object.values(props).filter((p) => p && p.set && p.state);
+  const born = new Map(v2.map((p) => [p, JSON.parse(JSON.stringify(p.state))]));   // each prop's state before any act
+  const ownerOf = new Map();   // liquid → its v2 container
+  for (const p of v2) if (isBox(p) && p.liquid) ownerOf.set(p.liquid, p);
 
-  /* Windows: each step starts where the last stopped; its acts follow one another unless timed. */
-  const stepEnd = (s, s0) => {
-    const tos = s.clicks ? s.clicks.map((c) => c[0]) : (s.run || []).filter((r) => r.to != null).map((r) => r.to);
-    return tos.length ? tos[tos.length - 1] : s0;
-  };
-  const windows = {}, all = [];
-  let clock = 0;
-  for (const s of spec.steps) {
-    const s0 = clock, s1 = stepEnd(s, s0);
-    let prev = null;
-    for (const a of s.acts || []) {
-      const ref = (nm) => { const w = windows[nm]; if (!w) throw new Error(`spec: no earlier act '${nm}'`); return w; };
-      let span = a.span;
-      if (!span && a.with) span = ref(a.with);
-      if (!span) {
-        const t0 = (a.start != null ? s0 + a.start : a.after ? ref(a.after)[1] : prev ? prev.span[1] : s0) + (a.delay || 0);
-        span = [t0, a.len != null ? t0 + a.len : s1];
-      }
-      prev = { ...a, span, n: all.length };
-      all.push(prev);
-      if (a.name) windows[a.name] = span;
-    }
-    clock = s1;
-  }
-
-  /* Liquids: refs, and the ledger that sums every transfer into them. */
+  /* Liquids: refs, and the v1 ledger that sums every transfer into them. */
   const vessel = (ref) => {   // 'id' → the prop; 'id.layer' → a prop-like view of that layer
     if (ref == null) return null;
     const [id, layer] = ref.split('.');
@@ -307,16 +320,16 @@ export function buildBench(spec, mat, root, local = {}) {
   const stackOf = new Map();   // layer liquid → its prop's layers, bottom up
   for (const p of Object.values(props)) if (p.layers) { const list = Object.values(p.layers); list.forEach((l) => stackOf.set(l, list)); }
   const held = (l) => l.volumeAt(l.level) - l.volumeAt(l.base);
-  const owned = new Map(starts);   // liquid → mL at t = 0
-  const own = (l) => { if (!l) return; for (const x of stackOf.get(l) || [l]) if (!owned.has(x)) owned.set(x, held(x)); };
+  const owned = new Map(starts);   // v1 liquid → mL at t = 0
+  const own = (l) => { if (!l || ownerOf.has(l)) return; for (const x of stackOf.get(l) || [l]) if (!owned.has(x)) owned.set(x, held(x)); };
   [...starts.keys()].forEach(own);
-  const flows = [];   // { from, into, mL, k(u), rec }
+  const flows = [];   // v1: { from, into, mL, k(u), rec }
   const volumes = (t) => {
     const vol = new Map(owned);
     for (const f of flows) {
       const m = f.mL * f.k(f.rec.u(t));
-      if (f.from) vol.set(f.from, vol.get(f.from) - m);
-      if (f.into) vol.set(f.into, vol.get(f.into) + m);
+      if (f.from && vol.has(f.from)) vol.set(f.from, vol.get(f.from) - m);
+      if (f.into && vol.has(f.into)) vol.set(f.into, vol.get(f.into) + m);
     }
     return vol;
   };
@@ -336,10 +349,90 @@ export function buildBench(spec, mat, root, local = {}) {
     }
   };
 
-  /* Effects a verb owns, made here because verbs.js has no materials. */
-  const effects = (verb, o) => {
+  /* Wall and real time. The steps' runs and clicks say how many seconds each stretch of the clock
+     plays over; a step's time-lapse (clock: { over, secs }) says how many real seconds it stands
+     for. Rules run in real seconds. */
+  const knots = [[0, 0]];
+  const lapses = [];
+  const wall = (t) => {
+    let k = 1;
+    while (k < knots.length - 1 && t > knots[k][0]) k++;
+    const [t0, w0] = knots[k - 1], [t1, w1] = knots[k] || [t0 + 1, w0 + 1];
+    return t1 > t0 ? w0 + ((w1 - w0) * (t - t0)) / (t1 - t0) : w0 + (t - t0);
+  };
+  const real = (t) => {
+    let r = wall(t);
+    for (const { over: [c0, c1], secs } of lapses) if (t > c0) { const e = Math.min(t, c1); r += (secs * (e - c0)) / (c1 - c0) - (wall(e) - wall(c0)); }
+    return r;
+  };
+
+  /* Contents: v2 containers' ledger, by substance. A flow moves a fixed mix (what its source held
+     when it started) at its own progress; a filter keeps back what it holds. */
+  const flows2 = [];   // { from, into, moves, k(t), raw(t), start, end }
+  const baseAt = (t) => {
+    const C = new Map([...init].map(([p, c]) => [p, { ...c }]));
+    for (const f of flows2) {
+      const k = f.k(t);
+      if (!(k > 0)) continue;
+      if (f.from) addTo(C.get(f.from), f.moves, -k);
+      if (f.into) addTo(C.get(f.into), f.moves, k);
+    }
+    return C;
+  };
+  const onsetOf = (p, holds, base = baseAt) => {   // the first time holds(contents) is true, as flows arrive
+    const cands = flows2.filter((f) => f.into === p).map((f) => f.start + AFTER).sort((a, b) => a - b);
+    for (const c of cands) if (holds(base(c).get(p), c)) return c;
+    return null;
+  };
+  const lyseAt = (t) => {   // base contents plus what lysis has done
+    const C = baseAt(t);
+    for (const p of init.keys()) {
+      const on = onsetOf(p, (c) => RULES_.lyses(c));
+      if (on == null || t < on) continue;
+      const stop = flows2.filter((f) => f.from === p && Object.keys(f.moves).some((s) => substance(s).dna)).reduce((m, f) => Math.min(m, f.start), Infinity);
+      const u = Math.min(t, stop + AFTER);   // the instant the outflow took its mix
+      addTo(C.get(p), RULES_.lysed(baseAt(u).get(p), real(u) - real(on)), 1);
+    }
+    return C;
+  };
+  const precip = new Map();   // container → 0..1 of its dissolved DNA precipitated
+  function contentsAt(t) {
+    const C = lyseAt(t);
+    precip.clear();
+    for (const p of init.keys()) {
+      const on = onsetOf(p, (c) => RULES_.precipitates(c), lyseAt);
+      if (on == null || t < on) continue;
+      const f = RULES_.precipitated(real(t) - real(on)), c = C.get(p);
+      precip.set(p, f);
+      if (c.dna) { c['dna-fibres'] = (c['dna-fibres'] || 0) + c.dna * f; c.dna *= 1 - f; }
+    }
+    return C;
+  }
+  /** A verb's transfer as a v2 flow: what it moves, from the source's contents as it starts. */
+  const addFlow = (f, rec, all, act) => {
+    const from = ownerOf.get(f.from) || null, into = ownerOf.get(f.into) || null;
+    if (!from && !into) return;
+    const span = () => rec.t1 - rec.t0;
+    const g = { from, into, rec, k: (t) => f.k(rec.u(t)), raw: (t) => (f.raw || f.k)(rec.u(t)) };
+    Object.defineProperties(g, { start: { get: () => rec.t0 + f.over[0] * span() }, end: { get: () => rec.t0 + f.over[1] * span() } });
+    if (from) {
+      const c = contentsAt(g.start + AFTER).get(from), L = liquidML(c), factor = all ? 1 : L > 0 ? f.mL / L : 0;
+      g.moves = {};
+      for (const [s, v] of Object.entries(c)) if (v > 0 && !(from.holds && from.holds(s))) g.moves[s] = v * factor;
+    } else {
+      g.moves = { [act.substance || 'water']: f.mL };
+    }
+    flows2.push(g);
+  };
+
+  /* Effects a verb owns, made here because verbs.js has no materials. A stream with no colour is its
+     source's liquid. */
+  const effects = (verb, o, src) => {
     const out = {};
-    if (o.stream) Object.assign(out, { stream: makeStream(mat, root, { color: linHex(o.stream.color) }), width: o.stream.width ?? 0.17, fade: o.stream.fade ?? null });
+    if (o.stream) {
+      const color = o.stream.color != null ? linHex(o.stream.color) : src?.liquid?.mesh?.material.color.getHex() ?? 0x5aa9e6;
+      Object.assign(out, { stream: makeStream(mat, root, { color }), width: o.stream.width ?? 0.17, fade: o.stream.fade ?? null });
+    }
     if (o.bubbles) out.bubbles = { mesh: makeBubbles(mat, root, { count: o.bubbles.count || 16 }), at: o.bubbles.at };
     if (o.drips) {
       const d = o.drips;
@@ -348,72 +441,215 @@ export function buildBench(spec, mat, root, local = {}) {
     return out;
   };
 
-  /* Acts, built in clock order; one object's later acts start where its earlier ones end. */
-  const acts = all.slice().sort((a, b) => a.span[0] - b.span[0] || a.n - b.n);
-  const byName = {}, chains = new Map(), loose = [], recs = [];
-  for (const a of acts) {
-    const { name, verb, span, n, ...rest } = a;
-    if (!VERBS[verb]) throw new Error(`spec: no verb '${verb}'`);
-    const roles = ROLES[verb] || ['obj'];
-    const self = rest.obj ? objOf(rest.obj) : null;
-    let live = false;
-    const asPoint = (k, v) => {
-      const at = () => (POSES.includes(k) && turnOf(v) ? { pos: point(v, self), quat: turnOf(v) } : point(v, self));
-      if (v && v.live) { live = true; return at; }
-      return at();
-    };
-    const pos = roles.map((r) => {
-      if (verb === 'attach' && r === 'to') return null;
-      if (LIQUID_ROLES.includes(r)) return vessel(rest[r]);
-      return POSES.includes(r) || POINTS.includes(r) ? asPoint(r, rest[r]) : objOf(rest[r]);
-    });
-    const opts = {};
-    for (const [k, v] of Object.entries(rest)) {
-      if (roles.includes(k) || TIMING.includes(k) || ['stream', 'bubbles', 'drips'].includes(k)) continue;
-      if (POSES.includes(k) || POINTS.includes(k)) opts[k] = asPoint(k, v);
-      else if (VECTORS.includes(k) && Array.isArray(v)) opts[k] = vec(v);
-      else if (/^ease$|Ease$/.test(k) && typeof v === 'string') opts[k] = EASE[v];
-      else opts[k] = v;
-    }
-    if (verb === 'attach') {   // to: 'id.anchor', held in that prop's own space
-      const [id, anchor] = rest.to.split('.'), host = objOf(id);
-      pos[1] = space(host);
-      if (anchor) opts.at = host.anchors[anchor];
-    }
-    Object.assign(opts, effects(verb, rest));
-    if (verb === 'pour' || verb === 'transfer') {
-      opts.levels = false;
-      const vol = volumes(span[0]);
-      [...vol].forEach(([l, v]) => (stackOf.has(l) ? null : l.setVolume(Math.max(0, v))));   // what the verb reads as it builds (pour's tilt)
-      if (rest.mL === 'all') {
-        const src = verb === 'pour' ? pos[0].liquid : pos[0]?.liquid;
-        if (!src || !vol.has(src)) throw new Error(`spec: mL 'all' needs a source the ledger holds`);
-        opts.mL = vol.get(src);
+  /* Acts, built in the order listed, each on the bench as its start leaves it; one object's later
+     acts pick up where its earlier ones end. An act lasts its `len` of clock, or its verb's or
+     clip's own seconds. */
+  const byName = {}, chains = new Map(), loose = [], recs = [], events = new Map(), transforms = [];
+  const spans = [];   // each step's [s0, s1]
+  const eventsOf = (p) => { if (!events.has(p)) events.set(p, []); return events.get(p); };
+  const insideOf = new Map();   // prop → { host, t } once a move has put it in a container
+  const setAt = (t) => { const C = contentsAt(t); for (const [p, c] of C) p.set({ contents: c }); [...volumes(t)].forEach(([l, v]) => (stackOf.has(l) ? null : l.setVolume(Math.max(0, v)))); };
+  const stepEnd = (s) => {
+    const tos = s.clicks ? s.clicks.map((c) => c[0]) : (s.run || []).filter((r) => r.to != null).map((r) => r.to);
+    return tos.length ? tos[tos.length - 1] : null;
+  };
+  let clock = 0;
+  for (const s of spec.steps) {
+    const s0 = clock, given = stepEnd(s);
+    let prev = null, end = s0;
+    for (const a of s.acts || []) {
+      const { name, verb, ...rest } = a;
+      if (!VERBS[verb]) throw new Error(`spec: no verb '${verb}'`);
+      const ref = (nm) => { const r = byName[nm]; if (!r) throw new Error(`spec: no earlier act '${nm}'`); return r; };
+      let t0 = a.span ? a.span[0] : a.with ? ref(a.with).t0 : (a.start != null ? s0 + a.start : a.after ? ref(a.after).t1 : prev ? prev.t1 : s0) + (a.delay || 0);
+      const roles = ROLES[verb] || ['obj'];
+      const self = rest.obj ? objOf(rest.obj) : null;
+      let live = false;
+      const asPoint = (k, v) => {
+        const at = () => (POSES.includes(k) && turnOf(v) ? { pos: point(v, self), quat: turnOf(v) } : point(v, self));
+        if (v && v.live) { live = true; return at; }
+        return at();
+      };
+      const pos = roles.map((r) => {
+        if (verb === 'attach' && r === 'to') return null;
+        if (LIQUID_ROLES.includes(r)) return vessel(rest[r]);
+        return POSES.includes(r) || POINTS.includes(r) ? asPoint(r, rest[r]) : objOf(rest[r]);
+      });
+      const opts = {};
+      for (const [k, v] of Object.entries(rest)) {
+        if (roles.includes(k) || TIMING.includes(k) || ['stream', 'bubbles', 'drips', 'substance'].includes(k)) continue;
+        if (POSES.includes(k) || POINTS.includes(k)) opts[k] = asPoint(k, v);
+        else if (VECTORS.includes(k) && Array.isArray(v)) opts[k] = vec(v);
+        else if (/^ease$|Ease$/.test(k) && typeof v === 'string') opts[k] = EASE[v];
+        else opts[k] = v;
       }
-      if (rest.with) {
-        const w = byName[rest.with];
-        if (!w || !w.v.transfers) throw new Error(`spec: '${rest.with}' moves no liquid to flow with`);
-        Object.assign(opts, { over: w.v.transfers[0].over, ease: w.v.transfers[0].ease });
+      if (verb === 'attach') {   // to: 'id.anchor', held in that prop's own space
+        const [id, anchor] = rest.to.split('.'), host = objOf(id);
+        pos[1] = space(host);
+        if (anchor) opts.at = host.anchors[anchor];
       }
+      Object.assign(opts, effects(verb, rest, pos[0]));
+      let all = false;
+      if (verb === 'pour' || verb === 'transfer') {
+        opts.levels = false;
+        if (verb === 'pour' && opts.open == null) opts.open = true;
+        setAt(t0);   // what the verb reads as it builds (pour's tilt)
+        if (rest.mL === 'all') {
+          const src = pos[0];
+          if (isBox(src)) { opts.mL = liquidML(contentsAt(t0).get(src)); all = true; } else {
+            const vol = volumes(t0), l = src?.liquid;
+            if (!l || !vol.has(l)) throw new Error(`spec: mL 'all' needs a source the ledger holds`);
+            opts.mL = vol.get(l);
+          }
+        }
+        if (rest.with) {
+          const w = byName[rest.with];
+          if (!w || !w.v.transfers) throw new Error(`spec: '${rest.with}' moves no liquid to flow with`);
+          Object.assign(opts, { over: w.v.transfers[0].over, ease: w.v.transfers[0].ease });
+        }
+      }
+      const g = verb === 'transfer' ? null : pos[0].group;
+      const prior = g ? chains.get(g) || [] : [];
+      prior.forEach((r) => r.v.pose(1));
+      const v = VERBS[verb](...pos, opts);
+      const t1 = a.span ? a.span[1] : a.with ? ref(a.with).t1 : t0 + (a.len ?? v.dur);
+      const rec = { v, t0, t1, obj: g, late: live || verb === 'attach', verb, act: a };
+      rec.u = (t) => clamp((t - rec.t0) / (rec.t1 - rec.t0));
+      rec.secs = (t) => ((t - rec.t0) / (rec.t1 - rec.t0)) * v.dur;   // past either end too, for effects that outlast the verb
+      rec.edge = (stage) => { const [u0, u1] = v.stages[stage]; return [lerp(rec.t0, rec.t1, u0), lerp(rec.t0, rec.t1, u1)]; };
+      if (g) { prior.push(rec); chains.set(g, prior); } else loose.push(rec);
+      for (const f of v.transfers || []) {
+        own(f.from); own(f.into);
+        flows.push({ ...f, from: ownerOf.has(f.from) ? null : f.from, into: ownerOf.has(f.into) ? null : f.into, rec });
+        addFlow(f, rec, all, a);
+      }
+      for (const pl of v.plays || []) {   // clips the verb plays, replayed with the prop's state
+        const c = pl.prop.clips[pl.clip], w0 = () => lerp(rec.t0, rec.t1, pl.over[0]), w1 = () => lerp(rec.t0, rec.t1, pl.over[1]);
+        const u = (t) => clamp((t - w0()) / (w1() - w0()));
+        eventsOf(pl.prop).push({ get t0() { return w0(); }, at: (t, st) => c.at(u(t), st, pl.opts || {}), clip: pl.clip, u, rec });
+      }
+      const into = verb === 'move' ? props[idOf(rest.to)] : null;
+      if (isBox(into)) insideOf.set(self, { host: into, rec });
+      if (verb === 'play' && rest.clip === 'squish') {   // the mash rule: a prop inside that becomes contents
+        const host = pos[0];
+        for (const [p, inn] of insideOf) {
+          if (inn.host !== host || !p.becomes || transforms.some((x) => x.prop === p)) continue;
+          const T = { prop: p, host, rec };
+          transforms.push(T);
+          for (const [sub, amt] of Object.entries(p.becomes)) {
+            const curve = RULES_.mashCurve(substance(sub).phase);
+            flows2.push({ from: null, into: host, moves: { [sub]: amt }, rec, k: (t) => RULES_.mashed(curve, rec.u(t)), raw: (t) => rec.u(t), get start() { return lerp(rec.t0, rec.t1, curve[0]); }, get end() { return lerp(rec.t0, rec.t1, curve[1]); }, transform: T });
+          }
+        }
+      }
+      recs.push(rec);
+      if (name) byName[name] = rec;
+      prev = rec;
+      end = Math.max(end, t1);
     }
-    const g = verb === 'transfer' ? null : pos[0].group;
-    const prior = g ? chains.get(g) || [] : [];
-    prior.forEach((v) => v.v.pose(1));
-    const v = VERBS[verb](...pos, opts);
-    const rec = { v, t0: span[0], t1: span[1], obj: g, late: live || verb === 'attach' };
-    rec.u = (t) => clamp((t - rec.t0) / (rec.t1 - rec.t0));
-    rec.secs = (t) => ((t - rec.t0) / (rec.t1 - rec.t0)) * v.dur;   // past either end too, for effects that outlast the verb
-    rec.edge = (stage) => { const [s0, s1] = v.stages[stage]; return [lerp(rec.t0, rec.t1, s0), lerp(rec.t0, rec.t1, s1)]; };
-    if (g) { prior.push(rec); chains.set(g, prior); } else loose.push(rec);
-    for (const f of v.transfers || []) { own(f.from); own(f.into); flows.push({ ...f, rec }); }
-    recs.push(rec);
-    if (name) byName[name] = rec;
+    const s1 = given ?? end;
+    spans.push([s0, s1]);
+    if (s.clicks) s.clicks.forEach(([to, dur]) => knots.push([to, knots[knots.length - 1][1] + dur]));
+    else if (s.run) s.run.filter((r) => r.to != null).forEach((r) => knots.push([r.to, knots[knots.length - 1][1] + r.dur]));
+    else if (s1 > s0) knots.push([s1, knots[knots.length - 1][1] + (s1 - s0)]);
+    if (s.clock) lapses.push(s.clock);
+    clock = s1;
   }
+  /* A filter passes on what no vessel takes from it, to waste, as it arrives. */
+  for (const p of init.keys()) {
+    if (!p.holds) continue;
+    const ins = flows2.filter((f) => f.into === p), outs = flows2.filter((f) => f.from === p);
+    const pass = (m) => Object.fromEntries(Object.entries(m).filter(([s]) => !p.holds(s)));
+    const In = ins.reduce((a, f) => a + liquidML(pass(f.moves)), 0), Out = outs.reduce((a, f) => a + liquidML(f.moves), 0);
+    if (In - Out <= 1e-6) continue;
+    for (const f of ins) {
+      const moves = {};
+      addTo(moves, pass(f.moves), (In - Out) / In);
+      flows2.push({ from: p, into: null, moves, rec: f.rec, k: f.k, raw: f.raw, get start() { return f.start; }, get end() { return f.end; } });
+    }
+  }
+  /* Rule products and the prop states they set. */
+  for (const p of init.keys()) {   // stacked vessels make their layers before anything is clicked
+    if (!p.prepare) continue;
+    const seen = {};
+    for (const f of flows2) if (f.into === p) Object.assign(seen, f.moves);
+    p.prepare(Object.assign(seen, init.get(p)));
+  }
+  for (const f of flows2) for (const p of [f.from, f.into]) {   // liquid in or out pushes a soft container's air out
+    if (!p || f.transform || !p.flowHooks.length) continue;
+    eventsOf(p).push({ get t0() { return f.start; }, at: (t, st) => Object.assign({}, ...p.flowHooks.map((h) => h(f.k(t), st))) });
+  }
+  for (const [, list] of events) list.sort((a, b) => a.t0 - b.t0);
+  const soap = (s) => (substance(s).has || []).includes('detergent');
+  const agitation = (p) => {   // clock spans something stirs a detergent in it: a pour (until it is set down), a squish
+    const soapy = flows2.filter((f) => f.into === p && Object.keys(f.moves).some(soap));
+    if (!soapy.length && !Object.keys(init.get(p) || {}).some(soap)) return [];
+    const from = soapy.length ? Math.min(...soapy.map((f) => f.start)) : 0;
+    return [
+      ...flows2.filter((f) => f.into === p && !f.transform).map((f) => [f.start, f.rec.t1]),
+      ...(events.get(p) || []).filter((e) => e.clip === 'squish').map((e) => [e.rec.t0, e.rec.t1]),
+    ].map(([a, b]) => [Math.max(a, from), b]).filter(([a, b]) => b > a);
+  };
+  const holdsAttach = (p) => recs.find((r) => r.verb === 'attach' && r.act.obj && objOf(r.act.obj) === p);
+  const winds = new Map();   // a forms prop → the spins of the tool it rides
+  for (const p of v2) {
+    if (!p.behaviours.includes('forms')) continue;
+    const at = holdsAttach(p);
+    if (!at) continue;
+    const host = objOf(at.act.to.split('.')[0]);
+    winds.set(p, recs.filter((r) => r.verb === 'spin' && r.obj === host.group && r.t0 >= at.t0));
+  }
+  /* Particles: a solid with a look, drawn across the containers it passes through. */
+  const looks = new Map();   // look → { subs, holders, moves }
+  for (const f of flows2) for (const s of Object.keys(f.moves)) {
+    const look = substance(s).look;
+    if (!look) continue;
+    const L = looks.get(look) || { holders: [], moves: [], T: null };
+    if (f.transform) L.T = f.transform;
+    if (f.into && !L.holders.includes(f.into)) {
+      if (f.from && L.holders.includes(f.from)) L.moves.push(f);
+      L.holders.push(f.into);
+    }
+    looks.set(look, L);
+  }
+  const particles = [...looks].filter(([, L]) => L.holders.length && L.holders.every((h) => h.scatter)).map(([look, L]) => ({ ...L, fx: makeParticles(mat, root, look, L.holders) }));
   for (const list of chains.values()) for (let k = list.length - 1; k >= 0; k--) list[k].v.pose(0);
   // chains that read another prop as they pose (a live target, an attach) go after the rest
   const order = [...chains.values()].sort((a, b) => a.some((r) => r.late) - b.some((r) => r.late));
   const showing = recs.filter((r) => r.v.fx);
   building = false;
+
+  /** Every v2 prop's state at t: as built, then each clip and flow event up to t, then contents and
+   *  what the rules make of them. Containers first: what is inside reads its host. */
+  const stateAt = (t, C) => {
+    const out = new Map();
+    const boxes = v2.filter(isBox), rest = v2.filter((p) => !isBox(p));
+    for (const p of [...boxes, ...rest]) {
+      const st = JSON.parse(JSON.stringify(born.get(p)));
+      for (const e of events.get(p) || []) if (t >= e.t0) Object.assign(st, e.at(t, st));
+      if (isBox(p)) st.contents = C.get(p);
+      if ('foam' in st) st.foam = RULES_.foam(real(t), agitation(p).map(([a, b]) => [real(a), real(b)]));
+      const T = transforms.find((x) => x.prop === p);
+      if (T) {
+        const u = T.rec.u(t);
+        Object.assign(st, { mashed: u, whole: 1 - RULES_.mashed(RULES_.MASH.gone, u), pressed: out.get(T.host)?.squash || 0 });
+      }
+      if (showsOf.has(p)) st.formed = precip.get(showsOf.get(p)) || 0;
+      if (winds.has(p)) st.wound = winds.get(p).reduce((m, r) => Math.max(m, ease(r.u(t))), 0);
+      out.set(p, st);
+    }
+    return out;
+  };
+  const ease = Ease.inOut;
+  const poseParticles = (t) => {
+    for (const P of particles) {
+      const T = P.T, u = T ? T.rec.u(t) : 1;
+      P.fx.pose({
+        t, appear: T ? RULES_.mashed(RULES_.MASH.solid, u) : 1, spread: T ? RULES_.mashed(RULES_.MASH.spread, u) : 1,
+        moves: P.moves.map((f) => f.raw(t)),
+      });
+    }
+  };
 
   /* Expressions */
   const env = { t: 0, time: 0, memo: {}, q: null, fn: null };
@@ -468,6 +704,7 @@ export function buildBench(spec, mat, root, local = {}) {
     throw new Error(`spec: frame entry ${JSON.stringify(f)}`);
   });
   const drawEffects = () => { root.updateMatrixWorld(); for (const r of showing) r.v.fx(r.secs(env.t), env.time); };
+  const framed = v2.filter((p) => p.frame);
 
   let posedAt = NaN;
   function pose(t) {
@@ -483,7 +720,11 @@ export function buildBench(spec, mat, root, local = {}) {
     for (const r of loose) r.v.pose(r.u(t));
     root.updateMatrixWorld();
     binds.forEach((b) => b());
+    const C = contentsAt(t);
+    for (const [p, st] of stateAt(t, C)) p.set(st);
     setLevels(t);
+    root.updateMatrixWorld();
+    poseParticles(t);
     drawEffects();
     for (const g of base.keys()) base.set(g, g.quaternion.clone());
   }
@@ -491,11 +732,17 @@ export function buildBench(spec, mat, root, local = {}) {
     if (t !== posedAt) pose(t);
     env.time = time;
     frames.forEach((f) => f());
+    framed.forEach((p) => p.frame(time));
+    particles.forEach((P) => P.fx.frame());
     drawEffects();
   }
   /** fn compiled by compile(), at the last pose and frame */
   const value = (fn) => fn(env);
-  return { pose, tick, props, point, q: env.q, value, acts: byName, volumes };
+  return {
+    pose, tick, props, point, q: env.q, value, acts: byName, volumes, spans, real,
+    contents: (t) => Object.fromEntries([...contentsAt(t)].map(([p, c]) => [Object.keys(props).find((k) => props[k] === p), c])),
+    manifest: () => LAB.manifest(props),
+  };
 }
 
 /* ---------- the page ---------- */
@@ -559,7 +806,8 @@ export function runLab(spec, { local = {} } = {}) {
       s.progress = () => count() / n;
       if (tx.hintMore) s.hint = () => (count() === 0 ? tx.hint : fmt(tx.hintMore, { n: count(), total: n }));
     } else {
-      s.run = () => runList(d.run);
+      const i = spec.steps.indexOf(d);
+      s.run = () => runList(d.run || [{ to: B.spans[i][1], dur: B.spans[i][1] - B.spans[i][0] }]);   // a step with no run plays its acts at their own seconds
     }
     if (d.clock) {
       const [c0, c1] = d.clock.over;

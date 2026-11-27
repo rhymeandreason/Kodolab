@@ -4,6 +4,7 @@
  *   const s = makeStrawberry(mat, { seed: 5, calyx: true });
  *   s.anchors.top            // where the calyx sits (local space)
  *   s.setSquash(flat, spread) // pressed flat about its centre: height × (1 − flat), width × (1 + spread)
+ *   s.set({ mashed, pressed, whole })   // v2 (becomes): mashing turns it into s.becomes, { pulp, juice } mL
  *   const c = makeCalyx(mat, { seed: 6 });    // a loose calyx, origin at its attach point
  *
  * Origin: the strawberry's TIP (it stands on its point), axis +y, 4 cm long.
@@ -16,8 +17,9 @@
  * two layers, then winds up on a skewer into a glossy glob.
  *
  *   const dna = makeDnaPrecipitate(mat);
- *   dna.set(appear, wind, time, glob)   // appear 0..1 (strands form), wind 0..1 (spooled), time = s (slow
+ *   dna.draw(appear, wind, time, glob)  // appear 0..1 (strands form), wind 0..1 (spooled), time = s (slow
  *                                       // spin), glob 0..1 the glossy wound mass (default: follows wind)
+ *   dna.set({ formed, wound })          // v2 (forms): the same, from state; dna.frame(time) turns the cloud
  *
  * Its origin is the centre of the clump (about 2 cm tall, 2 cm wide). When wound it
  * stretches up along +y, so parent it to the skewer's tip to spool it.
@@ -27,6 +29,7 @@ import { V3, clamp, lerp } from '../core/math.js';
 import { seeded } from '../core/random.js';
 import { mesh } from '../core/geometry.js';
 import { makeCanvas, canvasTex } from '../core/canvas.js';
+import { prop, becomes, forms } from './behaviours.js';
 
 const lin = (hex) => new THREE.Color(hex).convertSRGBToLinear();
 export const STRAWBERRY_H = 4.0;
@@ -172,10 +175,18 @@ export function makeStrawberry(mat, { seed = 5, calyx = false } = {}) {
     cx.group.position.y = CALYX_Y - BH / 2;
     flesh.add(cx.group);
   }
-  return {
+  const api = {
     group: g, body, calyx: cx, height: BH, radius: BR, anchors: { tip: V3(0, 0, 0), top: V3(0, CALYX_Y, 0), center: V3(0, BH / 2, 0) },
     setSquash(flat = 0, spread = 0) { flesh.scale.set(1 - flat, 1 + spread, 1 + spread); },
   };
+  /* Mashed, it squashes flat as it goes, pressed further on each squeeze, and shrinks away as the
+     last of it turns to pulp. The amounts are the bench's, drawn bigger than life (a real berry
+     gives about 10 mL of juice). */
+  return prop(api, [becomes({ contents: { pulp: 12, juice: 64 }, apply: (st) => {
+    api.setSquash(0.6 * st.mashed + 0.2 * st.pressed, 0.5 * st.mashed + 0.15 * st.pressed);
+    api.group.scale.setScalar(st.whole);
+    api.group.visible = st.whole > 0.01;
+  } })]);
 }
 
 /** Strawberry seeds, for pulp: the shared seed geometry and a material. */
@@ -243,10 +254,12 @@ export function makeDnaPrecipitate(mat, { strands: count = 18, seed = 1234 } = {
   const cloud = new THREE.Points(cloudGeo, cloudMat);
   cloud.renderOrder = 2;
   g.add(cloud);
-  return {
+  let time0 = 0;
+  const api = {
     group: g, strands, glob, cloud,
     anchors: { top: V3(0, 1.6, 0) },
-    set(appear, wind, time = 0, globK = clamp((wind - 0.35) / 0.55)) {
+    frame(time) { time0 = time; api.draw(api.state.formed, api.state.wound, time); },
+    draw(appear, wind, time = time0, globK = clamp((wind - 0.35) / 0.55)) {
       g.visible = appear > 0.001;
       g.scale.set(1, 0.45 + 0.55 * appear, 1);
       strandMat.opacity = 0.92 * appear;
@@ -257,6 +270,7 @@ export function makeDnaPrecipitate(mat, { strands: count = 18, seed = 1234 } = {
       cloud.rotation.y = time * 0.15;
     },
   };
+  return prop(api, [forms({ apply: (st) => api.draw(st.formed, st.wound) })]);
 }
 
 
