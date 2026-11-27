@@ -19,7 +19,7 @@ Those with a short URL are rows in `lib/lessons.js`; the rest are not wired to t
 | Lab | Page | Short URL | What it does |
 | --- | --- | --- | --- |
 | Floating Leaf Disks | `photosynthesis/photosynthesis-lab.html` | /labs/leaf-disks | Sink spinach disks, time how fast O₂ floats them up. The timed, scrubbable observation step |
-| Strawberry DNA | `strawberry/strawberry-lab.html` | /labs/strawberry-dna | DNA extraction. Two zoom levels (a cell, the molecules). The lab is data, `lab-spec.js`, run by `lab/spec.js`; its levels are scenes, and `cell-card.html` mounts them in a card. `simple.html` runs `simple-spec.js`, the same lab with no clock numbers, on the library's defaults |
+| Strawberry DNA | `strawberry/strawberry-lab.html` | /labs/strawberry-dna | DNA extraction. Two zoom levels (a cell, the molecules). The lab is data, `lab-spec.js`, run by `lab/spec.js`; its levels are scenes, and `cell-card.html` mounts them in a card. `simple.html` runs `simple-spec.js`, the same lab with no clock numbers, on the library's defaults; `simple-captions.html` runs it with every caption generated (`lab/captions.js`) |
 | Glowing E. coli | `ecoli/ecoli-lab.html` | /labs/glowing-ecoli | Transformation with GFP. UV step darkens the room |
 | Onion Root Tip | `onion/onion-lab.html` | /labs/onion-root-tip | Squash and stain, then label mitosis stages under a microscope |
 | Gel Electrophoresis | `gel/gel-lab.html` | /labs/gel-electrophoresis | Crime-scene DNA vs three suspects. Micropipette, gel run, ladder measuring |

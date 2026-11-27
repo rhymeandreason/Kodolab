@@ -1,0 +1,268 @@
+/* Default captions: what a spec's steps say when nobody wrote their words. Every word comes from
+ * the spec's own data: verbs and their stages, prop names (the lab's text.js objects, else the
+ * catalog's), substance names, amounts read from the acts, and what the rules make. A lab's
+ * authored captions override these (lab/spec.js's caption order); a caption editor starts here.
+ *
+ *   const G = defaultCaptions({ spec, B, T, catalog });   // B: buildBench's bench
+ *   G.steps[i]      [[t, text], ...] for step i, in clock order (cueAt reads it)
+ *   G.complete      the complete card's caption
+ *
+ * One cue per beat. An act's own cue is primary; a rule's, or an aside (what a filter holds back,
+ * a layer floating), is placed only where it can be read before the next primary cue.
+ *
+ * RULE_CAPTIONS is keyed by rules.js's rule names; each takes the moments of its progress it has
+ * something to say about: begins, visible (at its own threshold), done. No THREE here. */
+import { substance, layers } from './substances.js';
+
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const idOf = (ref) => (typeof ref === 'string' ? ref.split('.')[0] : ref && typeof ref.at === 'string' ? ref.at.split('.')[0] : null);
+const cap = (s) => s[0].toUpperCase() + s.slice(1);
+const list = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
+/** 'Zip-top bag' reads 'zip-top bag'; 'DNA precipitate' keeps its capitals. */
+const lower = (s) => (/^[A-Z][a-z]/.test(s) ? s[0].toLowerCase() + s.slice(1) : s);
+/** 'isopropyl alcohol 91%' reads '91% isopropyl alcohol'. */
+const subName = (k) => substance(k).name.replace(/^(.*) (\d+(?:\.\d+)?%)$/, '$2 $1');
+const mL = (v) => `${v >= 10 ? Math.round(v) : Math.round(v * 10) / 10} mL`;
+/** Clock seconds a cue needs on screen: roughly reading speed, on a spec whose clock runs in seconds. */
+const hold = (text) => clamp(1 + 0.25 * text.split(/\s+/).length, 1.8, 3.5);
+const GLANCE = 1.5;   // the least an aside, or the cue it cuts short, stays up
+
+export const RULE_CAPTIONS = {
+  mash: {
+    visibleAt: 0.5,
+    visible: ({ prop, products }) => `The ${prop} breaks down into ${products}.`,
+  },
+  lysis: {
+    begins: () => 'The soap breaks open the cell membranes.',
+    done: () => 'The DNA is now dissolved in the liquid.',
+  },
+  precipitate: {
+    visibleAt: 0.2,   // rules.js: strands show within a minute of the five
+    visible: ({ top, below }) => `DNA strands gather where the ${top} meets the ${below}.`,
+    done: () => 'Most of the DNA is now out of solution.',
+  },
+};
+const AT = { begins: 0.02, visible: 0.3, done: 0.98 };
+
+export function defaultCaptions({ spec, B, T = {}, catalog = [], now = () => 0 }) {
+  const defs = Object.fromEntries(spec.props.map((d) => [d.id, d]));
+  const P = B.props;
+  const isBox = (id) => !!(P[id] && P[id].state && P[id].state.contents);
+
+  /* Names: the first mention is the full name, later ones the short one. */
+  const said = new Set();
+  const nameOf = (id, { short: brief = false } = {}) => {
+    const o = (T.objects || {})[id], c = catalog.find((x) => x.key === defs[id]?.prop);
+    const full = lower((o?.name || c?.name || id).replace(/ \d+ mL$/, '').replace(/ \+ /g, ' and '));
+    const short = o?.short ? lower(o.short) : full;
+    if (said.has(id) || brief) { said.add(id); return short; }
+    said.add(id);
+    return full;
+  };
+
+  /* Acts in spec order, matched to the bench's records (built in the same order). */
+  const steps = spec.steps.map(() => []);
+  let r = 0;
+  spec.steps.forEach((s, i) => (s.acts || []).forEach((a) => steps[i].push(B.recs[r++])));
+  const end = B.spans[B.spans.length - 1][1];
+
+  /* Where a prop is at t, in the world (the bench is posed there and put back). */
+  const posAt = (id, t) => {
+    B.pose(t);
+    const e = P[id].group.matrixWorld.elements;
+    return [e[12], e[13], e[14]];
+  };
+  const attachedTo = (host, t) => B.recs.filter((x) => x.verb === 'attach' && idOf(x.act.to) === host && x.t0 <= t).map((x) => x.act.obj);
+  const lastPlace = new Map();   // prop → the prop its last move took it to
+  const contentsAt = (id, t) => B.contents(t)[id] || {};
+  const mainLiquid = (c) => {
+    const liq = Object.entries(c).filter(([k, v]) => v > 1e-6 && substance(k).phase === 'liquid');
+    const solid = Object.entries(c).some(([k, v]) => v > 1e-6 && substance(k).phase === 'solid');
+    return liq.length === 1 && !solid ? subName(liq[0][0]) : null;
+  };
+  const filtered = (id) => B.recs.some((x) => x.verb === 'transfer' && idOf(x.act.into) === id && P[idOf(x.act.from)]?.holds);
+  const layerName = (L, id) => (L.blend !== 'aqueous' ? L.blend : filtered(id) ? 'filtrate' : Object.keys(L.subs).length === 1 ? subName(Object.keys(L.subs)[0]) : 'liquid');
+
+  /* One act's cues: [{ t, text, aside }] */
+  const actCues = (rec, i, merged) => {
+    const a = rec.act, out = [];
+    const say = (t, text, aside = false) => out.push({ t, text, aside });
+    switch (a.verb) {
+      case 'move': {
+        const last = merged[merged.length - 1], id = a.obj, to = idOf(last.act.to);
+        const seat = defs[id]?.seat && !lastPlace.has(id) ? idOf(defs[id].seat) : null;
+        const p0 = posAt(id, last.t0), p1 = posAt(id, last.t1);   // the last leg says which way it goes
+        const dy = p1[1] - p0[1], dxz = Math.hypot(p1[0] - p0[0], p1[2] - p0[2]);
+        const held = attachedTo(id, rec.t0);
+        const from = lastPlace.get(id);
+        let text;
+        if (seat) text = `Take the ${nameOf(id)} off the ${nameOf(seat)}.`;
+        else if (isBox(to) && typeof last.act.to === 'string') text = `Put the ${nameOf(id)} in the ${nameOf(to)}.`;
+        else if (dy > 1 && dxz < 4 && held.length) text = `Lift out the ${nameOf(held[0])} on the ${nameOf(id)}.`;
+        else if (dy > 1 && dxz < 4 && from) text = `Lift the ${nameOf(id)} out of the ${nameOf(from)}.`;
+        else if (dy < -1 && dxz < 4 && to) text = `Lower the ${nameOf(id)} to the ${nameOf(to)}.`;
+        else text = to ? `Move the ${nameOf(id)} to the ${nameOf(to)}.` : `Move the ${nameOf(id)}.`;
+        if (to && to !== id) lastPlace.set(id, to);
+        say(rec.t0, text);
+        break;
+      }
+      case 'pour': {
+        const src = a.obj, dst = idOf(a.into), c = contentsAt(src, rec.t0);
+        const what = mainLiquid(c);
+        const amount = typeof a.mL === 'number' ? `${mL(a.mL)} of ` : '';
+        const thing = what ? `${amount}${what}` : a.mL === 'all' ? `the ${nameOf(src)}'s contents` : `${amount}the mixture`;
+        const into = P[dst]?.holds ? `through the filter in the ${nameOf(dst, { short: true })}` : `into the ${nameOf(dst)}`;
+        say(rec.t0, `Pour ${thing} ${into}.`);
+        /* A pour that leaves a new layer on top: the poured liquid floats. */
+        const before = layers(contentsAt(dst, rec.t0)), after = layers(contentsAt(dst, rec.t1));
+        if (after.length > before.length && after.length > 1) {
+          const top = after[after.length - 1];
+          say(rec.edge('untip')[0], `The ${layerName(top, dst)} floats on top in its own layer.`, true);
+        }
+        break;
+      }
+      case 'transfer': {
+        const from = idOf(a.from), dst = idOf(a.into), F = P[from];
+        const drips = a.drips !== false && F?.anchors && (F.anchors.stem || F.anchors.tip);
+        const what = F?.holds ? 'filtrate' : mainLiquid(contentsAt(from, rec.t0)) || 'liquid';
+        say(rec.t0, `The ${what} ${drips ? 'drips' : 'flows'} into the ${nameOf(dst)}.`);
+        if (F?.holds) {
+          const kept = Object.entries(contentsAt(from, rec.t1)).filter(([k, v]) => v > 1e-6 && F.holds(k)).sort((x, y) => y[1] - x[1]);
+          if (kept.length) say((rec.t0 + rec.t1) / 2, `The filter holds back the ${subName(kept[0][0])}.`, true);
+        }
+        break;
+      }
+      case 'play': {
+        const id = a.obj, clip = a.clip;
+        if (clip === 'squish') {
+          const inner = Object.keys(P).find((k) => P[k].becomes && lastPlace.get(k) === id && !mashedBy.has(k));
+          if (inner) { mashedBy.set(inner, id); say(rec.t0, `Mash the ${nameOf(inner)} through the ${nameOf(id)}.`); }
+          else if (isBox(id) && Object.keys(contentsAt(id, rec.t0)).length) say(rec.t0, `Squeeze the ${nameOf(id)} to mix.`);
+          else say(rec.t0, `Squeeze the ${nameOf(id)}.`);
+        } else {
+          const verb = { unseal: 'open', close: 'close' }[clip] || clip;
+          say(rec.t0, `${cap(verb)} the ${nameOf(id)}.`);
+        }
+        break;
+      }
+      case 'spin': {
+        const id = a.obj, held = attachedTo(id, rec.t0);
+        const group = catalog.find((x) => x.key === defs[id]?.prop)?.group;
+        const turn = group === 'Hand tools' ? 'Twirl' : 'Spin';
+        const n = a.turns ?? 1;
+        say(rec.t0, `${turn} the ${nameOf(id)}${n > 1 ? ` ${n} times` : ''}${held.length ? ` to wind up the ${nameOf(held[0])}` : ''}.`);
+        break;
+      }
+      case 'attach':
+        say(rec.t0, `The ${nameOf(a.obj)} catches on the ${nameOf(idOf(a.to))}.`, true);
+        break;
+      case 'lapse': {
+        const L = B.lapseOf[i], secs = L ? L.since + L.secs : 0;
+        say(rec.t0, secs >= 90 ? `Wait about ${Math.round(secs / 60)} minutes.` : `Wait ${Math.round(secs)} seconds.`);
+        break;
+      }
+      case 'discard': say(rec.t0, `Throw away the ${nameOf(a.obj)}.`); break;
+      case 'lid': say(rec.t0, `${a.open === false ? 'Close' : 'Open'} the ${nameOf(a.obj)}.`); break;
+      case 'stir': say(rec.t0, `Stir the ${nameOf(a.obj)}.`); break;
+      case 'dip': say(rec.t0, `Dip the ${nameOf(a.obj)}.`); break;
+      default: break;
+    }
+    return out;
+  };
+  const mashedBy = new Map();
+
+  const cues = steps.map((recs, i) => {
+    const out = [];
+    for (let k = 0; k < recs.length; k++) {
+      const rec = recs[k], merged = [rec];
+      // a prop moved several times in a row is one beat, told by where it ends up
+      while (rec.verb === 'move' && recs[k + 1] && recs[k + 1].verb === 'move' && recs[k + 1].act.obj === rec.act.obj) merged.push(recs[++k]);
+      out.push(...actCues(rec, i, merged));
+    }
+    return out;
+  });
+
+  /* Rule products: when each rule's progress crosses begins, visible and done, as a cue in the step
+     that holds that moment. */
+  const samples = [];
+  const N = 240;
+  for (let k = 0; k <= N; k++) { const t = (end * k) / N; samples.push([t, B.contents(t)]); }
+  const crossing = (f, thr) => {
+    let prev = null;
+    for (const [t, C] of samples) {
+      if (f(C) >= thr) {
+        if (!prev) return t;
+        let a = prev, b = t;
+        for (let j = 0; j < 16; j++) { const m = (a + b) / 2; if (f(B.contents(m)) >= thr) b = m; else a = m; }
+        return b;
+      }
+      prev = t;
+    }
+    return null;
+  };
+  const ratio = (num, den) => (den > 1e-9 ? num / den : 0);
+  const sum = (c, keys) => keys.reduce((s, k) => s + (c[k] || 0), 0);
+  const tracks = [];   // { rule, f(C), vars() }
+  for (const id of Object.keys(P)) {
+    const p = P[id];
+    if (p.becomes) {
+      const host = B.recs.find((x) => x.verb === 'move' && x.act.obj === id && isBox(idOf(x.act.to)))?.act.to;
+      if (!host) continue;
+      const h = idOf(host), keys = Object.keys(p.becomes), total = sum(p.becomes, keys);
+      const products = list(keys.map((k) => subName(k).replace(new RegExp(`^${nameOf(id)} `, 'i'), '')));
+      tracks.push({ rule: 'mash', f: (C) => ratio(sum(C[h] || {}, keys), total), vars: () => ({ prop: nameOf(id), products }) });
+    }
+  }
+  for (const id of Object.keys(P).filter(isBox)) {
+    const lysed = (C) => {
+      const c = C[id] || {};
+      let whole = 0, broken = 0;
+      for (const [k, v] of Object.entries(c)) { const s = substance(k); if (s.lyses) { whole += v; broken += c[s.lyses] || 0; } }
+      return ratio(broken, whole + broken);
+    };
+    tracks.push({ rule: 'lysis', f: lysed, vars: () => ({}) });
+    const fibres = (C) => { const c = C[id] || {}; return ratio(c['dna-fibres'] || 0, (c['dna-fibres'] || 0) + (c.dna || 0)); };
+    tracks.push({
+      rule: 'precipitate', f: fibres,
+      vars: () => { const L = layers(contentsAt(id, end)); return { top: L.length ? layerName(L[L.length - 1], id) : 'alcohol', below: L.length > 1 ? layerName(L[L.length - 2], id) : 'liquid' }; },
+    });
+  }
+  const fired = new Set();
+  for (const tr of tracks) {
+    const R = RULE_CAPTIONS[tr.rule];
+    if (!R) continue;
+    for (const moment of ['begins', 'visible', 'done']) {
+      const key = `${tr.rule}:${moment}`;
+      if (!R[moment] || fired.has(key)) continue;
+      const t = crossing(tr.f, moment === 'visible' ? R.visibleAt ?? AT.visible : AT[moment]);
+      if (t == null) continue;
+      const i = B.spans.findIndex(([a, b]) => t >= a && t < b);
+      if (i < 0) continue;
+      fired.add(key);
+      cues[i].push({ t, text: R[moment](tr.vars()), aside: true });
+    }
+  }
+
+  /* Place: every primary cue at its time; an aside where it can be read before the next primary. */
+  const placed = cues.map((list_, i) => {
+    const [s0, s1] = B.spans[i];
+    const primary = list_.filter((c) => !c.aside).sort((a, b) => a.t - b.t);
+    const asides = list_.filter((c) => c.aside).sort((a, b) => a.t - b.t);
+    let out = primary.slice();
+    for (const c of asides) {
+      out.sort((a, b) => a.t - b.t);
+      const before = out.filter((x) => x.t <= c.t).pop();
+      const t = before ? Math.max(c.t, before.t + Math.min(hold(before.text), GLANCE)) : c.t;
+      const next = out.find((x) => x.t > c.t);
+      if (t + GLANCE > (next ? next.t : s1)) continue;
+      out.push({ ...c, t });
+    }
+    out.sort((a, b) => a.t - b.t);
+    return out.map((c) => [Math.max(s0, c.t), c.text]);
+  });
+  B.pose(now());
+
+  const product = spec.props.find((d) => d.of);
+  const complete = product ? `Done: you collected the ${nameOf(product.id)}.` : 'Lab complete.';
+  return { steps: placed, complete };
+}
