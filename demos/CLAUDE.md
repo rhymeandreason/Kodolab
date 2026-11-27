@@ -44,8 +44,8 @@ Every doc lives in `demos/docs/` except the node graph's two and the clipper's, 
 | Set the scale of a component or module | `kit/scale.js` is the enum |
 | A new page that hand-draws molecules | `AddingAPage.md`, then the sibling page the human names |
 | A new page that mounts a component | `AddingAComponent.md`, then `Generator.md` |
-| A new bench-lab simulation (an experiment on a 3D bench, on `lab/`) | `AddingALab.md`. `lab/README.md` is what the library does, and its prop conventions. `lab/LABS.md` indexes every lab and its testing shortcuts and special cases |
-| Building lab props, one or a batch | `lab/PropsWishlist.md`: what to build next, and how to run a batch of agents (brief, split by file, self-check with screenshots, the bar) |
+| A new bench-lab simulation (an experiment on a 3D bench, on `lab/`) | `AddingALab.md`. `lab/README.md` is what the library does. `lab/LABS.md` indexes every lab and its testing shortcuts and special cases |
+| Building or changing a lab prop | `AddingAProp.md`: the contract, the bar, verifying, the thumbnail. For a batch, also `lab/PropsWishlist.md`: what to build next, and how to run a batch of agents |
 | Deciding which bench lab to build next | `lab/LabsWishlist.md`, and the lab's outline in `lab/plans/` if it has one |
 | A new step-through pathway lesson | `AddingAPage.md`, `Modules.md`'s load order, `SCIENCE.md` §5, `glycolysis-lab.html`'s `STEPS` table and what reads it |
 | The chemistry a molecule has to obey | `SCIENCE.md` §§2-3, plus the target `mol-*.js` |
