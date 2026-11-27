@@ -110,7 +110,7 @@ The three.js versions match now, but labs are ES modules and components are clas
 
 2. ~~Define the scene contract; port one membrane level and host it in both `zoom.js` and a card.~~ Done: fly's White pump. Left: click-picking in the card host.
 
-3. ~~Capabilities and verbs.~~ Done (§4): every bench lab acts through `verbs.js`. Next: strawberry as data.
+3. ~~Capabilities and verbs.~~ Done (§4): every bench lab acts through `verbs.js`. ~~Strawberry as data.~~ Done: `strawberry/lab-spec.js` run by `lab/spec.js` (props, state, bindings, acts on clock windows, steps, levels). What it could not say is the gap list in `lab/spec.js`'s header.
 
 4. Add the `lab` template and point gen-app at lab requests.
 

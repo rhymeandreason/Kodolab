@@ -13,8 +13,8 @@
  * verb does not own: a cap, a caption) are setters, called on every pose with the
  * current progress, never events, so lab state follows a scrub backwards as well as forwards.
  *
- * Verbs: pour · pipette (micropipette) · drops (anything squeezed) · move · discard · lid · stir ·
- * dip · lapse (a time-lapse), and chain() for one prop through several. makeVerb writes a lab's own.
+ * Verbs: pour · pipette (micropipette) · drops (anything squeezed) · move · spin · discard · lid ·
+ * stir · dip · lapse (a time-lapse), and chain() for one prop through several. makeVerb writes a lab's own.
  *
  * Capabilities are what a verb reads off a prop, checked before it builds (can()):
  *   pours    anchors.spout (a lip) or anchors.neck  pour from it
@@ -251,7 +251,7 @@ export function chain(...makers) {
   return { name: 'chain', parts, dur, stages, pose, stage, run, along };
 }
 
-/* ---------- move, discard, lid, stir, dip, lapse ---------- */
+/* ---------- move, spin, discard, lid, stir, dip, lapse ---------- */
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const obj3 = (p) => (p.isObject3D ? p : p.group);
@@ -259,9 +259,11 @@ const asPose = (p, q) => (p.isVector3 ? { pos: p.clone(), quat: q.clone() } : { 
 
 /** Carry obj (a prop or an Object3D) to `to` (a point, or { pos, quat }). clear (cm): lift
  *  straight up, carry level, lower straight down, so it leaves and enters a container over its wall;
- *  otherwise an arc `arc` cm high. Positions in obj's parent space. */
-export function move(obj, to, { dur = 1.4, clear = 0, arc = 0, home = null, onPose = null } = {}) {
-  const g = obj3(obj), h0 = home || poseOf(g), b = asPose(to, h0.quat);
+ *  otherwise an arc `arc` cm high, eased by `ease`. swing: radians it tips about `swingAxis` (its
+ *  own, default z) at the top of the arc, back level as it lands. Positions in obj's parent space. */
+export function move(obj, to, { dur = 1.4, clear = 0, arc = 0, ease = Ease.inOut, swing = 0, swingAxis = V(0, 0, 1), home = null, onPose = null } = {}) {
+  const g = obj3(obj), h0 = home || poseOf(g), b = asPose(to, h0.quat), qs = new THREE.Quaternion();
+  const carry = tween(g, h0, b, arc);
   const seg = clear
     ? { stage: 'move', dur, ease: Ease.linear, apply: (e, k) => {
       const top = Math.max(h0.pos.y, b.pos.y) + clear, hh = smooth(clamp((k - 0.25) / 0.5));
@@ -269,9 +271,19 @@ export function move(obj, to, { dur = 1.4, clear = 0, arc = 0, home = null, onPo
       g.position.y = k < 0.5 ? lerp(h0.pos.y, top, smooth(clamp(k / 0.3))) : lerp(top, b.pos.y, smooth(clamp((k - 0.7) / 0.3)));
       g.quaternion.copy(h0.quat).slerp(b.quat, hh);
     } }
-    : { stage: 'move', dur, apply: tween(g, h0, b, arc) };
+    : { stage: 'move', dur, ease, apply: (e, k) => { carry(e, k); if (swing) g.quaternion.multiply(qs.setFromAxisAngle(swingAxis, Math.sin(Math.PI * e) * swing)); } };
   const reset = () => { g.position.copy(h0.pos); g.quaternion.copy(h0.quat); };
   return Object.assign(makeVerb('move', [seg], reset, onPose), { obj: g });
+}
+
+/** Spin obj `turns` times about a world axis (default up) through its own origin, where it is: a
+ *  skewer twirled to wind up DNA, a tube rolled between the palms. ease defaults to linear, a
+ *  steady turn. */
+export function spin(obj, { turns = 1, axis = UP, dur = 1.2, ease = Ease.linear, home = null, onPose = null } = {}) {
+  const g = obj3(obj), h0 = home || poseOf(g), q = new THREE.Quaternion();
+  const seg = { stage: 'spin', dur, ease, apply: (e) => { g.quaternion.copy(q.setFromAxisAngle(axis, e * turns * Math.PI * 2).multiply(h0.quat)); } };
+  const reset = () => { g.position.copy(h0.pos); g.quaternion.copy(h0.quat); };
+  return Object.assign(makeVerb('spin', [seg], reset, onPose), { obj: g });
 }
 
 /** Into a bin: carry obj over it, then let go. It falls to `floor`, scattered and tipped over, and

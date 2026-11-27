@@ -16,7 +16,7 @@ export { createFollowCam } from './follow.js';
 export { createZoom } from './zoom.js';
 export { createMicroscopeView, OBJECTIVES } from './microscope.js';
 export { createIntro, createPropArt } from './intro.js';
-export { pour, pipette, drops, move, discard, lid, stir, dip, lapse, chain, can, dropPlan, makeVerb, tween, poseOf, pivotPose } from './verbs.js';
+export { pour, pipette, drops, move, spin, discard, lid, stir, dip, lapse, chain, can, dropPlan, makeVerb, tween, poseOf, pivotPose } from './verbs.js';
 export { chromeInsets, bindChrome, PHONE } from './chrome.js';
 export { toast, ensureEl, uiRoot, stripTags, THEMES, setTheme, getTheme, themeColor } from './ui.js';
 

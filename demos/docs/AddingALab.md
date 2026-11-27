@@ -6,7 +6,7 @@ A lab is one experiment on a bench: the student clicks the equipment through the
 
 ## 1. Copy a lab
 
-Copy `lab/strawberry/` to `lab/<name>/` and rename the page `<name>-lab.html`. **The page holds only what is this lab's**; `lab/page.js` writes everything every lab shares, so a change to the chrome or the three.js version is one edit:
+Copy `lab/strawberry/` to `lab/<name>/` and rename the page `<name>-lab.html`. Strawberry is a spec, `lab-spec.js`, run by `lab/spec.js` (its header is the vocabulary): a lab posed from one clock starts there, writing code only for what the spec names as `local`. **The page holds only what is this lab's**; `lab/page.js` writes everything every lab shares, so a change to the chrome or the three.js version is one edit:
 
 ```html
 <head>
