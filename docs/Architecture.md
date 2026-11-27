@@ -6,7 +6,7 @@ My recommendation: treat a lab as **data** (a list of props, a list of steps, th
 | --- | --- | --- |
 | **Prop** | One object: a beaker, a bilayer patch, PSII, an ATP. `make(opts) → { group, anchors, set*() }`, tagged with its scale. It has no camera and no loop of its own. | `lab/props/` (cm), plus copies scattered through the molecule levels |
 | **Scene** | Its own space, scale and physics, holding props. It's what gets mounted, and a zoom level *is* a scene. | "component" and the lab "world" |
-| **Verb** | An action on props that lays down a stretch of the clock you can scrub through. | `lab/hands.js`, `reaction/` |
+| **Verb** | An action on props that lays down a stretch of the clock you can scrub through. | `lab/verbs.js`, `reaction/` |
 | **Template** | The UI around a scene: steps, lab, sandbox. | `SHELLS` in `kit/app.js` |
 
 **Scene is better than component.** "Component" means a React/UI widget to the model writing Builder apps, and to any teacher who has heard the word. "Scene" also says what the thing owns: a scale and a camera. One catch: it clashes with `THREE.Scene` in code, so name the handle's three.js object `root` and keep "scene" for the handle. Rename now, while `Components.md` is the only prompt that would need rewriting.
@@ -81,7 +81,9 @@ Every one has the same shape: arc over the target, act (tilt, squeeze, dip), mov
 * **Posed labs fit a verb to their window** with `durs` (stage seconds) and `v.along(x, marks)`.
 * **Chains (built).** `chain(...makers)` plays verbs back to back, each maker handed the pose the last one ended in; `pour`'s `clear` holds the spout high and back between pours, `to` returns somewhere other than the start, and `pivotPose` is the spout pivot for verbs on `makeVerb`. Egg's vinegar bottle (one bottle, three beakers) runs on one chain posed from `S.vin` through `along`.
 * **Two pipettes, two capabilities (built).** A micropipette (plunger, tip, set volume) is `pipette`. Anything squeezed (`bulb`: a dropper, a transfer pipette, a nozzle bottle) is `drops`: optional draw, drops onto one or more points, the falls and ripples on the verb's own clock so they overlap the next squeeze, `lift` for a dropper that leaves its bottle, `onDrops` per point. Ecoli, onion and bloodtype run on it.
-* **Segments are serial.** Concurrent motions (lift while filling) are packed into one segment by hand; `drops` runs its falls off the clock in `after`, which is the pattern parallel tracks would generalise. `drops` has `dispose()` for its meshes; `pipette` (the ejected tip) does not yet.
+* **Parallel segments (built).** A `with: true` segment runs beside the one before it (or `at` s into the verb) and adds nothing to the clock. One that outlasts the verb (bloodtype's clump settling) keeps posing after `run()` resolves, so the next action starts on time.
+* **The rest of the set (built).** `move` (an arc, or `clear` for over-the-wall), `discard`, `lid`, `stir`, `dip`, `lapse` (a time-lapse). Every bench lab now acts through `verbs.js`, and `hands.js` is gone. Left on their own code, on purpose: catalase's keyframed forceps path, ecoli's Bézier lamp move, and calf's `watch` steps, which lesson.js already poses from time.
+* **Still open.** A tool that leaves a used copy in the bin and returns home (ecoli's `binned` is the one instance), and `pour` stages that overlap (dpip's approach ran into its tip).
 
 ## 5. Props cross scales; extract the copies first
 
@@ -107,7 +109,7 @@ The three.js versions match now, but labs are ES modules and components are clas
 
 2. ~~Define the scene contract; port one membrane level and host it in both `zoom.js` and a card.~~ Done: fly's White pump. Left: click-picking in the card host.
 
-3. ~~Capabilities and the first verbs, piloted across five labs.~~ Done (§4). Chains and `drops` done. Left: parallel segments, then strawberry as data.
+3. ~~Capabilities and verbs.~~ Done (§4): every bench lab acts through `verbs.js`. Next: strawberry as data.
 
 4. Add the `lab` template and point gen-app at lab requests.
 

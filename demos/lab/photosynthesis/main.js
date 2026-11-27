@@ -9,7 +9,7 @@ import {
   makeBeaker, makeCup, makeSyringe, SYRINGE_ML as ML, SYRINGE_BOT as SY_BOT,
   makePipette, makeDish, makeRod, makeTray, makeLamp, makeTimer, makePunch,
   makeJar, makeJarLid, makeScoop, makeSqueezeBottle, makeBench, makeWorkMat, makePaperTowel,
-  makeStream, ripple, pour as pourVerb, powderFall, drop, makeLeaf, makeLeafDisk,
+  makeStream, ripple, pour as pourVerb, stir, powderFall, drop, makeLeaf, makeLeafDisk,
   createIntro, chromeInsets, bindChrome, PHONE, T, fmt,
 } from '../lab.js';
 
@@ -234,22 +234,40 @@ async function actStir(key) {
   const which = key === 'rodA' ? 'A' : 'B';
   if (S.stirred[which]) { say(fmt(TT.stirredAlready, { which }), 'ph-info', true); return; }
   const r = (which === 'A' ? B.rodA : B.rodB).group, b = which === 'A' ? B.beakerA : B.beakerB;
-  const rp = r.position.clone(), rq = r.quaternion.clone();
-  const bp = b.group.position;
-  await moveTo(r, { pos: V3(bp.x + 1.3, 12, bp.z), quat: Q(0, 0, 0.16), dur: 0.9, arc: 2 });
-  await moveTo(r, { pos: V3(bp.x + 1.3, 0.75, bp.z), dur: 0.5 });
-  const c0 = b.liquid.cloud;
-  let lastRip = 0;
-  await anim(which === 'A' ? 2.2 : 1.4, (e, k) => {
-    const a = k * Math.PI * 2 * (which === 'A' ? 3 : 2);
-    r.position.set(bp.x + 1.3 * Math.cos(a), 0.75, bp.z + 1.3 * Math.sin(a));
-    b.liquid.setCloud(c0 * (1 - e));
-    if (k - lastRip > 0.18) { lastRip = k; ripple(root, V3(bp.x, b.liquid.surfaceY() + 0.01, bp.z), 3); }
-  }, Ease.linear);
-  await moveTo(r, { pos: V3(bp.x + 1.3, 12, bp.z), dur: 0.45 });
-  await moveTo(r, { pos: rp, quat: rq, dur: 1.0, arc: 3 });
+  const bp = b.group.position, c0 = b.liquid.cloud;
+  const rings = stirRipples(() => V3(bp.x, b.liquid.surfaceY() + 0.01, bp.z), 3);
+  const v = stir(r, {
+    at: V3(bp.x, 0.75, bp.z), r: 1.3, turns: which === 'A' ? 3 : 2, dur: which === 'A' ? 2.2 : 1.4, above: 11.25,
+    onStir: (k) => b.liquid.setCloud(c0 * (1 - k)),
+    onPose: (u, st, t) => { const [a, z] = v.stages.stir; rings.pose(t - a * v.dur, (z - a) * v.dur); },
+  });
+  await v.run();
+  rings.dispose();
   S.stirred[which] = true;
   say(which === 'A' ? TT.dissolved : TT.controlStirred, 'ph-check-circle');
+}
+
+/** Ripples off a stirring rod, one every 0.18 of the stir, each spreading to maxR cm over 0.8 s.
+ *  pose(t, dur): t s into a stir lasting dur s, so a scrub or an instant replay leaves none behind. */
+function stirRipples(at, maxR, every = 0.18) {
+  const geo = new THREE.RingGeometry(0.9, 1, 48);
+  const ms = Array.from({ length: Math.ceil(1 / every) - 1 }, () => {
+    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.8, depthWrite: false, side: THREE.DoubleSide }));
+    m.userData.noSketch = true; m.rotation.x = -Math.PI / 2; m.renderOrder = 6; m.visible = false; root.add(m);
+    return m;
+  });
+  return {
+    pose(t, dur) {
+      ms.forEach((m, i) => {
+        const k = (t - every * (i + 1) * dur) / 0.8;
+        m.visible = k >= 0 && k < 1;
+        if (!m.visible) return;
+        const e = Ease.out(k);
+        m.position.copy(at()); m.scale.setScalar(0.15 + maxR * e); m.material.opacity = 0.8 * (1 - e);
+      });
+    },
+    dispose() { ms.forEach((m) => { root.remove(m); m.material.dispose(); }); geo.dispose(); },
+  };
 }
 
 async function actFill(key) {

@@ -8,7 +8,7 @@
  * restarts the lab. */
 import * as THREE from 'three';
 import {
-  V3, Q, lerp, Ease, worldOf, anim, moveTo, isInstant, newSession, dropIn, drops,
+  V3, Q, lerp, Ease, worldOf, isInstant, newSession, drops, move, stir as stirVerb, discard, chain, makeVerb,
   disposeTree, toast, createStage, createMaterials, createInteraction, createLesson, createFollowCam,
   createIntro, chromeInsets, bindChrome, PHONE, T, fmt,
 } from '../lab.js';
@@ -135,7 +135,8 @@ async function actSerum(key) {
   await dropInto(B.sera[j], PATIENTS.map((_, i) => [i, j]), 'serum');
 }
 
-/** A clean stick from the cup stirs one well, then goes in the biohazard bin. */
+/** A clean stick from the cup stirs one well, then goes in the biohazard bin. A positive well's
+ *  clump runs on the verb's clock past the stick's drop, so the verb lasts until it has settled. */
 async function stir(i, j) {
   const stick = B.cup.sticks[S.sticks++], g = stick.group;
   root.attach(g);
@@ -143,38 +144,32 @@ async function stir(i, j) {
   const w = wellPos(i, j), s = S.wells[i][j], tw = B.trays[i].wells[j];
   const positive = hasAntigen(CASE.types[PATIENTS[i].id], WELLS[j]);
   focusWell(i, j);
-  await moveTo(g, { pos: g.position.clone().add(V3(0, 9, 0)), dur: 0.35 });
-  const rad = 1.8 * 0.42, start = w.clone().add(V3(rad, 0.1, 0));
-  await moveTo(g, { pos: start.clone().add(V3(0, 2.5, 0)), quat: Q(0, 0, -0.18), dur: 0.8, arc: 4 });
-  await moveTo(g, { pos: start, dur: 0.2 });
-  let clumping = false;
-  await anim(STIR_S, (e, k) => {
-    const a = k * 3.2 * Math.PI * 2, r = rad * (1 - 0.18 * Math.sin(k * Math.PI));
-    g.position.set(w.x + Math.cos(a) * r, w.y + 0.1, w.z + Math.sin(a) * r);
-    g.rotation.set(Math.sin(a) * 0.12, 0, -0.18 - Math.cos(a) * 0.12);
-    tw.set({ mixed: Math.min(1, k * 1.5), swirl: a * 0.22, amount: lerp(0.8, 0.97, Math.min(1, k * 2)) });
-    if (k > 0.25) stick.setTip(BLOOD);
-    if (positive && !clumping && k > 0.35) { clumping = true; anim(CLUMP_S[WELLS[j]], (c) => tw.set({ clump: c, amount: 0.97 }), Ease.out); }
-  }, Ease.inOut);
-  s.stirred = true;
-  notebook.render();
-  await moveTo(g, { pos: w.clone().add(V3(0, 4, 0)), dur: 0.25 });
-  await moveTo(g, { pos: POS.bin.clone().add(V3(0, 11, 0)), dur: 0.8, arc: 5 });
-  await dropInBin(g);
+  const TURNS = 3;
+  const hands = chain(
+    () => move(g, g.position.clone().add(V3(0, 9, 0)), { dur: 0.35 }),
+    (home) => stirVerb(g, {
+      home, at: w.clone().add(V3(0, 0.1, 0)), r: 1.8 * 0.42, turns: TURNS, dur: STIR_S, above: 2.5, arc: 4,
+      lean: -0.18, wobble: 0.12, dip: 0.18, back: false,
+      onStir: (k) => {
+        tw.set({ mixed: Math.min(1, k * 1.5), swirl: k * TURNS * Math.PI * 2 * 0.22, amount: lerp(0.8, 0.97, Math.min(1, k * 2)) });
+        stick.setTip(k > 0.25 ? BLOOD : null);
+        if (s.stirred !== k >= 1) { s.stirred = k >= 1; notebook.render(); }
+      },
+    }),
+    (home) => discard(g, { home, over: POS.bin.clone().add(V3(0, 11, 0)), arc: 5, end: binPose() }),
+  );
+  const [s0, s1] = hands.stages['1.stir'];
+  const segs = [{ stage: 'hands', dur: hands.dur, ease: Ease.linear, apply: (e) => hands.pose(e) }];
+  if (positive) segs.push({ stage: 'clump', with: true, delay: lerp(s0, s1, 0.35) * hands.dur, dur: CLUMP_S[WELLS[j]], ease: Ease.out, apply: (e) => tw.set({ clump: e, amount: 0.97 }) });
+  await makeVerb('stir', segs, () => tw.set({ clump: 0 })).run();
 }
 
 /** Tip-down on the bin floor, leaning on the wall. A stick (9.1 cm) is longer than the bin is wide,
  *  so it cannot lie flat inside: it stands tip-low, top over the rim. */
-function dropInBin(g) {
-  root.attach(g);
-  const a = g.position.clone(), ry = Math.random() * Math.PI * 2, lean = 0.3 + Math.random() * 0.12;
-  const out = V3(-Math.cos(ry), 0, Math.sin(ry)), r = 1.4;
-  const end = POS.bin.clone().setY(0.8).addScaledVector(out, -r);
-  const q0 = g.quaternion.clone(), q1 = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, ry, lean));
-  return anim(0.45, (e) => {
-    g.position.set(lerp(a.x, end.x, e), lerp(a.y, end.y, e), lerp(a.z, end.z, e));
-    g.quaternion.slerpQuaternions(q0, q1, e);
-  }, Ease.in);
+function binPose() {
+  const ry = Math.random() * Math.PI * 2, lean = 0.3 + Math.random() * 0.12;
+  const out = V3(-Math.cos(ry), 0, Math.sin(ry));
+  return { pos: POS.bin.clone().setY(0.8).addScaledVector(out, -1.4), quat: new THREE.Quaternion().setFromEuler(new THREE.Euler(0, ry, lean)) };
 }
 
 async function actStir(key) {

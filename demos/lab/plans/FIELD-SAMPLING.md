@@ -136,7 +136,7 @@ College Bio 101. ⚑ = source check before it becomes a model constant.
 | Navigation | orbit | click a spot on the map or the ground to travel (eased flight, no free walking in v1); WASD optional |
 | Picking | props by `ix.register` | raycast to ground → field coords; plants in a close-up are registered per instance |
 | Chrome | card, procedure, zoom circles | same, plus a **map panel** (2D plan: tapes, quadrats, traps, strata, later the truth heatmap) inset via `chromeInsets(..., { right: ['.field-map'] })` |
-| Hands | `hands.js` at cm | none at field scale; the frame drops from above, the trap lid lifts |
+| Hands | `verbs.js` at cm | none at field scale; the frame drops from above, the trap lid lifts |
 | Watch | `follow.js` | travels quadrat to quadrat, one flight per sample, rule 4's move budget still applies |
 
 The bench UI survives: card, phases, Watch/Hands-on, zoom circles. What changes is the rig contract (x-only pan becomes a 2D ground rig) and a scene that is not built on `makeBench`.

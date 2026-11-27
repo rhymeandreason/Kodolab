@@ -13,6 +13,9 @@
  * verb does not own: a cap, a caption) are setters, called on every pose with the
  * current progress, never events, so lab state follows a scrub backwards as well as forwards.
  *
+ * Verbs: pour · pipette (micropipette) · drops (anything squeezed) · move · discard · lid · stir ·
+ * dip · lapse (a time-lapse), and chain() for one prop through several. makeVerb writes a lab's own.
+ *
  * Capabilities are what a verb reads off a prop, checked before it builds (can()):
  *   spout    anchors.spout                         pour from it
  *   volume   liquid with a wall profile (levelAt)  amounts in mL
@@ -22,7 +25,7 @@
  * Amounts are real units (mL; a pipette's own set volume). A pour's tilt comes from the source's
  * liquid level: the angle at which the surface reaches the spout, so it tips further as it empties. */
 import * as THREE from 'three';
-import { clamp, lerp, Ease } from './core/math.js';
+import { clamp, lerp, smooth, Ease } from './core/math.js';
 import { anim } from './core/tween.js';
 import { rand } from './core/random.js';
 
@@ -42,34 +45,53 @@ function need(verb, prop, caps, role) {
   if (miss.length) throw new Error(`${verb}: ${role} has no ${miss.join(', ')}`);
 }
 
-/* A verb from timed segments: [{ stage, dur, apply(e, k), ease? }] and reset(), which puts every
-   channel the segments touch back to its start. A lab with an action no verb covers yet writes one
-   with this. Each pose resets every channel to its start, then applies each
-   past segment at k = 1 and the current one at k, so a pose depends on u alone. */
+/* A verb from timed segments: [{ stage, dur, apply(e, k), ease?, with? }] and reset(), which puts
+   every channel the segments touch back to its start. A lab with an action no verb covers yet writes
+   one with this. Each pose resets every channel, then applies each segment that has started (k = 1
+   once it is past), so a pose depends on u alone. A segment with `with: true` runs alongside the one
+   before it (from that segment's start plus `delay` s, or from `at` s into the verb) and adds
+   nothing to the clock: a lift while the bulb
+   fills, a fade while the rod circles. */
 export function makeVerb(name, segs, reset, after = null) {   // after(u, stage, seconds) ends every pose
-  const dur = segs.reduce((s, g) => s + g.dur, 0);
   const stages = {};
-  let t = 0;
+  let t = 0, prev = 0, end = 0;
   for (const g of segs) {
-    g.t0 = t; t += g.dur; g.t1 = t;
-    const r = stages[g.stage];
-    stages[g.stage] = r ? [r[0], t / dur] : [g.t0 / dur, t / dur];
+    if (g.with) { g.t0 = g.at ?? prev + (g.delay || 0); g.t1 = g.t0 + g.dur; end = Math.max(end, g.t1); continue; }
+    prev = g.t0 = t; t += g.dur; g.t1 = t;
   }
-  const stage = (u) => { const tt = clamp(u) * dur; return (segs.find((g) => tt <= g.t1) || segs[segs.length - 1]).stage; };
+  const dur = Math.max(t, end) || 1e-6;
+  for (const g of segs) {
+    if (g.with) continue;
+    const r = stages[g.stage];
+    stages[g.stage] = r ? [r[0], g.t1 / dur] : [g.t0 / dur, g.t1 / dur];
+  }
+  const main = segs.filter((g) => !g.with);
+  const stage = (u) => { const tt = clamp(u) * dur; return (main.find((g) => tt <= g.t1) || main[main.length - 1]).stage; };
   const pose = (u) => {
     const tt = clamp(u) * dur;
     reset();
     for (const g of segs) {
-      if (tt < g.t0 && g.t0 > 0) break;
+      if (tt < g.t0 && g.t0 > 0) continue;
       const k = g.dur ? clamp((tt - g.t0) / g.dur) : 1;
       g.apply((g.ease || Ease.inOut)(k), k);
     }
     after?.(u, stage(u), tt);
   };
-  const run = ({ from = 0, to = 1, onPose = null } = {}) => anim(dur * Math.abs(to - from), (e, k) => {
-    const u = lerp(from, to, k);
-    pose(u); onPose?.(u, stage(u));
-  }, Ease.linear);
+  /* run resolves when the main clock ends; a `with` segment that outlasts it (a clump settling)
+     keeps posing alone, with no reset, so the next verb can start on the same props meanwhile. */
+  const mainU = t / dur, tails = segs.filter((g) => g.with && g.t1 > t);
+  const run = ({ from = 0, to = 1, onPose = null } = {}) => {
+    if (!tails.length || from > to) return anim(dur * Math.abs(to - from), (e, k) => { const u = lerp(from, to, k); pose(u); onPose?.(u, stage(u)); }, Ease.linear);
+    let main = true, done;
+    const out = new Promise((r) => { done = r; });
+    anim(dur * (to - from), (e, k) => {
+      const u = lerp(from, to, k);
+      if (main) { pose(u); onPose?.(u, stage(u)); if (u >= Math.min(to, mainU)) { main = false; done(); } return; }
+      const tt = u * dur;
+      for (const g of tails) if (tt >= g.t0) { const kk = clamp((tt - g.t0) / g.dur); g.apply((g.ease || Ease.inOut)(kk), kk); }
+    }, Ease.linear).then(done);
+    return out;
+  };
   /* Pose from a lab's own number x: marks are x at each stage edge, in order (stages + 1 values). */
   const names = Object.keys(stages);
   const along = (x, marks) => {
@@ -99,13 +121,14 @@ export const poseOf = (obj) => ({ pos: obj.position.clone(), quat: obj.quaternio
  *   arc       cm the carry rises (4)
  *   clear     offset from `at` (parent space) where the spout waits upright, high and back enough
  *             that the body clears every rim; the tip and untip then run between there and `at`
+ *             (clearEase shapes that descent). A zero `clear` pins the spout on `at` as it tips
  *   home, to  start and end poses ({ pos, quat }; both default to where src is); back: false
  *             stays upright at the end, for chain()
  *   flow      seconds of pouring (from mL); durs: { approach, tip, untip, return } seconds, to fit a
  *             posed lab's window; stream: props/effects makeStream
  *   onFlow(f) the fraction poured, every pose (for lab state that is not a liquid level)
  * With no mL the levels are left to the lab (onFlow still runs). */
-export function pour(src, dst, { mL = null, at = null, above = 2.6, axis = null, tilt = null, arc = 4, clear = null, home = null, to = null, back = true, flow = null, durs = {}, stream = null, onFlow = null, onPose = null } = {}) {
+export function pour(src, dst, { mL = null, at = null, above = 2.6, axis = null, tilt = null, arc = 4, clear = null, clearEase = (e) => e, home = null, to = null, back = true, flow = null, durs = {}, stream = null, onFlow = null, onPose = null } = {}) {
   need('pour', src, ['spout'], 'source');
   if (mL != null) { need('pour', src, ['volume'], 'source'); need('pour', dst, ['volume'], 'target'); }
   const g = src.group, h0 = home || poseOf(g), spout = src.anchors.spout;
@@ -140,8 +163,8 @@ export function pour(src, dst, { mL = null, at = null, above = 2.6, axis = null,
   const wait = clear ? target.clone().add(clear) : null;
   const ready = clear ? poseAt(0, wait) : poseAt(pre); if (!clear) ready.pos.y += 2;
   // the spout's path while it tips: down from the waiting point, or straight onto the pour point
-  const tipAt = (th, e) => { if (clear) return poseAt(th, wait.clone().lerp(target, e)); const p = poseAt(th); p.pos.y += 2 * (1 - e); return p; };
-  const untipAt = (th, e) => { if (clear) return poseAt(th, target.clone().lerp(wait, e)); const p = poseAt(th); p.pos.y += 3 * e; return p; };
+  const tipAt = (th, e) => { if (clear) return poseAt(th, wait.clone().lerp(target, clearEase(e))); const p = poseAt(th); p.pos.y += 2 * (1 - e); return p; };
+  const untipAt = (th, e) => { if (clear) return poseAt(th, target.clone().lerp(wait, 1 - clearEase(1 - e))); const p = poseAt(th); p.pos.y += 3 * e; return p; };
   const secs = flow ?? (mL != null ? clamp(0.8 + mL / 80, 0.8, 2.5) : 1.4);
 
   const D = { approach: 1.2, tip: 0.6, untip: 0.6, return: 1.1, ...durs };
@@ -226,6 +249,131 @@ export function chain(...makers) {
   return { name: 'chain', parts, dur, stages, pose, stage, run, along };
 }
 
+/* ---------- move, discard, lid, stir, dip, lapse ---------- */
+
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const obj3 = (p) => (p.isObject3D ? p : p.group);
+const asPose = (p, q) => (p.isVector3 ? { pos: p.clone(), quat: q.clone() } : { pos: p.pos.clone(), quat: (p.quat || q).clone() });
+
+/** Carry obj (a prop or an Object3D) to `to` (a point, or { pos, quat }). clear (cm): lift
+ *  straight up, carry level, lower straight down, so it leaves and enters a container over its wall;
+ *  otherwise an arc `arc` cm high. Positions in obj's parent space. */
+export function move(obj, to, { dur = 1.4, clear = 0, arc = 0, home = null, onPose = null } = {}) {
+  const g = obj3(obj), h0 = home || poseOf(g), b = asPose(to, h0.quat);
+  const seg = clear
+    ? { stage: 'move', dur, ease: Ease.linear, apply: (e, k) => {
+      const top = Math.max(h0.pos.y, b.pos.y) + clear, hh = smooth(clamp((k - 0.25) / 0.5));
+      g.position.x = lerp(h0.pos.x, b.pos.x, hh); g.position.z = lerp(h0.pos.z, b.pos.z, hh);
+      g.position.y = k < 0.5 ? lerp(h0.pos.y, top, smooth(clamp(k / 0.3))) : lerp(top, b.pos.y, smooth(clamp((k - 0.7) / 0.3)));
+      g.quaternion.copy(h0.quat).slerp(b.quat, hh);
+    } }
+    : { stage: 'move', dur, apply: tween(g, h0, b, arc) };
+  const reset = () => { g.position.copy(h0.pos); g.quaternion.copy(h0.quat); };
+  return Object.assign(makeVerb('move', [seg], reset, onPose), { obj: g });
+}
+
+/** Into a bin: carry obj over it, then let go. It falls to `floor`, scattered and tipped over, and
+ *  stays (dropPlan's rule; within + len keep a long thing inside the bin's floor). `end` ({ pos,
+ *  quat }) replaces the fall's landing with a pose of the lab's own (a stick leaning on the wall).
+ *  parent: re-parent to it first, keeping the world pose (a stick taken from its cup). */
+export function discard(obj, { over, floor, within, len = 0, spread, tip, end = null, arc = 2, parent = null, home = null, onPose = null } = {}) {
+  const g = obj3(obj), own = g.parent, local0 = poseOf(g);
+  const space = parent || own;
+  g.updateMatrixWorld(true); space.updateMatrixWorld(true);
+  const m = space.matrixWorld.clone().invert().multiply(g.matrixWorld), h0 = home || { pos: V(0, 0, 0), quat: new THREE.Quaternion() };
+  if (!home) m.decompose(h0.pos, h0.quat, V(0, 0, 0));
+  const above = { pos: over.clone(), quat: h0.quat.clone() };
+  const plan = end ? null : dropPlan(floor, { within, len, ...(spread != null ? { spread } : {}), ...(tip ? { tip } : {}) });
+  const segs = [
+    { stage: 'carry', dur: 0.8, apply: (e, k) => { if (g.parent !== space) space.attach(g); tween(g, h0, above, arc)(e, k); } },
+    { stage: 'drop', dur: 0.45, ease: Ease.in, apply: (e) => {
+      if (end) { g.position.lerpVectors(over, end.pos, e); g.quaternion.copy(h0.quat).slerp(end.quat, e); return; }
+      g.position.lerpVectors(over, plan.land.pos, e); g.quaternion.copy(h0.quat).slerp(plan.land.quat, e);
+    } },
+  ];
+  const reset = () => {
+    if (g.parent !== own) own.add(g);
+    if (parent) { g.position.copy(local0.pos); g.quaternion.copy(local0.quat); } else { g.position.copy(h0.pos); g.quaternion.copy(h0.quat); }
+  };
+  return Object.assign(makeVerb('discard', segs, reset, onPose), { obj: g });
+}
+
+/** Open (open: true) or close a cap or lid. Reads prop.setCap(k) or prop.setLid(k) with the current
+ *  openness from capOpen / lidOpen; or, with `to` (a point in the cap's parent space), carries
+ *  prop.cap there on an arc: set aside beside the bottle to open, back onto its seat to close. */
+export function lid(prop, { open = true, dur = 0.4, to = null, arc = 2, onPose = null } = {}) {
+  let seg, reset;
+  if (to) {
+    if (!prop.cap) throw new Error('lid: prop has no cap to carry');
+    const c = prop.cap, h0 = poseOf(c), b = { pos: to.clone(), quat: h0.quat };
+    seg = { stage: open ? 'open' : 'close', dur, apply: tween(c, h0, b, arc) };
+    reset = () => { c.position.copy(h0.pos); c.quaternion.copy(h0.quat); };
+  } else {
+    const set = prop.setCap ? (k) => prop.setCap(k) : prop.setLid ? (k) => prop.setLid(k) : null;
+    if (!set) throw new Error('lid: prop has no setCap, setLid or cap');
+    const a = prop.capOpen ?? prop.lidOpen ?? (open ? 0 : 1);
+    seg = { stage: open ? 'open' : 'close', dur, apply: (e) => set(lerp(a, open ? 1 : 0, e)) };
+    reset = () => set(a);
+  }
+  return makeVerb('lid', [seg], reset, onPose);
+}
+
+/** Stir: rod (a prop or an Object3D, origin at its tip) down into a vessel, circling `turns` times
+ *  at r cm around `at` (the tip's centre, world), then up and home. lean: radians the rod tilts.
+ *  onStir(k) is the stirring's progress, 0..1 (cloud clears, colour mixes). back: false leaves it
+ *  raised over the vessel, for chain() into discard(). */
+export function stir(rod, { at, r = 1.3, turns = 3, dur = 2.2, above = 11, lean = 0.16, wobble = 0, dip = 0, back = true, arc = 2, home = null, onStir = null, onPose = null } = {}) {
+  const g = obj3(rod), h0 = home || poseOf(g), ql = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, lean));
+  const start = at.clone().add(V(r, 0, 0)), high = { pos: start.clone().add(V(0, above, 0)), quat: ql };
+  const low = { pos: start.clone(), quat: ql };
+  // where the circle ends, so the lift leaves from there with no jump
+  const aEnd = turns * Math.PI * 2;
+  const endP = V(at.x + Math.cos(aEnd) * r, at.y, at.z + Math.sin(aEnd) * r);
+  const endQ = new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.sin(aEnd) * wobble, 0, lean - Math.cos(aEnd) * wobble));
+  const top = endP.clone().add(V(0, above, 0));
+  let k0 = 0;
+  const segs = [
+    { stage: 'approach', dur: 0.9, apply: tween(g, h0, high, arc) },
+    { stage: 'approach', dur: 0.5, apply: tween(g, high, low) },
+    { stage: 'stir', dur, ease: Ease.linear, apply: (e, k) => {
+      k0 = k;
+      const a = k * turns * Math.PI * 2, rr = r * (1 - dip * Math.sin(k * Math.PI));
+      g.position.set(at.x + Math.cos(a) * rr, at.y, at.z + Math.sin(a) * rr);
+      g.quaternion.setFromEuler(new THREE.Euler(Math.sin(a) * wobble, 0, lean - Math.cos(a) * wobble));
+    } },
+    { stage: 'lift', dur: 0.45, apply: (e) => { g.position.lerpVectors(endP, top, e); g.quaternion.copy(endQ).slerp(ql, e); } },
+  ];
+  if (back) segs.push({ stage: 'return', dur: 1.0, apply: tween(g, { pos: top, quat: ql }, h0, 3) });
+  const reset = () => { k0 = 0; g.position.copy(h0.pos); g.quaternion.copy(h0.quat); };
+  return Object.assign(makeVerb('stir', segs, reset, (u, st, t) => { onStir?.(k0); onPose?.(u, st, t); }), { obj: g });
+}
+
+/** Dip: tool (origin at its tip) to `above` at, down to at, a beat there (`hold` s; wiggle cm
+ *  side to side), and back up. onDip(k) runs through the hold: a loop picking up a colony, forceps
+ *  wetting a disk, a scoop filling. back: false stays raised (chain the next move). */
+export function dip(tool, { at, above = 2.5, hold = 0.35, wiggle = 0, quat = null, arc = 3, back = false, home = null, onDip = null, onPose = null } = {}) {
+  const g = obj3(tool), h0 = home || poseOf(g), q = quat ? quat.clone() : h0.quat.clone();
+  const hi = { pos: at.clone().add(V(0, above, 0)), quat: q }, lo = { pos: at.clone(), quat: q };
+  let k0 = 0;
+  const segs = [
+    { stage: 'approach', dur: 0.75, apply: tween(g, h0, hi, arc) },
+    { stage: 'dip', dur: 0.25, apply: tween(g, hi, lo) },
+    { stage: 'dip', dur: hold, apply: (e, k) => { k0 = e; g.position.copy(at); g.position.x += Math.sin(k * Math.PI) * wiggle; } },
+    { stage: 'rise', dur: 0.25, apply: tween(g, lo, hi) },
+  ];
+  if (back) segs.push({ stage: 'return', dur: 0.8, apply: tween(g, hi, h0, arc) });
+  const reset = () => { k0 = 0; g.position.copy(h0.pos); g.quaternion.copy(h0.quat); };
+  return Object.assign(makeVerb('dip', segs, reset, (u, st, t) => { onDip?.(k0); onPose?.(u, st, t); }), { obj: g });
+}
+
+/** A time-lapse: `secs` of lab time over `real` seconds (ease: Ease.linear). onTick(k, secsNow) every pose, for a
+ *  clock, a colony growing, a colour developing. */
+export function lapse(secs, real, { ease = Ease.linear, onTick = null, onPose = null } = {}) {
+  let k0 = 0;
+  return makeVerb('lapse', [{ stage: 'lapse', dur: real, ease, apply: (e) => { k0 = e; } }], () => { k0 = 0; },
+    (u, st, t) => { onTick?.(k0, k0 * secs); onPose?.(u, st, t); });
+}
+
 /* ---------- drops: a squeeze bulb (dropper, transfer pipette, nozzle bottle) ---------- */
 
 /** Drops from a squeezed tip onto one or more points, optionally drawing first. Capability: a
@@ -249,7 +397,7 @@ export function chain(...makers) {
  *             `above`) · arc (3) · pulse: { squeeze, gap } s
  * The drops and their ripples run on the verb's clock, so they overlap the next squeeze and still
  * pose from u alone. Positions are in move's parent space, or lift.parent's; neither should carry a
- * transform (hands.js's rule). */
+ * transform: an object moved here should sit in the bench root, or a parent with no transform. */
 export function drops(tool, { move = tool.group, tip = tool.anchors.tip, lift = null, quat = null, draw = null, at, above = 0,
   charge = 1, idle = null, fill = null, squeeze = null, ripple = 2.2, material, onDrops = null, rest = null, arc = 3, land = 0.3,
   pulse = { squeeze: 0.14, gap: 0.2 }, fall = 0.38, hop = null, onPoint = null } = {}) {
@@ -348,7 +496,7 @@ const RING = new THREE.RingGeometry(0.9, 1, 48);
  *   to:       { above, into, onDispense(e) }
  *   eject:    { parent, over, floor, within }       the tip drops into a bin and stays  optional
  *   rest:     world point to return to (default: where it started)  · restArc (2)
- * Positions are in the pipette's parent space, which should have no transform (hands.js's rule). */
+ * Positions are in the pipette's parent space, which should have no transform. */
 export function pipette(pip, { tip = null, from, to, eject = null, rest = null, restArc = 2, onPose = null } = {}) {
   need('pipette', pip, ['pipette'], 'tool');
   const g = pip.group, h0 = poseOf(g), had = pip.hasTip, fill0 = pip.fill || 0, q = h0.quat;
@@ -374,7 +522,8 @@ export function pipette(pip, { tip = null, from, to, eject = null, rest = null, 
   step('dispense', 0.6, (e) => { pip.setPlunger(0.75 * e); pip.setFill(1 - e); to.onDispense?.(e); });
   step('dispense', 0.15, (e) => pip.setPlunger(0.75 + 0.25 * e));
   go('dispense', to.above, 0.3);
-  step('dispense', 0.2, (e) => pip.setPlunger(1 - e));
+  // the plunger comes back up as the pipette leaves, not before
+  segs.push({ stage: 'dispense', dur: 0.2, with: true, delay: 0.3, apply: (e) => pip.setPlunger(1 - e) });
 
   let loose = null;
   if (eject) {
@@ -397,11 +546,11 @@ export function pipette(pip, { tip = null, from, to, eject = null, rest = null, 
     from.onDraw?.(0); to.onDispense?.(0); tip?.onSeat?.(false);
     if (loose) loose.visible = false;
   };
-  return Object.assign(makeVerb('pipette', segs, reset, onPose), { obj: g });
+  return Object.assign(makeVerb('pipette', segs, reset, onPose), { obj: g, dispose() { if (loose && !loose.visible) loose.parent?.remove(loose); } });
 }
 
 /* Where a dropped object lands: its scatter and tip-over drawn once (core/random.js), so the
-   pose is a function of e. Same placement rule as hands.js dropIn. */
+   pose is a function of e. */
 export function dropPlan(floor, { spread = 0.9, tip = [1.1, 1.5], within, len = 0 } = {}) {
   const rz = rand(tip[0], tip[1]), ry = rand(0, Math.PI * 2);
   let x = floor.x + rand(-spread, spread), z = floor.z + rand(-spread, spread);
@@ -411,6 +560,7 @@ export function dropPlan(floor, { spread = 0.9, tip = [1.1, 1.5], within, len = 
     x = floor.x - dx / 2 + Math.cos(sa) * room; z = floor.z - dz / 2 + Math.sin(sa) * room;
   }
   return {
+    land: { pos: new THREE.Vector3(x, floor.y, z), quat: new THREE.Quaternion().setFromEuler(new THREE.Euler(0, ry, rz)) },
     pose(obj, from, e) {
       obj.position.set(lerp(from.x, x, e), lerp(from.y, floor.y, e), lerp(from.z, z, e));
       obj.rotation.set(0, ry, rz * e);

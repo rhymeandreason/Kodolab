@@ -10,14 +10,12 @@ import {
   V3, Q, clamp, lerp, smooth, Ease, anim, newSession, reseed, gauss, disposeTree, toast, isInstant,
   createStage, createMaterials, createInteraction, createLesson, createFollowCam, createIntro, createZoom, chromeInsets, bindChrome, PHONE,
   makeBench, makePaperTowel, makeTray, mesh, makeCanvas, canvasTex, FONT, makeBeaker, makeCup, makeDish, makeJar, makeScoop, makeRod, makeHotPlate, makeTimer, makeReagentBottle,
-  makeForceps, makePaperDisk, makeStream, makeBubbles, makeSteam, powderFall, powderMaterial, ingredient, pourPose, cues, T, fmt,
+  makeForceps, makePaperDisk, makeStream, makeBubbles, makeSteam, powderFall, powderMaterial, ingredient, pour, ph, win, cues, T, fmt,
 } from '../lab.js';
 import { createDisk } from './disk.js';
 import { createMolecule } from './molecule.js';
 
 const $ = (s) => document.querySelector(s);
-const ph = (t, a, b, ease = Ease.inOut) => ease(clamp((t - a) / (b - a)));
-const win = (t, a, b, c, d) => ph(t, a, b) * (1 - ph(t, c, d));
 
 // =========================================================================
 // The science: rate against peroxide, and the float times it gives
@@ -243,6 +241,7 @@ function rebuild() {
   const steam = makeSteam(mat, root, { radius: 1.6, rise: 6 });
   const pourStream = makeStream(mat, root, { color: YEAST.color });
   B = { tray, towel, hot, jar, scoop, water, rod, small, dish, forceps, timer, bottle, cups, disks, fizz, boilFizz, steam, pourStream, where: [] };
+  B.boilPour = buildBoilPour();
 
   ix.register('jar', jar.group, { ...objText('jar'), anchor: V3(0, 7.4, 0) });
   ix.register('water', water.group, { ...objText('water'), anchor: V3(0, BK.h + 0.4, 0) });
@@ -356,6 +355,21 @@ function diskAt(c, i, out) {
   return 'cup';
 }
 
+/* The boil's pour, built with the bench from the tray's home slot (the beaker only pours from
+   there). It arrives upright with its base 1 cm over the small rim, then the spout drops onto its
+   mark as it tips: pinning the spout from upright would sink the beaker through the small one.
+   The level is the lab's (pourK), so no mL. */
+function buildBoilPour() {
+  const plateY = B.hot.anchors.plate.y, spout = B.water.anchors.spout;
+  const at = V3(POS.hot.x + 1.2, plateY + SM.h + 3.8, POS.hot.z + B.hot.anchors.plate.z);
+  return pour(B.water, B.small, {
+    at, clear: V3(0, plateY + SM.h + 1 + spout.y - at.y, 0), axis: Z.clone().negate(), tilt: 1.85, arc: 8, clearEase: (e) => e * e,
+    home: { pos: onTray('water', TRAY.home), quat: qI.clone() },
+  });
+}
+// S.boil at the edges of approach, tip, flow, untip, return
+const BOIL_AT = [0, 0.06, 0.1, 0.18, 0.22, 0.28];
+
 function pose(force = false) {
   const changed = (k, v) => { if (!force && S.key[k] === v) return false; S.key[k] = v; return true; };
   const tx = trayX();
@@ -411,13 +425,8 @@ function pose(force = false) {
   // the boil: pour some into the small beaker on the hot plate, heat, set it on the tray to cool
   if (changed('boil', `${S.boil}|${tx}`)) {
     const k = S.boil;
-    const kMove = win(k, 0, 0.06, 0.22, 0.28), kTilt = win(k, 0.06, 0.1, 0.18, 0.22);
-    // arrive upright with the base 1 cm over the small rim, then lower the spout onto its mark as it tips;
-    // pinning the spout from upright would sink the beaker through the small one
-    const target = V3(POS.hot.x + 1.2, B.hot.anchors.plate.y + SM.h + 3.8, POS.hot.z + B.hot.anchors.plate.z);
-    const aim = up(target, lerp(B.hot.anchors.plate.y + SM.h + 1 + B.water.anchors.spout.y, target.y, kTilt * kTilt));
-    pourPose(B.water.group, onTray('water', tx), qI, B.water.anchors.spout, aim, Z, -1.85, kMove, kTilt, 8);
-    B.water.liquid.setPour(kTilt);
+    B.boilPour.along(k, BOIL_AT);
+    if (k <= 0 || k >= BOIL_AT[5]) B.water.group.position.copy(onTray('water', tx));   // riding the tray
     B.small.group.position.copy(smallPos());
     const host = k < 0.76 ? 'hotplate' : 'small';    // on the plate it lifts and clicks with it
     if (B.small.group.userData.key !== host) ix.addGroup(host, B.small.group);

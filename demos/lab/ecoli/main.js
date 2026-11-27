@@ -2,14 +2,15 @@
  * The original lives in /Ecoli and is untouched.
  *
  * The bench is rebuilt from scratch whenever the student jumps on the timeline
- * (rebuild()), and each step's click is one async action (anim/moveTo/wait).
+ * (rebuild()), and each step's click is one async action: verbs (lab/verbs.js), each
+ * built just before it runs, so it starts from the bench as it is then.
  * The cell level (cell.js) follows the bench through S.micro, the stage the
  * cells have reached, which the actions set as they go. */
 import * as THREE from 'three';
 import {
   V3, Q, clamp, lerp, Ease,
-  rand, newSession, anim, wait, moveTo,
-  disposeTree, toast, mesh, carry, drops,
+  rand, newSession, anim, wait,
+  disposeTree, toast, drops, move, discard, lid, dip, lapse, makeVerb, tween, poseOf,
   createStage, createMaterials, createInteraction, createLesson, createFollowCam, createZoom, createIntro, chromeInsets, bindChrome,
   makeBench, makeMicroTube, makeTubeRack, makeReagentBottle, makeIceBath, makeWaterBath,
   makeAgarPlate, makeBenchCard, makePipette, makeLoop, makeToolHolder, makeWasteBin, makeUvLamp,
@@ -217,59 +218,79 @@ async function pipDispense({ x, z, atY, toY, onLand }) {
   await v.run();
   v.dispose(); m.dispose();
 }
-/** Leave a used tool lying in the waste bin (a new copy), and bring a fresh one up from its holder. */
-function binCopy(makeCopy) {
+/** Into the waste bin: a used copy flies from where the tool is and stays, leaning in the bin,
+    while the tool itself, fresh, rises from its holder. fresh(on) cleans it (on) or puts back
+    what it carried (off). */
+function binned(tool, makeCopy, rest, overY, depth, fresh) {
+  const g = tool.group, h0 = poseOf(g), w = POS.waste;
   const c = makeCopy();
-  const w = POS.waste;
-  c.group.position.set(w.x + rand(-1, 1), 1.2, w.z + rand(-1, 1));
-  c.group.rotation.set(rand(-0.35, 0.35), rand(0, 6.28), rand(-0.35, 0.35));
+  c.group.position.copy(h0.pos); c.group.quaternion.copy(h0.quat); c.group.visible = false;
   root.add(c.group);
   S.used++;
+  const end = { pos: V3(w.x + rand(-1, 1), 1.2, w.z + rand(-1, 1)), quat: null };
+  end.quat = Q(rand(-0.35, 0.35), rand(0, 6.28), rand(-0.35, 0.35));
+  const d = discard(c, { over: V3(w.x, overY, w.z), end });
+  const low = { pos: rest.clone().add(V3(0, -depth, 0)), quat: h0.quat }, up = { pos: rest.clone(), quat: h0.quat };
+  return makeVerb('bin', [
+    { stage: 'discard', dur: d.dur, ease: Ease.linear, apply: (e, k) => {
+      if (!k) return;
+      c.group.visible = true; g.position.copy(low.pos); fresh(true); d.pose(k);
+    } },
+    { stage: 'rise', dur: 0.55, ease: Ease.out, apply: tween(g, low, up) },
+  ], () => { d.pose(0); c.group.visible = false; g.position.copy(h0.pos); g.quaternion.copy(h0.quat); fresh(false); });
 }
-async function discardPipette() {
-  const g = B.pip.group, w = POS.waste;
-  await moveTo(g, { pos: V3(w.x, 12, w.z), dur: 0.7, arc: 2 });
-  await moveTo(g, { pos: V3(w.x, 1.2, w.z), dur: 0.35, ease: Ease.in });
-  binCopy(() => { const p = makePipette(mat); p.group.scale.setScalar(PIP_SCALE); return p; });
-  B.pip.setFluid(0);
-  g.position.copy(pipRest()).add(V3(0, -9, 0));
-  await moveTo(g, { pos: pipRest(), dur: 0.55, ease: Ease.out });
+function discardPipette() {
+  const pip = B.pip, L0 = pip.fluid.visible ? pip.fluid.scale.y : 0;
+  return binned(pip, () => { const p = makePipette(mat); p.group.scale.setScalar(PIP_SCALE); return p; }, pipRest(), 12, 9,
+    (on) => pip.setFluid(on ? 0 : L0)).run();
 }
-async function discardLoop() {
-  const g = B.loop.group, w = POS.waste;
-  g.rotation.y = 0;
-  await moveTo(g, { pos: V3(w.x, 11, w.z), dur: 0.7, arc: 2 });
-  await moveTo(g, { pos: V3(w.x, 1.2, w.z), dur: 0.35, ease: Ease.in });
-  binCopy(() => makeLoop(mat));
-  B.loop.setBlob(0); B.loop.setFilm(0);
-  g.position.copy(loopRest()).add(V3(0, -8, 0));
-  await moveTo(g, { pos: loopRest(), dur: 0.55, ease: Ease.out });
+function discardLoop() {
+  const lg = B.loop, blob0 = lg.blob.scale.x, film0 = lg.film.material.opacity / 0.65;
+  return binned(lg, () => makeLoop(mat), loopRest(), 11, 8,
+    (on) => { lg.setBlob(on ? 0 : blob0); lg.setFilm(on ? 0 : film0); }).run();
 }
-function twirl(dur = 0.7) {
-  const g = B.loop.group, c = g.position.clone(), a = g.rotation.y;
-  return anim(dur, (e, k) => {
-    g.rotation.y = a + k * Math.PI * 4;
-    const w = Math.sin(k * Math.PI) * 0.18;
-    g.position.x = c.x + Math.sin(k * Math.PI * 4) * w;
-    g.position.z = c.z + (Math.cos(k * Math.PI * 4) - 1) * w;
-  }, Ease.linear);
+/** The loop down into a tube, a twirl at the bottom, and back up. also: segments that run
+    alongside ({ delay from the start, dur, apply }), and resetAlso, which puts back what they touch. */
+function loopIn(tube, also = [], resetAlso = () => {}) {
+  const g = B.loop.group, p = tube.group.position, h0 = poseOf(g), q = h0.quat;
+  const hi = { pos: V3(p.x, tubeTop(tube) + 1.2, p.z), quat: q }, lo = { pos: V3(p.x, p.y + 1.8, p.z), quat: q };
+  return makeVerb('loopIn', [
+    { stage: 'approach', dur: 0.65, apply: tween(g, h0, hi, 3) },
+    ...also.map((x) => ({ stage: 'also', ...x, with: true })),
+    { stage: 'down', dur: 0.35, apply: tween(g, hi, lo) },
+    { stage: 'twirl', dur: 0.7, ease: Ease.linear, apply: (e, k) => {
+      const a = k * Math.PI * 4, r = Math.sin(k * Math.PI) * 0.18;
+      g.position.set(lo.pos.x + Math.sin(a) * r, lo.pos.y, lo.pos.z + (Math.cos(a) - 1) * r);
+      g.quaternion.copy(q); g.rotateY(a);
+    } },
+    { stage: 'rise', dur: 0.3, apply: tween(g, lo, hi) },
+  ], () => { g.position.copy(h0.pos); g.quaternion.copy(q); resetAlso(); });
 }
-async function loopIntoTube(tube) {
-  const g = B.loop.group, p = tube.group.position;
-  await moveTo(g, { pos: V3(p.x, tubeTop(tube) + 1.2, p.z), dur: 0.65, arc: 3 });
-  await moveTo(g, { pos: V3(p.x, p.y + 1.8, p.z), dur: 0.35 });
-  await twirl(0.7);
-  await moveTo(g, { pos: V3(p.x, tubeTop(tube) + 1.2, p.z), dur: 0.3 });
+/** A drop of culture on the agar as the pipette leaves it: radius cm, opacity. */
+const WET = [0.7, 0.75];
+/** The loop spreads a plate's drop in a widening spiral. */
+function spreadOn(p) {
+  const g = B.loop.group, c = p.group.position, h0 = poseOf(g), q = h0.quat;
+  const at = (k) => { const a = k * Math.PI * 7, r = 3.1 * Math.sqrt(k); return V3(c.x + Math.cos(a) * r, 0.55, c.z + Math.sin(a) * r); };
+  const hi = { pos: V3(c.x, 2.3, c.z), quat: q }, lo = { pos: at(0), quat: q }, end = { pos: at(1), quat: q };
+  return makeVerb('spread', [
+    { stage: 'approach', dur: 0.55, apply: tween(g, h0, hi, 2.5) },
+    { stage: 'approach', dur: 0.2, apply: tween(g, hi, lo) },
+    { stage: 'spread', dur: 1.1, ease: Ease.linear, apply: (e, k) => {
+      g.position.copy(at(k));
+      p.setWet(WET[0] * (1 + 4.2 * k), WET[1] * (1 - k * 0.85));
+    } },
+    { stage: 'rise', dur: 0.2, apply: tween(g, end, { pos: end.pos.clone().setY(2.3), quat: q }) },
+  ], () => { g.position.copy(h0.pos); g.quaternion.copy(q); p.setWet(...WET); });
 }
-const cap = (tube, open, dur = 0.35) => { const a = tube.capOpen; return anim(dur, (e) => tube.setCap(lerp(a, open ? 1 : 0, e))); };
+const cap = (tube, open, dur = 0.35) => lid(tube, { open, dur }).run();
 /** Unscrew a bottle's cap and set it on the bench beside it (cap is in bottle space). */
-function bottleCap(b, open) {
-  return moveTo(b.cap, { pos: open ? V3(2.8, 0.5, 1.4) : V3(0, 9.9, 0), dur: 0.55, arc: 2 });
-}
-function tint(tube, color, dur = 0.6) {
-  const c0 = new THREE.Color(tube.liquid.mesh.material.color), c1 = new THREE.Color(color);
-  const c = new THREE.Color();
-  return anim(dur, (e) => tube.liquid.setColor(c.copy(c0).lerp(c1, e)));
+const bottleCap = (b, open) => lid(b, { open, to: open ? V3(2.8, 0.5, 1.4) : V3(0, 9.9, 0), dur: 0.55 }).run();
+/** All four plates' lids, one after another. */
+function plateLids(open) {
+  const vs = B.plates.map((p) => lid(p, { open, dur: 0.55 }));
+  return makeVerb('lids', vs.map((v, i) => ({ stage: 'lids', dur: v.dur, delay: i * 0.08, with: i > 0, ease: Ease.linear, apply: (e, k) => v.pose(k) })),
+    () => vs.forEach((v) => v.pose(0))).run();
 }
 /** onLand for a drop into a tube: level and colour from where they are now to cm and color; S.micro
     reaches micro as the + tube's drop lands. snap: the colour changes at once, as a clear reagent does. */
@@ -286,7 +307,7 @@ const SLOTS = {
   ice: () => [POS.ice.clone().add(V3(-1.45, 0.6, 0)), POS.ice.clone().add(V3(1.45, 0.6, 0))],
   bath: () => [POS.bath.clone().add(V3(-2.3, 1.6, -0.3)), POS.bath.clone().add(V3(2.3, 1.6, -0.3))],
 };
-const both = (slot, dur) => { const s = SLOTS[slot](); return Promise.all([carry(B.plus, s[0], dur), carry(B.minus, s[1], dur)]); };
+const both = (slot, dur) => { const s = SLOTS[slot](); return Promise.all([B.plus, B.minus].map((t, i) => move(t, s[i], { dur, clear: 7 }).run())); };
 
 /** A timer on the card: counts `total` seconds of lab time over `real` seconds. */
 const pad = (n) => String(Math.floor(n)).padStart(2, '0');
@@ -297,10 +318,10 @@ function clockTime(sec, mode) {
 }
 /** label: a key of T.clock. */
 async function timer(label, total, real, mode, each) {
-  await anim(real, (e, k) => {
-    S.clock = fmt(T.clock.line, { label: T.clock[label], time: clockTime(mode === 'h' ? total * k : total * (1 - k), mode) });
-    if (each) each(k);
-  }, Ease.linear);
+  await lapse(total, real, { onTick: (k, secs) => {
+    S.clock = fmt(T.clock.line, { label: T.clock[label], time: clockTime(mode === 'h' ? secs : total - secs, mode) });
+    each?.(k);
+  } }).run();
   await wait(0.35);
   S.clock = null;
 }
@@ -323,41 +344,33 @@ async function actCacl2() {
 
 async function actCells() {
   const st = B.starter, sp = st.group.position, lg = B.loop;
-  await anim(0.55, (e) => st.setLid(e));
+  await lid(st, { dur: 0.55 }).run();
   for (const tube of [B.plus, B.minus]) {
     const sx = sp.x + rand(-1.5, 0.5), sz = sp.z + rand(-1.75, -1);
     S.cap = tube === B.plus ? T.steps.cells.captions.first : T.steps.cells.captions.next;
-    await moveTo(lg.group, { pos: V3(sx, 3, sz), dur: 0.75, arc: 3 });
-    await moveTo(lg.group, { pos: V3(sx, 0.55, sz), dur: 0.25 });
-    await Promise.all([anim(0.35, (e) => lg.setBlob(0.9 * e)), anim(0.35, (e, k) => { lg.group.position.x = sx + Math.sin(k * Math.PI) * 0.6; })]);
-    await moveTo(lg.group, { pos: V3(sx, 3, sz), dur: 0.25 });
+    await dip(lg, { at: V3(sx, 0.55, sz), above: 2.45, wiggle: 0.6, onDip: (k) => lg.setBlob(0.9 * k) }).run();
     await cap(tube, true, 0.3);
-    const done = loopIntoTube(tube);
-    await wait(1.15);
-    anim(0.5, (e) => lg.setBlob(0.9 * (1 - e)));
-    tint(tube, COL.cells, 0.8);
-    await done;
+    const c0 = tube.liquid.mesh.material.color.clone(), c1 = new THREE.Color(COL.cells), c = new THREE.Color();
+    await loopIn(tube, [
+      { delay: 1.15, dur: 0.5, apply: (e) => lg.setBlob(0.9 * (1 - e)) },
+      { delay: 1.15, dur: 0.8, apply: (e) => tube.liquid.setColor(c.copy(c0).lerp(c1, e)) },
+    ], () => { lg.setBlob(0.9); tube.liquid.setColor(c0); }).run();
     cap(tube, false, 0.3);
     if (tube === B.plus) { S.micro = 2; S.cap = T.steps.cells.captions.next; await discardLoop(); }
   }
-  await Promise.all([discardLoop(), anim(0.55, (e) => st.setLid(1 - e))]);
+  await Promise.all([discardLoop(), lid(st, { open: false, dur: 0.55 }).run()]);
   S.cap = null;
 }
 
 async function actPlasmid() {
-  const v = B.vial, vp = v.group.position, lg = B.loop;
+  const v = B.vial, vp = v.group.position, lg = B.loop, at = V3(vp.x, vp.y + 0.8, vp.z);
   await cap(v, true);
-  await moveTo(lg.group, { pos: V3(vp.x, tubeTop(v) + 1.2, vp.z), dur: 0.7, arc: 3 });
-  await moveTo(lg.group, { pos: V3(vp.x, vp.y + 0.8, vp.z), dur: 0.35 });
-  await anim(0.35, (e) => lg.setFilm(e));
-  await moveTo(lg.group, { pos: V3(vp.x, tubeTop(v) + 1.2, vp.z), dur: 0.3 });
+  await dip(lg, { at, above: tubeTop(v) + 1.2 - at.y, onDip: (k) => lg.setFilm(k) }).run();
   cap(v, false);
   await cap(B.plus, true, 0.3);
-  const done = loopIntoTube(B.plus);
-  await wait(1.0);
-  S.micro = 3;
-  anim(0.4, (e) => lg.setFilm(1 - e));
-  await done;
+  const m0 = S.micro;
+  await loopIn(B.plus, [{ delay: 1.0, dur: 0.4, apply: (e) => { S.micro = 3; lg.setFilm(1 - e); } }],
+    () => { S.micro = m0; lg.setFilm(1); }).run();
   cap(B.plus, false, 0.3);
   await discardLoop();
 }
@@ -399,33 +412,25 @@ async function actRecover() {
 }
 
 async function actPlate() {
-  const plates = B.plates, lg = B.loop;
+  const plates = B.plates;
   const [pa, pb, pc, pd] = PLATES.map((P) => P.title);
   S.cap = fmt(T.steps.plate.captions.pipette, { pa, pb, pc, pd });
-  await Promise.all(plates.map((p, i) => wait(i * 0.08).then(() => anim(0.55, (e) => p.setLid(e)))));
+  await plateLids(true);
   for (let i = 0; i < 4; i++) {
     const tube = PLATES[i].src === 'plus' ? B.plus : B.minus, p = plates[i], tp = tube.group.position, pp = p.group.position;
     await cap(tube, true, 0.3);
     const l0 = tube.liquid.level;
     await pipDraw({ x: tp.x, z: tp.z, surfY: tube.liquid.surfaceY(), topY: tubeTop(tube), color: COL.recovered, onDraw: (e) => tube.liquid.setLevel(l0 - 0.4 * e) });
     cap(tube, false, 0.3);
-    await pipDispense({ x: pp.x, z: pp.z, atY: 2.5, toY: p.anchors.floor.y, onLand: (f) => p.setWet(f > 0 ? 0.2 + 0.5 * f : 0, f > 0 ? 0.75 : 0) });
+    await pipDispense({ x: pp.x, z: pp.z, atY: 2.5, toY: p.anchors.floor.y, onLand: (f) => p.setWet(f > 0 ? WET[0] - 0.5 * (1 - f) : 0, f > 0 ? WET[1] : 0) });
     if (i === 1 || i === 3) await discardPipette();   // one pipette per tube
   }
-  for (let i = 0; i < 4; i++) {
-    const p = plates[i], c = p.group.position;
+  for (const p of plates) {
     S.cap = T.steps.plate.captions.spread;
-    await moveTo(lg.group, { pos: V3(c.x, 2.3, c.z), dur: 0.55, arc: 2.5 });
-    await moveTo(lg.group, { pos: V3(c.x, 0.55, c.z), dur: 0.2 });
-    await anim(1.1, (e, k) => {
-      const a = k * Math.PI * 7, r = 3.1 * Math.sqrt(k);
-      lg.group.position.x = c.x + Math.cos(a) * r; lg.group.position.z = c.z + Math.sin(a) * r;
-      p.setWet(0.7 * (1 + 4.2 * k), 0.75 * (1 - k * 0.85));
-    }, Ease.linear);
-    await moveTo(lg.group, { pos: V3(lg.group.position.x, 2.3, lg.group.position.z), dur: 0.2 });
+    await spreadOn(p).run();
     await discardLoop();
   }
-  await Promise.all(plates.map((p, i) => wait(i * 0.08).then(() => anim(0.55, (e) => p.setLid(1 - e)))));
+  await plateLids(false);
   S.cap = null;
 }
 

@@ -185,7 +185,7 @@ The temperature story is the one zoom earns: "why does warm water speed the beat
 | `record(view, seconds)` / `replay(rate)` | view `live` | A clip of `φ` and pose, posed back at ¼ speed |
 | `recover(pipette, slide, dish)` | | Animal to recovery |
 
-From `hands.js`: `carry`, `dropIn`. From `core/tween.js`: `moveTo`, `wait`.
+From `verbs.js`: `move`, `discard`. From `core/tween.js`: `moveTo`, `wait`.
 
 ## 10. What this asks of the library and lab template
 

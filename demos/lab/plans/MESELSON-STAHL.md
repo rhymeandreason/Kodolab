@@ -172,7 +172,7 @@ Avoid hindsight: no green check on semiconservative until data rules the others 
 | `photograph(centrifuge)` | `uvOptics` | The sample's photo into the board |
 | `denature(sample, °C, min)` | `heats` | `native = false` |
 
-From `hands.js`: `carry`, `pourPose`. From `core/tween.js`: `moveTo`, `anim`, `wait`.
+From `verbs.js`: `move`, `pour`. From `core/tween.js`: `moveTo`, `anim`, `wait`.
 
 ## 10. What this asks of the library and the lab template
 

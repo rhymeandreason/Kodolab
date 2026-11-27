@@ -93,7 +93,7 @@
 | **Plunger stop** | hold to first stop vs push through to second; draw and dispense separately | **NEW** (today one click draws) |
 | Choose source and target | click a tube while holding a loaded pipette; any tube is legal | **NEW** as free choice (today the step fixes it) |
 | Mix | pipette up/down (count), vortex, flick | partly new: vortex prop exists, not driven |
-| Tip on / eject | click tip box / bin | exists (`hands.js`) |
+| Tip on / eject | click tip box / bin | exists (`verbs.js` `pipette`) |
 | Label | marker on tube or plate, from a short list | **NEW** |
 | Spread | drag the spreader around the plate, or turntable spin; drag path sets spread quality | **NEW** |
 | Incubate | hours slider and temperature on the incubator screen; invert toggle | slider new for a bench prop |
@@ -180,13 +180,13 @@ Typed by capability (Architecture §4). Each writes one record entry.
 | `incubate(plates, hours, °C, inverted)` | `incubates` | growth; a `wait` time-lapse |
 | `count(plate)` | `countable` | opens the count panel (off-bench step) |
 
-Built from `hands.js` (`takeTip`, `pipetteDraw`, `pipetteDispense`, `ejectTip`, `carry`) and `core/tween.js`; `core/liquid.js` shows the tube level.
+Built from `verbs.js` (`pipette`, `move`, `chain`) and `core/tween.js`; `core/liquid.js` shows the tube level.
 
 ## 11. What this asks of the library and the lab template
 
 * **Open procedure.** Today `createLesson` steps are a fixed list with `isDone`. Needed: phases as *goals* checked against the record ("every planned tube made", "≥1 plate in incubator"), and a free bench inside a phase.
 * **Record as the lab data format.** The intended protocol and the student's run are the same schema. Watch mode plays the intended record; hands-on writes a new one. An authored lab becomes: props, levels, state, an intended record, goals.
-* **Verbs as pure state functions plus a pose.** `hands.js` helpers animate; they need a split into `apply(state, args, rng)` and `pose(entry, k)` so replay and counterfactuals run without animation.
+* **Verbs as pure state functions plus a pose.** `verbs.js` verbs already pose from progress; counterfactuals still need each split into `apply(state, args, rng)` beside its pose.
 * **Per-entry seeding.** `rand()` reseeds per click today; key it by entry id, not position.
 * **Replay and counterfactual API.** `fold(record, upTo)`, `withEntry(record, id, replacement)`, an effect-based aligner.
 * **Recorded vs actual** fields on every quantity a verb touches.

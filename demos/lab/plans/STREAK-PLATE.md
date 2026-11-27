@@ -160,7 +160,7 @@ Mouse: left-drag draws only when the pointer starts on the agar and the loop is 
 | `incubate(plates, incubator, hours, °C)` | `holdsPlates` | Time-lapse; growth is a function of `t` |
 | `discard(tool, bin)` | | Existing `dropIn` |
 
-From `hands.js`: `carry`, `dropIn`. From `core/tween.js`: `moveTo`, `anim`, `wait`.
+From `verbs.js`: `move`, `discard`. From `core/tween.js`: `moveTo`, `anim`, `wait`.
 
 ## 10. What this asks of the library and the lab template
 

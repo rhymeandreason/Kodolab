@@ -197,7 +197,7 @@ Laptop trackpad first. Drag on the pellet teases; drag on a bone moves it; orbit
 | `count(taxon, n)`, `link(a, b)`, `estimate(kJ)` | answers | Response entries |
 | `discard(fur, bin)` | | Existing `dropIn` |
 
-From `hands.js`: `carry`, `dropIn`. From `core/tween.js`: `moveTo`, `anim`, `wait`.
+From `verbs.js`: `move`, `discard`. From `core/tween.js`: `moveTo`, `anim`, `wait`.
 
 ## 10. What this asks of the library and the lab template
 

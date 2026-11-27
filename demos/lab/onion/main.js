@@ -7,7 +7,7 @@
 import * as THREE from 'three';
 import {
   V3, Q, lerp, Ease,
-  anim, moveTo, isInstant, newSession,
+  anim, moveTo, isInstant, newSession, lapse,
   disposeTree, toLinear,
   createStage, createMaterials, createInteraction, createLesson, createFollowCam, createIntro, chromeInsets, bindChrome,
   makeBench, makeBeaker, makeHotPlate, makeWatchGlass, makeDropperBottle, makeSteam, drops as dropsVerb,
@@ -143,7 +143,7 @@ const world = (prop, local) => prop.group.localToWorld(local.clone());
 const mmss = (s) => `${String(Math.floor(s / 60)).padStart(1, '0')}:${String(Math.round(s % 60)).padStart(2, '0')}`;
 /** Count `secs` of real time down on the card's clock over `dur` seconds of animation. */
 async function countdown(secs, dur, onTick = () => {}) {
-  await anim(dur, (e, k) => { S.clock = mmss(Math.ceil(secs * (1 - k))); onTick(k); }, Ease.linear);
+  await lapse(secs, dur, { onTick: (k, now) => { S.clock = mmss(Math.ceil(secs - now)); onTick(k); } }).run();
   S.clock = null;
 }
 /** Where the tip lies on the slide, in world space, and its orientation along the slide. */

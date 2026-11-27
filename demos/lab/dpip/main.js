@@ -11,7 +11,7 @@ import * as THREE from 'three';
 import {
   V3, Q, clamp, lerp, smooth, Ease, anim, newSession, reseed, gauss, disposeTree, toast,
   createStage, createMaterials, createInteraction, createLesson, createFollowCam, createIntro, createZoom, chromeInsets, bindChrome, PHONE,
-  toLinear, makeBench, makeLamp, makeLedLamp, makeBlender, makeFunnel, makeWaterBath, makeTestTube, makeLeaf, pourPose, makeBeaker, makeReagentBottle, makeIceBath, makePipette, makeMicropipette, makePipetteRack, makeSyringe, SYRINGE_ML, SYRINGE_BOT, makeTimer, makeTubeRack, T, fmt,
+  toLinear, makeBench, makeLamp, makeLedLamp, makeBlender, makeFunnel, makeWaterBath, makeTestTube, makeLeaf, pour, ph, win, makeBeaker, makeReagentBottle, makeIceBath, makePipette, makeMicropipette, makePipetteRack, makeSyringe, SYRINGE_ML, SYRINGE_BOT, makeTimer, makeTubeRack, T, fmt,
   makeSpectrophotometer, makeCuvette, makeTray, makeStream,
 } from '../lab.js';
 import { wrapLabel } from '../core/geometry.js';
@@ -21,8 +21,6 @@ import { createChloro } from './chloro.js';
 import { createMolecule } from './molecule.js';
 
 const $ = (s) => document.querySelector(s);
-const ph = (t, a, b, ease = Ease.inOut) => ease(clamp((t - a) / (b - a)));
-const win = (t, a, b, c, d) => ph(t, a, b) * (1 - ph(t, c, d));
 const N = CUVETTES.length;
 const BLANK_I = cuvIndex('blank'), LIGHT_I = cuvIndex('light'), DARK_I = cuvIndex('dark');
 const TESTS = CUVETTES.map((c, i) => i).filter((i) => i !== BLANK_I);   // the cuvettes read and graphed
@@ -384,7 +382,6 @@ function buildPrep() {
   blender.liquid.setVolume(0);
   const iso = place(makeReagentBottle(mat, { title: T.props.iso.title, line: fmt(T.props.iso.line, { m: PREP.sucroseM }), note: T.props.iso.note,
     color: '#0f766e', liquidColor: 0xeef6f4, scale: 2 }), POS.iso, Q(0, -0.5, 0));
-  iso.q0 = iso.group.quaternion.clone();
   iso.liquid.setFraction(0.8);
   const leaves = POS.leaves.map(([p, ry], j) => { const l = place(makeLeaf(mat, { seed: j + 2 }), p, Q(0, ry, 0)); l.home = p; return l; });
   const funnel = makeFunnel(mat, { filter: 'cheesecloth', liquidColor: toLinear(SLURRY) });
@@ -405,7 +402,10 @@ function buildPrep() {
   tube.layer.setRange(0, 0);
   const pourStream = makeStream(mat, root, { color: toLinear(SLURRY) });
   const trickle = makeStream(mat, root, { color: toLinear(FILTRATE) });
-  Object.assign(B, { blender, iso, leaves, beaker, funnel, bath, tubeRack, tube, pourStream, trickle });
+  // the buffer tips in place with its spout pinned over the jar's mouth (clear at zero); levels stay the lab's
+  const mouth = POS.blender.clone().add(V3(0, blender.jarY + blender.jarAnchors.top.y + 2, 0));
+  const isoPour = pour(iso, blender, { at: mouth.add(V3(1.5, 0, 0)), clear: V3(), axis: V3(0, 0, 1), tilt: 2.0, arc: 6 });
+  Object.assign(B, { blender, iso, isoPour, leaves, beaker, funnel, bath, tubeRack, tube, pourStream, trickle });
 }
 
 // =========================================================================
@@ -509,15 +509,17 @@ function poseJar(bl, k, coneTop) {
   return e;
 }
 
+// the buffer pour's progress at the edges of approach, tip, flow, untip, return
+const ISO_AT = [0, 0.3, 0.48, 0.62, 0.8, 1];
 /** The prep's props from S.blend, S.filter, S.boil and S.store. */
 function posePrep() {
   const { blender: bl, iso, leaves, funnel, beaker, bath, tube } = B;
   const mouth = POS.blender.clone().add(V3(0, bl.jarY + bl.jarAnchors.top.y, 0));
   // blend: buffer poured in, leaves dropped in, lid on, the bursts
-  const bp = sub(S.blend, ...BL.pour), kMove = ph(bp, 0, 0.35) * (1 - ph(bp, 0.78, 1)), kTilt = ph(bp, 0.3, 0.48) * (1 - ph(bp, 0.62, 0.8));
-  pourPose(iso.group, POS.iso, iso.q0, iso.anchors.spout, mouth.clone().add(V3(1.5, 2, 0)), V3(0, 0, 1), 2.0, kMove, kTilt, 6);
+  const bp = sub(S.blend, ...BL.pour);
+  B.isoPour.along(bp, ISO_AT);
   const poured = ph(bp, 0.45, 0.66, Ease.linear);
-  iso.liquid.setFraction(0.8 - 0.2 * poured); iso.liquid.setPour(kTilt);
+  iso.liquid.setFraction(0.8 - 0.2 * poured);
   if (iso.cap) iso.cap.visible = !(bp > 0.02 && bp < 0.98);
   const lu = sub(S.blend, ...BL.leaves);
   let inJar = 0;
@@ -609,7 +611,7 @@ function pose(force = false) {
     const active = (runs) => runs.find(([k]) => k > 0 && k < 1) || runs[0];
     posePipette(B.pip.live, PIPETTES.live.rest, ...active(liveRuns));
     posePipette(B.pip.boiled, PIPETTES.boiled.rest, ...active(boiledRuns));
-    for (const r of FILLS) if (B[r].cap) B[r].cap.visible = !(S.fill[r] > 0.05 && S.fill[r] < 0.95);
+    for (const r of FILLS) if (B[r].cap?.isObject3D) B[r].cap.visible = !(S.fill[r] > 0.05 && S.fill[r] < 0.95);
   }
 
   // the rack, then the cuvettes: where each is, and what is in it

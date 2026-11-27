@@ -11,8 +11,8 @@
  * bench state lives in S. */
 import * as THREE from 'three';
 import {
-  V3, lerp, clamp, worldOf, newSession, anim, isInstant, moveTo,
-  takeTip, pipetteDraw, pipetteDispense, ejectTip, disposeTree, fmt, T,
+  V3, lerp, clamp, worldOf, newSession, anim, isInstant, Ease,
+  pipette, lapse, disposeTree, fmt, T,
   createStage, createMaterials, createInteraction, createLesson, createFollowCam, createZoom, createIntro,
   chromeInsets, bindChrome, PHONE,
   makeBench, makeMicroscope, makeTubeRack, makeTestTube, makeBenchCard, makeAnalyzer,
@@ -259,20 +259,20 @@ function paint() {
 const say = (c) => { S.cap = c; };
 
 /** Fresh tip, a drop from `tube` (Juniper's blood unless given), dispense at `into`, eject, hang
- *  the pipette back up. */
+ *  the pipette back up. C: captions per stage. */
 async function transfer(above, into, onDispense, C = null, tube = B.blood) {
-  const pip = B.pip;
-  if (C) say(C.tip);
-  await takeTip(pip, POS.tips.clone().add(B.tipBox.tips[S.tipsUsed]), { onSeat: () => B.tipBox.setTaken(++S.tipsUsed) });
-  const tp = tube.group.position;
-  if (C) say(C.draw);
-  await pipetteDraw(pip, {
-    above: V3(tp.x, tp.y + tube.h + 1.4, tp.z), into: V3(tp.x, tube.liquid.surfaceY() - 0.4, tp.z), color: hex(COL.cells),
+  const pip = B.pip, tp = tube.group.position, used = S.tipsUsed;
+  const caps = C && { tip: C.tip, draw: C.draw, dispense: C.load, eject: C.load, rest: C.load };
+  const v = pipette(pip, {
+    tip: { at: POS.tips.clone().add(B.tipBox.tips[used]), onSeat: (on) => B.tipBox.setTaken(S.tipsUsed = used + (on ? 1 : 0)) },
+    from: { above: V3(tp.x, tp.y + tube.h + 1.4, tp.z), into: V3(tp.x, tube.liquid.surfaceY() - 0.4, tp.z), color: hex(COL.cells) },
+    to: { above, into, onDispense },
+    eject: { parent: root, over: POS.waste.clone().add(V3(0, 9.5, 0)), floor: POS.waste.clone().setY(0.9), within: 1.7 },  // bin floor r = 3.0 × 0.7, less the tip's width
+    rest: pipRest(B.stand, pip),
+    onPose: caps ? (u, stage) => say(caps[stage]) : null,
   });
-  if (C) say(C.load);
-  await pipetteDispense(pip, { above, into, onDispense });
-  await ejectTip(pip, root, POS.waste.clone().add(V3(0, 9.5, 0)), POS.waste.clone().setY(0.9), { within: 1.7 });  // bin floor r = 3.0 × 0.7, less the tip's width
-  await moveTo(pip.group, { pos: pipRest(B.stand, pip), dur: 0.7, arc: 2 });
+  await v.run();
+  v.dispose();
 }
 
 async function actAnalyze() {
@@ -280,8 +280,7 @@ async function actAnalyze() {
   const port = worldOf(B.analyzer.group, B.analyzer.anchors.port);
   await transfer(port.clone().add(V3(0, 2.5, 0)), port.clone().add(V3(0, 0.2, 0)), null, C);
   say(C.run);
-  await anim(2.4, (e) => { S.run = e; });
-  S.run = 1;
+  await lapse(2.4, 2.4, { ease: Ease.inOut, onTick: (k) => { S.run = k; } }).run();
   S.cap = null;
   if (!isInstant()) results.open();
 }

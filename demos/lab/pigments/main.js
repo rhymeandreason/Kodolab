@@ -10,7 +10,7 @@ import * as THREE from 'three';
 import {
   V3, Q, clamp, lerp, smooth, Ease, anim, newSession, reseed, gauss, disposeTree, toast, isInstant,
   createStage, createMaterials, createInteraction, createLesson, createFollowCam, createIntro, createZoom, chromeInsets, bindChrome, PHONE,
-  makeBench, makeWorkMat, makePencil, makeLeaf, makeReagentBottle, makeTimer, makeTubeRack, makeStream, pourPose, T, fmt,
+  makeBench, makeWorkMat, makePencil, makeLeaf, makeReagentBottle, makeTimer, makeTubeRack, makeStream, pour, ph, win, T, fmt,
   makeChromaStrip, makeChromaTube, makeCoin, makeRuler,
 } from '../lab.js';
 import { STRIP, ORIGIN, DIP, STOP, PASSES, DEV_MIN, secAt, PIGMENTS, RESIDUE, drawRf, bandsAt } from './model.js';
@@ -18,8 +18,6 @@ import { createPaper } from './paper.js';
 import { createMolecule } from './molecule.js';
 
 const $ = (s) => document.querySelector(s);
-const ph = (t, a, b, ease = Ease.inOut) => ease(clamp((t - a) / (b - a)));
-const win = (t, a, b, c, d) => ph(t, a, b) * (1 - ph(t, c, d));
 
 // =========================================================================
 // Development: the watch step's parameter u, and the front it puts on the strip
@@ -148,6 +146,7 @@ function rebuild() {
   const leafBox = new THREE.Box3().setFromObject(leaf.group);
   B = { towel, towelTop, strip, leaf, leafLift: towelTop + 0.12 - leafBox.min.y, coin, pencil, ruler, rack, tube, bottle, timer, stream, host: {} };
   tube.liquid.setLevel(0);
+  B.pour = buildPour();
 
   ix.register('pencil', pencil.group, objText('pencil'));
   ix.register('coin', coin.group, objText('coin'));
@@ -196,6 +195,16 @@ function corkPose(out) {
 }
 /** Is the strip on the cork's clip right now? */
 const stripHung = () => (S.hang >= 0.42 && S.mark < 0.34);
+
+/* The solvent pour: the bottle tips in place with its spout pinned just over the tube's mouth
+   (clear at zero), and the tube's level stays the lab's. */
+function buildPour() {
+  B.tube.group.updateWorldMatrix(true, false);
+  const mouth = B.tube.group.localToWorld(B.tube.anchors.mouth.clone());
+  return pour(B.bottle, B.tube, { at: V3(mouth.x + 0.4, mouth.y + 1.2, mouth.z), clear: V3(), axis: V3(0, 0, 1), tilt: 1.95, arc: 6 });
+}
+// S.pour at the edges of approach, tip, flow, untip, return
+const POUR_AT = [0.12, 0.3, 0.38, 0.64, 0.72, 0.88];
 
 function pose(force = false) {
   const changed = (k, v) => { if (!force && S.key[k] === v) return false; S.key[k] = v; return true; };
@@ -260,13 +269,9 @@ function pose(force = false) {
 
   // the solvent: cork aside, the bottle pours ~1 cm into the tube, cork back on
   if (changed('pour', S.pour)) {
-    const k = S.pour, Bt = B.bottle, tube = B.tube;
-    const kMove = win(k, 0.12, 0.3, 0.72, 0.88), kTilt = win(k, 0.3, 0.38, 0.64, 0.72);
-    const mouth = tube.group.localToWorld(tube.anchors.mouth.clone());
-    const aim = V3(mouth.x + 0.4, mouth.y + 1.2, mouth.z);
-    pourPose(Bt.group, POS.bottle, Q(0, -0.5, 0), Bt.anchors.spout, aim, V3(0, 0, 1), 1.95, kMove, kTilt, 6);
-    Bt.liquid.setPour(kTilt);
-    Bt.cap.visible = !(k > 0.1 && k < 0.9);
+    const k = S.pour, tube = B.tube;
+    B.pour.along(k, POUR_AT);
+    B.bottle.cap.visible = !(k > 0.1 && k < 0.9);
     tube.liquid.setLevel(SOLVENT.level * ph(k, 0.38, 0.68, Ease.linear));
   }
 
