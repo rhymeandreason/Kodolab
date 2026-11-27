@@ -400,6 +400,8 @@ function makeCheesecloth(mat, g) {
 }
 
 /** 1.5 mL microcentrifuge tube (from Ecoli), 5.2 cm tall, with a hinged snap cap.
+ *  Drawn larger than a real one (about 4 cm), likely for legibility: its inside holds 8.6 mL
+ *  against its 1.5 mL capacity, so set its liquid by level, never setVolume. Unconfirmed; may be revisited.
  *  Origin at the tip. setOpen(0..1) opens the cap (1 = flipped back on its hinge); open reads it.
  *  label: a short word printed on a strip of tape ('+', '−'); color: the cap and tape tab. */
 export function makeMicroTube(mat, { color = toLinear('#6366f1'), label, liquidColor = 0xcfe6ff } = {}) {
