@@ -16,9 +16,12 @@ import { mesh, rbox, lathe, roundedRectShape } from '../core/geometry.js';
 import { toLinear } from '../materials.js';
 import { LIGHT, DECAY } from '../core/three-compat.js';
 import { live, paint, sheet, curve, ss } from './shapes.js';
-import { MONO, screen, led, ticker } from './instruments.js';
+import { MONO, screen, ticker } from './instruments.js';
 import { makeStream } from './effects.js';
 
+/** Polished chrome. The soft studio room gives a metal no contrast, so it reflects the glass
+ *  environment instead (dark room, bright strips): dark and bright bands read as metal. */
+const brightChrome = (mat) => mat.make.standard({ color: toLinear('#c4cad2'), metalness: 0.92, roughness: 0.2, envMap: mat.glass.envMap, envMapIntensity: 1.25 });
 const place = (m, x, y, z) => { m.position.set(x, y, z); return m; };
 const tube = (pts, r, m, seg = 64, rs = 14) => mesh(new THREE.TubeGeometry(curve(pts), seg, r, rs, false), m);
 const ball = (r, m) => mesh(new THREE.SphereGeometry(r, 18, 12), m);
@@ -90,7 +93,7 @@ export function makeSink(mat, { w = 61, d = 76, steel = false, color = toLinear(
   for (const s of [-1, 1]) { const hd = mesh(rbox(0.9, 9, 0.9, 0.3), mat.steel); hd.position.set(s * 3, -18, ZFr + 0.3); g.add(hd); }
 
   // faucet
-  const chrome = mat.make.standard({ color: toLinear('#e1e6eb'), metalness: 1, roughness: 0.16 });
+  const chrome = brightChrome(mat);
   const FZ = -d / 2 + TH + 5, RISE = 26, OUT = 0;
   const arcR = (OUT - FZ) / 2, arcZ = FZ + arcR;
   g.add(place(mesh(lathe([[0, 0], [3.2, 0], [3.2, 0.35], [2.7, 1.0], [1.5, 1.5], [1.15, 2.4], [1.15, 3]], 40), chrome), 0, 0.02, FZ));
@@ -145,42 +148,45 @@ export function makeSink(mat, { w = 61, d = 76, steel = false, color = toLinear(
   return api;
 }
 
-/** Benchtop gas turret, 13 cm: a chrome pillar on a deck flange, a valve body with a serrated
- *  hose barb toward +z and a yellow lever (the gas colour code), a GAS index on the cap.
+/** Benchtop gas turret, 10 cm (after the T&S BL-4200: 108 mm tall, 55 mm flange): a chrome
+ *  pillar on a deck flange, a plug valve with a 3.4 cm serrated nozzle toward +z for 6 to 10 mm
+ *  ID hose, a yellow lever (the gas colour code) and a GAS index on its cap.
  *  setOpen(0..1)    the lever turns 90°, from across the barb (shut) to in line with it (open)
  *  anchors.barb     the barb's tip, where a Bunsen burner hose pushes on */
 export function makeGasTap(mat, { color = toLinear('#f1c232') } = {}) {
   const g = new THREE.Group();
-  const chrome = mat.make.standard({ color: toLinear('#e1e6eb'), metalness: 1, roughness: 0.18 });
-  g.add(mesh(lathe([[0, 0.02], [3.4, 0.02], [3.4, 0.4], [2.9, 0.9], [1.6, 1.4], [1.25, 2.2], [1.25, 8.2], [1.6, 8.6], [1.6, 9.0], [0, 9.0]], 40), chrome));
+  const chrome = brightChrome(mat);
+  g.add(mesh(lathe([[0, 0.02], [2.75, 0.02], [2.75, 0.35], [2.35, 0.8], [1.35, 1.2], [1.0, 1.9], [1.0, 5.6], [1.3, 5.9], [1.3, 6.3], [0, 6.3]], 40), chrome));
   // valve body: a horizontal plug barrel across x, the barb out the front
-  const VY = 10.2;
-  const barrel = mesh(lathe([[0, -2.2], [1.25, -2.2], [1.5, -1.9], [1.5, 1.9], [1.25, 2.2], [0, 2.2]], 32), chrome);
+  const VY = 7.7;
+  const barrel = mesh(lathe([[0, -1.8], [1.0, -1.8], [1.2, -1.55], [1.2, 1.55], [1.0, 1.8], [0, 1.8]], 32), chrome);
   barrel.rotation.z = Math.PI / 2; barrel.position.y = VY; g.add(barrel);
-  const neck = mesh(new THREE.CylinderGeometry(1.15, 1.25, 1.6, 28), chrome); neck.position.y = 9.6; g.add(neck);
-  const bp = [[0, 0], [0.75, 0], [0.75, 1.6], [0.62, 1.8]];
-  for (let k = 0; k < 4; k++) { const y = 1.8 + k * 0.8; bp.push([0.66, y + 0.05], [0.42, y + 0.75]); }
-  bp.push([0.36, 5.0], [0.2, 5.0]);
-  const barb = mesh(lathe(bp, 28), chrome); barb.rotation.x = Math.PI / 2; barb.position.set(0, VY, 1.2); g.add(barb);
-  const bore = mesh(new THREE.CircleGeometry(0.2, 16), mat.make.solid(toLinear('#15181c'), 0.8), { cast: false });
-  bore.position.set(0, VY, 6.21); g.add(bore);
+  const neck = mesh(new THREE.CylinderGeometry(0.95, 1.05, 1.2, 28), chrome); neck.position.y = 6.75; g.add(neck);
+  // nozzle: a root, then six ridges stepping from 10 mm down to 8.4 mm OD
+  const bp = [[0, 0], [0.62, 0], [0.62, 0.7], [0.5, 0.8]];
+  for (let k = 0; k < 6; k++) { const y = 0.8 + k * 0.42, r = lerp(0.5, 0.42, k / 5); bp.push([r, y + 0.02], [r - 0.15, y + 0.4]); }
+  bp.push([0.27, 3.4], [0.17, 3.4]);
+  const NZ = 0.95, TIP = NZ + 3.4;
+  const barb = mesh(lathe(bp, 28), chrome); barb.rotation.x = Math.PI / 2; barb.position.set(0, VY, NZ); g.add(barb);
+  const bore = mesh(new THREE.CircleGeometry(0.17, 16), mat.make.solid(toLinear('#15181c'), 0.8), { cast: false });
+  bore.position.set(0, VY, TIP + 0.01); g.add(bore);
   // lever: a hub on top of the valve and a flat yellow paddle
-  const lever = new THREE.Group(); lever.position.y = VY + 1.4; g.add(lever);
+  const lever = new THREE.Group(); lever.position.y = VY + 1.15; g.add(lever);
   const yellow = mat.make.solid(color, 0.4);
-  const hub = mesh(lathe([[0, 0], [1.1, 0], [1.2, 0.5], [1.0, 1.0], [0, 1.0]], 28), yellow);
+  const hub = mesh(lathe([[0, -0.1], [0.95, -0.1], [1.0, 0.4], [0.85, 0.9], [0, 0.9]], 28), yellow);
   const ls = new THREE.Shape();
-  ls.absarc(0, 0, 1.0, Math.PI / 2, Math.PI * 1.5, false); ls.lineTo(6.2, -0.6); ls.absarc(6.2, 0, 0.6, -Math.PI / 2, Math.PI / 2, false); ls.lineTo(0, 1.0);
-  const lg = new THREE.ExtrudeGeometry(ls, { depth: 0.5, bevelEnabled: true, bevelThickness: 0.15, bevelSize: 0.15, bevelSegments: 2, curveSegments: 12 });
-  lg.rotateX(-Math.PI / 2); lg.translate(0, 0.35, 0); lg.computeVertexNormals();
+  ls.absarc(0, 0, 0.85, Math.PI / 2, Math.PI * 1.5, false); ls.lineTo(3.4, -0.4); ls.absarc(3.4, 0, 0.4, -Math.PI / 2, Math.PI / 2, false); ls.lineTo(0, 0.85);
+  const lg = new THREE.ExtrudeGeometry(ls, { depth: 0.4, bevelEnabled: true, bevelThickness: 0.15, bevelSize: 0.15, bevelSegments: 2, curveSegments: 12 });
+  lg.rotateX(-Math.PI / 2); lg.translate(0, 0.25, 0); lg.computeVertexNormals();
   const paddle = mesh(lg, yellow);
   const c = makeCanvas(128, 128), x = c.getContext('2d');
   x.fillStyle = css(color); x.fillRect(0, 0, 128, 128); x.fillStyle = '#1f2329'; x.font = `800 40px ${FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('GAS', 64, 66);
-  const cap = mesh(new THREE.CircleGeometry(0.95, 28), mat.make.standard({ map: canvasTex(c), roughness: 0.4 }), { cast: false });
-  cap.rotation.x = -Math.PI / 2; cap.position.y = 1.02;
+  const cap = mesh(new THREE.CircleGeometry(0.8, 28), mat.make.standard({ map: canvasTex(c), roughness: 0.4 }), { cast: false });
+  cap.rotation.x = -Math.PI / 2; cap.position.y = 0.92;
   lever.add(hub, paddle, cap);
   const api = {
     group: g, lever, open: 0,
-    anchors: { barb: V3(0, VY, 6.2), top: V3(0, VY + 2.4, 0) },
+    anchors: { barb: V3(0, VY, TIP), top: V3(0, VY + 2.1, 0) },
     setOpen(k) { this.open = clamp(k); lever.rotation.y = lerp(0, -Math.PI / 2, this.open); return this; },
   };
   api.setOpen(0);
@@ -257,10 +263,15 @@ export function makeFridge(mat, { color = toLinear('#eef2f5'), accent = toLinear
   const scr = screen(9, 3.4, 512); scr.mesh.position.set(W / 2 - 12, PY, PZ + 0.06); g.add(scr.mesh);
   const bez = add(rbox(10, 4.4, 0.4, 0.4), mat.make.solid(toLinear('#2b3138'), 0.5), W / 2 - 12, PY - 2.2, D / 2 - 0.2);
   bez.position.z = D / 2 - 0.36;
-  const alarm = led(mat, '#ef4444', 0.35); alarm.mesh.position.set(W / 2 - 24, PY, PZ); g.add(alarm.mesh);
+  // alarm light: unlit when on, so it reads red at any exposure
+  const alarmM = live(new THREE.MeshBasicMaterial({ color: toLinear('#5a2a2a'), toneMapped: false }));
+  const alarmMesh = mesh(new THREE.SphereGeometry(0.8, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), alarmM, { cast: false });
+  alarmMesh.rotation.x = Math.PI / 2; alarmMesh.position.set(W / 2 - 24, PY, PZ + 0.04); alarmMesh.userData.noHL = true; g.add(alarmMesh);
+  const alarm = { set: (k, root) => paint(root, alarmM, (m) => m.color.set(toLinear(k ? '#ff2a1f' : '#5a2a2a'))) };
+  const ring = mesh(new THREE.TorusGeometry(0.88, 0.14, 8, 32), mat.make.solid(toLinear('#2b3138'), 0.5)); ring.position.set(W / 2 - 24, PY, PZ + 0.04); g.add(ring);
   const pc = makeCanvas(1024, 96), px = pc.getContext('2d');
   px.fillStyle = '#ffffff'; px.font = `800 44px ${FONT}`; px.textBaseline = 'middle'; px.fillText('LAB REFRIGERATOR', 30, 50);
-  px.font = `700 26px ${FONT}`; px.fillStyle = '#e6f0f8'; px.textAlign = 'right'; px.fillText('ALARM', 598, 50); px.textAlign = 'left'; px.fillText('NO FOOD OR DRINK', 30, 86);
+  px.font = `700 26px ${FONT}`; px.fillStyle = '#e6f0f8'; px.textAlign = 'right'; px.font = `800 34px ${FONT}`; px.fillText('ALARM', 586, 52); px.textAlign = 'left'; px.font = `700 26px ${FONT}`; px.fillText('NO FOOD OR DRINK', 30, 86);
   const print = mesh(new THREE.PlaneGeometry(W - 4, (W - 4) * 96 / 1024), mat.make.standard({ map: canvasTex(pc), transparent: true, roughness: 0.5 }), { cast: false });
   print.position.set(0, PY + 0.3, PZ); print.userData.noSketch = true; print.renderOrder = 5; g.add(print);
 
@@ -293,22 +304,13 @@ export function makeFridge(mat, { color = toLinear('#eef2f5'), accent = toLinear
   return api;
 }
 
-/** Cloth shell for a hanging garment: section(v) → { y, z, a, b, fold } (half width a, half depth b)
- *  around θ, front at θ = π... returned as a sheet with uv (u around from the back, v down). */
-function hangingSheet(nu, nv, section, folds) {
-  return sheet(nu, nv, (u, v, p) => {
-    const s = section(v), th = 2 * Math.PI * u, f = s.fold * folds(th, v);
-    p.set(Math.sin(th) * (s.a + f * 0.35), s.y, s.z - Math.cos(th) * (s.b + f));
-  }, true);
-}
-
 /** Wall hook with a lab coat (white cotton: collar and lapels, five buttons, two hip pockets and
  *  a breast pocket, sleeves with cuffs, hanging by its loop) or kind: 'apron' (a bib apron on its
  *  neck strap, waist ties hanging; color sets it). Origin at the hook's crook; the wall plane is
  *  z = -6. The coat hangs to 102 cm below the hook. anchors.hook, end (the hem). */
 export function makeCoatHook(mat, { kind = 'coat', color = toLinear('#6aa7d8') } = {}) {
   const g = new THREE.Group(), WALL = -6;
-  const chrome = mat.make.standard({ color: toLinear('#dfe4ea'), metalness: 1, roughness: 0.2 });
+  const chrome = brightChrome(mat);
   // a double robe hook on a wall plate
   const plate = mesh(rbox(3.2, 0.7, 9, 0.6), chrome); plate.position.set(0, 2.2, WALL + 0.02); plate.rotation.x = Math.PI / 2;
   g.add(plate);
@@ -322,58 +324,73 @@ export function makeCoatHook(mat, { kind = 'coat', color = toLinear('#6aa7d8') }
   if (kind === 'apron') {
     const cloth = mat.make.standard({ color, roughness: 0.55, side: THREE.DoubleSide });
     const L = 92, Y0 = -16;
-    const geo = sheet(40, 60, (u, v, p) => {
-      const y = Y0 - v * L;
-      const half = v < 0.3 ? lerp(13, 30, ss(0.12, 0.3, v)) : 30 + 3 * ss(0.3, 1, v);
-      const x = (u - 0.5) * 2 * half, A = 0.3 + 1.6 * ss(0.15, 1, v);
+    const apr = (u, v, off = 0) => {
+      const half = v < 0.3 ? lerp(13, 30, ss(0.12, 0.3, v)) : 30 + 3 * ss(0.3, 1, v), A = 0.3 + 1.6 * ss(0.15, 1, v);
       const z = WALL + 1.2 + A * (0.6 + 0.5 * Math.sin(u * 19 + v * 2) + 0.4 * Math.sin(u * 7 + 1)) + 1.5 * Math.sin(Math.PI * u) * ss(0.3, 0.6, v);
-      p.set(x, y, z);
-    });
-    g.add(mesh(geo, cloth));
+      return V3((u - 0.5) * 2 * half, Y0 - v * L, z + off);
+    };
+    g.add(mesh(sheet(40, 60, (u, v, p) => p.copy(apr(u, v))), cloth));
+    // a two-section patch pocket at the waist, stitched down the middle
+    const pocketM = mat.make.standard({ color: new THREE.Color(color).multiplyScalar(0.9), roughness: 0.6, side: THREE.DoubleSide });
+    for (const [u0, u1] of [[0.3, 0.495], [0.505, 0.7]]) g.add(mesh(sheet(10, 8, (u, v, p) => p.copy(apr(lerp(u0, u1, u), lerp(0.44, 0.58, v), 0.3))), pocketM));
     // neck strap over the hook, waist ties hanging
     const strap = mat.make.standard({ color: new THREE.Color(color).multiplyScalar(0.8), roughness: 0.6 });
     g.add(tube([[-12, Y0 + 0.5, WALL + 1.4], [-6, -6, -3], [-0.8, -0.4, -0.3], [0, 0.45, 0], [0.8, -0.4, -0.3], [6, -6, -3], [12, Y0 + 0.5, WALL + 1.4]], 0.45, strap, 80));
     for (const s of [-1, 1]) g.add(tube([[s * 29.5, Y0 - 28, WALL + 2.2], [s * 30.5, Y0 - 40, WALL + 2.6], [s * 30, Y0 - 55, WALL + 2.4], [s * 31, Y0 - 66, WALL + 2.8]], 0.5, strap, 40, 6));
     end = V3(0, Y0 - L, WALL + 2);
   } else {
-    const cloth = mat.make.standard({ color: toLinear('#f6f7f8'), roughness: 0.88, side: THREE.DoubleSide });
-    const L = 100;
+    // warm off-white cotton; vertex colour darkens the fold valleys
+    const cloth = mat.make.standard({ color: toLinear('#f4f0e7'), roughness: 0.9, side: THREE.DoubleSide, vertexColors: true });
+    const L = 100, eo = (t) => 1 - (1 - clamp(t)) ** 2.4;
+    // shoulders slope off the loop like a hanger: width and depth rise fast, then ease
     const section = (v) => {
-      const b = 2.4 + 6.2 * ss(0, 0.22, v) - 1.4 * ss(0.5, 1, v);
-      return { y: -1.4 - L * v, a: 3 + 16 * ss(0.01, 0.24, v) + 6 * ss(0.24, 1, v), b, z: lerp(-0.6, WALL + 0.5 + b, ss(0, 0.25, v)), fold: 0.3 + 2.6 * ss(0.08, 1, v) };
+      const b = 2.2 + 6.4 * eo(v / 0.24) - 1.4 * ss(0.5, 1, v);
+      return { y: -1.4 - L * v, a: 3 + 17 * eo(v / 0.26) + 5 * ss(0.26, 1, v), b, z: lerp(-0.6, WALL + 0.5 + b, eo(v / 0.26)), fold: 0.15 + 2.9 * ss(0.06, 1, v) };
+    };
+    // folds hang from the loop: wide ridges with sharper valleys, full on the front, shallow against the wall
+    const fold = (th, v) => {
+      let f = 1.1 * Math.sin(th * 6 + 1.3 + v * 1.8) + 0.55 * Math.sin(th * 11 + 0.4 - v * 2.6) + 0.45 * Math.sin(th * 3 + 2.1 + v);
+      if (f < 0) f *= 1.35;
+      return f * lerp(0.2, 1, (1 - Math.cos(th)) / 2);
     };
     const at = (u, v, off = 0) => {
       const s = section(v), th = 2 * Math.PI * u, f = s.fold * fold(th, v);
-      return V3(Math.sin(th) * (s.a + f * 0.35 + off), s.y, s.z - Math.cos(th) * (s.b + f + off));
+      return V3(Math.sin(th) * (s.a + f * 0.3 + off), s.y, s.z - Math.cos(th) * (s.b + f + off));
     };
-    // seams and buttonholes printed on the shell: u around from the back, v down
+    const shade = (geo, fn) => {
+      const n = geo.attributes.position.count, uv = geo.attributes.uv, col = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) { const k = fn(uv.getX(i), uv.getY(i)); col[i * 3] = k; col[i * 3 + 1] = k * 0.99; col[i * 3 + 2] = k * 0.97; }
+      geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+      return geo;
+    };
+    const ao = (u, v) => { const s = section(v), f = s.fold * fold(2 * Math.PI * u, v); return 0.74 + 0.26 * clamp(0.5 + f / 7); };
+    // seams printed on the shell: u around from the back, v down
     const c = makeCanvas(1024, 1024), x = c.getContext('2d');
     x.fillStyle = '#ffffff'; x.fillRect(0, 0, 1024, 1024);
-    x.strokeStyle = 'rgba(120,130,145,0.55)'; x.lineWidth = 3;
+    x.strokeStyle = 'rgba(120,125,135,0.55)'; x.lineWidth = 3;
     x.beginPath(); x.moveTo(512, 300); x.lineTo(512, 1024); x.stroke();
     x.setLineDash([8, 7]); x.lineWidth = 2;
     x.beginPath(); x.moveTo(532, 300); x.lineTo(532, 1024); x.stroke();
     x.beginPath(); x.moveTo(0, 1000); x.lineTo(1024, 1000); x.stroke();
-    x.beginPath(); x.moveTo(0, 30); x.lineTo(1024, 30); x.stroke();
     x.setLineDash([]);
     const tex = canvasTex(c); tex.flipY = false;
-    const shell = mesh(hangingSheet(72, 80, section, fold), Object.assign(cloth.clone(), { map: tex }));
-    g.add(shell);
-    // pockets, lapels: patches a little proud of the shell
-    const patch = (u0, u1, v0, v1, off, shape = () => 1) => mesh(sheet(14, 12, (u, v, p) => {
-      const w = shape(v); p.copy(at(lerp(lerp(u0, u1, 0.5 - w / 2), lerp(u0, u1, 0.5 + w / 2), u), lerp(v0, v1, v), off));
-    }, true), cloth);
-    g.add(patch(0.565, 0.655, 0.56, 0.68, 0.25), patch(0.345, 0.435, 0.56, 0.68, 0.25), patch(0.37, 0.43, 0.24, 0.32, 0.25));
-    const lapel = (s) => mesh(sheet(10, 16, (u, v, p) => {
-      const w = lerp(0.1, 0.004, v), u0 = 0.5 + s * 0.003;
-      p.copy(at(u0 + s * w * u, lerp(0.04, 0.33, v), 0.35 + 0.15 * (1 - v)));
-    }, s < 0), cloth);
+    const shellG = sheet(96, 90, (u, v, p) => p.copy(at(u, v)), true);
+    g.add(mesh(shade(shellG, ao), Object.assign(cloth.clone(), { map: tex })));
+    // pockets and lapels: patches a little proud of the shell, shaded with it
+    const patch = (u0, u1, v0, v1, off) => mesh(shade(sheet(14, 12, (u, v, p) => p.copy(at(lerp(u0, u1, u), lerp(v0, v1, v), off)), true),
+      (u, v) => ao(lerp(u0, u1, u), lerp(v0, v1, v)) * 0.98), cloth);
+    g.add(patch(0.565, 0.655, 0.56, 0.68, 0.3), patch(0.345, 0.435, 0.56, 0.68, 0.3), patch(0.37, 0.43, 0.24, 0.32, 0.3));
+    // lapels run from the collar's front ends down to the top button, flat on the chest
+    const lapel = (s) => mesh(shade(sheet(10, 16, (u, v, p) => {
+      const w = lerp(0.115, 0.004, v ** 0.9);
+      p.copy(at(0.5 + s * (0.004 + w * u), lerp(0.05, 0.33, v), 0.4 + 0.2 * (1 - v)));
+    }, s < 0), (u, v) => 0.93 + 0.05 * u), cloth);
     g.add(lapel(1), lapel(-1));
-    // collar band round the neck, folded down
-    g.add(mesh(sheet(40, 6, (u, v, p) => {
-      const th = lerp(Math.PI * 0.12, Math.PI * 1.88, u) + Math.PI, q = at(th / (2 * Math.PI) % 1, lerp(0.0, 0.07, v), 0.4 + 1.2 * v);
-      p.copy(q);
-    }), cloth));
+    // collar: lies flat round the neck and shoulders, its ends meeting the lapels
+    g.add(mesh(shade(sheet(48, 6, (u, v, p) => {
+      const uu = (lerp(0.5 + 0.12, 1.5 - 0.12, u)) % 1;
+      p.copy(at(uu, lerp(0.004, 0.075, v), 0.5 + 0.25 * (1 - v)));
+    }), (u, v) => 0.9 + 0.08 * v), cloth));
     const btn = mat.make.solid(toLinear('#e1e4e9'), 0.35);
     [0.34, 0.43, 0.52, 0.61, 0.7].forEach((v) => {
       const b = mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.3, 18), btn);
@@ -386,12 +403,13 @@ export function makeCoatHook(mat, { kind = 'coat', color = toLinear('#6aa7d8') }
       const us = 0.5 - s * 0.16, rr = (v) => lerp(6.4, 4.6, v) * lerp(0.3, 1, ss(0, 0.14, v)), vs = (v) => lerp(0.16, 0.76, v);
       const cOff = (v) => lerp(-3, rr(v) * 0.8, ss(0, 0.16, v));
       const wr = at(us, vs(1), cOff(1));
-      const sleeve = sheet(28, 30, (u, v, p) => {
-        const th = 2 * Math.PI * u, c0 = at(us, vs(v), cOff(v)), r = rr(v), f = (0.25 + 0.6 * v) * (Math.sin(th * 5 + v * 9) * 0.6 + Math.sin(th * 9 - v * 5) * 0.3);
+      const sf = (th, v) => (0.4 + 1.1 * v) * (Math.sin(th * 5 + v * 9) * 0.65 + Math.sin(th * 9 - v * 5) * 0.3);
+      const sleeve = sheet(32, 34, (u, v, p) => {
+        const th = 2 * Math.PI * u, c0 = at(us, vs(v), cOff(v)), r = rr(v), f = sf(th, v);
         p.set(c0.x + s * 1.5 * v + Math.sin(th) * (r * 0.75 + f), c0.y, c0.z - Math.cos(th) * (r * 0.8 + f));
       }, s > 0);
-      g.add(mesh(sleeve, cloth));
-      const cuff = mesh(new THREE.CylinderGeometry(4.75, 4.7, 4, 28, 1, true), cloth); cuff.scale.set(0.74, 1, 1); cuff.position.copy(wr).add(V3(s * 1.5, 2, 0)); cuff.scale.set(0.8, 1, 0.82); g.add(cuff);
+      g.add(mesh(shade(sleeve, (u, v) => 0.78 + 0.2 * clamp(0.5 + sf(2 * Math.PI * u, v) / 2.4)), cloth));
+      const cuff = mesh(shade(new THREE.CylinderGeometry(4.75, 4.7, 4, 28, 1, true), () => 0.93), cloth); cuff.position.copy(wr).add(V3(s * 1.5, 2, 0)); cuff.scale.set(0.8, 1, 0.82); g.add(cuff);
       const dark = mesh(new THREE.CircleGeometry(4.2, 24), mat.make.solid(toLinear('#b9c0c9'), 0.9), { cast: false }); dark.scale.set(0.72, 1, 1); dark.rotation.x = -Math.PI / 2; dark.position.copy(wr).add(V3(s * 1.5, 1.0, 0)); dark.scale.set(0.78, 0.8, 1); g.add(dark);
     }
     // hanging loop over the crook

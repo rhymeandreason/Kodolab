@@ -16,7 +16,7 @@ import { FONT, roundRect, makeCanvas, canvasTex } from '../core/canvas.js';
 import { mesh, rbox, lathe, roundedRectShape, wrapLabel } from '../core/geometry.js';
 import { makeLiquid } from '../core/liquid.js';
 import { toLinear } from '../materials.js';
-import { live, paint, curve } from './shapes.js';
+import { live, paint, curve, ss } from './shapes.js';
 import { MONO, screen, printedPanel, sideSlab, slopeFrame, makeKnob, led, feet, ticker } from './instruments.js';
 import { makeSteam, makeBubbles } from './effects.js';
 
@@ -291,14 +291,40 @@ export function makeKettle(mat, { color = toLinear('#7cc4ad') } = {}) {
   const prof = (f, a, b, n = 12) => Array.from({ length: n + 1 }, (_, i) => { const y = lerp(a, b, i / n); return new THREE.Vector2(f(y), y); });
   const rIn = (y) => rOut(y) - 0.16, W0 = 2.4, W1 = 16.2, WA = 0.32, FLOOR = 1.1;
   const jug = new THREE.Group(); jug.position.y = Y0; g.add(jug);
+  // the pour lip: near the top the wall is drawn out toward +x into a pointed V, rising as it goes;
+  // every skin and the rim take the same pull, so the beak is one moulding with the jug
+  const BA = 3.0, BW = 0.62, BY0 = 16.8;
+  const pull = (x, y, z) => {
+    const f = Math.max(0, 1 - Math.abs(Math.atan2(z, x)) / BW) ** 1.25, gy = ss(BY0, 20.85, y) ** 1.5;
+    return [BA * f * gy, 0.9 * f * gy * gy];
+  };
+  const beakify = (geo, cols) => {
+    const p = geo.attributes.position;
+    let moved = false;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), y = p.getY(i), z = p.getZ(i), r = Math.hypot(x, z), [dr, dy] = pull(x, y, z);
+      if (dr < 1e-4 || r < 1e-3) continue;
+      p.setXYZ(i, x * (r + dr) / r, y + dy, z * (r + dr) / r); moved = true;
+    }
+    if (!moved) return geo;
+    geo.computeVertexNormals();
+    if (cols) {   // a full lathe's first and last columns coincide: share their normals so no seam shows
+      const nm = geo.attributes.normal, k = p.count / cols, a = V3(), b = V3();
+      for (let j = 0; j < k; j++) {
+        a.fromBufferAttribute(nm, j); b.fromBufferAttribute(nm, (cols - 1) * k + j); a.add(b).normalize();
+        nm.setXYZ(j, a.x, a.y, a.z); nm.setXYZ((cols - 1) * k + j, a.x, a.y, a.z);
+      }
+    }
+    return geo;
+  };
   const skin = (pts, full, flip) => {
     const p = flip ? pts.slice().reverse() : pts;
     const geo = full ? new THREE.LatheGeometry(p, 72) : new THREE.LatheGeometry(p, 64, WA, Math.PI * 2 - 2 * WA);
-    geo.normalizeNormals(); jug.add(mesh(geo, steel));
+    geo.normalizeNormals(); jug.add(mesh(full ? beakify(geo, 73) : geo, steel));
   };
-  skin(prof(rOut, 1.6, W0, 4), true); skin(prof(rOut, W0, W1), false); skin(prof(rOut, W1, 20.8, 10), true);
-  skin(prof(rIn, FLOOR, W0, 4), true, true); skin(prof(rIn, W0, W1), false, true); skin(prof(rIn, W1, 20.6, 10), true, true);
-  jug.add(mesh(lathe([[rIn(20.6), 20.6], [rOut(20.8) - 0.02, 20.85], [rOut(20.8), 20.8]], 72), steel));
+  skin(prof(rOut, 1.6, W0, 4), true); skin(prof(rOut, W0, W1), false); skin(prof(rOut, W1, 20.8, 20), true);
+  skin(prof(rIn, FLOOR, W0, 4), true, true); skin(prof(rIn, W0, W1), false, true); skin(prof(rIn, W1, 20.6, 20), true, true);
+  jug.add(mesh(beakify(new THREE.LatheGeometry([[rIn(20.6), 20.6], [rOut(20.8) - 0.02, 20.85], [rOut(20.8), 20.8]].map(([r, y]) => new THREE.Vector2(r, y)), 72), 73), steel));
   jug.add(mesh(lathe([[rIn(FLOOR) - 0.01, FLOOR], [0.001, FLOOR]], 72), steel));
   jug.add(mesh(lathe([[0.001, 0.015], [7.0, 0.015], [7.4, 0.3], [7.42, 1.9], [7.1, 2.0], [7.1, 1.7], [0.001, 1.7]], 72), trim));
   // window: clear plastic between the cut edges, a frame round it, printed marks
@@ -309,7 +335,7 @@ export function makeKettle(mat, { color = toLinear('#7cc4ad') } = {}) {
   for (const y of [W0, W1]) jug.add(mesh(new THREE.TubeGeometry(curve(Array.from({ length: 9 }, (_, i) => onSkin(y, lerp(-WA, WA, i / 8)))), 24, 0.24, 8), trim));
 
   const wall = prof(rIn, FLOOR, 20.4, 30).map((v) => [v.x, v.y]);
-  const liquid = makeLiquid(mat, jug, { wall, inset: 0.02, color: toLinear('#cfe6f5'), opacity: 0.35, lip: V3(rOut(20) + 1.6, 20.2, 0) });
+  const liquid = makeLiquid(mat, jug, { wall, inset: 0.02, color: toLinear('#cfe6f5'), opacity: 0.35, lip: V3(rOut(20.8) + BA, 21.6, 0) });
   const levelY = (mL) => FLOOR + liquid.levelAt(mL);
   const marks = [[500, 'MIN'], [1000, '1.0'], [1500, '1.5'], [1700, 'MAX']];
   const rT = rOut(W1) + 0.02, rB = rOut(W0) + 0.02;
@@ -323,10 +349,16 @@ export function makeKettle(mat, { color = toLinear('#7cc4ad') } = {}) {
   } });
   jug.add(lbl);
 
-  // spout: a beak open on top, rising out of the shoulder toward +x
-  const beak = mesh(new THREE.CylinderGeometry(1.25, 2.0, 4.2, 24, 1, true, 0, Math.PI), steel);
-  beak.rotation.z = -0.95; beak.position.set(rOut(18.8) + 0.4, 19.4, 0); jug.add(beak);
-  beak.updateMatrix(); const spoutP = V3(0.6, 2.1, 0).applyMatrix4(beak.matrix);
+  // filter across the beak's throat: a fine steel mesh where the wall used to be
+  const fc = makeCanvas(128, 128), fx = fc.getContext('2d');
+  fx.strokeStyle = '#c3cad2'; fx.lineWidth = 3;
+  for (let i = 0; i <= 128; i += 10) { fx.beginPath(); fx.moveTo(i, 0); fx.lineTo(i, 128); fx.stroke(); fx.beginPath(); fx.moveTo(0, i); fx.lineTo(128, i); fx.stroke(); }
+  const ft = canvasTex(fc); ft.wrapS = ft.wrapT = THREE.RepeatWrapping; ft.repeat.set(5, 4);
+  const fGeo = new THREE.LatheGeometry(prof((y) => rIn(y) - 0.03, 17.6, 20.55, 8), 16, Math.PI / 2 - BW * 0.8, BW * 1.6);
+  fGeo.normalizeNormals();
+  const filter = mesh(fGeo, mat.make.standard({ map: ft, transparent: true, alphaTest: 0.35, side: THREE.DoubleSide, roughness: 0.4, metalness: 0.6 }), { cast: false });
+  jug.add(filter);
+  const spoutP = V3(rOut(20.8) + BA, 20.8 + 0.9, 0);
 
   // handle: a tall grip on the -x side, a lid button on top, a rocker and light at its foot
   const hPath = curve([[-rOut(19.6) + 0.6, 19.9, 0], [-8.6, 20.3, 0], [-10.8, 18.6, 0], [-11.2, 13, 0], [-10.6, 6.5, 0], [-9.2, 3.6, 0], [-rOut(3) + 0.5, 3.0, 0]]);
@@ -344,7 +376,7 @@ export function makeKettle(mat, { color = toLinear('#7cc4ad') } = {}) {
   const knob = mesh(lathe([[0.001, 0.8], [1.2, 0.8], [1.0, 1.4], [0.001, 1.5]], 24), dark); knob.position.x = 4.4; lidPivot.add(knob);
 
   const steam = makeSteam(mat, jug, { count: 22, radius: 0.7, rise: 9, seed: 11 });
-  const bubbles = makeBubbles(mat, jug, { count: 40, radius: 3.5, size: [0.08, 0.2], speed: [0.9, 1.5] });
+  const bubbles = makeBubbles(mat, jug, { count: 36, radius: 2.6, size: [0.08, 0.2], speed: [0.9, 1.5] });
   const api = {
     group: g, liquid, lid: 0, on: false, boil: 0,
     anchors: { top: V3(0, Y0 + 20.9, 0), spout: spoutP.clone().add(V3(0, Y0, 0)), switch: V3(-9.9, Y0 + 4.6, 0), floor: V3(0, Y0 + FLOOR, 0) },
@@ -355,9 +387,9 @@ export function makeKettle(mat, { color = toLinear('#7cc4ad') } = {}) {
   api.setLid(0); api.setOn(false);
   ticker(btn, () => {
     const t = performance.now() / 1000, b = api.boil;
-    steam.set(b, t, spoutP.x + 0.6, spoutP.y + 0.2, 0);
+    steam.set(b, t, spoutP.x - 0.6, spoutP.y, 0);
     const lv = FLOOR + liquid.level;
-    bubbles.set(b > 0.05 && lv > FLOOR + 0.5 ? b : 0, t, 0, 0, FLOOR + 0.2, Math.max(FLOOR + 0.3, lv - 0.15));
+    bubbles.set(b > 0.05 && lv > FLOOR + 0.5 ? b : 0, t, 0, 0, FLOOR + 0.2, Math.max(FLOOR + 0.3, lv - 0.5));
   });
   return api;
 }
@@ -408,6 +440,7 @@ export function makeTubeBrush(mat, { size = 'tube', color = '#e5d2a6' } = {}) {
  *  spectrum fanning toward the viewer, violet bent most.
  *  Refractive index from Cauchy's n(λ) = A + B/λ², with B doubled over real dense flint so the fan
  *  reads at bench scale.
+ *  beam, fan: the incoming beam's and the spectrum's lengths in cm.
  *  anchors.top (centre of the top face), center, entry, exit (where the beam meets each face) */
 export function makePrism(mat, { side = 5, height = 5, beam = 18, fan = 16 } = {}) {
   const g = new THREE.Group(), R = side / Math.sqrt(3), B = 0.08, Y = 0.015 + B;
@@ -415,7 +448,15 @@ export function makePrism(mat, { side = 5, height = 5, beam = 18, fan = 16 } = {
   const sh = new THREE.Shape([A, C, Bv].map((v) => new THREE.Vector2(v.x, -v.z)));
   const geo = new THREE.ExtrudeGeometry(sh, { depth: height - 2 * B, bevelEnabled: true, bevelThickness: B, bevelSize: B, bevelSegments: 2 });
   geo.rotateX(-Math.PI / 2); geo.translate(0, Y, 0); geo.computeVertexNormals();
-  const glass = mesh(geo, mat.make.glass({ opacity: 0.3, color: '#e6eef6' }), { cast: false }); glass.renderOrder = 3; g.add(glass);
+  const glass = mesh(geo, mat.make.wideGlass({ opacity: 0.42, color: '#cfe6ee', edge: 0.95 }), { cast: false }); glass.renderOrder = 3; g.add(glass);
+  // the ground edges catch light as denser lines, so the block reads as a solid
+  const corner = (v, y) => V3(v.x * (1 + B / R), y, v.z * (1 + B / R));
+  const edge = (p0, p1) => {
+    const d = p1.clone().sub(p0), m = mesh(new THREE.CylinderGeometry(0.04, 0.04, d.length(), 6), mat.glassEdge, { cast: false });
+    m.position.copy(p0).add(p1).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(V3(0, 1, 0), d.normalize()); m.renderOrder = 4; g.add(m);
+  };
+  const y0 = 0.015 + 0.05, y1 = 0.015 + height - 0.05;
+  [A, C, Bv].forEach((v, i, a) => { const w = a[(i + 1) % 3]; edge(corner(v, y0), corner(w, y0)); edge(corner(v, y1), corner(w, y1)); edge(corner(v, y0), corner(v, y1)); });
 
   // trace: 2D in (x, z), at mid height
   const yb = height / 2;
@@ -459,10 +500,23 @@ export function makePrism(mat, { side = 5, height = 5, beam = 18, fan = 16 } = {
   // white on a light bench: normal blending in a warm white, since additive white over the bench adds nothing
   const whiteMat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.75, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
   const inBeam = fanGeo([[src.clone().sub(perp), entry.clone().sub(perp), warm, warm], [src.clone().add(perp), entry.clone().add(perp), warm, warm]], 0);
-  const inside = fanGeo(rays.map((r) => [entry, r.p1, fade(r.col, 0.5), fade(r.col, 0.5)]), 0);
+  const inside = fanGeo(rays.map((r) => [entry, r.p1, fade(r.col, 0.25), fade(r.col, 0.25)]), 0);
   const out = fanGeo(rays.map((r) => [r.p1, r.p1.clone().addScaledVector(r.d2, fan), fade(r.col, 0.95), fade(r.col, 0.1)]), 0);
-  for (const geo3 of [inBeam, inside, out]) {
-    const m = mesh(geo3, geo3 === inBeam ? whiteMat : beamMat, { cast: false, receive: false }); m.renderOrder = 6; m.userData.noSketch = m.userData.noHL = true; m.raycast = () => {}; beamG.add(m);
+  // a vertical ribbon along each ray crosses the flat sheet, so the light reads edge-on too
+  const ribbons = (list, hh) => {
+    const pos = [], col = [];
+    for (const [a, b, ca, cb] of list) {
+      for (const [v, dy, c] of [[a, -hh, ca], [b, -hh, cb], [b, hh, cb], [a, -hh, ca], [b, hh, cb], [a, hh, ca]]) { pos.push(v.x, yb + dy, v.z); col.push(c.r, c.g, c.b); }
+    }
+    const geo2 = new THREE.BufferGeometry();
+    geo2.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo2.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    return geo2;
+  };
+  const inV = ribbons([[src, entry, warm, warm]], 0.18);
+  const outV = ribbons(rays.map((r) => [r.p1, r.p1.clone().addScaledVector(r.d2, fan), fade(r.col, 0.4), fade(r.col, 0.04)]), 0.16);
+  const inVr = ribbons(rays.map((r) => [entry, r.p1, fade(r.col, 0.15), fade(r.col, 0.15)]), 0.14);
+  for (const geo3 of [inBeam, inside, out, inV, outV, inVr]) {
+    const m = mesh(geo3, geo3 === inBeam || geo3 === inV ? whiteMat : beamMat, { cast: false, receive: false }); m.renderOrder = 6; m.userData.noSketch = m.userData.noHL = true; m.raycast = () => {}; beamG.add(m);
   }
   const api = {
     group: g, beam: false,

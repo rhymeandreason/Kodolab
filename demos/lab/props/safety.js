@@ -15,6 +15,9 @@ import { mesh, rbox, lathe, roundedRectShape, wrapLabel } from '../core/geometry
 import { toLinear } from '../materials.js';
 import { sheet, curve, ss } from './shapes.js';
 
+/** Polished chrome. The soft studio room gives a metal no contrast, so it reflects the glass
+ *  environment instead (dark room, bright strips): dark and bright bands read as metal. */
+const brightChrome = (mat) => mat.make.standard({ color: toLinear('#c4cad2'), metalness: 0.92, roughness: 0.2, envMap: mat.glass.envMap, envMapIntensity: 1.25 });
 const place = (m, x, y, z) => { m.position.set(x, y, z); return m; };
 const tube = (pts, r, m, seg = 64, rs = 12) => mesh(new THREE.TubeGeometry(curve(pts), seg, r, rs, false), m);
 
@@ -84,7 +87,7 @@ function pillowGeo(w, h, d) {
  *  anchors.top (between the heads), spout (the right head) */
 export function makeEyewash(mat, { color = toLinear('#3fae64') } = {}) {
   const g = new THREE.Group();
-  const chrome = mat.make.standard({ color: toLinear('#e1e6eb'), metalness: 1, roughness: 0.18 });
+  const chrome = brightChrome(mat);
   const green = mat.make.solid(color, 0.4), dark = mat.make.solid(toLinear('#2c3238'), 0.55);
   g.add(mesh(lathe([[0, 0.02], [4.2, 0.02], [4.2, 0.45], [3.6, 1.1], [1.8, 1.6], [1.25, 2.6], [1.25, 3.2]], 40), chrome));
   const RY = 22, HX = 7.6;
@@ -312,7 +315,7 @@ export function makeSharpsBin(mat, { color = toLinear('#d93a34') } = {}) {
  *  anchors.top (centre of the mouth), floor (the bag's bottom, or the top of the waste) */
 export function makeBiohazardBag(mat, { color = toLinear('#ee7a35') } = {}) {
   const g = new THREE.Group(), R = 17, H = 55, YB = 2.2;
-  const chrome = mat.make.standard({ color: toLinear('#dfe4ea'), metalness: 1, roughness: 0.2 });
+  const chrome = brightChrome(mat);
   const ringAt = (r, y, t = 0.38) => { const m = mesh(new THREE.TorusGeometry(r, t, 10, 72), chrome); m.rotation.x = Math.PI / 2; m.position.y = y; g.add(m); };
   ringAt(R, H); ringAt(R - 0.2, H * 0.5, 0.3); ringAt(R - 0.6, 1.2, 0.42);
   for (let i = 0; i < 4; i++) {

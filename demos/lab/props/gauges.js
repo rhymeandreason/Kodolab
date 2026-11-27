@@ -12,7 +12,7 @@
 import * as THREE from 'three';
 import { V3, clamp } from '../core/math.js';
 import { FONT, roundRect } from '../core/canvas.js';
-import { mesh, rbox, lathe, wrapLabel, roundedRectShape } from '../core/geometry.js';
+import { mesh, rbox, lathe, wrapLabel } from '../core/geometry.js';
 import { toLinear } from '../materials.js';
 import { MONO, screen, printedPanel, feet } from './instruments.js';
 import { merge } from './shapes.js';
@@ -164,46 +164,50 @@ export function makeKitchenScale(mat, { color = toLinear('#7fb3d9') } = {}) {
   return api;
 }
 
-/** Handheld digital stopwatch, 6.6 × 7.8 × 1.9 cm, lying face up with its top toward -z: a rounded
- *  body, a dark face with the LCD (mm:ss and hundredths, or h:mm:ss past an hour), START/STOP and
- *  LAP/RESET buttons on the top edge, MODE on the face, a lanyard lug between the top buttons.
+/** Handheld digital stopwatch, 6.6 × 7.6 cm, 1.6 cm at the crown, lying face up with its top toward
+ *  -z: an oval pebble body (bevelled rim, domed shoulders, a flat crown carrying the face), the LCD
+ *  (mm:ss and hundredths, or h:mm:ss past an hour), big START/STOP and LAP/RESET buttons below it,
+ *  MODE between them, a lug at the top with a short lanyard loop lying on the bench.
  *  color option for the body.
  *  setTime(s)           the reading;  setLap(on) shows LAP over a frozen split
  *  setPress(name, k)    'start' | 'lap' | 'mode', 0 up … 1 pressed
- *  anchors              screen, start, lap, mode, end (the lanyard lug) */
+ *  anchors              screen, start, lap, mode, end (the lug) */
 export function makeStopwatch(mat, { color = toLinear('#5fb3c9') } = {}) {
-  const g = new THREE.Group(), F = new THREE.Group(), BW = 6.0, BH = 7.2, Z1 = 1.82;
-  F.rotation.x = -Math.PI / 2; g.add(F);   // build face +z, top +y; lay it down face up
-  const geo = new THREE.ExtrudeGeometry(roundedRectShape(BW, BH, 2.8), { depth: 0.8, bevelEnabled: true, bevelThickness: 0.5, bevelSize: 0.3, bevelSegments: 6, curveSegments: 16 });
-  geo.translate(0, 0, 0.52); geo.computeVertexNormals();
-  F.add(mesh(geo, mat.make.physical({ color, roughness: 0.35, clearcoat: 0.4, clearcoatRoughness: 0.35 })));
-  const face = printedPanel(mat, 5.2, 6.2, 512, (x, cw, ch) => {
-    x.fillStyle = '#2a3038'; roundRect(x, 0, 0, cw, ch, 120); x.fill();
-    x.fillStyle = '#cfd8e2'; x.font = `700 22px ${FONT}`; x.textAlign = 'center';
-    x.fillText('LAP/RESET', cw * 0.24, 60); x.fillText('START/STOP', cw * 0.76, 60);
-    x.fillStyle = '#7dd3e4'; x.font = `800 26px ${FONT}`; x.fillText('SPLIT · 1/100 s', cw / 2, ch * 0.62);
-    x.fillStyle = '#cfd8e2'; x.font = `700 20px ${FONT}`; x.fillText('MODE', cw / 2, ch * 0.92);
-  });
-  face.mesh.material.transparent = true; face.mesh.position.set(0, -0.1, Z1 + 0.01); F.add(face.mesh);
-  const scr = screen(4.4, 2.1, 512); scr.mesh.position.set(0, 0.95, Z1 + 0.02); F.add(scr.mesh);
+  const g = new THREE.Group(), SX = 0.985, SZ = 1.14, TOP = 1.6;
+  const prof = [[0.001, 0.02], [2.95, 0.02], [3.2, 0.13], [3.28, 0.38], [3.2, 0.72], [2.97, 1.1], [2.68, 1.42], [2.45, TOP], [0.001, TOP]];
+  const body = mesh(lathe(prof, 72), mat.make.physical({ color, roughness: 0.35, clearcoat: 0.45, clearcoatRoughness: 0.3 }));
+  body.scale.set(SX, 1, SZ); g.add(body);
 
-  const dark = mat.make.solid(toLinear('#2a3038'), 0.45), chrome = mat.chrome;
-  const btns = {};
-  const topBtn = (name, x, tilt, m) => {
-    const p = new THREE.Group(); p.position.set(x, 3.42, 0.92); p.rotation.z = tilt; F.add(p);
-    const collar = mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.5, 24), dark); collar.position.y = 0.2;
-    const push = mesh(lathe([[0.001, 0], [0.46, 0], [0.46, 0.55], [0.38, 0.68], [0.001, 0.7]], 24), m);
-    const b = new THREE.Group(); b.add(push); b.position.y = 0.38; p.add(collar, b);
-    btns[name] = { obj: b, rest: 0.38, travel: 0.22 };
+  // the face on the flat crown, top toward -z (face y is -z)
+  const F = new THREE.Group(); F.position.y = TOP; F.rotation.x = -Math.PI / 2; g.add(F);
+  const face = printedPanel(mat, 3.8, 4.5, 512, (x, cw, ch) => {
+    x.fillStyle = '#2a3038'; roundRect(x, 0, 0, cw, ch, 130); x.fill();
+    x.fillStyle = '#7dd3e4'; x.font = `800 24px ${FONT}`; x.textAlign = 'center'; x.fillText('SPLIT · 1/100 s', cw / 2, 46);
+    x.fillStyle = '#cfd8e2'; x.font = `700 21px ${FONT}`;
+    x.fillText('LAP/RESET', cw * 0.24, ch * 0.96); x.fillText('START/STOP', cw * 0.76, ch * 0.96); x.fillText('MODE', cw / 2, ch * 0.96);
+  });
+  face.mesh.material.transparent = true; face.mesh.position.z = 0.012; F.add(face.mesh);
+  const scr = screen(3.3, 1.5, 512); scr.mesh.position.set(0, 0.85, 0.03); F.add(scr.mesh);
+
+  const dark = mat.make.solid(toLinear('#2a3038'), 0.45), btns = {};
+  const button = (name, x, z, r, m) => {
+    const p = new THREE.Group(); p.position.set(x, TOP, z); g.add(p);
+    const collar = mesh(lathe([[r + 0.12, 0], [r + 0.14, 0.12], [r + 0.04, 0.18], [r + 0.04, 0.02]], 32), mat.chrome);
+    const cap = mesh(lathe([[0.001, 0], [r, 0], [r, 0.2], [r * 0.85, 0.3], [0.001, 0.34]], 32), m);
+    const b = new THREE.Group(); b.add(cap); b.position.y = 0.05; p.add(collar, b);
+    btns[name] = { obj: b, rest: 0.05, travel: 0.12, at: p };
   };
-  topBtn('start', 1.55, -0.32, chrome);
-  topBtn('lap', -1.55, 0.32, chrome);
-  const mode = new THREE.Group(); mode.position.set(0, -2.35, Z1); F.add(mode);
-  mode.add(mesh(new THREE.CylinderGeometry(0.42, 0.45, 0.24, 24), mat.make.solid(toLinear('#3c4550'), 0.4)).rotateX(Math.PI / 2));
-  mode.children[0].position.z = 0.1;
-  btns.mode = { obj: mode.children[0], rest: 0.1, travel: 0.08, axis: 'z' };
-  const lug = mesh(new THREE.TorusGeometry(0.42, 0.17, 10, 24), mat.make.solid(color, 0.4)); lug.position.set(0, 3.95, 0.92);
-  F.add(lug);
+  button('start', 0.98, 1.05, 0.5, mat.make.solid(toLinear('#f08a4b'), 0.4));
+  button('lap', -0.98, 1.05, 0.5, mat.make.solid(toLinear('#e6ebf0'), 0.4));
+  button('mode', 0, 1.1, 0.26, mat.make.solid(toLinear('#5b6b7d'), 0.4));
+
+  // lug at the top edge, a cord loop through it
+  const LZ = -3.27 * SZ - 0.18;
+  const lug = mesh(new THREE.TorusGeometry(0.38, 0.15, 10, 24), mat.make.physical({ color, roughness: 0.35, clearcoat: 0.45 }));
+  lug.rotation.y = Math.PI / 2; lug.position.set(0, 0.5, LZ); g.add(lug);
+  const cord = new THREE.CatmullRomCurve3([V3(0, 0.55, LZ - 0.05), V3(0.35, 0.2, LZ - 1.0), V3(0.9, 0.11, LZ - 2.6), V3(0.7, 0.11, LZ - 4.6), V3(0, 0.11, LZ - 5.3), V3(-0.7, 0.11, LZ - 4.6), V3(-0.9, 0.11, LZ - 2.6), V3(-0.35, 0.2, LZ - 1.0)], true, 'centripetal');
+  g.add(mesh(new THREE.TubeGeometry(cord, 120, 0.08, 8, true), mat.make.solid(toLinear('#2f4a6b'), 0.7)));
+  const bead = mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.5, 14), dark); bead.rotation.x = Math.PI / 2 - 0.15; bead.position.set(0, 0.22, LZ - 1.0); g.add(bead);
 
   let t = 0, lap = false;
   const draw = () => {
@@ -213,18 +217,16 @@ export function makeStopwatch(mat, { color = toLinear('#5fb3c9') } = {}) {
     lcd(scr, big, h ? '8:88:88' : '88:88', { size: 0.5, right: 0.78, base: 0.78, top: [['CHR', 0.05], ...(lap ? [['LAP', 0.3]] : [])] });
     if (!h) { const x = scr.ctx; x.font = `700 ${Math.round(scr.ch * 0.3)}px ${MONO}`; x.textAlign = 'left'; x.fillStyle = '#1d2617'; x.fillText(p2(hh), scr.cw * 0.8, scr.ch * 0.78); scr.tex.needsUpdate = true; }
   };
+  const tipOf = (b) => b.at.position.clone().add(V3(0, 0.4, 0));
+  g.updateMatrixWorld(true);
   const api = {
     group: g, buttons: btns, time: 0,
-    anchors: {
-      screen: V3(0, Z1 + 0.05, -0.95), mode: V3(0, Z1 + 0.25, 2.35),
-      start: V3(1.75, 1.0, -4.0), lap: V3(-1.75, 1.0, -4.0), end: V3(0, 0.92, -4.2),
-    },
+    anchors: { screen: V3(0, TOP + 0.05, -0.85), mode: tipOf(btns.mode), start: tipOf(btns.start), lap: tipOf(btns.lap), end: V3(0, 0.5, LZ) },
     setTime(s) { t = s; this.time = s; draw(); return this; },
     setLap(v) { lap = !!v; draw(); return this; },
     setPress(name, k) {
       const b = btns[name]; if (!b) return this;
-      const v = b.rest - b.travel * clamp(k);
-      if (b.axis === 'z') b.obj.position.z = v; else b.obj.position.y = v;
+      b.obj.position.y = b.rest - b.travel * clamp(k);
       return this;
     },
   };

@@ -200,8 +200,8 @@ export function makeGlassTubing(mat, { od = 0.6, wall = 0.1, length = 12, bend =
 
 /* ----- round-bottom flask and cork ring ----- */
 
-// bulb outer radius, neck length below the joint, wall
-const ROUND = { 50: [2.55, 1.4, 0.11], 100: [3.2, 1.7, 0.12], 250: [4.25, 2.0, 0.13], 500: [5.25, 2.4, 0.15] };
+// bulb outer radius, neck length below the joint, wall. 250 mL 24/40: 82-83 mm bulb, 137-140 mm tall
+const ROUND = { 50: [2.55, 1.2, 0.11], 100: [3.2, 1.3, 0.12], 250: [4.15, 1.5, 0.13], 500: [5.2, 1.8, 0.15] };
 // standard-taper sockets: top inner diameter, ground length, neck tube outer radius (cm)
 const JOINT = { '14/20': [1.4, 2.0, 0.8], '19/22': [1.9, 2.2, 1.0], '24/40': [2.4, 4.0, 1.25] };
 
@@ -354,6 +354,8 @@ export function makeSeparatoryFunnel(mat, { cap = 125, lowerColor = WATER, upper
       const l1 = lower.levelAt(lo), l2 = lower.levelAt(lo + up);
       lower.setBase(0); lower.setLevel(l1);
       upper.setBase(l1); upper.setLevel(l2);
+      // two liquids meet without a visible surface: the lower cap would show as a pale band through the upper
+      if (lower.cap && up > 0) lower.cap.visible = false;
       return api;
     },
     /** 0 closed: the key lies across the stem; 1 open: the key, and the bore, in line with it. */
@@ -414,29 +416,34 @@ export function makeStopper(mat, { number = 6, holes = 0, color = '#b5453a' } = 
 
 /* ----- boiling chips ----- */
 
-/** Porous ceramic boiling chips, 2 to 4 mm, instanced: a small heap (pile) or scattered. setCount(n)
+/** Boiling chips, 2 to 4 mm, instanced: kind 'ceramic' (porous grey alumina, white flecks and dark
+ *  pores) or 'carbide' (black silicon carbide, glinting). A small heap (pile) or scattered. setCount(n)
  *  shows the first n. Origin at the centre of the heap on the floor. anchors center. */
-export function makeBoilingChips(mat, { count = 14, pile = true, seed = 3 } = {}) {
+export function makeBoilingChips(mat, { count = 14, pile = true, seed = 3, kind = 'ceramic' } = {}) {
+  const sic = kind === 'carbide';
   const rnd = seeded(seed), max = 60;
   const geo = new THREE.IcosahedronGeometry(1, 1);
   const pp = geo.attributes.position, jit = new Map();
   for (let i = 0; i < pp.count; i++) {
     const k = `${pp.getX(i).toFixed(3)},${pp.getY(i).toFixed(3)},${pp.getZ(i).toFixed(3)}`;
-    if (!jit.has(k)) jit.set(k, 0.7 + rnd() * 0.45);
+    if (!jit.has(k)) jit.set(k, 0.62 + rnd() * 0.55);
     const s = jit.get(k);
     pp.setXYZ(i, pp.getX(i) * s, pp.getY(i) * s * 0.7, pp.getZ(i) * s);
   }
   geo.computeVertexNormals();
-  const tex = texCache('boiling-chips', () => {
+  const tex = texCache(sic ? 'boiling-chips-sic' : 'boiling-chips', () => {
     const c = makeCanvas(128, 128), x = c.getContext('2d'), r = seeded(9);
     x.fillStyle = '#ffffff'; x.fillRect(0, 0, 128, 128);
-    for (let i = 0; i < 900; i++) { x.fillStyle = `rgba(90,94,100,${0.06 + r() * 0.22})`; x.beginPath(); x.arc(r() * 128, r() * 128, 0.4 + r() * 1.0, 0, Math.PI * 2); x.fill(); }
+    for (let i = 0; i < 130; i++) { x.fillStyle = sic ? `rgba(190,200,215,${0.3 + r() * 0.5})` : `rgba(255,255,255,${0.5 + r() * 0.5})`; x.fillRect(r() * 128, r() * 128, 1 + r() * 2, 1 + r() * 2); }
+    for (let i = 0; i < 480; i++) { x.fillStyle = `rgba(36,38,42,${0.25 + r() * 0.45})`; x.beginPath(); x.arc(r() * 128, r() * 128, 0.5 + r() * 1.5, 0, Math.PI * 2); x.fill(); }
     return canvasTex(c);
   });
-  const m = new THREE.InstancedMesh(geo, mat.make.standard({ color: 0xffffff, map: tex, roughness: 1, flatShading: true }), max);
+  const m = new THREE.InstancedMesh(geo, mat.make.standard(sic
+    ? { color: 0xffffff, map: tex, roughness: 0.45, metalness: 0.35, flatShading: true }
+    : { color: 0xffffff, map: tex, roughness: 0.95, flatShading: true }), max);
   m.castShadow = true; m.receiveShadow = true;
   const o = new THREE.Object3D(), col = new THREE.Color();
-  const greys = ['#ecebe6', '#d9d8d2', '#c3c6ca', '#a9adb3', '#e4e1d8'].map((h) => toLinear(h));
+  const tones = (sic ? ['#3b3f46', '#2f3238', '#454a52', '#35383e'] : ['#9a9c9f', '#85898e', '#a9a7a1', '#767a80', '#8f9294']).map((h) => toLinear(h));
   for (let i = 0; i < max; i++) {
     const s = 0.1 + rnd() * 0.09, a = i * 2.39996, d = pile ? 0.17 * Math.sqrt(i + 0.5) : 0.9 * Math.sqrt(i + 0.5) + rnd() * 0.4;
     const layer = pile ? Math.max(0, 0.55 - d) * 0.6 : 0;
@@ -445,12 +452,12 @@ export function makeBoilingChips(mat, { count = 14, pile = true, seed = 3 } = {}
     o.scale.set(s * (0.8 + rnd() * 0.5), s, s * (0.8 + rnd() * 0.5));
     o.updateMatrix();
     m.setMatrixAt(i, o.matrix);
-    m.setColorAt(i, col.set(greys[i % greys.length]));
+    m.setColorAt(i, col.set(tones[i % tones.length]));
   }
   const g = new THREE.Group();
   g.add(m);
   const api = {
-    group: g, mesh: m, count: 0,
+    group: g, mesh: m, count: 0, kind,
     anchors: { center: V3(0, Y0, 0) },
     setCount(n) { api.count = m.count = clamp(Math.round(n), 0, max); },
   };

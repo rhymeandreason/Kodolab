@@ -2,7 +2,7 @@
  * litmus paper in its vial and a single strip.
  *
  *   const pp = makePipettePump(mat, { size: 10 });  pp.setWheel(0.6);  pp.setRelease(1);
- *   const tp = makeTransferPipette(mat, { size: 3 });  tp.setVolume(0.75);  tp.setSqueeze(1);
+ *   const tp = makeTransferPipette(mat);  tp.setVolume(0.75);  tp.setSqueeze(1);
  *   const v = makeLitmusVial(mat, { color: 'red' });  v.setCap(1);
  *   const s = makeLitmusStrip(mat, { color: 'red' });  s.setWet(1);           // red turns blue (base)
  *   s.setWet(1, 'acid');                                                      // red stays red, wet
@@ -95,20 +95,24 @@ export function makePipettePump(mat, { size = 10, color } = {}) {
   return api;
 }
 
+/* Samco graduated transfer pipettes (Thermo Scientific): 222 large bulb, 15.5 cm, stem 4.6 mm OD,
+ * bulb draw 3.5 mL; 212 small bulb, 14.0 cm, stem 4.7 mm OD, bulb draw 2.1 mL. Both marked 0.25 to
+ * 1 mL in 0.25 on the stem. The bulb is sized so stem plus bulb holds the listed total (5.8, 3.9 mL). */
 const TRANSFER = {
-  3: { stem: 11.6, so: 0.3, tip: 0.11, bulb: 0.76, blen: 3.6, ticks: [0.25, 0.5, 0.75, 1.0], labels: [0.5, 1], draw: 3 },
-  1: { stem: 11.2, so: 0.24, tip: 0.09, bulb: 0.56, blen: 2.8, ticks: [0.1, 0.2, 0.3, 0.4, 0.5], labels: [0.1, 0.2, 0.3, 0.4, 0.5], draw: 1 },
+  large: { stem: 11.3, so: 0.23, tip: 0.1, bulb: 0.8, blen: 3.9, draw: 3.5, name: '3.5 mL' },
+  small: { stem: 10.5, so: 0.235, tip: 0.1, bulb: 0.68, blen: 3.2, draw: 2.1, name: '2 mL' },
 };
+const T_MARKS = [0.25, 0.5, 0.75, 1];
 
-/** Graduated transfer pipette, polyethylene, 3 mL (default, 15.5 cm, marked to 1 mL in 0.25) or
- *  1 mL (14 cm, marked to 0.5 mL in 0.1): one moulded piece, a long stem tapering to the tip, raised
- *  graduation rings with their numbers on it, and the bulb. Origin at the tip, bulb up +y.
- *  setVolume(mL)    liquid drawn up from the tip, to the bulb's draw (3 or 1 mL); liquid is core/liquid.js
+/** Graduated transfer pipette, polyethylene, after the Samco ones: size 'large' (default, 15.5 cm,
+ *  3.5 mL bulb draw) or 'small' (14 cm, 2.1 mL). One moulded piece: a long stem tapering to the tip,
+ *  raised rings at 0.25, 0.5, 0.75 and 1 mL with their numbers, and the bulb. Origin at the tip, bulb up +y.
+ *  setVolume(mL)    liquid drawn up from the tip, to the bulb draw; liquid is core/liquid.js
  *  setColor(c)      the liquid's colour
  *  setSqueeze(0..1) dents the bulb between finger and thumb
  *  anchors          tip, end (bulb top) */
-export function makeTransferPipette(mat, { size = 3, color = toLinear('#4f9fd8') } = {}) {
-  const P = TRANSFER[size] || TRANSFER[3], g = new THREE.Group(), S = P.stem, so = P.so, B = P.bulb, BL = P.blen, W = 0.055;
+export function makeTransferPipette(mat, { size = 'large', color = toLinear('#4f9fd8') } = {}) {
+  const P = TRANSFER[size] || TRANSFER.large, g = new THREE.Group(), S = P.stem, so = P.so, B = P.bulb, BL = P.blen, W = 0.04;
   const stemOut = [[P.tip, 0], [P.tip + 0.02, 0.3], [so * 0.65, 1.2], [so, 2.4], [so, S], [so + 0.03, S + 0.3]];
   const bulbOut = [[so + 0.03, 0], [B * 0.72, 0.4], [B * 0.95, 1.0], [B, BL * 0.5], [B * 0.95, BL * 0.78], [B * 0.68, BL * 0.93], [B * 0.32, BL * 0.99], [0.001, BL]];
   const pe = mat.make.plastic({ color: '#e9eff3', opacity: 0.2, roughness: 0.3 });
@@ -124,19 +128,19 @@ export function makeTransferPipette(mat, { size = 3, color = toLinear('#4f9fd8')
   // raised rings at each mark and embossed numbers beside them; heights from the wall's volume
   const ring = mat.make.plastic({ color: '#dfe6ea', opacity: 0.7, roughness: 0.3 });
   const yAt = (v) => liquid.floor + liquid.levelAt(v);
-  P.ticks.forEach((v) => {
-    const major = P.labels.includes(v), arc = major ? 1.5 : 0.9;
+  T_MARKS.forEach((v) => {
+    const major = v === 0.5 || v === 1, arc = major ? 1.5 : 1.0;
     const t = mesh(new THREE.TorusGeometry(so + 0.004, 0.016, 4, 18, arc), ring, { cast: false });
     t.rotation.set(Math.PI / 2, 0, Math.PI / 2 - arc / 2); t.position.y = yAt(v); t.renderOrder = 4; g.add(t);
   });
-  const ly0 = yAt(P.ticks[0]) - 0.6, ly1 = yAt(P.ticks[P.ticks.length - 1]) + 1.2;
+  const ly0 = yAt(T_MARKS[0]) - 0.6, ly1 = yAt(1) + 1.2;
   g.add(wrapLabel({
     rTop: so + 0.012, rBot: so + 0.012, y0: ly0, y1: ly1, arc: 2.2, center: 1.35, w: 128, order: 5,
     draw: (x, w, h) => {
       x.clearRect(0, 0, w, h); x.fillStyle = 'rgba(84,98,112,0.9)'; x.textAlign = 'left'; x.textBaseline = 'middle';
       x.font = `800 ${Math.round(w * 0.5)}px ${FONT}`;
       const py = (y) => ((ly1 - y) / (ly1 - ly0)) * h;
-      P.labels.forEach((v) => x.fillText(v < 1 ? String(v).replace(/^0/, '') : String(v), 8, py(yAt(v))));
+      T_MARKS.forEach((v) => x.fillText(v < 1 ? String(v).replace(/^0/, '') : String(v), 8, py(yAt(v))));
       x.font = `700 ${Math.round(w * 0.3)}px ${FONT}`; x.fillText('mL', 8, py(ly1 - 0.45));
     },
   }));

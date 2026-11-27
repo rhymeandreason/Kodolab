@@ -372,59 +372,54 @@ function notebookPage(side, date, n) {
   x.beginPath(); x.moveTo(L + 1.2 * cm, 1.25 * cm); x.lineTo(R - 5.6 * cm, 1.25 * cm); x.moveTo(R - 3.9 * cm, 1.25 * cm); x.lineTo(R, 1.25 * cm); x.stroke();
   x.fillText('Witnessed by', L, B + 1.0 * cm); x.fillText('Page ' + n, R - 2.2 * cm, B + 1.0 * cm);
   x.beginPath(); x.moveTo(L + 2.8 * cm, B + 1.05 * cm); x.lineTo(L + 9 * cm, B + 1.05 * cm); x.stroke();
-  const INK = '#1f3f8f', PENCIL = 'rgba(70,70,78,0.85)';
-  const hand = (txt, gx, gy, { size = 0.5, color = INK, rot = -0.008, weight = 400 } = {}) => {
-    x.save(); x.translate(L + gx * q, T + gy * q); x.rotate(rot); x.fillStyle = color;
-    x.font = `${weight} ${size * cm}px ${HAND}`; x.fillText(txt, 0, 0); x.restore();
+  const INK = '#0f2468', PENCIL = 'rgba(40,40,48,1)';
+  // big, heavy script so the entry reads from bench distance: fill, then trace the same glyphs
+  const hand = (txt, gx, gy, { size = 1.0, color = INK, rot = -0.008, weight = 700 } = {}) => {
+    x.save(); x.translate(L + gx * q, T + gy * q); x.rotate(rot); x.fillStyle = color; x.strokeStyle = color; x.lineWidth = size * cm * 0.09;
+    x.font = `${weight} ${size * cm}px ${HAND}`; x.fillText(txt, 0, 0); x.strokeText(txt, 0, 0); x.restore();
   };
   if (side === 'left') {
-    hand('Onion root tip mitosis', 2.6 * 2, -3.2, { size: 0.55, rot: -0.004 });
-    hand(date, 31.2, -3.2, { size: 0.5, rot: 0 });
-    hand('Aim: count cells in each stage of mitosis', 1, 3);
-    hand('Root tips fixed in 1 M HCl, 60 °C, 5 min.', 1, 5, { color: PENCIL });
-    hand('Squashed, stained with toluidine blue.', 1, 7, { color: PENCIL });
-    hand('Counted 3 fields at 400x.', 1, 9, { color: PENCIL });
+    hand('Mitosis: onion root tip', 2.6, -3.2, { size: 0.72, rot: -0.004 });
+    hand(date, 30.6, -3.2, { size: 0.6, rot: 0 });
+    hand('3 fields at 400x', 1, 4.5, { color: PENCIL });
     const rows = [['Stage', 'Cells', '%'], ['Interphase', 142, 79], ['Prophase', 21, 12], ['Metaphase', 6, 3], ['Anaphase', 4, 2], ['Telophase', 7, 4], ['Total', 180, 100]];
-    const tx = 2, ty = 12, cw = [11, 6, 5];
-    x.strokeStyle = INK; x.lineWidth = 2;
-    const X = (k) => L + (tx + cw.slice(0, k).reduce((a, b) => a + b, 0)) * q;
+    const tx = 1, ty = 7.5, rh = 4, cw = [17, 10, 9];
+    x.strokeStyle = INK; x.lineWidth = 4.5;
+    const X = (k) => L + (tx + cw.slice(0, k).reduce((u, v) => u + v, 0)) * q;
     x.beginPath();
-    for (let r = 0; r <= rows.length; r++) { if (r === 0 || r === 1 || r === rows.length - 1 || r === rows.length) { x.moveTo(X(0), T + (ty + r * 2) * q); x.lineTo(X(3), T + (ty + r * 2) * q + (r % 2 ? 1 : -1)); } }
-    for (let k = 0; k <= 3; k++) { x.moveTo(X(k), T + ty * q); x.lineTo(X(k) + 1, T + (ty + rows.length * 2) * q); }
+    for (const r of [0, 1, rows.length - 1, rows.length]) { x.moveTo(X(0), T + (ty + r * rh) * q); x.lineTo(X(3), T + (ty + r * rh) * q + (r % 2 ? 2 : -2)); }
+    for (let k = 0; k <= 3; k++) { x.moveTo(X(k), T + ty * q); x.lineTo(X(k) + 2, T + (ty + rows.length * rh) * q); }
     x.stroke();
-    rows.forEach((row, r) => row.forEach((v, k) => hand(String(v), tx + cw.slice(0, k).reduce((a, b) => a + b, 0) + 0.6, ty + r * 2 + 1.5, { size: 0.45, weight: r === 0 ? 700 : 400, rot: -0.01 + 0.006 * ((r + k) % 3) })));
-    hand('Most cells are in interphase,', 1, 30);
-    hand('so it is the longest stage.', 1, 32);
-    hand('? does it change with root length', 1, 35, { color: PENCIL, size: 0.45 });
+    rows.forEach((row, r) => row.forEach((v, k) => hand(String(v), tx + cw.slice(0, k).reduce((u, w) => u + w, 0) + 0.8, ty + r * rh + 3, { size: 0.85, rot: -0.01 + 0.006 * ((r + k) % 3) })));
+    hand('Interphase is longest!', 1, 41.5);
   } else {
-    hand('Fig. 1  root tip cells, 400x', 1, 2, { color: INK, size: 0.5 });
-    // pencil sketch: a grid of brick-shaped cells, nuclei, one metaphase and one anaphase cell
-    x.strokeStyle = PENCIL; x.lineWidth = 2.2; x.lineCap = 'round';
-    const ox = L + 3 * q, oy = T + 5 * q, cwid = 5.2 * q, chgt = 3.6 * q, rnd = seeded(7);
-    const j = () => (rnd() - 0.5) * 4;
-    for (let r = 0; r < 4; r++) for (let k = 0; k < 6; k++) {
+    hand('Fig. 1  root tip, 400x', 1, 3.5);
+    // pencil sketch: brick-shaped cells with nuclei, one in metaphase and one in anaphase
+    x.strokeStyle = PENCIL; x.lineWidth = 4.5; x.lineCap = 'round';
+    const ox = L + 2 * q, oy = T + 6.5 * q, cwid = 7.6 * q, chgt = 5.2 * q, rnd = seeded(7);
+    const j = () => (rnd() - 0.5) * 5;
+    for (let r = 0; r < 3; r++) for (let k = 0; k < 4; k++) {
       const px = ox + k * cwid + (r % 2) * cwid * 0.3, py = oy + r * chgt;
       x.beginPath(); x.moveTo(px + j(), py + j()); x.lineTo(px + cwid + j(), py + j()); x.lineTo(px + cwid + j(), py + chgt + j()); x.lineTo(px + j(), py + chgt + j()); x.closePath(); x.stroke();
       const cx = px + cwid / 2, cy = py + chgt / 2;
-      if (r === 1 && k === 2) {
-        x.beginPath(); for (let m = -3; m <= 3; m++) { x.moveTo(cx + j() * 0.5, cy + m * 5); x.lineTo(cx + 6 + j() * 0.5, cy + m * 5 + 2); } x.stroke();
-      } else if (r === 2 && k === 4) {
-        x.beginPath(); for (let m = -2; m <= 2; m++) { x.moveTo(cx - 22, cy + m * 6); x.lineTo(cx - 14, cy + m * 6); x.moveTo(cx + 14, cy + m * 6); x.lineTo(cx + 22, cy + m * 6); } x.stroke();
+      if (r === 1 && k === 1) {
+        x.beginPath(); for (let m = -3; m <= 3; m++) { x.moveTo(cx - 3 + j() * 0.4, cy + m * 8); x.lineTo(cx + 7 + j() * 0.4, cy + m * 8 + 3); } x.stroke();
+      } else if (r === 2 && k === 2) {
+        x.beginPath(); for (let m = -2; m <= 2; m++) { x.moveTo(cx - 40, cy + m * 9); x.lineTo(cx - 26, cy + m * 9); x.moveTo(cx + 26, cy + m * 9); x.lineTo(cx + 40, cy + m * 9); } x.stroke();
       } else {
-        x.beginPath(); x.ellipse(cx + j(), cy + j(), 11, 9, rnd(), 0, Math.PI * 2); x.stroke();
-        x.fillStyle = 'rgba(70,70,78,0.35)'; x.fill();
+        x.beginPath(); x.ellipse(cx + j(), cy + j(), 18, 14, rnd(), 0, Math.PI * 2); x.stroke();
+        x.fillStyle = 'rgba(52,52,60,0.4)'; x.fill();
       }
     }
     const lab = (txt, fx, fy, gx, gy) => {
-      x.beginPath(); x.moveTo(fx, fy); x.lineTo(L + gx * q - 6, T + gy * q - 8); x.stroke();
-      hand(txt, gx, gy, { color: PENCIL, size: 0.42, rot: 0 });
+      x.beginPath(); x.moveTo(fx, fy); x.lineTo(L + gx * q + 20, T + gy * q - 26); x.stroke();
+      hand(txt, gx, gy, { color: PENCIL, size: 0.8, rot: 0 });
     };
-    lab('cell wall', ox + 6 * cwid, oy + 0.5 * chgt, 37, 6);
-    lab('nucleus', ox + 0.5 * cwid + 10, oy + 0.5 * chgt, 34, 3);
-    lab('metaphase', ox + 2.5 * cwid + 8, oy + 1.5 * chgt, 34, 22.5);
-    lab('anaphase', ox + 4.8 * cwid + 22, oy + 2.5 * chgt, 34, 25.5);
-    hand('Dividing cells sit just behind the root cap.', 1, 29, { size: 0.47 });
-    hand('Next: repeat with tips 1 cm vs 2 cm long.', 1, 31, { size: 0.47, color: PENCIL });
+    lab('nucleus', ox + 0.5 * cwid, oy + 0.5 * chgt + 14, 1, 26);
+    lab('metaphase', ox + 1.8 * cwid, oy + 1.5 * chgt + 24, 11, 26);
+    lab('anaphase', ox + 2.9 * cwid + 36, oy + 2.5 * chgt + 18, 24, 26);
+    hand('Dividing cells sit', 1, 35);
+    hand('behind the root cap.', 1, 39.5);
   }
   return canvasTex(c);
 }

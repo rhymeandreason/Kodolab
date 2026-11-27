@@ -67,10 +67,11 @@ function mark(r0, r1, y0, y1, text, center = 0) {
 
 /* ----- crucible ----- */
 
-// medium-form porcelain crucibles: rim outer radius, base outer radius, height, wall (cm)
-const CRUCIBLE = { 15: [1.8, 1.0, 3.5, 0.2], 30: [2.25, 1.25, 4.3, 0.24] };
+// CoorsTek high-form crucibles (15 mL: 35 x 28-29 mm, 30 mL 66108: 40 x 36 mm): rim outer radius,
+// base outer radius, height, wall (cm)
+const CRUCIBLE = { 15: [1.75, 1.0, 2.9, 0.18], 30: [2.0, 1.3, 3.6, 0.2] };
 
-/** Medium-form porcelain crucible, size 15 or 30 mL, with its lid. setLid(0..1) lifts the lid and
+/** High-form porcelain crucible, size 15 or 30 mL, with its lid. setLid(0..1) lifts the lid and
  *  tilts it off the rim; setFill(0..1) a powder up to that fraction of the depth, setFillColor(hex).
  *  outerR(y) is the outer radius at local y (makeClayTriangle's seat uses it). anchors top, floor, center. */
 export function makeCrucible(mat, { size = 15, lid = 0, fill = 0, fillColor = '#4b8fdc' } = {}) {
@@ -191,8 +192,9 @@ export function makeClayTriangle(mat, { ring = 5, tube = 4.6 } = {}) {
 
 /* ----- evaporating dish ----- */
 
-// rim outer radius, height, foot radius, wall (cm); capacity about 35 and 170 mL
-const DISH = { 60: [3.0, 2.2, 1.15, 0.2], 100: [5.0, 3.6, 1.9, 0.26] };
+// CoorsTek 66196 (60 x 24 mm, 35 mL) and 66201 (100 x 40 mm, 150 mL): rim outer radius, height,
+// foot radius, wall (cm)
+const DISH = { 60: [3.0, 2.4, 1.15, 0.2], 100: [5.0, 4.0, 1.9, 0.26] };
 
 /** Round-form evaporating dish with a pour spout (+x), size 60 or 100 mm across the rim.
  *  Glazed except the foot ring. liquid (core/liquid.js); anchors top, floor, spout. */
@@ -238,12 +240,12 @@ export function makeEvaporatingDish(mat, { size = 60, liquidColor = WATER } = {}
 /* ----- Büchner funnel ----- */
 
 /** Ring-and-spoke drilling: holes on concentric circles `pitch` apart, as Coors and Haldenwanger drill them. */
-function perforatedPlate(R, thick, holeR, pitch) {
+function perforatedPlate(R, drilled, thick, holeR, pitch) {
   const shape = new THREE.Shape();
   shape.absarc(0, 0, R, 0, Math.PI * 2, false);
   const hole = (x, y) => { const h = new THREE.Path(); h.absarc(x, y, holeR, 0, Math.PI * 2, true); shape.holes.push(h); };
   hole(0, 0);
-  for (let k = 1; k * pitch < R - 0.35; k++) {
+  for (let k = 1; k * pitch <= drilled; k++) {
     const rr = k * pitch, n = Math.round(2 * Math.PI * rr / pitch), off = (k % 2) * Math.PI / n;
     for (let j = 0; j < n; j++) { const a = off + j * 2 * Math.PI / n; hole(Math.cos(a) * rr, Math.sin(a) * rr); }
   }
@@ -252,6 +254,9 @@ function perforatedPlate(R, thick, holeR, pitch) {
   return geo;
 }
 
+// CoorsTek 66240 / 66242 / 66243 by filter paper (mm): plate diameter, overall height (cm), bowl mL
+const BUCHNER = { 55: [5.6, 12, 70], 70: [8.3, 13, 120], 90: [10.0, 15, 240] };
+
 /** Porcelain Büchner funnel for `size` mm filter paper (55, 70, 90), its perforated plate drilled
  *  in rings, on a rubber filter-adapter cone round the stem. paper: a filter paper disk on the plate
  *  (setPaper). liquid fills the bowl above the plate. Origin at the stem tip. seatY(r) is the local
@@ -259,9 +264,9 @@ function perforatedPlate(R, thick, holeR, pitch) {
  *  mount does this). anchors top (rim centre), floor (top of the plate), tip, seat (the cone's mid). */
 export function makeBuchnerFunnel(mat, { size = 90, paper = true, adapter = true, adapterColor = '#b5453a', liquidColor = WATER } = {}) {
   if (![55, 70, 90].includes(size)) size = 90;
-  const P = size / 10, Ri = P / 2 + 0.1, w = 0.45 + P * 0.02, Ro = Ri + w;
-  const stemR = 0.6 + P * 0.03, boreR = stemR - 0.22, stemL = 4.5 + P * 0.25;
-  const coneH = 0.32 * P, chamber = 1.0 + P * 0.06, above = 0.55 * P, thick = 0.35;
+  const [plateD, T, mL] = BUCHNER[size], P = size / 10, Ri = plateD / 2, w = 0.45 + P * 0.02, Ro = Ri + w;
+  const stemR = 0.6 + P * 0.03, boreR = stemR - 0.22, thick = 0.35;
+  const above = mL / (Math.PI * Ri * Ri), chamber = 0.07 * T, coneH = 0.17 * T, stemL = T - above - thick - chamber - coneH;
   const yCone = stemL, yBody = yCone + coneH, yPlate = yBody + chamber, yTop = yPlate + thick + above;
   const g = new THREE.Group(), gl = glaze(mat);
   const outer = rounded([[boreR + 0.05, 0], [stemR, 0.12], [stemR, yCone], [Ro, yBody], [Ro, yTop - 0.1]], [0, 0, 0.6, 0.9]);
@@ -269,7 +274,7 @@ export function makeBuchnerFunnel(mat, { size = 90, paper = true, adapter = true
   const inner = rounded([[Ri, yTop], [Ri, yBody + 0.05], [boreR, yCone + 0.2], [boreR, 0.08], [boreR + 0.05, 0]], [0, 0.5, 0.4, 0]);
   // stem tip is cut square and left bare; the rest is glazed
   g.add(mesh(lathe([...outer, ...lip.slice(1), ...inner.slice(1)], 80), gl));
-  const plate = mesh(perforatedPlate(Ri + 0.05, thick, 0.075, 0.5), gl);
+  const plate = mesh(perforatedPlate(Ri + 0.05, P / 2 - 0.6, thick, 0.075, 0.5), gl);
   plate.position.y = yPlate;
   g.add(plate);
   g.add(mark(Ro + 0.005, Ro + 0.005, yTop - 1.4, yTop - 0.7, `${size}`, 0.3));

@@ -3,7 +3,7 @@
  *
  *   const tray = makeDissectionTray(mat);  tray.pin(-6, 4);   // a T-pin pushed into the wax at (x, z)
  *   const set = makeCorkBorerSet(mat);  set.setSpread(1);      // nested on end -> laid out in a row
- *   const ds = makeDepressionSlide(mat);  ds.setDrop(0.8, 0x9fd3a0);
+ *   const ds = makeDepressionSlide(mat);  ds.setDrop(0.8);   // pond-water green by default
  *   const lp = makeLensPaper(mat);  lp.setPull(0.6);
  *   const oil = makeImmersionOil(mat);  oil.setCap(1);          // unscrewed, rod up with a drop on it
  *
@@ -141,30 +141,40 @@ function borerNumber(n) {
   return canvasTex(c);
 }
 
-/** One brass cork borer: a thin tube 11 cm long, sharpened to an edge on the outside at the bottom,
- *  a turned knob on top with a cross handle through it, the size number stamped on the knob.
- *  size: No. 1 to 12 (BORER_SIZES). Origin at the cutting edge; anchors.tip, top. */
+/** One brass cork borer: a thin tube sharpened to an edge on the outside at the bottom, a collar ring on
+ *  top with a cross handle brazed to its sides, the size number stamped on the collar. The collar is
+ *  open, so the next size down slides through it; smaller sizes are longer (0.95 cm a size), so a nested
+ *  set stands with every collar above the last. size: No. 1 to 12 (BORER_SIZES). pusher: the solid rod
+ *  with a closed knob. Origin at the cutting edge; anchors.tip, top. */
 export function makeCorkBorer(mat, { size = 4, pusher = false } = {}) {
   const g = new THREE.Group();
   const brass = brassMat(mat);
-  const od = (BORER_SIZES[size] || BORER_SIZES[4]) / 10, ro = pusher ? 0.17 : od / 2, ri = ro - 0.05, L = 11;
+  const od = (BORER_SIZES[size] || BORER_SIZES[4]) / 10, ro = pusher ? 0.17 : od / 2, ri = ro - 0.05;
+  const L = pusher ? 16 : Math.max(8, 11 + (6 - size) * 0.95);
   const tube = pusher
-    ? mesh(lathe([[0, 0.015], [ro - 0.03, 0.015], [ro, 0.05], [ro, L + 1], [0, L + 1]], 20), brass)
+    ? mesh(lathe([[0, 0.015], [ro - 0.03, 0.015], [ro, 0.05], [ro, L], [0, L]], 20), brass)
     : mesh(lathe([[ri + 0.004, 0.015], [ro, 0.42], [ro, L], [ri, L], [ri, 0.03], [ri + 0.004, 0.015]], 32), brass);
-  const top = pusher ? L + 1 : L;
-  const kr = Math.max(0.45, ro + 0.22), kh = 1.1;
-  const knob = mesh(lathe([[0, top - 0.25], [ro + 0.04, top - 0.25], [kr - 0.08, top - 0.05], [kr, top + 0.1], [kr, top + kh - 0.12], [kr - 0.1, top + kh], [0, top + kh]], 32), brass);
-  const barL = 2.6 + kr * 2;
-  const bar = mesh(new THREE.CapsuleGeometry(0.17, barL - 0.34, 4, 12), brass);
-  bar.rotation.z = Math.PI / 2; bar.position.y = top + kh * 0.45;
-  const stamp = new THREE.Mesh(new THREE.CircleGeometry(kr - 0.14, 24), mat.make.standard({ map: borerNumber(pusher ? 'P' : size), roughness: 0.4, metalness: 0.6 }));
-  stamp.rotation.x = -Math.PI / 2; stamp.position.y = top + kh + 0.012; stamp.userData.noSketch = true;
-  g.add(tube, knob, bar, stamp);
-  return { group: g, size, ro, ri, anchors: { tip: V3(0, 0, 0), top: V3(0, top + kh, 0) }, height: top + kh, knobR: kr, barR: 0.17 };
+  const kr = ro + 0.22, kh = 0.8, c0 = L - kh;
+  const collar = pusher
+    ? mesh(lathe([[0, c0 - 0.1], [ro + 0.02, c0 - 0.1], [kr, c0 + 0.08], [kr, L + 0.1], [kr - 0.1, L + 0.2], [0, L + 0.2]], 32), brass)
+    : mesh(lathe([[ri, c0 + 0.05], [ri, L + 0.02], [ri + 0.05, L + 0.06], [kr - 0.06, L + 0.06], [kr, L], [kr, c0 + 0.06], [kr - 0.06, c0], [ro + 0.01, c0]], 40), brass);
+  // cross handle: two arms on the collar's sides, 4.4 cm tip to tip plus the collar
+  const arm = 2.2 + size * 0.05, ar = 0.19, hy = c0 + kh * 0.5;
+  for (const sx of [-1, 1]) {
+    const m = mesh(new THREE.CapsuleGeometry(ar, arm - ar, 4, 12), brass);
+    m.rotation.z = Math.PI / 2; m.position.set(sx * (kr - 0.08 + arm / 2), hy, 0);
+    g.add(m);
+  }
+  const stamp = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.42), mat.make.standard({ map: borerNumber(pusher ? 'P' : size), roughness: 0.4, metalness: 0.6 }));
+  stamp.position.set(0, hy, kr + 0.012); stamp.userData.noSketch = true;
+  g.add(tube, collar, stamp);
+  const top = pusher ? L + 0.2 : L + 0.06;
+  return { group: g, size, ro, ri, length: L, anchors: { tip: V3(0, 0, 0), top: V3(0, top, 0) }, height: top, knobR: kr, barR: ar };
 }
 
-/** A nested set of brass cork borers, No. 1 to `count`, each knob resting on the next one out, and the
- *  solid pusher rod that clears a cut plug. setSpread(0..1): nested on end -> laid out in a row along x.
+/** A nested set of brass cork borers, No. 1 to `count`, tube in tube with the cutting edges together on
+ *  the bench, each collar a step above the next size out and each handle turned a little further round,
+ *  and the solid pusher rod lying beside them. setSpread(0..1): nested -> laid out in a row along x.
  *  borers[i] (smallest first), pusher. */
 export function makeCorkBorerSet(mat, { count = 6 } = {}) {
   const g = new THREE.Group();
@@ -175,16 +185,17 @@ export function makeCorkBorerSet(mat, { count = 6 } = {}) {
   const poses = all.map((b, i) => {
     const out = count - 1 - i;                     // 0 for the largest
     const nested = b === pusher
-      ? { p: V3(-4.5, b.knobR, -6), q: new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2, 0, 0)) }
-      : { p: V3(0, out * 1.3, 0), q: new THREE.Quaternion().setFromEuler(new THREE.Euler(0, out * 0.5, 0)) };
-    const x = -((all.length - 1) / 2) * 1.9 + i * 1.9;
-    const laid = { p: V3(x, b.knobR, -5.5), q: new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2, 0, 0)) };
+      ? { p: V3(-6, b.knobR, -7), q: new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2, 0, 0)) }
+      : { p: V3(0, 0, 0), q: new THREE.Quaternion().setFromEuler(new THREE.Euler(0, out * 0.42, 0)) };
+    // laid head to tail, so neighbours' handles sit at opposite ends and never cross
+    const x = -((all.length - 1) / 2) * 3 + i * 3, flip = i % 2 ? -1 : 1;
+    const laid = { p: V3(x, b.knobR, -8 * flip), q: new THREE.Quaternion().setFromEuler(new THREE.Euler(flip * Math.PI / 2, 0, 0)) };
     return { nested, laid };
   });
   all.forEach((b) => g.add(b.group));
   const api = {
     group: g, borers, pusher,
-    anchors: { top: V3(0, (count - 1) * 1.3 + borers[0].height, 0) },
+    anchors: { top: V3(0, borers[0].height, 0) },
     setSpread(k) {
       const s = smooth(clamp(k));
       all.forEach((b, i) => {
@@ -210,17 +221,23 @@ export function makeDepressionSlide(mat, { well = 1.6 } = {}) {
   // no hole: the ground well is the bowl below; a hole's wall would read as a glass ring
   const slabGeo = new THREE.ExtrudeGeometry(shape, { depth: T, bevelEnabled: false, curveSegments: 40 });
   slabGeo.rotateX(-Math.PI / 2); slabGeo.translate(0, y0, 0);
-  const slab = mesh(slabGeo, mat.make.glass({ color: '#e4f2fb', opacity: 0.4 }), { cast: false });
+  const slab = mesh(slabGeo, mat.make.glass({ color: '#d8ecf6', opacity: 0.5 }), { cast: false });
   slab.renderOrder = 3;
   const bowlPts = [];
   for (let i = 0; i <= 16; i++) { const r = (i / 16) * a; bowlPts.push([r, y0 + T - h + (Rs - Math.sqrt(Rs * Rs - r * r))]); }
-  const bowl = mesh(lathe(bowlPts, 48), mat.make.physical({ color: toLinear('#eef3f6'), roughness: 0.75, transparent: true, opacity: 0.5, depthWrite: false }), { cast: false });
+  // ground glass: matte white, greyer toward the rim where the grinding meets the polished top
+  const gc = makeCanvas(8, 128), gx = gc.getContext('2d'), grd = gx.createLinearGradient(0, 128, 0, 0);
+  grd.addColorStop(0, '#f8fafb'); grd.addColorStop(0.7, '#eef2f4'); grd.addColorStop(0.93, '#c9d3da'); grd.addColorStop(1, '#aebbc5');
+  gx.fillStyle = grd; gx.fillRect(0, 0, 8, 128);
+  const bowl = mesh(lathe(bowlPts, 64), mat.make.physical({ map: canvasTex(gc), roughness: 0.85, transparent: true, opacity: 0.82, depthWrite: false, side: THREE.DoubleSide }), { cast: false });
   bowl.renderOrder = 0.5;   // under the drop, so it draws before it
-  g.add(slab, bowl);
+  const rim = mesh(new THREE.TorusGeometry(a, 0.012, 6, 64), mat.glassEdge, { cast: false });
+  rim.rotation.x = Math.PI / 2; rim.position.y = y0 + T; rim.renderOrder = 4;
+  g.add(slab, bowl, rim);
 
-  let dropColor = 0x9fd6c0;
-  const drop = mesh(new THREE.BufferGeometry(), live(mat.make.liquid(dropColor, 0.65, { roughness: 0.04, clearcoat: 1 })), { cast: false });
-  drop.renderOrder = 1; drop.visible = false;
+  let dropColor = 0x4fae7f;
+  const drop = mesh(new THREE.BufferGeometry(), live(mat.make.liquid(dropColor, 0.8, { roughness: 0.03, clearcoat: 1, envMapIntensity: 1.6 })), { cast: false });
+  drop.renderOrder = 4.5; drop.visible = false;   // it domes above the slab's top face, so it draws after the glass
   g.add(drop);
   const yAt = (r) => y0 + T - h + (Rs - Math.sqrt(Rs * Rs - r * r));
   return {
@@ -234,7 +251,7 @@ export function makeDepressionSlide(mat, { well = 1.6 } = {}) {
       if (!drop.visible) return;
       const fill = Math.min(1, k / 0.6), level = y0 + T - h + h * fill + 0.002;
       const rl = Math.min(a, Math.sqrt(Math.max(0, Rs * Rs - (Rs - (level - (y0 + T - h))) ** 2)));
-      const dome = k > 0.6 ? ((k - 0.6) / 0.4) * 0.16 : 0.004;
+      const dome = k > 0.6 ? ((k - 0.6) / 0.4) * 0.22 : 0.004;
       const pts = [[0, y0 + T - h + 0.004]];
       for (let i = 1; i <= 10; i++) { const r = (i / 10) * rl; pts.push([r, yAt(r) + 0.004]); }
       for (let i = 1; i <= 10; i++) { const u = i / 10, r = rl * Math.cos(u * Math.PI / 2); pts.push([Math.max(0, r), level + dome * Math.sin(u * Math.PI / 2)]); }
