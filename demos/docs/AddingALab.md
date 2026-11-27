@@ -155,26 +155,14 @@ Its text is `intro` in `text.js`, built by `page.js` before any module loads, so
 
 ## 8. Props
 
-Reuse first: `lab/props.html` searches the catalog (`/`) and shows every prop as a tile (`G`), then one at a time with its sliders (`props.html#<key>`); `lab/gallery.html` puts them all on one bench. **For a prop's call, origin, anchors and state setters, read its entry in `props/catalog.js`, not its source**; `lab/PropsWishlist.md` is what to build next, and how. A new prop:
-
-1. goes in its category file in `lab/props/`, even if only this lab uses it, so the next lab finds it. Start a new file when one passes about 300 lines
-2. is exported from `lab/lab.js`
-3. gets an entry in `props/catalog.js`, which both benches read
-4. follows `lab/README.md`'s "Prop conventions": units, origin, anchors, liquids, materials, draw order
-5. gets a thumbnail: `node tools/bake-prop-thumbs.js <key>` (sandbox off) writes `media/props/<key>.webp`, the prop alone on transparency at its catalog starting state. `props.html` shows it in the browser, and UI can use it. Re-bake when the prop's look or its catalog entry's starting state changes: nothing re-bakes on its own. Look at the image before committing
-
-A common ingredient gets one entry in `props/ingredients.js` in a colour no other uses, never a colour in the lab. Bigger machinery (a cell scene) stays in the lab's folder until a second lab needs it.
-
-**A setter that changes a material after creation paints every copy now drawing.** `ix.register` gives each mesh its own material copy, so a prop that keeps writing to the material it made stops changing on screen once it is clickable, frozen in whatever state it was registered in (Mendel's pods stayed dry, its leaves stayed yellow). Tag the material with `live()` and change it through `paint(root, m, fn)`, both in `props/shapes.js`.
-
-Rule: Lowest face at y ≥ 0.015 cm (0.03 for scaled-up props). Walls start on top of the floor, and inner parts are 0.04 cm narrower than the walls around them. This solves flickering when object is placed on a table.
+Reuse first: `lab/props.html` searches the catalog (`/`) and shows every prop as a tile (`G`); `lab/gallery.html` puts them all on one bench. A new or changed prop: `AddingAProp.md`, which ends at a catalog entry and a baked thumbnail. It goes in `lab/props/` even if only this lab uses it.
 
 ## 9. Check it
 
 * `?intro=0` skips the intro, `?speed=8` speeds up every animation, `?mode=watch` opens in Watch
 * at \~1440×900 and at phone width, in both modes, on every step with a side panel
 * back, jump ahead and scrub from every step: the bench must come back the same
-* `lab/gallery.html` after any prop change, since every lab shares the props, and the changed prop's thumbnail re-baked (§8)
+* `lab/gallery.html` after any prop change, since every lab shares the props, and the changed prop's thumbnail re-baked (`AddingAProp.md` §7)
 * load time: read `performance.getEntriesByType('navigation')[0].loadEventEnd` after a reload. On localhost a lab loads in about 2.5 s. If it takes much longer after the last file arrives, the lab's own code is blocking the page: profile it (Playwright plus CDP `Profiler`) and check what its worlds compute at build time
 * screenshots: headless Playwright (in `node_modules`, Chromium) renders a lab on the GPU at a true 1440×900 with rAF and tweens running. Launch with `--use-angle=metal --enable-gpu --ignore-gpu-blocklist`, reach each step with `page.evaluate(() => LAB.lesson.jumpTo(i))`, and run it with network access, since three.js and fonts come from a CDN. Since a step's pose is a function of `S` alone, setting an action's progress (`LAB.S.em = 0.5`) shows the middle of an animation, which is where things clip through each other; a few frames per action, from the step's camera and one from the side, go a long way
 * the built-in browser pane is for what the human should watch. Its tab is usually hidden: rAF does not run, the first screenshot after a change is often stale (take two), camera glides need `stage.focus(view, 0)`, and `window.__noLiveReload = true` stops reloads while other agents save. Have the human play it through in Safari
