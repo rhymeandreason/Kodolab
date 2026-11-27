@@ -137,7 +137,6 @@ export function makeAgarPlate(mat, { d, colonies = 0, streak = false, lawn = fal
     growth: 0, glow: 0, open: 0,
     /** 0 closed … 1 lid lifted 3 cm and tilted back. */
     setOpen(k) { this.open = k; lid.position.set(0, 3.1 * k, -3.1 * k); lid.rotation.x = -0.55 * k; return this; },
-    setLid(k) { return this.setOpen(k); }, // alias, removed after migration
     setGrowth(v) {
       this.growth = v;
       if (col) {

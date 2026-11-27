@@ -293,7 +293,7 @@ export function makeChromaTube(mat, { solvent = 1.2, liquidColor = 0xeef0d8 } = 
   cork.group.position.set(0, CORK.seat, 0);
   g.add(cork.group);
   return {
-    group: g, glass, liquid, cork, r, h, capacity: liquid.volumeAt(liquid.max), radius: ri, height: h,
+    group: g, glass, liquid, cork, capacity: liquid.volumeAt(liquid.max), radius: ri, outerRadius: r, height: h,
     anchors: { top: V3(0, h, 0), mouth: V3(0, h, 0), floor: V3(0, wall, 0), seat: V3(0, CORK.seat, 0) },
   };
 }
@@ -370,7 +370,7 @@ export function makeCoin(mat, { r = 1.2, t = 0.17 } = {}) {
     return d;
   };
   g.add(disc(y1 - lift, 'leaf', true), disc(y0 + lift, 'star', false));
-  return { group: g, r, t, anchors: { center: V3(0, y0 + t / 2, 0), top: V3(0, y1, 0) } };
+  return { group: g, radius: r, t, anchors: { center: V3(0, y0 + t / 2, 0), top: V3(0, y1, 0) } };
 }
 
 /* ------------------------------------------------------------------ ruler */

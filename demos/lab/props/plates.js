@@ -121,7 +121,6 @@ export function makeWellPlate(mat, { wells: n = 96, lid: lidOn = false } = {}) {
       lid.position.y = k * 4;
       return api;
     },
-    setLid(k) { return api.setOpen(1 - clamp(k)); }, // alias, removed after migration
   };
   api.setOpen(lidOn ? 0 : 1);
   return api;
@@ -190,7 +189,7 @@ function pcrCap(dome) {
  *  setOpen(0..1): 0 closed … 1 flipped open; open reads it. setVolume(µL, i) fills tube i (all when i is omitted),
  *  0 to 200 µL. liquids[i] are core/liquid.js liquids; tips[i], tops[i] are each tube's tip and rim
  *  centre (local); anchors top, floor, tip are tube 1's. */
-export function makePcrTube(mat, { strip = 1, cap, capShape = cap ?? 'flat', color = '#eef0e8', capColor = color, liquidColor = 0xcfe6ff } = {}) { // cap: alias, removed after migration
+export function makePcrTube(mat, { strip = 1, capShape = 'flat', color = '#eef0e8', capColor = color, liquidColor = 0xcfe6ff } = {}) {
   const n = Math.max(1, Math.round(strip)), g = new THREE.Group();
   const shell = mat.make.plastic({ color, opacity: 0.55, roughness: 0.3, edge: 0.75 });
   const capMat = mat.make.physical({ color: hexOf(capColor), roughness: 0.42, clearcoat: 0.3, transparent: true, opacity: 0.88 });
@@ -218,11 +217,8 @@ export function makePcrTube(mat, { strip = 1, cap, capShape = cap ?? 'flat', col
   const api = {
     group: g, capPivot: pivot, liquids, liquid: liquids[0], tips, tops, pitch: PCR_PITCH,
     capacity: 0.2, height: PCR_RIM, open: 0,
-    get h() { return this.height; }, // alias, removed after migration
     anchors: { top: V3(0, PCR_RIM, 0), floor: V3(0, 0.03, 0), tip: V3(0, 0, 0) },
     setOpen(k) { this.open = clamp(k); pivot.rotation.z = 2.3 * this.open; return this; },
-    get capOpen() { return this.open; }, // alias, removed after migration
-    setCap(k) { return this.setOpen(k); }, // alias, removed after migration
     setVolume(uL, i) { (i == null ? liquids : [liquids[i]]).forEach((l) => l.setVolume(clamp(uL, 0, 200) / 1000)); },
   };
   api.setOpen(0);

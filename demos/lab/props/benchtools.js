@@ -214,7 +214,6 @@ export function makePasteurPipette(mat, { length = 150, bulb = 'red', fluid = to
   g.add(neck, ball);
   const out = {
     group: g, ball, fluid: liq, fill: 0, squeeze: 0, capacity,
-    get liquid() { return liq; },   // alias, removed after migration
     anchors: { tip: V3(0, 0, 0), end: V3(0, by + 4.96, 0) },
     /** 0 relaxed … 1 pinched flat between finger and thumb. */
     setSqueeze(k) { out.squeeze = k; ball.scale.set(1 - 0.55 * k, 1 - 0.06 * k, 1 + 0.12 * k); },

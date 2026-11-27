@@ -618,7 +618,6 @@ export function makeFlyVial(mat, { label, sub, seed = 1, labelColor = '#7c3aed',
     plug: plugG, cap: plugG, flies: flies.group,
     /** 0 seated, 1 pulled out and lifted clear of the rim. */
     setOpen(k) { out.open = st.plug = clamp(k); plugG.position.y = 3.2 * smooth(st.plug); return out; },
-    setPlug(k) { return out.setOpen(k); },   // alias, removed after migration
     /** day since the parents went in; eyes: one 'red' | 'white' per offspring (count = eyes.length). */
     setLife({ day = st.day, eyes } = {}) {
       st.day = day;

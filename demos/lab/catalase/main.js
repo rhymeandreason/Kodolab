@@ -254,7 +254,7 @@ function rebuild() {
   ix.register('bottle', bottle.group, { ...objText('bottle') });
   cups.forEach((cup, c) => {
     const C = CUPS[c], v = { conc: pct(C.conc), mL: CUP_ML };
-    ix.register('cup' + c, cup.group, { ...objText(C.boiled ? 'cupBoiled' : 'cup', v), anchor: V3(0, cup.h + 0.4, 0) });
+    ix.register('cup' + c, cup.group, { ...objText(C.boiled ? 'cupBoiled' : 'cup', v), anchor: V3(0, cup.height + 0.4, 0) });
   });
   pose(true);
 }
@@ -308,7 +308,7 @@ function forcepsAt(c, out) {
   const s = S.run[c];
   if (s <= SLIDE || s >= PREP_S + 1.2) return null;
   const tx = trayAt(c);
-  const cup = B.cups[c], cupTop = V3(CUP_X[c], cup.h + 1.4, CUP_Z);
+  const cup = B.cups[c], cupTop = V3(CUP_X[c], cup.height + 1.4, CUP_Z);
   const restTip = restTipAt(tx);
   if (s >= PREP_S) {   // back to rest
     const k = (s - PREP_S) / 1.2;
@@ -340,7 +340,7 @@ function diskAt(c, i, out) {
   const d = DROP(i), t = R[c][i];
   if (s < d) {   // falling from the forceps to the surface
     const k = ph(s, d - 0.15, d, Ease.in);
-    out.set(cx, lerp(cup.h + 1.4, surf, k), cz);
+    out.set(cx, lerp(cup.height + 1.4, surf, k), cz);
     return 'cup';
   }
   const rest = (r) => out.set(cx + ox * r, 0, cz + oz * r);

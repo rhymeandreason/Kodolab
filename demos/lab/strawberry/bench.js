@@ -98,7 +98,7 @@ export function buildBench(mat, root) {
   const filtrate = tube.addLayer(JUICE, 0.9);
   const alcohol = tube.addLayer(0xc9e3fb, 0.42);
   const levelY = (f) => tube.levelY(f);
-  const tubeTop = TUBE_Y + tube.h;
+  const tubeTop = TUBE_Y + tube.height;
   const interfaceY = levelY(FILTRATE);
 
   const funnel = makeFunnel(mat);

@@ -216,8 +216,7 @@ export function makeBunsenBurner(mat, { color = toLinear('#2f3a46'), hose = true
  *  1, the default) or puts it on (0), and open reads it back; a lab can carry `cap` itself.
  *  liquid is the alcohol (core/liquid.js); capacity in mL, radius and height of the neck's mouth.
  *  anchors.top is the wick tip, flameTip the flame's tip, floor the inside bottom. */
-export function makeAlcoholLamp(mat, { level = 0.55, liquidColor = toLinear('#d6e6fb'), lit = 1, open = 1, cap } = {}) {
-  if (cap !== undefined) open = cap ? 0 : 1;   // alias, removed after migration
+export function makeAlcoholLamp(mat, { level = 0.55, liquidColor = toLinear('#d6e6fb'), lit = 1, open = 1 } = {}) {
   const g = new THREE.Group();
   const outer = [[0.001, Y0], [3.7, Y0], [4.05, 0.25], [4.25, 1.0], [4.25, 3.6], [3.9, 5.0], [2.8, 6.2], [1.6, 6.85], [1.48, 7.15], [1.48, 7.7]];
   const glass = mesh(lathe(outer, 56), mat.wideGlass, { cast: false });
@@ -266,7 +265,6 @@ export function makeAlcoholLamp(mat, { level = 0.55, liquidColor = toLinear('#d6
     },
     /** 0 cap on … 1 cap off; the cap shows below 0.5. */
     setOpen(k) { api.open = clamp(+k); capG.visible = api.open < 0.5; return api; },
-    setCap(on) { return api.setOpen(on ? 0 : 1); },   // alias, removed after migration
   };
   api.setLit(lit); api.setOpen(open);
   return api;

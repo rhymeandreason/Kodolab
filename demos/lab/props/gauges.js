@@ -307,7 +307,6 @@ export function makeCaliper(mat, { color = toLinear('#e8c15a') } = {}) {
   const at = (x, y, z) => V3(x, z - 0.1, -y);   // face-frame point → prop space
   const api = {
     group: g, slider: S, gap: 0,
-    get open() { return this.gap; },   // alias, removed after migration
     anchors: { center: at(0, -2, 0.42), end: at(BEAM, 0.8, 0.19), screen: at(3.9, 1.25, 1.6) },
     setGap(mm) {
       gap = clamp(mm, 0, MAX); this.gap = gap;
@@ -315,7 +314,6 @@ export function makeCaliper(mat, { color = toLinear('#e8c15a') } = {}) {
       this.anchors.center.x = gap / 20; this.anchors.end.x = BEAM + gap / 10;
       draw(); return this;
     },
-    setOpen(mm) { return this.setGap(mm); },   // alias, removed after migration
     zero() { zeroAt = gap; draw(); return this; },
     setUnit(u) { unit = u === 'in' ? 'in' : 'mm'; draw(); return this; },
   };

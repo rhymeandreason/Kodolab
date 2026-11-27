@@ -122,7 +122,7 @@ const BURETTES = {
  *  setStopcock(0..1): 0 shut (handle across the tube), 1 open (handle along it).
  *  setDrop(0..1) grows a drop on the tip. markY(r) = local y of reading r.
  *  anchors: tip, top, stopcock, zero, grip (the 70% line, where a clamp usually goes). */
-export function makeBurette(mat, { capacity, cap = capacity ?? 50, ink = 'blue', liquidColor = WATER, stopcock = 0 } = {}) { // cap: alias, removed after migration
+export function makeBurette(mat, { capacity: cap = 50, ink = 'blue', liquidColor = WATER, stopcock = 0 } = {}) {
   if (!BURETTES[cap]) cap = 50;
   const [ri, ro, minor, mid, num, tol] = BURETTES[cap];
   const g = new THREE.Group(), col = INK[ink] || BLUE;
@@ -199,7 +199,6 @@ export function makeBurette(mat, { capacity, cap = capacity ?? 50, ink = 'blue',
 
   const api = {
     group: g, liquid, capacity: cap, height: yTop, od: 2 * ro, key, stopcock: 0, markY,
-    get cap() { return this.capacity; }, // alias, removed after migration
     anchors: { tip: V3(0, 0, 0), top: V3(0, yTop, 0), floor: V3(0, yCap, 0), stopcock: V3(0, yS, 0), zero: V3(0, yZero, 0), grip: V3(0, markY(cap * 0.7), 0) },
     /** Puts the meniscus at reading r (mL on the printed scale). */
     setReading(r) { liquid.setVolume(cap - r); return this; },
@@ -387,7 +386,7 @@ const VOLPIPETTES = {
  *  the tip, a cylindrical bulb with tapered ends, one etched ring on the suction tube where the
  *  pipette holds exactly cap mL from the tip, and the ISO 1769 colour ring at the top.
  *  liquid.setVolume(cap) brings the meniscus to the ring (anchors.mark). anchors tip, top, mark. */
-export function makeVolumetricPipette(mat, { capacity, cap = capacity ?? 10, ink = 'blue', liquidColor = WATER } = {}) { // cap: alias, removed after migration
+export function makeVolumetricPipette(mat, { capacity: cap = 10, ink = 'blue', liquidColor = WATER } = {}) {
   if (!VOLPIPETTES[cap]) cap = 10;
   const [L, ro, ri, rb, yb, markH, tol] = VOLPIPETTES[cap];
   const g = new THREE.Group(), col = INK[ink] || BLUE, t = 0.07, cone = rb * 1.3;
@@ -423,7 +422,6 @@ export function makeVolumetricPipette(mat, { capacity, cap = capacity ?? 10, ink
   });
   return {
     group: g, liquid, capacity: cap, height: L, od: 2 * ro,
-    get cap() { return this.capacity; }, // alias, removed after migration
     anchors: { tip: V3(0, 0, 0), top: V3(0, L, 0), floor: V3(0, liquid.floor, 0), mark: V3(0, markY, 0), grip: V3(0, L - 4, 0) },
   };
 }
@@ -438,7 +436,7 @@ const MOHRS = {
  *  read 0 at the top down to cap, the last line above the taper (it delivers between two lines);
  *  ISO 1769 colour ring. setReading(r) puts the meniscus at r; reading(); markY(r);
  *  liquid.setVolume(mL) fills from the tip. anchors tip, top, zero. */
-export function makeMohrPipette(mat, { capacity, cap = capacity ?? 10, ink = 'blue', liquidColor = WATER } = {}) { // cap: alias, removed after migration
+export function makeMohrPipette(mat, { capacity: cap = 10, ink = 'blue', liquidColor = WATER } = {}) {
   if (!MOHRS[cap]) cap = 10;
   const [L, ro, ri, minor, mid, num, tol] = MOHRS[cap];
   const g = new THREE.Group(), col = INK[ink] || BLUE;
@@ -467,7 +465,6 @@ export function makeMohrPipette(mat, { capacity, cap = capacity ?? 10, ink = 'bl
   codeRing(mat, g, CODE_GRAD[cap], ro, L - 0.9);
   return {
     group: g, liquid, capacity: cap, height: L, od: 2 * ro, markY,
-    get cap() { return this.capacity; }, // alias, removed after migration
     anchors: { tip: V3(0, 0, 0), top: V3(0, L, 0), floor: V3(0, liquid.floor, 0), zero: V3(0, yZero, 0), grip: V3(0, L - 4, 0) },
     setReading(r) { liquid.setLevel(markY(r) - liquid.floor); return this; },
     reading() { return (yZero - liquid.floor - liquid.level) * cap / scaleL; },

@@ -278,9 +278,7 @@ export function makeFridge(mat, { color = toLinear('#eef2f5'), accent = toLinear
   let last = '';
   const api = {
     group: g, door, shelves, slots, lamp, open: 0, temp: 4,
-    get doorK() { return this.open; },   // alias, removed after migration
     anchors: { handle: V3(HX - W / 2, (HY0 + HY1) / 2, ZF + DOOR + 3), chamber: V3(0, CY0 + CH / 2, SZ), screen: scr.mesh.position.clone() },
-    setDoor(k) { return this.setOpen(k); },   // alias, removed after migration
     setOpen(k) {
       this.open = clamp(k); door.rotation.y = -1.92 * this.open;
       const on = clamp(this.open * 6);

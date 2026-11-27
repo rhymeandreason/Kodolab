@@ -61,7 +61,7 @@ export const wallML = (wall) => wall.reduce((v, [r1, y1], i) => (i ? v + (Math.P
 const nearestSize = (table, v) => Object.keys(table).map(Number).reduce((a, b) => (Math.abs(b - v) < Math.abs(a - v) ? b : a));
 
 /** capacity (mL) picks the real size from BEAKER_SIZES; explicit r/h win and keep the old scale rule. */
-export function makeBeaker(mat, { r, h, level, capacity, cap = capacity ?? 250, label, sub, color = '#0891b2', liquidColor = 0x5aa9e6, labelAt = 0.55, labelTop = false } = {}) { // cap: alias, removed after migration
+export function makeBeaker(mat, { r, h, level, capacity: cap = 250, label, sub, color = '#0891b2', liquidColor = 0x5aa9e6, labelAt = 0.55, labelTop = false } = {}) {
   const sized = r === undefined && h === undefined;
   const S = BEAKER_SIZES[nearestSize(BEAKER_SIZES, cap)];
   const step = cap >= 200 ? 25 : 10;
@@ -108,8 +108,7 @@ export function makeBeaker(mat, { r, h, level, capacity, cap = capacity ?? 250, 
   const liquid = makeLiquid(mat, g, { wall: [[r - t, t], [r - t, h]], lip: V3(r + 0.12, h + 0.16, 0), color: liquidColor });
   liquid.setLevel(level);
   return {
-    group: g, r, h, t, liquid, capacity: cap, radius: r - t, height: h,
-    get cap() { return this.capacity; }, // alias, removed after migration
+    group: g, t, liquid, capacity: cap, radius: r - t, outerRadius: r, height: h,
     anchors: { spout: V3(r + 0.12, h + 0.16, 0), top: V3(0, h, 0), floor: V3(0, t, 0) },
   };
 }
@@ -137,7 +136,7 @@ export function makeCup(mat, { label, sub, color = '#94a3b8', liquidColor = 0x5a
   const wall = [[rWall(base), base], [rWall(h), h]];
   const liquid = makeLiquid(mat, g, { wall, inset: 0.03, color: liquidColor });
   return {
-    group: g, h, rb, rt, base, rAt, liquid, capacity: Math.round(wallML(wall)), height: h,
+    group: g, rb, rt, base, rAt, liquid, capacity: Math.round(wallML(wall)), height: h,
     anchors: { top: V3(0, h, 0), floor: V3(0, base, 0) },
   };
 }
@@ -163,7 +162,6 @@ export function makeDish(mat, { d = 100, r } = {}) {
   return {
     group: g, anchors: { floor: V3(0, 0.12, 0), top: V3(0, h, 0) }, radius: r - 0.1, height: h,
     capacity: Math.round(wallML([[r - w, 0.12], [r - w, h]])),
-    get h() { return this.height; }, // alias, removed after migration
   };
 }
 
@@ -199,7 +197,7 @@ export function makeTestTube(mat, { od, len, r, h } = {}) {
   for (let i = 1; i <= 10; i++) { const a = (i / 10) * Math.PI / 2; inner.push([ri * Math.sin(a), r - ri * Math.cos(a)]); }
   inner.push([ri, h - 0.2]);
   const api = {
-    group: g, glass, r, h, wall, radius: ri, height: h, capacity: +wallML(inner).toFixed(1),
+    group: g, glass, wall, radius: ri, outerRadius: r, height: h, capacity: +wallML(inner).toFixed(1),
     anchors: { top: V3(0, h, 0), floor: V3(0, in0, 0) },
     /** World y of a fraction (0..1) of the inner height. */
     levelY(f) { return worldOf(g, V3(0, in0 + f * inH, 0)).y; },
@@ -434,9 +432,6 @@ export function makeMicroTube(mat, { color = toLinear('#6366f1'), label, liquidC
     open: 0,
     /** 0 closed … 1 open (flipped back on its hinge). */
     setOpen(k) { this.open = k; pivot.rotation.x = -1.95 * k; return this; },
-    get h() { return this.height; }, // alias, removed after migration
-    get capOpen() { return this.open; }, // alias, removed after migration
-    setCap(k) { return this.setOpen(k); }, // alias, removed after migration
   };
   return api.setOpen(0);
 }
@@ -456,5 +451,5 @@ export function makeWatchGlass(mat, { r = 4.5, sag = 1.1, liquidColor = 0xdcecff
   const wall = cap(R - t - 0.02);
   const liquid = makeLiquid(mat, g, { wall, inset: 0, color: liquidColor, opacity: 0.42, matOpts: { roughness: 0.05 } });
   liquid.setLevel(0);
-  return { group: g, liquid, r, radius: wall[wall.length - 1][0], height: rimY, capacity: Math.round(wallML(wall)), anchors: { floor: V3(0, t, 0), top: V3(0, rimY, 0) } };
+  return { group: g, liquid, outerRadius: r, radius: wall[wall.length - 1][0], height: rimY, capacity: Math.round(wallML(wall)), anchors: { floor: V3(0, t, 0), top: V3(0, rimY, 0) } };
 }

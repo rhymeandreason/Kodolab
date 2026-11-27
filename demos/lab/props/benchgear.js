@@ -380,10 +380,8 @@ export function makeKettle(mat, { color = toLinear('#7cc4ad') } = {}) {
   const bubbles = makeBubbles(mat, jug, { count: 36, radius: 2.6, size: [0.08, 0.2], speed: [0.9, 1.5] });
   const api = {
     group: g, liquid, open: 0, on: false, boil: 0, capacity: 1700, radius: rIn(20.6), height: Y0 + 20.8,
-    get lid() { return this.open; },   // alias, removed after migration
     anchors: { top: V3(0, Y0 + 20.9, 0), spout: spoutP.clone().add(V3(0, Y0, 0)), switch: V3(-9.9, Y0 + 4.6, 0), floor: V3(0, Y0 + FLOOR, 0) },
     setOpen(k) { this.open = clamp(k); lidPivot.rotation.z = 1.45 * this.open; return this; },
-    setLid(k) { return this.setOpen(k); },   // alias, removed after migration
     setOn(on) { this.on = !!on; rocker.rotation.z = on ? 0.35 : 0; light.set(on ? 1 : 0, g); return this; },
     setBoil(k) { this.boil = clamp(k); return this; },
   };

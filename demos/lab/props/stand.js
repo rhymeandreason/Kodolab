@@ -98,7 +98,7 @@ export function makeSupportRing(mat, { r = 5, wire = 0.3 } = {}) {
   const ring = mesh(new THREE.TorusGeometry(r, wire, 10, 64), iron);
   ring.rotation.x = Math.PI / 2; ring.position.x = xc;
   g.add(collar, lug, screw, stem, ring);
-  return { group: g, r, anchors: { top: V3(xc, wire, 0), center: V3(xc, 0, 0) } };
+  return { group: g, radius: r - wire, anchors: { top: V3(xc, wire, 0), center: V3(xc, 0, 0) } };
 }
 
 /** Clamp with curved fingers on a rod, held to the stand by a boss head. prongs 3 is the utility
@@ -107,8 +107,7 @@ export function makeSupportRing(mat, { r = 5, wire = 0.3 } = {}) {
  *  or 'cork'. The rod sits at z = 2.1 beside the stand rod, so anchors.jaw (the jaw centre) is off the
  *  stand's xz plane by that much. setOpen(0..1) opens the fingers from tips meeting (0) to wide open
  *  (1, the default, opts open); open reads it back. */
-export function makeUtilityClamp(mat, { prongs = 3, jaw = 2.6, reach = 12, lining = 'vinyl', open = 1, grip } = {}) {
-  if (grip !== undefined) open = 1 - grip;   // alias, removed after migration
+export function makeUtilityClamp(mat, { prongs = 3, jaw = 2.6, reach = 12, lining = 'vinyl', open = 1 } = {}) {
   const g = new THREE.Group();
   const off = 2.1;
   g.add(bossHead(mat, off));
@@ -166,7 +165,6 @@ export function makeUtilityClamp(mat, { prongs = 3, jaw = 2.6, reach = 12, linin
   const shut = Math.atan2(tz, tx) - Math.asin(Math.min(1, sr / Math.hypot(tx, tz)));
   const api = {
     group: g, open: 1,
-    get grip() { return 1 - api.open; },   // alias, removed after migration
     anchors: { jaw: V3(cx, 0, off) },
     /** 0 = closed until the tips meet, 1 = fingers wide open. */
     setOpen(k) {
@@ -176,7 +174,6 @@ export function makeUtilityClamp(mat, { prongs = 3, jaw = 2.6, reach = 12, linin
       wing.rotation.z = shutK * Math.PI * 3;
       return api;
     },
-    setGrip(k) { return api.setOpen(1 - clamp(k)); },   // alias, removed after migration
   };
   api.setOpen(open);
   return api;

@@ -33,11 +33,13 @@ import { makeRocker, makeOrbitalShaker, makeLightBox, makeKettle, makeTubeBrush,
 import { makePcrTube } from '../lab.js';
 import { makeIceBucket } from '../lab.js';
 import { makeTripleBeamBalance } from '../lab.js';
-import { makeReagent, makeFoodTest } from '../lab.js';
+import { makeReagent, makeFoodTest, REAGENTS } from '../lab.js';
 import { makeDissectionTray, makeTPin, makeCorkBorer, makeCorkBorerSet, makeDepressionSlide, makeLensPaper, makeImmersionOil, makeSlideBox, makeCultureTube, makeGerminationTray, makeStainingRack, makeLabNotebook } from '../lab.js';
 import { makeSpringScale, makeKitchenScale, makeStopwatch, makeCaliper, makeHandLens, makePipettePump, makeTransferPipette, makeLitmusVial, makeLitmusStrip } from '../lab.js';
 import { makeCrucible, makeClayTriangle, makeEvaporatingDish, makeBuchnerFunnel, makeFilterFlask, makeVacuumHose, makeGlassTubing, makeRoundFlask, makeCorkRing, makeSeparatoryFunnel, makeStopper, makeBoilingChips } from '../lab.js';
 // a separatory funnel hung by its cone in a support ring of radius r (wire 0.3: it bears on the wire's inner top)
+// each reagent's starting mL: the volume at three quarters of its liquid's height
+const LEVEL_ML = { benedicts: 205, biuret: 205, lugol: 47, methyleneblue: 23.5, crystalviolet: 23.5, safranin: 23.5, peroxide: 405 };
 function hangSep(mat, capacity, r) {
   const ring = makeSupportRing(mat, { r }), s = makeSeparatoryFunnel(mat, { capacity }), c = ring.anchors.center, k = 0.3 * Math.SQRT1_2;
   s.group.position.set(c.x, k - s.seatY(r - k), 0);
@@ -45,7 +47,7 @@ function hangSep(mat, capacity, r) {
   ring.group.position.set(-c.x, 0.02 - s.group.position.y, 0);
   s.setLayers(capacity * 0.36, capacity * 0.28);
   return { group: ring.group, anchors: s.anchors, sep: s, lowerML: capacity * 0.36, upperML: capacity * 0.28,
-    setLayers: (a, b) => s.setLayers(a, b), setStopcock: (k) => s.setStopcock(k), setOpen: (k) => s.setOpen(k) };
+    setLayers: (a, b) => s.setLayers(a, b), setStopcock: (k) => s.setStopcock(k), setOpen: (k) => s.setOpen(k), get open() { return s.open; } };
 }
 import { makeSink, makeGasTap, makeFridge, makeCoatHook, makeEyewash, makeBrokenGlassBox, makeSharpsBin, makeBiohazardBag, makeSpillKit } from '../lab.js';
 
@@ -203,7 +205,7 @@ export const PROPS = [
     desc: 'Two-tier rack with posts. holes[] are the local positions tubes stand at.', make: (mat) => makeTubeRack(mat), controls: [] },
   { key: 'funnel', group: 'Glassware', name: 'Funnel + coffee filter', file: 'glassware.js', call: 'makeFunnel(mat)',
     desc: 'Glass funnel with a pleated coffee filter. Origin at the stem tip, so it drops into a tube mouth. liquid.setFraction() fills the cone.',
-    make: (mat) => makeFunnel(mat), controls: [slider('Liquid', 0, 1, 0.01, 0, '', (p, v) => p.liquid.setFraction(v)), toggle('Filter paper', true, (p, on) => { p.paper.visible = on; })] },
+    make: (mat) => makeFunnel(mat), controls: [slider('Liquid', 0, 36, 0.5, 0, 'mL', (p, v) => p.liquid.setVolume(v)), toggle('Filter paper', true, (p, on) => { p.paper.visible = on; })] },
   { key: 'blender', group: 'Equipment', name: 'Blender', file: 'kitchen.js', call: 'makeBlender(mat)',
     desc: 'Countertop blender, 31 cm: 1.2 L jar printed to 1000 mL, spout +x, handle -x. jar lifts off and tilts to pour (liquid.setPour); setOpen(0..1) lifts the lid off. setRun(k) spins the blades and swirls a vortex; setLeaves(n) floats torn spinach in the buffer; setBlend(k) turns them into an opaque green slurry.',
     make: (mat) => { const b = makeBlender(mat); b.liquid.setVolume(500); b.setLeaves(18); return b; },
@@ -217,32 +219,32 @@ export const PROPS = [
     desc: 'Glass funnel lined with four layers of open-weave gauze, draped over the rim with the corners hanging. setStain() greens the cloth, setPulp() heaps leaf pulp in it, liquid.setFraction() fills the cone, setDrip(phase) runs a drop off the stem.',
     make: (mat) => makeFunnel(mat, { filter: 'cheesecloth' }),
     controls: [slider('Stain', 0, 1, 0.01, 0, '', (p, v) => p.setStain(v)), slider('Pulp', 0, 1, 0.01, 0, '', (p, v) => p.setPulp(v)),
-      slider('Liquid', 0, 1, 0.01, 0, '', (p, v) => p.liquid.setFraction(v)), slider('Drip', 0, 1, 0.01, 0, '', (p, v) => p.setDrip(v))] },
+      slider('Liquid', 0, 36, 0.5, 0, 'mL', (p, v) => p.liquid.setVolume(v)), slider('Drip', 0, 1, 0.01, 0, '', (p, v) => p.setDrip(v))] },
   { key: 'bag', group: 'Plastic', name: 'Zip-top bag', file: 'bag.js', call: 'makeZipBag(mat)',
     desc: 'Lies flat with its zip on the -z edge. setPuff() inflates the pillow, liquid.setFraction() and setFoam() set the contents.',
     make: (mat) => { const b = makeZipBag(mat); b.setPuff(1.6); b.liquid.setFraction(0.6); return b; },
     controls: [slider('Puff', 0.35, 3, 0.01, 1.6, '', (p, v) => { p.setPuff(v); p.setFoam(p.foamA || 0); }),
-               slider('Fill', 0, 1, 0.01, 0.6, '', (p, v) => { p.liquid.setFraction(v); p.setFoam(p.foamA || 0); }),
+               slider('Fill', 0, 261, 1, 91, 'mL', (p, v) => { p.liquid.setVolume(v); p.setFoam(p.foamA || 0); }),
                slider('Foam', 0, 1, 0.01, 0, '', (p, v) => { p.foamA = v; p.setFoam(v); })] },
   { key: 'ivbag', group: 'Plastic', name: 'IV fluid bag', file: 'bag.js', call: "makeIVBag(mat, { name: '3% NaCl', sub: '500 mL', band: '#dc2626' })",
     desc: 'Lies flat, printed face up: a colour band, the fluid and its volume. Ports at +z (anchors.port), hanger hole at -z.',
     make: (mat) => makeIVBag(mat, { name: '3% NaCl', sub: '500 mL', band: '#dc2626' }), controls: [] },
   { key: 'reagentbottle', group: 'Reagents', name: 'Reagent bottle', file: 'bottles.js', call: 'makeReagentBottle(mat)',
     desc: 'Narrow-neck bottle with a printed label and a cap (isopropyl alcohol by default). ml 100 / 250 / 500 / 1000 sets real dimensions; none is a slim 3.6 × 10 cm bottle that scale multiplies. anchors.neck is where it pours from; setOpen(0..1) unscrews the cap and lifts it clear; liquid.setFraction() fills the body.',
-    make: (mat) => makeReagentBottle(mat), controls: [slider('Level', 0, 1, 0.01, 0.8, '', (p, v) => p.liquid.setFraction(v)), slider('Tilt', 0, 1.6, 0.01, 0, 'rad', (p, v) => { p.group.rotation.z = v; p.liquid.setPour(v / 1.6); }), slider('Cap', 0, 1, 0.01, 0, '', (p, v) => p.setOpen(v))] },
+    make: (mat) => makeReagentBottle(mat), controls: [slider('Level', 0, 60, 0.5, 48.5, 'mL', (p, v) => p.liquid.setVolume(v)), slider('Tilt', 0, 1.6, 0.01, 0, 'rad', (p, v) => { p.group.rotation.z = v; p.liquid.setPour(v / 1.6); }), slider('Cap', 0, 1, 0.01, 0, '', (p, v) => p.setOpen(v))] },
   { key: 'reagentbottle100', group: 'Reagents', name: 'Reagent bottle 100 mL', file: 'bottles.js', call: "makeReagentBottle(mat, { ml: 100, title: 'NaCl', line: '1 M' })",
     desc: '56 × 93 mm to the lip.',
-    make: (mat) => makeReagentBottle(mat, { ml: 100, title: 'NaCl', line: '1 M', note: 'room temp', color: '#0ea5e9' }), controls: [slider('Level', 0, 1, 0.01, 0.8, '', (p, v) => p.liquid.setFraction(v))] },
+    make: (mat) => makeReagentBottle(mat, { ml: 100, title: 'NaCl', line: '1 M', note: 'room temp', color: '#0ea5e9' }), controls: [slider('Level', 0, 100, 1, 92, 'mL', (p, v) => p.liquid.setVolume(v))] },
   { key: 'reagentbottle1000', group: 'Reagents', name: 'Reagent bottle 1000 mL', file: 'bottles.js', call: "makeReagentBottle(mat, { ml: 1000, title: 'TAE', line: '1× BUFFER' })",
     desc: '103 × 210 mm to the lip.',
-    make: (mat) => makeReagentBottle(mat, { ml: 1000, title: 'TAE', line: '1× BUFFER', note: 'room temp', color: '#0284c7' }), controls: [slider('Level', 0, 1, 0.01, 0.8, '', (p, v) => p.liquid.setFraction(v))] },
+    make: (mat) => makeReagentBottle(mat, { ml: 1000, title: 'TAE', line: '1× BUFFER', note: 'room temp', color: '#0284c7' }), controls: [slider('Level', 0, 1000, 10, 852, 'mL', (p, v) => p.liquid.setVolume(v))] },
   { key: 'dropperbottle', group: 'Reagents', name: 'Dropper bottle', file: 'bottles.js', call: "makeDropperBottle(mat, { title: '1 M HCl' })",
     desc: 'Glass dropper bottle, ml 30 (default, from OnionRoot) / 60 / 125. dropper lifts out as its own group; setSqueeze() squeezes the bulb, setFill() fills the pipe.',
-    make: (mat) => makeDropperBottle(mat), controls: [slider('Level', 0, 1, 0.01, 0.75, '', (p, v) => p.liquid.setFraction(v)), slider('Squeeze', 0, 1, 0.01, 0, '', (p, v) => p.setSqueeze(v)), slider('Lift', 0, 8, 0.1, 0, 'cm', (p, v) => { p.dropper.position.y = 5.88 + v; p.setFill(v > 0 ? 0.8 : 0); })] },
+    make: (mat) => makeDropperBottle(mat), controls: [slider('Level', 0, 30, 0.5, 23.5, 'mL', (p, v) => p.liquid.setVolume(v)), slider('Squeeze', 0, 1, 0.01, 0, '', (p, v) => p.setSqueeze(v)), slider('Lift', 0, 8, 0.1, 0, 'cm', (p, v) => { p.dropper.position.y = 5.88 + v; p.setFill(v > 0 ? 0.8 : 0); })] },
   { key: 'dropperbottle125', group: 'Reagents', name: 'Dropper bottle 125 mL', file: 'bottles.js', call: "makeDropperBottle(mat, { ml: 125, title: 'IODINE' })",
     desc: '125 mL Boston round, 52 mm across, with a longer pipette.',
     make: (mat) => makeDropperBottle(mat, { ml: 125, title: 'IODINE', line: "LUGOL'S SOLUTION", color: '#92400e', liquidColor: toLinear('#9a4a12'), liquidOpacity: 0.8, tint: '#c98a4a' }),
-    controls: [slider('Level', 0, 1, 0.01, 0.75, '', (p, v) => p.liquid.setFraction(v)), slider('Squeeze', 0, 1, 0.01, 0, '', (p, v) => p.setSqueeze(v))] },
+    controls: [slider('Level', 0, 125, 1, 98, 'mL', (p, v) => p.liquid.setVolume(v)), slider('Squeeze', 0, 1, 0.01, 0, '', (p, v) => p.setSqueeze(v))] },
   ...[['benedicts', "Benedict's reagent", '250 mL reagent bottle of clear blue copper(II) sulfate solution, for reducing sugars.'],
     ['biuret', 'Biuret reagent', '250 mL reagent bottle of pale blue alkaline copper sulfate, for protein.'],
     ['lugol', "Lugol's iodine", '60 mL amber dropper bottle: iodine in potassium iodide, for starch.'],
@@ -251,7 +253,7 @@ export const PROPS = [
     ['safranin', 'Safranin', '30 mL dropper bottle, the Gram counterstain.'],
     ['peroxide', 'Hydrogen peroxide 3%', 'The drugstore bottle: opaque brown, white cap, because light decomposes H2O2.'],
   ].map(([key, name, desc]) => ({ key, group: 'Reagents', name, file: 'bottles.js', call: `makeReagent(mat, '${key}')`, desc: desc + ' Any bottle maker takes { reagent } too.',
-    make: (mat) => makeReagent(mat, key), controls: [slider('Level', 0, 1, 0.01, 0.75, '', (p, v) => p.liquid.setFraction(v))] })),
+    make: (mat) => makeReagent(mat, key), controls: [slider('Level', 0, REAGENTS[key].ml, REAGENTS[key].ml >= 60 ? 1 : 0.5, LEVEL_ML[key], 'mL', (p, v) => p.liquid.setVolume(v))] })),
   { key: 'foodcolour', group: 'Reagents', name: 'Food colouring', file: 'bottles.js', call: "makeReagent(mat, 'foodRed')",
     desc: "Squeeze bottles of food colouring: 'foodRed', 'foodYellow', 'foodGreen', 'foodBlue'. Shown as the set of four.",
     make: (mat) => {
@@ -260,7 +262,7 @@ export const PROPS = [
       first.set = rest;
       return first;
     },
-    controls: [slider('Level', 0, 1, 0.01, 0.65, '', (p, v) => [p, ...p.set].forEach((b) => b.liquid.setLevel(v * 5.2)))] },
+    controls: [slider('Level', 0, 37, 0.5, 24.5, 'mL', (p, v) => [p, ...p.set].forEach((b) => b.liquid.setVolume(v)))] },
   ...[['Benedict', 'benedict', "Benedict's test for reducing sugar: blue, green, yellow, orange, then brick red as Cu2O precipitates."],
     ['Iodine', 'iodine', "Iodine test for starch: Lugol's amber to blue-black."],
     ['Biuret', 'biuret', 'Biuret test for protein: pale blue through lilac to violet.'],
@@ -270,7 +272,7 @@ export const PROPS = [
     controls: [slider('Result', 0, 1, 0.01, 0, '', (p, v) => p.test.set(v))] })),
   { key: 'watchglass', group: 'Glassware', name: 'Watch glass', file: 'glassware.js', call: 'makeWatchGlass(mat)',
     desc: 'Shallow 9 cm watch glass, from OnionRoot. liquid.setLevel(cm) fills it from the centre out.',
-    make: (mat) => makeWatchGlass(mat), controls: [slider('Level', 0, 1, 0.01, 0.45, 'cm', (p, v) => p.liquid.setLevel(v))] },
+    make: (mat) => makeWatchGlass(mat), controls: [slider('Level', 0, 34, 0.5, 6, 'mL', (p, v) => p.liquid.setVolume(v))] },
   { key: 'icebath', group: 'Equipment', name: 'Ice bath', file: 'kitchen.js', call: 'makeIceBath(mat)',
     desc: 'Glass bowl of ice water with cubes, for keeping a reagent cold.', make: (mat) => makeIceBath(mat), controls: [] },
   { key: 'skewer', group: 'Hand tools', name: 'Wooden skewer', file: 'tools.js', call: 'makeSkewer(mat)',
@@ -478,7 +480,7 @@ export const PROPS = [
     make: (mat) => { const r = makePipetteRack(mat, { slots: 3 }); ['P20', 'P200', 'P1000'].forEach((size, i) => { const p = makeMicropipette(mat, { size }); p.setTip(false); r.hang(p, i); }); return r; }, controls: [] },
   { key: 'nozzlebottle', group: 'Reagents', name: 'Nozzle dropper bottle', file: 'bottles.js', call: "makeNozzleBottle(mat, { title: 'Anti-A' })",
     desc: 'Squeeze bottle with a pointed nozzle, from BloodType: antisera and blood samples. anchors.tip is where a drop forms.',
-    make: (mat) => makeNozzleBottle(mat), controls: [slider('Level', 0, 1, 0.01, 0.7, '', (p, v) => p.liquid.setFraction(v))] },
+    make: (mat) => makeNozzleBottle(mat), controls: [slider('Level', 0, 37, 0.5, 26.5, 'mL', (p, v) => p.liquid.setVolume(v))] },
   { key: 'typingtray', group: 'Plastic', name: 'Blood typing tray', file: 'serology.js', call: "makeTypingTray(mat, { name: 'Mother' })",
     desc: 'Three-well tray (A, B, Rh), from BloodType. wells[i].set({ blood, serum, mixed, clump, swirl, amount }) draws a drop, stirring, and agglutination.',
     make: (mat) => { const t = makeTypingTray(mat, { name: 'Mother' }); t.wells.forEach((w) => w.set({ blood: true, serum: true })); return t; },
@@ -500,7 +502,7 @@ export const PROPS = [
     make: (mat) => makePlantTag(mat, { title: 'F1 #1', sub: 'Yy, selfed' }), controls: [] },
   { key: 'pea', group: 'Peas', name: 'Pea seed', file: 'peas.js', call: "makePea(mat, { color: 'yellow' })",
     desc: 'One dry pea, 0.8 cm: dimpled, flattened where its neighbours pressed, a pale hilum. Yellow (Y_) or green (yy). PEA_COLORS, peaMaterial and peaGeometry draw many as an InstancedMesh.',
-    make: (mat) => { const p = makePea(mat, { color: 'yellow' }); p.group.position.y = p.r * 0.95; return p; },
+    make: (mat) => { const p = makePea(mat, { color: 'yellow' }); p.group.position.y = p.radius * 0.95; return p; },
     controls: [toggle('Green', false, (p, on) => p.setColor(on ? 'green' : 'yellow'))] },
   { key: 'peaPod', group: 'Peas', name: 'Pea pod', file: 'peas.js', call: "makePeaPod(mat, { peas: ['Y', 'y', 'Y', 'Y', 'y', 'Y'] })",
     desc: 'Pod, 6 to 9.5 cm with its seeds. Origin at the stalk, hanging along -y; shown on its side, ventral seam up. Seeds are green while they fill; the Y ones turn yellow once it is half dry. setOpen splits the ventral seam, each seed riding in its valve. peaLocal(i) is seed i.',
@@ -549,7 +551,7 @@ export const PROPS = [
       return { ...t, strip: s, group: rack.group };
     },
     controls: [
-      slider('Solvent', 0, 3, 0.01, 1.2, 'cm', (p, v) => p.liquid.setLevel(v)),
+      slider('Solvent', 0, 77, 0.5, 3.3, 'mL', (p, v) => p.liquid.setVolume(v)),
       slider('Front', 0, 15, 0.01, 8, 'cm', (p, v) => stripDemo(p.strip, { front: v })),
       slider('Cork lift', 0, 12, 0.01, 0, 'cm', (p, v) => { p.cork.group.position.copy(p.anchors.seat).y += v; }),
       toggle('Strip', true, (p, on) => { p.strip.group.visible = on; }),
@@ -557,7 +559,7 @@ export const PROPS = [
   { key: 'coin', group: 'Chromatography', name: 'Coin', file: 'chromatography.js', call: 'makeCoin(mat)',
     desc: 'Generic silver coin, 2.4 cm: raised rim, a leaf on one face and a star on the other, reeded edge. Lying flat, origin at the centre of its base; anchors center, top. Rolled on edge over a leaf to load a chromatography strip.',
     make: (mat) => makeCoin(mat),
-    controls: [toggle('On edge', false, (p, on) => { p.group.rotation.set(on ? Math.PI / 2 : 0, 0, 0); p.group.position.set(0, on ? p.r + 0.015 : 0, on ? p.t / 2 + 0.015 : 0); })] },
+    controls: [toggle('On edge', false, (p, on) => { p.group.rotation.set(on ? Math.PI / 2 : 0, 0, 0); p.group.position.set(0, on ? p.radius + 0.015 : 0, on ? p.t / 2 + 0.015 : 0); })] },
   { key: 'ruler', group: 'Chromatography', name: 'Ruler 30 cm', file: 'chromatography.js', call: 'makeRuler(mat, { len: 30 })',
     desc: 'Clear plastic ruler printed in mm and cm. Lying flat; origin at the 0 mark on the measuring edge (+z), scale along +x. anchors zero, end, center.',
     make: (mat) => makeRuler(mat), controls: [] },
@@ -652,7 +654,7 @@ export const PROPS = [
   { key: 'morgue', group: 'Fly room', name: 'Morgue', file: 'flyroom.js', call: "makeMorgue(mat, { label: 'Morgue' })",
     desc: 'Squat glass jar of mineral oil with a tape label, where counted flies go. anchors top, floor; liquid is the oil; setDead(n) sinks n flies to the bottom.',
     make: (mat) => makeMorgue(mat),
-    controls: [slider('Oil', 0, 4.5, 0.05, 3.9, 'cm', (p, v) => p.liquid.setLevel(v)), slider('Dead flies', 0, 60, 1, 14, '', (p, v) => p.setDead(v))] },
+    controls: [slider('Oil', 0, 150, 1, 104, 'mL', (p, v) => p.liquid.setVolume(v)), slider('Dead flies', 0, 60, 1, 14, '', (p, v) => p.setDead(v))] },
   { key: 'erlenmeyer', group: 'Glassware', name: 'Erlenmeyer flask 250 mL', file: 'flasks.js', call: "makeFlask(mat, { capacity: 250, label: 'A' })",
     desc: 'Narrow-mouth borosilicate Erlenmeyer, 85 × 145 mm: white enamel graduations (approximate, ±5%) and marking patch. capacity 50 / 125 / 250 / 500 / 1000 / 2000 sets real dimensions, graduations and the stopper size. setClosure(\'stopper\' | \'foil\' | \'cotton\' | null): the stopper is the rubber size that seats in this neck. Anchors top, floor, spout.',
     make: (mat) => { const f = makeFlask(mat, { capacity: 250, label: 'A' }); f.liquid.setVolume(150); return f; },
@@ -830,7 +832,7 @@ export const PROPS = [
   { key: 'alcohollamp', group: 'Equipment', name: 'Alcohol lamp', file: 'burners.js', call: 'makeAlcoholLamp(mat)',
     desc: 'Spirit lamp, about 200 mL: squat glass bottle, metal wick holder, cotton wick to the bottom, glass cap. setLit(0..1) grows its flame; setOpen(0..1) takes the cap off (on below 0.5); liquid is the alcohol. anchors.top (wick tip), flameTip, floor.',
     make: (mat) => makeAlcoholLamp(mat),
-    controls: [slider('Flame', 0, 1, 0.01, 1, '', (p, v) => p.setLit(v)), slider('Fuel', 0, 1, 0.01, 0.55, '', (p, v) => p.liquid.setFraction(v)), toggle('Cap', false, (p, on) => p.setOpen(on ? 0 : 1))] },
+    controls: [slider('Flame', 0, 1, 0.01, 1, '', (p, v) => p.setLit(v)), slider('Fuel', 0, 270, 1, 198, 'mL', (p, v) => p.liquid.setVolume(v)), toggle('Cap', false, (p, on) => p.setOpen(on ? 0 : 1))] },
   { key: 'tongs-crucible', group: 'Hand tools', name: 'Crucible tongs', file: 'handling.js', call: "makeTongs(mat, { variant: 'crucible' })",
     desc: 'Steel scissor tongs, 23 cm, bowed jaws, lying flat. Origin at the closed tips, handles along -z. setOpen(0..1); anchors.tip, grip.',
     make: (mat) => makeTongs(mat, { variant: 'crucible' }),
@@ -896,7 +898,7 @@ export const PROPS = [
     controls: [slider('Amount', 0, 1, 0.01, 0.7, '', (p, v) => { for (let i = 0; i < 12; i++) p.setSpot(i, { amount: v }); })] },
   { key: 'washbottle', group: 'Reagents', name: 'Wash bottle', file: 'bottles.js', call: "makeWashBottle(mat, { contents: 'water' })",
     desc: 'LDPE wash bottle, ml 250 / 500 (default) / 1000, bent delivery tube; contents water, ethanol, acetone, isopropanol, methanol set the cap and label colour (WASH_CONTENTS). liquid; setSqueeze(0..1); anchors.spout.',
-    make: (mat) => makeWashBottle(mat), controls: [slider('Squeeze', 0, 1, 0.01, 0, '', (p, v) => p.setSqueeze(v)), slider('Level', 0, 1, 0.01, 0.6, '', (p, v) => p.liquid.setFraction(v))] },
+    make: (mat) => makeWashBottle(mat), controls: [slider('Squeeze', 0, 1, 0.01, 0, '', (p, v) => p.setSqueeze(v)), slider('Level', 0, 500, 5, 445, 'mL', (p, v) => p.liquid.setVolume(v))] },
   { key: 'washethanol', group: 'Reagents', name: 'Wash bottle, ethanol', file: 'bottles.js', call: "makeWashBottle(mat, { contents: 'ethanol' })",
     desc: 'The wash bottle in ethanol red.',
     make: (mat) => makeWashBottle(mat, { contents: 'ethanol' }), controls: [slider('Squeeze', 0, 1, 0.01, 0, '', (p, v) => p.setSqueeze(v))] },
@@ -905,13 +907,13 @@ export const PROPS = [
     make: (mat) => makeWashBottle(mat, { ml: 250, contents: 'acetone' }), controls: [slider('Squeeze', 0, 1, 0.01, 0, '', (p, v) => p.setSqueeze(v))] },
   { key: 'wash1000', group: 'Reagents', name: 'Wash bottle 1000 mL', file: 'bottles.js', call: "makeWashBottle(mat, { ml: 1000 })",
     desc: '1000 mL, 9.8 cm across.',
-    make: (mat) => makeWashBottle(mat, { ml: 1000 }), controls: [slider('Squeeze', 0, 1, 0.01, 0, '', (p, v) => p.setSqueeze(v)), slider('Level', 0, 1, 0.01, 0.6, '', (p, v) => p.liquid.setFraction(v))] },
+    make: (mat) => makeWashBottle(mat, { ml: 1000 }), controls: [slider('Squeeze', 0, 1, 0.01, 0, '', (p, v) => p.setSqueeze(v)), slider('Level', 0, 1000, 10, 890, 'mL', (p, v) => p.liquid.setVolume(v))] },
   { key: 'spraybottle', group: 'Reagents', name: 'Spray bottle', file: 'bottles.js', call: 'makeSprayBottle(mat)',
     desc: '500 mL teardrop trigger spray bottle of 70% ethanol for wiping down the bench: white flat-topped shroud with a rear wedge, column over the pump barrel, red ribbed closure, broad scalloped trigger pinned under the nose, square nozzle cap marked SPRAY / OFF / STREAM. Nozzle toward +z; head / accent colours; setTrigger(0..1) pivots the trigger; setNozzle(mode); anchors.nozzle; liquid.',
-    make: (mat) => makeSprayBottle(mat), controls: [slider('Trigger', 0, 1, 0.01, 0, '', (p, v) => p.setTrigger(v)), slider('Level', 0, 1, 0.01, 0.7, '', (p, v) => p.liquid.setFraction(v))] },
+    make: (mat) => makeSprayBottle(mat), controls: [slider('Trigger', 0, 1, 0.01, 0, '', (p, v) => p.setTrigger(v)), slider('Level', 0, 500, 5, 500, 'mL', (p, v) => p.liquid.setVolume(v))] },
   { key: 'spraybottle1l', group: 'Reagents', name: 'Spray bottle 32 oz', file: 'bottles.js', call: 'makeSprayBottle(mat, { size: 1000 })',
     desc: '32 oz (1 L) household-round trigger spray bottle, same sprayer as the 500 mL: white flat-topped shroud with a rear wedge, column over the pump barrel, red ribbed closure, broad scalloped trigger pinned under the nose, square nozzle cap marked SPRAY / OFF / STREAM. Nozzle toward +z; head / accent colours; setTrigger(0..1) pivots the trigger; setNozzle(mode); anchors.nozzle; liquid.',
-    make: (mat) => makeSprayBottle(mat, { size: 1000 }), controls: [slider('Trigger', 0, 1, 0.01, 0, '', (p, v) => p.setTrigger(v)), slider('Level', 0, 1, 0.01, 0.7, '', (p, v) => p.liquid.setFraction(v))] },
+    make: (mat) => makeSprayBottle(mat, { size: 1000 }), controls: [slider('Trigger', 0, 1, 0.01, 0, '', (p, v) => p.setTrigger(v)), slider('Level', 0, 1000, 10, 860, 'mL', (p, v) => p.liquid.setVolume(v))] },
   { key: 'vortex', group: 'Equipment', name: 'Vortex mixer', file: 'instruments.js', call: 'makeVortex(mat)',
     desc: 'Vortex mixer, 13 × 16 cm: heavy body, rubber cup head, speed dial, on / off / touch rocker. setSpeed(0..1) orbits the head 2.5 mm off centre (a shake and a blur when fast); setMode(m); seat(tube) holds a tube in the cup and it wobbles with the head. anchors cup, dial, switch.',
     make: (mat) => { const v = makeVortex(mat), t = makeTestTube(mat, { r: 0.8, h: 10 }); v.seat(t); t.group.rotation.x = -0.12; return v; },
@@ -1029,7 +1031,7 @@ export const PROPS = [
   { key: 'buchner', group: 'Glassware', name: 'Büchner funnel', file: 'porcelain.js', call: "makeBuchnerFunnel(mat, { size: 90 })",
     desc: 'Glazed porcelain Büchner funnel for 55, 70 or 90 mm filter paper (plate 5.6 / 8.3 / 10 cm, 12 / 13 / 15 cm tall, bowl 70 / 120 / 240 mL): plate drilled in concentric rings under the paper, stem, rubber filter-adapter cone (adapterColor). Origin at the stem tip. setPaper(on); liquid fills the bowl over the plate; seatY(r) for a neck of inner radius r. anchors top, floor (plate top), tip, seat. Shown on a 500 mL filter flask.',
     make: (mat) => { const f = makeFilterFlask(mat), b = f.mount(makeBuchnerFunnel(mat)); f.liquid.setVolume(60); f.funnel = b; b.liquid.setLevel(1.2); return f; },
-    controls: [toggle('Filter paper', true, (p, on) => p.funnel.setPaper(on)), slider('Bowl', 0, 1, 0.01, 0.25, '', (p, v) => p.funnel.liquid.setFraction(v))] },
+    controls: [toggle('Filter paper', true, (p, on) => p.funnel.setPaper(on)), slider('Bowl', 0, 240, 1, 58, 'mL', (p, v) => p.funnel.liquid.setVolume(v))] },
   { key: 'filterflask', group: 'Glassware', name: 'Filter flask', file: 'separation.js', call: "makeFilterFlask(mat, { capacity: 500 })",
     desc: 'Heavy-walled side-arm (Büchner) flask, 250 / 500 / 1000 mL, a three-barb hose arm on +x near the neck, enamel graduations and patch. Origin at the base centre. mount(prop) seats a Büchner funnel or stopper (seatY) in the neck. liquid; anchors top, floor, end (the barb). Shown with vacuum tubing on the arm.',
     make: (mat) => {
@@ -1169,7 +1171,7 @@ export const PROPS = [
   { key: 'immersionoil', group: 'Microscopy', name: 'Immersion oil', file: 'dissection.js', call: 'makeImmersionOil(mat)',
     desc: 'Immersion oil, 10 mL amber glass bottle, 6.2 cm with cap; ribbed black screw cap with a glass applicator rod into the oil; label nD 1.515, Type A. liquid; setOpen(0..1) unscrews two turns then lifts the rod out with a drop on it. anchors tip (rod tip, follows the cap), top.',
     make: (mat) => makeImmersionOil(mat),
-    controls: [slider('Cap', 0, 1, 0.01, 0, '', (p, v) => p.setOpen(v)), slider('Oil', 0, 1, 0.01, 0.7, '', (p, v) => p.liquid.setFraction(v))] },
+    controls: [slider('Cap', 0, 1, 0.01, 0, '', (p, v) => p.setOpen(v)), slider('Oil', 0, 10, 0.05, 8.25, 'mL', (p, v) => p.liquid.setVolume(v))] },
   { key: 'slidebox', group: 'Microscopy', name: 'Slide box', file: 'biobench.js', call: 'makeSlideBox(mat, { slides: 6 })',
     desc: '25-place prepared-slide box, 8.4 × 9.6 × 3.4 cm: slotted ribs on both end walls hold slides on edge 3.4 mm apart, numbered rim, lid on a three-knuckle back hinge with a snap tab. color; slides: count or slot list (coloured labels, stained sections). setOpen(0..1) the lid to 110°. slots[i] bottom centre of slot i; seat(makeSlide, i). anchors top, lid.',
     make: (mat) => { const b = makeSlideBox(mat, { slides: 6 }); b.setOpen(1); return b; },

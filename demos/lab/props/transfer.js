@@ -148,7 +148,6 @@ export function makeTransferPipette(mat, { size = 'large', color = toLinear('#4f
   const pos = bulbGeo.attributes.position;
   const api = {
     group: g, liquid, bulb, squeeze: 0, capacity: P.draw,
-    get max() { return this.capacity; }, // alias, removed after migration
     anchors: { tip: V3(0, 0, 0), end: V3(0, S + 0.3 + BL, 0) },
     setVolume(mL) { liquid.setVolume(clamp(mL, 0, P.draw)); return this; },
     setColor(c) { liquid.setColor(c); return this; },
@@ -216,7 +215,6 @@ export function makeLitmusVial(mat, { color = 'red' } = {}) {
       cap.rotation.z = -Math.PI * b; cap.rotation.y = this.open * 4;
       return this;
     },
-    setCap(k) { return this.setOpen(k); }, // alias, removed after migration
   };
   api.setOpen(0);
   return api;

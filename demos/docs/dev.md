@@ -41,7 +41,7 @@ node tools/check.js                    # all but the slow two
 
 `check-hb.js` runs `--quick`; pass `--full` after changing a bake input (`bake-unfold.js`, `bake-hb.js`, `folding/folding.js`, `kit/ribbon.js`), about 60 s. Re-run a bake's checker after any bake: nothing about a stale one is visible from the page that plays it.
 
-Not in `check.js`: `tools/check-handedness.js` below, `tools/check-docs.js` (after editing §-references or SCIENCE.md headings), and `chain/`'s and `chair/`'s, while those pages are test-status.
+Not in `check.js`: `tools/check-props.js` (every catalog prop against the names verbs read, `docs/AddingAProp.md`; needs the dev server and the CDN, so run it after touching `lab/props/`), `tools/check-handedness.js` below, `tools/check-docs.js` (after editing §-references or SCIENCE.md headings), and `chain/`'s and `chair/`'s, while those pages are test-status.
 
 **`tools/check-handedness.js` is separate on purpose** — it needs the network and RDKit, and it is the only global-mirror check (why: `MolecularGeometry.md` §1.3). Run it after touching a ring builder or adding a stereocentre:
 

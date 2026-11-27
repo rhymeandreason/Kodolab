@@ -55,7 +55,7 @@ export function makeJarLid(mat, { ingredient = 'bakingSoda', color = getIngredie
 }
 
 /** Squeeze bottle (dish soap by default). capColor (yellow by default; null for white). */
-export function makeSqueezeBottle(mat, { color = 0x3fbf7f, title = ['DISH', 'SOAP'], line = 'liquid detergent', ink = '#15803d', cap, capColor = cap === undefined ? toLinear('#f5c518') : cap } = {}) { // cap: alias, removed after migration
+export function makeSqueezeBottle(mat, { color = 0x3fbf7f, title = ['DISH', 'SOAP'], line = 'liquid detergent', ink = '#15803d', capColor = toLinear('#f5c518') } = {}) {
   const g = new THREE.Group();
   const capMat = capColor == null ? mat.white : mat.make.solid(capColor, 0.42);
   const b = mesh(new THREE.LatheGeometry([V2(0.001, 0.015), V2(2.1, 0.015), V2(2.4, 0.4), V2(2.45, 8.4), V2(2.1, 10.5), V2(1.0, 11.8), V2(0.9, 12.5), V2(0.001, 12.5)], 40),
@@ -73,7 +73,6 @@ export function makeSqueezeBottle(mat, { color = 0x3fbf7f, title = ['DISH', 'SOA
     group: g, capacity: Math.round(wallML([[2.3, 0.4], [2.35, 8.4], [2.0, 10.5], [0.9, 11.8], [0.8, 12.5]])), height: 14.5,
     anchors: {
       neck: V3(0, 14.5, 0), top: V3(0, 14.5, 0), floor: V3(0, 0.4, 0),
-      get spout() { return this.neck; }, // alias, removed after migration
     },
   };
 }
@@ -130,7 +129,7 @@ const REAGENT = { 100: [2.8, 5.1, 1.1, 1.5], 250: [3.5, 7.75, 1.4, 1.8], 500: [4
  *  anchors with it. glass tints the bottle (picked hex) and glassOpacity sets how much it hides:
  *  amber peroxide is { glass: '#8a4a10', glassOpacity: 0.7 }; glassOpacity 1 is opaque plastic. capColor defaults to color.
  *  reagent: a REAGENTS key ('benedicts', 'biuret', 'peroxide'). capacity: ml (60 with none) times
- *  scale³; liquid volumes are in the unscaled bottle's mL. setOpen(0..1) unscrews the cap and lifts it
+ *  scale³; liquid volumes are real mL, scale included. setOpen(0..1) unscrews the cap and lifts it
  *  clear; open reads it. */
 export function makeReagentBottle(mat, opts = {}) { return reagentBottle(mat, withReagent(opts)); }
 function reagentBottle(mat, { title = 'ISOPROPYL', line = 'ALCOHOL 91%', note = 'keep ice-cold', color = '#2f6fed', liquidColor = 0xdff0ff, liquidOpacity = 0.45, capColor = color, scale = 1, ml, glass = '#eef6ff', glassOpacity = 0.3, reagent = null } = {}) {
@@ -145,7 +144,7 @@ function reagentBottle(mat, { title = 'ISOPROPYL', line = 'ALCOHOL 91%', note = 
   shell.renderOrder = 3;
   g.add(shell);
   const liquid = makeLiquid(mat, g, {
-    wall: [[R - t, tb], [R - t, ys - 0.05], [R - 0.2 * k - t, ys + 0.5 * k], [rn + 0.02, ys + 1.4 * k], [rn - t + 0.02, ys + 1.6 * k], [rn - t + 0.02, H - 0.2]], inset: 0, max: ys + 0.2,
+    wall: [[R - t, tb], [R - t, ys - 0.05], [R - 0.2 * k - t, ys + 0.5 * k], [rn + 0.02, ys + 1.4 * k], [rn - t + 0.02, ys + 1.6 * k], [rn - t + 0.02, H - 0.2]], inset: 0, max: ys + 0.2, scale,
     lip: V3(0, H, 0), head: 2.5 * k, color: liquidColor, opacity: liquidOpacity, matOpts: { roughness: 0.1, clearcoat: 0.7 },
   });
   liquid.setFraction(0.8);
@@ -163,7 +162,6 @@ function reagentBottle(mat, { title = 'ISOPROPYL', line = 'ALCOHOL 91%', note = 
     capacity: Math.round((ml ?? 60) * scale ** 3), height: H * scale,
     anchors: {
       neck: V3(0, H * scale, 0), top: V3(0, H * scale, 0), floor: V3(0, tb * scale, 0),
-      get spout() { return this.neck; }, // alias, removed after migration
     },
     /** 0 screwed on; to 0.6 unscrews a turn and a half; to 1 lifts the cap 2 cm clear. */
     setOpen(k) {
@@ -257,7 +255,6 @@ function nozzleBottle(mat, { title = 'Anti-A', sub = 'Antiserum', footer = 'Typi
   return {
     group: g, liquid, collar, reagent, capacity: Math.round(wallML(wall)), radius: 1.7, height: TIP,
     anchors: { tip: V3(0, TIP, 0), top: V3(0, TIP, 0), floor: V3(0, 0.1, 0) },
-    get h() { return this.height; }, // alias, removed after migration
   };
 }
 
@@ -291,7 +288,7 @@ export function makeWashBottle(mat, { ml = 500, contents = 'water', liquidColor 
   shell.renderOrder = 3;
   body.add(shell);
   const liquid = makeLiquid(mat, body, {
-    wall: [[3.78, 0.3], [3.78, 14.1], [3.48, 15.5], [2.3, 16.55], [1.32, 16.9]], inset: 0,
+    wall: [[3.78, 0.3], [3.78, 14.1], [3.48, 15.5], [2.3, 16.55], [1.32, 16.9]], inset: 0, scale: s,
     color: liquidColor, opacity: 0.5, matOpts: { roughness: 0.1, clearcoat: 0.6 },
   });
   liquid.setFraction(0.6);

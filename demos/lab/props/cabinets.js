@@ -116,10 +116,8 @@ export function makeIncubator(mat, { color = toLinear('#eef1f4'), accent = toLin
   let last = '', lightK = null;
   const api = {
     group: g, door, innerDoor: inner, shelves, shelfSize: [SW, SD], lamp, open: 0, innerK: 0,
-    get doorK() { return this.open; },   // alias, removed after migration
     anchors: { handle: V3(W / 2 - 3, FOOT + DH / 2, ZF + DOOR + 2), chamber: V3(0, CY0 + CH / 2, SZ), screen: scr.mesh.position.clone() },
     setOpen(k) { this.open = clamp(k); door.rotation.y = -1.83 * this.open; this.setLight(lightK); return this; },
-    setDoor(k) { return this.setOpen(k); },   // alias, removed after migration
     setInnerDoor(k) { this.innerK = clamp(k); inner.rotation.y = -1.7 * this.innerK; return this; },
     setLight(k = null) {
       lightK = k;
@@ -223,11 +221,9 @@ export function makeThermalCycler(mat, { color = toLinear('#eceff2'), lidColor =
   let last = '';
   const api = {
     group: g, lidPivot: pivot, slots, wells, open: 0,
-    get lid() { return this.open; },   // alias, removed after migration
     anchors: { block: V3(0, BT, BZ), grip: V3(0, PY + 0.7, LZ0 + LD + 1.2), screen: face.at(V3(0, 0, 0.3)) },
     well(name) { return wells.indexOf(String(name).toUpperCase()); },
     setOpen(k) { this.open = clamp(k); pivot.rotation.x = -1.4 * this.open; return this; },
-    setLid(k) { return this.setOpen(k); },   // alias, removed after migration
     setScreen({ step, temp, cycle, of } = {}) {
       const key = JSON.stringify([step, temp == null ? null : temp.toFixed(1), cycle, of]);
       if (key === last) return this;
@@ -406,11 +402,9 @@ export function makeWaterBath(mat, { setpoint = '42.0', label = 'HEAT SHOCK', co
   const api = {
     group: g, surface: surf, float: flt, lidPivot: pivot, active: false, temp: Number.isFinite(spT) ? spT : 25, open: 1,
     capacity: (TW * TD - (4 - Math.PI) * TR * TR) * (H - FL),
-    get lid() { return this.open; },   // alias, removed after migration
     slots: [V3(-2.3, 0.74 * 6.5 + 0.2, FZ), V3(2.3, 0.74 * 6.5 + 0.2, FZ)],
     anchors: { top: V3(0, H, 0), floor: V3(0, 0.74 * 6.5 + 0.2, FZ), bottom: V3(0, PB, 0), screen: face.at(scr.mesh.position.clone().setZ(0.3)) },
     setOpen(k) { this.open = clamp(k); pivot.rotation.x = -1.92 * this.open; return this; },
-    setLid(k) { return this.setOpen(k); },   // alias, removed after migration
     setTemp(t) { this.temp = t; last = ''; return this.setActive(this.active, this._blink); },
     setActive(active, blink = false) {
       this.active = active; this._blink = blink;

@@ -85,8 +85,7 @@ export function makePot(mat, { r = 6.5, h = 11, color = '#b8643c', soil = true, 
     g.add(wrapLabel({ rTop: outerR(y1) + 0.02, rBot: outerR(y0) + 0.02, y0, y1, arc: 1.15, draw: (c, w, hh) => tapeLabel(c, w, hh, label, sub, labelColor) }));
   }
   return {
-    group: g, radius: r - wall - 0.06, height: h,   // radius: inside the rim
-    r, h,   // alias, removed after migration (r is the outer rim radius, radius + 0.48)
+    group: g, radius: r - wall - 0.06, outerRadius: r, height: h,   // radius: inside the rim, outerRadius: the rim's outside
     anchors: { soil: V3(0, sy, 0), top: V3(0, h, 0) },
   };
 }

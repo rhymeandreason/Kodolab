@@ -389,6 +389,5 @@ export function makeImmersionOil(mat, { color = '#2a8a9c', liquidColor = 0xf1dd9
       bead.visible = lift > 0.6;
       tip.set(cap.position.x, cap.position.y - ROD - 0.1, 0);
     },
-    setCap(k) { this.setOpen(k); },   // alias, removed after migration
   };
 }

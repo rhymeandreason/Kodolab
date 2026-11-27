@@ -328,7 +328,6 @@ export function makeFoilRoll(mat) {
   const api = {
     group: g, lid, open: 0, anchors: { top: V3(0, S, 0) },
     setOpen(k) { api.open = k; lid.rotation.x = -1.9 * k; roll.visible = sheetM.visible = k > 0.05; },
-    setLid(k) { return api.setOpen(k); },   // alias, removed after migration
   };
   api.setOpen(1);
   return api;
@@ -372,7 +371,7 @@ export function phColor(pH) {
 /** Vial of pH 1 to 14 indicator strips and its colour chart card, the card lying in front.
  *  color: the vial, capColor: its cap. setOpen(0..1): 0 capped … 1 cap off beside it, strips showing; open reads it. anchors.top = the vial mouth,
  *  anchors.chart = the card centre; chart.swatch(pH) is a swatch's local point on the card. */
-export function makePhStrips(mat, { color = '#6f86d6', cap: capOpt, capColor = capOpt ?? color } = {}) {   // cap: alias of capColor, removed after migration
+export function makePhStrips(mat, { color = '#6f86d6', capColor = color } = {}) {
   const VR = 1.55, VH = 7.2, g = new THREE.Group(), vial = new THREE.Group();
   vial.position.set(-3.4, 0, -1.8); g.add(vial);
   vial.add(mesh(lathe([[0, 0.015], [VR - 0.1, 0.015], [VR, 0.12], [VR, VH], [VR - 0.18, VH], [VR - 0.18, 0.3], [0, 0.3]], 40), mat.make.solid(toLinear(color), 0.45)));
@@ -441,7 +440,7 @@ export function makePhStrip(mat, { pH = null } = {}) {
   g.add(strip, pad);
   const PAD = V3(3.6, 0.11, 0);
   const api = {
-    group: g, pad, pH, anchors: { tip: PAD, pad: PAD, end: V3(-3.8, 0.05, 0) },   // pad: alias, removed after migration
+    group: g, pad, pH, anchors: { tip: PAD, end: V3(-3.8, 0.05, 0) },
     setPh(p) { this.pH = p; const c = toLinear(phColor(p)); paint(g, padMat, (m) => m.color.setHex(c)); },
   };
   api.setPh(pH);

@@ -212,9 +212,8 @@ export function makeStirStick(mat, { color = '#ff6b81' } = {}) {
   g.add(mesh(bodyGeo, m), mesh(tipGeo, tipMat));
   const clean = tipMat.color.clone();
   return {
-    group: g, anchors: { tip: V3(0, 0, 0), end: V3(0, STICK_H, 0) }, h: STICK_H,
+    group: g, anchors: { tip: V3(0, 0, 0), end: V3(0, STICK_H, 0) }, height: STICK_H,
     setStain(hex, k = 1) { tipMat.color.copy(clean); if (hex != null) tipMat.color.lerp(new THREE.Color(toLinear(hex)), k); },
-    setTip(hex) { this.setStain(hex); },   // alias, removed after migration
   };
 }
 

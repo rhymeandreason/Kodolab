@@ -190,7 +190,7 @@ const INKS = { black: '#202226', red: '#d22a2a', blue: '#2453c8', green: '#1d9a4
  *  barrel along -z. ink: 'black' | 'red' | 'blue' | 'green' or a hex; it colours the tip, cap and end. open: starts uncapped.
  *  setOpen(k, post): k < 0.5 covers the tip; open with post true pushes the cap onto the back end,
  *  open without lays it beside the marker; open reads 0 or 1. anchors.tip, end. */
-export function makeMarker(mat, { ink = 'black', open, cap = true } = {}) {   // cap: alias of !open, removed after migration
+export function makeMarker(mat, { ink = 'black', open = 0 } = {}) {
   const g = new THREE.Group(), R = 0.55, CR = 0.63, y = CR + 0.015;
   const inkC = toLinear(INKS[ink] || ink);
   const inkM = mat.make.physical({ color: inkC, roughness: 0.35, clearcoat: 0.6 });
@@ -215,7 +215,6 @@ export function makeMarker(mat, { ink = 'black', open, cap = true } = {}) {   //
   g.add(capG);
   const out = {
     group: g, cap: capG, open: 0, posted: false,
-    get capOn() { return !out.open; },   // alias, removed after migration
     anchors: { tip: V3(0, y, 0), end: V3(0, y, -12.55) },
     setOpen(k, post = false) {
       const on = k < 0.5;
@@ -225,9 +224,8 @@ export function makeMarker(mat, { ink = 'black', open, cap = true } = {}) {   //
       else if (post) { capG.rotation.y = Math.PI; capG.position.set(0, y, -12.55 - 0.25 - 4.8 + 2.2); }
       else capG.position.set(1.7, y, 0.8);
     },
-    setCap(on, post) { out.setOpen(on ? 0 : 1, post); },   // alias, removed after migration
   };
-  out.setOpen(open ?? (cap ? 0 : 1));
+  out.setOpen(open);
   return out;
 }
 
@@ -256,7 +254,6 @@ export function makeSwab(mat, { stick = 'wood', color = toLinear('#6aa8de') } = 
   g.add(cotton, axial([[sr, 0.5], [sr, L - 0.05], [sr * 0.7, L], [0, L + 0.01]], stickM, y, 12));
   const out = {
     group: g, cotton, stain: null,
-    get payload() { return out.stain; },   // alias, removed after migration
     anchors: { tip: V3(0, y, 0.0), end: V3(0, y, -L) },
     /** Stain the front of the tip k of the way to a colour, or null for clean cotton. */
     setStain(c, k = 1) {
@@ -270,7 +267,6 @@ export function makeSwab(mat, { stick = 'wood', color = toLinear('#6aa8de') } = 
       }
       geo.attributes.color.needsUpdate = true;
     },
-    setPayload(c) { out.setStain(c); },   // alias, removed after migration
   };
   out.setStain(null);
   return out;

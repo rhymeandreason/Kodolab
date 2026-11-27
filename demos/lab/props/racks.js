@@ -253,7 +253,6 @@ export function makeIceBucket(mat, { size = 4, color = toLinear('#6f9fd6'), lidC
   const seated = [], box = new THREE.Box3(), up = V3();
   const api = {
     group: g, slots, ice: 0, open: 0, iceGroup: iceG, lidPivot, capacity: (ICE_PANS[size] ? size : 4) * 1000,
-    get lid() { return this.open; },   // alias, removed after migration
     anchors: { top: V3(0, H, 0), floor: V3(0, FLOOR, 0), surface: V3(0, FLOOR, 0) },
     setIce(k) {
       this.ice = clamp(k);
@@ -277,7 +276,6 @@ export function makeIceBucket(mat, { size = 4, color = toLinear('#6f9fd6'), lidC
       seated.push([tube, i, depth]); this._place(tube, i, depth);
       return tube;
     },
-    setLid(k) { return this.setOpen(k); },   // alias, removed after migration
     setOpen(k) {
       this.open = clamp(k);
       const a = smooth(clamp(this.open / 0.15)), b = smooth(clamp((this.open - 0.15) / 0.5)), c = smooth(clamp((this.open - 0.65) / 0.35));

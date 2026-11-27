@@ -168,7 +168,7 @@ function station(pos, { seed, label, tag, sites = 4, yaw = 0 }) {
   plant.sites.forEach((s) => s.setManual(true));
   if (tag) {
     const t = makePlantTag(mat, tag);
-    const rim = pot.radius + 0.48;   // the outer rim: radius is inside it
+    const rim = pot.outerRadius;
     t.group.position.copy(pot.anchors.soil).add(V3(rim * 0.55, -1.5, rim * 0.35));
     t.group.rotation.y = -0.4;
     g.add(t.group);
@@ -182,7 +182,7 @@ function peaDish(pos, colors, seed) {
   const peas = colors.map((c, k) => {
     const p = makePea(mat, { color: c, seed: seed + k });
     const a = k * 2.399 + seed, r = 0.7 + 2.9 * Math.sqrt((k + 0.5) / Math.max(colors.length, 12));
-    p.group.position.set(Math.cos(a) * r, dish.anchors.floor.y + p.r, Math.sin(a) * r);
+    p.group.position.set(Math.cos(a) * r, dish.anchors.floor.y + p.radius, Math.sin(a) * r);
     p.group.rotation.set(a, a * 0.7, 0);
     dish.group.add(p.group);
     return p;
@@ -514,7 +514,7 @@ function pose(force = false) {
 
 const f1PeaHome = (i) => {
   const a = i * 2.399 + 0.6, r = 0.8 + 2.6 * Math.sqrt((i + 0.5) / 8);
-  return V3(POS.dishF1.x + Math.cos(a) * r, 0.12 + B.f1Peas[i].r, POS.dishF1.z + Math.sin(a) * r);
+  return V3(POS.dishF1.x + Math.cos(a) * r, 0.12 + B.f1Peas[i].radius, POS.dishF1.z + Math.sin(a) * r);
 };
 const sownBy = (i) => i < F1_POTS && S.sow * F1_POTS - i > 0.3;
 const soilOf = (p) => B.f1[p].group.localToWorld(B.f1[p].pot.anchors.soil.clone());

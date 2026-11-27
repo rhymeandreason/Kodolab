@@ -51,7 +51,6 @@ export function makePipette(mat, { fluid: fluidMat = mat.soap } = {}) {
       }
       column(this.fill * PIP_ML * PIP_CM_PER_ML);
     },
-    setFluid(L) { this.fill = clamp(L / (PIP_ML * PIP_CM_PER_ML), 0, 1); column(L); },   // alias, removed after migration
     squeeze: 0,
     /** Squeeze the bulb, 0 (relaxed) … 1 (fully squeezed). */
     setSqueeze(a) { this.squeeze = a; bulb.scale.set(1 - 0.42 * a, 1 - 0.1 * a, 1 - 0.42 * a); },
@@ -123,9 +122,6 @@ export function makeSyringe(mat, { plunger: plungerColor = toLinear('#7cc4e8') }
   const CAP_ML = 10;
   return {
     group: g, plunger, fluid: liquid, nozzleLiq, cap, py: BOT, capacity: CAP_ML, fill: 0, open: 1,
-    get capped() { return this.open < 0.5; }, set capped(v) { this.open = v ? 0 : 1; },   // alias, removed after migration
-    get liquid() { return liquid; },   // alias, removed after migration
-    get vol() { return this.fill * CAP_ML; },   // alias, removed after migration
     anchors: { tip: V3(0, 0, 0), top: V3(0, top, 0) },
     setPlunger(y) { this.py = y; plunger.position.y = y; },
     /** The tip cap: 0 on, 1 off (the default). */
@@ -139,7 +135,6 @@ export function makeSyringe(mat, { plunger: plungerColor = toLinear('#7cc4e8') }
       liquid.position.y = BOT;
       liquid.scale.y = Math.max(0.001, v * ML);
     },
-    setVol(v) { this.setFill(v / CAP_ML); },   // alias, removed after migration
     setLiquidRange(a, b) {
       liquid.visible = b - a > 0.02;
       liquid.position.y = a;
@@ -221,7 +216,6 @@ export function makeSerologicalPipette(mat, { ml = 10, band = toLinear('#f08a24'
 
   const api = {
     group: g, capacity: ml, fill: 0, markY, wheel, piston,
-    get ml() { return ml; },   // alias, removed after migration
     anchors: { tip: V3(0, 0, 0), top: V3(0, yTop - 2.2 + 12.8 + 1.1, 0), bottom: V3(0, y0, 0) },
     setFill(f, c) {
       this.fill = clamp(f, 0, 1);
@@ -231,8 +225,6 @@ export function makeSerologicalPipette(mat, { ml = 10, band = toLinear('#f08a24'
       col.visible = v > 0.01;
       col.scale.y = Math.max(0.001, v / perCm);
     },
-    /** The old setFill(mL): mL above the bottom graduation. */
-    setMl(v, c) { this.setFill(v / ml, c); },   // alias, removed after migration
     setWheel(k) { wheel.rotation.x = k * Math.PI * 6; piston.position.y = 12.8 + ROD * clamp(k); },
   };
   api.setFill(0);
@@ -256,7 +248,7 @@ export function makeScoop(mat, { powder = mat.powder } = {}) {
   const tip = V3(-0.1, 0.25, 0);
   const out = {
     group: g, heap, fill: 0,
-    anchors: { tip, bowl: tip },   // bowl: alias, removed after migration
+    anchors: { tip },
     setFill(f, c) {
       out.fill = clamp(f, 0, 1);
       if (c !== undefined) {
@@ -344,7 +336,6 @@ export function makeLoop(mat, { color = toLinear('#2563eb') } = {}) {
       if (c !== undefined) film.material.color.set(c);
       film.visible = f > 0.01; film.material.opacity = 0.65 * f;
     },
-    setFilm(k) { this.setFill(k); },   // alias, removed after migration
   };
 }
 

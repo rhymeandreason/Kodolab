@@ -458,7 +458,7 @@ function releaseDisk(d, cup, spot) {
 async function actEmpty(n) {
   const sy = B.syr[n], cup = n === 1 ? B.cupA : B.cupB; const cp = cup.group.position;
   stage.focus({ t: V3(cp.x + 2, 8, cp.z), p: V3(cp.x + 4, 20, cp.z + 30) });
-  await moveTo(sy.group, { pos: V3(cp.x + 1, cup.h + 4, cp.z), dur: 1.3, arc: 5 });
+  await moveTo(sy.group, { pos: V3(cp.x + 1, cup.height + 4, cp.z), dur: 1.3, arc: 5 });
   await anim(0.5, (e) => sy.setPlunger(lerp(sy.py, 12.8, e)));
   root.attach(sy.plunger);
   const plRest = V3(cp.x + 5, 1.0, cp.z + 7);
@@ -466,7 +466,7 @@ async function actEmpty(n) {
   const g = sy.group;
   const openL = sy.anchors.top;
   const startOpen = worldOf(g, openL);
-  const endOpen = V3(cp.x, cup.h + 1.6, cp.z);
+  const endOpen = V3(cp.x, cup.height + 1.6, cp.z);
   const len = sy.fill * sy.capacity * ML;
   const disks = sy.disks.slice().sort((a, b) => a.mesh.position.y - b.mesh.position.y);
   const spots = bottomSpots(cup, disks.length);
@@ -503,7 +503,7 @@ async function actEmpty(n) {
   B.stream.hide();
   sy.setLiquidRange(0, 0);
   ripple(root, V3(cp.x, cup.liquid.surfaceY() + 0.01, cp.z), 2.6);
-  await Promise.all([...released, moveTo(g, { pos: V3(cp.x - 2, cup.h + 8, cp.z + 5), quat: Q(0, 0, -0.25), dur: 1.0 })]);
+  await Promise.all([...released, moveTo(g, { pos: V3(cp.x - 2, cup.height + 8, cp.z + 5), quat: Q(0, 0, -0.25), dur: 1.0 })]);
   cup.disks.push(...disks);
   sy.setFill(0); sy.disks = [];
   sy.setOpen(1);

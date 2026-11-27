@@ -76,7 +76,7 @@ const CRUCIBLE = { 15: [1.75, 1.0, 2.9, 0.18], 30: [2.0, 1.3, 3.6, 0.2] };
  *  tilts it off the rim; setFill(0..1) a powder up to that fraction of the depth, setFillColor(hex).
  *  outerR(y) is the outer radius at local y (makeClayTriangle's seat uses it). anchors top, floor, center.
  *  open (option and property) is the lid's state. */
-export function makeCrucible(mat, { size = 15, lid, open = lid ?? 0, fill = 0, fillColor = '#4b8fdc' } = {}) { // lid: alias, removed after migration
+export function makeCrucible(mat, { size = 15, open = 0, fill = 0, fillColor = '#4b8fdc' } = {}) {
   if (!CRUCIBLE[size]) size = 15;
   const [rt, rb, H, t] = CRUCIBLE[size];
   const g = new THREE.Group(), gl = glaze(mat), bis = biscuit(mat);
@@ -108,7 +108,6 @@ export function makeCrucible(mat, { size = 15, lid, open = lid ?? 0, fill = 0, f
 
   const api = {
     group: g, size, capacity: size, height: H, open: 0, fill: 0,
-    get lid() { return this.open; }, // alias, removed after migration
     anchors: { top: V3(0, H, 0), floor: V3(0, fl, 0), center: V3(0, H / 2, 0) },
     outerR(y) { return y < Y0 + 0.14 ? rb : rAt(outerSide, y); },
     /** 0 seated, 1 lifted 2.5 cm and tipped back off the rim. */
@@ -119,7 +118,6 @@ export function makeCrucible(mat, { size = 15, lid, open = lid ?? 0, fill = 0, f
       lidPivot.position.x = -rl - k * 0.6;
       return api;
     },
-    setLid(k) { return api.setOpen(k); }, // alias, removed after migration
     setLidOn(on) { lidPivot.visible = on; },
     /** Powder up to fraction k of the inner depth. */
     setFill(k) {

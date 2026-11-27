@@ -493,11 +493,9 @@ export function makeHeatBlock(mat, { block: size = 1.5, color = toLinear('#a796d
   const api = {
     group: g, block: blk, slots, lidPivot: pivot, size: BLOCKS[size] ? size : 1.5, pitch: [B.px, B.pz], cols: B.cols, rows: B.rows,
     temp: ROOM, setpoint, timer: null, power: true, heat: 0, open: lid ? open : 0, blockOut: 0,
-    get lid() { return this.open; },   // alias, removed after migration
     anchors: { top: V3(0, TOP + PROUD, WZ), screen: face.at(scr.mesh.position.clone().setZ(0.3)), set: keyAt.SET, up: keyAt['▲'], down: keyAt['▼'], timer: keyAt.TIMER, lid: grip },
     seat(tube, i) { blk.add(tube.group); tube.group.position.copy(local[i]); tube.group.rotation.set(0, 0, 0); return tube; },
     setOpen(k) { this.open = clamp(k); pivot.rotation.x = -1.9 * this.open; return this; },
-    setLid(k) { return this.setOpen(k); },   // alias, removed after migration
     setBlockOut(k) { this.blockOut = clamp(k); blk.position.y = BY + this.blockOut * (HB + 1.5); return this; },
     setHeat(k) { return this.setTemp(ROOM + clamp(k) * (this.setpoint - ROOM)); },
     setSetpoint(t) { this.setpoint = clamp(t, 0, max); return this.setTemp(this.temp); },

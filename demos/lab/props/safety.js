@@ -239,7 +239,6 @@ export function makeBrokenGlassBox(mat, { stand = 20, color = toLinear('#c99a5e'
     group: g, flaps, open: 1,
     anchors: { top: V3(0, TOP, 0), floor: V3(0, Y0 + 0.6, 0) },
     setOpen(k) { this.open = clamp(k); flaps.forEach((h, i) => { h.rotation.x = lerp(-Math.PI / 2, i < 2 ? 1.2 : 1.4, this.open); }); return this; },
-    setFlaps(k) { return this.setOpen(k); },   // alias, removed after migration
   };
   api.setOpen(1);
   return api;
@@ -301,10 +300,8 @@ export function makeSharpsBin(mat, { color = toLinear('#d93a34') } = {}) {
 
   const api = {
     group: g, flap: hinge, open: 0,
-    get lid() { return this.open; },   // alias, removed after migration
     anchors: { top: V3(0, LT, AZ), floor: V3(0, 0.62, 0) },
     setOpen(k) { this.open = clamp(k); hinge.rotation.x = -1.92 * this.open; return this; },
-    setLid(k) { return this.setOpen(k); },   // alias, removed after migration
   };
   api.setOpen(0);
   return api;
@@ -460,7 +457,6 @@ export function makeSpillKit(mat, { color = toLinear('#f3c531') } = {}) {
   const api = {
     group: g, lid, open: 0,
     anchors: { top: V3(0, RIM, 0), floor: V3(0, 32, 0) },
-    setLid(k) { return this.setOpen(k); },   // alias, removed after migration
     setOpen(k) {
       this.open = clamp(k);
       lid.position.set(0, PY + 0.4 * ss(0, 0.15, this.open), PZ);

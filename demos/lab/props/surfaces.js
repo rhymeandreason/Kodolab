@@ -85,7 +85,7 @@ export function makeTray(mat, { w = 17, d = 10.5, h = 1.1, color = toLinear('#8f
 }
 
 /** symbol: 'biohazard' or null. color/inside/rim: body, interior and rim colours. radius is the
- *  inside of the rim, height the rim height (h kept); outerRadius the rim's outside. */
+ *  inside of the rim, height the rim height; outerRadius the rim's outside. */
 export function makeWasteBin(mat, { label = 'BIOHAZARD', symbol = 'biohazard', color = 0xad150d, inside = 0x5a120d, rim: rimColor = 0x9e170f, ink = '#1c0d0b' } = {}) {
   const g = new THREE.Group();
   const H = 6.5;
@@ -113,7 +113,7 @@ export function makeWasteBin(mat, { label = 'BIOHAZARD', symbol = 'biohazard', c
     mat.make.standard({ map: canvasTex(c), transparent: true, roughness: 0.5, alphaTest: 0.05 }), { cast: false });
   lab.position.y = 3.6;
   g.add(lab);
-  return { group: g, h: H, height: H, anchors: { top: V3(0, H, 0), floor: V3(0, 0.62, 0) }, radius: 3.42, outerRadius: 3.8 };
+  return { group: g, height: H, anchors: { top: V3(0, H, 0), floor: V3(0, 0.62, 0) }, radius: 3.42, outerRadius: 3.8 };
 }
 
 function drawBiohazard(c, cx, cy, R, color) {

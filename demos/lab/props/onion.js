@@ -108,7 +108,5 @@ export function makeOnion(mat, { seed = 11, roots: N = 19 } = {}) {
     },
     /** Make the current tint the tip's own colour, so the next setStain starts from here. */
     holdStain() { side0.copy(tipSide.color); end0.copy(tipEnd.color); },
-    setTip(color, k, alpha) { this.setStain(color, k, alpha); },   // alias, removed after migration
-    holdTip() { this.holdStain(); },   // alias, removed after migration
   };
 }

@@ -243,7 +243,7 @@ function pose(force = false) {
 
   // the leaf and the coin: lay the leaf over the line, roll the coin along it PASSES times
   if (changed('load', S.load)) {
-    const k = S.load, L = B.leaf, C = B.coin, r = C.r;
+    const k = S.load, L = B.leaf, C = B.coin, r = C.radius;
     const over = onStrip(ORIGIN + 0.2, 0.6); over.y = B.leafLift + 0.02;
     const home = V3(POS.leaf.x, B.leafLift, POS.leaf.z);
     const pass = clamp(((k - 0.1) / 0.8) * PASSES, 0, PASSES), pi = Math.min(PASSES - 1, Math.floor(pass));

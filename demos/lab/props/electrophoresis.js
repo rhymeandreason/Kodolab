@@ -341,7 +341,6 @@ export function makeTransilluminator(mat) {
     anchors: { bed: V3(0, H + 0.08, 0.4), switch: V3(W / 2 - 1.5, H, D / 2 - 1.2) },
     setOn(e) { winMat.emissiveIntensity = 1.5 * e; light.intensity = 0.8 * LIGHT * e; },
     setOpen(k) { this.open = clamp(k); hinge.rotation.x = lerp(-1.25, 0, 1 - this.open); return this; },
-    setCover(k) { return this.setOpen(1 - k); },   // alias, removed after migration
   };
   api.setOn(0); api.setOpen(1);
   return api;

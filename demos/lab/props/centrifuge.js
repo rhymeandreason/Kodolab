@@ -1,6 +1,6 @@
 /* Benchtop swing-bucket centrifuge for 15 / 50 mL conical tubes (makeConicalTube, flasks.js).
  *
- *   const c = makeSwingCentrifuge(mat);  c.seat(makeConicalTube(mat, { cap: 50 }), 0);  c.setOpen(0);  c.setSpin(3000);
+ *   const c = makeSwingCentrifuge(mat);  c.seat(makeConicalTube(mat, { capacity: 50 }), 0);  c.setOpen(0);  c.setSpin(3000);
  *
  * Origin: centre of the base. Faces +z. The render loop turns the rotor and swings the buckets, so a
  * lab only calls setters. */
@@ -179,7 +179,6 @@ export function makeSwingCentrifuge(mat, { color = toLinear('#8eb2e4'), lidColor
   const api = {
     group: g, rotor, buckets, slots, rMax, lidPivot: pivot, startKey: keys[0], stopKey: keys[1], openKey: keys[2],
     open: 0, rpm: 0, time: 0, swing: 0, angle: 0, units: 'rpm', maxRpm: MAX,
-    get lid() { return this.open; },   // alias, removed after migration
     anchors: {
       top: V3(0, H + LT + HD, ZB + ZC), rotor: V3(0, ROT_Y, ZB + ZC),
       screen: face.at(scr.mesh.position.clone().setZ(0.3)).add(V3(0, 0, ZB)),
@@ -189,7 +188,6 @@ export function makeSwingCentrifuge(mat, { color = toLinear('#8eb2e4'), lidColor
     rcf(rpm) { return 1.118e-5 * rMax * rpm * rpm; },
     rpmFor(xg) { return Math.sqrt(xg / (1.118e-5 * rMax)); },
     setOpen(k) { this.open = clamp(k); pivot.rotation.x = -1.3 * this.open; lidLed.set(this.open > 0.01 ? 1 : 0, g); return this; },
-    setLid(k) { return this.setOpen(k); },   // alias, removed after migration
     setSpin(rpm) {
       this.rpm = clamp(rpm, 0, MAX); speedK.set(this.rpm / MAX); runLed.set(this.rpm > 0 ? 1 : 0, g);
       // conical pendulum: tan φ = ω²(r_p + ℓ sin φ) / g, ℓ the bucket's centre of mass below its pins

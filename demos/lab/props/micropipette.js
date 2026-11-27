@@ -176,7 +176,7 @@ export function makeMicropipette(mat, { size = 'P20', volume, color, body = toLi
   const P0 = V3(0, 0, 0);
   const api = {
     group: g, tip, tipLen: T.L, plunger, hasTip: true, fill: 0, size, max: S.max, volume: 0,
-    anchors: { tip: P0, point: P0, nose: V3(0, N0, 0), top: V3(0, yT + 2.35, 0), hook: HOOK_SEAT.clone().setY(yB + HOOK_SEAT.y) },   // point: alias, removed after migration
+    anchors: { tip: P0, nose: V3(0, N0, 0), top: V3(0, yT + 2.35, 0), hook: HOOK_SEAT.clone().setY(yB + HOOK_SEAT.y) },
     setVolume(v) { this.volume = clamp(v, S.min, S.max); paint(this.volume); if (this.fill) this.setFill(this.fill); },
     setPlunger(k) { plunger.position.y = -TRAVEL * clamp(k); },
     setEject(k) { ejector.position.y = -EJECT * clamp(k); },

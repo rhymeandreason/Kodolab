@@ -343,7 +343,6 @@ export function makeSpectrophotometer(mat, { color = toLinear('#e5e7ea') } = {})
   let last = '';
   const api = {
     group: g, lidPivot, knob, knobs, screen, open: 0, reading: null,
-    get lid() { return this.open; },   // alias, removed after migration
     anchors: { well: V3(WELL.x, 3.4, WELL.z), lid: V3(WELL.x, DECK + CT + LH, WELL.z), top: V3(0, DECK, -5.5) },
     /** { nm, mode: '%T' | 'Abs', value }: value null shows dashes. The wavelength knob follows nm. */
     setReading({ nm = 605, mode = '%T', value = null } = {}) {
@@ -357,7 +356,6 @@ export function makeSpectrophotometer(mat, { color = toLinear('#e5e7ea') } = {})
     },
     /** 0 closed … 1 open on its hinge. */
     setOpen(k) { this.open = clamp(k); lidPivot.rotation.x = -1.95 * this.open; return this; },
-    setLid(k) { return this.setOpen(k); },   // alias, removed after migration
   };
   g.updateMatrixWorld(true);   // g is fresh at the origin, so panel's world space is g's local space
   api.anchors.screen = panel.localToWorld(V3(DXc, DYc, PZ));
@@ -520,7 +518,7 @@ export function makeCuvette(mat, { label, h = 10, r = 0.65, wall = 0.1, liquidCo
   const film = makeFilm(mat, r, h + 0.04);   // clears the lip ring
   g.add(foil, film);
   return {
-    group: g, glass, liquid, foil, film, r, h, label, foilK: 0, filmOn: false,
+    group: g, glass, liquid, foil, film, outerRadius: r, label, foilK: 0, filmOn: false,
     capacity: liquid.volumeAt(liquid.max), radius: ri, height: h,
     anchors: { top: V3(0, h, 0), floor: V3(0, floor, 0) },
     /** 0 bare … 1 wrapped to the rim in aluminium foil, from the bottom up. */

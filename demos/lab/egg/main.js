@@ -285,7 +285,7 @@ function eggStage(i) {
    this lab's (setFraction, tickStreams), so no mL. */
 function buildPours() {
   // high enough that the upright beaker clears the waste rim
-  const drainAt = V3(POS.waste.x - 3.6, B.waste.h + 9, POS.waste.z);
+  const drainAt = V3(POS.waste.x - 3.6, B.waste.height + 9, POS.waste.z);
   return {
     drain: B.beakers.map((b) => pour(b, B.waste, { at: drainAt, axis: zBK.clone().negate(), tilt: 1.9, arc: 13 })),
     fill: B.bottles.map((b, i) => pour(b, B.beakers[i], { at: V3(BX[i] + 0.4, BK.h + 3.4, BZ - 2.4), axis: X, tilt: 1.95 })),

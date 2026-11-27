@@ -131,7 +131,6 @@ export function makeSlideBox(mat, { color = '#e39a5b', slides = 0 } = {}) {
     group: g, lid: hinge, slots, open: 0,
     anchors: { top: V3(0, H, 0), lid: V3(0, H + LH, 0) },
     setOpen(k) { this.open = clamp(k); hinge.rotation.x = -smooth(this.open) * 1.92; return this; },
-    setLid(k) { return this.setOpen(k); },   // alias, removed after migration
     /** Stand a makeSlide (lying, origin at its base) in slot i. */
     seat(slide, i) {
       slide.group.rotation.set(Math.PI / 2, 0, 0);
@@ -198,11 +197,10 @@ export function makeCultureTube(mat, { size = '16x125', color = '#d65a4a', liqui
   cap.position.y = capY;
   g.add(cap);
   return {
-    group: g, glass, cap, liquid, r, h, size: CULTURE_SIZES[size] ? size : '16x125',
+    group: g, glass, cap, liquid, outerRadius: r, size: CULTURE_SIZES[size] ? size : '16x125',
     open: 0, capacity: liquid.volumeAt(liquid.max), radius: ri, height: h,
     anchors: { top: V3(0, h, 0), floor: V3(0, in0, 0) },
     levelY(f) { return worldOf(g, V3(0, in0 + f * (h - 0.1 - in0), 0)).y; },
-    setCap(k) { return this.setOpen(k); },   // alias, removed after migration
     setOpen(k) {
       this.open = k = clamp(k);
       const turn = Math.min(1, k / 0.6), lift = smooth(clamp((k - 0.6) / 0.4));
@@ -290,7 +288,6 @@ export function makeGerminationTray(mat, { cols = 6, rows = 4, color = '#cf7f55'
   return {
     group: g, slots, dome: domeGroup, open: 0,
     anchors: { top: V3(0, WEB + 0.2, 0) },
-    setDome(k) { return this.setOpen(k); },   // alias, removed after migration
     setOpen(k) {
       this.open = clamp(k);
       if (!domeGroup) return this;

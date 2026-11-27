@@ -587,7 +587,6 @@ export function makeMicrocentrifuge(mat, { color = toLinear('#eef1f4'), lidColor
   const api = {
     group: g, rotor, slots, rMax, lidPivot: pivot, startBtn, openBtn,
     open: 0, rpm: 0, imbalance: 0, angle: 0, units: 'rcf',
-    get lid() { return this.open; },   // alias, removed after migration
     anchors: {
       top: V3(0, FOOT + H + LT, 0), rotor: V3(0, ROT_Y, ZC), screen: V3(-2.9, FOOT + 5.9, FZ + 0.12),
       start: V3(4.4, FOOT + 5.9, FZ + 0.45), open: V3(6.6, FOOT + 5.9, FZ + 0.45), latch: V3(0, FOOT + H + 0.5, LZ1),
@@ -595,7 +594,6 @@ export function makeMicrocentrifuge(mat, { color = toLinear('#eef1f4'), lidColor
     rcf(rpm) { return 1.118e-5 * rMax * rpm * rpm; },
     rpmFor(xg) { return Math.sqrt(xg / (1.118e-5 * rMax)); },
     setOpen(k) { this.open = clamp(k); pivot.rotation.x = -1.45 * this.open; return this; },
-    setLid(k) { return this.setOpen(k); },   // alias, removed after migration
     setSpeed(rpm) { this.rpm = Math.max(0, rpm); return this; },
     setImbalance(k) { this.imbalance = clamp(k); return this; },
     setAngle(a) { this.angle = a; rotor.rotation.y = a; return this; },
@@ -789,7 +787,6 @@ export function makeMiniCentrifuge(mat, { color = toLinear('#86b4dc'), domeColor
   const api = {
     group: g, rotor, slots, rMax, maxRpm: MAX_RPM, lidPivot: pivot, rocker, kind,
     open: 0, spin: 0, rpm: 0, power: false, imbalance: 0, angle: 0,
-    get lid() { return this.open; },   // alias, removed after migration
     anchors: {
       top: V3(0, TOPY + 0.35 + HD, ZC), rotor: V3(0, ROT_Y, ZC), release: V3(0, TOPY + 0.15, relZ),
       power: V3(SX + 0.4, FOOT + BASE + 2.25, 4.6), grip: V3(0, TOPY + 0.2, ZC + RW + 0.9),
@@ -797,7 +794,6 @@ export function makeMiniCentrifuge(mat, { color = toLinear('#86b4dc'), domeColor
     rcf: rcfAt,
     rpmFor(xg) { return Math.sqrt(xg / (1.118e-5 * rMax)); },
     setOpen(k) { this.open = clamp(k); pivot.rotation.x = -1.75 * this.open; return this; },
-    setLid(k) { return this.setOpen(k); },   // alias, removed after migration
     setPower(on) {
       this.power = !!on; rocker.rotation.z = on ? 0.18 : -0.18;
       ledMat.color.set(on ? toLinear('#4ade80') : toLinear('#3a4a42'));

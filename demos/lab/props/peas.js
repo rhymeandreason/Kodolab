@@ -88,7 +88,7 @@ export function makePea(mat, { color = 'yellow', seed = 1 } = {}) {
   const m = mesh(peaGeometry(seed), peaMaterial(mat, color));
   m.scale.setScalar(s);
   g.add(m);
-  return { group: g, mesh: m, r: PEA_R * s, setColor(c) { m.material = peaMaterial(mat, c); } };
+  return { group: g, mesh: m, radius: PEA_R * s, setColor(c) { m.material = peaMaterial(mat, c); } };
 }
 
 /* ---------- calyx and pedicel (flower and pod share them) ---------- */
