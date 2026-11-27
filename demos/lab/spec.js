@@ -111,18 +111,24 @@
  * pose instead of once at build (a target that moves). A move whose `to` is a container's anchor
  * puts the prop inside it.
  *
- * TIME: the clock's unit is a second unless overrides say otherwise. Rules run in real seconds:
- * each step's runs and clicks say how many seconds a stretch of clock plays over, and a time-lapse
- * (a lapse act, or a step's clock) replaces that with its own secs (B.real(t)).
+ * TIME: the clock's unit is a second unless overrides say otherwise. Rules run in real seconds,
+ * B.real(t): each step's runs and clicks say how many seconds a stretch of clock plays over, and a
+ * time-lapse (a lapse act, or a step's clock) replaces that with its own secs. A rule gets its secs
+ * only if the protocol leaves it that long: a step the protocol says lasts a minute (strawberry's
+ * mix, for lysis) carries a lapse on the container, and the rules size it.
  *
- * CONTENTS AND RULES (rules.js, asserted by check-lab.mjs): each pose sums every flow into each
- * container's contents, then applies the rules: mash (a prop with `becomes` inside a container
- * that plays squish turns into its contents across the clip), lysis (pulp with detergent and salt
- * frees its DNA over a minute), precipitate (DNA and salt under an alcohol layer come out over five
- * minutes, shown by an `of` prop), lather (detergent foams while poured into or squished). A soft
- * container's air and puff, a prop's open and squash, follow from the same replay. Suspended solids
- * with a look are drawn as particles across the containers they pass through. A v1 prop's liquid
- * is summed the old way (the mL ledger) and set after bind; nothing else should set those levels.
+ * CONTENTS AND RULES (rules.js's RULES, asserted by check-lab.mjs): each pose sums every flow into
+ * each container's contents, then runs the table over them (rules.js reactor()): for each container
+ * and each rule in order, the first clock time its inputs and conditions hold (tested where flows
+ * start, clips play, props are put in and earlier rules start), and its product at the progress
+ * real time since then gives, or its trigger clip's progress. A rule also sets prop state: on its
+ * container (a bag's foam), on the props it holds (the berry's whole), on a prop whose `of` names
+ * the container (the DNA's formed). Which props a container holds is holds(), here, alone. This file
+ * names no rule: one is a table entry and its assertions. A soft container's air and puff, a
+ * prop's open and squash, follow from the same replay. Suspended solids with a look are drawn as
+ * particles across the containers they pass through. A v1 prop's liquid is summed the old way (the
+ * mL ledger) and set after bind; nothing else should set those levels. B.rules(t) lists the rules
+ * under way: where, from when, how far.
  *
  * EXPRESSIONS: numbers, + - * / ( ), < > <= >= && ||, t (the clock), time (s, frame only),
  * state names, and: ramp(a, b, ease?) 0 → 1 across [a, b] (ease: inOut default, linear, in, out);
@@ -144,10 +150,11 @@
  *      across the bench (the skewer) frames wide, and Watch pans only along x, so a pour held high
  *      (the bag over the funnel) leaves the frame above. Close-ups beyond a lapse's are typed.
  *   4. Idle motion after a step (the skewer turning once the DNA is out) has no trigger but t.
- *   5. Rules are found by name in this file (mash on a squish, lysis, precipitate, lather), not
- *      read from rules.js's table, and "inside" is a move to a container's anchor. A third rule
- *      means a few lines here until the table drives it. Lysis needs a minute of real time and
- *      gets the seconds the steps play (about a sixth, in both specs); only a lapse gives it more.
+ *   5. A rule's onset is tested at instants (a flow's start, a clip, a move in, an earlier rule's
+ *      start): a condition read from a `state` expression changes between them unseen. Once under
+ *      way a rule runs on if its conditions lapse (a light switched off), and it stops where it is
+ *      at the first outflow of anything it consumes, so a vessel half poured out stops reacting.
+ *      "Inside" is a move to a container or its anchor, until props are parented.
  *   6. Nothing overflows: a filter passes what no transfer takes to waste, but a vessel takes
  *      whatever mL a transfer names, over its capacity or not.
  *   7. attach holds to the end of the clock: letting go (back to the bench, into another prop) is
@@ -161,7 +168,7 @@ import * as LAB from './lab.js';
 import { PROPS as CATALOG } from './props/catalog.js';
 import { levelFromScene } from './scene-level.js';
 import { substance, liquidML, layerColor } from './substances.js';
-import * as RULES_ from './rules.js';
+import { reactor } from './rules.js';
 
 const { clamp, lerp, ph, win, Ease, anim, newSession, disposeTree, toast, isInstant, fmt, T,
   createStage, createMaterials, createInteraction, createLesson, createFollowCam, cueAt, createZoom,
@@ -415,49 +422,15 @@ export function buildBench(spec, mat, root, local = {}) {
     }
     return C;
   };
-  const onsetOf = (p, holds, base = baseAt) => {   // the first time holds(contents) is true, as flows arrive
-    const cands = flows2.filter((f) => f.into === p).map((f) => f.start + AFTER).sort((a, b) => a - b);
-    for (const c of cands) if (holds(base(c).get(p), c)) return c;
-    return null;
-  };
-  const lyseAt = (t) => {   // base contents plus what lysis has done
-    const C = baseAt(t);
-    for (const p of init.keys()) {
-      const on = onsetOf(p, (c) => RULES_.lyses(c));
-      if (on == null || t < on) continue;
-      const stop = flows2.filter((f) => f.from === p && Object.keys(f.moves).some((s) => substance(s).dna)).reduce((m, f) => Math.min(m, f.start), Infinity);
-      const u = Math.min(t, stop + AFTER);   // the instant the outflow took its mix
-      addTo(C.get(p), RULES_.lysed(baseAt(u).get(p), real(u) - real(on)), 1);
-    }
-    return C;
-  };
-  const precip = new Map();   // container → 0..1 of its dissolved DNA precipitated
-  function contentsAt(t) {
-    const C = lyseAt(t);
-    precip.clear();
-    for (const p of init.keys()) {
-      const on = onsetOf(p, (c) => RULES_.precipitates(c), lyseAt);
-      if (on == null || t < on) continue;
-      const f = RULES_.precipitated(real(t) - real(on)), c = C.get(p);
-      precip.set(p, f);
-      if (c.dna) { c['dna-fibres'] = (c['dna-fibres'] || 0) + c.dna * f; c.dna *= 1 - f; }
-    }
-    return C;
-  }
-  /** Real seconds from t until every rule under way in box at t has finished (a lapse's length):
-   *  lysis's minute, precipitation's five, each from when its inputs met; and how long the
-   *  slowest has already run. */
-  const untilDone = (box, t) => {
-    const before = (holds, base) => {   // onsetOf, among flows that started before t
-      for (const c of flows2.filter((f) => f.into === box && f.start < t).map((f) => f.start + AFTER).sort((a, b) => a - b)) if (holds(base(c).get(box), c)) return c;
-      return null;
-    };
-    let left = 0, since = 0;
-    for (const [holds, base, secs] of [[RULES_.lyses, baseAt, RULES_.RULES.lysis.secs], [RULES_.precipitates, lyseAt, RULES_.RULES.precipitate.secs]]) {
-      const on = before((c) => holds(c), base);
-      if (on != null && real(on) + secs - real(t) > left) { left = real(on) + secs - real(t); since = real(t) - real(on); }
-    }
-    return { left, since };   // real seconds still to run, and already run when the lapse starts
+  let rx = null;   // the rules table run over the containers (rules.js reactor), made once acts exist
+  const contentsAt = (t) => rx.contentsAt(t);
+  /** Clock time at real second r: real() inverted. */
+  const clockAt = (r) => {
+    if (r <= real(0)) return 0;
+    let lo = 0, hi = 1;
+    while (real(hi) < r && hi < 1e7) hi *= 2;
+    for (let k = 0; k < 60; k++) { const m = (lo + hi) / 2; if (real(m) < r) lo = m; else hi = m; }
+    return hi;
   };
   /** A verb's transfer as a v2 flow: what it moves, from the source's contents as it starts, or
    *  at mixAt (a vessel still filling: the mix it holds once full). */
@@ -503,14 +476,41 @@ export function buildBench(spec, mat, root, local = {}) {
   /* Acts, built in the order listed, each on the bench as its start leaves it; one object's later
      acts pick up where its earlier ones end. An act lasts its `len` of clock, or its verb's or
      clip's own seconds. */
-  const byName = {}, chains = new Map(), loose = [], recs = [], events = new Map(), transforms = [];
+  const byName = {}, chains = new Map(), loose = [], recs = [], events = new Map();
   const spans = [];   // each step's [s0, s1]
   const touched = [];   // each step's prop ids, the ones its acts move, fill or empty
   const clickEnds = [];   // each step's clicks from its acts (`times`): the clock each click runs to, or null
   const lapseOf = [];   // each step's lapse act: { rec, over, secs, since }, or null
   const named = [];   // each step's own acts by name, which its captions read first
   const eventsOf = (p) => { if (!events.has(p)) events.set(p, []); return events.get(p); };
-  const insideOf = new Map();   // prop → { host, t } once a move has put it in a container
+  const movesOf = new Map();   // prop → [{ into, rec }]: its moves, into a container or not
+  /** Whether container holds prop at clock t: the last move of prop ended by then was to the
+   *  container or one of its anchors. The only place containment is decided. */
+  const holds = (box, p, t = Infinity) => {
+    let last = null;
+    for (const m of movesOf.get(p) || []) if (m.rec.t1 <= t && (!last || m.rec.t1 >= last.rec.t1)) last = m;
+    return !!last && last.into === box;
+  };
+  const allProps = () => Object.values(props).filter(Boolean);
+  let labState = () => undefined;   // a spec `state` expression's value at t, once they are compiled
+  rx = reactor({
+    boxes: [...init.keys()], base: baseAt, flows: flows2, real, clockAt,
+    version: () => [flows2.length, lapses.length, knots.length, ...[...events.values(), ...movesOf.values()].map((l) => l.length)].join(),
+    triggers: (box) => [
+      ...flows2.filter((f) => f.into === box).map((f) => ({ on: 'pour-in', t0: f.start, t1: f.rec.t1, u: f.rec.u })),   // until the pour is set down
+      ...(events.get(box) || []).filter((e) => e.clip).map((e) => ({ on: e.clip, t0: e.rec.t0, t1: e.rec.t1, u: e.rec.u })),
+    ],
+    moments: (box) => [
+      ...[...events.values()].flat().map((e) => e.t0),
+      ...[...movesOf.values()].flat().filter((m) => m.into === box).map((m) => m.rec.t1),
+    ],
+    held: (box, t) => allProps().filter((p) => holds(box, p, t)),
+    cond: (box, name, t) => {
+      const st = JSON.parse(JSON.stringify(born.get(box) || {}));
+      for (const e of events.get(box) || []) if (t >= e.t0) Object.assign(st, e.at(t, st));
+      return name in st ? st[name] : labState(name, t);
+    },
+  });
   const setAt = (t) => { const C = contentsAt(t); for (const [p, c] of C) p.set({ contents: c }); [...volumes(t)].forEach(([l, v]) => (stackOf.has(l) ? null : l.setVolume(Math.max(0, v)))); };
   const stepEnd = (s) => {
     const tos = s.clicks ? s.clicks.map((c) => c[0]) : (s.run || []).filter((r) => r.to != null).map((r) => r.to);
@@ -603,24 +603,22 @@ export function buildBench(spec, mat, root, local = {}) {
         const u = (t) => clamp((t - w0()) / (w1() - w0()));
         eventsOf(pl.prop).push({ get t0() { return w0(); }, at: (t, st) => c.at(u(t), st, pl.opts || {}), clip: pl.clip, u, rec });
       }
-      const into = verb === 'move' ? props[idOf(rest.to)] : null;
-      if (isBox(into)) insideOf.set(self, { host: into, rec });
-      if (verb === 'play' && rest.clip === 'squish') {   // the mash rule: a prop inside that becomes contents
-        const host = pos[0];
-        for (const [p, inn] of insideOf) {
-          if (inn.host !== host || !p.becomes || transforms.some((x) => x.prop === p)) continue;
-          const T = { prop: p, host, rec };
-          transforms.push(T);
-          for (const [sub, amt] of Object.entries(p.becomes)) {
-            const curve = RULES_.mashCurve(substance(sub).phase);
-            flows2.push({ from: null, into: host, moves: { [sub]: amt }, rec, k: (t) => RULES_.mashed(curve, rec.u(t)), raw: (t) => rec.u(t), get start() { return lerp(rec.t0, rec.t1, curve[0]); }, get end() { return lerp(rec.t0, rec.t1, curve[1]); }, transform: T });
-          }
-        }
+      if (verb === 'move') {
+        const into = props[idOf(rest.to)];
+        if (!movesOf.has(self)) movesOf.set(self, []);
+        movesOf.get(self).push({ into: isBox(into) ? into : null, rec });
       }
       if (verb === 'lapse') {
         const L = { rec, id: rest.obj, box: objOf(rest.obj), over: [t0, t1], memo: null };
-        Object.defineProperty(L, 'secs', { get: () => (L.memo ??= untilDone(L.box, t0)).left });
-        Object.defineProperty(L, 'since', { get: () => (L.memo ??= untilDone(L.box, t0)).since });
+        let busy = false;
+        const done = () => {
+          if (L.memo) return L.memo;
+          if (busy) throw new Error(`spec: the lapse on '${rest.obj}' needs its own length to size itself`);
+          busy = true;
+          try { return (L.memo = rx.untilDone(L.box, t0)); } finally { busy = false; }
+        };
+        Object.defineProperty(L, 'secs', { get: () => done().left });
+        Object.defineProperty(L, 'since', { get: () => done().since });
         lapses.push(L);
         lapsed = L;
       }
@@ -663,20 +661,10 @@ export function buildBench(spec, mat, root, local = {}) {
     p.prepare(Object.assign(seen, init.get(p)));
   }
   for (const f of flows2) for (const p of [f.from, f.into]) {   // liquid in or out pushes a soft container's air out
-    if (!p || f.transform || !p.flowHooks.length) continue;
+    if (!p || !p.flowHooks.length) continue;
     eventsOf(p).push({ get t0() { return f.start; }, at: (t, st) => Object.assign({}, ...p.flowHooks.map((h) => h(f.k(t), st))) });
   }
   for (const [, list] of events) list.sort((a, b) => a.t0 - b.t0);
-  const soap = (s) => (substance(s).has || []).includes('detergent');
-  const agitation = (p) => {   // clock spans something stirs a detergent in it: a pour (until it is set down), a squish
-    const soapy = flows2.filter((f) => f.into === p && Object.keys(f.moves).some(soap));
-    if (!soapy.length && !Object.keys(init.get(p) || {}).some(soap)) return [];
-    const from = soapy.length ? Math.min(...soapy.map((f) => f.start)) : 0;
-    return [
-      ...flows2.filter((f) => f.into === p && !f.transform).map((f) => [f.start, f.rec.t1]),
-      ...(events.get(p) || []).filter((e) => e.clip === 'squish').map((e) => [e.rec.t0, e.rec.t1]),
-    ].map(([a, b]) => [Math.max(a, from), b]).filter(([a, b]) => b > a);
-  };
   const holdsAttach = (p) => recs.find((r) => r.verb === 'attach' && r.act.obj && objOf(r.act.obj) === p);
   const winds = new Map();   // a forms prop → the spins of the tool it rides
   for (const p of v2) {
@@ -687,12 +675,14 @@ export function buildBench(spec, mat, root, local = {}) {
     winds.set(p, recs.filter((r) => r.verb === 'spin' && r.obj === host.group && r.t0 >= at.t0));
   }
   /* Particles: a solid with a look, drawn across the containers it passes through. */
-  const looks = new Map();   // look → { subs, holders, moves }
-  for (const f of flows2) for (const s of Object.keys(f.moves)) {
+  const occs = rx.occurrences();   // every rule under way in every container, at any t
+  const makes = occs.filter((o) => o.rule.product).map((o) => ({ from: null, into: o.box, moves: rx.made(o), start: o.on, shows: o.rule.particles ? o : null }));
+  const looks = new Map();   // look → { holders, moves, T: the occurrence whose particles they are }
+  for (const f of [...makes, ...flows2].sort((a, b) => a.start - b.start)) for (const s of Object.keys(f.moves)) {
     const look = substance(s).look;
     if (!look) continue;
     const L = looks.get(look) || { holders: [], moves: [], T: null };
-    if (f.transform) L.T = f.transform;
+    if (f.shows) L.T = f.shows;
     if (f.into && !L.holders.includes(f.into)) {
       if (f.from && L.holders.includes(f.from)) L.moves.push(f);
       L.holders.push(f.into);
@@ -715,13 +705,12 @@ export function buildBench(spec, mat, root, local = {}) {
       const st = JSON.parse(JSON.stringify(born.get(p)));
       for (const e of events.get(p) || []) if (t >= e.t0) Object.assign(st, e.at(t, st));
       if (isBox(p)) st.contents = C.get(p);
-      if ('foam' in st) st.foam = RULES_.foam(real(t), agitation(p).map(([a, b]) => [real(a), real(b)]));
-      const T = transforms.find((x) => x.prop === p);
-      if (T) {
-        const u = T.rec.u(t);
-        Object.assign(st, { mashed: u, whole: 1 - RULES_.mashed(RULES_.MASH.gone, u), pressed: out.get(T.host)?.squash || 0 });
+      for (const o of occs) {   // what each rule under way sets: on its container, what it holds, what shows it
+        const role = o.box === p ? 'box' : o.held.includes(p) ? 'held' : showsOf.get(p) === o.box ? 'of' : null;
+        if (!role || t < o.on || !o.rule.state) continue;
+        const set = o.rule.state(o.k(t), { box: out.get(o.box) || st })[role] || {};
+        for (const [k, v] of Object.entries(set)) if (k in st) st[k] = v;
       }
-      if (showsOf.has(p)) st.formed = precip.get(showsOf.get(p)) || 0;
       if (winds.has(p)) st.wound = winds.get(p).reduce((m, r) => Math.max(m, ease(r.u(t))), 0);
       out.set(p, st);
     }
@@ -730,9 +719,9 @@ export function buildBench(spec, mat, root, local = {}) {
   const ease = Ease.inOut;
   const poseParticles = (t) => {
     for (const P of particles) {
-      const T = P.T, u = T ? T.rec.u(t) : 1;
+      const o = P.T, k = o ? o.k(t) : 1;
       P.fx.pose({
-        t, appear: T ? RULES_.mashed(RULES_.MASH.solid, u) : 1, spread: T ? RULES_.mashed(RULES_.MASH.spread, u) : 1,
+        t, appear: o ? o.rule.particles.appear(k) : 1, spread: o ? o.rule.particles.spread(k) : 1,
         moves: P.moves.map((f) => f.raw(t)),
       });
     }
@@ -761,6 +750,12 @@ export function buildBench(spec, mat, root, local = {}) {
     phase: () => phaseAt(env.t),
   };
   const evalAt = (fn) => fn(env);
+  labState = (name, t) => {   // a rule's condition, read at a clock time other than the pose's
+    if (!stateFns[name]) return undefined;
+    const keep = [env.t, env.memo];
+    env.t = t; env.memo = {};
+    try { return stateFns[name](env); } finally { [env.t, env.memo] = keep; }
+  };
 
   /** 'bag.liquid.setFraction' → { target, key } */
   const pathOf = (path) => {
@@ -855,6 +850,8 @@ export function buildBench(spec, mat, root, local = {}) {
   return {
     pose, tick, props, point, q: env.q, value, acts: byName, volumes, spans, real, frameOf, clickEnds, lapseOf, touched, named,
     contents: (t) => Object.fromEntries([...contentsAt(t)].map(([p, c]) => [Object.keys(props).find((k) => props[k] === p), c])),
+    // each rule under way: where, from when (clock), and how far through at t (or when poured out)
+    rules: (t) => occs.map((o) => ({ rule: o.key, box: Object.keys(props).find((k) => props[k] === o.box), on: o.on, k: o.k(Math.min(t, o.stop)) })),
     manifest: () => LAB.manifest(props),
   };
 }

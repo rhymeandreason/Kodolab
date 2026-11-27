@@ -18,7 +18,7 @@
  *   density     g/mL: what stacks under what
  *   blend       liquids that mix into one layer share a blend group
  *   filterable  passes a paper filter (liquids and solutes do; solids do not)
- *   has         properties a rule reads: 'detergent', 'salt'
+ *   has         properties a rule reads: 'detergent', 'salt', 'electron-transport'
  *   look        a particle preset (props/particles.js PRESETS) for a solid
  *   dna, lyses  µg of DNA a mL of it holds, and what it becomes once lysis has released it */
 
@@ -36,6 +36,17 @@ export const SUBSTANCES = {
   isopropanol: { name: 'isopropyl alcohol 91%', phase: 'liquid', color: 0xc9e3fb, opacity: 0.42, density: 0.79, blend: 'alcohol', filterable: true },
   dna: { name: 'DNA, dissolved', phase: 'solute', unit: 'µg', filterable: true },
   'dna-fibres': { name: 'DNA, precipitated', phase: 'solid', unit: 'µg', color: '#eef0f8', density: 1.7, filterable: false },
+
+  /* DPIP (2,6-dichlorophenolindophenol) is blue oxidized, absorbing near 600 nm, and colourless
+     once reduced; rules.js's dpip reduces it with electrons from lit chloroplasts. The two forms are
+     the same solution, so they share a blend group and a density. */
+  dpip: { name: 'DPIP solution', phase: 'liquid', color: '#2c4fc4', tint: 1, opacity: 0.85, density: 1.0, blend: 'aqueous', filterable: true },
+  'dpip-reduced': { name: 'DPIP solution, reduced', phase: 'liquid', color: 0xd6e6f2, density: 1.0, blend: 'aqueous', filterable: true },
+  /* Chloroplasts isolated from spinach, suspended in buffer. 'electron-transport' says their
+     thylakoid membranes can pass electrons from water when lit. Boiling denatures the photosystems'
+     proteins and turns some chlorophyll to olive pheophytin: the same suspension, no transport. */
+  chloroplasts: { name: 'chloroplast suspension', phase: 'liquid', color: '#3d8a2c', tint: 0.8, opacity: 0.9, density: 1.02, blend: 'aqueous', filterable: true, has: ['electron-transport'] },
+  'chloroplasts-boiled': { name: 'boiled chloroplast suspension', phase: 'liquid', color: '#6f7a34', tint: 0.8, opacity: 0.9, density: 1.02, blend: 'aqueous', filterable: true },
 };
 
 export const substance = (key) => {
