@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en" data-lab-theme="rose">
+<head>
+  <meta charset="utf-8">
+  <base href="/demos/lab/strawberry/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Strawberry DNA, on defaults</title>
+  <script src="../page.js" data-text="text.js"></script>
+  <script src="../../lib/palette.js"></script>
+  <script src="../../kit/nucleic.js"></script>
+  <script src="../../kit/duplex.js"></script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app">
+  </div>
+  <script>LabPage.chrome()</script>
+
+  <script type="module" async src="intro-art.js"></script>
+  <script type="module">
+    // strawberry-lab.html with simple-spec.js: the same lab with every timing on the library's defaults
+    import { runLab } from '../spec.js';
+    import SPEC from './simple-spec.js';
+    import * as Cell from './cell.js';
+    import * as Molecule from './molecule.js';
+    runLab(SPEC, { local: { cell: Cell, mol: Molecule } });
+  </script>
+</body>
+</html>

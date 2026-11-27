@@ -244,6 +244,7 @@ async function installSampler() {
     tEnd() {
       const sp = LAB.spec;
       if (!sp || !LAB.B || typeof LAB.B.pose !== 'function') return null;
+      if (LAB.B.spans) return LAB.B.spans[LAB.B.spans.length - 1][1];   // a step with no run or clicks ends where its acts do
       let t = 0;
       for (const s of sp.steps) { for (const q of s.run || []) if (q.to != null) t = Math.max(t, q.to); for (const c of s.clicks || []) t = Math.max(t, c[0]); }
       return t;

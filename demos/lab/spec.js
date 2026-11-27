@@ -3,7 +3,8 @@
  * open, squash, air, foam, formed ...) is recomputed on every pose by replaying the acts up to t,
  * and the props draw themselves from it (props/behaviours.js), so a scrub, Watch and a bake agree.
  * The spec is what a lab template or a generated app writes; this file is the only code that
- * reads it. strawberry/lab-spec.js is the worked example, with every timing hand-tuned.
+ * reads it. strawberry/lab-spec.js is the worked example, with every timing hand-tuned;
+ * strawberry/simple-spec.js is the same lab with no clock numbers at all, everything derived.
  *
  *   import { runLab } from '../spec.js';
  *   runLab(SPEC, { local: { cell: CellScene } });                     // the whole page
@@ -13,7 +14,8 @@
  * SPEC
  *   views, controls, start           stage cameras ({ t: [x,y,z], p: [x,y,z] }), orbit limits, the
  *                                    view the page opens on
- *   watch: { rig, special, keepClose }  follow.js's Watch camera
+ *   watch: { rig, special, keepClose }  follow.js's Watch camera. No rig: the start view's angle at
+ *                                    the median distance of the steps' derived views
  *   props: [{ id, prop, opts, at, ry, rot, scale, in, orient, pivot, seat, contents, of, layers, mL }]
  *                                    built in order. prop: a catalog key ('bag'), a lab.js maker
  *                                    without 'make' ('bench'), or a key of `local` (a lab's own
@@ -29,12 +31,19 @@
  *                                    (the DNA precipitate of the tube). A v1 prop (no behaviours):
  *                                    mL, what its liquid starts with; layers: { name: [color,
  *                                    opacity] } on a prop with addLayer, read as id.layers.name
- *   steps: [{ id, beat, view, targets, captions, run, clicks, clock, why, acts }]
+ *   steps: [{ id, beat, view, targets, captions, run, clicks, clock, why, acts }]   everything but id
+ *                                    and acts is optional. view: a key of views; none frames the
+ *                                    props the acts touch, from the start view's angle, at their
+ *                                    step's start and end. targets: none is the first act's subject
+ *                                    (obj, or a transfer's from) if it is a target
  *     acts: [{ name, verb, obj, ...timing, ...opts }]   a verb from verbs.js (VERBS) posed across a
  *                                    window of the clock. obj is the prop it acts on (pour: into,
  *                                    the target; move: to, a point; transfer: from and into, no
  *                                    obj; attach: to, 'id.anchor' it holds obj at; play: clip, a
- *                                    clip of obj's, and that clip's options, n: 6). `to`, `home`,
+ *                                    clip of obj's, and that clip's options, n: 6; times: k makes the
+ *                                    step k clicks, the clip's presses n times k; lapse: a
+ *                                    time-lapse on obj, as long as the rules running in it still
+ *                                    need, in real time, played over a few seconds). `to`, `home`,
  *                                    `at`, `over`, `floor` are points, `axis` a vector, `ease` and
  *                                    `*Ease` names, the rest pass as they are. One prop through
  *                                    several acts picks up where the last left it, as in chain().
@@ -42,7 +51,9 @@
  *                                    stageWin(), `after` and `with` call it
  *       timing                       an act starts where the one before it in its step ends (the
  *                                    step's start, for the first) and lasts its verb's or clip's
- *                                    own seconds. Overrides: len (its clock), start (offset from
+ *                                    own seconds; a transfer out of a vessel its step fills runs as
+ *                                    it fills, from a quarter of the way into the fill to past its
+ *                                    end, easing in and out. Overrides: len (its clock), start (offset from
  *                                    the step's start), after (an act's name to follow), delay
  *                                    (added to the start), with (an act's name, sharing its window
  *                                    and, for a transfer, its flow), span: [t0, t1] outright. A step
@@ -55,18 +66,27 @@
  *                                    started; a filter keeps back what it holds and passes on to
  *                                    waste whatever no transfer takes from it. pour opens an
  *                                    openable source as it lifts (open: false to leave it)
- *       effects                      pour: stream: { color, width, fade } (no color: the source's
- *                                    liquid), bubbles: { count, at }; transfer: drips: { count,
- *                                    rate, color, opacity, size }. The verb times them (verbs.js)
- *     run: [{ to, dur } | { focus, dur }]   clock to `to` over dur s; or, outside a replay, hold
- *                                    Watch's camera on a close-up. With no run or clicks a step
- *                                    plays its acts at their own seconds
- *     clicks: [[to, dur], ...]       a step clicked several times, one segment each; T.steps[id].
- *                                    hintMore ({n}, {total}) is its hint after the first
- *     captions: [[t, key], ...] | key   T.steps[id].captions[key], the last whose t has passed
- *     clock: { over: [t0, t1], secs }   a time-lapse: that stretch stands for secs real seconds.
- *                                    The card shows T.steps[id].clock with {m}, {ss}
- *     beat: index into T.why and each level's views; why: false for none on this step
+ *       effects                      pour: stream: { color, width, fade } (on for a measured pour
+ *                                    unless false; no color: the source's liquid; width from the
+ *                                    flow rate), bubbles: { count, at }; transfer: drips: { count,
+ *                                    rate, color, opacity, size } (on from a prop with a stem or tip;
+ *                                    no color: what the source passes on). The verb times them, and
+ *                                    a measured pour its own lead, trail and fade (verbs.js)
+ *     run: [{ to, dur } | { focus, dur }]   override: clock to `to` over dur s; or, outside a
+ *                                    replay, hold Watch's camera on a close-up. With no run or
+ *                                    clicks a step plays its acts at their own seconds, and a step
+ *                                    with a lapse holds Watch close on the lapse's container
+ *     clicks: [[to, dur], ...]       override: a step clicked several times, one segment each;
+ *                                    without, an act's `times`. T.steps[id].hintMore ({n}, {total})
+ *                                    is its hint after the first
+ *     captions | caption             key: T.steps[id].captions[key] for the whole step; { act: key }
+ *                                    from that act's start, { act: { stage: key } } from that stage
+ *                                    of its verb (a step's own acts first); [[t, key], ...]
+ *                                    (override) the last whose t has passed
+ *     clock: { over: [t0, t1], secs }   override: a time-lapse, that stretch standing for secs real
+ *                                    seconds; without, a lapse act. The card shows T.steps[id].clock
+ *                                    with {m}, {ss}: real time since the rule's inputs met
+ *     beat: index into T.why and each level's views (its phase's index); why: false for none
  *   state: { name: 'expr' }, bind: [[path, expr | [expr...]]], frame: [...]   what no prop owns,
  *                                    as expressions of t: bind runs whenever t changes ('x.setY'
  *                                    calls, 'x.visible' assigns, 'x.scale' with three exprs sets a
@@ -74,24 +94,26 @@
  *                                    or { turn: id, axis, by }, turning it by `by` rad
  *   phases: [{ key, steps: [ids] }]  T.phases[key]
  *   targets: [{ key, obj, anchor, ringShape, ringPlane, ringAround, group }]   T.objects[key];
- *                                    group: more prop ids that click as this one
+ *                                    group: more prop ids that click as this one. None: every prop
+ *                                    T.objects names, its marker placed by interact.js
  *   levels: [{ key, scene, params, views, bg }]   scene: a key of `local` holding a scene module
  *                                    (scene-level.js's contract), text T.levels[key]. params:
  *                                    { param: expr }, the bench's state fed to the scene's set()
- *                                    every frame; { t: 't' } syncs it to the clock. views: one of
- *                                    the scene's views per beat
- *   complete: { view, dur, icon }
+ *                                    every frame; { t: 't' } syncs it to the clock, { t: 'phase()' }
+ *                                    to one unit per phase. views: one of the scene's views per beat
+ *   complete: { view, dur, icon }    all optional
  *
  * POINTS: [x, y, z] in bench space; 'id' or 'id.anchor', a prop's origin or anchor in the world;
  * { at: 'id.anchor', add: [dx, dy, dz], level: f, rest: dy, ry, rot }. level puts y at that
  * fraction of the prop's liquid height (levelY); rest puts y where the prop rests on the bench
- * (its minY) plus dy. As a verb's `to`, ry or rot also turns it, and live: true reads it on every
+ * (its minY) plus dy. As a verb's `to`, ry or rot also turns it (rest with neither sets it down
+ * the way it was made), and live: true reads it on every
  * pose instead of once at build (a target that moves). A move whose `to` is a container's anchor
  * puts the prop inside it.
  *
  * TIME: the clock's unit is a second unless overrides say otherwise. Rules run in real seconds:
  * each step's runs and clicks say how many seconds a stretch of clock plays over, and a time-lapse
- * replaces that with its own secs (B.real(t)).
+ * (a lapse act, or a step's clock) replaces that with its own secs (B.real(t)).
  *
  * CONTENTS AND RULES (rules.js, asserted by check-lab.mjs): each pose sums every flow into each
  * container's contents, then applies the rules: mash (a prop with `becomes` inside a container
@@ -107,30 +129,38 @@
  * win(a, b, c, d) up then down; pulse(a, b, n) n squeezes across [a, b]; u(act); prog(act,
  * 'stage', pad0, pad1) linear across that verb stage's stretch of t, padded; stageWin(act,
  * 'stage', a, b, c, d) a window round it; lerp, clamp, min, max, sin, cos, abs, pow;
- * mixColor('#hex', '#hex', k); y('point'); levelY('id', f). Colours: '#hex' is the colour as
+ * mixColor('#hex', '#hex', k); y('point'); levelY('id', f); phase() the phase t is in plus how
+ * far through it (2.5: halfway through the third). Colours: '#hex' is the colour as
  * picked (converted to linear), a number is raw.
  *
- * GAPS: what Strawberry needed that this vocabulary says badly, worst first.
- *   1. The clock is still typed where no verb owns it: step ends (`run` to, clicks) and each act's
- *      len and start in the hand-tuned spec. Defaults exist (seconds), but Watch and captions are
- *      not yet derived from them.
- *   2. Rules are found by name in this file (mash on a squish, lysis, precipitate, lather), not
+ * GAPS: what Strawberry needed that this vocabulary says badly, worst first. simple-spec.js is
+ * the test: a field it would need that only the hand-tuner knew is a gap.
+ *   1. A pour lands on its target's top anchor. The flat bag's is its zip edge, so the buffer
+ *      beaker tips over the bowl behind it; nothing steers round other props, and a target has no
+ *      "pour here" point apart from its top.
+ *   2. Captions key to acts and verb stages, not to what the rules make: "strands appear" (a
+ *      fraction formed), "no large lumps" (mashed), "the filtrate stays" are dropped in simple.
+ *   3. A derived view frames a step's props at its start and end, so a step that carries a prop
+ *      across the bench (the skewer) frames wide, and Watch pans only along x, so a pour held high
+ *      (the bag over the funnel) leaves the frame above. Close-ups beyond a lapse's are typed.
+ *   4. Idle motion after a step (the skewer turning once the DNA is out) has no trigger but t.
+ *   5. Rules are found by name in this file (mash on a squish, lysis, precipitate, lather), not
  *      read from rules.js's table, and "inside" is a move to a container's anchor. A third rule
- *      means a few lines here until the table drives it.
- *   3. Nothing overflows: a filter passes what no transfer takes to waste, but a vessel takes
+ *      means a few lines here until the table drives it. Lysis needs a minute of real time and
+ *      gets the seconds the steps play (about a sixth, in both specs); only a lapse gives it more.
+ *   6. Nothing overflows: a filter passes what no transfer takes to waste, but a vessel takes
  *      whatever mL a transfer names, over its capacity or not.
- *   4. attach holds to the end of the clock: letting go (back to the bench, into another prop) is
+ *   7. attach holds to the end of the clock: letting go (back to the bench, into another prop) is
  *      not offered, and while held the prop hovers, lifts and lights with its host.
- *   5. Strawberry's levels take t alone. Cell and molecule are scenes now, but each draws every
- *      stage from t's windows; B.contents(t) is there to bind them to (bag.dna, tube.dna-fibres).
- *   6. drops and pipette are not offered: their options nest points the runner does not convert.
- *   7. A stream's colour is typed where it should be its source's (the bag's and the bottle's
- *      keep their tuned colours). */
+ *   8. Strawberry's levels take t (or phase()) alone. Cell and molecule are scenes, but each draws
+ *      every stage from windows of a 0..6 clock; B.contents(t) is there to bind them to (bag.dna,
+ *      tube.dna-fibres).
+ *   9. drops and pipette are not offered: their options nest points the runner does not convert. */
 import * as THREE from 'three';
 import * as LAB from './lab.js';
 import { PROPS as CATALOG } from './props/catalog.js';
 import { levelFromScene } from './scene-level.js';
-import { substance, liquidML } from './substances.js';
+import { substance, liquidML, layerColor } from './substances.js';
 import * as RULES_ from './rules.js';
 
 const { clamp, lerp, ph, win, Ease, anim, newSession, disposeTree, toast, isInstant, fmt, T,
@@ -138,10 +168,12 @@ const { clamp, lerp, ph, win, Ease, anim, newSession, disposeTree, toast, isInst
   createIntro, chromeInsets, bindChrome, makeStream, makeBubbles, makeDrips, makeParticles } = LAB;
 
 // verbs whose options are all points, vectors and numbers; drops and pipette nest theirs
-const VERBS = { pour: LAB.pour, move: LAB.move, spin: LAB.spin, transfer: LAB.transfer, attach: LAB.attach, discard: LAB.discard, lid: LAB.lid, stir: LAB.stir, dip: LAB.dip, play: LAB.play };
+const VERBS = { pour: LAB.pour, move: LAB.move, spin: LAB.spin, transfer: LAB.transfer, attach: LAB.attach, discard: LAB.discard, lid: LAB.lid, stir: LAB.stir, dip: LAB.dip, play: LAB.play,
+  lapse: (obj, { dur } = {}) => LAB.lapse(0, dur ?? undefined) };   // how much real time it stands for is the rules' call (below)
 const ROLES = { pour: ['obj', 'into'], move: ['obj', 'to'], transfer: ['from', 'into'], attach: ['obj', 'to'] };   // a verb's positional arguments; the rest take obj alone
+const LOOSE = ['transfer', 'lapse'];          // verbs that carry no prop
 const LIQUID_ROLES = ['into', 'from'];        // read as a liquid: 'id' or 'id.layer'
-const TIMING = ['span', 'start', 'after', 'delay', 'len', 'with'];
+const TIMING = ['span', 'start', 'after', 'delay', 'len', 'with', 'times'];
 const POSES = ['to', 'home'];                 // option keys read as a point, turned by ry / rot
 const POINTS = ['at', 'over', 'floor'];       // option keys read as points
 const VECTORS = ['axis', 'swingAxis', 'clear'];
@@ -260,9 +292,10 @@ export function buildBench(spec, mat, root, local = {}) {
     if (ref.rest != null) out.y = -((self && self.minY) ?? 0) + ref.rest;
     return out;
   }
-  const turnOf = (ref) => (ref && ref.rot ? euler(ref.rot) : ref && ref.ry != null ? euler([0, ref.ry, 0]) : null);
+  // a pose's turn: rot or ry, and set down on the bench (rest) with neither, the way it was made
+  const turnOf = (ref) => (ref && ref.rot ? euler(ref.rot) : ref && ref.ry != null ? euler([0, ref.ry, 0]) : ref && ref.rest != null ? new THREE.Quaternion() : null);
   const levelY = (p, f) => (p.levelY ? p.levelY(f) : p.liquid.yAt(f * p.liquid.max));
-  const idOf = (ref) => (typeof ref === 'string' ? ref : ref && ref.at)?.split('.')[0];
+  const idOf = (ref) => (typeof ref === 'string' ? ref : ref && typeof ref.at === 'string' ? ref.at : null)?.split('.')[0];
 
   const starts = new Map();   // v1 liquid → the mL its prop's `mL` starts it with
   const init = new Map();     // v2 container → its contents at t = 0
@@ -362,7 +395,10 @@ export function buildBench(spec, mat, root, local = {}) {
   };
   const real = (t) => {
     let r = wall(t);
-    for (const { over: [c0, c1], secs } of lapses) if (t > c0) { const e = Math.min(t, c1); r += (secs * (e - c0)) / (c1 - c0) - (wall(e) - wall(c0)); }
+    for (const L of lapses) {
+      const [c0, c1] = L.over;
+      if (t > c0) { const e = Math.min(t, c1); r += (L.secs * (e - c0)) / (c1 - c0) - (wall(e) - wall(c0)); }
+    }
     return r;
   };
 
@@ -408,15 +444,31 @@ export function buildBench(spec, mat, root, local = {}) {
     }
     return C;
   }
-  /** A verb's transfer as a v2 flow: what it moves, from the source's contents as it starts. */
-  const addFlow = (f, rec, all, act) => {
+  /** Real seconds from t until every rule under way in box at t has finished (a lapse's length):
+   *  lysis's minute, precipitation's five, each from when its inputs met; and how long the
+   *  slowest has already run. */
+  const untilDone = (box, t) => {
+    const before = (holds, base) => {   // onsetOf, among flows that started before t
+      for (const c of flows2.filter((f) => f.into === box && f.start < t).map((f) => f.start + AFTER).sort((a, b) => a - b)) if (holds(base(c).get(box), c)) return c;
+      return null;
+    };
+    let left = 0, since = 0;
+    for (const [holds, base, secs] of [[RULES_.lyses, baseAt, RULES_.RULES.lysis.secs], [RULES_.precipitates, lyseAt, RULES_.RULES.precipitate.secs]]) {
+      const on = before((c) => holds(c), base);
+      if (on != null && real(on) + secs - real(t) > left) { left = real(on) + secs - real(t); since = real(t) - real(on); }
+    }
+    return { left, since };   // real seconds still to run, and already run when the lapse starts
+  };
+  /** A verb's transfer as a v2 flow: what it moves, from the source's contents as it starts, or
+   *  at mixAt (a vessel still filling: the mix it holds once full). */
+  const addFlow = (f, rec, all, act, mixAt = null) => {
     const from = ownerOf.get(f.from) || null, into = ownerOf.get(f.into) || null;
     if (!from && !into) return;
     const span = () => rec.t1 - rec.t0;
     const g = { from, into, rec, k: (t) => f.k(rec.u(t)), raw: (t) => (f.raw || f.k)(rec.u(t)) };
     Object.defineProperties(g, { start: { get: () => rec.t0 + f.over[0] * span() }, end: { get: () => rec.t0 + f.over[1] * span() } });
     if (from) {
-      const c = contentsAt(g.start + AFTER).get(from), L = liquidML(c), factor = all ? 1 : L > 0 ? f.mL / L : 0;
+      const c = contentsAt(mixAt ?? g.start + AFTER).get(from), L = liquidML(c), factor = all ? 1 : L > 0 ? f.mL / L : 0;
       g.moves = {};
       for (const [s, v] of Object.entries(c)) if (v > 0 && !(from.holds && from.holds(s))) g.moves[s] = v * factor;
     } else {
@@ -427,18 +479,25 @@ export function buildBench(spec, mat, root, local = {}) {
 
   /* Effects a verb owns, made here because verbs.js has no materials. A stream with no colour is its
      source's liquid. */
-  const effects = (verb, o, src) => {
+  const effects = (verb, o, src, dripColor) => {
     const out = {};
-    if (o.stream) {
-      const color = o.stream.color != null ? linHex(o.stream.color) : src?.liquid?.mesh?.material.color.getHex() ?? 0x5aa9e6;
-      Object.assign(out, { stream: makeStream(mat, root, { color }), width: o.stream.width ?? 0.17, fade: o.stream.fade ?? null });
+    const stream = o.stream ?? (verb === 'pour' && o.mL != null ? {} : null);   // a measured pour shows its stream unless stream: false
+    if (stream) {
+      const color = stream.color != null ? linHex(stream.color) : src?.liquid?.mesh?.material.color.getHex() ?? 0x5aa9e6;
+      Object.assign(out, { stream: makeStream(mat, root, { color }), width: stream.width ?? null, fade: stream.fade ?? null });
     }
     if (o.bubbles) out.bubbles = { mesh: makeBubbles(mat, root, { count: o.bubbles.count || 16 }), at: o.bubbles.at };
-    if (o.drips) {
-      const d = o.drips;
-      out.drips = { mesh: makeDrips(mat, root, { count: d.count, color: linHex(d.color ?? 0xe3346a), opacity: d.opacity, size: d.size }), rate: d.rate ?? 1.4 };
+    const drips = o.drips ?? (verb === 'transfer' && src?.anchors && (src.anchors.stem || src.anchors.tip) ? {} : null);   // a transfer from a stem drips
+    if (drips) {
+      const d = drips;
+      out.drips = { mesh: makeDrips(mat, root, { count: d.count, color: d.color != null ? linHex(d.color) : dripColor ?? src?.liquid?.mesh?.material.color.getHex() ?? 0x5aa9e6, opacity: d.opacity, size: d.size }), rate: d.rate ?? 1.4 };
     }
     return out;
+  };
+  /** The colour of what a container passes on at t: its contents, less what it holds back. */
+  const passColor = (p, t) => {
+    const c = Object.fromEntries(Object.entries(contentsAt(t).get(p) || {}).filter(([k]) => !(p.holds && p.holds(k))));
+    return liquidML(c) > 0 ? layerColor(c) : null;
   };
 
   /* Acts, built in the order listed, each on the bench as its start leaves it; one object's later
@@ -446,6 +505,10 @@ export function buildBench(spec, mat, root, local = {}) {
      clip's own seconds. */
   const byName = {}, chains = new Map(), loose = [], recs = [], events = new Map(), transforms = [];
   const spans = [];   // each step's [s0, s1]
+  const touched = [];   // each step's prop ids, the ones its acts move, fill or empty
+  const clickEnds = [];   // each step's clicks from its acts (`times`): the clock each click runs to, or null
+  const lapseOf = [];   // each step's lapse act: { rec, over, secs, since }, or null
+  const named = [];   // each step's own acts by name, which its captions read first
   const eventsOf = (p) => { if (!events.has(p)) events.set(p, []); return events.get(p); };
   const insideOf = new Map();   // prop → { host, t } once a move has put it in a container
   const setAt = (t) => { const C = contentsAt(t); for (const [p, c] of C) p.set({ contents: c }); [...volumes(t)].forEach(([l, v]) => (stackOf.has(l) ? null : l.setVolume(Math.max(0, v)))); };
@@ -456,13 +519,20 @@ export function buildBench(spec, mat, root, local = {}) {
   let clock = 0;
   for (const s of spec.steps) {
     const s0 = clock, given = stepEnd(s);
-    let prev = null, end = s0;
+    let prev = null, end = s0, timed = null, lapsed = null;
+    const ids = new Set(), mine = {};
     for (const a of s.acts || []) {
       const { name, verb, ...rest } = a;
       if (!VERBS[verb]) throw new Error(`spec: no verb '${verb}'`);
       const ref = (nm) => { const r = byName[nm]; if (!r) throw new Error(`spec: no earlier act '${nm}'`); return r; };
       let t0 = a.span ? a.span[0] : a.with ? ref(a.with).t0 : (a.start != null ? s0 + a.start : a.after ? ref(a.after).t1 : prev ? prev.t1 : s0) + (a.delay || 0);
       const roles = ROLES[verb] || ['obj'];
+      for (const r of [...roles, 'to']) { const id = idOf(rest[r]); if (id && props[id]) ids.add(id); }
+      /* A transfer out of a vessel this step fills runs as it fills, unless the act times itself:
+         from a quarter of the way into the fill (the filter wets first) to past its end. */
+      const fill = verb === 'transfer' && !TIMING.some((k) => a[k] != null) && rest.from
+        ? flows2.filter((f) => f.into === objOf(idOf(rest.from)) && f.rec.t0 >= s0).pop() : null;
+      if (fill) t0 = lerp(fill.start, fill.end, 0.25);
       const self = rest.obj ? objOf(rest.obj) : null;
       let live = false;
       const asPoint = (k, v) => {
@@ -488,7 +558,11 @@ export function buildBench(spec, mat, root, local = {}) {
         pos[1] = space(host);
         if (anchor) opts.at = host.anchors[anchor];
       }
-      Object.assign(opts, effects(verb, rest, pos[0]));
+      if (fill && opts.ease == null) opts.ease = Ease.inOut;   // it starts slowly and tails off
+      if (a.times) {   // one click per time: a clip with presses plays them all
+        if (verb !== 'play') throw new Error(`spec: times is for play, not ${verb}`);
+        opts.n = (opts.n ?? 1) * a.times;
+      }
       let all = false;
       if (verb === 'pour' || verb === 'transfer') {
         opts.levels = false;
@@ -508,11 +582,12 @@ export function buildBench(spec, mat, root, local = {}) {
           Object.assign(opts, { over: w.v.transfers[0].over, ease: w.v.transfers[0].ease });
         }
       }
-      const g = verb === 'transfer' ? null : pos[0].group;
+      Object.assign(opts, effects(verb, rest, pos[0], verb === 'transfer' && isBox(pos[0]) ? passColor(pos[0], fill ? fill.end : t0) : null));
+      const g = LOOSE.includes(verb) ? null : pos[0].group;
       const prior = g ? chains.get(g) || [] : [];
       prior.forEach((r) => r.v.pose(1));
       const v = VERBS[verb](...pos, opts);
-      const t1 = a.span ? a.span[1] : a.with ? ref(a.with).t1 : t0 + (a.len ?? v.dur);
+      const t1 = a.span ? a.span[1] : a.with ? ref(a.with).t1 : fill ? Math.max(t0 + v.dur, fill.end + v.dur / 2) : t0 + (a.len ?? v.dur);
       const rec = { v, t0, t1, obj: g, late: live || verb === 'attach', verb, act: a };
       rec.u = (t) => clamp((t - rec.t0) / (rec.t1 - rec.t0));
       rec.secs = (t) => ((t - rec.t0) / (rec.t1 - rec.t0)) * v.dur;   // past either end too, for effects that outlast the verb
@@ -521,7 +596,7 @@ export function buildBench(spec, mat, root, local = {}) {
       for (const f of v.transfers || []) {
         own(f.from); own(f.into);
         flows.push({ ...f, from: ownerOf.has(f.from) ? null : f.from, into: ownerOf.has(f.into) ? null : f.into, rec });
-        addFlow(f, rec, all, a);
+        addFlow(f, rec, all, a, fill ? fill.end : null);
       }
       for (const pl of v.plays || []) {   // clips the verb plays, replayed with the prop's state
         const c = pl.prop.clips[pl.clip], w0 = () => lerp(rec.t0, rec.t1, pl.over[0]), w1 = () => lerp(rec.t0, rec.t1, pl.over[1]);
@@ -542,13 +617,25 @@ export function buildBench(spec, mat, root, local = {}) {
           }
         }
       }
+      if (verb === 'lapse') {
+        const L = { rec, id: rest.obj, box: objOf(rest.obj), over: [t0, t1], memo: null };
+        Object.defineProperty(L, 'secs', { get: () => (L.memo ??= untilDone(L.box, t0)).left });
+        Object.defineProperty(L, 'since', { get: () => (L.memo ??= untilDone(L.box, t0)).since });
+        lapses.push(L);
+        lapsed = L;
+      }
+      if (a.times) timed = { rec, n: a.times };
       recs.push(rec);
-      if (name) byName[name] = rec;
+      if (name) byName[name] = mine[name] = rec;
       prev = rec;
       end = Math.max(end, t1);
     }
     const s1 = given ?? end;
     spans.push([s0, s1]);
+    touched.push([...ids]);
+    lapseOf.push(lapsed);
+    named.push(mine);
+    clickEnds.push(timed && !s.clicks && !s.run ? Array.from({ length: timed.n }, (_, j) => (j === timed.n - 1 ? s1 : lerp(timed.rec.t0, timed.rec.t1, (j + 1) / timed.n))) : null);
     if (s.clicks) s.clicks.forEach(([to, dur]) => knots.push([to, knots[knots.length - 1][1] + dur]));
     else if (s.run) s.run.filter((r) => r.to != null).forEach((r) => knots.push([r.to, knots[knots.length - 1][1] + r.dur]));
     else if (s1 > s0) knots.push([s1, knots[knots.length - 1][1] + (s1 - s0)]);
@@ -671,6 +758,7 @@ export function buildBench(spec, mat, root, local = {}) {
     mixColor: (a, b, k) => linColor(a).lerp(linColor(b), k),
     y: (ref) => point(ref).y,
     levelY: (id, f) => levelY(objOf(id), f),
+    phase: () => phaseAt(env.t),
   };
   const evalAt = (fn) => fn(env);
 
@@ -736,10 +824,36 @@ export function buildBench(spec, mat, root, local = {}) {
     particles.forEach((P) => P.fx.frame());
     drawEffects();
   }
+  /** Which phase t is in, plus how far through its clock: 2.5 is halfway through the third. A scene
+   *  drawn one unit per phase (strawberry's cell and molecules) follows any spec's clock with it. */
+  const phaseRanges = (spec.phases || []).map((ph) => {
+    const ix = ph.steps.map((id) => spec.steps.findIndex((st) => st.id === id)).filter((i) => i >= 0);
+    return [spans[Math.min(...ix)][0], spans[Math.max(...ix)][1]];
+  });
+  function phaseAt(t) {
+    for (let k = 0; k < phaseRanges.length; k++) {
+      const [a, b] = phaseRanges[k];
+      if (t < b || k === phaseRanges.length - 1) return k + (b > a ? clamp((t - a) / (b - a)) : 1);
+    }
+    return 0;
+  }
+  /** The box round step i's props, at its start and at its end (or round ids at times ats): what a
+   *  derived camera frames. */
+  const box = new THREE.Box3(), tmpBox = new THREE.Box3();
+  function frameOf(i, ids = touched[i], ats = spans[i]) {
+    const t = posedAt;
+    box.makeEmpty();
+    for (const at of ats) {
+      pose(at);
+      for (const id of ids) { const g = props[id].group; g.updateWorldMatrix(true, true); tmpBox.setFromObject(g); if (!tmpBox.isEmpty()) box.union(tmpBox); }
+    }
+    if (Number.isNaN(t)) pose(0); else pose(t);
+    return box.isEmpty() ? null : { center: box.getCenter(new THREE.Vector3()), radius: box.getSize(new THREE.Vector3()).length() / 2 };
+  }
   /** fn compiled by compile(), at the last pose and frame */
   const value = (fn) => fn(env);
   return {
-    pose, tick, props, point, q: env.q, value, acts: byName, volumes, spans, real,
+    pose, tick, props, point, q: env.q, value, acts: byName, volumes, spans, real, frameOf, clickEnds, lapseOf, touched, named,
     contents: (t) => Object.fromEntries([...contentsAt(t)].map(([p, c]) => [Object.keys(props).find((k) => props[k] === p), c])),
     manifest: () => LAB.manifest(props),
   };
@@ -753,7 +867,12 @@ export function runLab(spec, { local = {} } = {}) {
   const views = Object.fromEntries(Object.entries(spec.views).map(([k, v]) => [k, { t: vec(v.t), p: vec(v.p) }]));
   const stage = createStage({ canvas: $('#scene'), views, controls: spec.controls, insets: (w, h) => chromeInsets(w, h) });
   const mat = createMaterials(stage);
-  const lastBeat = Math.max(...spec.steps.map((s) => s.beat ?? 0));
+  // a step's beat (its why, its levels' view) is its phase's index unless it says
+  const beatOf_ = (d) => d.beat ?? Math.max(0, (spec.phases || []).findIndex((p) => p.steps.includes(d.id)));
+  const lastBeat = Math.max(...spec.steps.map(beatOf_));
+  // clickable: what the spec lists, else every prop the text names
+  const targetDefs = spec.targets || spec.props.filter((d) => T.objects && T.objects[d.id]).map((d) => ({ key: d.id }));
+  const targetKeys = new Set(targetDefs.map((d) => d.key));
 
   let S = { t: 0, clicks: {} };
   let root = null, B = null, lesson, ix, follow;
@@ -778,7 +897,7 @@ export function runLab(spec, { local = {} } = {}) {
     stage.scene.add(root);
     S = { t: 0, clicks: {} };
     B = buildBench(spec, mat, root, local);
-    for (const d of spec.targets || []) {
+    for (const d of targetDefs) {
       const info = { ...T.objects[d.key] };
       if (d.anchor) info.anchor = vec(d.anchor);
       for (const k of ['ringShape', 'ringPlane']) if (d[k]) info[k] = d[k];
@@ -792,28 +911,93 @@ export function runLab(spec, { local = {} } = {}) {
   const close = (v, dur) => { if (!isInstant()) { follow.hold(); stage.focus(v, dur); } };
   const runList = async (list) => { for (const r of list) { if (r.focus) close(r.focus, r.dur); else await clockTo(r.to, r.dur); } };
 
-  const STEPS = spec.steps.map((d) => {
+  /* A step with no view frames the props its acts touch, from the start view's angle, at the
+     distance that fits them; with none, the start view. */
+  const framed = new Map();
+  const startView = views[spec.start] || Object.values(views)[0];
+  const viewOf = (key, frame) => {
+    if (!B) return startView;
+    if (!framed.has(key)) {
+      const f = frame();
+      if (!f) framed.set(key, startView);
+      else {
+        const dir = startView.p.clone().sub(startView.t).normalize();
+        const fit = f.radius / Math.sin(THREE.MathUtils.degToRad(stage.camera.fov) / 2);
+        const dist = clamp(fit * 1.1, stage.controls.minDistance, stage.controls.maxDistance);
+        framed.set(key, { t: f.center, p: f.center.clone().addScaledVector(dir, dist) });
+      }
+    }
+    return framed.get(key);
+  };
+  const derivedView = (i) => viewOf(i, () => B.frameOf(i));
+  /* A lapse is watched close up: Watch holds on its container, framed as the lapse ends, the way
+     the hand-tuned lab focuses on the tube while the DNA forms. */
+  const special = [...((spec.watch && spec.watch.special) || [])];
+  const lapseHold = (i) => {
+    const L = B.lapseOf[i], name = `lapse:${i}`;
+    stage.views[name] = viewOf(name, () => B.frameOf(i, [L.id], [L.over[1]]));
+    if (!special.includes(name)) special.push(name);
+    return [{ to: L.over[0], dur: L.over[0] - B.spans[i][0] }, { focus: name, dur: 1.6 }, { to: B.spans[i][1], dur: B.spans[i][1] - L.over[0] }];
+  };
+  /* Captions keyed to acts: { act: 'key' } shows from the act's start, { act: { stage: 'key' } }
+     from that stage's start; before the first, the first. */
+  const actCues = (map, i) => {
+    let list = null;
+    return () => {
+      if (!list) {
+        list = [];
+        for (const [name, v] of Object.entries(map)) {
+          const r = B.named[i][name] || B.acts[name];
+          if (!r) throw new Error(`spec: captions name no act '${name}'`);
+          if (typeof v === 'string') list.push([r.t0, v]);
+          else for (const [stage, k] of Object.entries(v)) list.push([r.edge(stage)[0], k]);
+        }
+        list.sort((a, b) => a[0] - b[0]);
+      }
+      return list;
+    };
+  };
+
+  const subjectOf = (a) => (a.verb === 'transfer' ? a.from : a.obj);
+  const STEPS = spec.steps.map((d, i) => {
     const tx = T.steps[d.id];
     const C = tx.captions || {};
-    const s = { id: d.id, beat: d.beat, title: tx.title, short: tx.short, action: tx.action, hint: tx.hint, detail: tx.detail, targets: d.targets, view: d.view };
-    if (Array.isArray(d.captions)) { const list = d.captions.map(([t, k]) => [t, C[k]]); s.caption = () => cueAt(list, S.t); } else if (d.captions) s.caption = C[d.captions];
-    if (d.why === false) s.noWhy = true; else s.why = T.why[d.why ?? d.beat].lab;
-    if (d.clicks) {
-      const n = d.clicks.length;
+    const beat = beatOf_(d);
+    const first = (d.acts || []).map(subjectOf).find((id) => targetKeys.has(id));
+    const s = { id: d.id, beat, title: tx.title, short: tx.short, action: tx.action, hint: tx.hint, detail: tx.detail, targets: d.targets || (first ? [first] : []) };
+    if (d.view) s.view = d.view; else Object.defineProperty(s, 'view', { get: () => derivedView(i), enumerable: true });
+    const caps = d.captions ?? d.caption;
+    if (Array.isArray(caps)) { const list = caps.map(([t, k]) => [t, C[k]]); s.caption = () => cueAt(list, S.t); }
+    else if (caps && typeof caps === 'object') { const cues = actCues(caps, i); s.caption = () => cueAt(cues().map(([t, k]) => [t, C[k]]), S.t); }
+    else if (caps) s.caption = C[caps];
+    if (d.why === false) s.noWhy = true; else s.why = T.why[d.why ?? beat].lab;
+    const times = (d.acts || []).find((a) => a.times);
+    const clicks = d.clicks || (times && !d.run ? Array.from({ length: times.times }, (_, k) => k) : null);
+    if (clicks) {
+      const n = clicks.length;
       const count = () => S.clicks[d.id] || 0;
-      s.run = async () => { const k = count(); if (k >= n) return; S.clicks[d.id] = k + 1; await clockTo(...d.clicks[k]); };
+      const seg = (k) => {   // a typed [to, dur], or the act's k-th share at its own seconds
+        if (d.clicks) return d.clicks[k];
+        const ends = B.clickEnds[i], from = k ? ends[k - 1] : B.spans[i][0];
+        return [ends[k], ends[k] - from];
+      };
+      s.run = async () => { const k = count(); if (k >= n) return; S.clicks[d.id] = k + 1; await clockTo(...seg(k)); };
       s.isDone = () => count() >= n;
       s.progress = () => count() / n;
       if (tx.hintMore) s.hint = () => (count() === 0 ? tx.hint : fmt(tx.hintMore, { n: count(), total: n }));
     } else {
-      const i = spec.steps.indexOf(d);
-      s.run = () => runList(d.run || [{ to: B.spans[i][1], dur: B.spans[i][1] - B.spans[i][0] }]);   // a step with no run plays its acts at their own seconds
+      // a step with no run plays its acts at their own seconds, holding close on a lapse
+      s.run = () => runList(d.run || (B.lapseOf[i] ? lapseHold(i) : [{ to: B.spans[i][1], dur: B.spans[i][1] - B.spans[i][0] }]));
     }
-    if (d.clock) {
-      const [c0, c1] = d.clock.over;
+    // the card's clock: a typed time-lapse, or the step's lapse act standing for what the rules need
+    const lapse = () => (d.clock ? { over: d.clock.over, secs: d.clock.secs, since: 0 } : B && B.lapseOf[i]);
+    if (d.clock || (d.acts || []).some((a) => a.verb === 'lapse')) {
       s.clock = () => {
+        const L = lapse();
+        if (!L) return null;
+        const [c0, c1] = L.over;
         if (S.t < c0) return null;
-        const sec = Math.round(Math.min(1, (S.t - c0) / (c1 - c0)) * d.clock.secs);
+        const sec = Math.round(L.since + Math.min(1, (S.t - c0) / (c1 - c0)) * L.secs);
         return fmt(tx.clock, { m: Math.floor(sec / 60), ss: String(sec % 60).padStart(2, '0') });
       };
     }
@@ -844,12 +1028,24 @@ export function runLab(spec, { local = {} } = {}) {
     zoom, targets: lesson.targets, busy: lesson.isBusy, onClick: lesson.click, status: lesson.status,
     markerStyle: new URLSearchParams(location.search).get('marker') || 'circle',
   });
+  /* Watch's rig: the spec's, else the start view's angle at the distance the steps' own framings
+     take (their median), so the camera sits as close as a typical step and pans along the bench. */
   const w = spec.watch || {};
+  let rig = w.rig ? { t: vec(w.rig.t), p: vec(w.rig.p) } : null;
+  if (!rig && spec.steps.some((d) => !d.view)) {
+    rebuild();
+    const vs = spec.steps.map((d, i) => derivedView(i)).filter((v) => v !== startView);
+    if (vs.length) {
+      const mid = (a) => a.sort((x, y) => x - y)[a.length >> 1];
+      const t = new THREE.Vector3(startView.t.x, mid(vs.map((v) => v.t.y)), mid(vs.map((v) => v.t.z)));
+      rig = { t, p: t.clone().addScaledVector(startView.p.clone().sub(startView.t).normalize(), mid(vs.map((v) => v.p.distanceTo(v.t)))) };
+    }
+  }
   follow = createFollowCam(stage, ix, {
     acting: lesson.acting,
     watching: () => lesson.mode === 'watch',
-    ...(w.rig ? { rig: { t: vec(w.rig.t), p: vec(w.rig.p) } } : {}),
-    special: w.special, keepClose: w.keepClose,
+    ...(rig ? { rig } : {}),
+    special, keepClose: w.keepClose,
   });
 
   function restart() { newSession(); firstEnter = false; lesson.restart(); }
