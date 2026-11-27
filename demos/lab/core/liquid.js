@@ -30,6 +30,10 @@
  * Options:
  *   wall      inner wall profile; the mesh is its lathe, inset by `inset`. Gives
  *             volume (mL = cm³), radiusAt() and `max` (wall height).
+ *   box       { w, d, y0, y1 }: a rectangular inside (a water bath, a gel tank), centred on
+ *             the axis; volume is w·d·height. No surface disc: the box's own top shows.
+ *   scale     the container group's scale, when the prop is drawn scaled: volumes are in real
+ *             mL (scale³ × the drawn cm³), so setVolume(500) fills a scaled 500 mL bottle.
  *   geometry  or your own geometry, for shapes that aren't lathes (the zip bag).
  *             Then give `floor` and `max`; volume functions need a wall.
  *   floor     inner floor y (container space). Default: the wall's first y.
@@ -51,7 +55,7 @@ const _flat = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0)
 const CAP_GEO = new THREE.CircleGeometry(1, 48); CAP_GEO.userData.shared = true;
 
 export function makeLiquid(mat, group, {
-  wall = null, geometry = null, floor, max, inset = 0.03, segments = 48,
+  wall = null, box = null, scale = 1, geometry = null, floor, max, inset = 0.03, segments = 48,
   lip = null, head = 2, color = 0x5aa9e6, opacity = 0.5, matOpts = {}, cloudColor = 0xd9e4ec,
 } = {}) {
   // ----- geometry and volume table from the wall -----
@@ -74,8 +78,16 @@ export function makeLiquid(mat, group, {
       table.push({ y: y1, r: r1, v: table[i - 1].v + dv });
     }
   }
+  if (box) {
+    const { w, d, y0, y1 } = box;
+    floor = floor ?? y0;
+    max = max ?? y1 - floor;
+    if (!geometry) { geometry = new THREE.BoxGeometry(w - 2 * inset, y1 - y0, d - 2 * inset); geometry.translate(0, (y0 + y1) / 2, 0); }
+    table = [{ y: y0, r: Math.min(w, d) / 2, v: 0, area: w * d }, { y: y1, r: Math.min(w, d) / 2, v: w * d * (y1 - y0), area: w * d }];
+  }
   floor = floor ?? 0;
   max = max ?? 1;
+  const K = scale * scale * scale;
 
   const top = new THREE.Plane(V3(0, -1, 0), OFF), bottom = new THREE.Plane(V3(0, 1, 0), OFF);
   const material = mat.make.liquid(color, opacity, Object.assign({ clippingPlanes: [top, bottom] }, matOpts));
@@ -123,10 +135,10 @@ export function makeLiquid(mat, group, {
         const a = table[i - 1], b = table[i];
         if (y <= b.y) {
           const h = Math.max(0, y - a.y), r = lerp(a.r, b.r, (b.y - a.y) > 0 ? h / (b.y - a.y) : 0);
-          return a.v + (Math.PI / 3) * h * (a.r * a.r + a.r * r + r * r);
+          return K * (a.v + (a.area ? a.area * h : (Math.PI / 3) * h * (a.r * a.r + a.r * r + r * r)));
         }
       }
-      return table[table.length - 1].v;
+      return K * table[table.length - 1].v;
     },
     /** Level (cm above the floor) that holds mL. */
     levelAt(mL) {

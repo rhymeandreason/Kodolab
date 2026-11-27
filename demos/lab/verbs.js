@@ -17,9 +17,10 @@
  * dip · lapse (a time-lapse), and chain() for one prop through several. makeVerb writes a lab's own.
  *
  * Capabilities are what a verb reads off a prop, checked before it builds (can()):
- *   spout    anchors.spout                         pour from it
+ *   pours    anchors.spout (a lip) or anchors.neck  pour from it
  *   volume   liquid with a wall profile (levelAt)  amounts in mL
  *   liquid   liquid                                receive a pour
+ *   opens    setOpen(k), open                       lid
  *   pipette  setPlunger, setFill, setTip           micropipette (props/micropipette.js)
  *   bulb     setSqueeze                            drops: a dropper, transfer pipette, nozzle bottle
  * Amounts are real units (mL; a pipette's own set volume). A pour's tilt comes from the source's
@@ -33,10 +34,11 @@ const UP = new THREE.Vector3(0, 1, 0);
 const _v = new THREE.Vector3();
 
 const CAPS = {
-  spout: (p) => !!(p.anchors && p.anchors.spout),
+  pours: (p) => !!(p.anchors && (p.anchors.spout || p.anchors.neck)),
   liquid: (p) => !!p.liquid,
   volume: (p) => !!(p.liquid && p.liquid.levelAt && p.liquid.volumeAt(1e3) > 0),
   bulb: (p) => typeof p.setSqueeze === 'function',
+  opens: (p) => typeof p.setOpen === 'function',
   pipette: (p) => typeof p.setPlunger === 'function' && typeof p.setFill === 'function' && typeof p.setTip === 'function',
 };
 export const can = (prop, cap) => !!prop && CAPS[cap](prop);
@@ -129,23 +131,23 @@ export const poseOf = (obj) => ({ pos: obj.position.clone(), quat: obj.quaternio
  *   onFlow(f) the fraction poured, every pose (for lab state that is not a liquid level)
  * With no mL the levels are left to the lab (onFlow still runs). */
 export function pour(src, dst, { mL = null, at = null, above = 2.6, axis = null, tilt = null, arc = 4, clear = null, clearEase = (e) => e, home = null, to = null, back = true, flow = null, durs = {}, stream = null, onFlow = null, onPose = null } = {}) {
-  need('pour', src, ['spout'], 'source');
+  need('pour', src, ['pours'], 'source');
   if (mL != null) { need('pour', src, ['volume'], 'source'); need('pour', dst, ['volume'], 'target'); }
-  const g = src.group, h0 = home || poseOf(g), spout = src.anchors.spout;
+  const g = src.group, h0 = home || poseOf(g), neck = !!src.anchors.neck, spout = neck ? src.anchors.neck : src.anchors.spout;
 
   const parentInv = (o) => { o.parent?.updateMatrixWorld(true); return o.parent ? o.parent.matrixWorld.clone().invert() : new THREE.Matrix4(); };
   const toLocal = parentInv(g);
   let target = at ? at.clone() : null;
   if (!target) {
     dst.group.updateMatrixWorld(true);
-    const top = dst.group.localToWorld((dst.anchors.top || new THREE.Vector3(0, dst.h || 5, 0)).clone());
+    const top = dst.group.localToWorld(dst.anchors.top.clone());
     const toward = _v.copy(h0.pos).applyMatrix4(g.parent ? g.parent.matrixWorld : new THREE.Matrix4()).sub(top).setY(0).normalize();
-    target = top.add(toward.multiplyScalar(Math.min(1.2, (dst.radius || dst.r || 3) * 0.4))).add(new THREE.Vector3(0, above, 0));
+    target = top.add(toward.multiplyScalar(Math.min(1.2, (dst.radius ?? 3) * 0.4))).add(new THREE.Vector3(0, above, 0));
   }
   target.applyMatrix4(toLocal);   // work in src's parent space from here
 
   const lean = spout.clone().setY(0).applyQuaternion(h0.quat);
-  const rim = lean.length() > 0.3;      // spout on the rim (a beaker) vs a central neck (a bottle)
+  const rim = !neck;      // a lip on the rim (a beaker) vs a central neck (a bottle)
   if (!rim) lean.copy(target).sub(h0.pos).setY(0);
   lean.normalize();
   const ax = axis ? axis.clone().normalize() : new THREE.Vector3().crossVectors(UP, lean).normalize();
@@ -298,8 +300,7 @@ export function discard(obj, { over, floor, within, len = 0, spread, tip, end = 
   return Object.assign(makeVerb('discard', segs, reset, onPose), { obj: g });
 }
 
-/** Open (open: true) or close a cap or lid. Reads prop.setCap(k) or prop.setLid(k) with the current
- *  openness from capOpen / lidOpen; or, with `to` (a point in the cap's parent space), carries
+/** Open (open: true) or close a cap or lid: prop.setOpen(k), from where prop.open says it is; or, with `to` (a point in the cap's parent space), carries
  *  prop.cap there on an arc: set aside beside the bottle to open, back onto its seat to close. */
 export function lid(prop, { open = true, dur = 0.4, to = null, arc = 2, onPose = null } = {}) {
   let seg, reset;
@@ -309,9 +310,8 @@ export function lid(prop, { open = true, dur = 0.4, to = null, arc = 2, onPose =
     seg = { stage: open ? 'open' : 'close', dur, apply: tween(c, h0, b, arc) };
     reset = () => { c.position.copy(h0.pos); c.quaternion.copy(h0.quat); };
   } else {
-    const set = prop.setCap ? (k) => prop.setCap(k) : prop.setLid ? (k) => prop.setLid(k) : null;
-    if (!set) throw new Error('lid: prop has no setCap, setLid or cap');
-    const a = prop.capOpen ?? prop.lidOpen ?? (open ? 0 : 1);
+    if (typeof prop.setOpen !== 'function') throw new Error('lid: prop has no setOpen or cap');
+    const set = (k) => prop.setOpen(k), a = prop.open ?? (open ? 0 : 1);
     seg = { stage: open ? 'open' : 'close', dur, apply: (e) => set(lerp(a, open ? 1 : 0, e)) };
     reset = () => set(a);
   }
