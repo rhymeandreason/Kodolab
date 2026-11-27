@@ -18,7 +18,8 @@
  *   bag.setFoam(0.8);          // bubbles on the liquid, 0..1
  *
  * Origin: centre of the bag's underside. It lies in the xz plane, w along x,
- * d along z; the zip and the opening are on the -z edge (anchors.spout, anchors.top).
+ * d along z; the zip and the opening are on the -z edge (anchors.spout, anchors.top). anchors.mouth,
+ * where a pour aims, is over the middle: the zip held open.
  * capacity is what it holds at full puff (3).
  */
 import * as THREE from 'three';
@@ -155,7 +156,7 @@ export function makeZipBag(mat, { w = 12, d = 14, liquidColor = 0xc8284a, foamCo
   };
   return prop(api, [
     inflates({ capacity: api.capacity, apply: draw }),
-    container({ capacity: api.capacity, liquid, depth: 1.4, scatter }),
+    container({ capacity: api.capacity, liquid, depth: 1.4, scatter, mouth: V3(0, 2.2, 0.5) }),   // the zip held open over the middle
     pourable({ spout }),
     squeezable(),
     sealable({ air: Math.round((2.9 * api.capacity) / 2.5) }),   // pressed shut puffed to 3.4

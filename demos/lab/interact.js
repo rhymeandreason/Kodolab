@@ -19,18 +19,30 @@
  *   // ringAround: size the 'circle' ring from another group, e.g. the ice bath a bottle stands in
  *   ix.register('bottle', bottle.group, { name, ringAround: iceBath.group });
  *   // ringRadius: a fixed circle (cm) round the group's origin, overriding the measured base
- *   // ringPlane: 'vertical' draws a halo round a held or hanging object's silhouette instead
- *   // (a funnel in a tube, a pipette): halo.js
  *   // ringShape: 'circle' rounds a fitted oval or box into a circle (an egg, a berry)
+ *   // ring: 'flat' | 'vertical', the band's plane, overriding the prop's own and the derived one
  *   ix.addGroup('box', gel.group);   // gel.group now hovers, lifts and clicks as 'box'
  *
- * What rests on an object hovers and clicks with it. When a step sets a prop on, in or over
+ * The ring lies flat on whatever the object rests on (the bench, a hot plate, a tray's floor).
+ * An object resting on nothing (held in a rack's ring above the bench, hanging, floating) gets a
+ * halo round its silhouette instead (halo.js). Which: the target's `ring`, else the prop's own
+ * (group.userData.ring, a maker's default: a micropipette is held), else derived. Derived: it rests
+ * if its lowest point is on the bench top (y = 0) or on something solid just beneath it, looked
+ * for in its support (the nearest prop it is a child of) or, with none, the whole bench.
+ * ringAround and ringRadius are flat.
+ *
+ * What rests on an object lifts with it. A prop that is the object's scene-graph child (spec.js
+ * parents what is placed on or in another, and a move re-parents it) lifts, moves and lights
+ * with it, and keeps its own clicks and hover; hovering the child lifts only the child. Anything
+ * else found resting on it as its lift starts (a top-level bench object or a registered group
+ * whose lowest point sits on it: a pea in a dish, a beaker on a hot plate) rises with it too.
+ * Clicks are another matter: a prop on top swallows clicks meant for its host unless the host
+ * owns it. A lab that poses by hand and does not parent: when a step sets a prop on, in or over
  * another clickable prop (a gel in its box, a lid on the box, a tube in a rack), the action
  * that puts it there calls ix.addGroup(hostKey, prop.group), and the action that takes it off
- * calls ix.addGroup(ownKey, prop.group). Skip it and two bugs ship: the host lifts on hover
- * and leaves the prop behind, sunk into it, and the prop on top swallows clicks meant for the
- * host. A group answers to one key, so each hand-off is one call. Anything joined to the prop
- * (leads plugged into a lid) re-poses whenever the prop moves, hover lift included.
+ * calls ix.addGroup(ownKey, prop.group). A group answers to one key, so each hand-off is one
+ * call. Anything joined to the prop (leads plugged into a lid) re-poses whenever the prop moves,
+ * hover lift included.
  *
  * The label (from Photosynthesis + BloodType): name, description, then a
  * status line that says what a click will do right now — ok (green),
@@ -67,7 +79,7 @@ export function createInteraction(stage, { targets = () => [], busy = () => fals
   const markerLayer = ensureEl('lab-markers', 'lab-markers');
   const markerEls = {};
   const rings = {}; // key -> ring mesh on the bench ('circle' style)
-  const halo = createHalo(stage);   // the same, for a held object (ringPlane: 'vertical')
+  const halo = createHalo(stage);   // the same, for a held object (ring 'vertical')
   // theme colours for the 3D bits, re-read when the theme changes
   let themeV = -1;
   const C3 = { accent: new THREE.Color(), glow: new THREE.Color() };
@@ -85,11 +97,13 @@ export function createInteraction(stage, { targets = () => [], busy = () => fals
    * an offset on top of wherever step code has put it, and dropped instantly
    * before a click runs, so it never fights moveTo() or a replay. */
   const lifts = {}; // key -> current offset (cm)
+  const riders = {}; // key -> what rests on it and is not its child, found as its lift starts
   let liftT = performance.now();
   function setLift(k, v) {
+    if (v && !lifts[k] && objects[k]) riders[k] = ridersOf(objects[k]);
     const d = v - (lifts[k] || 0);
-    if (d && objects[k]) objects[k].groups.forEach((g) => { g.position.y += d; });
-    if (v) lifts[k] = v; else delete lifts[k];
+    if (d && objects[k]) [...objects[k].groups, ...(riders[k] || [])].forEach((g) => { g.position.y += d; });
+    if (v) lifts[k] = v; else { delete lifts[k]; delete riders[k]; }
   }
   const dropLifts = () => Object.keys(lifts).forEach((k) => setLift(k, 0));
   function updateLift() {
@@ -133,6 +147,93 @@ export function createInteraction(stage, { targets = () => [], busy = () => fals
     group.userData.key = key; objects[key].groups.push(group); padHits(group, objects[key].minHit);
   }
 
+  /* A prop's own visible meshes: not the props resting on it (its children with a key or a spec
+     id), and not hit boxes. */
+  const isProp = (o) => !!(o.userData.key || o.userData.prop);
+  function ownMeshes(group, fn) {
+    const visit = (o) => {
+      if (!o.visible || (o !== group && isProp(o))) return;
+      if (o.isMesh && o.geometry && !o.userData.hitProxy) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); fn(o); }
+      o.children.forEach(visit);
+    };
+    visit(group);
+  }
+
+  /* Ring plane, derived: does the object rest on something? Its lowest point on the bench top, or
+     something solid of its support's (the nearest prop it is a child of; the whole bench without
+     one) within REST cm straight beneath it. Measured without its hover lift. */
+  const REST = 0.6, ray = new THREE.Raycaster(), DOWN = new THREE.Vector3(0, -1, 0), rb = new THREE.Box3(), rbTmp = new THREE.Box3();
+  function rests(o, lift) {
+    const g = o.group;
+    g.updateWorldMatrix(true, true);
+    rb.makeEmpty();
+    ownMeshes(g, (m) => rb.union(rbTmp.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld)));
+    if (rb.isEmpty()) return true;
+    const y = rb.min.y - lift;
+    if (y <= REST) return true;
+    let sup = g.parent;
+    while (sup && !isProp(sup)) sup = sup.parent;
+    if (!sup) { sup = g; while (sup.parent && sup.parent.parent) sup = sup.parent; }
+    const inside = (x) => { for (; x; x = x.parent) if (x === g) return true; return false; };
+    ray.set(rb.getCenter(v).setY(y + 0.05), DOWN);
+    ray.far = REST + 0.05;
+    return ray.intersectObject(sup, true).some((h) => h.object.isMesh && !h.object.userData.hitProxy && h.object.material?.visible !== false && isShown(h.object) && !inside(h.object));
+  }
+  /* What rests on o and lifts with it without being its child (a lab that poses by hand puts a pea
+     in a dish, not under it): a top-level bench object or a registered group whose lowest point
+     sits over o, above o's base, with o's surface within REST cm beneath it; then what rests on
+     those, three deep. */
+  const ub = new THREE.Box3();
+  function boxOf(groups, out, own = false) {
+    out.makeEmpty();
+    for (const g of groups) {
+      g.updateWorldMatrix(true, true);
+      const add = (m) => { if (!m.isInstancedMesh) out.union(rbTmp.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld)); };
+      if (own) ownMeshes(g, add); else g.traverseVisible((m) => { if (m.isMesh && m.geometry && !m.userData.hitProxy) { if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); add(m); } });
+    }
+    return out;
+  }
+  const within = (x, g) => { for (; x; x = x.parent) if (x === g) return true; return false; };
+  function ridersOf(o) {
+    let bench = o.group;
+    while (bench.parent && bench.parent.parent) bench = bench.parent;
+    const cands = new Set(bench.children);
+    Object.values(objects).forEach((ob) => ob.groups.forEach((g) => cands.add(g)));
+    let hosts = o.groups.slice();
+    const out = [];
+    for (let depth = 0; depth < 3 && hosts.length; depth++) {
+      const all = [...o.groups, ...out];
+      const hb2 = boxOf(hosts, ub), next = [];
+      if (hb2.isEmpty()) break;
+      for (const c of cands) {
+        if (!c.isObject3D || !isShown(c) || all.some((h) => within(c, h) || within(h, c))) continue;
+        const cb = boxOf([c], rb, true);
+        if (cb.isEmpty()) continue;
+        const ctr = cb.getCenter(v);
+        if (ctr.x < hb2.min.x || ctr.x > hb2.max.x || ctr.z < hb2.min.z || ctr.z > hb2.max.z) continue;
+        if (cb.min.y < hb2.min.y + 0.1 || cb.min.y > hb2.max.y + REST) continue;
+        ray.set(ctr.setY(cb.min.y + 0.05), DOWN);
+        ray.far = REST + 0.05;
+        if (ray.intersectObjects(hosts, true).some((h) => h.object.isMesh && !h.object.userData.hitProxy && h.object.material?.visible !== false && isShown(h.object) && !within(h.object, c))) next.push(c);
+      }
+      out.push(...next);
+      hosts = next;
+    }
+    return out;
+  }
+
+  /** 'flat' or 'vertical': the target's ring, the prop's own, or derived. */
+  function ringOf(k, t = performance.now() / 1000) {
+    const o = objects[k];
+    if (!o) return null;
+    if (o.ring) return o.ring;
+    if (o.ringAround || o.ringRadius) return 'flat';
+    if (o.group.userData.ring) return o.group.userData.ring;
+    const lift = lifts[k] || 0;
+    if (!o.ringIs || (t - o.ringAt > 0.3 && !lift)) { o.ringIs = rests(o, lift) ? 'flat' : 'vertical'; o.ringAt = t; }
+    return o.ringIs;
+  }
+
   /* Hit box: an invisible box (never drawn, still raycast) in the group's own space,
    * widened to min cm along any thin axis. It moves and rotates with the group. */
   const hitMat = new THREE.MeshBasicMaterial({ visible: false });
@@ -142,9 +243,8 @@ export function createInteraction(stage, { targets = () => [], busy = () => fals
     group.updateWorldMatrix(true, true);
     toLocal.copy(group.matrixWorld).invert();
     hb.makeEmpty();
-    group.traverseVisible((m) => {
-      if (!m.isMesh || m.isInstancedMesh || !m.geometry || m.userData.hitProxy) return;
-      if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
+    ownMeshes(group, (m) => {
+      if (m.isInstancedMesh) return;
       hb.union(hbTmp.copy(m.geometry.boundingBox).applyMatrix4(new THREE.Matrix4().multiplyMatrices(toLocal, m.matrixWorld)));
     });
     if (hb.isEmpty()) return;
@@ -158,7 +258,7 @@ export function createInteraction(stage, { targets = () => [], busy = () => fals
   }
 
   function clear() {
-    Object.keys(lifts).forEach((k) => delete lifts[k]); // the old groups are being thrown away
+    Object.keys(lifts).forEach((k) => { delete lifts[k]; delete riders[k]; }); // the old groups are being thrown away
     objects = {};
     hoverKey = null;
     Object.keys(markerEls).forEach((k) => { markerEls[k].remove(); delete markerEls[k]; });
@@ -269,10 +369,9 @@ export function createInteraction(stage, { targets = () => [], busy = () => fals
     g.updateWorldMatrix(true, true);
     const meshes = [];
     let y0 = Infinity, y1 = -Infinity;
-    // the main group only (a jar's lid lying beside it shouldn't widen the ring), visible meshes only
-    g.traverseVisible((m) => {
-      if (!m.isMesh || !m.geometry?.attributes.position || m.userData.hitProxy) return;
-      if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
+    // the main group only (a jar's lid lying beside it shouldn't widen the ring, nor what rests on it), visible meshes only
+    ownMeshes(g, (m) => {
+      if (!m.geometry.attributes.position) return;
       tmpBox.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld);
       if (tmpBox.max.y - tmpBox.min.y < 0.02) return;   // a flat decal (a name card on the bench) isn't base
       meshes.push([m, tmpBox.min.y]);
@@ -409,12 +508,12 @@ export function createInteraction(stage, { targets = () => [], busy = () => fals
   function updateMarkers() {
     readTheme();
     const keys = busy() ? [] : targets();
+    const t = performance.now() / 1000;
     Object.keys(markerEls).forEach((k) => { if (!keys.includes(k)) { markerEls[k].remove(); delete markerEls[k]; } });
-    const upright = (k) => objects[k]?.ringPlane === 'vertical';
+    const upright = (k) => ringOf(k, t) === 'vertical';
     Object.keys(rings).forEach((k) => { if (!keys.includes(k) || style !== 'circle' || upright(k)) dropRing(k); });
     markerLayer.dataset.style = style;
     const r = canvas.getBoundingClientRect();
-    const t = performance.now() / 1000;
     const held = style === 'circle' ? keys.filter((k) => upright(k) && objects[k]).map((k) => objects[k].group) : [];
     halo.draw(held, C3.accent, 0.6 + 0.2 * Math.sin(t * 3.2));
     keys.forEach((k) => {
@@ -449,7 +548,9 @@ export function createInteraction(stage, { targets = () => [], busy = () => fals
   }
 
   return {
-    register, addGroup, clear, highlight, pick, clearHover,
+    register, addGroup, clear, highlight, pick, clearHover, ringOf,
+    /** Hover key as the pointer would (null to leave): for probes, which have no pointer. */
+    hover(k) { if (hoverKey) highlight(hoverKey, false); hoverKey = isTarget(k) ? k : null; if (hoverKey) highlight(hoverKey, true); },
     get markerStyle() { return style; },
     setMarkerStyle(s) { style = s === 'circle' ? 'circle' : 'dot'; },
     get objects() { return objects; },

@@ -92,7 +92,8 @@ function sideText(text, w, h, { color = '#7b8794', weight = 600 } = {}) {
  *  setPlunger(k): 0.75 is the first stop (the set volume), 1 the second (blow-out).
  *  setEject(k) presses the ejector, which slides the sleeve down onto the tip's rim.
  *  setTip(on) shows the tip; setFill(f, color) fills it with f of the set volume, to the height
- *  that volume reaches in this tip. anchors.hook is where a bar sits under the finger hook. */
+ *  that volume reaches in this tip. anchors.hook is where a bar sits under the finger hook.
+ *  Held or hung, never set down on its side: its highlight is a halo (group.userData.ring). */
 export function makeMicropipette(mat, { size = 'P20', volume, color, body = toLinear('#eef1f3') } = {}) {
   const S = SIZES[size] || SIZES.P20;
   const T = S.tip, { inn: TIP_IN } = tipProfiles(T);
@@ -104,6 +105,7 @@ export function makeMicropipette(mat, { size = 'P20', volume, color, body = toLi
   const pen = size === 'P1000' ? 1.0 : 0.7;      // how far the nose sits inside the tip
   const N0 = T.L - pen, yB = N0 + NOSE, yT = yB + BODY_H;
   const g = new THREE.Group();
+  g.userData.ring = 'vertical';
 
   const tip = tipMesh(mat, T);
   g.add(tip);

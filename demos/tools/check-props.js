@@ -41,6 +41,8 @@ const manifest = process.argv.includes('--manifest');
       for (const k of ['radius', 'height']) if (k in p && !num(p[k])) E(`${k} is ${typeof p[k]}`);
       const A = p.anchors || {};
       if (A.spout && A.neck) E('both anchors.spout and anchors.neck: a prop pours from one');
+      if (p.behaviours?.includes('container') && !(A.mouth && A.mouth.isVector3)) E('a container() with no anchors.mouth');
+      if (p.group.userData.ring && !['flat', 'vertical'].includes(p.group.userData.ring)) E(`group.userData.ring is '${p.group.userData.ring}', not flat or vertical`);
       if (p.setOpen) {
         if (!num(p.open)) E('setOpen but no readable open');
         else {
@@ -56,7 +58,7 @@ const manifest = process.argv.includes('--manifest');
       if (p.setTip && p.setTip.length > 1) E('setTip takes more than on/off: a stain is setStain(color, k)');
       if (p.liquid && p.liquid.levelAt) {
         if (!(p.liquid.volumeAt(p.liquid.max) > 0)) E('liquid has no wall or box: setVolume cannot work');
-        if (!A.top || !A.floor) W('a liquid container without anchors.top and anchors.floor');
+        if (!A.top || !A.floor) W(`a liquid container without anchors.top and anchors.floor${A.mouth || A.top ? '' : ', nor a mouth for a pour to aim at'}`);
         if (!('capacity' in p)) W('a liquid container without capacity');
       } else if (p.liquid) W('liquid is not a core/liquid.js liquid');
     }

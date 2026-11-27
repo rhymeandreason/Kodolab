@@ -148,10 +148,10 @@ export default {
 
   // clickable, in order; the rest are hovered for their name and what they do
   targets: [
-    { key: 'berry', anchor: [0, 1.9, 0], ringShape: 'circle', group: ['calyx'] },   // one click pulls the leaves off and bags it
+    { key: 'berry', anchor: [0, 1.9, 0], ringShape: 'circle' },   // one click pulls the leaves off and bags it
     { key: 'bag', anchor: [0, 2.2, 0] },
     { key: 'beaker', anchor: [0, 9.4, 0] },
-    { key: 'funnel', anchor: [0, 7.4, 0], ringPlane: 'vertical' },
+    { key: 'funnel', anchor: [0, 7.4, 0] },
     { key: 'bottle', anchor: [0, 10.6, 0], ringAround: 'ice' },
     { key: 'skewer', anchor: [0, 7.5, 0] },
     { key: 'soap' }, { key: 'salt' }, { key: 'tube' }, { key: 'cup' }, { key: 'ice' }, { key: 'bowl' },

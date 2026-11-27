@@ -29,7 +29,8 @@
  *                   so the step stops there. A timed (watch) step is set to
  *                   eighths of its duration instead
  *  Per sample: each object under the bench root and under every built zoom
- *  level's scene (matrixWorld, effective visibility, material colour, opacity
+ *  level's scene, a prop keyed by its id wherever it is parented, so moving it
+ *  onto another prop changes nothing but its pose (matrixWorld, effective visibility, material colour, opacity
  *  and emissive, and a hash of an InstancedMesh's matrices and colours), each
  *  prop's liquid and layers (level, base, max, surface, colour, visibility),
  *  the step, the card's text and the step's caption.
@@ -178,6 +179,7 @@ async function installSampler() {
       out['o:' + key] = rec;
       const seen = {};
       for (const c of o.children) {
+        if (names.has(c) && rootKey === 'lab') { visit(c, rootKey + '/' + names.get(c), v); continue; }   // a prop keys by its id, whatever it rests on
         const seg = names.get(c) || c.name || c.type;
         const i = seen[seg] = (seen[seg] ?? -1) + 1;
         visit(c, key + '/' + seg + (i ? '#' + i : ''), v);

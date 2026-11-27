@@ -1,5 +1,5 @@
 /* Halo: a band that follows an object's silhouette on screen, a few pixels clear of it.
- * interact.js draws it round a held or hanging target (ringPlane: 'vertical'), where a ring on
+ * interact.js draws it round a held or hanging target (ring 'vertical'), where a ring on
  * the bench would mark the wrong thing.
  *
  *   const halo = createHalo(stage);

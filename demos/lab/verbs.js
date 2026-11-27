@@ -13,7 +13,7 @@
  * verb does not own: a cap, a caption) are setters, called on every pose with the
  * current progress, never events, so lab state follows a scrub backwards as well as forwards.
  *
- * Verbs: pour · pipette (micropipette) · drops (anything squeezed) · move · spin · transfer · attach · discard · lid ·
+ * Verbs: pour · pipette (micropipette) · drops (anything squeezed) · move · spin · transfer · attach · release · discard · lid ·
  * stir · dip · lapse (a time-lapse) · play (a prop's own clip), and chain() for one prop through several. makeVerb
  * writes a lab's own.
  *
@@ -123,7 +123,8 @@ export const poseOf = (obj) => ({ pos: obj.position.clone(), quat: obj.quaternio
 /* ---------- pour ---------- */
 
 /** Pour mL from src (spout, volume) into dst (liquid). Options:
- *   at        world point the spout goes to (default: over dst's rim, on src's side)
+ *   at        world point the spout goes to (default: over dst's mouth, anchors.mouth or its top,
+ *             a little toward src)
  *   above     cm over dst's top for the default `at` (2.6)
  *   axis      tilt axis, world (default: horizontal, square to the spout's lean)
  *   tilt      a fixed pour angle, radians, instead of the one read from the level
@@ -164,7 +165,7 @@ export function pour(src, dst, { mL = null, at = null, above = 2.6, axis = null,
   let target = at ? at.clone() : null;
   if (!target) {
     dst.group.updateMatrixWorld(true);
-    const top = dst.group.localToWorld(dst.anchors.top.clone());
+    const top = dst.group.localToWorld(mouthOf(dst).clone());
     const toward = _v.copy(h0.pos).applyMatrix4(g.parent ? g.parent.matrixWorld : new THREE.Matrix4()).sub(top).setY(0).normalize();
     target = top.add(toward.multiplyScalar(Math.min(1.2, (dst.radius ?? 3) * 0.4))).add(new THREE.Vector3(0, above, 0));
   }
@@ -192,7 +193,7 @@ export function pour(src, dst, { mL = null, at = null, above = 2.6, axis = null,
     g.updateMatrixWorld(true);
     const inv = g.matrixWorld.clone().invert(), wb = new THREE.Box3().setFromObject(g), corners = [];
     for (const x of [wb.min.x, wb.max.x]) for (const y of [wb.min.y, wb.max.y]) for (const z of [wb.min.z, wb.max.z]) corners.push(new THREE.Vector3(x, y, z).applyMatrix4(inv));
-    const rimY = dst.group.localToWorld(dst.anchors.top.clone()).applyMatrix4(toLocal).y;
+    const rimY = Math.max(...[dst.anchors.top, mouthOf(dst)].filter(Boolean).map((a) => dst.group.localToWorld(a.clone()).applyMatrix4(toLocal).y));
     let low = Infinity;
     for (const th of [th0, th1]) { const p = poseAt(th); for (const c of corners) low = Math.min(low, c.clone().applyQuaternion(p.quat).add(p.pos).y); }
     if (low < rimY + 1) target.y += rimY + 1 - low;
@@ -266,6 +267,9 @@ export function pour(src, dst, { mL = null, at = null, above = 2.6, axis = null,
   return Object.assign(v, { obj: g, fx });
 }
 
+/** Where things go into a receiver: anchors.mouth, else its top. */
+export const mouthOf = (p) => p.anchors.mouth || p.anchors.top;
+
 /** Up across [a, b] and down across [c, d], eased: an effect's window. */
 const winIn = (t, a, b, c, d) => Ease.inOut(clamp((t - a) / (b - a))) * (1 - Ease.inOut(clamp((t - c) / (d - c))));
 
@@ -331,14 +335,25 @@ const asPose = (p, q) => (p.isVector3 ? { pos: p.clone(), quat: q.clone() } : { 
 /** Carry obj (a prop or an Object3D) to `to` (a point, or { pos, quat }). clear (cm): lift
  *  straight up, carry level, lower straight down, so it leaves and enters a container over its wall;
  *  otherwise an arc `arc` cm high, eased by `ease`. swing: radians it tips about `swingAxis` (its
- *  own, default z) at the top of the arc, back level as it lands. Positions in obj's parent space.
+ *  own, default z) at the top of the arc, back level as it lands. Positions in obj's parent space,
+ *  or in `carry`'s (an Object3D) when given: obj leaves its parent for carry once u > 0 (picked up
+ *  off what it rested on), and at u = 1 goes into `into` (what it is set on or in), its world pose
+ *  kept, so it rides that from then on. At u = 0 it is back in its own parent where it started.
  *  `to` may be a function returning either, read on every pose: a target that moves (a bag that
  *  tips with the berry in it). */
-export function move(obj, to, { dur = 1.4, clear = 0, arc = 0, ease = Ease.inOut, swing = 0, swingAxis = V(0, 0, 1), home = null, onPose = null } = {}) {
-  const g = obj3(obj), h0 = home || poseOf(g), qs = new THREE.Quaternion();
+export function move(obj, to, { dur = 1.4, clear = 0, arc = 0, ease = Ease.inOut, swing = 0, swingAxis = V(0, 0, 1), home = null, carry = null, into = null, onPose = null } = {}) {
+  const g = obj3(obj), own = g.parent, local0 = poseOf(g), qs = new THREE.Quaternion();
+  const space = carry || own, away = space !== own, s0 = g.scale.clone(), hs = s0.clone();
+  let h0 = home || local0;
+  if (away) {   // where it starts, in carry's space
+    g.updateWorldMatrix(true, false); space.updateWorldMatrix(true, false);
+    const m = space.matrixWorld.clone().invert().multiply(g.matrixWorld), at = { pos: V(0, 0, 0), quat: new THREE.Quaternion() };
+    m.decompose(at.pos, at.quat, hs);
+    if (!home) h0 = at;
+  }
   const fixed = typeof to === 'function' ? null : asPose(to, h0.quat);
   const end = () => fixed || asPose(to(), h0.quat);
-  const carry = (e, k) => tween(g, h0, end(), arc)(e, k);
+  const carried = (e, k) => tween(g, h0, end(), arc)(e, k);
   const seg = clear
     ? { stage: 'move', dur, ease: Ease.linear, apply: (e, k) => {
       const b = end(), top = Math.max(h0.pos.y, b.pos.y) + clear, hh = smooth(clamp((k - 0.25) / 0.5));
@@ -346,9 +361,14 @@ export function move(obj, to, { dur = 1.4, clear = 0, arc = 0, ease = Ease.inOut
       g.position.y = k < 0.5 ? lerp(h0.pos.y, top, smooth(clamp(k / 0.3))) : lerp(top, b.pos.y, smooth(clamp((k - 0.7) / 0.3)));
       g.quaternion.copy(h0.quat).slerp(b.quat, hh);
     } }
-    : { stage: 'move', dur, ease, apply: (e, k) => { carry(e, k); if (swing) g.quaternion.multiply(qs.setFromAxisAngle(swingAxis, Math.sin(Math.PI * e) * swing)); } };
-  const reset = () => { g.position.copy(h0.pos); g.quaternion.copy(h0.quat); };
-  return Object.assign(makeVerb('move', [seg], reset, onPose), { obj: g });
+    : { stage: 'move', dur, ease, apply: (e, k) => { carried(e, k); if (swing) g.quaternion.multiply(qs.setFromAxisAngle(swingAxis, Math.sin(Math.PI * e) * swing)); } };
+  const reset = () => { if (g.parent !== space) space.add(g); g.position.copy(h0.pos); g.quaternion.copy(h0.quat); if (away || into) g.scale.copy(hs); };
+  const settle = (u, st, t) => {
+    if (away && u <= 0) { own.add(g); g.position.copy(local0.pos); g.quaternion.copy(local0.quat); g.scale.copy(s0); }
+    else if (into && into !== space && u >= 1) into.attach(g);
+    onPose?.(u, st, t);
+  };
+  return Object.assign(makeVerb('move', [seg], reset, settle), { obj: g });
 }
 
 /** Spin obj `turns` times about a world axis (default up) through its own origin, where it is: a
@@ -408,6 +428,23 @@ export function attach(obj, host, { at = null, turn = null, dur = 0.01, onPose =
   const pose = (u) => { if (u > 0) hold(); else release(); onPose?.(u, 'hold', clamp(u) * dur); };
   const run = ({ from = 0, to = 1, onPose: cb = null } = {}) => anim(dur * Math.abs(to - from), (e, k) => { const u = lerp(from, to, k); pose(u); cb?.(u, 'hold'); }, Ease.linear);
   return { name: 'attach', dur, stages: { hold: [0, 1] }, pose, stage: () => 'hold', run, along: (x, m) => pose(clamp((x - m[0]) / (m[1] - m[0]))), obj: g };
+}
+
+/** Let go of obj where it is (after attach, or off anything it rides): once u > 0 it is in `into`
+ *  (an Object3D; default the bench, the top of its tree below the scene), at the pose it had when
+ *  the verb was built, so it stays put while what held it moves on. At u = 0 it is left to the
+ *  verbs before it, which put it back on its holder. */
+export function release(obj, { into = null, dur = 0.01, onPose = null } = {}) {
+  const g = obj3(obj);
+  let bench = g;
+  while (bench.parent && bench.parent.parent) bench = bench.parent;
+  const space = into || bench, at = { pos: V(0, 0, 0), quat: new THREE.Quaternion() }, sc = V(1, 1, 1);
+  g.updateWorldMatrix(true, false); space.updateWorldMatrix(true, false);
+  space.matrixWorld.clone().invert().multiply(g.matrixWorld).decompose(at.pos, at.quat, sc);
+  const let_ = () => { if (g.parent !== space) space.add(g); g.position.copy(at.pos); g.quaternion.copy(at.quat); g.scale.copy(sc); };
+  const pose = (u) => { if (u > 0) let_(); onPose?.(u, 'release', clamp(u) * dur); };
+  const run = ({ from = 0, to = 1, onPose: cb = null } = {}) => anim(dur * Math.abs(to - from), (e, k) => { const u = lerp(from, to, k); pose(u); cb?.(u, 'release'); }, Ease.linear);
+  return { name: 'release', dur, stages: { release: [0, 1] }, pose, stage: () => 'release', run, along: (x, m) => pose(clamp((x - m[0]) / (m[1] - m[0]))), obj: g };
 }
 
 /** Into a bin: carry obj over it, then let go. It falls to `floor`, scattered and tipped over, and

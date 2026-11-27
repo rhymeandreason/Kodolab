@@ -31,8 +31,8 @@ const ramp = (u, a, b) => smooth((u - a) / (b - a));
 export const BEHAVIOURS = {
   container: {
     state: { contents: 'substance → amount (mL; µg for a solute), lab/substances.js' },
-    fields: ['capacity', 'liquid'], caps: ['liquid', 'volume'], anchors: ['top', 'floor'],
-    does: 'holds contents; its liquid shows them: blended within a blend group, stacked by density, coloured by what tints it',
+    fields: ['capacity', 'liquid'], caps: ['liquid', 'volume'], anchors: ['top', 'floor', 'mouth'],
+    does: 'holds contents; its liquid shows them: blended within a blend group, stacked by density, coloured by what tints it. mouth: where a pour aims, the top unless the prop says',
   },
   pourable: { caps: ['pours'], anchors: ['spout | neck'], does: 'pours from a rim lip (spout) or a central mouth (neck)' },
   openable: {
@@ -114,8 +114,9 @@ export const manifest = (props) => Object.fromEntries(Object.entries(props).filt
  *  one more liquid on the same wall (a test tube's addLayer), so blend groups stack; without one
  *  everything shows in `liquid`. clear: the colour a clear liquid shows in this vessel (its
  *  liquidColor), else a substance's own. depth: how deep the liquid reads, for tinted colours.
- *  scatter(R, size): a resting place for a suspended piece, local, R a seeded random (particles). */
-export function container({ capacity, liquid = null, layer = null, clear = null, depth = 1, scatter = null } = {}) {
+ *  scatter(R, size): a resting place for a suspended piece, local, R a seeded random (particles).
+ *  mouth: where things go in, local (anchors.mouth, the point a pour aims at); default the top. */
+export function container({ capacity, liquid = null, layer = null, clear = null, depth = 1, scatter = null, mouth = null } = {}) {
   const made = new Map();   // blend → liquid, for a vessel that stacks layers
   return {
     name: 'container', state: { contents: {} }, keys: ['contents'], caps: ['liquid', 'volume'],
@@ -123,6 +124,7 @@ export function container({ capacity, liquid = null, layer = null, clear = null,
       if (capacity != null && api.capacity == null) api.capacity = capacity;
       if (liquid && !api.liquid) api.liquid = liquid;
       if (scatter) api.scatter = scatter;
+      if (!api.anchors.mouth && (mouth || api.anchors.top)) api.anchors.mouth = (mouth || api.anchors.top).clone();
       /** Make the layers these contents will need, densest first, before anything is registered. */
       api.prepare = (contents) => { if (layer) for (const L of layers(contents)) if (!made.has(L.blend)) made.set(L.blend, layer(layerOpacity(L.subs))); };
       api.layerOf = (blend) => made.get(blend) || null;
