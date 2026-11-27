@@ -2,10 +2,16 @@
  * 0..6, a unit per stage of the original lab (/Strawberry); the bench, the cell and the molecules
  * are all posed from it, so replay, jumps and the zoom circles agree. Words are text.js's.
  *
+ * This is the hand-tuned reference: every len, start and run is an override of what the library
+ * would time on its own. What the props do follows from their contents and clips: the bag puffs
+ * from what is in it and the air its seal traps, the berry turns into pulp and juice as the bag is
+ * squished (rules.js's mash), the filter holds the pulp back and passes the rest, and the DNA comes
+ * out at the alcohol boundary over five real minutes (precipitate), wound up by the spin.
+ *
  * Two timings differ from the original so every click ends at rest: the buffer pour is done by
  * 2.68, before mixing at 2.7, and the funnel is in the bin by 4.14, before the alcohol at 4.15.
- * Amounts are mL, and the levels follow them. They are what the props showed when the levels were
- * tuned by eye, not a protocol's (about 10 mL of buffer per berry): the bench is drawn bigger. */
+ * Amounts are mL. They are what the props showed when the levels were tuned by eye, not a
+ * protocol's (about 10 mL of buffer per berry): the bench is drawn bigger. */
 const PI = Math.PI;
 
 export default {
@@ -40,46 +46,22 @@ export default {
     { id: 'berry', prop: 'strawberry', opts: { seed: 5 }, at: { at: 'plate', add: [0, 2.05, 0] }, orient: [0, 0.5, PI / 2], pivot: 'center' },
     { id: 'calyx', prop: 'calyx', opts: { seed: 6 }, seat: 'berry.top' },
     { id: 'bag', prop: 'bag', at: [-12, 0, 1], ry: 0.12 },
-    { id: 'beaker', prop: 'beaker', opts: [{ r: 3.2, h: 8.6, capacity: 250 }, '@props.beaker', { liquidColor: 0xbfe2f5 }], at: [-26, 0, 7], mL: 172 },
+    { id: 'beaker', prop: 'beaker', opts: [{ r: 3.2, h: 8.6, capacity: 250 }, '@props.beaker', { liquidColor: 0xbfe2f5 }], at: [-26, 0, 7], contents: { buffer: 172 } },
     { id: 'soap', prop: 'squeeze', at: [-31.5, 0, -1], ry: 0.4, scale: 0.62 },
     { id: 'salt', prop: 'jar', opts: { ingredient: 'salt' }, at: [-31, 0, 15], ry: 0.3, scale: 0.62 },
     { id: 'rack', prop: 'rack', at: [11, 0, 1] },
-    { id: 'tube', prop: 'tube', at: [11, 1, 1], layers: { filtrate: ['#e3346a', 0.9], alcohol: [0xc9e3fb, 0.42] } },
+    { id: 'tube', prop: 'tube', at: [11, 1, 1] },
     { id: 'tube2', prop: 'tube', at: [7.4, 1, 1] },
     { id: 'funnel', prop: 'funnel', at: { at: 'rack', add: [0, 12, 0] } },
     { id: 'cup', prop: 'wastebin', opts: { label: '@props.waste', symbol: null }, at: [-4, 0, -13], ry: 0.2 },
     { id: 'ice', prop: 'icebath', at: [21, 0, -5] },
-    { id: 'bottle', prop: 'reagentbottle', at: { at: 'ice', add: [0, 0.3, 0] }, mL: 47.5 },
+    { id: 'bottle', prop: 'reagentbottle', at: { at: 'ice', add: [0, 0.3, 0] }, contents: { isopropanol: 47.5 } },
     { id: 'skewer', prop: 'skewer', at: [25, 0.17, 12.5], rot: [0, -0.08, PI / 2] },
-    { id: 'dna', prop: 'dna', at: { at: 'tube', level: 0.42, add: [0, 0.6, 0] } },   // at the filtrate's surface
-    { id: 'pulp', prop: 'pulp' },
-  ],
-
-  state: {
-    squish: 'win(1.3, 1.34, 1.86, 1.92) * pulse(1.3, 1.9, 6)',     // fingers pressing the bag
-    mix: 'win(2.7, 2.73, 2.95, 2.99) * pulse(2.7, 2.99, 3)',
-    puff: 'max(0.35, lerp(0.5 + 2.9*ramp(0.9, 1.28) - 1.3*ramp(1.3, 1.9) - squish*0.8 + 0.5*ramp(2.22, 2.47) - mix*0.45 - 1.8*ramp(3.35, 3.62), 0.5, ramp(3.75, 3.92)))',
-    mash: 'ramp(1.3, 1.9, linear)',
-    gone: '1 - ramp(1.72, 1.92)',                                   // the berry, once it is pulp
-    appear: 'ramp(4.92, 5.0, linear)',                              // strands gather after the pour
-    wind: 'ramp(5.32, 5.7)',
-  },
-
-  bind: [
-    ['bag.setPuff', ['puff', 'squish*0.035 + mix*0.02']],
-    ['bag.liquid.setColor', 'mixColor("#c8284a", "#ec7891", ramp(2.22, 2.55))'],
-    ['berry.setSquash', ['0.6*mash + 0.2*squish', '0.5*mash + 0.15*squish']],
-    ['berry.scale', 'gone'],
-    ['berry.visible', 'gone > 0.01'],
-    ['bottle.cap.visible', 'u(pourAlcohol) < 0.01 || u(pourAlcohol) > 0.99'],
-    ['pulp.pose', ['t', 'squish', 'mix', 'puff']],
+    { id: 'dna', prop: 'dna', at: { at: 'tube', level: 0.42, add: [0, 0.6, 0] }, of: 'tube' },   // at the filtrate's surface
   ],
 
   frame: [
-    ['pulp.frame', []],
-    ['bag.setFoam', 'win(2.4, 2.65, 3.05, 3.25)'],   // after the levels: it floats on the liquid
     { turn: 'skewer', axis: [0, 1, 0], by: '(t > 5.9) * sin(time*0.8)*0.4' },   // it keeps turning slowly once the DNA is out
-    ['dna.set', ['appear', 'wind', 'time', 'ramp(5.45, 5.78)']],
   ],
 
   steps: [
@@ -90,13 +72,14 @@ export default {
       acts: [
         { verb: 'move', obj: 'calyx', len: 0.6, to: { at: 'plate', add: [-6.3, 0, 2.4], rest: 0.05, ry: 0.7 }, arc: 2.5, ease: 'out' },   // plucked the moment it is clicked, then settles
         { verb: 'move', obj: 'berry', start: 0.42, len: 0.53, to: { at: 'bag.floor', ry: 1.1, live: true }, arc: 5 },
+        { verb: 'play', obj: 'bag', clip: 'seal', start: 0.9, len: 0.38 },
       ],
     },
     {
       id: 'mash', beat: 1, targets: ['bag'], view: 'mash',
       captions: [[1.28, 'squish'], [1.6, 'lumps']],
       clicks: [[1.5, 2.2], [1.7, 1.6], [2.0, 2.2]],
-      acts: [{ verb: 'transfer', from: 'berry', into: 'bag', mL: 64, start: 0.22, len: 0.4, ease: 'inOut' }],   // juice runs out as it is mashed
+      acts: [{ verb: 'play', obj: 'bag', clip: 'squish', n: 6, start: 0.02, len: 0.62 }],   // the berry inside turns to pulp and juice
     },
     {
       id: 'pour', beat: 2, targets: ['beaker'], view: 'pour',
@@ -104,12 +87,13 @@ export default {
       run: [{ to: 2.7, dur: 5.5 }],
       acts: [{
         name: 'pourBuffer', verb: 'pour', obj: 'beaker', into: 'bag', mL: 162, len: 0.68, at: { at: 'bag', add: [-2, 8.5, 1.5] }, axis: [0, 0, -1], tilt: 1.85, arc: 3, flow: 1.25,
-        lead: 0.2, trail: 0.13, stream: { color: 0xbfe2f5, width: 0.28, fade: 0.27 },
+        lead: 0.2, trail: 0.13, stream: { width: 0.28, fade: 0.27 },
       }],
     },
     {
       id: 'mix', beat: 2, targets: ['bag'], view: 'mix', captions: 'mix',
       run: [{ to: 3.0, dur: 2.8 }],
+      acts: [{ verb: 'play', obj: 'bag', clip: 'squish', n: 3, strength: 0.57, len: 0.29 }],   // gently: the detergent lathers
     },
     {
       id: 'filter', beat: 3, targets: ['bag'], view: 'filter',
@@ -120,8 +104,7 @@ export default {
           name: 'pourBag', verb: 'pour', obj: 'bag', into: 'funnel', mL: 'all', len: 0.92, at: { at: 'rack', add: [-0.2, 22.5, 0.2] }, axis: [-1, 0, 0], tilt: 1.85, arc: 4, flow: 1.9,
           lead: 0.18, trail: 0.12, flowEase: 'inOut', stream: { color: 0xd9466a, width: 0.34, fade: 0.24 },
         },
-        { verb: 'transfer', from: 'funnel', into: 'tube.filtrate', mL: 20.5, start: 0.35, len: 0.6, ease: 'inOut', drips: { color: '#e3346a', rate: 1.4 } },
-        { verb: 'transfer', from: 'funnel', mL: 205.3, with: 'pourBag' },   // the bag holds far more than the tube: the rest runs through to waste
+        { verb: 'transfer', from: 'funnel', into: 'tube', mL: 20.5, start: 0.35, len: 0.6, ease: 'inOut', drips: { color: '#e3346a', rate: 1.4 } },   // the filter passes the rest to waste
       ],
     },
     {
@@ -136,7 +119,7 @@ export default {
       run: [{ to: 4.92, dur: 5.5 }, { focus: 'dna', dur: 1.6 }, { to: 4.94, dur: 1.6 }, { to: 5.0, dur: 6 }],   // the pour, then close on the tube while strands gather
       clock: { over: [4.92, 5.0], secs: 300 },   // real life: five minutes
       acts: [{
-        name: 'pourAlcohol', verb: 'pour', obj: 'bottle', into: 'tube.alcohol', mL: 17, len: 0.77, at: { at: 'tube.top', add: [0.75, 1.3, 0] }, axis: [0, 0, 1], tilt: 2.0, arc: 4, flow: 1.8,
+        name: 'pourAlcohol', verb: 'pour', obj: 'bottle', into: 'tube', mL: 17, len: 0.77, at: { at: 'tube.top', add: [0.75, 1.3, 0] }, axis: [0, 0, 1], tilt: 2.0, arc: 4, flow: 1.8,
         lead: 0.2, trail: 0.13, stream: { color: 0xe5f3ff, width: 0.12, fade: 0.27 }, bubbles: { count: 16 },
       }],
     },

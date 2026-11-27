@@ -7,6 +7,8 @@
  *
  *  Run:  node tools/check-props.js              (dev server on :8817)
  *        node tools/check-props.js --port 8819
+ *        node tools/check-props.js --manifest   also print every v2 prop's
+ *                                               describe() and BEHAVIOURS, as JSON
  *
  *  Needs the dev server and network access (three.js from the CDN), so an
  *  agent runs it with the Bash sandbox off. Exit 1 on any error.
@@ -14,13 +16,15 @@
 const { launch, openPage } = require('./shot.js');
 
 const port = Number((process.argv.find((a, i) => process.argv[i - 1] === '--port')) || 8817);
+const manifest = process.argv.includes('--manifest');
 
 (async () => {
   const browser = await launch();
   const errors = [];
   const { page } = await openPage(browser, 'lab/props.html', { port, dpr: 0.5, log: (m) => errors.push(`page: ${m}`) });
-  const out = await page.evaluate(async () => {
+  const out = await page.evaluate(async (manifest) => {
     const { PROPS } = await import('./props/catalog.js');
+    const described = {};
     const mat = window.VIEWER.mat;
     const BANNED = ['setLid', 'setCap', 'setFluid', 'setVol', 'capOpen', 'lidOpen', 'capOn', 'capped'];
     const err = [], warn = [];
@@ -30,6 +34,7 @@ const port = Number((process.argv.find((a, i) => process.argv[i - 1] === '--port
       try { p = it.make(mat); } catch (e) { err.push(`${it.key}: make() threw ${e.message}`); continue; }
       if (!p || !p.group) continue;
       const E = (m) => err.push(`${it.key}: ${m}`), W = (m) => warn.push(`${it.key}: ${m}`);
+      if (manifest && p.describe) described[it.key] = p.describe();
       for (const b of BANNED) if (b in p) E(`old name ${b}`);
       if ('capacity' in p && !(num(p.capacity) && p.capacity > 0)) E(`capacity is ${p.capacity}, not mL`);
       if ('cap' in p && !(p.cap && p.cap.isObject3D)) E(`cap is ${typeof p.cap}, not the cap's Object3D`);
@@ -55,8 +60,10 @@ const port = Number((process.argv.find((a, i) => process.argv[i - 1] === '--port
         if (!('capacity' in p)) W('a liquid container without capacity');
       } else if (p.liquid) W('liquid is not a core/liquid.js liquid');
     }
-    return { err, warn, n: PROPS.length };
-  });
+    const behaviours = manifest ? (await import('./props/behaviours.js')).BEHAVIOURS : null;
+    return { err, warn, n: PROPS.length, described, behaviours };
+  }, manifest);
+  if (manifest) console.log(JSON.stringify({ behaviours: out.behaviours, props: out.described }, null, 1));
   await browser.close();
   errors.push(...out.err);
   for (const w of out.warn) console.log(`warn  ${w}`);

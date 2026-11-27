@@ -11,6 +11,7 @@ import { FONT, makeCanvas, canvasTex } from '../core/canvas.js';
 import { sheet, weld } from './shapes.js';
 import { ingredient as getIngredient, powderMaterial } from './ingredients.js';
 import { wallML } from './glassware.js';
+import { prop, container, pourable, openable, squeezable } from './behaviours.js';
 
 /** Open jar of white powder with a printed label, coloured by ingredient (props/ingredients.js;
  *  baking soda by default). title, line, color (label bands), body (jar colour) and powder (contents, picked hex)
@@ -158,21 +159,25 @@ function reagentBottle(mat, { title = 'ISOPROPYL', line = 'ALCOHOL 91%', note = 
   cap.position.y = capY;
   g.add(cap);
   const api = {
-    group: outer, cap, liquid, ml: ml ?? null, reagent, open: 0,
+    group: outer, cap, liquid, ml: ml ?? null, reagent,
     capacity: Math.round((ml ?? 60) * scale ** 3), height: H * scale,
     anchors: {
       neck: V3(0, H * scale, 0), top: V3(0, H * scale, 0), floor: V3(0, tb * scale, 0),
     },
-    /** 0 screwed on; to 0.6 unscrews a turn and a half; to 1 lifts the cap 2 cm clear. */
-    setOpen(k) {
-      api.open = k = Math.max(0, Math.min(1, k));
-      const u = Math.min(1, k / 0.6), v = Math.max(0, (k - 0.6) / 0.4);
-      cap.rotation.y = u * Math.PI * 3;
-      cap.position.y = capY + u * 0.3 + v * 2;
-      return api;
-    },
   };
-  return api.setOpen(0);
+  /* setOpen(k): 0 screwed on; to 0.6 unscrews a turn and a half; on to 0.98 lifts the cap 2 cm
+     clear; at 1 it is set aside, out of the way of the pour */
+  const turn = (k) => {
+    const u = Math.min(1, k / 0.6), v = Math.min(1, Math.max(0, (k - 0.6) / 0.38));
+    cap.rotation.y = u * Math.PI * 3;
+    cap.position.y = capY + u * 0.3 + v * 2;
+    cap.visible = k < 1;
+  };
+  return prop(api, [
+    container({ capacity: api.capacity, liquid, clear: liquidColor }),
+    pourable({ neck: api.anchors.neck }),
+    openable({ style: 'unscrew', apply: turn }),
+  ]).setOpen(0);
 }
 
 // Boston round dropper bottles: body radius, height of the straight side, pipette length below the neck,
@@ -317,19 +322,21 @@ export function makeWashBottle(mat, { ml = 500, contents = 'water', liquidColor 
   tube.renderOrder = nib.renderOrder = dip.renderOrder = 3;
   head.add(tube, nib, dip);
   const api = {
-    group: outer, body, liquid, cap, ml: s === 1 ? 500 : ml, capacity: s === 1 ? 500 : ml, height: (NECK + CAP) * s, open: 0,
+    group: outer, body, liquid, cap, ml: s === 1 ? 500 : ml, capacity: s === 1 ? 500 : ml, height: (NECK + CAP) * s,
     anchors: { spout: tip.clone().addScaledVector(dir, 0.7).multiplyScalar(s), top: V3(0, (NECK + CAP) * s, 0), floor: V3(0, 0.3 * s, 0) },
-    setSqueeze(k) { body.scale.set(1 - 0.16 * k, 1 - 0.02 * k, 1 + 0.05 * k); },
-    /** 0 screwed on; to 0.6 unscrews a turn and a half; to 1 lifts it 4 cm, the dip tube still in the neck. */
-    setOpen(k) {
-      api.open = k = Math.max(0, Math.min(1, k));
+  };
+  // setSqueeze(k) pinches the sides of the rigid body; setOpen(k): 0 screwed on, to 0.6 a turn and
+  // a half, to 1 lifted 4 cm with the dip tube still in the neck
+  return prop(api, [
+    container({ capacity: api.capacity, liquid, clear: liquidColor }),
+    pourable({ spout: api.anchors.spout }),
+    squeezable({ apply: (k) => body.scale.set(1 - 0.16 * k, 1 - 0.02 * k, 1 + 0.05 * k) }),
+    openable({ style: 'unscrew', apply: (k) => {
       const u = Math.min(1, k / 0.6), v = Math.max(0, (k - 0.6) / 0.4);
       head.rotation.y = u * Math.PI * 3;
       head.position.y = u * 0.4 + v * 4;
-      return api;
-    },
-  };
-  return api.setOpen(0);
+    } }),
+  ]).setOpen(0);
 }
 
 const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };

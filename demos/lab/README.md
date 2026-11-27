@@ -83,8 +83,11 @@ One file per category in `props/`, every prop listed in `props/catalog.js`, a tr
 | `zoom.js` | zoom levels: live circles, lens transition, a camera and labels per level | Strawberry |
 | `intro.js` | the intro card, and `createPropArt` (a prop turning on its own renderer) | Ecoli |
 | `microscope.js` | the microscope view: eyepiece, objectives, focus, light, panning, scale bar, and a side panel either side for the lab. The lab draws its specimen into `view.scene` in µm (Onion's squash, Calf's blood slides) | OnionRoot |
-| `verbs.js` | actions as pose functions of progress: `pour`, `pipette`, `drops`, `move`, `spin`, `discard`, `lid`, `stir`, `dip`, `lapse`, `chain`, `makeVerb`; `v.pose(u)`, `v.run()`, `v.along(x, marks)` | every bench lab |
-| `spec.js` | a lab as data on one clock: props, state, bindings, verbs on clock windows, steps, levels; `runLab(spec, { local })` mounts the page. Its header is the vocabulary | Strawberry (`lab-spec.js`) |
+| `verbs.js` | actions as pose functions of progress: `pour`, `pipette`, `drops`, `move`, `spin`, `discard`, `lid`, `stir`, `dip`, `lapse`, `play` (a prop's clip), `chain`, `makeVerb`; `v.pose(u)`, `v.run()`, `v.along(x, marks)` | every bench lab |
+| `spec.js` | a lab as data on one clock: props with contents, verbs and clips on clock windows, prop state replayed from them, reaction rules, steps, levels; `runLab(spec, { local })` mounts the page. Its header is the vocabulary | Strawberry (`lab-spec.js`) |
+| `props/behaviours.js` | v2 props: `prop(api, [container, pourable, openable, squeezable, sealable, inflates, filters, becomes, forms])`, each bringing state, a reaction, clips, anchors, capabilities and a description | Strawberry |
+| `substances.js`, `rules.js` | what can be in a container (phase, colour, density, blend group, filterable) and how contents look; reaction rules with real-second rates (mash, lysis, precipitate, lather). `check-lab.mjs` asserts both | Strawberry |
+| `props/particles.js` | suspended solids as pieces that travel with each pour (strawberry pulp) | Strawberry |
 | `page.js` | the page around a lab: head (import map, fonts, icons, lab.css) and chrome (topbar, procedure panel, info modal, intro frame), so a lab page holds only its content | new |
 | `chrome.js` | `chromeInsets` (the camera's free area) and `bindChrome` (view and restart buttons, `window.LAB`) | new |
 | `core/liquid.js` | the liquid in every container | new, merging three versions |
