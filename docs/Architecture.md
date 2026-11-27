@@ -104,16 +104,75 @@ Add `lab` to `SHELLS` as a wrapper around `lesson-shell.js`, following `Generato
 
 The three.js versions match now, but labs are ES modules and components are classic globals loaded by `document.write`. The planned bundler for bakes wants modules. So move components to modules and give a Builder app one import (`kit/index.js`). A Builder app stays a single HTML file of data plus a small module script, and it stays editable. House lessons bake from the same source.
 
+## 8. Props v2: what a game engine would do
+
+Strawberry as data showed where the timing still lives: about 90 clock numbers in its spec, nearly all of them standing in for something a prop or the library should own. **The generator writes no timing.** Builder labs are written by a fast model (Gemini, one turn under 60 s, no harness to check its work), so a generated spec holds props, ordered acts with real amounts, and a caption per step. Positions and camera views can be rough: the student adjusts them in the UI. Every timing is tuned once, in the library.
+
+The fixes are the practices game engines settled on, cut down to a bench.
+
+**Behaviours compose a prop.** A prop's `make()` builds its look and attaches what it can do; it never hand-writes the contract.
+
+```js
+return prop(group, [
+  container({ capacity, profile: inner }),    // contents, volume, top/floor, setVolume
+  pourable({ neck }),                         // anchors.neck, capability 'pours'
+  openable({ part: capMesh, style: 'unscrew' }),  // state open, clips open/close
+]);
+```
+
+The likely set: `container`, `pourable`, `openable`, `squeezable`, `sealable`, `inflates`, `stirrable`, `dispenser`, `heatable`, `lamp`, `holder`. A behaviour brings state, reactions, clips, anchors, capabilities and its description, written once, so a prop cannot misname them.
+
+**Props carry state.** Named quantities on the prop: `volume`, `contents`, `open`, `sealed`, `squash`, `lit`. A spec's own `state` shrinks to what belongs to no prop. **The runner recomputes prop state on every pose by replaying the acts up to t**, as the mL ledger does: a prop never accumulates state frame by frame, or scrubbing, Watch and bakes break.
+
+**Three kinds of motion.**
+
+| Kind | Owned by | Triggered by | Example |
+| --- | --- | --- | --- |
+| Clip | the prop: named, own duration and stages, posed from u | a step or verb (`play`) | bag `squish`, bottle `open` |
+| Reaction | the prop: its look follows its state | nothing | bag puffs from volume; colour from contents |
+| Verb | the library: between props | a step | pour, transfer, move, attach |
+
+One prop is a clip or a reaction; between props is a verb. A `play` verb wraps any clip, so clips chain with pours. `pour` plays a source's `open` clip before it tips.
+
+**Substances, not effects.** A registry of what can be in a container (`buffer`, `juice`, `pulp`, `ethanol`, `dna`): phase, colour, density, what a filter holds back. A container's `contents` decide its look: miscible liquids blend, immiscible ones stack by density (no named tube layers), solids render as particles (strawberry's `pulp.js` becomes a substance preset on a generic suspended-solids look).
+
+* **Transformations.** A prop becomes contents: mashing turns the berry into `{ pulp, juice }` in the bag. The same pattern dissolves a tablet or an eggshell.
+* **Reactions are library rules with assertions.** Inputs, conditions (lit, temperature, enzyme not boiled), product, rate in real time: DNA at an ethanol boundary, DPIP decolourising in light, iodine and starch, agglutination, catalase foam. A spec says "pour 17 mL ethanol"; the precipitate follows from the rule, so the model never states the chemistry. Each rule ships with the check that tests it, as a molecule does.
+* **Effects are a function of (seed, t, state).** Drips, bubbles, particles, foam: never simulated frame to frame. Wall time drives only idle shimmer that claims nothing. Instanced pools with a cap per effect keep a generated lab running on a school Chromebook.
+* **Later**: a level binds to contents (`bag.contents.dna`) instead of t.
+
+**The clock runs in seconds.** An act takes its verb's or clip's default duration; `len`, `start`, `lead`, `trail` become overrides.
+
+**Watch and captions are derived.** Watch plays the steps in order; a step may name a camera view, else the overview. One caption per step, or keyed to a verb's stage, never to t. The hand-tuned lab keeps its `run` holds and t captions as overrides.
+
+**Props describe themselves.** Each declares its behaviours, state, clips and anchors as data. From that one declaration come the lab section of `Components.md`, the spec's schema (prop keys, verbs, clips as enums) and the student's inspector.
+
+**The spec is plain JSON, checked by a schema.** No functions; formulas stay strings. Gemini's structured output is held to the schema, and a validator catches what a schema cannot (pour from a prop with no spout, mL over capacity) with an error Builder can feed back once.
+
+**Student edits are an override layer** over the generated spec, like prefab overrides, so regenerating keeps their placements and views.
+
+**Golden snapshots.** The parity sweep the agents built (every prop's pose, levels and captions across t, diffed against a baseline) moves into `tools/` as a standing check.
+
+**Skipped on purpose**: rigid-body physics (poses are scripted and scrubbable), animation state machines and blend trees (clips and reactions cover a lab), a full entity-component-system rewrite (behaviours get the benefit), LOD and networking. Events stay setters of progress.
+
 ## Order
 
 1. ~~Extract the bilayer patch and the 5XNL helper as props.~~ Done: `lab/props/bilayer.js`, `proteins/photosystems/read-bake.js`.
 
 2. ~~Define the scene contract; port one membrane level and host it in both `zoom.js` and a card.~~ Done: fly's White pump. Left: click-picking in the card host.
 
-3. ~~Capabilities and verbs.~~ Done (§4): every bench lab acts through `verbs.js`. ~~Strawberry as data.~~ Done: `strawberry/lab-spec.js` run by `lab/spec.js` (props in real mL, steps of verb acts that time themselves, effects owned by the verbs, levels as scenes bound to state). What it could not say is the gap list in `lab/spec.js`'s header.
+3. ~~Capabilities and verbs.~~ Done (§4): every bench lab acts through `verbs.js`. ~~Strawberry as data.~~ Done: `strawberry/lab-spec.js` run by `lab/spec.js` (props in real mL, acts that time themselves, effects owned by the verbs, levels as scenes bound to state). What it could not say is the gap list in `lab/spec.js`'s header, and §8.
 
-   **The generator writes no timing.** Builder labs are written by a fast model (Gemini, one turn under 60 s, no harness to check its work), so a generated spec holds props, ordered verb calls with real amounts, and one caption per step, never a clock number. Positions and camera views can be rough: the student adjusts them in the UI. Watch is derived by playing the steps in order. The test is `strawberry/simple-spec.js`, the same lab under that rule, beside the hand-tuned reference.
+4. **Props v2 contract** (§8): behaviours, prop state replayed per pose, clips and `play`, reactions, substances and contents-driven looks, self-description, the seconds clock. `AddingAProp.md`, `spec.js`, `verbs.js`. Golden snapshots into `tools/` alongside.
 
-4. Add the `lab` template and point gen-app at lab requests.
+5. **Strawberry's props on v2**: bag (squish, seal, inflates, contents), berry (becomes pulp and juice), bottle (open clip, played by pour), DNA (precipitate by rule, wound by spin). First reaction rules: mashing, ethanol precipitation. The hand-tuned lab must still look the same.
 
-5. Move to modules alongside the bake work.
+6. **Derived Watch and captions**; the hand-tuned timings become overrides.
+
+7. **`strawberry/simple-spec.js`**: the same lab with no clock numbers, beside the reference. What looks wrong becomes library defaults.
+
+8. **The `lab` template and the real eval.** `lab` in `SHELLS` as a wrapper on `lesson-shell.js` (§6), the spec schema, the lab section of `Components.md` generated from prop descriptions. Gemini gets the doc and "make a strawberry DNA lab": time the turn, check it runs.
+
+9. **dpip on the spec**: a level live from prop state (`lit`), branching state (boiled), DPIP decolourising as the third reaction rule, overlapping pours. Then ecoli, for repeated steps.
+
+10. Later: the student editor as an override layer; modules alongside the bake work (§7); "component" to "scene" before `Components.md` grows.
