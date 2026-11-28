@@ -1,0 +1,1 @@
+we did the yeast and hydrogen peroxide one in class where the foam goes up the tube. can I do it but with the yeast at different temperatures? like ice water, room temp, warm, and boiled. I want to measure how tall the foam gets in each one and see which temperature works best
