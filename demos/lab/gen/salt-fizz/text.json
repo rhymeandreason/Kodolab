@@ -1,0 +1,37 @@
+{
+ "title": "Salt water and a potato",
+ "icon": "ph-flask",
+ "intro": { "kicker": "Interactive 3D lab", "title": "Does salt water pull water out of a <em>potato</em>?", "body": "Dissolve salt in water and soak one potato core in it, another in plain water. Weigh both before and after to see which way the water moved." },
+ "phases": {
+  "prep": { "title": "Cut and weigh", "desc": "Two cores, weighed fresh" },
+  "salt": { "title": "Salt water", "desc": "Dissolve, soak, reweigh" },
+  "extra": { "title": "Kitchen fizz", "desc": "Vinegar meets baking soda" }
+ },
+ "steps": {
+  "bore": { "title": "Bore two cores", "short": "Bore", "action": "bore two cores", "hint": "Click the <b>cork borer</b> to cut two cores from the potato.", "detail": "Push the cork borer through the potato twice and set each core on the tile.", "captions": { "bo0": "Twist the borer straight down through the potato" } },
+  "trim": { "title": "Trim them", "short": "Trim", "action": "trim the cores", "hint": "Click the <b>scalpel</b> to trim both cores to the same length.", "detail": "Cut each core to the same length so they start alike.", "captions": { "cu0": "Trim each core to the same length" } },
+  "weigh": { "title": "Weigh them fresh", "short": "Weigh", "action": "weigh the cores", "hint": "Click the <b>first core</b> to weigh it, then the second.", "detail": "Weigh each core on the balance and record its mass.", "captions": { "wa0": "Set the core on the pan", "wc0": "Record the mass" } },
+  "dissolve": { "title": "Dissolve the salt", "short": "Salt", "action": "add salt to the water", "hint": "Click the <b>scoop</b> to add salt to one beaker, then stir.", "detail": "Scoop 1.2 g of table salt into one beaker of water and stir until it is gone.", "captions": { "sc0": "Scoop salt into the water", "st0": "Stir until no crystals are left" } },
+  "soak": { "title": "Soak the cores", "short": "Soak", "action": "soak the cores", "hint": "Click the <b>first core</b> to drop it into plain water, the second into salt water.", "detail": "One core goes into plain water, one into the salt water. Leave them to soak.", "captions": { "so0": "Drop one core into plain water", "so1": "And the other into the salt water", "wait": "Leave them to soak" } },
+  "reweigh": { "title": "Blot and reweigh", "short": "Reweigh", "action": "blot and reweigh", "hint": "Click the <b>first core</b> to blot it and weigh it again.", "detail": "Blot each core dry on the towel, weigh it and record the new mass.", "captions": { "tw0": "Blot the core dry", "rc0": "Record its new mass" } },
+  "fizz": { "title": "Vinegar and baking soda", "short": "Fizz", "action": "add baking soda", "hint": "Click the <b>scoop</b> to add baking soda to the vinegar.", "detail": "Scoop 1 g of baking soda into the vinegar and watch.", "captions": { "sc1": "Tip baking soda into the vinegar", "fz0": "It fizzes as carbon dioxide escapes" } }
+ },
+ "objects": {
+  "borer": { "name": "Cork borer", "desc": "Cuts a cylinder of potato" },
+  "scalpel": { "name": "Scalpel", "desc": "Trims the cores" },
+  "c0": { "name": "First core", "short": "Core 1", "desc": "Soaks in plain water" },
+  "c1": { "name": "Second core", "short": "Core 2", "desc": "Soaks in salt water" },
+  "scoop": { "name": "Scoop", "desc": "Carries powder" },
+  "plain": { "name": "Plain water", "desc": "Distilled water" },
+  "salty": { "name": "Salt water beaker", "desc": "Water, then salt" },
+  "vin": { "name": "Vinegar", "desc": "White vinegar" },
+  "balance": { "name": "Balance", "desc": "Weighs the cores" }
+ },
+ "table": { "title": "Core mass", "m0": "Before", "m1": "After", "pct": "Change" },
+ "why": [
+  { "lab": "Both cores start alike, so any difference later comes from what they soak in." },
+  { "lab": "Salt water has a lower water potential than the cells, so water leaves the salted core; plain water has a higher one, so that core takes water in." },
+  { "lab": "Vinegar's acid reacts with baking soda to make carbon dioxide, which bubbles out." }
+ ],
+ "complete": { "hint": "<b>Done.</b> Compare the two changes in the table.", "caption": "The salted core lost mass; the plain one gained.", "toast": "Lab complete" }
+}

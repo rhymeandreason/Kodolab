@@ -95,7 +95,7 @@ A behaviour brings state, reactions, clips, anchors, capabilities and its descri
 
 **Substances, not effects.** A registry (`lab/substances.js`) of what can be in a container: phase, colour, density, what a filter holds back. Contents decide the look: miscible liquids blend, immiscible ones stack by density, solids render as particles. A prop can become contents (the berry mashed into `{ pulp, juice }`).
 
-**Rules are data.** `RULES` in `lab/rules.js` runs on a generic reactor; `spec.js` names no rule. Each carries `needs` and `makes` in words for the reference. Seven: mash, lysis, precipitate, lather, catalase, osmosis, dpip. A spec says "pour 17 mL ethanol"; the precipitate follows from the rule, so the model never states the chemistry. Each rule ships with the check that tests it.
+**Rules are data.** `RULES` in `lab/rules.js` runs on a generic reactor; `spec.js` names no rule. Each carries `needs` and `makes` in words for the reference. Eight: mash, lysis, precipitate, lather, catalase, osmosis, dpip, dissolve (scooped salt or sucrose becomes `nacl-<M>M` or `sucrose-<M>M` by molar mass and solution density). A spec says "pour 17 mL ethanol"; the precipitate follows from the rule, so the model never states the chemistry. Each rule ships with the check that tests it.
 
 **Effects are a function of (seed, t, state)**, never simulated frame to frame; wall time drives only idle shimmer that claims nothing. Instanced pools with a cap per effect keep a generated lab running on a school Chromebook.
 
@@ -119,7 +119,7 @@ A behaviour brings state, reactions, clips, anchors, capabilities and its descri
 
 ## 9. Coverage: a chemistry engine, not a recipe list
 
-Students will ask for variations nobody planned: boil the yeast first, salt instead of sugar, five temperatures. A recipe list does nothing for a combination not on it. A chemistry engine does: substances carry properties, a few rules act on properties, and unauthored combinations still behave. Osmosis works this way (water potential from any solute and molarity, so `nacl-0.3M` works unwritten); mash, lysis and precipitate are still recipes.
+Students will ask for variations nobody planned: boil the yeast first, salt instead of sugar, five temperatures. A recipe list does nothing for a combination not on it. A chemistry engine does: substances carry properties, a few rules act on properties, and unauthored combinations still behave. Osmosis works this way (water potential from any solute and molarity, so `nacl-0.3M` works unwritten, and dissolve makes those solutions from grams); mash, lysis and precipitate are still recipes.
 
 **Rules act on properties.** What Bio 101 needs: concentration of any solute, pH, temperature, light, enzyme (active or denatured), living cells, indicator chemistry (colour as a function of pH, starch, reducing sugar, protein, CO₂), phase and density, and a clock that runs to days with a holder's temperature.
 
@@ -142,10 +142,10 @@ Students will ask for variations nobody planned: boil the yeast first, salt inst
 
 1a's rules need no new props, only substances. Tiers 2 to 5 reuse its engines (`Inventory.md` §7). Firm up a vague row's outline (composting, MEGA-plate, Hershey-Chase, the families) before building it.
 
-**Two benches find what breaks before a lab does.**
+**Two benches find what breaks before a lab does.** Both are built.
 
-1. **Substance bench**: pour, mix, heat, light and wait on any substances, with a live readout of contents, layers, colour, pH, temperature and which rules run. A script fuzzes random combinations against invariants (mass conserved, no NaN, colours valid, rules monotone). Later, the sandbox template.
-2. **Verb contact sheet**: each verb against five or six representative props, frames at each stage, one grid image. Looks break in verbs (a pose depends on two props' shapes); the human scans the sheet in minutes.
+1. **Substance bench** (`lab/substance-bench.html`, fuzzed by `tools/fuzz-substances.mjs`): pour, mix, heat, light and wait on any substances, with a live readout of contents, layers, colour, pH, temperature and which rules run. A script fuzzes random combinations against invariants (mass conserved, no NaN, colours valid, rules monotone). Later, the sandbox template.
+2. **Verb contact sheet** (`lab/verb-sheet.html`, PNGs from `tools/verb-sheet.js`): each verb against five or six representative props, frames at each stage, one grid image. Looks break in verbs (a pose depends on two props' shapes); the human scans the sheet in minutes.
 
 **Measure coverage with student requests.** About 50 requests in a student's voice, half of them variations on planned labs, run through `tools/gen-lab.js` on Gemini and scored: validates, runs, rules fired, fell back to plain water. Each fallback is a library gap, ranked by count. Rerun after each batch of library work, as `tests/gen-*` is for components. The eval outputs so far live in `lab/gen/` (catalase-yeast, osmosis-gemini, osmosis-sonnet, strawberry); Gemini Flash writes one in 18-32 s for $0.03-0.04.
 
@@ -154,6 +154,8 @@ Students will ask for variations nobody planned: boil the yeast first, salt inst
 ## 10. Freedom: the model invents what the library lacks, as data
 
 An osmosis run uses about 17k tokens in and 4.4k out, so the model has room to do more than pick from the catalog, and a rough prop or reaction beats a labelled bottle of water. **What the model invents stays data, never code**, so the validator, scrubbing, Watch, student edits and replay keep working.
+
+**Built**: declared substances (`spec.substances`, resolved by `substances.js` `declare`) and declared rules (`spec.rules`, compiled by `rules.js` `declaredRules`, run after the library rules, presets drawn by `lab/rule-fx.js`), a student-defined pill on the page, and inventions written to each lab's `meta.json`. Fixture: `lab/gen/salt-fizz`. **Open**: primitive props, parallel calls, a log beyond `meta.json`.
 
 * **Substances.** `{ name, phase, color, density, pH, has: ['starch'] }`. Declared properties feed the property rules (§9), so a declared "potato starch" goes blue-black with iodine without a new rule.
 * **Reactions as declarative rules.** `{ when: [A, B], if: { heat | light | temp }, secs, makes, shows }`, run by the same reactor as `RULES`. `shows` picks from fixed effect presets: colour change, bubbles, foam, precipitate, layers, gas, glow, warming, dissolving. Salt dissolving into `nacl-<M>M` goes this way, and the student potato lab needs it.
@@ -166,16 +168,15 @@ An osmosis run uses about 17k tokens in and 4.4k out, so the model has room to d
 
 ## Order
 
-1. **The bench gaps in [`Audit.md`](../demos/lab/Audit.md)** first, because they are small and independent, and the potato eval and Freedom's outputs should be judged on a bench without them. Container mass for taring (A), put-backs and ejects spread on the surface (E), read framing and reads exempt from pacing (G), table rows named from the catalog (H), pacing keyed across consecutive steps (I), the ruler reading what is drawn and the cut caption reading the length reached (L), every prop pickable (D), the common test tube as default (B), and the four validator checks. Tier 1 closes the rest of A, B and K (temperature, the days clock, readable instruments, the lamp's `lit`, what is not modelled); the low ones wait.
-2. **Freedom** (§10): declared substances and declarative rules with effect presets (salt dissolving first), then primitive props, then parallel calls for what is missing.
-3. **The student-written eval**: `demos/lab/gen/requests/potato-student.md` (kitchen materials, salt in cups, an apple corer, a graph) sent to Gemini and Sonnet with the same prompt. Needs §10's dissolving, a corer, peeling or a stand-in, and a graph panel.
-4. **The two benches** (§9): the substance bench on today's seven rules and substances, fuzzed, so every Tier 1 rule lands into a harness that already checks invariants; the verb contact sheet, since every verb exists now.
-5. **The request eval, baseline** (§9): about 50 student requests on Gemini before Tier 1, so fallback counts rank its work, including which props move to v2 first; rerun after each batch.
-6. **Tier 1** (§9): promote `pipette` and `drops` (gap 9), a days clock on `lapse`, then property rules (indicator and enzyme first) and the `run` verb, 1a to 1d. With the property rules: conditions watched continuously (gap 5), nothing overflowing at run time (gap 6), and seeds keyed by act id (AdvancedLabs §1 seam 2; only osmosis's per-core variation is seeded stably today).
-7. **Teaching words in generated captions**: a per-act `how` (gently, slowly) and a per-step `note`; a cold prop and a buffer's ingredients as data.
-8. **The `lab` template** (§6); then dpip and ecoli on the spec, levels bound to prop state instead of the clock (gap 8).
-9. Later:
+1. **Fix what the benches found**, logged in [`Audit.md`](../demos/lab/Audit.md), before any eval reads a bench that has them. From the fuzzer (`tools/fuzz-substances.mjs`): a pour larger than its source drives it negative (`addFlow`, copied in `replay.js`); dpip's `lit` reads undefined because onsets are fixed before the state reader exists; a lapse with no seconds overflows `replay.js` while lysis runs; dna-fibres in µg weigh as mL; a core in a cup or bottle is not held, so osmosis never starts; `transfer`'s `substance` is refused by the validator. From the verb sheet (`tools/verb-sheet.js`): pour's upright source sinks through its target and pours onto stoppers; dip never turns a lying tool tip-down; `lid` is overwritten by the v2 replay; discard lands long props across the bin; move has no lift and misses rack holes; scoop's handle passes through neighbours, and `library.json` lets a model scoop into a non-container; spin, attach, stir, align and cut break on narrow or held props. Also foam stopping at the rim (Audit B).
+2. **The student-written eval**: `demos/lab/gen/requests/potato-student.md` (kitchen materials, salt in cups, an apple corer, a graph) sent to Gemini and Sonnet with the same prompt. Salt dissolves now; it still needs a corer, peeling or a stand-in, and a graph panel.
+3. **The request eval, baseline** (§9): about 50 student requests on Gemini (`requests/catalase-temperature.md` is the pattern) before Tier 1, so fallback counts rank its work, including which props move to v2 first; rerun after each batch.
+4. **Tier 1** (§9): promote `pipette` and `drops` (gap 9), a days clock on `lapse`, a lamp and a hotplate that set `lit` and `heated` (dpip and any declared `if: light | heat` rule wait on them), then property rules (indicator and enzyme first) and the `run` verb, 1a to 1d. With the property rules: conditions watched continuously (gap 5), nothing overflowing at run time (gap 6), and seeds keyed by act id (AdvancedLabs §1 seam 2; only osmosis's per-core variation is seeded stably today). The rest of Audit A, B and K closes here (temperature, readable instruments, what is not modelled).
+5. **The rest of Freedom** (§10): primitive props (a `makeRough` maker, its capacity, anchors and box computed without three.js so the validator and node replay read the same numbers), then parallel calls for what is missing, then an invention log in the builder backend.
+6. **Teaching words in generated captions**: a per-act `how` (gently, slowly) and a per-step `note`; a cold prop and a buffer's ingredients as data.
+7. **The `lab` template** (§6); then dpip and ecoli on the spec, levels bound to prop state instead of the clock (gap 8).
+8. Later:
    * **Layout**: zones (a front workstation, instruments, rows of like containers), a too-small surface swapped for a larger one, the overview framing every prop and derived views no wider than the step (gap 3), carries that steer round other props (gap 1), so a spec needs no positions.
    * **Spec gaps**: captions keyed to what the rules make (gap 2); idle motion triggered by state (gap 4); `release` with a motion of its own (gap 7); click-picking in the card host (§2); a binned-copy tool and overlapping pour stages (§4).
-   * **Scope**: AdvancedLabs §§2-4 with the yeast design-mode lab; tiers 2 to 5; the student editor as an override layer.
+   * **Scope**: AdvancedLabs §§2-4 with the yeast design-mode lab; tiers 2 to 5; the student editor as an override layer; the substance bench as the sandbox template.
    * **Plumbing**: modules alongside the bake work (§7); "component" to "scene" before `Components.md` grows.

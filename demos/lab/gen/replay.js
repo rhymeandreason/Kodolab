@@ -10,12 +10,13 @@
  * running where nothing shows it (catalase foam in a beaker); more bores than a tissue has sites; a
  * cut that cannot shorten its core; a read of an empty pan; a record whose row is not what the last
  * read measured; numbers typed in the text the runtime owns or that disagree with the spec (a
- * balance's resolution, a mass, a wait, a volume); and text about temperature, which no rule reads.
+ * balance's resolution, a mass, a wait, a volume); text about temperature, which no rule reads; and a
+ * rule the spec declared that never runs. Declared substances and rules run as spec.js runs them.
  *
  * The clock is not the page's: every act lasts 2 s here, since only order and real time matter to
  * these checks, and positions are not modelled (a move's host is the prop its point names). */
-import { reactor, RULES } from '../rules.js';
-import { substance, scoopOf, liquidML } from '../substances.js';
+import { reactor, rulesFor } from '../rules.js';
+import { scoopOf, liquidML, declare } from '../substances.js';
 import { realClock, putBack } from '../ledger.js';
 
 const ACT = 2;   // clock seconds an act takes here
@@ -29,6 +30,8 @@ export function replay(spec, text, lib) {
   const err = (where, msg) => out.push({ level: 'error', where, msg });
   const warn = (where, msg) => out.push({ level: 'warn', where, msg });
   const T = isObj(text) ? text : {};
+  declare(spec.substances);
+  const rules = rulesFor(spec);
 
   /* props */
   const P = {};
@@ -92,7 +95,7 @@ export function replay(spec, text, lib) {
   const clockAt = (r) => { if (r <= 0) return 0; let lo = 0, hi = 1; while (real(hi) < r && hi < 1e9) hi *= 2; for (let k = 0; k < 60; k++) { const m = (lo + hi) / 2; if (real(m) < r) lo = m; else hi = m; } return hi; };
   const plays = acts.filter((a) => a.verb === 'play' && isBox(a.obj) && a.clip);
   const rx = reactor({
-    boxes, base, flows, real, clockAt,
+    rules, boxes, base, flows, real, clockAt,
     version: () => `${flows.length}:${lapses.length}`,
     triggers: (box) => [
       ...flows.filter((f) => f.into === box).map((f) => ({ on: 'pour-in', t0: f.start, t1: f.end, u: f.k })),
@@ -169,14 +172,15 @@ export function replay(spec, text, lib) {
     let set;
     try { set = o.rule.state(1, { box: { contents: at(clock, o.box) } }) || {}; } catch { continue; }
     const keys = Object.keys(set.box || {}).filter((k) => !states(o.box).includes(k));
-    if (keys.length) {
-      const can = Object.entries(lib.props).filter(([, p]) => keys.every((k) => (p.state || []).includes(k))).map(([k]) => k).slice(0, 6);
+    if (keys.length && keys.length === Object.keys(set.box || {}).length) {   // none of what it sets shows here
+      const can = Object.entries(lib.props).filter(([, p]) => keys.some((k) => (p.state || []).includes(k))).map(([k]) => k).slice(0, 6);
       warn(`props (${o.box})`, `${o.key} runs in ${name(o.box)} (${P[o.box].d.prop}), which shows none of it (${keys.join(', ')}): use ${can.join(', ') || 'a container that shows it'}`);
     }
     if (set.of && !Object.values(P).some((p) => p.d.of === o.box)) warn(`props (${o.box})`, `${o.key} makes something in ${name(o.box)} that no prop shows: add one with of: '${o.box}'`);
   }
 
-  textNumbers(spec, T, lib, { lapses: waits.map(({ a, L }) => ({ id: a.id, secs: L.secs })), at, boxes, end: clock }, warn);
+  for (const r of Array.isArray(spec.rules) ? spec.rules : []) if (rules[r?.id] && !occ.some((o) => o.key === r.id)) warn(`rules (${r.id})`, `never runs: no container holds ${(r.when || []).join(' and ')} at once${r.if ? ' with its conditions met' : ''}`);
+  textNumbers(spec, T, lib, rules, { lapses: waits.map(({ a, L }) => ({ id: a.id, secs: L.secs })), at, boxes, end: clock }, warn);
   return out;
 }
 
@@ -195,7 +199,7 @@ const near = (a, b) => Math.abs(a - b) <= Math.max(1e-6, 0.02 * Math.abs(b));
 
 /** Warnings for numbers with units in the text that the runtime owns, or that match nothing in the
  *  spec: the student reads the bench's own numbers, so typed ones go stale or contradict it. */
-function textNumbers(spec, T, lib, { lapses, at, boxes, end }, warn) {
+function textNumbers(spec, T, lib, RULES, { lapses, at, boxes, end }, warn) {
   const acts = (spec.steps || []).flatMap((s) => (s.acts || []).map((a) => ({ verb: a.verb, id: a.id, ...(a.args || {}) })));
   const balances = (spec.props || []).filter((d) => lib.props[d.prop]?.caps.includes('weighs'));
   const res = balances.map((d) => 10 ** -(lib.props[d.prop].reads?.dp ?? 1));

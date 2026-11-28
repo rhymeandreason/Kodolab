@@ -28,6 +28,18 @@
    "radius": 3.46,
    "state": [
     "contents"
+   ],
+   "opts": [
+    "r",
+    "h",
+    "level",
+    "capacity",
+    "label",
+    "sub",
+    "color",
+    "liquidColor",
+    "labelAt",
+    "labelTop"
    ]
   },
   "beaker50": {
@@ -58,6 +70,18 @@
    "radius": 1.99,
    "state": [
     "contents"
+   ],
+   "opts": [
+    "r",
+    "h",
+    "level",
+    "capacity",
+    "label",
+    "sub",
+    "color",
+    "liquidColor",
+    "labelAt",
+    "labelTop"
    ]
   },
   "beaker1000": {
@@ -88,6 +112,18 @@
    "radius": 5.07,
    "state": [
     "contents"
+   ],
+   "opts": [
+    "r",
+    "h",
+    "level",
+    "capacity",
+    "label",
+    "sub",
+    "color",
+    "liquidColor",
+    "labelAt",
+    "labelTop"
    ]
   },
   "dish": {
@@ -107,6 +143,10 @@
     5,
     1.15,
     5
+   ],
+   "opts": [
+    "d",
+    "r"
    ]
   },
   "dish60": {
@@ -126,6 +166,10 @@
     3,
     1.14,
     3
+   ],
+   "opts": [
+    "d",
+    "r"
    ]
   },
   "dish150": {
@@ -145,6 +189,10 @@
     7.5,
     1.56,
     7.5
+   ],
+   "opts": [
+    "d",
+    "r"
    ]
   },
   "rod": {
@@ -164,6 +212,9 @@
     0.22,
     18.22,
     0.22
+   ],
+   "opts": [
+    "length"
    ]
   },
   "cup": {
@@ -191,6 +242,12 @@
    ],
    "state": [
     "contents"
+   ],
+   "opts": [
+    "label",
+    "sub",
+    "color",
+    "liquidColor"
    ]
   },
   "wastebin": {
@@ -210,6 +267,14 @@
     3.77,
     6.72,
     3.77
+   ],
+   "opts": [
+    "label",
+    "symbol",
+    "color",
+    "inside",
+    "rim",
+    "ink"
    ]
   },
   "syringe": {
@@ -231,6 +296,9 @@
     1.8,
     12.86,
     1
+   ],
+   "opts": [
+    "plunger"
    ]
   },
   "pipette": {
@@ -251,6 +319,9 @@
     0.63,
     14.1,
     0.63
+   ],
+   "opts": [
+    "fluid"
    ]
   },
   "serological": {
@@ -271,6 +342,11 @@
     1.1,
     43.76,
     2.07
+   ],
+   "opts": [
+    "ml",
+    "band",
+    "pump"
    ]
   },
   "tray": {
@@ -290,6 +366,12 @@
     8.5,
     1.1,
     5.25
+   ],
+   "opts": [
+    "w",
+    "d",
+    "h",
+    "color"
    ]
   },
   "jar": {
@@ -393,6 +475,11 @@
     3.15,
     1.1,
     3.15
+   ],
+   "opts": [
+    "ingredient",
+    "color",
+    "material"
    ]
   },
   "scoop": {
@@ -413,6 +500,9 @@
     15.6,
     0.36,
     0.51
+   ],
+   "opts": [
+    "powder"
    ]
   },
   "squeeze": {
@@ -455,6 +545,10 @@
     16,
     33.9,
     40
+   ],
+   "opts": [
+    "color",
+    "glow"
    ]
   },
   "ledlamp": {
@@ -475,6 +569,12 @@
     24.2,
     25.75,
     9.5
+   ],
+   "opts": [
+    "head",
+    "height",
+    "color",
+    "glow"
    ]
   },
   "ledbar": {
@@ -495,6 +595,12 @@
     24.2,
     25.75,
     33
+   ],
+   "opts": [
+    "head",
+    "height",
+    "color",
+    "glow"
    ]
   },
   "clamplamp": {
@@ -515,6 +621,11 @@
     30,
     40.62,
     16.22
+   ],
+   "opts": [
+    "height",
+    "color",
+    "glow"
    ]
   },
   "analyzer": {
@@ -535,6 +646,9 @@
     7,
     7.81,
     6.17
+   ],
+   "opts": [
+    "color"
    ]
   },
   "timer": {
@@ -554,7 +668,10 @@
     4.07,
     1.31
    ],
-   "state": []
+   "state": [],
+   "opts": [
+    "color"
+   ]
   },
   "punch": {
    "name": "Hole punch",
@@ -588,6 +705,11 @@
     17,
     0.02,
     13
+   ],
+   "opts": [
+    "w",
+    "d",
+    "color"
    ]
   },
   "towel": {
@@ -606,6 +728,11 @@
     8.63,
     0.25,
     7
+   ],
+   "opts": [
+    "w",
+    "d",
+    "seed"
    ]
   },
   "tube": {
@@ -639,6 +766,13 @@
    "state": [
     "froth",
     "contents"
+   ],
+   "opts": [
+    "od",
+    "len",
+    "r",
+    "h",
+    "label"
    ]
   },
   "tube10": {
@@ -672,6 +806,13 @@
    "state": [
     "froth",
     "contents"
+   ],
+   "opts": [
+    "od",
+    "len",
+    "r",
+    "h",
+    "label"
    ]
   },
   "tube25": {
@@ -705,6 +846,13 @@
    "state": [
     "froth",
     "contents"
+   ],
+   "opts": [
+    "od",
+    "len",
+    "r",
+    "h",
+    "label"
    ]
   },
   "rack": {
@@ -725,6 +873,14 @@
     6.12,
     5.18,
     2.87
+   ],
+   "opts": [
+    "holes",
+    "spacing",
+    "holeR",
+    "color",
+    "block",
+    "depth"
    ]
   },
   "funnel": {
@@ -755,6 +911,12 @@
    ],
    "state": [
     "contents"
+   ],
+   "opts": [
+    "filter",
+    "filterColor",
+    "glassOpts",
+    "liquidColor"
    ]
   },
   "blender": {
@@ -781,6 +943,10 @@
     7.5,
     30.6,
     8.69
+   ],
+   "opts": [
+    "color",
+    "liquidColor"
    ]
   },
   "cheesecloth": {
@@ -811,6 +977,12 @@
    ],
    "state": [
     "contents"
+   ],
+   "opts": [
+    "filter",
+    "filterColor",
+    "glassOpts",
+    "liquidColor"
    ]
   },
   "bag": {
@@ -869,6 +1041,13 @@
     "squash",
     "sealed",
     "air"
+   ],
+   "opts": [
+    "w",
+    "d",
+    "liquidColor",
+    "foamCount",
+    "seed"
    ]
   },
   "ivbag": {
@@ -893,6 +1072,14 @@
     4.85,
     1.14,
     9.95
+   ],
+   "opts": [
+    "w",
+    "d",
+    "name",
+    "sub",
+    "band",
+    "puff"
    ]
   },
   "reagentbottle": {
@@ -1346,6 +1533,11 @@
     4.52,
     1.21,
     4.52
+   ],
+   "opts": [
+    "r",
+    "sag",
+    "liquidColor"
    ]
   },
   "icebath": {
@@ -1365,6 +1557,11 @@
     6,
     3.97,
     6
+   ],
+   "opts": [
+    "cubes",
+    "seed",
+    "glassOpts"
    ]
   },
   "skewer": {
@@ -1384,6 +1581,9 @@
     0.16,
     15,
     0.16
+   ],
+   "opts": [
+    "length"
    ]
   },
   "strawberry": {
@@ -1415,7 +1615,11 @@
    "becomes": {
     "pulp": 12,
     "juice": 64
-   }
+   },
+   "opts": [
+    "seed",
+    "calyx"
+   ]
   },
   "calyx": {
    "name": "Calyx",
@@ -1433,6 +1637,9 @@
     1.63,
     1.27,
     1.64
+   ],
+   "opts": [
+    "seed"
    ]
   },
   "egg": {
@@ -1451,6 +1658,9 @@
     2.88,
     2.15,
     2.15
+   ],
+   "opts": [
+    "shell"
    ]
   },
   "balance": {
@@ -1489,6 +1699,12 @@
    "state": [
     "load",
     "tare"
+   ],
+   "opts": [
+    "color",
+    "trim",
+    "shield",
+    "d"
    ]
   },
   "triplebeam": {
@@ -1509,6 +1725,9 @@
     25,
     10.92,
     7.68
+   ],
+   "opts": [
+    "color"
    ]
   },
   "plate": {
@@ -1528,6 +1747,9 @@
     4.6,
     0.66,
     4.6
+   ],
+   "opts": [
+    "color"
    ]
   },
   "bowl": {
@@ -1547,6 +1769,9 @@
     5.3,
     3.28,
     5.3
+   ],
+   "opts": [
+    "color"
    ]
   },
   "dna": {
@@ -1571,6 +1796,10 @@
    "state": [
     "formed",
     "wound"
+   ],
+   "opts": [
+    "strands",
+    "seed"
    ]
   },
   "leaf": {
@@ -1587,6 +1816,9 @@
     3.5,
     0.19,
     5.5
+   ],
+   "opts": [
+    "seed"
    ]
   },
   "leafdisk": {
@@ -1603,6 +1835,9 @@
     0.3,
     0.03,
     0.3
+   ],
+   "opts": [
+    "shade"
    ]
   },
   "microtube": {
@@ -1643,6 +1878,11 @@
    "state": [
     "contents",
     "open"
+   ],
+   "opts": [
+    "color",
+    "label",
+    "liquidColor"
    ]
   },
   "agarplate": {
@@ -1664,6 +1904,15 @@
     4.18,
     0.88,
     4.18
+   ],
+   "opts": [
+    "d",
+    "colonies",
+    "streak",
+    "lawn",
+    "glow",
+    "seed",
+    "agar"
    ]
   },
   "agarplate60": {
@@ -1685,6 +1934,15 @@
     3.01,
     1.45,
     3.01
+   ],
+   "opts": [
+    "d",
+    "colonies",
+    "streak",
+    "lawn",
+    "glow",
+    "seed",
+    "agar"
    ]
   },
   "streakplate150": {
@@ -1706,6 +1964,15 @@
     7.51,
     1.55,
     7.51
+   ],
+   "opts": [
+    "d",
+    "colonies",
+    "streak",
+    "lawn",
+    "glow",
+    "seed",
+    "agar"
    ]
   },
   "streakplate": {
@@ -1727,6 +1994,15 @@
     4.18,
     0.88,
     4.18
+   ],
+   "opts": [
+    "d",
+    "colonies",
+    "streak",
+    "lawn",
+    "glow",
+    "seed",
+    "agar"
    ]
   },
   "lawnplate": {
@@ -1748,6 +2024,15 @@
     4.18,
     0.88,
     4.18
+   ],
+   "opts": [
+    "d",
+    "colonies",
+    "streak",
+    "lawn",
+    "glow",
+    "seed",
+    "agar"
    ]
   },
   "loop": {
@@ -1767,6 +2052,9 @@
     0.32,
     7.55,
     0.32
+   ],
+   "opts": [
+    "color"
    ]
   },
   "blockrack": {
@@ -1786,6 +2074,14 @@
     4.43,
     2.26,
     1.93
+   ],
+   "opts": [
+    "holes",
+    "spacing",
+    "holeR",
+    "color",
+    "block",
+    "depth"
    ]
   },
   "toolholder": {
@@ -1805,6 +2101,9 @@
     1.05,
     2.1,
     1.05
+   ],
+   "opts": [
+    "color"
    ]
   },
   "icebucket": {
@@ -1827,6 +2126,15 @@
     16.75,
     24.55,
     12.25
+   ],
+   "opts": [
+    "size",
+    "color",
+    "lidColor",
+    "slots",
+    "ice",
+    "seed",
+    "open"
    ]
   },
   "icebucket1": {
@@ -1849,6 +2157,15 @@
     10.25,
     15.1,
     7.5
+   ],
+   "opts": [
+    "size",
+    "color",
+    "lidColor",
+    "slots",
+    "ice",
+    "seed",
+    "open"
    ]
   },
   "waterbath": {
@@ -1872,6 +2189,15 @@
     7.5,
     15.14,
     8.9
+   ],
+   "opts": [
+    "setpoint",
+    "label",
+    "color",
+    "floatColor",
+    "float",
+    "lid",
+    "open"
    ]
   },
   "microfuge": {
@@ -1897,6 +2223,11 @@
     13,
     14.95,
     15.45
+   ],
+   "opts": [
+    "color",
+    "lidColor",
+    "slots"
    ]
   },
   "minifuge": {
@@ -1921,6 +2252,11 @@
     7.81,
     11.51,
     8.28
+   ],
+   "opts": [
+    "color",
+    "domeColor",
+    "rotor"
    ]
   },
   "minifugestrip": {
@@ -1945,6 +2281,11 @@
     7.81,
     11.51,
     8.28
+   ],
+   "opts": [
+    "color",
+    "domeColor",
+    "rotor"
    ]
   },
   "hotplate": {
@@ -1966,6 +2307,11 @@
     10,
     3.79,
     11.3
+   ],
+   "opts": [
+    "color",
+    "setpoint",
+    "max"
    ]
   },
   "uvlamp": {
@@ -1985,6 +2331,10 @@
     4.25,
     2.4,
     1.25
+   ],
+   "opts": [
+    "glow",
+    "range"
    ]
   },
   "benchcard": {
@@ -2001,6 +2351,13 @@
     3.55,
     0.03,
     1
+   ],
+   "opts": [
+    "title",
+    "sub",
+    "subColor",
+    "w",
+    "d"
    ]
   },
   "onion": {
@@ -2021,6 +2378,10 @@
     3.44,
     9.38,
     3.44
+   ],
+   "opts": [
+    "seed",
+    "roots"
    ]
   },
   "scalpel": {
@@ -2062,6 +2423,9 @@
     1.05,
     0.25,
     0
+   ],
+   "opts": [
+    "open"
    ]
   },
   "pencil": {
@@ -2100,6 +2464,9 @@
     3.8,
     0.42,
     1.3
+   ],
+   "opts": [
+    "label"
    ]
   },
   "coverslip": {
@@ -2136,6 +2503,9 @@
     1.5,
     0.02,
     1.5
+   ],
+   "opts": [
+    "size"
    ]
   },
   "paperdisk": {
@@ -2154,6 +2524,11 @@
     0.32,
     0.01,
     0.32
+   ],
+   "opts": [
+    "seed",
+    "soak",
+    "bubbles"
    ]
   },
   "microscope": {
@@ -2199,6 +2574,10 @@
     6.05,
     8.5,
     12.6
+   ],
+   "opts": [
+    "color",
+    "base"
    ]
   },
   "agarosegel": {
@@ -2218,6 +2597,15 @@
     3.5,
     0.6,
     5
+   ],
+   "opts": [
+    "lanes",
+    "w",
+    "l",
+    "thick",
+    "wellFrom",
+    "wellW",
+    "color"
    ]
   },
   "gelcomb": {
@@ -2236,6 +2624,12 @@
     4,
     2.25,
     0.17
+   ],
+   "opts": [
+    "xs",
+    "toothW",
+    "depth",
+    "color"
    ]
   },
   "powersupply": {
@@ -2257,6 +2651,9 @@
     10,
     8.5,
     9.86
+   ],
+   "opts": [
+    "color"
    ]
   },
   "transilluminator": {
@@ -2301,6 +2698,12 @@
     2.62,
     22.45,
     1.16
+   ],
+   "opts": [
+    "size",
+    "volume",
+    "color",
+    "body"
    ]
   },
   "tipbox": {
@@ -2319,6 +2722,12 @@
     6.35,
     13.43,
     4.3
+   ],
+   "opts": [
+    "rows",
+    "cols",
+    "color",
+    "lid"
    ]
   },
   "pipettestand": {
@@ -2337,6 +2746,10 @@
     3.5,
     19.5,
     3
+   ],
+   "opts": [
+    "color",
+    "height"
    ]
   },
   "pipetterack": {
@@ -2355,6 +2768,12 @@
     8.6,
     20.9,
     6.83
+   ],
+   "opts": [
+    "slots",
+    "spacing",
+    "color",
+    "height"
    ]
   },
   "nozzlebottle": {
@@ -2397,6 +2816,13 @@
     7.6,
     1.09,
     3.2
+   ],
+   "opts": [
+    "name",
+    "color",
+    "letters",
+    "serum",
+    "seed"
    ]
   },
   "stirstick": {
@@ -2416,6 +2842,9 @@
     0.25,
     9.1,
     0.06
+   ],
+   "opts": [
+    "color"
    ]
   },
   "stickcup": {
@@ -2435,6 +2864,12 @@
     2.45,
     9.63,
     3.03
+   ],
+   "opts": [
+    "count",
+    "colors",
+    "band",
+    "seed"
    ]
   },
   "pot": {
@@ -2454,6 +2889,16 @@
     6.5,
     11,
     6.5
+   ],
+   "opts": [
+    "r",
+    "h",
+    "color",
+    "soil",
+    "label",
+    "sub",
+    "labelColor",
+    "seed"
    ]
   },
   "peaPlant": {
@@ -2473,6 +2918,14 @@
     7.74,
     38,
     4.88
+   ],
+   "opts": [
+    "seed",
+    "height",
+    "sites",
+    "growth",
+    "peas",
+    "stake"
    ]
   },
   "plantTag": {
@@ -2491,6 +2944,13 @@
     1.22,
     11.02,
     0.06
+   ],
+   "opts": [
+    "title",
+    "sub",
+    "color",
+    "w",
+    "h"
    ]
   },
   "pea": {
@@ -2507,6 +2967,10 @@
     0.4,
     0.38,
     0.37
+   ],
+   "opts": [
+    "color",
+    "seed"
    ]
   },
   "peaPod": {
@@ -2529,6 +2993,10 @@
     1.3,
     0,
     0.57
+   ],
+   "opts": [
+    "peas",
+    "seed"
    ]
   },
   "peaFlower": {
@@ -2552,6 +3020,9 @@
     1.02,
     0.1,
     2.19
+   ],
+   "opts": [
+    "seed"
    ]
   },
   "brush": {
@@ -2570,6 +3041,9 @@
     0.27,
     0.56,
     0
+   ],
+   "opts": [
+    "color"
    ]
   },
   "pollinationBag": {
@@ -2590,6 +3064,10 @@
     4.89,
     8,
     3.53
+   ],
+   "opts": [
+    "w",
+    "h"
    ]
   },
   "chromaStrip": {
@@ -2611,6 +3089,12 @@
     0.9,
     16,
     0.01
+   ],
+   "opts": [
+    "len",
+    "w",
+    "point",
+    "origin"
    ]
   },
   "chromaTube": {
@@ -2635,6 +3119,10 @@
     1.4,
     21.45,
     1.4
+   ],
+   "opts": [
+    "solvent",
+    "liquidColor"
    ]
   },
   "coin": {
@@ -2654,6 +3142,10 @@
     1.2,
     0.19,
     1.2
+   ],
+   "opts": [
+    "r",
+    "t"
    ]
   },
   "ruler": {
@@ -2676,6 +3168,11 @@
     31,
     0.22,
     0
+   ],
+   "opts": [
+    "len",
+    "w",
+    "t"
    ]
   },
   "spectro": {
@@ -2699,6 +3196,9 @@
     14.39,
     14.03,
     12
+   ],
+   "opts": [
+    "color"
    ]
   },
   "cuvette": {
@@ -2721,6 +3221,15 @@
     1,
     10.15,
     0.77
+   ],
+   "opts": [
+    "label",
+    "h",
+    "r",
+    "wall",
+    "liquidColor",
+    "opacity",
+    "cloudColor"
    ]
   },
   "cuvetteRack": {
@@ -2743,6 +3252,14 @@
     7.72,
     5.18,
     2.87
+   ],
+   "opts": [
+    "holes",
+    "spacing",
+    "holeR",
+    "color",
+    "block",
+    "depth"
    ]
   },
   "stockTube": {
@@ -2765,6 +3282,15 @@
     1,
     15.15,
     0.92
+   ],
+   "opts": [
+    "label",
+    "h",
+    "r",
+    "wall",
+    "liquidColor",
+    "opacity",
+    "cloudColor"
    ]
   },
   "fly": {
@@ -2781,6 +3307,12 @@
     0.14,
     0.14,
     0.12
+   ],
+   "opts": [
+    "sex",
+    "eye",
+    "seed",
+    "detail"
    ]
   },
   "flyMale": {
@@ -2797,6 +3329,12 @@
     0.13,
     0.13,
     0.12
+   ],
+   "opts": [
+    "sex",
+    "eye",
+    "seed",
+    "detail"
    ]
   },
   "flyvial": {
@@ -2820,6 +3358,15 @@
     1.25,
     10.55,
     1.25
+   ],
+   "opts": [
+    "label",
+    "sub",
+    "seed",
+    "labelColor",
+    "labelAt",
+    "max",
+    "maxAdults"
    ]
   },
   "flyswarm": {
@@ -2911,6 +3458,12 @@
     3.1,
     6.22,
     3.11
+   ],
+   "opts": [
+    "label",
+    "sub",
+    "color",
+    "seed"
    ]
   },
   "erlenmeyer": {
@@ -2935,6 +3488,13 @@
     4.15,
     14.5,
     4.15
+   ],
+   "opts": [
+    "capacity",
+    "closure",
+    "label",
+    "liquidColor",
+    "stopperColor"
    ]
   },
   "erlenmeyer125": {
@@ -2959,6 +3519,13 @@
     3.1,
     12.8,
     3.1
+   ],
+   "opts": [
+    "capacity",
+    "closure",
+    "label",
+    "liquidColor",
+    "stopperColor"
    ]
   },
   "erlenmeyer500": {
@@ -2983,6 +3550,13 @@
     5.15,
     17.7,
     5.15
+   ],
+   "opts": [
+    "capacity",
+    "closure",
+    "label",
+    "liquidColor",
+    "stopperColor"
    ]
   },
   "erlenmeyer50": {
@@ -3007,6 +3581,13 @@
     2.45,
     9.75,
     2.45
+   ],
+   "opts": [
+    "capacity",
+    "closure",
+    "label",
+    "liquidColor",
+    "stopperColor"
    ]
   },
   "erlenmeyer2000": {
@@ -3031,6 +3612,13 @@
     8.2,
     29.12,
     8.2
+   ],
+   "opts": [
+    "capacity",
+    "closure",
+    "label",
+    "liquidColor",
+    "stopperColor"
    ]
   },
   "volflask": {
@@ -3056,6 +3644,11 @@
     3.03,
     17.38,
     3.03
+   ],
+   "opts": [
+    "capacity",
+    "stopper",
+    "liquidColor"
    ]
   },
   "volflask250": {
@@ -3081,6 +3674,11 @@
     4.09,
     21.23,
     4.09
+   ],
+   "opts": [
+    "capacity",
+    "stopper",
+    "liquidColor"
    ]
   },
   "volflask10": {
@@ -3106,6 +3704,11 @@
     1.42,
     9.66,
     1.42
+   ],
+   "opts": [
+    "capacity",
+    "stopper",
+    "liquidColor"
    ]
   },
   "volflask1000": {
@@ -3131,6 +3734,11 @@
     6.44,
     31.39,
     6.44
+   ],
+   "opts": [
+    "capacity",
+    "stopper",
+    "liquidColor"
    ]
   },
   "burette": {
@@ -3157,6 +3765,12 @@
     4.75,
     73.86,
     0.95
+   ],
+   "opts": [
+    "capacity",
+    "ink",
+    "liquidColor",
+    "stopcock"
    ]
   },
   "buretteclamp": {
@@ -3177,6 +3791,10 @@
     6.16,
     1.2,
     9.25
+   ],
+   "opts": [
+    "color",
+    "open"
    ]
   },
   "volpipette": {
@@ -3202,6 +3820,11 @@
     1,
     45,
     0.82
+   ],
+   "opts": [
+    "capacity",
+    "ink",
+    "liquidColor"
    ]
   },
   "mohrpipette": {
@@ -3227,6 +3850,11 @@
     1,
     36,
     0.45
+   ],
+   "opts": [
+    "capacity",
+    "ink",
+    "liquidColor"
    ]
   },
   "pipettebulb": {
@@ -3250,6 +3878,9 @@
     3.1,
     14.1,
     3.1
+   ],
+   "opts": [
+    "color"
    ]
   },
   "gradcyl": {
@@ -3274,6 +3905,13 @@
     5.58,
     25,
     5.42
+   ],
+   "opts": [
+    "capacity",
+    "plastic",
+    "ink",
+    "liquidColor",
+    "meniscus"
    ]
   },
   "gradcyl10": {
@@ -3298,6 +3936,13 @@
     3.42,
     14.5,
     3.32
+   ],
+   "opts": [
+    "capacity",
+    "plastic",
+    "ink",
+    "liquidColor",
+    "meniscus"
    ]
   },
   "gradcyl250": {
@@ -3322,6 +3967,13 @@
     6.86,
     33.5,
     6.65
+   ],
+   "opts": [
+    "capacity",
+    "plastic",
+    "ink",
+    "liquidColor",
+    "meniscus"
    ]
   },
   "gradcyl5": {
@@ -3346,6 +3998,13 @@
     2.91,
     12.5,
     2.83
+   ],
+   "opts": [
+    "capacity",
+    "plastic",
+    "ink",
+    "liquidColor",
+    "meniscus"
    ]
   },
   "gradcyl1000": {
@@ -3370,6 +4029,13 @@
     10.29,
     46,
     9.99
+   ],
+   "opts": [
+    "capacity",
+    "plastic",
+    "ink",
+    "liquidColor",
+    "meniscus"
    ]
   },
   "conical15": {
@@ -3395,6 +4061,13 @@
     1.09,
     11.95,
     1.09
+   ],
+   "opts": [
+    "capacity",
+    "skirted",
+    "capColor",
+    "label",
+    "liquidColor"
    ]
   },
   "conical50": {
@@ -3420,6 +4093,13 @@
     1.75,
     11.72,
     1.75
+   ],
+   "opts": [
+    "capacity",
+    "skirted",
+    "capColor",
+    "label",
+    "liquidColor"
    ]
   },
   "scissors": {
@@ -3442,6 +4122,10 @@
     1.88,
     0.37,
     0
+   ],
+   "opts": [
+    "tips",
+    "open"
    ]
   },
   "mortar": {
@@ -3464,6 +4148,12 @@
     5.63,
     4.87,
     5.05
+   ],
+   "opts": [
+    "contents",
+    "color",
+    "amount",
+    "grind"
    ]
   },
   "mortarPowder": {
@@ -3486,6 +4176,12 @@
     5.63,
     4.87,
     5.05
+   ],
+   "opts": [
+    "contents",
+    "color",
+    "amount",
+    "grind"
    ]
   },
   "spreader": {
@@ -3505,6 +4201,10 @@
     2,
     0.42,
     0.2
+   ],
+   "opts": [
+    "glass",
+    "color"
    ]
   },
   "hockeystick": {
@@ -3524,6 +4224,10 @@
     2.34,
     0.5,
     0.24
+   ],
+   "opts": [
+    "glass",
+    "color"
    ]
   },
   "swab": {
@@ -3543,6 +4247,10 @@
     0.28,
     0.56,
     0
+   ],
+   "opts": [
+    "stick",
+    "color"
    ]
   },
   "swabPlastic": {
@@ -3562,6 +4270,10 @@
     0.28,
     0.56,
     0
+   ],
+   "opts": [
+    "stick",
+    "color"
    ]
   },
   "toothpick": {
@@ -3600,6 +4312,11 @@
     1.25,
     0.97,
     0.48
+   ],
+   "opts": [
+    "size",
+    "shape",
+    "ring"
    ]
   },
   "stirbarLarge": {
@@ -3619,6 +4336,11 @@
     2.5,
     1.15,
     0.57
+   ],
+   "opts": [
+    "size",
+    "shape",
+    "ring"
    ]
   },
   "retriever": {
@@ -3659,6 +4381,10 @@
     0.63,
     1.43,
     0.3
+   ],
+   "opts": [
+    "ink",
+    "open"
    ]
   },
   "markerRed": {
@@ -3702,6 +4428,12 @@
     6.24,
     2.54,
     6.24
+   ],
+   "opts": [
+    "size",
+    "color",
+    "powder",
+    "ingredient"
    ]
   },
   "weighboatSmall": {
@@ -3724,6 +4456,12 @@
     3.07,
     0.99,
     3.07
+   ],
+   "opts": [
+    "size",
+    "color",
+    "powder",
+    "ingredient"
    ]
   },
   "pasteur": {
@@ -3745,6 +4483,11 @@
     0.86,
     18.26,
     0.86
+   ],
+   "opts": [
+    "length",
+    "bulb",
+    "fluid"
    ]
   },
   "razor": {
@@ -3783,6 +4526,10 @@
     0.42,
     0.85,
     0
+   ],
+   "opts": [
+    "handle",
+    "color"
    ]
   },
   "ringstand": {
@@ -3803,6 +4550,15 @@
     10,
     60.66,
     6.5
+   ],
+   "opts": [
+    "height",
+    "w",
+    "d",
+    "rodX",
+    "rodZ",
+    "rodR",
+    "color"
    ]
   },
   "supportring": {
@@ -3822,6 +4578,10 @@
     13.3,
     1.1,
     5.3
+   ],
+   "opts": [
+    "r",
+    "wire"
    ]
   },
   "utilityclamp": {
@@ -3842,6 +4602,13 @@
     18.07,
     2.7,
     7.37
+   ],
+   "opts": [
+    "prongs",
+    "jaw",
+    "reach",
+    "lining",
+    "open"
    ]
   },
   "testtubeclamp": {
@@ -3880,6 +4647,10 @@
     6.25,
     0.2,
     6.25
+   ],
+   "opts": [
+    "size",
+    "ceramic"
    ]
   },
   "bunsen": {
@@ -3900,6 +4671,12 @@
     4.62,
     21.4,
     4.62
+   ],
+   "opts": [
+    "color",
+    "hose",
+    "gas",
+    "air"
    ]
   },
   "alcohollamp": {
@@ -3924,6 +4701,12 @@
     4.25,
     13.95,
     4.25
+   ],
+   "opts": [
+    "level",
+    "liquidColor",
+    "lit",
+    "open"
    ]
   },
   "tongs-crucible": {
@@ -3945,6 +4728,11 @@
     2.48,
     1.05,
     0.23
+   ],
+   "opts": [
+    "variant",
+    "open",
+    "color"
    ]
   },
   "tongs-beaker": {
@@ -3966,6 +4754,11 @@
     4.04,
     1.74,
     0.18
+   ],
+   "opts": [
+    "variant",
+    "open",
+    "color"
    ]
   },
   "tongs-testtube": {
@@ -3987,6 +4780,11 @@
     1.47,
     1.38,
     0.11
+   ],
+   "opts": [
+    "variant",
+    "open",
+    "color"
    ]
   },
   "thermometer": {
@@ -4007,6 +4805,11 @@
     0.37,
     30.95,
     0.37
+   ],
+   "opts": [
+    "variant",
+    "temp",
+    "color"
    ]
   },
   "thermometer-digital": {
@@ -4028,6 +4831,11 @@
     1.73,
     22.04,
     0.94
+   ],
+   "opts": [
+    "variant",
+    "temp",
+    "color"
    ]
   },
   "wipesbox": {
@@ -4047,6 +4855,9 @@
     10.75,
     13.1,
     5.9
+   ],
+   "opts": [
+    "color"
    ]
   },
   "glovebox": {
@@ -4065,6 +4876,10 @@
     12,
     9.14,
     7.06
+   ],
+   "opts": [
+    "color",
+    "size"
    ]
   },
   "glove": {
@@ -4084,6 +4899,9 @@
     11.2,
     0.2,
     4.87
+   ],
+   "opts": [
+    "color"
    ]
   },
   "goggles": {
@@ -4102,6 +4920,10 @@
     8.49,
     7.52,
     2.35
+   ],
+   "opts": [
+    "frame",
+    "strap"
    ]
   },
   "parafilm": {
@@ -4121,6 +4943,9 @@
     5.65,
     9.52,
     5.42
+   ],
+   "opts": [
+    "color"
    ]
   },
   "foil": {
@@ -4160,6 +4985,10 @@
     5.52,
     2,
     5
+   ],
+   "opts": [
+    "color",
+    "width"
    ]
   },
   "phstrips": {
@@ -4181,6 +5010,10 @@
     6.7,
     8.41,
     5.55
+   ],
+   "opts": [
+    "color",
+    "capColor"
    ]
   },
   "phstrip": {
@@ -4200,6 +5033,9 @@
     4,
     0.1,
     0.3
+   ],
+   "opts": [
+    "pH"
    ]
   },
   "wellplate96": {
@@ -4222,6 +5058,10 @@
     6.44,
     1.46,
     4.32
+   ],
+   "opts": [
+    "wells",
+    "lid"
    ]
   },
   "wellplate24": {
@@ -4244,6 +5084,10 @@
     6.44,
     2.03,
     4.32
+   ],
+   "opts": [
+    "wells",
+    "lid"
    ]
   },
   "wellplate6": {
@@ -4266,6 +5110,10 @@
     6.54,
     2.35,
     4.43
+   ],
+   "opts": [
+    "wells",
+    "lid"
    ]
   },
   "spotplate": {
@@ -4285,6 +5133,10 @@
     5.2,
     1.8,
     3.95
+   ],
+   "opts": [
+    "rows",
+    "cols"
    ]
   },
   "washbottle": {
@@ -4339,6 +5191,13 @@
     "contents",
     "squash",
     "open"
+   ],
+   "opts": [
+    "ml",
+    "contents",
+    "liquidColor",
+    "label",
+    "sub"
    ]
   },
   "washethanol": {
@@ -4393,6 +5252,13 @@
     "contents",
     "squash",
     "open"
+   ],
+   "opts": [
+    "ml",
+    "contents",
+    "liquidColor",
+    "label",
+    "sub"
    ]
   },
   "wash250": {
@@ -4447,6 +5313,13 @@
     "contents",
     "squash",
     "open"
+   ],
+   "opts": [
+    "ml",
+    "contents",
+    "liquidColor",
+    "label",
+    "sub"
    ]
   },
   "wash1000": {
@@ -4501,6 +5374,13 @@
     "contents",
     "squash",
     "open"
+   ],
+   "opts": [
+    "ml",
+    "contents",
+    "liquidColor",
+    "label",
+    "sub"
    ]
   },
   "spraybottle": {
@@ -4567,6 +5447,10 @@
     6.5,
     14.75,
     7.8
+   ],
+   "opts": [
+    "color",
+    "panel"
    ]
   },
   "stirhotplate": {
@@ -4587,6 +5471,10 @@
     9.25,
     8.95,
     14.8
+   ],
+   "opts": [
+    "color",
+    "panel"
    ]
   },
   "phmeter": {
@@ -4606,6 +5494,9 @@
     7.5,
     26.4,
     8.8
+   ],
+   "opts": [
+    "color"
    ]
   },
   "heatblock": {
@@ -4632,6 +5523,14 @@
     9,
     19.23,
     13
+   ],
+   "opts": [
+    "block",
+    "color",
+    "setpoint",
+    "max",
+    "lid",
+    "open"
    ]
   },
   "heatblock02": {
@@ -4658,6 +5557,14 @@
     9,
     19.23,
     13
+   ],
+   "opts": [
+    "block",
+    "color",
+    "setpoint",
+    "max",
+    "lid",
+    "open"
    ]
   },
   "heatblock15": {
@@ -4684,6 +5591,14 @@
     9,
     8.7,
     13
+   ],
+   "opts": [
+    "block",
+    "color",
+    "setpoint",
+    "max",
+    "lid",
+    "open"
    ]
   },
   "incubator": {
@@ -4706,6 +5621,10 @@
     22.5,
     50,
     24.5
+   ],
+   "opts": [
+    "color",
+    "accent"
    ]
   },
   "thermalcycler": {
@@ -4728,6 +5647,10 @@
     13.06,
     18.98,
     21.3
+   ],
+   "opts": [
+    "color",
+    "lidColor"
    ]
   },
   "pcrtube": {
@@ -4752,6 +5675,13 @@
     1,
     2.12,
     0.34
+   ],
+   "opts": [
+    "strip",
+    "capShape",
+    "color",
+    "capColor",
+    "liquidColor"
    ]
   },
   "pcrstrip": {
@@ -4776,6 +5706,13 @@
     1,
     2.12,
     6.64
+   ],
+   "opts": [
+    "strip",
+    "capShape",
+    "color",
+    "capColor",
+    "liquidColor"
    ]
   },
   "swingfuge": {
@@ -4800,6 +5737,11 @@
     22,
     26.84,
     28.5
+   ],
+   "opts": [
+    "color",
+    "lidColor",
+    "tube"
    ]
   },
   "crucible": {
@@ -4822,6 +5764,12 @@
     1.87,
     3.88,
     1.87
+   ],
+   "opts": [
+    "size",
+    "open",
+    "fill",
+    "fillColor"
    ]
   },
   "crucible30": {
@@ -4844,6 +5792,12 @@
     2.12,
     4.58,
     2.12
+   ],
+   "opts": [
+    "size",
+    "open",
+    "fill",
+    "fillColor"
    ]
   },
   "claytriangle": {
@@ -4863,6 +5817,10 @@
     5.37,
     0.6,
     6.15
+   ],
+   "opts": [
+    "ring",
+    "tube"
    ]
   },
   "evapdish": {
@@ -4887,6 +5845,10 @@
     3.48,
     2.59,
     3.01
+   ],
+   "opts": [
+    "size",
+    "liquidColor"
    ]
   },
   "evapdish100": {
@@ -4911,6 +5873,10 @@
     5.58,
     4.19,
     5.01
+   ],
+   "opts": [
+    "size",
+    "liquidColor"
    ]
   },
   "buchner": {
@@ -4935,6 +5901,13 @@
     5.63,
     15,
     5.65
+   ],
+   "opts": [
+    "size",
+    "paper",
+    "adapter",
+    "adapterColor",
+    "liquidColor"
    ]
   },
   "filterflask": {
@@ -4958,6 +5931,10 @@
     5.47,
     18,
     5.18
+   ],
+   "opts": [
+    "capacity",
+    "liquidColor"
    ]
   },
   "vacuumhose": {
@@ -4977,6 +5954,18 @@
     12,
     10.98,
     0.8
+   ],
+   "opts": [
+    "from",
+    "to",
+    "fromDir",
+    "toDir",
+    "sag",
+    "floor",
+    "thin",
+    "color",
+    "id",
+    "od"
    ]
   },
   "rubbertubing": {
@@ -4996,6 +5985,18 @@
     12,
     10.66,
     0.47
+   ],
+   "opts": [
+    "from",
+    "to",
+    "fromDir",
+    "toDir",
+    "sag",
+    "floor",
+    "thin",
+    "color",
+    "id",
+    "od"
    ]
   },
   "glasstubing": {
@@ -5015,6 +6016,14 @@
     0.3,
     12.06,
     0.3
+   ],
+   "opts": [
+    "od",
+    "wall",
+    "length",
+    "bend",
+    "leg",
+    "radius"
    ]
   },
   "roundflask": {
@@ -5038,6 +6047,11 @@
     4.15,
     13.62,
     4.15
+   ],
+   "opts": [
+    "capacity",
+    "joint",
+    "liquidColor"
    ]
   },
   "corkring": {
@@ -5057,6 +6071,9 @@
     4,
     3.02,
     4
+   ],
+   "opts": [
+    "size"
    ]
   },
   "sepfunnel": {
@@ -5082,6 +6099,12 @@
     3.2,
     21.88,
     3.2
+   ],
+   "opts": [
+    "capacity",
+    "lowerColor",
+    "upperColor",
+    "nutColor"
    ]
   },
   "sepfunnel250": {
@@ -5107,6 +6130,12 @@
     4.1,
     25.96,
     4.1
+   ],
+   "opts": [
+    "capacity",
+    "lowerColor",
+    "upperColor",
+    "nutColor"
    ]
   },
   "stopper": {
@@ -5126,6 +6155,11 @@
     1.59,
     2.52,
     1.59
+   ],
+   "opts": [
+    "number",
+    "holes",
+    "color"
    ]
   },
   "stopper0": {
@@ -5145,6 +6179,11 @@
     1.59,
     2.52,
     1.59
+   ],
+   "opts": [
+    "number",
+    "holes",
+    "color"
    ]
   },
   "boilingchips": {
@@ -5163,6 +6202,12 @@
     0.78,
     0.45,
     0.82
+   ],
+   "opts": [
+    "count",
+    "pile",
+    "seed",
+    "kind"
    ]
   },
   "boilingchipssic": {
@@ -5181,6 +6226,12 @@
     0.78,
     0.45,
     0.82
+   ],
+   "opts": [
+    "count",
+    "pile",
+    "seed",
+    "kind"
    ]
   },
   "springscale": {
@@ -5200,6 +6251,10 @@
     1.16,
     0.24,
     1.16
+   ],
+   "opts": [
+    "size",
+    "color"
    ]
   },
   "springscale5": {
@@ -5219,6 +6274,10 @@
     1.16,
     0.24,
     1.16
+   ],
+   "opts": [
+    "size",
+    "color"
    ]
   },
   "kitchenscale": {
@@ -5239,6 +6298,9 @@
     8,
     2.6,
     10.5
+   ],
+   "opts": [
+    "color"
    ]
   },
   "stopwatch": {
@@ -5261,6 +6323,9 @@
     3.23,
     1.99,
     3.74
+   ],
+   "opts": [
+    "color"
    ]
   },
   "caliper": {
@@ -5281,6 +6346,9 @@
     23.02,
     1.62,
     4.03
+   ],
+   "opts": [
+    "color"
    ]
   },
   "handlens": {
@@ -5300,6 +6368,10 @@
     14.95,
     1.18,
     4.1
+   ],
+   "opts": [
+    "size",
+    "color"
    ]
   },
   "pipettepump": {
@@ -5320,6 +6392,10 @@
     1.37,
     18.02,
     2.01
+   ],
+   "opts": [
+    "size",
+    "color"
    ]
   },
   "pipettepump2": {
@@ -5340,6 +6416,10 @@
     1.07,
     15.52,
     1.71
+   ],
+   "opts": [
+    "size",
+    "color"
    ]
   },
   "transferpipette": {
@@ -5363,6 +6443,10 @@
     1,
     15.5,
     0.8
+   ],
+   "opts": [
+    "size",
+    "color"
    ]
   },
   "transferpipetteSmall": {
@@ -5386,6 +6470,10 @@
     1,
     14,
     0.68
+   ],
+   "opts": [
+    "size",
+    "color"
    ]
   },
   "litmusvial": {
@@ -5407,6 +6495,9 @@
     1.41,
     7.35,
     1.41
+   ],
+   "opts": [
+    "color"
    ]
   },
   "litmusvialblue": {
@@ -5428,6 +6519,9 @@
     1.41,
     7.35,
     1.41
+   ],
+   "opts": [
+    "color"
    ]
   },
   "litmusstrip": {
@@ -5447,6 +6541,9 @@
     3.5,
     0.04,
     0.3
+   ],
+   "opts": [
+    "color"
    ]
   },
   "litmusstripblue": {
@@ -5466,6 +6563,9 @@
     3.5,
     0.04,
     0.3
+   ],
+   "opts": [
+    "color"
    ]
   },
   "dissectiontray": {
@@ -5486,6 +6586,9 @@
     16.25,
     4.4,
     11.25
+   ],
+   "opts": [
+    "color"
    ]
   },
   "tpin": {
@@ -5505,6 +6608,9 @@
     0.5,
     3.79,
     0.04
+   ],
+   "opts": [
+    "length"
    ]
   },
   "corkborer": {
@@ -5524,6 +6630,10 @@
     3.11,
     12.96,
     0.71
+   ],
+   "opts": [
+    "size",
+    "pusher"
    ]
   },
   "corkborerset": {
@@ -5542,6 +6652,9 @@
     3.37,
     15.81,
     9.2
+   ],
+   "opts": [
+    "count"
    ]
   },
   "depressionslide": {
@@ -5561,6 +6674,9 @@
     3.8,
     0.17,
     1.3
+   ],
+   "opts": [
+    "well"
    ]
   },
   "lenspaper": {
@@ -5580,6 +6696,9 @@
     5.1,
     0.42,
     7.6
+   ],
+   "opts": [
+    "color"
    ]
   },
   "immersionoil": {
@@ -5604,6 +6723,10 @@
     1.2,
     4.95,
     1.22
+   ],
+   "opts": [
+    "color",
+    "liquidColor"
    ]
   },
   "slidebox": {
@@ -5625,6 +6748,10 @@
     4.16,
     3.59,
     4.91
+   ],
+   "opts": [
+    "color",
+    "slides"
    ]
   },
   "culturetube": {
@@ -5648,6 +6775,11 @@
     1,
     12.75,
     1
+   ],
+   "opts": [
+    "size",
+    "color",
+    "liquidColor"
    ]
   },
   "germinationtray": {
@@ -5668,6 +6800,13 @@
     14.05,
     12.95,
     9.8
+   ],
+   "opts": [
+    "cols",
+    "rows",
+    "color",
+    "dome",
+    "seed"
    ]
   },
   "stainingrack": {
@@ -5687,6 +6826,10 @@
     17.12,
     5.8,
     6.62
+   ],
+   "opts": [
+    "color",
+    "count"
    ]
   },
   "labnotebook": {
@@ -5707,6 +6850,12 @@
     22.55,
     1.25,
     14.3
+   ],
+   "opts": [
+    "color",
+    "date",
+    "pen",
+    "page"
    ]
   },
   "rocker": {
@@ -5727,6 +6876,10 @@
     15,
     13.85,
     13.3
+   ],
+   "opts": [
+    "color",
+    "matColor"
    ]
   },
   "orbitalshaker": {
@@ -5747,6 +6900,11 @@
     17,
     20.75,
     16.78
+   ],
+   "opts": [
+    "color",
+    "holder",
+    "orbit"
    ]
   },
   "orbitalmat": {
@@ -5767,6 +6925,11 @@
     17,
     14.35,
     16.78
+   ],
+   "opts": [
+    "color",
+    "holder",
+    "orbit"
    ]
   },
   "lightbox": {
@@ -5787,6 +6950,9 @@
     16,
     2.6,
     12.9
+   ],
+   "opts": [
+    "color"
    ]
   },
   "kettle": {
@@ -5813,6 +6979,9 @@
     8.4,
     24.6,
     8.4
+   ],
+   "opts": [
+    "color"
    ]
   },
   "tubebrush": {
@@ -5833,6 +7002,10 @@
     1.2,
     2.41,
     -0.05
+   ],
+   "opts": [
+    "size",
+    "color"
    ]
   },
   "burettebrush": {
@@ -5853,6 +7026,10 @@
     1.16,
     1.32,
     -0.05
+   ],
+   "opts": [
+    "size",
+    "color"
    ]
   },
   "prism": {
@@ -5874,6 +7051,12 @@
     15.76,
     5.02,
     8.22
+   ],
+   "opts": [
+    "side",
+    "height",
+    "beam",
+    "fan"
    ]
   },
   "sink": {
@@ -5898,6 +7081,12 @@
     30.5,
     42.55,
     38
+   ],
+   "opts": [
+    "w",
+    "d",
+    "steel",
+    "color"
    ]
   },
   "gastap": {
@@ -5919,6 +7108,9 @@
     3.95,
     9.77,
     4.36
+   ],
+   "opts": [
+    "color"
    ]
   },
   "fridge": {
@@ -5941,6 +7133,10 @@
     30,
     85,
     34.75
+   ],
+   "opts": [
+    "color",
+    "accent"
    ]
   },
   "coathook": {
@@ -5960,6 +7156,10 @@
     28.89,
     6.9,
     16.22
+   ],
+   "opts": [
+    "kind",
+    "color"
    ]
   },
   "apronhook": {
@@ -5979,6 +7179,10 @@
     33,
     6.9,
     1.76
+   ],
+   "opts": [
+    "kind",
+    "color"
    ]
   },
   "eyewash": {
@@ -6000,6 +7204,9 @@
     11.05,
     47.1,
     9.76
+   ],
+   "opts": [
+    "color"
    ]
   },
   "brokenglass": {
@@ -6021,6 +7228,11 @@
     30.04,
     65.43,
     29.25
+   ],
+   "opts": [
+    "stand",
+    "color",
+    "frame"
    ]
   },
   "sharpsbin": {
@@ -6042,6 +7254,9 @@
     12.3,
     26.94,
     7.8
+   ],
+   "opts": [
+    "color"
    ]
   },
   "biobag": {
@@ -6061,6 +7276,9 @@
     18.46,
     55.64,
     18.46
+   ],
+   "opts": [
+    "color"
    ]
   },
   "spillkit": {
@@ -6082,6 +7300,9 @@
     16,
     37.2,
     16.8
+   ],
+   "opts": [
+    "color"
    ]
   },
   "potato": {
@@ -6125,6 +7346,10 @@
     5,
     4.3,
     4.6
+   ],
+   "opts": [
+    "seed",
+    "length"
    ]
   },
   "potatocore": {
@@ -6176,7 +7401,12 @@
     "mass",
     "water"
    ],
-   "tissue": true
+   "tissue": true,
+   "opts": [
+    "length",
+    "diameter",
+    "seed"
+   ]
   },
   "cuttingtile": {
    "name": "Cutting tile",
@@ -6194,6 +7424,9 @@
     7.6,
     0.67,
     7.6
+   ],
+   "opts": [
+    "size"
    ]
   },
   "balanceFine": {
@@ -6232,6 +7465,12 @@
    "state": [
     "load",
     "tare"
+   ],
+   "opts": [
+    "color",
+    "trim",
+    "shield",
+    "d"
    ]
   }
  },
@@ -6557,7 +7796,11 @@
   },
   "buffer": {
    "name": "extraction buffer",
-   "phase": "liquid"
+   "phase": "liquid",
+   "has": [
+    "detergent",
+    "salt"
+   ]
   },
   "juice": {
    "name": "strawberry juice",
@@ -6593,7 +7836,10 @@
   },
   "chloroplasts": {
    "name": "chloroplast suspension",
-   "phase": "liquid"
+   "phase": "liquid",
+   "has": [
+    "electron-transport"
+   ]
   },
   "chloroplasts-boiled": {
    "name": "boiled chloroplast suspension",
@@ -6607,13 +7853,17 @@
    "name": "dry yeast",
    "phase": "solid",
    "powder": true,
-   "density": 0.8
+   "density": 0.8,
+   "has": [
+    "catalase"
+   ]
   },
   "salt": {
    "name": "table salt",
    "phase": "solid",
    "powder": true,
-   "density": 1.2
+   "density": 1.2,
+   "dissolves": "nacl"
   },
   "starch": {
    "name": "cornstarch",
@@ -6625,7 +7875,8 @@
    "name": "sucrose crystals",
    "phase": "solid",
    "powder": true,
-   "density": 0.85
+   "density": 0.85,
+   "dissolves": "sucrose"
   },
   "baking-soda": {
    "name": "baking soda",
@@ -6640,6 +7891,7 @@
   "nacl": "NaCl"
  },
  "rules": [
+  "dissolve",
   "mash",
   "lysis",
   "precipitate",
@@ -6647,5 +7899,36 @@
   "catalase",
   "osmosis",
   "dpip"
- ]
+ ],
+ "shows": {
+  "colour": "the liquid turns the colour of what it makes (give the product a color and tint)",
+  "layers": "what it makes floats or sinks as its own layer (give the product its own blend group and density)",
+  "dissolving": "a solid it uses goes into what it makes, a liquid",
+  "precipitate": "grains of what it makes, a solid, settle to the bottom",
+  "bubbles": "bubbles rise through the liquid while it runs",
+  "gas": "bubbles rise and wisps leave the top while it runs",
+  "foam": "foam stands on the liquid, in a container that shows foam (a test tube, a bag)",
+  "glow": "the liquid glows, fading as it finishes",
+  "warming": "a haze of warmth rises off the top while it runs"
+ },
+ "conditions": {
+  "light": {
+   "state": "lit",
+   "is": "true: runs only while lit"
+  },
+  "heat": {
+   "state": "heated",
+   "is": "true: runs only while heated"
+  },
+  "temp": {
+   "state": "temp",
+   "is": "{ min, max } °C: runs only in that range (room temperature, 22 °C, unless something sets one)"
+  }
+ },
+ "properties": {
+  "detergent": "dissolves lipid membranes (lysis, with salt)",
+  "salt": "Na⁺ in solution (lysis buffer; DNA precipitation)",
+  "catalase": "the enzyme that splits hydrogen peroxide (catalase foam)",
+  "electron-transport": "thylakoids that pass electrons when lit (DPIP)"
+ }
 }

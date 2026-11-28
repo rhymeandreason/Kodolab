@@ -37,7 +37,7 @@ One JSON object: `{ "title": "...", "spec": {...}, "text": {...} }`. `spec` is t
 - **Layout is optional.** Leave `at` out and the page lays the bench out in the order the procedure uses it, like containers in a row by their contents; a rough `at` is kept where it is clear and moved only if it collides. Samples moved into or onto something land inside it on their own. The student moves things later.
 - **Every step's first act names the prop the student clicks**, and that prop needs an entry in `text.objects`. A step that only waits (a `lapse` with no obj) is clicked on the bench timer.
 - **Measure, never type a measured number.** `align` a ruler to a prop the catalog marks `measures:` and `read` the ruler; or `read` an instrument marked `reads`. `record` writes the last reading into `spec.table`, and a derived column (percent change) computes itself. Readings follow the rules: a core that took up water weighs more.
-- **Only what is listed exists**: catalog keys, verbs, substances, anchors, clips. A substance with no rule that uses it is coloured liquid and nothing more. When the request needs a reagent or a reaction the library lacks, still write the lab it asks for: the prop that would hold the reagent (its catalog name or label says what it is) with `water` as contents, and captions that say what the student would see.
+- **Only what is listed exists**: catalog keys, verbs, anchors, clips, and the substances and rules below. When the request needs a substance or a reaction the library lacks, declare it (`spec.substances`, `spec.rules`, "Declaring what the library lacks" below): it runs like a listed one and the page marks it student-defined. A substance no rule uses is coloured liquid and nothing more. A prop the catalog lacks: pick the nearest one whose name or label says what it holds.
 
 ## spec
 
@@ -48,7 +48,9 @@ One JSON object: `{ "title": "...", "spec": {...}, "text": {...} }`. `spec` is t
 - `steps`: [{ id, acts, view, why }] in order. id: the key of its words in text.steps. acts: what happens, in order, each { id, verb, args }. view: a view key, else the camera frames what the acts touch. why: false for no note
 - `phases`: [{ key, steps: [step ids] }]: the procedure list's groups, in order; every step in exactly one. Words in text.phases
 - `complete`: optional { icon }: a Phosphor icon name (ph-flask) for the last toast
-- `table`: optional { rows, columns }: the data table shown beside the bench, filled by record acts as the procedure reaches them. rows: prop ids, in order (default: the order records name them). columns: [{ id, label, unit, from, calc }]. label: its words ("@table.key" reads text.table.key; default text.table.<id>); unit: "g", "cm", "%". A derived column has from: [a, b], two column ids, and calc: "percent" ((b - a) / a x 100), "difference" (b - a) or "ratio" (b / a): it is computed, never recorded
+- `table`: optional { rows, columns }: the data table shown beside the bench, filled by record acts as the procedure reaches them. rows: prop ids, in order (default: the order records name them). columns: [{ id, label, unit, from, calc }]. label: its words ("@table.key" reads text.table.key; default text.table.<id>); unit: "g", "cm", "%"; the unit of what fills it (a ruler reads cm, a balance g). A derived column has from: [a, b], two column ids, and calc: "percent" ((b - a) / a x 100), "difference" (b - a) or "ratio" (b / a): it is computed, never recorded
+- `substances`: optional [{ id, name, phase, color, density, pH, has, blend, tint }]: substances the list below lacks, declared for this lab, usable in contents and rules like a listed one. id: lowercase letters, digits and -, not a listed key. phase: "liquid", "solid" (pieces) or "powder" (scooped, in g; density is its bulk density). color: "#hex". density: g/mL. pH: optional. has: properties the reaction rules read (listed below). blend: liquids sharing one mix into a layer (default "aqueous"; give another, with its density, for a liquid that floats or sinks as its own layer). tint: how strongly a liquid colours its layer, 0 clear to 1 (0.5). Shown as student-defined: nothing checks it
+- `rules`: optional [{ id, when, if, secs, makes, keeps, shows }]: reactions the rules below lack, declared for this lab, run like a listed rule in any container that meets them. when: [substance or property, ...], all present in one container. if: optional conditions (listed below). secs: real seconds it takes (60). makes: the substance the used inputs turn into, volume for volume, or { substance: share } to split them. keeps: when entries it does not use up (an enzyme, a catalyst). shows: effect presets (listed below). Shown as student-defined: nothing checks its science
 
 A point is [x, y, z] in cm on the bench (y up, the bench top at 0, the camera looks from +z); "id", a prop's origin; "id.anchor", one of its anchors; or { at: "id" | "id.anchor", add: [dx, dy, dz], level: f, rest: dy, ry, rot }. level: y at that fraction of the prop's liquid height; rest: y where the moved prop rests on the bench, plus dy; ry or rot (degrees) also turn a moved prop. A move to a container's anchor (tube.floor, bag.floor) puts the prop inside it, and one to a surface (tile.top, balance.pan, a bench point) sets it down there: either way it lands by the middle of its base, inside the wall or on the surface, clear of what is already there, so the point can be rough.
 
@@ -128,9 +130,9 @@ What `contents` may hold. Liquids of one blend group mix into one layer; groups 
 - `chloroplasts-boiled`: boiled chloroplast suspension; liquid, 1.02 g/mL, blend aqueous, passes a filter
 - `peroxide`: hydrogen peroxide 3%; liquid, 1.01 g/mL, blend aqueous, passes a filter
 - `yeast`: dry yeast; powder (scoop it, in g), 0.8 g/mL bulk, held by a filter, has catalase
-- `salt`: table salt; powder (scoop it, in g), 1.2 g/mL bulk, held by a filter
+- `salt`: table salt; powder (scoop it, in g), dissolves in water into `nacl-<M>M`, 1.2 g/mL bulk, held by a filter
 - `starch`: cornstarch; powder (scoop it, in g), 0.55 g/mL bulk, held by a filter
-- `sucrose`: sucrose crystals; powder (scoop it, in g), 0.85 g/mL bulk, held by a filter
+- `sucrose`: sucrose crystals; powder (scoop it, in g), dissolves in water into `sucrose-<M>M`, 0.85 g/mL bulk, held by a filter
 - `baking-soda`: baking soda; powder (scoop it, in g), 1 g/mL bulk, held by a filter
 - `<solute>-<molarity>M`: a clear aqueous solution at any concentration, e.g. `sucrose-0.4M`; solutes `sucrose`, `glucose`, `nacl`. `water` is distilled water.
 
@@ -138,6 +140,7 @@ What `contents` may hold. Liquids of one blend group mix into one layer; groups 
 
 They run by themselves in any container whose contents meet their needs. Seconds are real time; a `lapse` act covers them.
 
+- **dissolve**: needs a powder that dissolves (table salt, sucrose crystals) scooped into water; makes a clear solution at the molarity its grams and the water make (salt is nacl-<M>M, sucrose sucrose-<M>M), which the osmosis rule reads like a poured one; over 1 min. Water molecules pull ions or sugar molecules off the crystal surface and surround them; stirred, a few grams of table salt or sugar are gone in about a minute. Molarity is moles (grams over the molar mass: 58.44 g/mol for NaCl, 342.3 for sucrose) per litre of the solution made.
 - **mash**: needs a prop that becomes contents (a strawberry) in the container, then the container squished (play squish); makes the prop's contents (pulp and juice); when the container gets squish. Squeezing tears the fruit's flesh apart: juice runs once it splits, and what is left is pulp, cells broken loose but with their membranes, and the DNA inside them, still whole.
 - **lysis**: needs detergent and salt (buffer) with pulp that holds DNA; makes dissolved DNA, and the pulp lysed; over 1 min. Detergent dissolves the lipid membranes of the cells and their nuclei, freeing the DNA into the buffer; mixing for about a minute is the protocol.
 - **precipitate**: needs a salty aqueous layer holding dissolved DNA, with alcohol layered on top (poured gently, not mixed); makes DNA fibres where the layers meet, shown by a prop whose of names the container; over 5 min, after lysis finishes. Na⁺ shields the phosphate backbone's negative charges; alcohol lowers the solvent's dielectric constant, so the shielded strands aggregate where alcohol meets the filtrate. Strands show within a minute; most has gathered in about five.
@@ -145,6 +148,37 @@ They run by themselves in any container whose contents meet their needs. Seconds
 - **catalase**: needs hydrogen peroxide and a catalase source (dry yeast, scooped in) in one container; makes oxygen foam standing on the liquid (froth, mL) on a container that shows it (shown by `tube`, `tube10`, `tube25`); over 3 min. Catalase, one of the fastest enzymes known, splits hydrogen peroxide into water and oxygen; the oxygen bubbles up through the yeast and stands as foam. More yeast means more enzyme and a faster rise; more peroxide means more gas in the end.
 - **osmosis**: needs a tissue prop (a potato core) resting in a container of liquid (water, or a solution such as sucrose-0.4M); makes the tissue gains or loses mass toward the solution's water potential, firm and swollen or limp and shrunk; over 140 min. Water crosses the cell membranes toward the lower water potential: into the cells from a dilute solution, until the stretched walls push back, and out to a concentrated one, until the membranes pull away from the walls (plasmolysis). Where the solution matches the cells, the mass does not change. A 1 cm core makes most of its change in the first hour or two.
 - **dpip**: needs DPIP solution and a chloroplast suspension in one container, lit; makes reduced (colourless) DPIP; over 20 min. Not available in a generated lab: nothing on the bench sets lit. Light excites photosystem II, which splits water and passes electrons down the transport chain; DPIP takes them in place of NADP⁺ (the Hill reaction) and turns from blue to colourless as it is reduced. Boiled chloroplasts' photosystems are denatured and pass no electrons, and in the dark nothing excites them, so DPIP stays blue.
+
+## Declaring what the library lacks
+
+Declare only what the lists above lack; a listed substance or rule always wins, since it is checked. Prefer a listed rule acting on a declared substance (a declared substance with `has: ["catalase"]` foams with peroxide) to a declared rule. A declared rule is a claim nothing checks, so the page shows it as student-defined: keep it to what a student would see at the bench, with real amounts.
+
+```json
+{
+ "substances": [
+  {"id":"vinegar","name":"white vinegar","phase":"liquid","color":"#f4f1e6","density":1.01,"pH":2.4,"tint":0.1},
+  {"id":"acetate","name":"sodium acetate solution","phase":"liquid","color":"#f4f1e6","density":1.02,"pH":8,"tint":0.1}
+ ],
+ "rules": [
+  {"id":"fizz","when":["vinegar","baking-soda"],"secs":30,"makes":"acetate","shows":["bubbles","gas"]}
+ ]
+}
+```
+
+Properties a substance may have (`has`), each read by a rule: `detergent`: dissolves lipid membranes (lysis, with salt); `salt`: Na⁺ in solution (lysis buffer; DNA precipitation); `catalase`: the enzyme that splits hydrogen peroxide (catalase foam); `electron-transport`: thylakoids that pass electrons when lit (DPIP).
+
+Conditions a rule may name (`if`): `light` true: runs only while lit; `heat` true: runs only while heated; `temp` { min, max } °C: runs only in that range (room temperature, 22 °C, unless something sets one). Nothing on a generated bench is lit or heated yet, so a rule that needs light or heat waits forever.
+
+Effect presets a rule may show (`shows`):
+- `colour`: the liquid turns the colour of what it makes (give the product a color and tint)
+- `layers`: what it makes floats or sinks as its own layer (give the product its own blend group and density)
+- `dissolving`: a solid it uses goes into what it makes, a liquid
+- `precipitate`: grains of what it makes, a solid, settle to the bottom
+- `bubbles`: bubbles rise through the liquid while it runs
+- `gas`: bubbles rise and wisps leave the top while it runs
+- `foam`: foam stands on the liquid, in a container that shows foam (a test tube, a bag)
+- `glow`: the liquid glows, fading as it finishes
+- `warming`: a haze of warmth rises off the top while it runs
 
 ## Catalog
 
@@ -159,7 +193,7 @@ Every prop, `key`: name. What it is. Tags: `[holds N mL]` a container whose `con
 - `dish60`: Petri dish 60 mm. @floor,top
 - `dish150`: Petri dish 150 mm. @floor,top
 - `rod`: Stirring rod. Glass stirring rod, 18 cm. @tip,end
-- `tube`: Test tube. Glass test tube, 26 x 130 mm. [holds 51 mL] measures: liquid (the height of the liquid, from the inside of its floor); foam (the height of the foam, from the surface of the liquid) @top,floor,mouth
+- `tube`: Test tube. Glass test tube. [holds 51 mL] measures: liquid (the height of the liquid, from the inside of its floor); foam (the height of the foam, from the surface of the liquid) @top,floor,mouth
 - `tube10`: Test tube 10 x 75. [holds 4.1 mL] measures: liquid (the height of the liquid, from the inside of its floor); foam (the height of the foam, from the surface of the liquid) @top,floor,mouth
 - `tube25`: Test tube 25 x 200. [holds 76 mL] measures: liquid (the height of the liquid, from the inside of its floor); foam (the height of the foam, from the surface of the liquid) @top,floor,mouth
 - `rack`: Tube rack. Two-tier rack with posts. @hole0,hole1,hole2

@@ -15,7 +15,8 @@
  *  tools/check-lab-spec.js (structure against lab/gen/library.json) and, on
  *  any error, asked for once more with the problems quoted. Then it is
  *  installed as lab/gen/<slug>/spec.json, text.json and meta.json (the
- *  request, the model, the bill), whatever is left wrong, and the exit code
+ *  request, the model, the bill, the substances and rules it invented),
+ *  whatever is left wrong, and the exit code
  *  says whether errors remain.
  *
  *  --from-file installs a reply written elsewhere (an agent writing the JSON
@@ -132,14 +133,15 @@ function install(r, meta) {
   const ms = Date.now() - t0;
   const errs = errorsOf(problems);
   const u = usage || {};
-  const out = install(reply, { request: request || null, from: FROM || null, model: served, ms, usage, retried, first, problems });
+  const invented = reply.spec ? await check.inventions(reply.spec) : { substances: [], rules: [] };   // student-defined, unchecked: what the library should learn next
+  const out = install(reply, { request: request || null, from: FROM || null, model: served, ms, usage, retried, first, problems, invented });
   let run;
   if (RUN) { const r = await check.run(NAME, { port: PORT }); run = { errors: r.errors, step: `${r.step} of ${r.steps}`, rules: r.rules, warnings: r.warnings }; }
   for (const x of problems) console.error(check.fmt(x));
   console.log(JSON.stringify({
     model: served, ms, input: u.input || 0, cached: u.cached || 0, written: u.written || 0, output: u.output || 0,
     usd: u.usd == null ? undefined : Number(u.usd.toFixed(4)), retried: retried || undefined,
-    errors: errs.length, warnings: problems.length - errs.length, run, title: reply.title, out,
+    errors: errs.length, warnings: problems.length - errs.length, invented: invented.substances.length + invented.rules.length ? invented : undefined, run, title: reply.title, out,
     page: `/demos/lab/gen/run.html?lab=${NAME}`,
   }));
   if (errs.length || (run && run.errors.length)) process.exit(1);

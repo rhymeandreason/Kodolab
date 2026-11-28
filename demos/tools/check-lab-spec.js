@@ -14,7 +14,7 @@
  *                                       page errors. Needs the dev server, Playwright and network
  *
  *  As a module (tools/gen-lab.js): structural(spec, text) → problems (the
- *  replay's included),
+ *  replay's included), inventions(spec) → the substances and rules it declared,
  *  run(name, { port }) → { errors, step, steps }. A problem is
  *  { level: 'error' | 'warn', where, msg }; only errors fail.
  *
@@ -92,7 +92,10 @@ function read(arg) {
   return { name: arg, spec: JSON.parse(fs.readFileSync(path.join(dir, 'spec.json'), 'utf8')), text: JSON.parse(fs.readFileSync(path.join(dir, 'text.json'), 'utf8')) };
 }
 
-module.exports = { structural, run, fmt, read };
+/** What a spec declared for itself (schema.js inventions): student-defined, logged with the lab. */
+async function inventions(spec) { return (await load()).inventions(spec); }
+
+module.exports = { structural, run, fmt, read, inventions };
 
 if (require.main === module) (async () => {
   const args = process.argv.slice(2);

@@ -43,17 +43,10 @@ Each gap below belongs to one. The principle is what the library holds once the 
 - **The closing caption** says "Lab complete." for any lab without a `complete.caption` or an `of` prop. *Derive it from the table or the last rule.* (seen, low)
 
 ### K. Reference (LabSpec.md)
-- The fallback reagent props (`lugol`, `methyleneblue`, `crystalviolet`, `safranin`) are not containers, so "the prop with water as contents" is an error for them.
 - Maker options are not printed, and descriptions are cut at about 160 characters (balance, burette, water bath, hot plate): capabilities the model cannot use.
 - Nothing says what is not modelled (temperature, pH, colour indicators), so the model writes captions that claim colour changes the bench never shows.
 - `cut` does not say what length a core starts at or that it only shortens (partly noted now: "about 3 to 5 cm").
 - Coordinates and spacing guidance give no prop sizes.
 - dpip is marked unavailable: lamps have no state its rule can read. *A lamp prop with `lit` state.*
-
-### Validator checks still to add
-| Check | Message |
-| --- | --- |
-| column unit vs reading unit | `column 'foam' is mm; the ruler reads cm` |
-| maker option the maker ignores (needs options in library.json) | `reagentbottle takes label, sub; 'title' is ignored` |
-| reagent named in text, contents only water | `'b1' is called "Amylase" but holds water: no rule will run` |
-| held prop larger than its container | `c0 is 4.5 cm long; tube10 is 0.8 cm across` |
+- Maker options are checked only for makers that destructure them: the 36 that pass the rest on (`...o`: reagentbottle, jar) take any key unwarned.
+- Declared rules may name `if: { light | heat }`, but nothing on a generated bench sets `lit` or `heated`: such a rule never runs (the validator warns). Same root as dpip.

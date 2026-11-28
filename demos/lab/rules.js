@@ -5,8 +5,12 @@
  *
  *   RULES.lysis                         a rule (fields below)
  *   reactor({ boxes, base, flows, ... })   runs the table over a bench's containers (spec.js, check-lab)
+ *   rulesFor(spec)                      the table a bench runs: RULES, then the spec's declared rules
+ *   declaredRules(list) · SHOWS · IF    a generated spec's own rules as table entries, the effect
+ *                                       presets they may show, the conditions they may name
  *   lysed(contents, k) · precipitates(contents) · mashed(curve, u) · foam(secs, agitations) ·
- *   equilibrium(tissue, psi, vary) · soaked(tissue, psi, secs, { diameter, vary }) · froth(contents, secs)
+ *   equilibrium(tissue, psi, vary) · soaked(tissue, psi, secs, { diameter, vary }) · froth(contents, secs) ·
+ *   dissolution(contents, k)
  *                                       the pure pieces the entries are made of, exported for checks
  *
  * A RULE
@@ -36,10 +40,12 @@
  *                            set stays when it leaves. Without: the props held at onset, for as long
  *                            as the rule runs
  *   particles                { appear(k), spread(k) }: how the solids it makes show as pieces
-  *   why                      the science
+ *   fx                       effect presets (SHOWS) lab/rule-fx.js draws on the container while it runs
+ *   declared                 true: written by a generated spec, a claim nothing here checks
+ *   why                      the science
  *   needs, makes             what it takes and what it gives, in words: the generated reference
  *                            (tools/lab-reference.js) prints them for the model writing a spec */
-import { SUBSTANCES, substance, layers, has, liquidML, waterPotential, TISSUES } from './substances.js';
+import { SOLUTES, substance, solutionKey, layers, has, liquidML, waterPotential, TISSUES, ROOM_C } from './substances.js';
 
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const smooth = (k) => { k = clamp(k); return k < 0.5 ? 4 * k * k * k : 1 - (2 - 2 * k) ** 3 / 2; };   // core/math.js's Ease.inOut
@@ -161,9 +167,66 @@ export function tissueVary(id) {
 }
 const TAU_REF = TISSUES.potato.tau;   // a 1 cm potato core: what a lapse with no secs waits for
 
+/* ---------- dissolving: a powder into its solution ---------- */
+
+const SOLN = /^([a-z]+)-(\d*\.?\d+)M$/;
+const solutionOf = (key) => { const m = SOLN.exec(key); return m && SOLUTES[m[1]] ? { solute: m[1], M: +m[2] } : null; };
+
+/** At progress k: the share k of each powder that dissolves (substances.js `dissolves`) gone into
+ *  the container's water and any solution of its own solute already there, as one solution at the
+ *  molarity they make. Molarity is mol per litre of solution, and the solution's volume comes from
+ *  its mass and density (SOLUTES density), so 13.7 g of sucrose in 100 mL of water is 0.37 M, not
+ *  0.40: sucrose adds volume. No more dissolves than the water's solubility limit (sat, mol/kg); the
+ *  rest stays solid. Two solutes in one container split the water by their moles, each its own
+ *  solution, which osmolarity() sums. test: true answers only whether any would dissolve. */
+export function dissolution(contents, k, test = false) {
+  const out = {}, c = contents || {}, pos = (v) => v > 1e-9;
+  const want = new Map();   // solute → { powders: [[key, mL]], n: mol at full progress }
+  for (const [s, v] of Object.entries(c)) {
+    const d = pos(v) && substance(s), S = d && d.dissolves && SOLUTES[d.dissolves];
+    if (!S) continue;
+    const w = want.get(d.dissolves) || { powders: [], n: 0 };
+    w.powders.push([s, v]); w.n += (v * d.density) / S.mw;
+    want.set(d.dissolves, w);
+  }
+  if (!want.size) return test ? false : out;
+  const water = pos(c.water) ? c.water : 0, nAll = [...want.values()].reduce((a, w) => a + w.n, 0);
+  for (const [solute, w] of want) {
+    const S = SOLUTES[solute], W = (water * w.n) / nAll;   // its share of the water, mL = g
+    let n = 0, g = W, kg = W / 1000;   // mol, grams of solution, kg of water
+    const had = Object.entries(c).filter(([key, v]) => pos(v) && solutionOf(key)?.solute === solute);
+    for (const [key, v] of had) {
+      const ni = (v * solutionOf(key).M) / 1000, gi = v * substance(key).density;
+      n += ni; g += gi; kg += (gi - ni * S.mw) / 1000;
+    }
+    if (!(g > 0)) continue;
+    const gPowder = w.powders.reduce((a, [s, v]) => a + v * substance(s).density, 0) * k;
+    const nAdd = Math.min(gPowder / S.mw, Math.max(0, S.sat * kg - n));
+    if (!(nAdd > 0)) continue;
+    if (test) return true;
+    const share = (nAdd * S.mw) / gPowder;   // of the powder's k-portion, what goes in
+    n += nAdd; g += nAdd * S.mw;
+    // M = n / V with V = g / (0.998 + a M) mL, solved for M
+    const key = solutionKey(solute, (998 * n) / (g - 1000 * n * S.density));
+    if (!(solutionOf(key).M > 0)) continue;   // too little yet to name
+    if (W > 0) addTo(out, { water: -W });
+    for (const [h, v] of had) addTo(out, { [h]: -v });
+    for (const [s, v] of w.powders) addTo(out, { [s]: -v * k * share });
+    addTo(out, { [key]: (1000 * n) / solutionOf(key).M });   // mL at the key's own (rounded) molarity, so it holds n mol
+  }
+  return test ? false : out;
+}
+
 /* ---------- the table ---------- */
 
 export const RULES = {
+  dissolve: {
+    needs: 'a powder that dissolves (table salt, sucrose crystals) scooped into water', makes: 'a clear solution at the molarity its grams and the water make (salt is nacl-<M>M, sucrose sucrose-<M>M), which the osmosis rule reads like a poured one',
+    inputs: (c) => dissolution(c, 1, true),
+    secs: 60,
+    product: (c, k) => dissolution(c, k),
+    why: 'water molecules pull ions or sugar molecules off the crystal surface and surround them; stirred, a few grams of table salt or sugar are gone in about a minute. Molarity is moles (grams over the molar mass: 58.44 g/mol for NaCl, 342.3 for sucrose) per litre of the solution made',
+  },
   mash: {
     needs: 'a prop that becomes contents (a strawberry) in the container, then the container squished (play squish)', makes: 'the prop\'s contents (pulp and juice)',
     on: ['squish'],
@@ -233,6 +296,70 @@ export const RULES = {
     why: 'light excites photosystem II, which splits water and passes electrons down the transport chain; DPIP takes them in place of NADP⁺ (the Hill reaction) and turns from blue to colourless as it is reduced. Boiled chloroplasts\' photosystems are denatured and pass no electrons, and in the dark nothing excites them, so DPIP stays blue',
   },
 };
+
+/* ---------- declared rules: a generated spec's own reactions ---------- */
+
+/** Effect presets a declared rule shows, and how. Those that follow from contents need only the
+ *  product's own properties; lab/rule-fx.js draws the rest on the container while the rule runs,
+ *  and foam sets a container's foam or froth where it has one. */
+export const SHOWS = {
+  colour: 'the liquid turns the colour of what it makes (give the product a color and tint)',
+  layers: 'what it makes floats or sinks as its own layer (give the product its own blend group and density)',
+  dissolving: 'a solid it uses goes into what it makes, a liquid',
+  precipitate: 'grains of what it makes, a solid, settle to the bottom',
+  bubbles: 'bubbles rise through the liquid while it runs',
+  gas: 'bubbles rise and wisps leave the top while it runs',
+  foam: 'foam stands on the liquid, in a container that shows foam (a test tube, a bag)',
+  glow: 'the liquid glows, fading as it finishes',
+  warming: 'a haze of warmth rises off the top while it runs',
+};
+/** Conditions a declared rule may name in `if`: the container state it reads, and what passes.
+ *  temp reads a container's temperature, room temperature when nothing sets one. */
+export const IF = {
+  light: { state: 'lit', is: 'true: runs only while lit', test: () => (v) => !!v },
+  heat: { state: 'heated', is: 'true: runs only while heated', test: () => (v) => !!v },
+  temp: { state: 'temp', is: '{ min, max } °C: runs only in that range (room temperature, 22 °C, unless something sets one)', test: ({ min = -Infinity, max = Infinity } = {}) => (v) => (v ?? ROOM_C) >= min && (v ?? ROOM_C) <= max },
+};
+const known = (key) => { try { substance(key); return true; } catch { return false; } };
+
+/** A generated spec's rules as table entries, run by the reactor like RULES:
+ *    { id, when: [substance or property, ...], if: { light, heat, temp }, secs,
+ *      makes: 'substance' | { substance: share }, keeps: [when entries it does not use up], shows: [SHOWS keys] }
+ *  It runs where every `when` is present (a substance key, or a property something present has),
+ *  over `secs` real seconds (60). The substances it uses (every `when` that is a substance, less
+ *  `keeps`) turn into `makes`, volume for volume, split by share. Declare the spec's substances
+ *  (substances.js declare) first. */
+export function declaredRules(list = []) {
+  const out = {};
+  for (const d of list || []) {
+    if (!d || !d.id || RULES[d.id] || !Array.isArray(d.when) || !d.when.length) continue;
+    const when = d.when.slice(), keeps = d.keeps || [];
+    const uses = when.filter((w) => known(w) && !keeps.includes(w));
+    const makes = typeof d.makes === 'string' ? { [d.makes]: 1 } : d.makes && typeof d.makes === 'object' ? d.makes : {};
+    const total = Object.values(makes).reduce((a, v) => a + (v > 0 ? v : 0), 0);
+    const rule = {
+      declared: true, fx: (d.shows || []).filter((x) => SHOWS[x]),
+      needs: when.join(' and '), makes: Object.keys(makes).join(', ') || 'nothing (an effect only)',
+      inputs: (c) => when.every((w) => (known(w) ? (c[w] || 0) > 1e-9 : has(c, w))),
+      secs: d.secs > 0 ? d.secs : 60,
+      why: 'student-defined: a reaction the lab declared, which nothing in the library checks',
+    };
+    if (d.if) rule.conditions = Object.fromEntries(Object.entries(d.if).filter(([k]) => IF[k]).map(([k, v]) => [IF[k].state, IF[k].test(v)]));
+    if (uses.length && total > 0) rule.product = (c, k) => {
+      const delta = {};
+      let mL = 0;
+      for (const s of uses) { const v = c[s] || 0; if (!(v > 0)) continue; delta[s] = -v * k; if (substance(s).phase !== 'solute') mL += v * k; }
+      for (const [s, share] of Object.entries(makes)) if (share > 0) delta[s] = (delta[s] || 0) + (mL * share) / total;
+      return delta;
+    };
+    if (rule.fx.includes('foam')) rule.state = (k, { box }) => ({ box: { foam: k, froth: 0.5 * k * liquidML(box?.contents) } });   // a head half the liquid's volume: the student's claim, unscaled
+    out[d.id] = rule;
+  }
+  return out;
+}
+
+/** The table a bench runs: the library's rules, then its spec's own. */
+export const rulesFor = (spec) => (spec && Array.isArray(spec.rules) && spec.rules.length ? { ...RULES, ...declaredRules(spec.rules) } : RULES);
 
 /* ---------- the reactor ---------- */
 
