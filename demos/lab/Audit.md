@@ -23,6 +23,8 @@ Each gap below belongs to one. The principle is what the library holds once the 
 | K | Reference wording steers the model | The reference never uses a word it does not want copied, and says what is not modelled. |
 | L | Drawn diverges from measured | A scale tool reads what is drawn under it, or the exaggeration is labelled. |
 | M | Text types numbers the runtime owns | A number in generated text is checked against the spec or written by the runtime. |
+| N | Ledger and reactor break on combinations no lab tried | Amounts never go negative, every unit converts, and a rule can start whenever its inputs and conditions are met. |
+| O | Verb poses assume one prop shape | A pose is a function of both props' boxes and what holds them, checked on the smallest and largest. |
 
 ## Open gaps
 
@@ -50,3 +52,20 @@ Each gap below belongs to one. The principle is what the library holds once the 
 - dpip is marked unavailable: lamps have no state its rule can read. *A lamp prop with `lit` state.*
 - Maker options are checked only for makers that destructure them: the 36 that pass the rest on (`...o`: reagentbottle, jar) take any key unwarned.
 - Declared rules may name `if: { light | heat }`, but nothing on a generated bench sets `lit` or `heated`: such a rule never runs (the validator warns). Same root as dpip.
+
+### N. Ledger and reactor (`tools/fuzz-substances.mjs`; repros from the substance bench)
+- **A pour larger than its source drives it negative** (`addFlow` in spec.js, copied in `gen/replay.js`: `mL / liquidML` uncapped). 10 mL buffer in b1, pour 25 mL b1 to b0: b1 holds -15 mL. 119 of 1006 sessions. (seen)
+- **dpip's `lit` always reads undefined in a spec lab**: onsets are fixed at `rx.occurrences()` before the state reader is defined. Lamp on, chloroplasts and dpip, wait 1800 s: no change. (seen)
+- **A lapse with no seconds cannot size itself while lysis runs and precipitate waits on it**: the done-time search reads the lapse's own length. spec.js throws; `gen/replay.js` overflows the stack (no guard). *Compare in real seconds.* (seen)
+- **dna-fibres weigh 30 µg as 51 g**: the balance takes amount x density, and the amount is µg. (seen)
+- **A core in a cup or reagent bottle is not held**, so osmosis never starts; a beaker works. (seen)
+- **`transfer`'s `substance` is refused by the validator**, yet spec.js uses it to bring a substance in from off the bench: a generated lab can add only water from stock. (seen)
+
+### O. Verb poses (`tools/verb-sheet.js`)
+- **pour**: an upright source taller than `at` (2.6 cm over the mouth) sinks through its target before tipping; spec.js passes no `clear`. Pour opens the source but not a stoppered target (erlenmeyer50). (seen)
+- **dip**: `quat` defaults to the start pose, so a tool lying on the bench goes in flat through the walls; `back` defaults to false, so every dip ends hovering. (seen)
+- **lid**: on v2 openable props it does nothing (no `v.plays`, so the replay overwrites `setOpen`); on v1 props the cap floats above the vessel with no set-down. (seen)
+- **discard**: no `within`/`len` from spec.js, so long props land across the bin; a prop parented to a rack reads world points in parent space and falls beside it. (seen)
+- **move**: arc 0 by default, so props slide through tiles and racks; a rack has no top/floor/mouth, so a move to `rack.hole2` lands beside the rack. (seen)
+- **scoop**: the handle follows the scoop's +x through the receiver beside the jar; the bowl digs at the rim. `library.json` lets a model scoop into a non-container (erlenmeyer, watch glass), which throws at build. (seen)
+- **spin** pivots on the origin (the base), not `anchors.center`. **attach** jumps (dur 0.01) and grips the base, not the neck. **stir**'s radius and lean are not clamped to narrow vessels. **align** sinks into a rack's top plate and hides a core's zero under it. **cut** uses scissors closed, and the trimmed piece vanishes. (seen)
