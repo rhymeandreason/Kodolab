@@ -59,16 +59,63 @@ export function makeWorkMat(mat, { w = 34, d = 26, color = 0xc6d8cc } = {}) {
   return { group: g, anchors: {} };
 }
 
-export function makePaperTowel(mat, { w = 17, d = 14 } = {}) {
-  const c = makeCanvas(256, 256); const x = c.getContext('2d');
-  x.fillStyle = '#fbfbf8'; x.fillRect(0, 0, 256, 256);
-  x.fillStyle = 'rgba(160,160,150,0.18)';
-  for (let y = 8; y < 256; y += 16) for (let px = (y / 16) % 2 ? 8 : 0; px < 256; px += 16) { x.beginPath(); x.arc(px, y, 2.2, 0, 7); x.fill(); }
-  const t = canvasTex(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 3);
-  const m = mesh(new THREE.BoxGeometry(w, 0.06, d), mat.make.standard({ map: t, roughness: 1 }), { cast: false });
-  m.position.y = 0.03;
+/** Folded-open paper towel: quilted emboss (bump map), fibre mottling, a centre fold
+ * crease along z, and ragged perforation tears on the two short (x) ends. */
+export function makePaperTowel(mat, { w = 17, d = 14, seed = 7 } = {}) {
+  const r = seeded(seed), R = (a, b) => a + (b - a) * r();
+  const N = 256, cell = 32;
+  const col = makeCanvas(N, N), cx = col.getContext('2d');
+  const bmp = makeCanvas(N, N), bx = bmp.getContext('2d');
+  cx.fillStyle = '#e4d6bd'; cx.fillRect(0, 0, N, N);
+  for (let i = 0; i < 2600; i++) {
+    cx.strokeStyle = r() < 0.5 ? 'rgba(245,235,215,0.45)' : 'rgba(140,115,80,0.2)';
+    cx.lineWidth = R(0.4, 1); const x0 = R(0, N), y0 = R(0, N), a = R(0, 7), l = R(2, 7);
+    cx.beginPath(); cx.moveTo(x0, y0); cx.lineTo(x0 + Math.cos(a) * l, y0 + Math.sin(a) * l); cx.stroke();
+  }
+  for (let i = 0; i < 90; i++) {
+    cx.fillStyle = `rgba(${r() < 0.7 ? '90,70,45' : '60,70,90'},${R(0.25, 0.5)})`;
+    cx.beginPath(); cx.arc(R(0, N), R(0, N), R(0.4, 1.1), 0, 7); cx.fill();
+  }
+  bx.fillStyle = '#555'; bx.fillRect(0, 0, N, N);
+  for (let y = -cell; y <= N + cell; y += cell / 2) for (let x = -cell; x <= N + cell; x += cell) {
+    const px = x + ((y / (cell / 2)) % 2 ? cell / 2 : 0);
+    const gr = bx.createRadialGradient(px, y, 0, px, y, cell * 0.42);
+    gr.addColorStop(0, '#fff'); gr.addColorStop(1, 'rgba(85,85,85,0)');
+    bx.fillStyle = gr; bx.beginPath(); bx.arc(px, y, cell * 0.42, 0, 7); bx.fill();
+  }
+  // Valleys between the quilted pillows: the emboss has to read at bench distance, where a bump map alone washes out.
+  cx.strokeStyle = 'rgba(120,95,60,0.16)'; cx.lineWidth = 2.2;
+  for (let k = -N; k <= 2 * N; k += cell) {
+    cx.beginPath(); cx.moveTo(k, 0); cx.lineTo(k + N, N); cx.stroke();
+    cx.beginPath(); cx.moveTo(k, 0); cx.lineTo(k - N, N); cx.stroke();
+  }
+  bx.globalAlpha = 0.25;
+  for (let i = 0; i < 4000; i++) { bx.fillStyle = r() < 0.5 ? '#000' : '#fff'; bx.fillRect(R(0, N), R(0, N), 1, 1); }
+  const rep = [w / 4, d / 4];
+  const map = canvasTex(col), bump = canvasTex(bmp);
+  bump.colorSpace = THREE.NoColorSpace;
+  [map, bump].forEach((t) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep[0], rep[1]); });
+
+  const sx = 60, sz = 48;
+  const geo = new THREE.PlaneGeometry(w, d, sx, sz); geo.rotateX(-Math.PI / 2);
+  const pos = geo.attributes.position, tear = [];
+  for (let j = 0; j <= sz; j++) tear.push([R(-0.35, 0.15), R(-0.15, 0.35)]);
+  for (let i = 0; i < pos.count; i++) {
+    let x = pos.getX(i); const z = pos.getZ(i), j = Math.round((z / d + 0.5) * sz);
+    if (Math.abs(x - w / 2) < 1e-4) x += tear[j][0];
+    if (Math.abs(x + w / 2) < 1e-4) x += tear[j][1];
+    const crease = 0.18 * Math.exp(-((z / 0.5) ** 2));
+    const lift = 0.05 * Math.sin(x * 0.7 + z * 0.4) * Math.sin(z * 0.9) + 0.06;
+    const curl = 0.25 * Math.max(0, Math.abs(x) / (w / 2) - 0.8) ** 2 * 25;
+    pos.setXYZ(i, x, Math.max(0.02, lift + crease + curl * 0.04), z);
+  }
+  geo.computeVertexNormals();
+  const m = mesh(geo, mat.make.standard({
+    map, bumpMap: bump, bumpScale: 1.2, roughness: 1, side: THREE.DoubleSide,
+  }), { cast: false });
+  m.receiveShadow = true;
   const g = new THREE.Group(); g.add(m);
-  return { group: g, anchors: { top: V3(0, 0.06, 0) } };
+  return { group: g, anchors: { top: V3(0, 0.08, 0) } };
 }
 
 /** Shallow sky-blue plastic tray. anchors top (rim height, centre), floor. */
