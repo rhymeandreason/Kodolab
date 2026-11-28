@@ -7,6 +7,7 @@
  *   tapeLabel  strip of lab tape: coloured tab, title, optional subtitle (beakers, cups)
  *   bandLabel  white label with colour bands top and bottom (reagent jars and bottles)
  *   cardLabel  rounded white card with big ink text (consumer bottles)
+ *   markerTape masking tape wrapped all the way round, written on in marker (test tubes)
  *
  * Text that would overflow is shrunk to fit the width.
  */
@@ -73,4 +74,30 @@ export function cardLabel(c, w, h, { title, line, ink = '#15803d' } = {}) {
   c.fillStyle = ink;
   titles.forEach((t, i) => fitText(c, t, w / 2, h * (titles.length > 1 ? 0.36 + i * 0.22 : 0.45), h * 0.185, 800, w * 0.88));
   if (line) { c.fillStyle = '#64748b'; fitText(c, line, w / 2, h * 0.8, h * 0.08, 600, w * 0.88); }
+}
+
+/** Masking tape wrapped once round a narrow vessel, written on in marker. The canvas is the whole
+ *  wrap, so the writing sits in its middle `face` (the share of the round that faces the viewer),
+ *  broken onto a second line when one will not fit. */
+export function markerTape(c, w, h, text, { ink = '#1d2b4f', tape = '#efe4c4', face = 0.3 } = {}) {
+  c.clearRect(0, 0, w, h);
+  c.fillStyle = tape; c.fillRect(0, 2, w, h - 4);
+  c.fillStyle = 'rgba(120, 100, 60, 0.18)';   // the crepe of the paper, and its torn overlap at the back
+  for (let x = 0; x < w; x += 7) c.fillRect(x, 2, 1, h - 4);
+  c.fillRect(0, 2, w, 3); c.fillRect(0, h - 5, w, 3);
+  c.fillStyle = 'rgba(120, 100, 60, 0.35)'; c.fillRect(w - 10, 2, 4, h - 4);
+  const maxW = w * face, words = String(text || '').split(/\s+/).filter(Boolean);
+  c.fillStyle = ink; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.font = `700 ${h * 0.5}px ${FONT}`;
+  let lines = [words.join(' ')];
+  if (words.length > 1 && c.measureText(lines[0]).width > maxW) {
+    let best = null;
+    for (let k = 1; k < words.length; k++) {
+      const a = words.slice(0, k).join(' '), b = words.slice(k).join(' '), m = Math.max(c.measureText(a).width, c.measureText(b).width);
+      if (!best || m < best.m) best = { m, l: [a, b] };
+    }
+    lines = best.l;
+  }
+  const size = h * (lines.length > 1 ? 0.36 : 0.5);
+  lines.forEach((l, i) => fitText(c, l, w / 2, h * (lines.length > 1 ? 0.3 + i * 0.4 : 0.5), size, 700, maxW));
 }
