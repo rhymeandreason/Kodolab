@@ -17,7 +17,7 @@ export const FIELDS = {
   theme: 'optional accent: green, teal, sky, blue, indigo, violet, rose or orange',
   views: 'optional cameras { key: { t: [x,y,z] target, p: [x,y,z] position } }, cm. Default: one overview of the whole bench',
   start: 'optional view key the page opens on',
-  props: '[{ id, prop, opts, at, ry, rot, scale, in, seat, contents, of }], built in order. id: your name for it (letters, digits, _), what acts, text.objects and points use. prop: a catalog key. opts: the maker\'s options (text it prints: "@props.key" reads text.props.key). at: a point, where it stands. ry: degrees about the vertical; rot: [x, y, z] degrees. scale: a factor. in: an earlier prop id it sits inside, at a local [x, y, z] (none: the origin of the host). seat: "id.anchor", resting on an earlier prop\'s anchor. contents: { substance: amount } a container starts with (mL; µg for a solute). of: a container whose rule product this prop shows (DNA precipitate of the tube). The bench is added if you leave it out',
+  props: '[{ id, prop, opts, at, ry, rot, scale, in, seat, contents, of }], built in order. id: your name for it (letters, digits, _), what acts, text.objects and points use. prop: a catalog key. opts: the maker\'s options (text it prints: "@props.key" reads text.props.key). at: optional, a point, where it stands: rough is fine, and a prop with none goes where the lab reads, left to right by first use, like containers in a row by their contents; the page keeps your places that are clear and moves only what collides. ry: degrees about the vertical; rot: [x, y, z] degrees. scale: a factor. in: an earlier prop id it sits inside, at a local [x, y, z] (none: the origin of the host). seat: "id.anchor", resting on an earlier prop\'s anchor. contents: { substance: amount } a container starts with (mL; µg for a solute). of: a container whose rule product this prop shows (DNA precipitate of the tube). The bench is added if you leave it out',
   steps: '[{ id, acts, view, why }] in order. id: the key of its words in text.steps. acts: what happens, in order, each { id, verb, args }. view: a view key, else the camera frames what the acts touch. why: false for no note',
   phases: '[{ key, steps: [step ids] }]: the procedure list\'s groups, in order; every step in exactly one. Words in text.phases',
   complete: 'optional { icon }: a Phosphor icon name (ph-flask) for the last toast',
@@ -33,7 +33,7 @@ export const DENIED = {
   act: { len: 'a clock number', start: 'a clock number', span: 'a clock number', delay: 'a clock number', lead: 'a clock number', trail: 'a clock number', dur: 'a clock number', durs: 'clock numbers', flow: 'a clock number', hold: 'a clock number', fade: 'a clock number', name: 'the act\'s id is its name', ease: 'motion curves are the library\'s' },
 };
 
-export const POINT = 'A point is [x, y, z] in cm on the bench (y up, the bench top at 0, the camera looks from +z); "id", a prop\'s origin; "id.anchor", one of its anchors; or { at: "id" | "id.anchor", add: [dx, dy, dz], level: f, rest: dy, ry, rot }. level: y at that fraction of the prop\'s liquid height; rest: y where the moved prop rests on the bench, plus dy; ry or rot (degrees) also turn a moved prop. A move to a container\'s anchor (tube.top, bag.floor) puts the prop inside it';
+export const POINT = 'A point is [x, y, z] in cm on the bench (y up, the bench top at 0, the camera looks from +z); "id", a prop\'s origin; "id.anchor", one of its anchors; or { at: "id" | "id.anchor", add: [dx, dy, dz], level: f, rest: dy, ry, rot }. level: y at that fraction of the prop\'s liquid height; rest: y where the moved prop rests on the bench, plus dy; ry or rot (degrees) also turn a moved prop. A move to a container\'s anchor (tube.floor, bag.floor) puts the prop inside it, and one to a surface (tile.top, balance.pan, a bench point) sets it down there: either way it lands by the middle of its base, inside the wall or on the surface, clear of what is already there, so the point can be rough';
 
 export const TEXT = {
   title: 'the lab\'s name',
@@ -83,7 +83,8 @@ export function toSpec(g) {
     };
   });
   const views = g.views && Object.keys(g.views).length ? g.views : DEFAULT_VIEWS;
-  return { ...g, views, start: g.start && views[g.start] ? g.start : Object.keys(views)[0], props, steps };
+  // the bench lays itself out (lab/layout.js); layout.at is a student's own { id: [x, z] }
+  return { ...g, layout: { at: {}, ...(g.layout || {}) }, views, start: g.start && views[g.start] ? g.start : Object.keys(views)[0], props, steps };
 }
 
 /* ---------- checks ---------- */
@@ -100,6 +101,7 @@ export function check(spec, text, lib) {
   if (!isObj(text)) { err('text', 'must be an object'); text = {}; }
 
   for (const k of Object.keys(spec)) {
+    if (k === 'layout') { if (!isObj(spec.layout) || (spec.layout.at != null && !(isObj(spec.layout.at) && Object.values(spec.layout.at).every((v) => Array.isArray(v) && v.length === 2 && v.every(Number.isFinite))))) err('spec.layout', 'a student\'s layout is { at: { propId: [x, z] } }'); continue; }   // written by a layout editor, not the model
     if (DENIED.spec[k]) err(`spec.${k}`, `not allowed in a generated lab: ${DENIED.spec[k]}`);
     else if (!FIELDS[k]) err(`spec.${k}`, `unknown field; a spec has ${Object.keys(FIELDS).join(', ')}`);
   }

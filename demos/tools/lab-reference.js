@@ -77,6 +77,9 @@ async function harvest(port) {
         props[it.key] = {
           name: it.name, group: it.group, desc: it.desc || '', variant: !!maker[2] && maker[1].toLowerCase() !== it.key.toLowerCase(),
           caps, anchors: Object.keys(p.anchors || {}),
+          // its box as built, cm, for lab/layout.js run with no browser (check-lab.mjs); radius: a container's inner one
+          box: (() => { const b = new THREE.Box3().setFromObject(p.group); return b.isEmpty() ? null : [b.min.x, b.min.y, b.min.z, b.max.x, b.max.y, b.max.z].map((v) => +v.toFixed(2)); })(),
+          ...(typeof p.radius === 'number' && p.state && p.state.contents ? { radius: +p.radius.toFixed(3) } : {}),
           container: !!(p.state && p.state.contents), capacity,
           ...(p.measures ? { measures: Object.fromEntries(Object.entries(p.measures).map(([k, m]) => [k, m.is])) } : {}),
           ...(p.reads ? { reads: { is: p.reads.is, unit: p.reads.unit } } : {}),
@@ -177,7 +180,7 @@ function render(H, schema) {
   add('- **No timing.** Every act takes its verb\'s or clip\'s own seconds; Watch, the camera and captions are derived. Never write durations, start times or clock numbers. A wait the protocol needs (a minute of mixing, five minutes for a precipitate) is a `lapse` act on the container, and the rules size it.');
   add('- **Real units.** Positions in cm on the bench (y up, the bench top at y = 0; x left to right, about -40 to 40; z toward the camera, about -20 to 20). Amounts in mL (µg for a solute). Rotations in degrees.');
   add('- **One caption per step at least**, in `text.steps.<id>.captions`, keyed by the act it starts with: `"actId"` from the act\'s start, `"actId.stage"` from a stage of its verb (the stages are listed below). Captions are instructions in words a student would follow at the bench, with technique words (gently, slowly, down the side); `{ "text", "note" }` adds a smaller second line.');
-  add('- **Layout can be rough.** Space props 6 to 15 cm apart along x, the first step\'s props on the left. The student moves them later.');
+  add('- **Layout is optional.** Leave `at` out and the page lays the bench out in the order the procedure uses it, like containers in a row by their contents; a rough `at` is kept where it is clear and moved only if it collides. Samples moved into or onto something land inside it on their own. The student moves things later.');
   add('- **Every step\'s first act names the prop the student clicks**, and that prop needs an entry in `text.objects`.');
   add('- **Measure, never type a measured number.** `align` a ruler to a prop the catalog marks `measures:` and `read` the ruler; or `read` an instrument marked `reads`. `record` writes the last reading into `spec.table`, and a derived column (percent change) computes itself. Readings follow the rules: a core that took up water weighs more.');
   add('- **Only what is listed exists**: catalog keys, verbs, substances, anchors, clips. A substance with no rule that uses it is coloured liquid and nothing more. When the request needs a reagent or a reaction the library lacks, still write the lab it asks for: the prop that would hold the reagent (its catalog name or label says what it is) with `water` as contents, and captions that say what the student would see.', '');
@@ -265,7 +268,7 @@ function render(H, schema) {
 /** The slice of the harvest the validator reads. */
 function library(H) {
   return {
-    props: Object.fromEntries(Object.entries(H.props).map(([k, p]) => [k, { name: p.name, caps: p.caps, anchors: p.anchors, clips: p.clips, container: p.container, capacity: p.capacity, ...(p.measures ? { measures: p.measures } : {}), ...(p.reads ? { reads: p.reads } : {}), ...(p.powder ? { powder: p.powder } : {}) }])),
+    props: Object.fromEntries(Object.entries(H.props).map(([k, p]) => [k, { name: p.name, caps: p.caps, anchors: p.anchors, clips: p.clips, container: p.container, capacity: p.capacity, ...(p.measures ? { measures: p.measures } : {}), ...(p.reads ? { reads: p.reads } : {}), ...(p.powder ? { powder: p.powder } : {}), box: p.box, ...(p.radius != null ? { radius: p.radius } : {}) }])),
     verbs: Object.fromEntries(Object.entries(H.verbs).map(([k, v]) => [k, { roles: v.roles, opts: v.opts, stages: v.stages }])),
     substances: Object.fromEntries(Object.entries(H.substances).map(([k, s]) => [k, { name: s.name, phase: s.phase, ...(s.powder ? { powder: true, density: s.density } : {}) }])),
     solutes: H.solutes,

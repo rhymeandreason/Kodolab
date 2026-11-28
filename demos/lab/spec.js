@@ -154,7 +154,14 @@
  * (its minY) plus dy. As a verb's `to`, ry or rot also turns it (rest with neither sets it down
  * the way it was made), and live: true reads it on every
  * pose instead of once at build (a target that moves). A move whose `to` is a container's anchor
- * puts the prop inside it.
+ * puts the prop inside it. A move to a bare anchor of a prop that holds things (or a bore's `to`)
+ * lands the prop by the centre of its base, inside the wall or on the surface, clear of what is
+ * there (layout.js land); in a generated spec every move and bore point lands so.
+ *
+ * LAYOUT: a spec with `layout` (a generated one: schema.js toSpec) has its bench props placed by
+ * layout.js: places that are clear kept, the rest in reading order; layout.at ({ id: [x, z] }) is a
+ * student's own and wins. B.layout is where each went. One that waits (a lapse) and has no timer
+ * or stopwatch gets a timer; either shows the card's lapse clock (measure.js timerReading).
  *
  * TIME: the clock's unit is a second unless overrides say otherwise. Rules run in real seconds,
  * B.real(t): each step's runs and clicks say how many seconds a stretch of clock plays over, and a
@@ -220,9 +227,10 @@ import * as LAB from './lab.js';
 import { PROPS as CATALOG } from './props/catalog.js';
 import { levelFromScene } from './scene-level.js';
 import { substance, liquidML, layerColor, scoopOf } from './substances.js';
-import { alignPose, fillTable, round } from './measure.js';
+import { alignPose, fillTable, round, lapseSecs, timerReading } from './measure.js';
 import { reactor } from './rules.js';
 import { defaultCaptions } from './captions.js';
+import { layout, land, benchItems, withTimer, TIMERS, BENCH } from './layout.js';
 
 const { clamp, lerp, ph, win, Ease, anim, newSession, disposeTree, toast, isInstant, fmt, T,
   createStage, createMaterials, createInteraction, createLesson, createFollowCam, cueAt, createZoom,
@@ -248,6 +256,7 @@ export const VOCAB = { verbs: Object.keys(VERBS), defaults: { pour: { open: true
 /* ---------- values ---------- */
 
 const vec = (a) => (a && a.isVector3 ? a.clone() : new THREE.Vector3(...a));
+const UP = new THREE.Vector3(0, 1, 0), V0 = new THREE.Vector3();
 const euler = (r) => new THREE.Quaternion().setFromEuler(new THREE.Euler(...r));
 const linHex = (c) => (typeof c === 'string' ? new THREE.Color(c).convertSRGBToLinear().getHex() : c);
 const linColor = (c) => (typeof c === 'string' ? new THREE.Color(c).convertSRGBToLinear() : new THREE.Color(c));
@@ -356,6 +365,7 @@ const AFTER = 1e-6;   // just past a flow's start, where its first drop has move
 /** Build the bench a spec describes under root. pose(t) whenever t changes; tick(t, time) every
  *  frame (it poses first if t moved). */
 export function buildBench(spec, mat, root, local = {}) {
+  spec = withTimer(spec);
   const props = {};
   const objOf = (id) => { const p = props[id]; if (!p) throw new Error(`spec: no prop '${id}'`); return p; };
   const space = (p) => p.inner || p.group;
@@ -379,6 +389,44 @@ export function buildBench(spec, mat, root, local = {}) {
   const turnOf = (ref) => (ref && ref.rot ? euler(ref.rot) : ref && ref.ry != null ? euler([0, ref.ry, 0]) : ref && ref.rest != null ? new THREE.Quaternion() : null);
   const levelY = (p, f) => (p.levelY ? p.levelY(f) : p.liquid.yAt(f * p.liquid.max));
   const idOf = (ref) => (typeof ref === 'string' ? ref : ref && typeof ref.at === 'string' ? ref.at : null)?.split('.')[0];
+
+  /** obj's meshes bounded in frame's space; riders: also the props resting on or in it. */
+  const boxIn = (obj, frame = obj, riders = false) => {
+    obj.updateWorldMatrix(true, true);
+    const inv = frame.matrixWorld.clone().invert(), b = new THREE.Box3(), tb = new THREE.Box3(), m = new THREE.Matrix4();
+    const walk = (o) => {
+      if (o !== obj && o.userData.prop && !riders) return;
+      if (o.isMesh && !o.isInstancedMesh && o.geometry) {
+        o.geometry.computeBoundingBox();
+        b.union(tb.copy(o.geometry.boundingBox).applyMatrix4(m.multiplyMatrices(inv, o.matrixWorld)));
+      }
+      o.children.forEach(walk);
+    };
+    walk(obj);
+    return b;
+  };
+  /** A generated bench: the props standing on it placed by layout.js, a student's spec.layout.at
+   *  ({ id: [x, z] }) over all. → { id: [x, y, z] }, B.layout. */
+  function arrange() {
+    const items = benchItems(spec, {
+      footprint: (d) => {   // about its origin, with what rests on or in it
+        const g = props[d.id]?.group;
+        if (!g || g.parent !== root) return null;
+        const b = boxIn(g, root, true);
+        return [b.min.x - g.position.x, b.min.z - g.position.z, b.max.x - g.position.x, b.max.z - g.position.z];
+      },
+      holds: (d) => isBox(props[d.id]),
+    });
+    const pos = layout(items), out = {};
+    for (const it of items) for (const id of [it.id, ...it.riders]) {   // what stands in it moves as it does
+      const g = props[id].group, h = props[it.id].group, dx = pos[it.id][0] - h.position.x, dz = pos[it.id][1] - h.position.z;
+      if (id !== it.id) { g.position.x += dx; g.position.z += dz; }
+      out[id] = [g.position.x + (id === it.id ? dx : 0), g.position.y, g.position.z + (id === it.id ? dz : 0)];
+    }
+    for (const it of items) { const g = props[it.id].group; g.position.x = pos[it.id][0]; g.position.z = pos[it.id][1]; }
+    root.updateMatrixWorld(true);
+    return out;
+  }
 
   const bornOn = new Map();   // a prop → the prop it was placed on or in
   const starts = new Map();   // v1 liquid → the mL its prop's `mL` starts it with
@@ -433,6 +481,7 @@ export function buildBench(spec, mat, root, local = {}) {
   }
   for (const [p, of] of showsOf) showsOf.set(p, objOf(of));
   root.updateMatrixWorld(true);
+  const placed = spec.layout ? arrange() : {};
   const v2 = Object.values(props).filter((p) => p && p.set && p.state);
   const born = new Map(v2.map((p) => [p, JSON.parse(JSON.stringify(p.state))]));   // each prop's state before any act
   const ownerOf = new Map();   // liquid → its v2 container
@@ -680,7 +729,7 @@ export function buildBench(spec, mat, root, local = {}) {
   const weighing = (p) => !!p?.behaviours?.includes('weighs');
   const holdsSample = (p) => isBox(p) || !!p?.anchors?.floor;
   const homeOf = new Map(), sampleOn = new Map(), vesselOn = new Map();   // prop → its last place off a balance; balance → its sample; vessel → the balance it stands on
-  for (const d of spec.props) if (d.at != null) homeOf.set(d.id, d.at);
+  for (const d of spec.props) { const h = placed[d.id] ?? d.at; if (h != null) homeOf.set(d.id, h); }
   const clearPans = (acts) => acts.flatMap((a) => {
     if (a.verb === 'bore' && a.core && a.to != null) homeOf.set(a.core, a.to);
     if (a.verb !== 'move' || typeof a.obj !== 'string') return [a];
@@ -693,6 +742,104 @@ export function buildBench(spec, mat, root, local = {}) {
     sampleOn.set(bal, a.obj);
     return q && q !== a.obj ? [{ verb: 'move', obj: q, to: homeOf.get(q) ?? { at: bal, add: [-9, 0, 4] } }, a] : [a];
   });
+  /* Landing (layout.js land): a sample carried into or onto something rests by the centre of its
+     own base, inside a container's wall or on a surface, clear of what already rests there. A bare
+     anchor of a prop that holds things ('b0.floor', 'b0', 'balance.pan', 'tile.top') lands in
+     every spec; a generated spec (layout) also lands every other point a move or bore aims at,
+     on the surface under it, else the bench. A point with live, rest or level is the author's own
+     pose, and so, outside a generated spec, is one with add, ry or rot. */
+  const walled = (h) => h.radius > 0 && (isBox(h) || !!h.anchors?.floor);
+  const flats = new Map();
+  const flatTop = (h) => { if (!flats.has(h)) flats.set(h, !!h.anchors?.pan || (!!h.anchors?.top && boxIn(space(h)).getSize(new THREE.Vector3()).y <= 2)); return flats.get(h); };
+  const benchProps = new Set(spec.props.filter((d) => d.prop === 'bench').map((d) => props[d.id]));
+  const bornBox = new Map(allProps().map((q) => [q, boxIn(q.group, root)]));
+  const landings = [];   // { q, on: the Object3D it rests in, rect there, t1, until }
+  const firstMove = new Map();   // prop → the clock its first move or bore starts
+  const leave = (q, t0) => { for (const l of landings) if (l.q === q && l.until == null) l.until = t0; if (!firstMove.has(q)) firstMove.set(q, t0); };
+  const rectIn = (b, frame) => {   // a world box's footprint in frame's space
+    const xs = [], zs = [], v = new THREE.Vector3();
+    for (const x of [b.min.x, b.max.x]) for (const z of [b.min.z, b.max.z]) { frame.worldToLocal(v.set(x, b.min.y, z)); xs.push(v.x); zs.push(v.z); }
+    return [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)];
+  };
+  /** Footprints of what rests in frame at t0, self aside. */
+  const occupants = (frame, t0, self) => {
+    const out = [];
+    for (const q of allProps()) {
+      if (q === self || q.group === frame || benchProps.has(q)) continue;
+      const mine = landings.filter((l) => l.q === q && l.t1 <= t0 + 1e-9).pop();
+      if (mine) { if (mine.on === frame && !(mine.until != null && mine.until <= t0)) out.push(mine.rect); continue; }
+      if ((firstMove.get(q) ?? Infinity) <= t0 || !q.group.visible) continue;
+      const on = bornOn.get(q);
+      if (on ? space(on) === frame : frame === root && q.group.parent === root) { const b = bornBox.get(q); out.push([...rectIn(b, frame), b.max.y - b.min.y]); }
+    }
+    return out;
+  };
+  /** The surface or container under a world point: the highest whose footprint holds it. */
+  const surfaceUnder = (w, self) => {
+    let best = null;
+    for (const h of allProps()) {
+      if (h === self || benchProps.has(h) || !(walled(h) || flatTop(h)) || h.behaviours?.some((b) => b === 'forms' || b === 'becomes')) continue;
+      const b = bornBox.get(h);
+      if (w.x > b.min.x && w.x < b.max.x && w.z > b.min.z && w.z < b.max.z && (!best || b.max.y > bornBox.get(best).max.y)) best = h;
+    }
+    return best;
+  };
+  /** The sample's box in its own space, at its state at t (the cut a move comes after). */
+  const sampleBox = (q, t, then = null) => {
+    if (!q.set || !born.has(q)) return boxIn(q.group, q.group);
+    const st = JSON.parse(JSON.stringify(born.get(q)));
+    for (const e of [...(events.get(q) || [])].sort((a, b) => a.t0 - b.t0)) if (e.t0 <= t) Object.assign(st, e.at(t, st));
+    if (then) Object.assign(st, then(st));
+    q.set(st);
+    const b = boxIn(q.group, q.group);
+    q.set(JSON.parse(JSON.stringify(born.get(q))));
+    return b;
+  };
+  /** Where self comes to rest when carried to ref at t0: { host (a prop, or null: the bench), frame,
+   *  rect, pose: { pos, quat } in bench space, rim: world y a carry must clear }, or null to go as the
+   *  point says. */
+  function landing(self, ref, t0, then = null) {
+    if (!self || ref == null || ref.isVector3 || ref.live || ref.rest != null || ref.level != null) return null;
+    const named = typeof ref === 'string' || typeof ref?.at === 'string' ? hostOf(ref) : null;
+    const anchor = (typeof ref === 'string' ? ref : typeof ref.at === 'string' ? ref.at : '').split('.')[1];
+    let host = null, want = null;
+    if (!spec.layout) {
+      if (!named || ref.add || ref.ry != null || ref.rot) return null;
+      host = named;
+    } else if (named && (walled(named) || flatTop(named))) {
+      host = named;
+      if (ref.add) want = point(ref, self);
+    } else {
+      want = point(ref, self);
+      host = surfaceUnder(want, self);
+    }
+    const frame = host ? space(host) : root;
+    frame.updateWorldMatrix(true, false);
+    const turn = spec.layout ? turnOf(ref) : null;
+    let box = sampleBox(self, t0, then);
+    if (turn) box = box.clone().applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(turn));
+    const b = [box.min.x, box.min.y, box.min.z, box.max.x, box.max.y, box.max.z];
+    let H, rim = null;
+    if (host && walled(host)) {
+      const fl = host.anchors.floor || V0, wall = host.profile;
+      const lift = wall ? (r) => { for (let i = 1; i < wall.length; i++) if (wall[i][0] >= r) { const [r0, y0] = wall[i - 1], [r1, y1] = wall[i]; return Math.max(0, lerp(y0, y1, r1 > r0 ? clamp((r - r0) / (r1 - r0)) : 1) - fl.y); } return 0; } : null;
+      H = { kind: 'round', axis: [fl.x, fl.z], floor: fl.y, radius: host.radius, lift };
+      rim = frame.localToWorld((host.anchors.top || fl).clone()).y;
+    } else if (host) {
+      const name = ['pan', 'top', 'floor'].includes(anchor) ? anchor : ['top', 'pan', 'floor'].find((k) => host.anchors[k]);
+      const area = name === 'pan' && host.pan ? boxIn(host.pan, frame) : boxIn(host.group, frame);
+      H = { kind: 'flat', y: host.anchors[name].y, area: [area.min.x, area.min.z, area.max.x, area.max.z] };
+    } else H = { kind: 'flat', y: 0, area: BENCH };
+    const w = want ? frame.worldToLocal(want.clone()) : null;
+    const L = land({ box: b }, H, { want: w && H.kind === 'flat' ? [w.x, w.z] : null, occupants: occupants(frame, t0, self) });
+    const quat = frame.getWorldQuaternion(new THREE.Quaternion())
+      .multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), L.tilt))
+      .multiply(new THREE.Quaternion().setFromAxisAngle(UP, L.yaw));
+    if (turn) quat.multiply(turn);
+    return { host, frame, rect: L.rect, rim, size: box.getSize(new THREE.Vector3()), pose: { pos: frame.localToWorld(new THREE.Vector3(...L.pos)), quat } };
+  }
+  const restsIn = (q, t0) => { const l = landings.filter((x) => x.q === q && x.t1 <= t0 + 1e-9).pop(); return l && !(l.until != null && l.until <= t0) ? l : null; };
+
   let clock = 0;
   for (const s of spec.steps) {
     const s0 = clock, given = stepEnd(s);
@@ -778,10 +925,30 @@ export function buildBench(spec, mat, root, local = {}) {
       const g = LOOSE.includes(verb) ? null : pos[0].group;
       const prior = g ? chains.get(g) || [] : [];
       prior.forEach((r) => r.v.pose(1));
+      /* where a moved prop or a bored core comes to rest, and a carry high enough to clear the rim
+         of a container it leaves or enters */
+      const lander = verb === 'move' ? self : verb === 'bore' && rest.core ? objOf(rest.core) : null;
+      const from = lander && restsIn(lander, t0);
+      // a core is as long as the borer goes in (verbs.js bore: the next site's depth, else 4)
+      const cored = verb === 'bore' && lander?.clips?.bore ? (st) => {
+        const tg = pos[1], site = !rest.at && tg.sites?.length ? tg.sites[Math.min((tg._bores || 0) + 1, tg.sites.length) - 1] : null;
+        return lander.clips.bore.at(1, st, { length: rest.depth ?? site?.depth ?? 4, diameter: 2 * (pos[0].ri ?? 0.4) });
+      } : null;
+      const landed = lander ? landing(lander, rest.to, t0, cored) : null;
+      if (lander) leave(lander, t0);
+      if (landed) {
+        if (verb === 'move') pos[1] = landed.pose; else opts.to = landed.pose;
+        const rims = [landed.rim, from && from.rim].filter((y) => y != null);
+        if (verb === 'move' && rims.length && rest.clear == null) {
+          g.updateWorldMatrix(true, false);
+          const y0 = g.getWorldPosition(new THREE.Vector3()).y, top = Math.max(...rims) + Math.max(landed.size.x, landed.size.y, landed.size.z) + 0.5;
+          opts.clear = Math.max(0.5, top - Math.max(y0, landed.pose.pos.y));
+        }
+      }
       if (['move', 'bore', 'cut', 'align', 'scoop'].includes(verb)) opts.carry = root;   // in the hand while it moves
       const measuring = measure(verb, rest, pos, opts, t0);
       if (verb === 'release') opts.into = rest.onto ? objOf(rest.onto).group : root;
-      if (verb === 'bore') { const h = hostOf(rest.to); opts.onto = h ? h.group : root; }   // what the core is pushed out onto
+      if (verb === 'bore') { const h = landed ? landed.host : hostOf(rest.to); opts.onto = h ? h.group : root; }   // what the core is pushed out onto
       if (ON_TWO.includes(verb)) {   // the bench as the acts before it leave it at t0
         for (const list of [...chains.values()].sort((x, y) => x.some((r) => r.late) - y.some((r) => r.late))) {
           let i = -1;
@@ -794,7 +961,7 @@ export function buildBench(spec, mat, root, local = {}) {
       let parent = null;   // the group a move or release leaves the prop in
       if (verb === 'move') {   // set down on or in what it was carried to, it rides that
         v.pose(1);
-        parent = supportOf(g, rest.to);
+        parent = landed ? landed.host?.group ?? null : supportOf(g, rest.to);
         v.pose(0);
         if (parent) v = VERBS.move(...pos, { ...opts, into: parent });
       }
@@ -809,7 +976,7 @@ export function buildBench(spec, mat, root, local = {}) {
         const sr = { ...rec, v: sd, obj: sd.obj, late: true };
         if (!chains.has(sd.obj)) chains.set(sd.obj, []);
         chains.get(sd.obj).push(sr);
-        const q = allProps().find((x) => x.group === sd.obj), on = verb === 'bore' ? hostOf(rest.to) : null;
+        const q = allProps().find((x) => x.group === sd.obj), on = verb === 'bore' ? (landed ? landed.host : hostOf(rest.to)) : null;
         if (q) { if (!movesOf.has(q)) movesOf.set(q, []); movesOf.get(q).push({ into: on && isBox(on) ? on : null, on, rec: sr }); }
       }
       for (const f of v.transfers || []) {
@@ -855,6 +1022,7 @@ export function buildBench(spec, mat, root, local = {}) {
         lapses.push(L);
         lapsed ??= L;   // the card's clock: the step's first lapse, the one that stands for the wait
       }
+      if (landed) landings.push({ q: lander, on: landed.frame, rect: landed.rect, rim: landed.rim, t1, until: null });
       if (a.times) timed = { rec, n: a.times };
       recs.push(rec);
       if (name) byName[name] = mine[name] = rec;
@@ -1067,6 +1235,16 @@ export function buildBench(spec, mat, root, local = {}) {
   const framed = v2.filter((p) => p.frame);
 
   let posedAt = NaN;
+  /* The bench's timer or stopwatch reads the card's clock: the last lapse begun by t, running
+     across it, holding its last reading until the next, 0 before any. Replayed from t, never kept. */
+  const clocks = lapseOf.filter(Boolean);
+  const timers = spec.props.filter((d) => TIMERS.includes(d.prop)).map((d) => props[d.id]);
+  const timerAt = (t) => timerReading(clocks, t);
+  const showTimers = (t) => {
+    if (!timers.length) return;
+    const { secs, running } = timerAt(t);
+    for (const p of timers) if (p.draw) p.draw(secs, running); else p.setTime?.(secs);
+  };
   function pose(t) {
     posedAt = env.t = t;
     env.memo = {};
@@ -1082,6 +1260,7 @@ export function buildBench(spec, mat, root, local = {}) {
     binds.forEach((b) => b());
     const C = contentsAt(t);
     for (const [p, st] of stateAt(t, C)) p.set(st);
+    showTimers(t);
     setLevels(t);
     root.updateMatrixWorld();
     poseParticles(t);
@@ -1186,6 +1365,7 @@ export function buildBench(spec, mat, root, local = {}) {
     // each rule under way: where, from when (clock), and how far through at t (or when poured out)
     rules: (t) => occs.map((o) => ({ rule: o.key, box: Object.keys(props).find((k) => props[k] === o.box), on: o.on, k: o.k(Math.min(t, o.stop)) })),
     manifest: () => LAB.manifest(props),
+    layout: placed, timerAt,
     state: (t) => Object.fromEntries([...stateAt(t, contentsAt(t))].map(([p, st]) => [idOfProp(p), st])),
   };
 }
@@ -1401,7 +1581,7 @@ export function runLab(spec, { local = {}, captions = new URLSearchParams(locati
         if (!L) return null;
         const [c0, c1] = L.over;
         if (S.t < c0) return null;
-        const sec = Math.round(L.since + Math.min(1, (S.t - c0) / (c1 - c0)) * L.secs);
+        const sec = lapseSecs(L, S.t);
         const h = Math.floor(sec / 3600), mm = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
         const vars = { m: Math.floor(sec / 60), ss: String(sec % 60).padStart(2, '0'), h, mm };
         // no clock text written (a generated lab): the elapsed time on its own

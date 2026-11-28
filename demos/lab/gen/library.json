@@ -16,7 +16,16 @@
    ],
    "clips": {},
    "container": true,
-   "capacity": 250
+   "capacity": 250,
+   "box": [
+    -3.74,
+    -1,
+    -3.74,
+    3.74,
+    9.8,
+    3.74
+   ],
+   "radius": 3.46
   },
   "beaker50": {
    "name": "Beaker 50 mL",
@@ -34,7 +43,16 @@
    ],
    "clips": {},
    "container": true,
-   "capacity": 50
+   "capacity": 50,
+   "box": [
+    -2.24,
+    -1,
+    -2.24,
+    2.24,
+    6.2,
+    2.24
+   ],
+   "radius": 1.99
   },
   "beaker1000": {
    "name": "Beaker 1000 mL",
@@ -52,7 +70,16 @@
    ],
    "clips": {},
    "container": true,
-   "capacity": 1000
+   "capacity": 1000,
+   "box": [
+    -5.39,
+    -1,
+    -5.39,
+    5.39,
+    14.7,
+    5.39
+   ],
+   "radius": 5.07
   },
   "dish": {
    "name": "Petri dish",
@@ -63,7 +90,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 73
+   "capacity": 73,
+   "box": [
+    -5,
+    0,
+    -5,
+    5,
+    1.15,
+    5
+   ]
   },
   "dish60": {
    "name": "Petri dish 60 mm",
@@ -74,7 +109,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 26
+   "capacity": 26,
+   "box": [
+    -3,
+    0,
+    -3,
+    3,
+    1.14,
+    3
+   ]
   },
   "dish150": {
    "name": "Petri dish 150 mm",
@@ -85,7 +128,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 234
+   "capacity": 234,
+   "box": [
+    -7.5,
+    0,
+    -7.5,
+    7.5,
+    1.56,
+    7.5
+   ]
   },
   "rod": {
    "name": "Stirring rod",
@@ -96,7 +147,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -0.22,
+    -0.22,
+    -0.22,
+    0.22,
+    18.22,
+    0.22
+   ]
   },
   "cup": {
    "name": "Plastic cup",
@@ -112,7 +171,15 @@
    ],
    "clips": {},
    "container": true,
-   "capacity": 322
+   "capacity": 322,
+   "box": [
+    -4,
+    -1,
+    -4,
+    4,
+    9.6,
+    4
+   ]
   },
   "wastebin": {
    "name": "Waste bin",
@@ -123,7 +190,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -3.77,
+    0,
+    -3.77,
+    3.77,
+    6.72,
+    3.77
+   ]
   },
   "syringe": {
    "name": "Syringe 10 mL",
@@ -136,7 +211,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 10
+   "capacity": 10,
+   "box": [
+    -1.8,
+    -0.15,
+    -1,
+    1.8,
+    12.86,
+    1
+   ]
   },
   "pipette": {
    "name": "Transfer pipette",
@@ -148,7 +231,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 3
+   "capacity": 3,
+   "box": [
+    -0.63,
+    0,
+    -0.63,
+    0.63,
+    14.1,
+    0.63
+   ]
   },
   "serological": {
    "name": "Serological pipette 10 mL",
@@ -160,7 +251,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 10
+   "capacity": 10,
+   "box": [
+    -1.1,
+    0,
+    -1.1,
+    1.1,
+    43.76,
+    2.07
+   ]
   },
   "tray": {
    "name": "Tray",
@@ -171,7 +270,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -8.5,
+    0,
+    -5.25,
+    8.5,
+    1.1,
+    5.25
+   ]
   },
   "jar": {
    "name": "Powder jar",
@@ -189,7 +296,15 @@
    "clips": {},
    "container": true,
    "capacity": 156,
-   "powder": "baking-soda"
+   "powder": "baking-soda",
+   "box": [
+    -3.05,
+    0.01,
+    -3.05,
+    3.05,
+    6.7,
+    3.07
+   ]
   },
   "saltjar": {
    "name": "Salt jar",
@@ -207,7 +322,15 @@
    "clips": {},
    "container": true,
    "capacity": 156,
-   "powder": "salt"
+   "powder": "salt",
+   "box": [
+    -3.05,
+    0.01,
+    -3.05,
+    3.05,
+    6.7,
+    3.07
+   ]
   },
   "yeastjar": {
    "name": "Yeast jar",
@@ -225,7 +348,15 @@
    "clips": {},
    "container": true,
    "capacity": 156,
-   "powder": "yeast"
+   "powder": "yeast",
+   "box": [
+    -3.05,
+    0.01,
+    -3.05,
+    3.05,
+    6.7,
+    3.07
+   ]
   },
   "jarlid": {
    "name": "Jar lid",
@@ -233,7 +364,15 @@
    "anchors": [],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -3.15,
+    0,
+    -3.15,
+    3.15,
+    1.1,
+    3.15
+   ]
   },
   "scoop": {
    "name": "Scoop",
@@ -245,7 +384,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 1
+   "capacity": 1,
+   "box": [
+    -0.97,
+    -0.36,
+    -0.51,
+    15.6,
+    0.36,
+    0.51
+   ]
   },
   "squeeze": {
    "name": "Squeeze bottle",
@@ -259,7 +406,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 178
+   "capacity": 178,
+   "box": [
+    -2.45,
+    0.01,
+    -2.45,
+    2.45,
+    14.5,
+    2.47
+   ]
   },
   "lamp": {
    "name": "Desk lamp",
@@ -271,7 +426,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -16,
+    0,
+    -5.8,
+    16,
+    33.9,
+    40
+   ]
   },
   "ledlamp": {
    "name": "LED task lamp",
@@ -283,7 +446,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -17.09,
+    0,
+    -9.5,
+    24.2,
+    25.75,
+    9.5
+   ]
   },
   "ledbar": {
    "name": "LED task lamp, bar head",
@@ -295,7 +466,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -17.09,
+    0,
+    -33,
+    24.2,
+    25.75,
+    33
+   ]
   },
   "clamplamp": {
    "name": "LED clamp lamp",
@@ -307,7 +486,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -17.11,
+    -1,
+    -13,
+    30,
+    40.62,
+    16.22
+   ]
   },
   "analyzer": {
    "name": "Blood analyzer",
@@ -319,7 +506,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -7,
+    0,
+    -6,
+    7,
+    7.81,
+    6.17
+   ]
   },
   "timer": {
    "name": "Lab timer",
@@ -329,7 +524,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -3.3,
+    0,
+    -1.3,
+    3.3,
+    4.07,
+    1.31
+   ]
   },
   "punch": {
    "name": "Hole punch",
@@ -339,7 +542,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -1.2,
+    -0.92,
+    -0.95,
+    11.78,
+    1.86,
+    0.95
+   ]
   },
   "workmat": {
    "name": "Work mat",
@@ -347,7 +558,15 @@
    "anchors": [],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -17,
+    0.01,
+    -13,
+    17,
+    0.02,
+    13
+   ]
   },
   "towel": {
    "name": "Paper towel",
@@ -357,7 +576,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -8.5,
+    0,
+    -7,
+    8.5,
+    0.06,
+    7
+   ]
   },
   "tube": {
    "name": "Test tube",
@@ -377,7 +604,16 @@
    "measures": {
     "liquid": "the height of the liquid, from the inside of its floor",
     "foam": "the height of the foam, from the surface of the liquid"
-   }
+   },
+   "box": [
+    -1.45,
+    -1,
+    -1.45,
+    1.45,
+    13.16,
+    1.45
+   ],
+   "radius": 1.15
   },
   "tube10": {
    "name": "Test tube 10 x 75",
@@ -397,7 +633,16 @@
    "measures": {
     "liquid": "the height of the liquid, from the inside of its floor",
     "foam": "the height of the foam, from the surface of the liquid"
-   }
+   },
+   "box": [
+    -1,
+    -1,
+    -0.56,
+    1,
+    7.56,
+    0.56
+   ],
+   "radius": 0.43
   },
   "tube25": {
    "name": "Test tube 25 x 200",
@@ -417,7 +662,16 @@
    "measures": {
     "liquid": "the height of the liquid, from the inside of its floor",
     "foam": "the height of the foam, from the surface of the liquid"
-   }
+   },
+   "box": [
+    -1.39,
+    -1,
+    -1.39,
+    1.39,
+    20.15,
+    1.39
+   ],
+   "radius": 1.12
   },
   "rack": {
    "name": "Tube rack",
@@ -429,7 +683,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -6.12,
+    0,
+    -2.87,
+    6.12,
+    5.18,
+    2.87
+   ]
   },
   "funnel": {
    "name": "Funnel + coffee filter",
@@ -448,7 +710,15 @@
    ],
    "clips": {},
    "container": true,
-   "capacity": 36
+   "capacity": 36,
+   "box": [
+    -3.42,
+    -1,
+    -3.42,
+    3.42,
+    7.7,
+    3.42
+   ]
   },
   "blender": {
    "name": "Blender",
@@ -466,7 +736,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 1200
+   "capacity": 1200,
+   "box": [
+    -9.34,
+    -0.35,
+    -7.5,
+    7.5,
+    30.6,
+    8.69
+   ]
   },
   "cheesecloth": {
    "name": "Funnel + cheesecloth",
@@ -485,7 +763,15 @@
    ],
    "clips": {},
    "container": true,
-   "capacity": 36
+   "capacity": 36,
+   "box": [
+    -3.87,
+    -1,
+    -3.89,
+    3.91,
+    7.2,
+    3.76
+   ]
   },
   "bag": {
    "name": "Zip-top bag",
@@ -527,7 +813,15 @@
     }
    },
    "container": true,
-   "capacity": 261
+   "capacity": 261,
+   "box": [
+    -6.45,
+    -1,
+    -7.45,
+    6.45,
+    1,
+    7.45
+   ]
   },
   "ivbag": {
    "name": "IV fluid bag",
@@ -543,7 +837,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 74
+   "capacity": 74,
+   "box": [
+    -4.85,
+    -0.06,
+    -9.3,
+    4.85,
+    1.14,
+    9.95
+   ]
   },
   "reagentbottle": {
    "name": "Reagent bottle",
@@ -573,7 +875,15 @@
     }
    },
    "container": true,
-   "capacity": 60
+   "capacity": 60,
+   "box": [
+    -1.8,
+    -1,
+    -1.8,
+    1.8,
+    10.4,
+    1.83
+   ]
   },
   "reagentbottle100": {
    "name": "Reagent bottle 100 mL",
@@ -603,7 +913,15 @@
     }
    },
    "container": true,
-   "capacity": 100
+   "capacity": 100,
+   "box": [
+    -2.8,
+    -1,
+    -2.8,
+    2.8,
+    10.25,
+    2.83
+   ]
   },
   "reagentbottle1000": {
    "name": "Reagent bottle 1000 mL",
@@ -633,7 +951,15 @@
     }
    },
    "container": true,
-   "capacity": 1000
+   "capacity": 1000,
+   "box": [
+    -5.15,
+    -1,
+    -5.15,
+    5.15,
+    22.53,
+    5.18
+   ]
   },
   "dropperbottle": {
    "name": "Dropper bottle",
@@ -651,7 +977,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 30
+   "capacity": 30,
+   "box": [
+    -1.67,
+    -1,
+    -1.67,
+    1.67,
+    8.2,
+    1.69
+   ]
   },
   "dropperbottle125": {
    "name": "Dropper bottle 125 mL",
@@ -669,7 +1003,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 125
+   "capacity": 125,
+   "box": [
+    -2.6,
+    -1,
+    -2.6,
+    2.6,
+    11.73,
+    2.62
+   ]
   },
   "benedicts": {
    "name": "Benedict's reagent",
@@ -699,7 +1041,15 @@
     }
    },
    "container": true,
-   "capacity": 250
+   "capacity": 250,
+   "box": [
+    -3.5,
+    -1,
+    -3.5,
+    3.5,
+    14.2,
+    3.53
+   ]
   },
   "biuret": {
    "name": "Biuret reagent",
@@ -729,7 +1079,15 @@
     }
    },
    "container": true,
-   "capacity": 250
+   "capacity": 250,
+   "box": [
+    -3.5,
+    -1,
+    -3.5,
+    3.5,
+    14.2,
+    3.53
+   ]
   },
   "lugol": {
    "name": "Lugol's iodine",
@@ -747,7 +1105,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 60
+   "capacity": 60,
+   "box": [
+    -2.05,
+    -1,
+    -2.05,
+    2.05,
+    9.78,
+    2.07
+   ]
   },
   "methyleneblue": {
    "name": "Methylene blue",
@@ -765,7 +1131,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 30
+   "capacity": 30,
+   "box": [
+    -1.67,
+    -1,
+    -1.67,
+    1.67,
+    8.2,
+    1.69
+   ]
   },
   "crystalviolet": {
    "name": "Crystal violet",
@@ -783,7 +1157,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 30
+   "capacity": 30,
+   "box": [
+    -1.67,
+    -1,
+    -1.67,
+    1.67,
+    8.2,
+    1.69
+   ]
   },
   "safranin": {
    "name": "Safranin",
@@ -801,7 +1183,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 30
+   "capacity": 30,
+   "box": [
+    -1.67,
+    -1,
+    -1.67,
+    1.67,
+    8.2,
+    1.69
+   ]
   },
   "peroxide": {
    "name": "Hydrogen peroxide 3%",
@@ -831,7 +1221,15 @@
     }
    },
    "container": true,
-   "capacity": 500
+   "capacity": 500,
+   "box": [
+    -4.3,
+    -1,
+    -4.3,
+    4.3,
+    17.4,
+    4.33
+   ]
   },
   "foodcolour": {
    "name": "Food colouring",
@@ -846,7 +1244,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 37
+   "capacity": 37,
+   "box": [
+    -1.64,
+    -1,
+    -1.62,
+    1.64,
+    8.6,
+    1.64
+   ]
   },
   "watchglass": {
    "name": "Watch glass",
@@ -860,7 +1266,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 34
+   "capacity": 34,
+   "box": [
+    -4.52,
+    -1,
+    -4.52,
+    4.52,
+    1.21,
+    4.52
+   ]
   },
   "icebath": {
    "name": "Ice bath",
@@ -871,7 +1285,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 299
+   "capacity": 299,
+   "box": [
+    -6,
+    0,
+    -6,
+    6,
+    3.97,
+    6
+   ]
   },
   "skewer": {
    "name": "Wooden skewer",
@@ -882,7 +1304,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -0.16,
+    0,
+    -0.16,
+    0.16,
+    15,
+    0.16
+   ]
   },
   "strawberry": {
    "name": "Strawberry",
@@ -896,7 +1326,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -1.74,
+    0,
+    -1.67,
+    1.8,
+    4,
+    1.65
+   ]
   },
   "calyx": {
    "name": "Calyx",
@@ -906,7 +1344,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -1.28,
+    -0.18,
+    -1.42,
+    1.63,
+    1.27,
+    1.64
+   ]
   },
   "egg": {
    "name": "Egg",
@@ -916,7 +1362,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -2.88,
+    -2.15,
+    -2.15,
+    2.88,
+    2.15,
+    2.15
+   ]
   },
   "balance": {
    "name": "Top-loading balance",
@@ -941,7 +1395,15 @@
    "reads": {
     "is": "grams on its display: what rests on the pan, less the tare",
     "unit": "g"
-   }
+   },
+   "box": [
+    -8,
+    0.02,
+    -10.8,
+    8,
+    5.5,
+    10.8
+   ]
   },
   "triplebeam": {
    "name": "Triple beam balance",
@@ -953,7 +1415,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -24.7,
+    0.01,
+    -7.68,
+    25,
+    10.92,
+    7.68
+   ]
   },
   "plate": {
    "name": "Plate",
@@ -964,7 +1434,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -4.6,
+    0,
+    -4.6,
+    4.6,
+    0.66,
+    4.6
+   ]
   },
   "bowl": {
    "name": "Bowl",
@@ -975,7 +1453,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 139
+   "capacity": 139,
+   "box": [
+    -5.3,
+    0,
+    -5.3,
+    5.3,
+    3.28,
+    5.3
+   ]
   },
   "dna": {
    "name": "DNA precipitate",
@@ -987,7 +1473,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -0.99,
+    -0.81,
+    -1,
+    1,
+    1.46,
+    0.99
+   ]
   },
   "leaf": {
    "name": "Spinach leaf",
@@ -995,7 +1489,15 @@
    "anchors": [],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -3.5,
+    -0.05,
+    -5.5,
+    3.5,
+    0.19,
+    5.5
+   ]
   },
   "leafdisk": {
    "name": "Leaf disk",
@@ -1003,7 +1505,15 @@
    "anchors": [],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -0.3,
+    -0.03,
+    -0.3,
+    0.3,
+    0.03,
+    0.3
+   ]
   },
   "microtube": {
    "name": "Microcentrifuge tube",
@@ -1031,7 +1541,15 @@
     }
    },
    "container": true,
-   "capacity": 1.5
+   "capacity": 1.5,
+   "box": [
+    -1.17,
+    -1,
+    -1.38,
+    1.17,
+    5.52,
+    1.63
+   ]
   },
   "agarplate": {
    "name": "Agar plate",
@@ -1044,7 +1562,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 31
+   "capacity": 31,
+   "box": [
+    -4.18,
+    0,
+    -4.18,
+    4.18,
+    0.88,
+    4.18
+   ]
   },
   "agarplate60": {
    "name": "Agar plate 60 mm",
@@ -1057,7 +1583,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 30
+   "capacity": 30,
+   "box": [
+    -3.01,
+    0,
+    -3.01,
+    3.01,
+    1.45,
+    3.01
+   ]
   },
   "streakplate150": {
    "name": "Streak plate 150 mm",
@@ -1070,7 +1604,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 222
+   "capacity": 222,
+   "box": [
+    -7.51,
+    0,
+    -7.51,
+    7.51,
+    1.55,
+    7.51
+   ]
   },
   "streakplate": {
    "name": "Streak plate",
@@ -1083,7 +1625,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 31
+   "capacity": 31,
+   "box": [
+    -4.18,
+    0,
+    -4.18,
+    4.18,
+    0.88,
+    4.18
+   ]
   },
   "lawnplate": {
    "name": "Lawn plate",
@@ -1096,7 +1646,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 31
+   "capacity": 31,
+   "box": [
+    -4.18,
+    0,
+    -4.18,
+    4.18,
+    0.88,
+    4.18
+   ]
   },
   "loop": {
    "name": "Inoculation loop",
@@ -1107,7 +1665,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 0.01
+   "capacity": 0.01,
+   "box": [
+    -0.42,
+    -0.05,
+    -0.32,
+    0.32,
+    7.55,
+    0.32
+   ]
   },
   "blockrack": {
    "name": "Block rack",
@@ -1118,7 +1684,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -4.43,
+    0,
+    -1.93,
+    4.43,
+    2.26,
+    1.93
+   ]
   },
   "toolholder": {
    "name": "Tool holder",
@@ -1129,7 +1703,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -1.05,
+    0,
+    -1.05,
+    1.05,
+    2.1,
+    1.05
+   ]
   },
   "icebucket": {
    "name": "Ice bucket (4 L)",
@@ -1143,7 +1725,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 4000
+   "capacity": 4000,
+   "box": [
+    -16.75,
+    0,
+    -16.72,
+    16.75,
+    24.55,
+    12.25
+   ]
   },
   "icebucket1": {
    "name": "Ice bucket (1 L)",
@@ -1157,7 +1747,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 1000
+   "capacity": 1000,
+   "box": [
+    -10.25,
+    0,
+    -11.14,
+    10.25,
+    15.1,
+    7.5
+   ]
   },
   "waterbath": {
    "name": "Water bath",
@@ -1172,7 +1770,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 517.3234502470387
+   "capacity": 517.3234502470387,
+   "box": [
+    -7.5,
+    -1,
+    -9.8,
+    7.5,
+    15.14,
+    8.9
+   ]
   },
   "microfuge": {
    "name": "Microcentrifuge",
@@ -1189,7 +1795,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -13,
+    -0.03,
+    -15,
+    13,
+    14.95,
+    15.45
+   ]
   },
   "minifuge": {
    "name": "Mini centrifuge",
@@ -1205,7 +1819,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -7.28,
+    -0.02,
+    -8.28,
+    7.81,
+    11.51,
+    8.28
+   ]
   },
   "minifugestrip": {
    "name": "Mini centrifuge, strip rotor",
@@ -1221,7 +1843,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -7.28,
+    -0.02,
+    -8.28,
+    7.81,
+    11.51,
+    8.28
+   ]
   },
   "hotplate": {
    "name": "Hot plate",
@@ -1234,7 +1864,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -10,
+    0.02,
+    -11.3,
+    10,
+    3.78,
+    11.3
+   ]
   },
   "uvlamp": {
    "name": "UV lamp",
@@ -1245,7 +1883,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -4.25,
+    -0.78,
+    -1.25,
+    4.25,
+    2.4,
+    1.25
+   ]
   },
   "benchcard": {
    "name": "Bench card",
@@ -1253,7 +1899,15 @@
    "anchors": [],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -3.55,
+    0.03,
+    -1,
+    3.55,
+    0.03,
+    1
+   ]
   },
   "onion": {
    "name": "Onion with roots",
@@ -1265,7 +1919,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -3.44,
+    -5.02,
+    -3.44,
+    3.44,
+    9.38,
+    3.44
+   ]
   },
   "scalpel": {
    "name": "Scalpel",
@@ -1277,7 +1939,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -0.63,
+    -0.03,
+    -12.94,
+    0.63,
+    0.33,
+    1.55
+   ]
   },
   "forceps": {
    "name": "Forceps",
@@ -1290,7 +1960,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -1.05,
+    0.01,
+    -11.48,
+    1.05,
+    0.25,
+    0
+   ]
   },
   "pencil": {
    "name": "Pencil",
@@ -1301,7 +1979,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -0.43,
+    0,
+    -0.44,
+    0.43,
+    16.75,
+    0.44
+   ]
   },
   "slide": {
    "name": "Microscope slide",
@@ -1312,7 +1998,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -3.8,
+    0,
+    -1.3,
+    3.8,
+    0.42,
+    1.3
+   ]
   },
   "coverslip": {
    "name": "Coverslip",
@@ -1322,7 +2016,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -1.1,
+    0,
+    -1.1,
+    1.1,
+    0.03,
+    1.1
+   ]
   },
   "filterpaper": {
    "name": "Filter paper",
@@ -1332,7 +2034,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -1.5,
+    0,
+    -1.5,
+    1.5,
+    0.02,
+    1.5
+   ]
   },
   "paperdisk": {
    "name": "Paper disk",
@@ -1342,7 +2052,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -0.32,
+    -0.01,
+    -0.32,
+    0.32,
+    0.01,
+    0.32
+   ]
   },
   "microscope": {
    "name": "Compound microscope",
@@ -1355,7 +2073,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -9.68,
+    -0.09,
+    -15.03,
+    9.68,
+    39.2,
+    14.68
+   ]
   },
   "gelbox": {
    "name": "Gel box",
@@ -1371,7 +2097,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 1366.71725
+   "capacity": 1366.71725,
+   "box": [
+    -6.05,
+    -1,
+    -12.6,
+    6.05,
+    8.5,
+    12.6
+   ]
   },
   "agarosegel": {
    "name": "Agarose gel",
@@ -1382,7 +2116,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -3.5,
+    0,
+    -5,
+    3.5,
+    0.6,
+    5
+   ]
   },
   "gelcomb": {
    "name": "Gel comb",
@@ -1392,7 +2134,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -4,
+    0,
+    -0.17,
+    4,
+    2.25,
+    0.17
+   ]
   },
   "powersupply": {
    "name": "Power supply",
@@ -1405,7 +2155,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -10,
+    0,
+    -8.5,
+    10,
+    8.5,
+    9.86
+   ]
   },
   "transilluminator": {
    "name": "Blue-light transilluminator",
@@ -1418,7 +2176,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -9,
+    0,
+    -8.11,
+    9,
+    14.54,
+    6.5
+   ]
   },
   "micropipette": {
    "name": "Micropipette",
@@ -1433,7 +2199,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -3.67,
+    0,
+    -1.15,
+    2.62,
+    22.45,
+    1.16
+   ]
   },
   "tipbox": {
    "name": "Pipette tip box",
@@ -1443,7 +2217,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -6.35,
+    0.02,
+    -8.25,
+    6.35,
+    13.43,
+    4.3
+   ]
   },
   "pipettestand": {
    "name": "Pipette stand",
@@ -1453,7 +2235,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -3.5,
+    -0.18,
+    -3,
+    3.5,
+    19.5,
+    3
+   ]
   },
   "pipetterack": {
    "name": "Pipette rack",
@@ -1463,7 +2253,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -8.6,
+    -0.28,
+    -4.82,
+    8.6,
+    20.9,
+    6.83
+   ]
   },
   "nozzlebottle": {
    "name": "Nozzle dropper bottle",
@@ -1478,7 +2276,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 37
+   "capacity": 37,
+   "box": [
+    -1.64,
+    -1,
+    -1.62,
+    1.64,
+    8.6,
+    1.64
+   ]
   },
   "typingtray": {
    "name": "Blood typing tray",
@@ -1489,7 +2295,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -7.6,
+    0,
+    -3.2,
+    7.6,
+    1.09,
+    3.2
+   ]
   },
   "stirstick": {
    "name": "Stir stick",
@@ -1500,7 +2314,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -0.25,
+    0,
+    -0.06,
+    0.25,
+    9.1,
+    0.06
+   ]
   },
   "stickcup": {
    "name": "Cup of stir sticks",
@@ -1511,7 +2333,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -2.45,
+    0,
+    -2.76,
+    2.45,
+    9.63,
+    3.03
+   ]
   },
   "pot": {
    "name": "Plant pot",
@@ -1522,7 +2352,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -6.5,
+    0.01,
+    -6.5,
+    6.5,
+    11,
+    6.5
+   ]
   },
   "peaPlant": {
    "name": "Pea plant",
@@ -1533,7 +2371,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -11.29,
+    -7,
+    -6.46,
+    7.74,
+    38,
+    4.88
+   ]
   },
   "plantTag": {
    "name": "Plant tag",
@@ -1543,7 +2389,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -1.22,
+    -0.03,
+    -0.06,
+    1.22,
+    11.02,
+    0.06
+   ]
   },
   "pea": {
    "name": "Pea seed",
@@ -1551,7 +2405,15 @@
    "anchors": [],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -0.4,
+    -0.39,
+    -0.39,
+    0.4,
+    0.38,
+    0.37
+   ]
   },
   "peaPod": {
    "name": "Pea pod",
@@ -1565,7 +2427,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -0.74,
+    -8.63,
+    -0.59,
+    1.3,
+    0,
+    0.57
+   ]
   },
   "peaFlower": {
    "name": "Pea flower",
@@ -1580,7 +2450,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -1.02,
+    -1.05,
+    -0.12,
+    1.02,
+    0.1,
+    2.19
+   ]
   },
   "brush": {
    "name": "Fine paintbrush",
@@ -1590,7 +2468,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -0.27,
+    0.02,
+    -16,
+    0.27,
+    0.56,
+    0
+   ]
   },
   "pollinationBag": {
    "name": "Pollination bag",
@@ -1602,7 +2488,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -4.89,
+    0,
+    -3.51,
+    4.89,
+    8,
+    3.53
+   ]
   },
   "chromaStrip": {
    "name": "Chromatography strip",
@@ -1615,7 +2509,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -0.9,
+    0,
+    -0.01,
+    0.9,
+    16,
+    0.01
+   ]
   },
   "chromaTube": {
    "name": "Chromatography tube",
@@ -1631,7 +2533,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 77.42581425178429
+   "capacity": 77.42581425178429,
+   "box": [
+    -1.4,
+    -1,
+    -1.4,
+    1.4,
+    21.45,
+    1.4
+   ]
   },
   "coin": {
    "name": "Coin",
@@ -1642,7 +2552,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -1.2,
+    0.01,
+    -1.2,
+    1.2,
+    0.19,
+    1.2
+   ]
   },
   "ruler": {
    "name": "Ruler 30 cm",
@@ -1656,7 +2574,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -1,
+    0.01,
+    -3.2,
+    31,
+    0.22,
+    0
+   ]
   },
   "spectro": {
    "name": "Spectrophotometer",
@@ -1671,7 +2597,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -14,
+    0.02,
+    -12,
+    14.39,
+    14.03,
+    12
+   ]
   },
   "cuvette": {
    "name": "Cuvette 13 × 100 mm",
@@ -1685,7 +2619,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 9.232261382751988
+   "capacity": 9.232261382751988,
+   "box": [
+    -1,
+    -1,
+    -0.78,
+    1,
+    10.15,
+    0.77
+   ]
   },
   "cuvetteRack": {
    "name": "Cuvette rack (5)",
@@ -1699,7 +2641,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -7.72,
+    0,
+    -2.87,
+    7.72,
+    5.18,
+    2.87
+   ]
   },
   "stockTube": {
    "name": "Stock tube on ice",
@@ -1713,7 +2663,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 22.621364722483086
+   "capacity": 22.621364722483086,
+   "box": [
+    -1,
+    -1,
+    -0.93,
+    1,
+    15.15,
+    0.92
+   ]
   },
   "fly": {
    "name": "Fruit fly ♀",
@@ -1721,7 +2679,15 @@
    "anchors": [],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -0.23,
+    -0.01,
+    -0.12,
+    0.14,
+    0.14,
+    0.12
+   ]
   },
   "flyMale": {
    "name": "Fruit fly ♂",
@@ -1729,7 +2695,15 @@
    "anchors": [],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -0.2,
+    -0.01,
+    -0.12,
+    0.13,
+    0.13,
+    0.12
+   ]
   },
   "flyvial": {
    "name": "Fly vial",
@@ -1744,7 +2718,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 39.44096160667507
+   "capacity": 39.44096160667507,
+   "box": [
+    -1.25,
+    0.01,
+    -1.25,
+    1.25,
+    10.55,
+    1.25
+   ]
   },
   "flyswarm": {
    "name": "Flies (instanced)",
@@ -1752,7 +2734,8 @@
    "anchors": [],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": null
   },
   "flypad": {
    "name": "CO₂ fly pad",
@@ -1763,7 +2746,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -4.86,
+    0.01,
+    -4.97,
+    4.86,
+    1.06,
+    3.61
+   ]
   },
   "co2gun": {
    "name": "CO₂ blowgun",
@@ -1774,7 +2765,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -19.66,
+    -12.43,
+    -1.21,
+    0,
+    0.95,
+    2.01
+   ]
   },
   "stereoscope": {
    "name": "Stereo microscope",
@@ -1788,7 +2787,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -9.5,
+    0.01,
+    -12.5,
+    10,
+    33.49,
+    12.64
+   ]
   },
   "morgue": {
    "name": "Morgue",
@@ -1802,7 +2809,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 150.23724911595883
+   "capacity": 150.23724911595883,
+   "box": [
+    -3.1,
+    -1,
+    -3.1,
+    3.1,
+    6.22,
+    3.11
+   ]
   },
   "erlenmeyer": {
    "name": "Erlenmeyer flask 250 mL",
@@ -1818,7 +2833,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 250
+   "capacity": 250,
+   "box": [
+    -4.15,
+    -1,
+    -4.15,
+    4.15,
+    14.5,
+    4.15
+   ]
   },
   "erlenmeyer125": {
    "name": "Erlenmeyer flask 125 mL",
@@ -1834,7 +2857,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 125
+   "capacity": 125,
+   "box": [
+    -3.1,
+    -1,
+    -3.1,
+    3.1,
+    12.8,
+    3.1
+   ]
   },
   "erlenmeyer500": {
    "name": "Erlenmeyer flask 500 mL",
@@ -1850,7 +2881,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 500
+   "capacity": 500,
+   "box": [
+    -5.15,
+    -1,
+    -5.15,
+    5.15,
+    17.7,
+    5.15
+   ]
   },
   "erlenmeyer50": {
    "name": "Erlenmeyer flask 50 mL",
@@ -1866,7 +2905,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 50
+   "capacity": 50,
+   "box": [
+    -2.45,
+    -1,
+    -2.45,
+    2.45,
+    9.75,
+    2.45
+   ]
   },
   "erlenmeyer2000": {
    "name": "Erlenmeyer flask 2000 mL",
@@ -1882,7 +2929,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 2000
+   "capacity": 2000,
+   "box": [
+    -8.2,
+    -1,
+    -8.2,
+    8.2,
+    29.12,
+    8.2
+   ]
   },
   "volflask": {
    "name": "Volumetric flask 100 mL",
@@ -1899,7 +2954,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 100
+   "capacity": 100,
+   "box": [
+    -3.03,
+    -1,
+    -3.03,
+    3.03,
+    17.38,
+    3.03
+   ]
   },
   "volflask250": {
    "name": "Volumetric flask 250 mL",
@@ -1916,7 +2979,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 250
+   "capacity": 250,
+   "box": [
+    -4.09,
+    -1,
+    -4.09,
+    4.09,
+    21.23,
+    4.09
+   ]
   },
   "volflask10": {
    "name": "Volumetric flask 10 mL",
@@ -1933,7 +3004,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 10
+   "capacity": 10,
+   "box": [
+    -1.42,
+    -1,
+    -1.42,
+    1.42,
+    9.66,
+    1.42
+   ]
   },
   "volflask1000": {
    "name": "Volumetric flask 1000 mL",
@@ -1950,7 +3029,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 1000
+   "capacity": 1000,
+   "box": [
+    -6.44,
+    -1,
+    -6.44,
+    6.44,
+    31.39,
+    6.44
+   ]
   },
   "burette": {
    "name": "Burette 50 mL",
@@ -1968,7 +3055,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 50
+   "capacity": 50,
+   "box": [
+    -2.95,
+    -1,
+    -0.95,
+    4.75,
+    73.86,
+    0.95
+   ]
   },
   "buretteclamp": {
    "name": "Double burette clamp",
@@ -1980,7 +3075,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -3.25,
+    -1.2,
+    -9.25,
+    6.16,
+    1.2,
+    9.25
+   ]
   },
   "volpipette": {
    "name": "Volumetric pipette 10 mL",
@@ -1997,7 +3100,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 10
+   "capacity": 10,
+   "box": [
+    -1,
+    -1,
+    -0.82,
+    1,
+    45,
+    0.82
+   ]
   },
   "mohrpipette": {
    "name": "Mohr pipette 10 mL",
@@ -2014,7 +3125,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 10
+   "capacity": 10,
+   "box": [
+    -1,
+    -1,
+    -0.45,
+    1,
+    36,
+    0.45
+   ]
   },
   "pipettebulb": {
    "name": "Pipette bulb (3-valve)",
@@ -2029,7 +3148,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -3.1,
+    0,
+    -3.1,
+    3.1,
+    14.1,
+    3.1
+   ]
   },
   "gradcyl": {
    "name": "Graduated cylinder 100 mL",
@@ -2045,7 +3172,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 100
+   "capacity": 100,
+   "box": [
+    -5.58,
+    -1,
+    -5.42,
+    5.58,
+    25,
+    5.42
+   ]
   },
   "gradcyl10": {
    "name": "Graduated cylinder 10 mL",
@@ -2061,7 +3196,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 10
+   "capacity": 10,
+   "box": [
+    -3.42,
+    -1,
+    -3.32,
+    3.42,
+    14.5,
+    3.32
+   ]
   },
   "gradcyl250": {
    "name": "Graduated cylinder 250 mL",
@@ -2077,7 +3220,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 250
+   "capacity": 250,
+   "box": [
+    -6.86,
+    -1,
+    -6.65,
+    6.86,
+    33.5,
+    6.65
+   ]
   },
   "gradcyl5": {
    "name": "Graduated cylinder 5 mL",
@@ -2093,7 +3244,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 5
+   "capacity": 5,
+   "box": [
+    -2.91,
+    -1,
+    -2.83,
+    2.91,
+    12.5,
+    2.83
+   ]
   },
   "gradcyl1000": {
    "name": "Graduated cylinder 1000 mL",
@@ -2109,7 +3268,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 1000
+   "capacity": 1000,
+   "box": [
+    -10.29,
+    -1,
+    -9.99,
+    10.29,
+    46,
+    9.99
+   ]
   },
   "conical15": {
    "name": "Conical tube 15 mL",
@@ -2126,7 +3293,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 15
+   "capacity": 15,
+   "box": [
+    -1.09,
+    -1,
+    -1.09,
+    1.09,
+    11.95,
+    1.09
+   ]
   },
   "conical50": {
    "name": "Conical tube 50 mL",
@@ -2143,7 +3318,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 50
+   "capacity": 50,
+   "box": [
+    -1.75,
+    -0.68,
+    -1.75,
+    1.75,
+    11.72,
+    1.75
+   ]
   },
   "scissors": {
    "name": "Dissecting scissors",
@@ -2157,7 +3340,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -1.88,
+    0.02,
+    -11.22,
+    1.88,
+    0.37,
+    0
+   ]
   },
   "mortar": {
    "name": "Mortar and pestle",
@@ -2171,7 +3362,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -5.05,
+    -0.12,
+    -5.05,
+    5.63,
+    4.87,
+    5.05
+   ]
   },
   "mortarPowder": {
    "name": "Mortar, powder",
@@ -2185,7 +3384,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -5.05,
+    -0.12,
+    -5.05,
+    5.63,
+    4.87,
+    5.05
+   ]
   },
   "spreader": {
    "name": "Cell spreader",
@@ -2196,7 +3403,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -2,
+    0.01,
+    -14.2,
+    2,
+    0.42,
+    0.2
+   ]
   },
   "hockeystick": {
    "name": "Glass hockey stick",
@@ -2207,7 +3422,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -2.34,
+    0.01,
+    -15.24,
+    2.34,
+    0.5,
+    0.24
+   ]
   },
   "swab": {
    "name": "Cotton swab",
@@ -2218,7 +3441,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -0.28,
+    0,
+    -15.01,
+    0.28,
+    0.56,
+    0
+   ]
   },
   "swabPlastic": {
    "name": "Swab, plastic stick",
@@ -2229,7 +3460,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -0.28,
+    0,
+    -15.01,
+    0.28,
+    0.56,
+    0
+   ]
   },
   "toothpick": {
    "name": "Toothpick",
@@ -2240,7 +3479,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -0.1,
+    0.01,
+    -6.5,
+    0.1,
+    0.22,
+    0
+   ]
   },
   "stirbar": {
    "name": "Stir bar",
@@ -2251,7 +3498,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -1.25,
+    0.02,
+    -0.48,
+    1.25,
+    0.97,
+    0.48
+   ]
   },
   "stirbarLarge": {
    "name": "Stir bar, large",
@@ -2262,7 +3517,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -2.5,
+    0.02,
+    -0.57,
+    2.5,
+    1.15,
+    0.57
+   ]
   },
   "retriever": {
    "name": "Stir bar retriever",
@@ -2273,7 +3536,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -1.02,
+    0.01,
+    -31.77,
+    1.02,
+    1.12,
+    0
+   ]
   },
   "marker": {
    "name": "Marker",
@@ -2286,7 +3557,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -0.63,
+    0.02,
+    -12.55,
+    0.63,
+    1.43,
+    0.3
+   ]
   },
   "markerRed": {
    "name": "Marker, red",
@@ -2299,7 +3578,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -0.63,
+    0.02,
+    -12.55,
+    0.63,
+    1.43,
+    0.3
+   ]
   },
   "weighboat": {
    "name": "Weigh boat",
@@ -2313,7 +3600,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -6.24,
+    0.01,
+    -6.24,
+    6.24,
+    2.54,
+    6.24
+   ]
   },
   "weighboatSmall": {
    "name": "Weigh boat, small",
@@ -2327,7 +3622,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -3.07,
+    0.01,
+    -3.07,
+    3.07,
+    0.99,
+    3.07
+   ]
   },
   "pasteur": {
    "name": "Pasteur pipette",
@@ -2340,7 +3643,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 0.9810662753807737
+   "capacity": 0.9810662753807737,
+   "box": [
+    -0.86,
+    0,
+    -0.86,
+    0.86,
+    18.26,
+    0.86
+   ]
   },
   "razor": {
    "name": "Razor blade",
@@ -2351,7 +3662,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -1.93,
+    0.02,
+    -1.9,
+    1.93,
+    0.14,
+    0
+   ]
   },
   "probe": {
    "name": "Teasing needle",
@@ -2362,7 +3681,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -0.42,
+    0.02,
+    -16.05,
+    0.42,
+    0.85,
+    0
+   ]
   },
   "ringstand": {
    "name": "Ring stand",
@@ -2374,7 +3701,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -10,
+    0.01,
+    -6.5,
+    10,
+    60.66,
+    6.5
+   ]
   },
   "supportring": {
    "name": "Support ring",
@@ -2385,7 +3720,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -3.45,
+    -1.1,
+    -5.3,
+    13.3,
+    1.1,
+    5.3
+   ]
   },
   "utilityclamp": {
    "name": "Utility clamp",
@@ -2397,7 +3740,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -2.7,
+    -1.3,
+    -3.17,
+    18.07,
+    2.7,
+    7.37
+   ]
   },
   "testtubeclamp": {
    "name": "Test-tube clamp",
@@ -2409,7 +3760,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -2.7,
+    -1.3,
+    -1.32,
+    13.33,
+    2.7,
+    5.52
+   ]
   },
   "wiregauze": {
    "name": "Wire gauze",
@@ -2419,7 +3778,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -6.25,
+    -0.01,
+    -6.25,
+    6.25,
+    0.2,
+    6.25
+   ]
   },
   "bunsen": {
    "name": "Bunsen burner",
@@ -2431,7 +3798,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -15.11,
+    -0.01,
+    -4.62,
+    4.62,
+    21.4,
+    4.62
+   ]
   },
   "alcohollamp": {
    "name": "Alcohol lamp",
@@ -2447,7 +3822,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 270.64157625186635
+   "capacity": 270.64157625186635,
+   "box": [
+    -4.25,
+    -1,
+    -4.25,
+    4.25,
+    13.95,
+    4.25
+   ]
   },
   "tongs-crucible": {
    "name": "Crucible tongs",
@@ -2460,7 +3843,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -2.48,
+    -0.11,
+    -23.44,
+    2.48,
+    1.05,
+    0.23
+   ]
   },
   "tongs-beaker": {
    "name": "Beaker tongs",
@@ -2473,7 +3864,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -4.04,
+    -0.1,
+    -25.46,
+    4.04,
+    1.74,
+    0.18
+   ]
   },
   "tongs-testtube": {
    "name": "Test-tube holder",
@@ -2486,7 +3885,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -1.46,
+    0,
+    -18.2,
+    1.47,
+    1.38,
+    0.11
+   ]
   },
   "thermometer": {
    "name": "Thermometer",
@@ -2498,7 +3905,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -0.37,
+    0,
+    -0.36,
+    0.37,
+    30.95,
+    0.37
+   ]
   },
   "thermometer-digital": {
    "name": "Digital thermometer",
@@ -2511,7 +3926,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -1.73,
+    0,
+    -0.83,
+    1.73,
+    22.04,
+    0.94
+   ]
   },
   "wipesbox": {
    "name": "Lab wipes box",
@@ -2522,7 +3945,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -10.75,
+    0.02,
+    -5.9,
+    10.75,
+    13.1,
+    5.9
+   ]
   },
   "glovebox": {
    "name": "Glove box",
@@ -2532,7 +3963,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -12,
+    0.02,
+    -6.25,
+    12,
+    9.14,
+    7.06
+   ]
   },
   "glove": {
    "name": "Nitrile glove",
@@ -2543,7 +3982,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -11.1,
+    0.02,
+    -7.84,
+    11.2,
+    0.2,
+    4.87
+   ]
   },
   "goggles": {
    "name": "Safety goggles",
@@ -2553,7 +4000,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -8.49,
+    0.41,
+    -12.5,
+    8.49,
+    7.52,
+    2.35
+   ]
   },
   "parafilm": {
    "name": "Sealing film",
@@ -2564,7 +4019,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -5.65,
+    0.01,
+    -5.25,
+    5.65,
+    9.52,
+    5.42
+   ]
   },
   "foil": {
    "name": "Aluminium foil",
@@ -2576,7 +4039,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -16.05,
+    0.01,
+    -4.6,
+    16.05,
+    11.39,
+    2.81
+   ]
   },
   "tape": {
    "name": "Labelling tape",
@@ -2587,7 +4058,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -5,
+    0.01,
+    -5,
+    5.52,
+    2,
+    5
+   ]
   },
   "phstrips": {
    "name": "pH strips and chart",
@@ -2600,7 +4079,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -5.11,
+    0.01,
+    -3.51,
+    6.7,
+    8.41,
+    5.55
+   ]
   },
   "phstrip": {
    "name": "pH strip",
@@ -2611,7 +4098,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -4,
+    0.02,
+    -0.3,
+    4,
+    0.1,
+    0.3
+   ]
   },
   "wellplate96": {
    "name": "96-well plate",
@@ -2625,7 +4120,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 0.36
+   "capacity": 0.36,
+   "box": [
+    -6.44,
+    0,
+    -4.32,
+    6.44,
+    1.46,
+    4.32
+   ]
   },
   "wellplate24": {
    "name": "24-well plate",
@@ -2639,7 +4142,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 3.4
+   "capacity": 3.4,
+   "box": [
+    -6.44,
+    0,
+    -4.32,
+    6.44,
+    2.03,
+    4.32
+   ]
   },
   "wellplate6": {
    "name": "6-well plate",
@@ -2653,7 +4164,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 16.8
+   "capacity": 16.8,
+   "box": [
+    -6.54,
+    0,
+    -4.43,
+    6.54,
+    2.35,
+    4.43
+   ]
   },
   "spotplate": {
    "name": "Spot plate",
@@ -2664,7 +4183,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 0.41
+   "capacity": 0.41,
+   "box": [
+    -5.2,
+    0.02,
+    -3.95,
+    5.2,
+    1.8,
+    3.95
+   ]
   },
   "washbottle": {
    "name": "Wash bottle",
@@ -2705,7 +4232,15 @@
     }
    },
    "container": true,
-   "capacity": 500
+   "capacity": 500,
+   "box": [
+    -3.9,
+    -1,
+    -3.9,
+    3.9,
+    21.48,
+    7.7
+   ]
   },
   "washethanol": {
    "name": "Wash bottle, ethanol",
@@ -2746,7 +4281,15 @@
     }
    },
    "container": true,
-   "capacity": 500
+   "capacity": 500,
+   "box": [
+    -3.9,
+    -1,
+    -3.9,
+    3.9,
+    21.48,
+    7.7
+   ]
   },
   "wash250": {
    "name": "Wash bottle 250 mL",
@@ -2787,7 +4330,15 @@
     }
    },
    "container": true,
-   "capacity": 250
+   "capacity": 250,
+   "box": [
+    -3.1,
+    -0.79,
+    -3.1,
+    3.1,
+    17.05,
+    6.11
+   ]
   },
   "wash1000": {
    "name": "Wash bottle 1000 mL",
@@ -2828,7 +4379,15 @@
     }
    },
    "container": true,
-   "capacity": 1000
+   "capacity": 1000,
+   "box": [
+    -4.91,
+    -1.26,
+    -4.91,
+    4.91,
+    27.07,
+    9.7
+   ]
   },
   "spraybottle": {
    "name": "Spray bottle",
@@ -2843,7 +4402,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 500
+   "capacity": 500,
+   "box": [
+    -4.92,
+    -1,
+    -4.92,
+    4.92,
+    23.4,
+    8.37
+   ]
   },
   "spraybottle1l": {
    "name": "Spray bottle 32 oz",
@@ -2858,7 +4425,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 1000
+   "capacity": 1000,
+   "box": [
+    -4.45,
+    -1,
+    -4.45,
+    4.45,
+    29.7,
+    8.37
+   ]
   },
   "vortex": {
    "name": "Vortex mixer",
@@ -2870,7 +4445,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -6.5,
+    0.02,
+    -7.8,
+    6.5,
+    14.75,
+    7.8
+   ]
   },
   "stirhotplate": {
    "name": "Stirring hot plate",
@@ -2882,7 +4465,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -9.25,
+    0.02,
+    -14.8,
+    9.25,
+    8.95,
+    14.8
+   ]
   },
   "phmeter": {
    "name": "pH meter",
@@ -2893,7 +4484,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -12.3,
+    -0.15,
+    -11.55,
+    7.5,
+    26.4,
+    8.8
+   ]
   },
   "heatblock": {
    "name": "Dry heat block",
@@ -2911,7 +4510,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -9,
+    0.02,
+    -14.06,
+    9,
+    19.23,
+    13
+   ]
   },
   "heatblock02": {
    "name": "Dry heat block, 0.2 mL",
@@ -2929,7 +4536,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -9,
+    0.02,
+    -13.55,
+    9,
+    19.23,
+    13
+   ]
   },
   "heatblock15": {
    "name": "Dry heat block, 15 mL",
@@ -2947,7 +4562,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -9,
+    0.02,
+    -13.55,
+    9,
+    8.7,
+    13
+   ]
   },
   "incubator": {
    "name": "Incubator",
@@ -2961,7 +4584,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -22.5,
+    0.02,
+    -22.5,
+    22.5,
+    50,
+    24.5
+   ]
   },
   "thermalcycler": {
    "name": "Thermal cycler",
@@ -2975,7 +4606,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -13.06,
+    0.02,
+    -21.3,
+    13.06,
+    18.98,
+    21.3
+   ]
   },
   "pcrtube": {
    "name": "PCR tube",
@@ -2991,7 +4630,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 0.2
+   "capacity": 0.2,
+   "box": [
+    -1,
+    -1,
+    -0.34,
+    1,
+    2.12,
+    0.34
+   ]
   },
   "pcrstrip": {
    "name": "PCR 8-tube strip",
@@ -3007,7 +4654,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 0.2
+   "capacity": 0.2,
+   "box": [
+    -1,
+    -1,
+    -0.34,
+    1,
+    2.12,
+    6.64
+   ]
   },
   "swingfuge": {
    "name": "Swing-bucket centrifuge",
@@ -3023,7 +4678,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -22,
+    0.02,
+    -26.95,
+    22,
+    26.84,
+    28.5
+   ]
   },
   "crucible": {
    "name": "Crucible and lid",
@@ -3037,7 +4700,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 15
+   "capacity": 15,
+   "box": [
+    -1.87,
+    0.01,
+    -1.87,
+    1.87,
+    3.88,
+    1.87
+   ]
   },
   "crucible30": {
    "name": "Crucible, 30 mL",
@@ -3051,7 +4722,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 30
+   "capacity": 30,
+   "box": [
+    -2.12,
+    0.01,
+    -2.12,
+    2.12,
+    4.58,
+    2.12
+   ]
   },
   "claytriangle": {
    "name": "Pipe-clay triangle",
@@ -3062,7 +4741,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -5.37,
+    -0.3,
+    -3.16,
+    5.37,
+    0.6,
+    6.15
+   ]
   },
   "evapdish": {
    "name": "Evaporating dish",
@@ -3078,7 +4765,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 35
+   "capacity": 35,
+   "box": [
+    -3.01,
+    -1,
+    -3.01,
+    3.48,
+    2.59,
+    3.01
+   ]
   },
   "evapdish100": {
    "name": "Evaporating dish, 100 mm",
@@ -3094,7 +4789,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 150
+   "capacity": 150,
+   "box": [
+    -5.01,
+    -1,
+    -5.01,
+    5.58,
+    4.19,
+    5.01
+   ]
   },
   "buchner": {
    "name": "Büchner funnel",
@@ -3110,7 +4813,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 240
+   "capacity": 240,
+   "box": [
+    -5.63,
+    -1,
+    -5.63,
+    5.63,
+    15,
+    5.65
+   ]
   },
   "filterflask": {
    "name": "Filter flask",
@@ -3125,7 +4836,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 500
+   "capacity": 500,
+   "box": [
+    -5.18,
+    -1,
+    -5.18,
+    5.47,
+    18,
+    5.18
+   ]
   },
   "vacuumhose": {
    "name": "Vacuum tubing",
@@ -3136,7 +4855,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -12,
+    -0.05,
+    -0.8,
+    12,
+    10.98,
+    0.8
+   ]
   },
   "rubbertubing": {
    "name": "Rubber tubing, thin wall",
@@ -3147,7 +4874,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -12,
+    -0.04,
+    -0.47,
+    12,
+    10.66,
+    0.47
+   ]
   },
   "glasstubing": {
    "name": "Glass tubing",
@@ -3158,7 +4893,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -0.3,
+    -0.03,
+    -0.3,
+    0.3,
+    12.06,
+    0.3
+   ]
   },
   "roundflask": {
    "name": "Round-bottom flask",
@@ -3173,7 +4916,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 250
+   "capacity": 250,
+   "box": [
+    -4.15,
+    -1,
+    -4.15,
+    4.15,
+    13.62,
+    4.15
+   ]
   },
   "corkring": {
    "name": "Cork ring",
@@ -3184,7 +4935,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -4,
+    0.01,
+    -4,
+    4,
+    3.02,
+    4
+   ]
   },
   "sepfunnel": {
    "name": "Separatory funnel",
@@ -3201,7 +4960,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 125
+   "capacity": 125,
+   "box": [
+    -3.2,
+    -1,
+    -3.2,
+    3.2,
+    21.88,
+    3.2
+   ]
   },
   "sepfunnel250": {
    "name": "Separatory funnel, 250 mL",
@@ -3218,7 +4985,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 250
+   "capacity": 250,
+   "box": [
+    -4.1,
+    -1,
+    -4.1,
+    4.1,
+    25.96,
+    4.1
+   ]
   },
   "stopper": {
    "name": "Rubber stopper",
@@ -3229,7 +5004,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -1.59,
+    0.02,
+    -1.59,
+    1.59,
+    2.52,
+    1.59
+   ]
   },
   "stopper0": {
    "name": "Rubber stoppers, #0 to #8",
@@ -3240,7 +5023,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -1.59,
+    0.02,
+    -1.59,
+    1.59,
+    2.52,
+    1.59
+   ]
   },
   "boilingchips": {
    "name": "Boiling chips",
@@ -3250,7 +5041,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -0.8,
+    -0.02,
+    -0.75,
+    0.78,
+    0.45,
+    0.82
+   ]
   },
   "boilingchipssic": {
    "name": "Boiling chips, silicon carbide",
@@ -3260,7 +5059,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -0.8,
+    -0.02,
+    -0.75,
+    0.78,
+    0.45,
+    0.82
+   ]
   },
   "springscale": {
    "name": "Spring scale (newton meter)",
@@ -3271,7 +5078,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -1.16,
+    -24.05,
+    -1.16,
+    1.16,
+    0.24,
+    1.16
+   ]
   },
   "springscale5": {
    "name": "Spring scale, 5 N",
@@ -3282,7 +5097,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -1.16,
+    -24.05,
+    -1.16,
+    1.16,
+    0.24,
+    1.16
+   ]
   },
   "kitchenscale": {
    "name": "Kitchen scale",
@@ -3294,7 +5117,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -8,
+    0.02,
+    -10.5,
+    8,
+    2.6,
+    10.5
+   ]
   },
   "stopwatch": {
    "name": "Stopwatch",
@@ -3308,7 +5139,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -3.23,
+    -0.03,
+    -9.28,
+    3.23,
+    1.99,
+    3.74
+   ]
   },
   "caliper": {
    "name": "Digital caliper",
@@ -3320,7 +5159,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -2.02,
+    -0.03,
+    -3.17,
+    23.02,
+    1.62,
+    4.03
+   ]
   },
   "handlens": {
    "name": "Hand lens",
@@ -3331,7 +5178,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -4.1,
+    0.06,
+    -4.1,
+    14.95,
+    1.18,
+    4.1
+   ]
   },
   "pipettepump": {
    "name": "Pipette pump",
@@ -3343,7 +5198,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -1.37,
+    0.01,
+    -2.04,
+    1.37,
+    18.02,
+    2.01
+   ]
   },
   "pipettepump2": {
    "name": "Pipette pump, 2 mL",
@@ -3355,7 +5218,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -1.07,
+    0.01,
+    -2.01,
+    1.07,
+    15.52,
+    1.71
+   ]
   },
   "transferpipette": {
    "name": "Transfer pipette, large bulb",
@@ -3370,7 +5241,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 3.5
+   "capacity": 3.5,
+   "box": [
+    -1,
+    -1,
+    -0.8,
+    1,
+    15.5,
+    0.8
+   ]
   },
   "transferpipetteSmall": {
    "name": "Transfer pipette, small bulb",
@@ -3385,7 +5264,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 2.1
+   "capacity": 2.1,
+   "box": [
+    -1,
+    -1,
+    -0.68,
+    1,
+    14,
+    0.68
+   ]
   },
   "litmusvial": {
    "name": "Litmus paper vial",
@@ -3398,7 +5285,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 24
+   "capacity": 24,
+   "box": [
+    -1.41,
+    0.01,
+    -1.41,
+    1.41,
+    7.35,
+    1.41
+   ]
   },
   "litmusvialblue": {
    "name": "Litmus paper vial, blue",
@@ -3411,7 +5306,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 24
+   "capacity": 24,
+   "box": [
+    -1.41,
+    0.01,
+    -1.41,
+    1.41,
+    7.35,
+    1.41
+   ]
   },
   "litmusstrip": {
    "name": "Litmus strip, red",
@@ -3422,7 +5325,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -3.5,
+    0.02,
+    -0.3,
+    3.5,
+    0.04,
+    0.3
+   ]
   },
   "litmusstripblue": {
    "name": "Litmus strip, blue",
@@ -3433,7 +5344,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -3.5,
+    0.02,
+    -0.3,
+    3.5,
+    0.04,
+    0.3
+   ]
   },
   "dissectiontray": {
    "name": "Dissecting tray",
@@ -3445,7 +5364,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -16.25,
+    0.01,
+    -11.25,
+    16.25,
+    4.4,
+    11.25
+   ]
   },
   "tpin": {
    "name": "T-pin",
@@ -3456,7 +5383,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -0.5,
+    0,
+    -0.04,
+    0.5,
+    3.79,
+    0.04
+   ]
   },
   "corkborer": {
    "name": "Cork borer",
@@ -3467,7 +5402,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -3.11,
+    0.01,
+    -0.69,
+    3.11,
+    12.96,
+    0.71
+   ]
   },
   "corkborerset": {
    "name": "Cork borer set",
@@ -3477,7 +5420,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -8.8,
+    -0.01,
+    -6.99,
+    3.37,
+    15.81,
+    9.2
+   ]
   },
   "depressionslide": {
    "name": "Depression slide",
@@ -3488,7 +5439,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 0.0705512698204416
+   "capacity": 0.0705512698204416,
+   "box": [
+    -3.8,
+    0.01,
+    -1.3,
+    3.8,
+    0.17,
+    1.3
+   ]
   },
   "lenspaper": {
    "name": "Lens paper",
@@ -3499,7 +5458,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -5.1,
+    0.01,
+    -7.74,
+    5.1,
+    0.42,
+    7.6
+   ]
   },
   "immersionoil": {
    "name": "Immersion oil",
@@ -3515,7 +5482,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 10
+   "capacity": 10,
+   "box": [
+    -1.2,
+    -1,
+    -1.2,
+    1.2,
+    4.95,
+    1.22
+   ]
   },
   "slidebox": {
    "name": "Slide box",
@@ -3528,7 +5503,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -4.16,
+    0.01,
+    -4.97,
+    4.16,
+    3.59,
+    4.91
+   ]
   },
   "culturetube": {
    "name": "Culture tube",
@@ -3543,7 +5526,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 18.54767724744545
+   "capacity": 18.54767724744545,
+   "box": [
+    -1,
+    -1,
+    -1,
+    1,
+    12.75,
+    1
+   ]
   },
   "germinationtray": {
    "name": "Germination tray",
@@ -3555,7 +5546,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -14.05,
+    0.01,
+    -9.8,
+    14.05,
+    12.95,
+    9.8
+   ]
   },
   "stainingrack": {
    "name": "Staining rack",
@@ -3566,7 +5565,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -17.12,
+    0.01,
+    -6.62,
+    17.12,
+    5.8,
+    6.62
+   ]
   },
   "labnotebook": {
    "name": "Lab notebook",
@@ -3578,7 +5585,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -22.55,
+    0.01,
+    -14.3,
+    22.55,
+    1.25,
+    14.3
+   ]
   },
   "rocker": {
    "name": "Platform rocker",
@@ -3590,7 +5605,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -15,
+    0.02,
+    -14,
+    15,
+    13.85,
+    13.3
+   ]
   },
   "orbitalshaker": {
    "name": "Orbital shaker",
@@ -3602,7 +5625,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -17,
+    0.02,
+    -17.5,
+    17,
+    20.75,
+    16.78
+   ]
   },
   "orbitalmat": {
    "name": "Orbital shaker, sticky mat",
@@ -3614,7 +5645,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -17,
+    0.02,
+    -17.5,
+    17,
+    14.35,
+    16.78
+   ]
   },
   "lightbox": {
    "name": "White light box",
@@ -3626,7 +5665,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -19.14,
+    0.02,
+    -21.29,
+    16,
+    2.6,
+    12.9
+   ]
   },
   "kettle": {
    "name": "Electric kettle",
@@ -3644,7 +5691,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": 1700
+   "capacity": 1700,
+   "box": [
+    -15.05,
+    0.01,
+    -8.81,
+    8.4,
+    24.6,
+    8.4
+   ]
   },
   "tubebrush": {
    "name": "Test-tube brush",
@@ -3656,7 +5711,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -1.2,
+    0.02,
+    -25.08,
+    1.2,
+    2.41,
+    -0.05
+   ]
   },
   "burettebrush": {
    "name": "Burette brush",
@@ -3668,7 +5731,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -1.16,
+    0.02,
+    -90.06,
+    1.16,
+    1.32,
+    -0.05
+   ]
   },
   "prism": {
    "name": "Glass prism",
@@ -3681,7 +5752,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -17.33,
+    0.01,
+    -3.01,
+    15.76,
+    5.02,
+    8.22
+   ]
   },
   "sink": {
    "name": "Lab sink",
@@ -3697,7 +5776,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -30.5,
+    -45,
+    -38,
+    30.5,
+    42.55,
+    38
+   ]
   },
   "gastap": {
    "name": "Gas tap",
@@ -3710,7 +5797,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -2.75,
+    0.02,
+    -2.75,
+    3.95,
+    9.77,
+    4.36
+   ]
   },
   "fridge": {
    "name": "Lab fridge",
@@ -3724,7 +5819,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -30,
+    0.02,
+    -31,
+    30,
+    85,
+    34.75
+   ]
   },
   "coathook": {
    "name": "Lab coat on hook",
@@ -3735,7 +5838,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -29.81,
+    -101.4,
+    -6.53,
+    28.89,
+    6.9,
+    16.22
+   ]
   },
   "apronhook": {
    "name": "Apron on hook",
@@ -3746,7 +5857,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -33,
+    -108,
+    -5.98,
+    33,
+    6.9,
+    1.76
+   ]
   },
   "eyewash": {
    "name": "Eyewash",
@@ -3759,7 +5878,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -11.05,
+    0.02,
+    -7.4,
+    11.05,
+    47.1,
+    9.76
+   ]
   },
   "brokenglass": {
    "name": "Broken-glass box",
@@ -3772,7 +5899,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -30.04,
+    0.02,
+    -29.25,
+    30.04,
+    65.43,
+    29.25
+   ]
   },
   "sharpsbin": {
    "name": "Sharps bin",
@@ -3785,7 +5920,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -12.3,
+    0,
+    -7.8,
+    12.3,
+    26.94,
+    7.8
+   ]
   },
   "biobag": {
    "name": "Biohazard bag",
@@ -3796,7 +5939,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -18.09,
+    0.02,
+    -18.04,
+    18.46,
+    55.64,
+    18.46
+   ]
   },
   "spillkit": {
    "name": "Spill kit",
@@ -3809,7 +5960,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -16,
+    0.02,
+    -16,
+    16,
+    37.2,
+    16.8
+   ]
   },
   "potato": {
    "name": "Potato",
@@ -3833,7 +5992,15 @@
     }
    },
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -5.06,
+    0.01,
+    -3.61,
+    5.36,
+    5.59,
+    2.75
+   ]
   },
   "potatocore": {
    "name": "Potato core",
@@ -3868,7 +6035,15 @@
    "capacity": null,
    "measures": {
     "length": "its length, from the end face at its origin"
-   }
+   },
+   "box": [
+    0,
+    0,
+    -0.43,
+    4.01,
+    0.85,
+    0.43
+   ]
   },
   "cuttingtile": {
    "name": "Cutting tile",
@@ -3878,7 +6053,15 @@
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "box": [
+    -7.6,
+    0.02,
+    -7.6,
+    7.6,
+    0.67,
+    7.6
+   ]
   },
   "balanceFine": {
    "name": "Top-loading balance, draft ring",
@@ -3903,7 +6086,15 @@
    "reads": {
     "is": "grams on its display: what rests on the pan, less the tare",
     "unit": "g"
-   }
+   },
+   "box": [
+    -8,
+    0.02,
+    -10.8,
+    8,
+    6.8,
+    10.8
+   ]
   }
  },
  "verbs": {

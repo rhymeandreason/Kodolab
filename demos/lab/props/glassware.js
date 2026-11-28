@@ -15,7 +15,9 @@
  *   labelAt: the tape label's angle round the wall (0 faces +z; default 0.55)
  *   labelTop: put the label just under the rim, clear of whatever sits inside
  *
- *   const tube = makeTestTube(mat, { od: 16, len: 150 });   // no od: the 26 x 130 mm tube
+ *   const tube = makeTestTube(mat, { od: 16, len: 150, label: '0.4 M sucrose' });   // no od: the 26 x 130 mm tube
+ *   label: written in marker on masking tape round its neck. tube.profile: the inner wall
+ *   [[r, y], ...], round bottom and all, which a sample landing in it rests against
  *   const filtrate = tube.addLayer(0xef7593, 0.85);   // each layer is a liquid
  *   const alcohol  = tube.addLayer(0xc9e3fb, 0.42);
  *   filtrate.setRange(0, 0.42);  alcohol.setRange(0.42, 0.72);   // fractions of the inner height
@@ -35,7 +37,7 @@ import { V2, V3, worldOf, clamp, lerp, smooth } from '../core/math.js';
 import { seeded } from '../core/random.js';
 import { texCache } from './shapes.js';
 import { FONT, makeCanvas, canvasTex } from '../core/canvas.js';
-import { tapeLabel } from '../core/labels.js';
+import { tapeLabel, markerTape } from '../core/labels.js';
 import { mesh, wrapLabel, lathe } from '../core/geometry.js';
 import { makeLiquid } from '../core/liquid.js';
 import { toLinear } from '../materials.js';
@@ -184,7 +186,7 @@ export const TUBE_SIZES = {
 
 /** od (mm) and len (mm) give a real tube from TUBE_SIZES; explicit r/h (cm) win. With neither,
  *  the 26 x 130 tube the labs were built on. Rim bead scales with the radius. */
-export function makeTestTube(mat, { od, len, r, h } = {}) {
+export function makeTestTube(mat, { od, len, r, h, label } = {}) {
   let wall = 0.15;
   if (od !== undefined && r === undefined) {
     const S = TUBE_SIZES[nearestSize(TUBE_SIZES, od)];
@@ -199,12 +201,19 @@ export function makeTestTube(mat, { od, len, r, h } = {}) {
   const glass = mesh(lathe(outer, 48), mat.glass, { cast: false });
   glass.renderOrder = 3;
   g.add(glass, edgeRing(mat, r + 0.04 * k, h + 0.08 * k, 0.08 * k));
+  if (label) {   // masking tape round the neck, clear of the rim bead, written facing +z
+    const lh = Math.min(1.7, h * 0.14), y1 = h - 0.45 - 0.16 * k;
+    g.add(wrapLabel({
+      rTop: r + 0.02, rBot: r + 0.02, y0: y1 - lh, y1, arc: Math.PI * 2, order: 6, w: 1024,
+      draw: (c, w, hh) => markerTape(c, w, hh, label),
+    }));
+  }
   const ri = r - wall, in0 = r - ri, inH = h - 0.2 - in0;
   const inner = [[0, in0]];
   for (let i = 1; i <= 10; i++) { const a = (i / 10) * Math.PI / 2; inner.push([ri * Math.sin(a), r - ri * Math.cos(a)]); }
   inner.push([ri, h - 0.2]);
   const api = {
-    group: g, glass, wall, radius: ri, outerRadius: r, height: h, capacity: +wallML(inner).toFixed(1),
+    group: g, glass, wall, radius: ri, outerRadius: r, height: h, capacity: +wallML(inner).toFixed(1), profile: inner,
     anchors: { top: V3(0, h, 0), floor: V3(0, in0, 0) },
     /** World y of a fraction (0..1) of the inner height. */
     levelY(f) { return worldOf(g, V3(0, in0 + f * inH, 0)).y; },

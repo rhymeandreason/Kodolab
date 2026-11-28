@@ -9,7 +9,11 @@
  *   CALCS.percent(a, b) · difference · ratio      a derived column from its two `from` columns
  *   fillTable(table, records)                     { row: { column: value } } from [{ row, column,
  *       value }] in clock order, a later record over an earlier, derived columns added
- *   round(v, dp) */
+ *   round(v, dp)
+ *   lapseSecs(L, t)                               whole real seconds a lapse's clock reads at clock t
+ *       (L: { over: [t0, t1], since, secs }): the card's clock
+ *   timerReading(lapses, t)                       { secs, running }: a bench timer's screen, the card's
+ *       clock of the last lapse begun by t, running across it, held after, 0 before any */
 
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
@@ -52,4 +56,12 @@ export function fillTable(table, records) {
     }
   }
   return out;
+}
+
+const clamp01 = (x) => Math.min(1, Math.max(0, x));
+export const lapseSecs = (L, t) => Math.round(L.since + clamp01((t - L.over[0]) / (L.over[1] - L.over[0])) * L.secs);
+export function timerReading(lapses, t) {
+  let L = null;
+  for (const x of lapses) if (x.over[0] <= t && (!L || x.over[0] >= L.over[0])) L = x;
+  return L ? { secs: lapseSecs(L, t), running: t < L.over[1] } : { secs: 0, running: false };
 }

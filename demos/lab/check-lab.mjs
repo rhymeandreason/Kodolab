@@ -351,5 +351,60 @@ ok(d.caps.includes('pours') && d.caps.includes('bulb') && d.caps.includes('volum
 ok(d.clips.squish && d.clips.seal && d.anchors.includes('spout'), 'describe: clips and anchors');
 ok(Object.keys(B.BEHAVIOURS).every((k) => typeof B[k] === 'function'), 'every described behaviour exists');
 
+/* layout: lab/layout.js on the generated labs, prop boxes from lab/gen/library.json (what
+   tools/lab-reference.js measured), as spec.js runs it on a generated spec */
+{
+  const Y = await import(url(src('./layout.js')));
+  const lib = JSON.parse(src('./gen/library.json')).props;
+  for (const name of ['osmosis-gemini', 'osmosis-sonnet']) {
+    const spec = Y.withTimer({ ...JSON.parse(src(`./gen/${name}/spec.json`)), layout: { at: {} } });
+    ok(spec.props.some((d) => d.prop === 'timer'), `layout ${name}: a lab that waits gets a timer`);
+    const items = Y.benchItems(spec, { footprint: (d) => { const b = lib[d.prop]?.box; return b ? [b[0], b[2], b[3], b[5]] : null; }, holds: (d) => !!lib[d.prop]?.container });
+    const pos = Y.layout(items), rects = items.map((it) => [pos[it.id][0] + it.fp[0], pos[it.id][1] + it.fp[1], pos[it.id][0] + it.fp[2], pos[it.id][1] + it.fp[3]]);
+    const hits = Y.overlaps(rects).map(([i, j]) => `${items[i].id}/${items[j].id}`);
+    ok(!hits.length, `layout ${name}: no two props overlap (${hits.join(', ')})`);
+    ok(rects.every((r) => r[0] >= Y.BENCH[0] && r[1] >= Y.BENCH[1] && r[2] <= Y.BENCH[2] && r[3] <= Y.BENCH[3]), `layout ${name}: nothing hangs off the bench`);
+    const kept = items.filter((it) => it.at && pos[it.id][0] === it.at[0] && pos[it.id][1] === it.at[1]).length;
+    ok(kept >= items.filter((it) => it.at).length / 2, `layout ${name}: a model's clear places are kept (${kept})`);
+    const t = items.find((it) => it.near);
+    ok(t && Math.hypot(pos[t.id][0] - pos[t.near][0], pos[t.id][1] - pos[t.near][1]) < 16, `layout ${name}: the timer stands by what the first lapse waits on`);
+  }
+  // no places at all: rows in reading order, like containers together by molarity
+  const bare = { layout: { at: {} }, props: [{ id: 'b2', prop: 'beaker50', contents: { 'sucrose-0.4M': 40 } }, { id: 'tile', prop: 'cuttingtile' }, { id: 'b1', prop: 'beaker50', contents: { water: 40 } }, { id: 'bal', prop: 'balance' }],
+    steps: [{ acts: [{ verb: 'move', obj: 'tile' }, { verb: 'read', obj: 'bal' }, { verb: 'move', obj: 'b2' }] }] };
+  const its = Y.benchItems(bare, { footprint: (d) => { const b = lib[d.prop].box; return [b[0], b[2], b[3], b[5]]; }, holds: (d) => !!lib[d.prop].container });
+  const P = Y.layout(its);
+  ok(P.tile[0] < P.bal[0] && P.bal[0] < P.b1[0] && P.b1[0] < P.b2[0], 'layout: by first use left to right, a row of like containers by molarity');
+
+  /* landing: a 3 cm core (after cut) by the centre of its base */
+  const core = { box: [0, 0, -0.425, 3, 0.85, 0.425] }, R = lib.beaker50.radius;
+  const inR = (L, r) => [[L.rect[0], L.rect[1]], [L.rect[2], L.rect[1]], [L.rect[0], L.rect[3]], [L.rect[2], L.rect[3]]].every(([x, z]) => Math.hypot(x, z) <= r + 1e-9);
+  const b = { kind: 'round', axis: [0, 0], floor: 0.2, radius: R };
+  const L1 = Y.land(core, b);
+  ok(L1.tilt === 0 && inR(L1, R) && Math.abs(L1.rect[0] + L1.rect[2]) < 1e-9, `land: a core in a 50 mL beaker lies flat, centred, inside the inner wall (r ${R})`);
+  near(L1.pos[1], 0.2, 'land: it rests on the floor');
+  const W = { ...b, radius: lib.beaker.radius }, W1 = Y.land(core, W), W2 = Y.land(core, W, { occupants: [W1.rect] });
+  ok(W2.tilt === 0 && inR(W2, W.radius) && Y.overlaps([W1.rect, W2.rect]).length === 0, 'land: in a 250 mL beaker a second core lies beside the first, both inside');
+  const tube = { kind: 'round', axis: [0, 0], floor: 0.15, radius: lib.tube.radius, lift: (r) => lib.tube.radius - Math.sqrt(Math.max(0, lib.tube.radius ** 2 - r * r)) };
+  const T1 = Y.land({ box: [0, 0, -0.425, 4, 0.85, 0.425] }, tube);
+  ok(T1.tilt > 0.5 && T1.tilt < Math.PI / 2 && inR(T1, lib.tube.radius), `land: a 4 cm core leans in a test tube, inside its wall (${(T1.tilt * 180 / Math.PI).toFixed(0)}° from flat)`);
+  const pan = { kind: 'flat', y: 4, area: [-6, -6, 6, 6] }, P1 = Y.land(core, pan, { want: [0, 0] });
+  near((P1.rect[0] + P1.rect[2]) / 2, 0, 'land: a core on a pan sits centred, not by its end');
+  const tile = { kind: 'flat', y: 0.67, area: [-7.6, -7.6, 7.6, 7.6] }, potato = [-5, -3.6, 5.4, 2.8, 5.6];
+  const K = Y.land(core, tile, { want: [0, -4], occupants: [potato] });
+  ok(!Y.overlaps([K.rect, potato.slice(0, 4)]).length && K.rect[1] > potato[3], 'land: a core aimed behind a potato goes where the camera sees it');
+}
+
+/* the bench timer: lab/measure.js timerReading, the card's clock (lapseSecs) at every t */
+{
+  const M = await import(url(src('./measure.js')));
+  const A = { over: [10, 14], since: 0, secs: 3600 }, Bl = { over: [20, 22], since: 30, secs: 600 };
+  ok(M.timerReading([A, Bl], 5).secs === 0 && !M.timerReading([A, Bl], 5).running, 'timer: reads 0 before any lapse');
+  const mid = M.timerReading([A, Bl], 12);
+  ok(mid.running && mid.secs === M.lapseSecs(A, 12) && mid.secs === 1800, `timer: mid-lapse it runs and reads the card's clock (${mid.secs} s)`);
+  ok(!M.timerReading([A, Bl], 17).running && M.timerReading([A, Bl], 17).secs === 3600, 'timer: holds the last reading between lapses');
+  near(M.timerReading([A, Bl], 21).secs, M.lapseSecs(Bl, 21), 'timer: the next lapse takes over, from its own since');
+}
+
 console.log(fails ? `${fails} of ${n} failed` : `all ${n} passed`);
 process.exit(fails ? 1 : 0);

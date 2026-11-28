@@ -365,7 +365,8 @@ export function makeTimer(mat, { color = toLinear('#f08a4b') } = {}) {
     group: g, btn: btnA,
     anchors: { button: V3(1.6, 4.1, 0) },
     draw(sec, running) {
-      const m = Math.floor(sec / 60), s = Math.floor(sec % 60);
+      const hrs = sec >= 6000;   // past 99:59 it counts hours and minutes, as a kitchen timer does
+      const m = hrs ? Math.floor(sec / 3600) : Math.floor(sec / 60), s = hrs ? Math.floor((sec % 3600) / 60) : Math.floor(sec % 60);
       const str = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}` + (running ? '1' : '0');
       if (str === last) return;
       last = str;
@@ -376,9 +377,11 @@ export function makeTimer(mat, { color = toLinear('#f08a4b') } = {}) {
       x.textAlign = 'center'; x.textBaseline = 'middle';
       x.fillText(str.slice(0, 5), 256, 108);
       x.font = `600 22px ${FONT}`; x.fillStyle = '#5d7a8c'; x.textAlign = 'left';
-      x.fillText(running ? '● RUN' : 'MIN  SEC', 18, 26);
+      x.fillText(running ? '● RUN' : hrs ? 'HR  MIN' : 'MIN  SEC', 18, 26);
       tex.needsUpdate = true;
     },
+    /** What a lab can read of it: in a spec lab (spec.js) its screen is the card's lapse clock. */
+    describe: () => ({ behaviours: [], state: {}, clips: {}, anchors: Object.keys(api.anchors), caps: [], shows: 'the elapsed real time of the lab\'s lapse waits: 0 before the first, running through each, holding after (measure.js timerReading: the card\'s clock)' }),
   };
   api.draw(0, false);
   return api;
