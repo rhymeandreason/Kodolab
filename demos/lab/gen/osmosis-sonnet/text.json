@@ -1,0 +1,220 @@
+{
+ "title": "Osmosis in Potato Cores",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "Which sucrose solution leaves a potato <em>unchanged</em>?",
+  "body": "You will cut six identical potato cores and soak each in a different sucrose concentration. By weighing them before and after, you will find the concentration where the potato gains and loses no water."
+ },
+ "phases": {
+  "prep": {
+   "title": "Cut the cores",
+   "desc": "Six matched cores"
+  },
+  "before": {
+   "title": "Weigh",
+   "desc": "Starting masses"
+  },
+  "soaking": {
+   "title": "Soak",
+   "desc": "0 to 1.0 M sucrose"
+  },
+  "after": {
+   "title": "Blot and reweigh",
+   "desc": "Final masses"
+  }
+ },
+ "steps": {
+  "bore": {
+   "title": "Bore six cores",
+   "short": "Bore",
+   "action": "bore six potato cores",
+   "hint": "Click the <b>cork borer</b> to bore six cores from the potato.",
+   "detail": "Push the same cork borer straight down into the potato six times and slide each core out onto the cutting tile. Leave the skin out of the cores.",
+   "captions": {
+    "bo0": "Twist the cork borer straight down through the potato",
+    "bo1": "Bore a second core and slide it out onto the tile",
+    "bo2": "Bore a third core with the same borer",
+    "bo3": "Bore a fourth core",
+    "bo4": "Bore a fifth core",
+    "bo5": "Bore the sixth core, then line the cores up"
+   }
+  },
+  "trim": {
+   "title": "Trim to length",
+   "short": "Trim",
+   "action": "trim each core to 3 cm",
+   "hint": "Click the <b>scalpel</b> to trim all six cores.",
+   "detail": "Cut every core square across to exactly 3 cm so each has the same surface area and starting size.",
+   "captions": {
+    "cu0": "Cut square across the core to trim it to 3 cm",
+    "cu1": "Trim the second core to the same 3 cm",
+    "cu2": "Trim the third core",
+    "cu3": "Trim the fourth core",
+    "cu4": "Trim the fifth core",
+    "cu5": "Trim the sixth core to 3 cm"
+   }
+  },
+  "weigh": {
+   "title": "Weigh each core",
+   "short": "Weigh",
+   "action": "weigh each core",
+   "hint": "Click the first <b>core</b> to weigh all six on the balance.",
+   "detail": "Set each core on the balance pan, read the mass in grams, and write it in the table. Return each core to the tile in order.",
+   "captions": {
+    "wa0": "Set the first core gently on the balance pan",
+    "wr0": "Read the mass to the nearest 0.01 g",
+    "wc0": "Record the starting mass in your table",
+    "wd0": "Return the core to its place on the tile",
+    "wa1": "Weigh the second core the same way",
+    "wa2": "Weigh the third core",
+    "wa3": "Weigh the fourth core",
+    "wa4": "Weigh the fifth core",
+    "wa5": "Weigh the sixth core and record it"
+   }
+  },
+  "soak": {
+   "title": "Soak in sucrose",
+   "short": "Soak",
+   "action": "soak the cores",
+   "hint": "Click the <b>0 M core</b> to drop each core into its own beaker.",
+   "detail": "Put one core in each beaker, 40 mL of distilled water (0 M) and sucrose at 0.2, 0.4, 0.6, 0.8 and 1.0 M, and let them soak.",
+   "captions": {
+    "so0": "Lower the first core into the beaker of distilled water",
+    "so1": "Lower the second core into 0.2 M sucrose",
+    "so2": "Put the third core in 0.4 M sucrose",
+    "so3": "Put the fourth core in 0.6 M sucrose",
+    "so4": "Put the fifth core in 0.8 M sucrose",
+    "so5": "Put the sixth core in 1.0 M sucrose, fully covered",
+    "la0": "Leave all six cores to soak undisturbed"
+   }
+  },
+  "reweigh": {
+   "title": "Blot and reweigh",
+   "short": "Reweigh",
+   "action": "blot and reweigh each core",
+   "hint": "Click the <b>0 M core</b> to blot and reweigh all six.",
+   "detail": "Lift each core out, blot it on a paper towel to remove surface liquid, then weigh it and record the final mass. Find the concentration where the mass change is closest to zero.",
+   "captions": {
+    "tw0": "Lift the core out and blot it dry on the paper towel",
+    "pa0": "Set the blotted core on the balance pan",
+    "rr0": "Read the final mass",
+    "rc0": "Record the final mass in your table",
+    "rd0": "Return the core to the tile",
+    "tw1": "Blot the second core the same way",
+    "tw2": "Blot the third core",
+    "tw3": "Blot the fourth core",
+    "tw4": "Blot the fifth core",
+    "tw5": "Blot the sixth core, weigh it and record the mass"
+   }
+  }
+ },
+ "objects": {
+  "borer": {
+   "name": "Cork borer",
+   "short": "Borer",
+   "desc": "Cuts identical cylinders from the potato."
+  },
+  "potato": {
+   "name": "Potato",
+   "short": "Potato",
+   "desc": "The tissue the cores come from."
+  },
+  "tile": {
+   "name": "Cutting tile",
+   "desc": "Where cores are laid out and trimmed."
+  },
+  "scalpel": {
+   "name": "Scalpel",
+   "short": "Scalpel",
+   "desc": "Trims each core to the same length."
+  },
+  "balance": {
+   "name": "Balance",
+   "short": "Balance",
+   "desc": "Reads each core's mass in grams."
+  },
+  "towel": {
+   "name": "Paper towel",
+   "desc": "Blots the surface liquid off a core."
+  },
+  "c0": {
+   "name": "Core, 0 M",
+   "short": "0 M",
+   "desc": "Soaks in distilled water."
+  },
+  "c1": {
+   "name": "Core, 0.2 M",
+   "short": "0.2 M",
+   "desc": "Soaks in 0.2 M sucrose."
+  },
+  "c2": {
+   "name": "Core, 0.4 M",
+   "short": "0.4 M",
+   "desc": "Soaks in 0.4 M sucrose."
+  },
+  "c3": {
+   "name": "Core, 0.6 M",
+   "short": "0.6 M",
+   "desc": "Soaks in 0.6 M sucrose."
+  },
+  "c4": {
+   "name": "Core, 0.8 M",
+   "short": "0.8 M",
+   "desc": "Soaks in 0.8 M sucrose."
+  },
+  "c5": {
+   "name": "Core, 1.0 M",
+   "short": "1.0 M",
+   "desc": "Soaks in 1.0 M sucrose."
+  },
+  "b0": {
+   "name": "Beaker, 0 M",
+   "desc": "Distilled water, 40 mL."
+  },
+  "b1": {
+   "name": "Beaker, 0.2 M",
+   "desc": "0.2 M sucrose, 40 mL."
+  },
+  "b2": {
+   "name": "Beaker, 0.4 M",
+   "desc": "0.4 M sucrose, 40 mL."
+  },
+  "b3": {
+   "name": "Beaker, 0.6 M",
+   "desc": "0.6 M sucrose, 40 mL."
+  },
+  "b4": {
+   "name": "Beaker, 0.8 M",
+   "desc": "0.8 M sucrose, 40 mL."
+  },
+  "b5": {
+   "name": "Beaker, 1.0 M",
+   "desc": "1.0 M sucrose, 40 mL."
+  }
+ },
+ "why": [
+  {
+   "lab": "Same borer, same length: every core starts with the same size and surface, so any change in mass comes from the solution alone."
+  },
+  {
+   "lab": "The starting mass is your baseline. Percent change compares each core to itself."
+  },
+  {
+   "lab": "Water crosses cell membranes toward the lower water potential. Dilute solutions send water into the cells, concentrated ones draw it out."
+  },
+  {
+   "lab": "Cores in dilute solutions gain mass and swell. Cores in concentrated solutions lose mass and go limp. Where the mass does not change, the solution matches the potato cells."
+  }
+ ],
+ "complete": {
+  "hint": "<b>Done.</b> Find the row where the percent change is closest to zero. That sucrose concentration matches the potato's water potential.",
+  "caption": "The concentration with no change in mass matches the potato cells.",
+  "toast": "Table complete"
+ },
+ "table": {
+  "title": "Core mass",
+  "m0": "Start mass",
+  "m1": "Final mass",
+  "pct": "Change"
+ }
+}
