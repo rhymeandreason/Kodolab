@@ -384,9 +384,18 @@ export function buildBench(spec, mat, root, local = {}) {
   const starts = new Map();   // v1 liquid → the mL its prop's `mL` starts it with
   const init = new Map();     // v2 container → its contents at t = 0
   const showsOf = new Map();  // a prop → the container whose rule product it shows (`of`)
+  /* A container given contents and no label is labelled with what it holds ("0.4 M sucrose"),
+     over any sample label a catalog variant prints, the way a student labels each one. */
+  const labelOf = (contents) => {
+    const k = Object.keys(contents).find((x) => substance(x).phase === 'liquid') || Object.keys(contents)[0];
+    const n = k ? substance(k).name : '';
+    return n ? n[0].toUpperCase() + n.slice(1) : undefined;
+  };
   for (const d of spec.props) {
     const make = makerOf(d.prop, local);
-    const p = local[d.prop] ? make(mat, { root, props, point, opts: resolveOpts(d.opts || {}) }) : make(mat, resolveOpts(d.opts || {}));
+    const opts = resolveOpts(d.opts || {});
+    if (d.contents && Object.keys(d.contents).length && opts.label == null) opts.label = labelOf(d.contents);
+    const p = local[d.prop] ? make(mat, { root, props, point, opts }) : make(mat, opts);
     let g = p.group;
     if (d.orient || d.pivot) {
       if (d.pivot === 'center') p.group.position.y = -p.anchors.center.y;
@@ -1138,7 +1147,11 @@ export function buildBench(spec, mat, root, local = {}) {
     else {
       const p = objOf(r.act.obj), a = p.reads.at && p.anchors[p.reads.at];
       space(p).updateWorldMatrix(true, true);
-      out = a ? { center: space(p).localToWorld(a.clone()), radius: 5 } : (() => { const b = new THREE.Box3().setFromObject(p.group); return { center: b.getCenter(new THREE.Vector3()), radius: b.getSize(new THREE.Vector3()).length() / 2 }; })();
+      /* The whole instrument and what sits on it (the core on the pan), leaning toward the
+         display so its number stays legible. */
+      const b = new THREE.Box3().setFromObject(p.group), c = b.getCenter(new THREE.Vector3());
+      if (a) c.lerp(space(p).localToWorld(a.clone()), 0.35);
+      out = { center: c, radius: Math.max(6, b.getSize(new THREE.Vector3()).length() * 0.42) };
     }
     if (Number.isNaN(keep)) pose(0); else pose(keep);
     return out;
