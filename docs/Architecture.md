@@ -230,7 +230,7 @@ The osmosis runs used about 17k tokens in and 4.4k out: the model has room to do
 
 9. ~~The audit fixes~~ Done: one label contract with neutral makers, a bench-wide wait clicked on the timer, chaining for pour, scoop and stir, captions paired by act, the validator replaying the bench in node (`lab/gen/replay.js`, `lab/ledger.js`), generated text checked against the spec. What is still open, by class with file references, is [`demos/lab/Audit.md`](../demos/lab/Audit.md): the to-do list for generated-lab bugs, pruned as items are fixed.
 
-10. **Freedom** (§10): declared substances and declarative rules with effect presets (salt dissolving into a solution first), then primitive props, then parallel calls for what is missing.
+10. **Freedom** (§10). Done: declared substances (`spec.substances`, resolved by `lab/substances.js` `declare`) and declared rules (`spec.rules`, compiled by `lab/rules.js` `declaredRules`, run by the same reactor, presets drawn by `lab/rule-fx.js`), shown as student-defined on the page and logged in `meta.json`; a library `dissolve` rule turns scooped salt or sucrose into `nacl-<M>M` or `sucrose-<M>M` by molar mass and solution density, which osmosis reads (`lab/gen/salt-fizz`). Next: primitive props, then parallel calls for what is missing.
 
 11. **The student-written eval**: the potato-core request written as a student would (`demos/lab/gen/requests/potato-student.md`: kitchen materials, salt in cups, an apple corer, a graph), sent to Gemini and Sonnet with the same prompt. It needs §10's dissolving, a corer, peeling or a stand-in, and a graph panel.
 

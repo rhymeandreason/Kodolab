@@ -12,6 +12,8 @@
  *   'sucrose-0.4M'                            a solution named by solute and molarity (SOLUTES)
  *   osmolarity(contents) · waterPotential(contents, °C)   osmol/L of the liquid, and its ψ in MPa
  *   TISSUES.potato                            a plant tissue's water relations, for rules.js's osmosis
+ *   declare(list) · declared(key)             a generated spec's own substances, for this bench; whether one is
+ *   PROPERTIES                                every `has` a rule reads, and what it means
  *
  * Fields
  *   phase       'liquid' | 'solid' (suspended pieces) | 'solute' (dissolved, rides with its liquid)
@@ -27,7 +29,9 @@
  *   powder      a dry solid a scoop carries (verbs.js scoop); its density is its bulk density, so
  *               a scoop's grams and a balance's reading agree with the mL the ledger holds
  *   dna, lyses  µg of DNA a mL of it holds, and what it becomes once lysis has released it
- *   molar       { solute: mol/L } a solution carries (SOLUTES), read by osmolarity() */
+ *   molar       { solute: mol/L } a solution carries (SOLUTES), read by osmolarity()
+ *   dissolves   a powder that goes into solution in water: the SOLUTES key it becomes (rules.js dissolve)
+ *   pH, declared   a declared substance's pH (nothing reads it yet) and its mark: student-defined, unchecked */
 
 export const SUBSTANCES = {
   water: { name: 'water', phase: 'liquid', color: 0xcfe3f5, density: 1.0, blend: 'aqueous', filterable: true },
@@ -64,9 +68,9 @@ export const SUBSTANCES = {
      0.55, granulated sucrose 0.85, baking soda 1.0: food-engineering bulk density tables. Not
      dissolved: what lands in a liquid stays a solid in the ledger. Yeast cells carry catalase. */
   yeast: { name: 'dry yeast', phase: 'solid', powder: true, color: '#c9a25a', density: 0.8, filterable: false, has: ['catalase'] },
-  salt: { name: 'table salt', phase: 'solid', powder: true, color: '#f2f0ec', density: 1.2, filterable: false },
+  salt: { name: 'table salt', phase: 'solid', powder: true, color: '#f2f0ec', density: 1.2, filterable: false, dissolves: 'nacl' },
   starch: { name: 'cornstarch', phase: 'solid', powder: true, color: '#f6f3ea', density: 0.55, filterable: false },
-  sucrose: { name: 'sucrose crystals', phase: 'solid', powder: true, color: '#f7f5ef', density: 0.85, filterable: false },
+  sucrose: { name: 'sucrose crystals', phase: 'solid', powder: true, color: '#f7f5ef', density: 0.85, filterable: false, dissolves: 'sucrose' },
   'baking-soda': { name: 'baking soda', phase: 'solid', powder: true, color: '#f4f4f0', density: 1.0, filterable: false },
 };
 
@@ -83,12 +87,16 @@ export function scoopOf(contents, g) {
    solution of that solute, so a spec writes any concentration without a table row per molarity.
    i: the van 't Hoff factor (ions per formula unit, less ion pairing: NaCl measures about 1.8-1.9
    at these strengths). density: g/mL gained per mol/L over water (sucrose 1.0 M is 1.13 g/mL, NaCl
-   1.0 M 1.04 g/mL, CRC Handbook concentrative-property tables). */
+   1.0 M 1.04 g/mL, CRC Handbook concentrative-property tables). sat: solubility at 20-25 °C in mol
+   per kg of water (NaCl 360 g/kg, sucrose 2000 g/kg, glucose 909 g/kg; CRC). has: what its solution
+   carries for the rules (Na⁺ for precipitation and lysis buffers). */
 export const SOLUTES = {
-  sucrose: { name: 'sucrose', i: 1, mw: 342.3, density: 0.13 },
-  glucose: { name: 'glucose', i: 1, mw: 180.2, density: 0.066 },
-  nacl: { name: 'NaCl', i: 1.85, mw: 58.44, density: 0.04 },
+  sucrose: { name: 'sucrose', i: 1, mw: 342.3, density: 0.13, sat: 5.84 },
+  glucose: { name: 'glucose', i: 1, mw: 180.2, density: 0.066, sat: 5.04 },
+  nacl: { name: 'NaCl', i: 1.85, mw: 58.44, density: 0.04, sat: 6.16, has: ['salt'] },
 };
+/** The key of a solution of solute at M mol/L, to four figures (so keys made along a dissolve repeat). */
+export const solutionKey = (solute, M) => { const r = +(+M).toPrecision(4); return `${solute}-${r < 1e-6 ? 0 : r}M`; };
 const SOLUTION = /^([a-z]+)-(\d*\.?\d+)M$/;
 const solutions = new Map();
 function solution(key) {
@@ -96,16 +104,51 @@ function solution(key) {
   if (!m || !SOLUTES[m[1]]) return null;
   if (!solutions.has(key)) {
     const S = SOLUTES[m[1]], M = +m[2];
-    solutions.set(key, { name: `${M} M ${S.name}`, phase: 'liquid', color: SUBSTANCES.water.color, density: 0.998 + S.density * M, blend: 'aqueous', filterable: true, molar: { [m[1]]: M } });
+    solutions.set(key, { name: `${M} M ${S.name}`, phase: 'liquid', color: SUBSTANCES.water.color, density: 0.998 + S.density * M, blend: 'aqueous', filterable: true, molar: { [m[1]]: M }, ...(S.has ? { has: S.has } : {}) });
   }
   return solutions.get(key);
 }
 
 export const substance = (key) => {
-  const s = SUBSTANCES[key] || solution(key);
+  const s = SUBSTANCES[key] || DECLARED.get(key) || solution(key);
   if (!s) throw new Error(`substances: no substance '${key}'`);
   return s;
 };
+
+/* ---------- declared substances ---------- */
+
+/** Every property a rule reads in `has`, and what carries it. A declared substance may claim any of
+ *  these; one outside the list is carried but no rule reads it. */
+export const PROPERTIES = {
+  detergent: 'dissolves lipid membranes (lysis, with salt)',
+  salt: 'Na⁺ in solution (lysis buffer; DNA precipitation)',
+  catalase: 'the enzyme that splits hydrogen peroxide (catalase foam)',
+  'electron-transport': 'thylakoids that pass electrons when lit (DPIP)',
+};
+export const PHASES = ['liquid', 'solid', 'powder'];
+
+/* A generated spec's own substances (schema.js checks them): { id, name, phase: liquid | solid |
+   powder, color, density, pH, has, blend, tint }. One bench at a time, so declare() replaces the
+   last bench's. A declared liquid is aqueous unless it names another blend group, and tints its
+   layer by `tint` (0 clear … 1 strong, default 0.5); a powder is a scoopable solid whose density is
+   its bulk density. Marked declared: a claim the library did not check. */
+const DECLARED = new Map();
+export function declare(list = []) {
+  DECLARED.clear();
+  for (const d of list || []) {
+    if (!d || !d.id || SUBSTANCES[d.id]) continue;
+    const liquid = d.phase === 'liquid', tint = liquid ? clamp01(d.tint ?? 0.5) : 0;
+    DECLARED.set(d.id, {
+      name: d.name || d.id, phase: liquid ? 'liquid' : 'solid', ...(d.phase === 'powder' ? { powder: true } : {}),
+      color: d.color || '#e8e8e8', ...(tint ? { tint, opacity: 0.6 + 0.3 * tint } : {}), density: d.density > 0 ? d.density : 1,
+      ...(liquid ? { blend: d.blend || 'aqueous' } : {}), filterable: liquid,
+      ...(Array.isArray(d.has) && d.has.length ? { has: d.has.slice() } : {}), ...(d.pH != null ? { pH: d.pH } : {}), declared: true,
+    });
+  }
+  return [...DECLARED.keys()];
+}
+export const declared = (key) => DECLARED.has(key);
+const clamp01 = (x) => Math.min(1, Math.max(0, +x || 0));
 
 /* ---------- water potential ---------- */
 

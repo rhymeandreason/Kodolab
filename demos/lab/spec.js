@@ -228,9 +228,10 @@ import * as THREE from 'three';
 import * as LAB from './lab.js';
 import { PROPS as CATALOG } from './props/catalog.js';
 import { levelFromScene } from './scene-level.js';
-import { substance, liquidML, layerColor, scoopOf } from './substances.js';
+import { substance, liquidML, layerColor, scoopOf, declare } from './substances.js';
 import { alignPose, fillTable, round, lapseSecs, timerReading, derivedDp } from './measure.js';
-import { reactor } from './rules.js';
+import { reactor, rulesFor } from './rules.js';
+import { ruleEffects } from './rule-fx.js';
 import { defaultCaptions } from './captions.js';
 import { layout, land, benchItems, withTimer, TIMERS, BENCH } from './layout.js';
 import { realClock, putBack } from './ledger.js';
@@ -373,6 +374,7 @@ const AFTER = 1e-6;   // just past a flow's start, where its first drop has move
  *  frame (it poses first if t moved). */
 export function buildBench(spec, mat, root, local = {}) {
   spec = withTimer(spec);
+  declare(spec.substances);   // a generated spec's own substances, before anything holds them
   const props = {};
   const objOf = (id) => { const p = props[id]; if (!p) throw new Error(`spec: no prop '${id}'`); return p; };
   const space = (p) => p.inner || p.group;
@@ -676,6 +678,7 @@ export function buildBench(spec, mat, root, local = {}) {
   const allProps = () => Object.values(props).filter(Boolean);
   let labState = () => undefined;   // a spec `state` expression's value at t, once they are compiled
   rx = reactor({
+    rules: rulesFor(spec),
     boxes: [...init.keys()], base: baseAt, flows: flows2, real, clockAt,
     version: () => [flows2.length, lapses.length, knots.length, ...[...events.values(), ...movesOf.values()].map((l) => l.length)].join(),
     triggers: (box) => [
@@ -1121,6 +1124,7 @@ export function buildBench(spec, mat, root, local = {}) {
   // chains that read another prop as they pose (a live target, an attach) go after the rest
   const order = [...chains.values()].sort((a, b) => a.some((r) => r.late) - b.some((r) => r.late));
   const showing = recs.filter((r) => r.v.fx);
+  showing.push(...ruleEffects(mat, root, occs, { made: rx.made }));   // what rules show beyond contents
   building = false;
 
   /** Every v2 prop's state at t: as built, then each clip and flow event up to t, then contents and

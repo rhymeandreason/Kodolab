@@ -5,6 +5,7 @@
  *
  *   toSpec(json)                       the generated spec → runLab's spec
  *   check(spec, text, lib)             [{ level: 'error' | 'warn', where, msg }]
+ *   inventions(spec)                   { substances, rules }: the ids a spec declared, student-defined
  *   FIELDS, DENIED, POINT, TEXT        what the reference prints
  *
  * The generated shape differs from a hand-written spec in four ways, each a seam for stored labs:
@@ -21,7 +22,9 @@ export const FIELDS = {
   steps: '[{ id, acts, view, why }] in order. id: the key of its words in text.steps. acts: what happens, in order, each { id, verb, args }. view: a view key, else the camera frames what the acts touch. why: false for no note',
   phases: '[{ key, steps: [step ids] }]: the procedure list\'s groups, in order; every step in exactly one. Words in text.phases',
   complete: 'optional { icon }: a Phosphor icon name (ph-flask) for the last toast',
-  table: 'optional { rows, columns }: the data table shown beside the bench, filled by record acts as the procedure reaches them. rows: prop ids, in order (default: the order records name them). columns: [{ id, label, unit, from, calc }]. label: its words ("@table.key" reads text.table.key; default text.table.<id>); unit: "g", "cm", "%". A derived column has from: [a, b], two column ids, and calc: "percent" ((b - a) / a x 100), "difference" (b - a) or "ratio" (b / a): it is computed, never recorded',
+  table: 'optional { rows, columns }: the data table shown beside the bench, filled by record acts as the procedure reaches them. rows: prop ids, in order (default: the order records name them). columns: [{ id, label, unit, from, calc }]. label: its words ("@table.key" reads text.table.key; default text.table.<id>); unit: "g", "cm", "%"; the unit of what fills it (a ruler reads cm, a balance g). A derived column has from: [a, b], two column ids, and calc: "percent" ((b - a) / a x 100), "difference" (b - a) or "ratio" (b / a): it is computed, never recorded',
+  substances: 'optional [{ id, name, phase, color, density, pH, has, blend, tint }]: substances the list below lacks, declared for this lab, usable in contents and rules like a listed one. id: lowercase letters, digits and -, not a listed key. phase: "liquid", "solid" (pieces) or "powder" (scooped, in g; density is its bulk density). color: "#hex". density: g/mL. pH: optional. has: properties the reaction rules read (listed below). blend: liquids sharing one mix into a layer (default "aqueous"; give another, with its density, for a liquid that floats or sinks as its own layer). tint: how strongly a liquid colours its layer, 0 clear to 1 (0.5). Shown as student-defined: nothing checks it',
+  rules: 'optional [{ id, when, if, secs, makes, keeps, shows }]: reactions the rules below lack, declared for this lab, run like a listed rule in any container that meets them. when: [substance or property, ...], all present in one container. if: optional conditions (listed below). secs: real seconds it takes (60). makes: the substance the used inputs turn into, volume for volume, or { substance: share } to split them. keeps: when entries it does not use up (an enzyme, a catalyst). shows: effect presets (listed below). Shown as student-defined: nothing checks its science',
 };
 export const CALCS = ['percent', 'difference', 'ratio'];
 
@@ -91,7 +94,7 @@ export function toSpec(g) {
 
 const ID = /^[A-Za-z][A-Za-z0-9_]*$/;
 
-/** Problems a model can act on. lib: { props: { key: { caps, anchors, clips, container, capacity } },
+/** Problems a model can act on. lib: { props: { key: { caps, anchors, clips, container, capacity, opts } },
  *  verbs: { name: { roles, opts } }, substances: { key: {...} }, roles: spec.js's positional roles }. */
 export function check(spec, text, lib) {
   const out = [];
@@ -110,6 +113,8 @@ export function check(spec, text, lib) {
   const views = spec.views || {};
   for (const [k, v] of Object.entries(views)) if (!isObj(v) || !vec3(v.t) || !vec3(v.p)) err(`views.${k}`, 'a view is { t: [x,y,z], p: [x,y,z] }');
   if (spec.start != null && !views[spec.start]) err('spec.start', `no view '${spec.start}'`);
+
+  lib = declarations(spec, lib, err, warn);
 
   /* props */
   const P = {};   // id → { d, info }
@@ -137,7 +142,10 @@ export function check(spec, text, lib) {
       for (const o of parts) {
         if (typeof o === 'string') at(o, `${where}.opts`);
         else if (!isObj(o)) err(where, 'opts is an object of the maker\'s options');
-        else for (const [k, v] of Object.entries(o)) at(v, `${where}.opts.${k}`);
+        else for (const [k, v] of Object.entries(o)) {
+          at(v, `${where}.opts.${k}`);
+          if (info && Array.isArray(info.opts) && !info.opts.includes(k)) warn(`${where}.opts.${k}`, `${d.prop} takes ${info.opts.join(', ') || 'no options'}; '${k}' is ignored`);
+        }
       }
     }
     if (d.contents != null) {
@@ -213,6 +221,9 @@ export function check(spec, text, lib) {
   const stepIds = new Set(), actIds = new Map();   // act id → step index
   const aligned = new Set();   // ruler ids an align has laid down, in act order
   let reads = 0;   // read acts so far: a record needs one before it
+  let lastRead = null;   // { id, unit } of the last read: what a record writes
+  const cutTo = new Map();   // prop id → cm a cut has trimmed it to, in act order
+  for (const { d } of Object.values(P)) if (d.in != null && P[d.in]) fits(d.id, d.in, `props (${d.id}).in`);
   const ledger = new Map();   // container id → mL, as the acts leave it, in order
   for (const [id, { d, info }] of Object.entries(P)) if (info && info.container) ledger.set(id, sumML(d.contents));
   if (!Array.isArray(spec.steps) || !spec.steps.length) err('spec.steps', 'must be a non-empty array');
@@ -258,6 +269,12 @@ export function check(spec, text, lib) {
         for (const cap of V.roles[r].needs || []) if (p.info && !p.info.caps.includes(cap)) err(`${aw}.args.${r}`, `'${id}' (${p.d.prop}) cannot be ${V.roles[r].is}: it has no '${cap}'${capHint(cap)}`);
       }
       for (const k of ['at', 'over', 'floor', 'home']) if (args[k] != null && k in V.opts) checkPoint(`${aw}.args.${k}`, args[k]);
+      if (a.verb === 'cut' && typeof args.length === 'number' && P[args.into]) cutTo.set(args.into, args.length);
+      if (a.verb === 'move' && args.to != null) {
+        const ref = typeof args.to === 'string' ? args.to : isObj(args.to) && typeof args.to.at === 'string' && !args.to.add ? args.to.at : null;
+        const [host, anchor] = ref ? ref.split('.') : [];
+        if (host && (!anchor || ['floor', 'mouth'].includes(anchor))) fits(args.obj, host, aw);
+      }
       if (a.verb === 'play') {
         const p = P[args.obj];
         if (!args.clip) err(aw, 'play needs clip');
@@ -357,6 +374,13 @@ export function check(spec, text, lib) {
     }
   }
   for (const { d, info } of Object.values(P)) if (info && info.powder && !(d.contents && Object.keys(d.contents).length) && d.prop === 'jar') warn(`props (${d.id})`, `a bare jar holds ${info.powder}: give contents, or pick a jar the catalog fills with the powder you mean`);
+  // a container the text names as a reagent, holding water: the fallback, and no rule will run on it
+  for (const { d, info } of Object.values(P)) {
+    const keys = Object.keys(d.contents || {}).filter((k) => d.contents[k] > 0);
+    const nm = isObj(T.objects) && isObj(T.objects[d.id]) && typeof T.objects[d.id].name === 'string' ? T.objects[d.id].name.replace(/<[^>]*>/g, '') : '';
+    if (!info || !info.container || !keys.length || keys.some((k) => k !== 'water') || !nm || WATERY.test(nm)) continue;
+    if (nm.toLowerCase().replace(VESSEL, ' ').replace(/[^a-z]+/g, ' ').trim()) warn(`props (${d.id})`, `'${d.id}' is called "${nm}" but holds water: no rule will run on it. Use the substance it is, declare it in spec.substances, or name it as water`);
+  }
   if (T.why != null && (!Array.isArray(T.why) || T.why.some((w) => !isObj(w) || typeof w.lab !== 'string'))) err('text.why', 'is [{ lab: "..." }], one per phase');
   else if (Array.isArray(T.why) && spec.phases && T.why.length !== spec.phases.length) warn('text.why', `${T.why.length} notes for ${spec.phases.length} phases`);
   if (!isObj(T.complete) || !T.complete.hint) warn('text.complete', 'missing { hint, caption, toast }');
@@ -378,12 +402,14 @@ export function check(spec, text, lib) {
         if (!i.caps.includes('scale')) err(`${aw}.args.obj`, `'${args.obj}' (${P[args.obj].d.prop}) has no display or reading; instruments that do: ${with_('reads')}, or a ruler after an align`);
         else if (!aligned.has(args.obj)) err(aw, `read '${args.obj}': align it against something first`);
       }
+      lastRead = i ? { id: args.obj, unit: i.reads ? i.reads.unit : i.caps.includes('scale') ? 'cm' : null } : null;
       reads++;
     } else if (verb === 'record') {
       if (table == null) err(aw, 'record needs spec.table');
       else if (args.column == null) err(aw, 'record needs column: a column id of spec.table');
       else if (!cols.has(args.column)) err(`${aw}.args.column`, `no column '${args.column}'; columns: ${[...cols.keys()].join(', ')}`);
       else if (cols.get(args.column).calc) err(`${aw}.args.column`, `'${args.column}' is derived (calc); it fills itself`);
+      else if (lastRead && lastRead.unit && typeof cols.get(args.column).unit === 'string' && cols.get(args.column).unit.trim() && cols.get(args.column).unit.trim() !== lastRead.unit) err(`${aw}.args.column`, `column '${args.column}' is ${cols.get(args.column).unit.trim()}; ${P[lastRead.id] && P[lastRead.id].info && P[lastRead.id].info.caps.includes('scale') ? 'the ruler' : `'${lastRead.id}'`} reads ${lastRead.unit}: give the column unit "${lastRead.unit}"`);
       if (table && Array.isArray(table.rows) && args.obj != null && !table.rows.includes(args.obj)) err(`${aw}.args.obj`, `'${args.obj}' is not one of table.rows`);
       if (!reads) err(aw, 'record before any read: read the instrument (or the aligned ruler) first');
     } else if (verb === 'scoop') {
@@ -398,11 +424,118 @@ export function check(spec, text, lib) {
     }
   }
 
+  /** A prop put into a round container: a warning when it is wider at its narrowest than the
+   *  container is inside, or too long to lean in it without standing out of the top. */
+  function fits(id, host, where) {
+    const p = P[id], h = P[host];
+    if (!p || !h || !p.info || !h.info || !h.info.container || !(h.info.radius > 0) || !p.info.box || !h.info.box) return;
+    const b = p.info.box, s = (p.d.scale || 1);
+    const dims = [b[3] - b[0], b[4] - b[1], b[5] - b[2]].map((x) => x * s).sort((x, y) => x - y);
+    if (cutTo.has(id)) dims[2] = Math.max(dims[1], Math.min(dims[2], cutTo.get(id)));
+    const across = 2 * h.info.radius * (h.d.scale || 1), tall = h.info.box[4] * (h.d.scale || 1);
+    const name = (x) => `'${x}' (${P[x].d.prop})`;
+    if (dims[0] > across * 1.02) warn(where, `${name(id)} is ${round(dims[0])} cm across at its narrowest; ${name(host)} is ${round(across)} cm across inside, so it cannot go in: pick a wider container`);
+    else if (dims[2] > Math.hypot(tall, across) * 1.05) warn(where, `${name(id)} is ${round(dims[2])} cm long; ${name(host)} is ${round(across)} cm across and ${round(tall)} cm tall, so it stands out of the top: pick a larger container, or cut it shorter`);
+  }
+
   function capHint(cap) {
     const which = Object.entries(lib.props).filter(([, p]) => p.caps.includes(cap)).map(([k]) => k);
     return which.length ? ` (props with it include ${which.slice(0, 8).join(', ')})` : '';
   }
 }
+
+/* ---------- declared substances and rules ---------- */
+
+const SUB_ID = /^[a-z][a-z0-9-]*$/;
+const SUB_KEYS = ['id', 'name', 'phase', 'color', 'density', 'pH', 'has', 'blend', 'tint'];
+const RULE_KEYS = ['id', 'when', 'if', 'secs', 'makes', 'keeps', 'shows'];
+const ROOM_C = 22;   // substances.js ROOM_C: a generated bench's temperature
+
+/** spec.substances and spec.rules checked; → lib with the declared substances in it, so contents,
+ *  pours and rules can name them. lib.shows, lib.conditions, lib.properties: rules.js SHOWS and IF
+ *  and substances.js PROPERTIES, as tools/lab-reference.js wrote them. */
+function declarations(spec, lib, err, warn) {
+  const subs = { ...lib.substances };
+  const props = lib.properties || {}, shows = lib.shows || {}, conds = lib.conditions || {};
+  const D = spec.substances, Rs = spec.rules;
+  if (D != null && !Array.isArray(D)) err('spec.substances', 'is [{ id, name, phase, color, density, ... }]');
+  (Array.isArray(D) ? D : []).forEach((d, i) => {
+    const where = `substances[${i}]${d && d.id ? ` (${d.id})` : ''}`;
+    if (!isObj(d)) return err(where, 'must be an object');
+    for (const k of Object.keys(d)) if (!SUB_KEYS.includes(k)) err(where, `unknown field '${k}'; a substance has ${SUB_KEYS.join(', ')}`);
+    if (!SUB_ID.test(d.id || '')) return err(where, 'id is lowercase letters, digits and -, starting with a letter');
+    if (lib.substances[d.id]) return err(where, `'${d.id}' is already a substance: use it in contents as it is, or give yours another id`);
+    if (/^[a-z]+-\d*\.?\d+M$/.test(d.id)) return err(where, `'${d.id}' reads as a solution by molarity; give it another id`);
+    if (subs[d.id]) return err(where, `id '${d.id}' is declared twice`);
+    if (typeof d.name !== 'string' || !d.name) err(where, 'needs a name');
+    if (!['liquid', 'solid', 'powder'].includes(d.phase)) err(`${where}.phase`, 'is "liquid", "solid" or "powder"');
+    if (!/^#[0-9a-fA-F]{6}$/.test(d.color || '')) err(`${where}.color`, 'is "#rrggbb"');
+    if (!(typeof d.density === 'number' && d.density > 0)) err(`${where}.density`, 'is g/mL, a positive number');
+    else if (d.density < 0.3 || d.density > 5) warn(`${where}.density`, `${d.density} g/mL is unusual for a bench substance (water is 1.0, a loose powder 0.5 to 1.2)`);
+    if (d.pH != null && !(typeof d.pH === 'number' && d.pH >= 0 && d.pH <= 14)) err(`${where}.pH`, 'is a number 0 to 14');
+    if (d.tint != null && !(typeof d.tint === 'number' && d.tint >= 0 && d.tint <= 1)) err(`${where}.tint`, 'is 0 (clear) to 1');
+    if (d.blend != null && !/^[a-z]+$/.test(d.blend)) err(`${where}.blend`, 'is a lowercase word ("aqueous", "oil")');
+    if ((d.blend != null || d.tint != null) && d.phase !== 'liquid') warn(where, 'blend and tint are for liquids');
+    if (d.has != null) {
+      if (!Array.isArray(d.has) || d.has.some((x) => typeof x !== 'string')) err(`${where}.has`, 'is [property, ...]');
+      else for (const x of d.has) if (!props[x]) warn(`${where}.has`, `no rule reads '${x}'; the properties rules read: ${Object.keys(props).join(', ')}. Declare a rule that names it in when`);
+    }
+    subs[d.id] = { name: d.name, phase: d.phase === 'liquid' ? 'liquid' : 'solid', ...(d.phase === 'powder' ? { powder: true, density: d.density } : {}), ...(Array.isArray(d.has) ? { has: d.has } : {}), declared: true };
+  });
+  const out = { ...lib, substances: subs };
+  const declaredProps = new Set(Object.values(subs).flatMap((s) => s.has || []));
+  const isProp = (w) => !!props[w] || declaredProps.has(w);
+  if (Rs != null && !Array.isArray(Rs)) err('spec.rules', 'is [{ id, when, makes, shows, ... }]');
+  const ruleIds = new Set();
+  (Array.isArray(Rs) ? Rs : []).forEach((r, i) => {
+    const where = `rules[${i}]${r && r.id ? ` (${r.id})` : ''}`;
+    if (!isObj(r)) return err(where, 'must be an object');
+    for (const k of Object.keys(r)) if (!RULE_KEYS.includes(k)) err(where, `unknown field '${k}'; a rule has ${RULE_KEYS.join(', ')}`);
+    if (!ID.test(r.id || '')) return err(where, 'id must be letters, digits and _, starting with a letter');
+    if ((lib.rules || []).includes(r.id)) return err(where, `'${r.id}' is a library rule, which runs by itself; give yours another id`);
+    if (ruleIds.has(r.id)) err(where, `rule id '${r.id}' is used twice`);
+    ruleIds.add(r.id);
+    if (!Array.isArray(r.when) || !r.when.length) err(`${where}.when`, 'is [substance or property, ...], at least one');
+    else for (const w of r.when) if (!substanceIn(out, w) && !isProp(w)) err(`${where}.when`, `'${w}' is no substance or property${near(w, [...Object.keys(subs), ...Object.keys(props)])}; declare it in spec.substances`);
+    if (r.if != null) {
+      if (!isObj(r.if)) err(`${where}.if`, `is { ${Object.keys(conds).join(', ')} }`);
+      else for (const [k, v] of Object.entries(r.if)) {
+        if (!conds[k]) { err(`${where}.if.${k}`, `conditions: ${Object.keys(conds).join(', ')}`); continue; }
+        if (k === 'temp') {
+          if (!isObj(v) || ['min', 'max'].some((m) => v[m] != null && typeof v[m] !== 'number')) err(`${where}.if.temp`, 'is { min, max } in °C');
+          else if ((v.min ?? -Infinity) > ROOM_C || (v.max ?? Infinity) < ROOM_C) warn(`${where}.if.temp`, `the bench is at room temperature (${ROOM_C} °C), outside this range, and nothing on it heats or cools: this rule never runs`);
+        } else if (v !== true) err(`${where}.if.${k}`, 'is true');
+        else if (!Object.values(lib.props).some((p) => (p.state || []).includes(conds[k].state))) warn(`${where}.if.${k}`, `no prop on a generated bench sets '${conds[k].state}' yet, so this rule never runs: leave if out, or expect nothing to happen`);
+      }
+    }
+    if (r.secs != null && !(typeof r.secs === 'number' && r.secs > 0)) err(`${where}.secs`, 'is real seconds, a positive number');
+    if (r.makes != null) {
+      const m = typeof r.makes === 'string' ? { [r.makes]: 1 } : r.makes;
+      if (!isObj(m)) err(`${where}.makes`, 'is a substance, or { substance: share }');
+      else for (const [s, v] of Object.entries(m)) {
+        if (!substanceIn(out, s)) err(`${where}.makes`, `no substance '${s}'; declare it in spec.substances`);
+        if (!(typeof v === 'number' && v > 0)) err(`${where}.makes.${s}`, 'a share is a positive number');
+      }
+    }
+    if (r.keeps != null && (!Array.isArray(r.keeps) || r.keeps.some((k) => !(r.when || []).includes(k)))) err(`${where}.keeps`, 'is [when entries it does not use up]');
+    if (r.shows != null) {
+      if (!Array.isArray(r.shows)) err(`${where}.shows`, `is [preset, ...]: ${Object.keys(shows).join(', ')}`);
+      else for (const x of r.shows) if (!shows[x]) err(`${where}.shows`, `no preset '${x}'${near(x, Object.keys(shows))}; presets: ${Object.keys(shows).join(', ')}`);
+    }
+    if (r.makes == null && !(Array.isArray(r.shows) && r.shows.length)) warn(where, 'makes nothing and shows nothing: it changes nothing a student sees');
+  });
+  return out;
+}
+
+/** What a generated spec invented, for the page's student-defined note and the generation log. */
+export function inventions(spec) {
+  const ids = (xs) => (Array.isArray(xs) ? xs.filter(isObj).map((x) => x.id).filter(Boolean) : []);
+  return { substances: ids(spec && spec.substances), rules: ids(spec && spec.rules) };
+}
+
+/* Names that say water, and the words a vessel's name is made of besides what it holds. */
+const WATERY = /\b(water|distilled|deionized|deionised|tap|h2o|h₂o|control|blank|rinse|wash)\b|(?<![\d.])0(?:\.0+)?\s*(?:m|mol|%)(?![a-z])/i;
+const VESSEL = /\b(beaker|cup|tube|test|flask|bottle|jar|container|vessel|dish|glass|cylinder|graduated|measuring|wash|empty|sample|small|large|big|left|right|first|second|third|fourth|fifth|the|a|an|of|for|with|ml|no|number|set|[a-z])\b|\d+/g;
 
 const vec3 = (v) => Array.isArray(v) && v.length === 3 && v.every((x) => typeof x === 'number' && Number.isFinite(x));
 const round = (x) => Math.round(x * 10) / 10;

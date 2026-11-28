@@ -259,6 +259,64 @@ ok(!bench({ init: { tube: { dpip: 5, water: 1 } }, cond: { lit: true } }).occ('d
   ok(!bench({ init: { tube: { water: 10, yeast: 1 } } }).occ('catalase', 'tube'), 'catalase: yeast in water makes no foam');
 }
 
+/* rule: dissolve. Salt or sugar scooped into water becomes a solution by molarity */
+{
+  const solOf = (c) => Object.entries(c).find(([k, v]) => v > 1e-9 && /-[\d.]+M$/.test(k)) || [];
+  const molar = (k) => +/-([\d.]+)M$/.exec(k)[1];
+  const grams = (c) => Object.entries(c).reduce((g, [k, v]) => g + (v > 0 ? v * S.substance(k).density : 0), 0);
+  const salt = S.powderML('salt', 2.922), { at, occ } = bench({ init: { cup: { water: 100 } }, flows: [{ into: 'cup', moves: { salt }, start: 1 }] });
+  const o = occ('dissolve', 'cup');
+  ok(o && Math.abs(o.on - 1) < 1e-3, 'dissolve: under way when salt lands in water');
+  const end = at(o.on + T(R.RULES.dissolve.secs) + 1, 'cup'), [key, mL] = solOf(end);
+  ok(key && key.startsWith('nacl-') && !(end.salt > 1e-9) && !(end.water > 1e-9), `dissolve: salt and water become one NaCl solution (${key})`);
+  ok(Math.abs(molar(key) - 0.494) < 0.005, `dissolve: 2.922 g NaCl (0.05 mol, 58.44 g/mol) in 100 mL of water is about 0.49 M, per litre of solution (${molar(key)} M)`);
+  near(grams(end), 100 + 2.922, 'dissolve: mass conserved, salt plus water (to the key\'s four figures)', 0.02);
+  near((mL * molar(key)) / 1000, 2.922 / 58.44, 'dissolve: the solution holds the moles scooped in', 1e-6);
+  const half = at(o.on + T(R.RULES.dissolve.secs / 2), 'cup');
+  ok(half.salt > 0.3 * salt && half.salt < 0.7 * salt, 'dissolve: halfway, about half the salt is still crystals');
+  const sug = R.dissolution({ water: 100, sucrose: S.powderML('sucrose', 13.69) }, 1), [sk] = solOf(sug);
+  ok(sk && molar(sk) > 0.35 && molar(sk) < 0.38, `dissolve: 13.69 g sucrose in 100 mL is 0.37 M, not 0.40: sugar adds volume (${sk})`);
+  const sat = R.dissolution({ water: 100, salt: S.powderML('salt', 50) }, 1), [satK] = solOf(sat);
+  near(-sat.salt * S.substance('salt').density, 6.16 * 58.44 * 0.1, 'dissolve: no more than the solubility limit (360 g/kg) goes in; the rest stays solid', 0.01);
+  ok(molar(satK) > 5 && molar(satK) < 6, `dissolve: saturated brine is about 5.4 M (${molar(satK)} M)`);
+  const more = R.dissolution({ water: 50, 'nacl-0.5M': 50, salt: S.powderML('salt', 2.922) }, 1), [mk] = solOf(more);
+  ok(more['nacl-0.5M'] === -50 && molar(mk) > 0.7 && molar(mk) < 0.78, `dissolve: salt into salty water joins it as one stronger solution (${mk})`);
+  ok(!bench({ init: { cup: { salt: 1 } } }).occ('dissolve', 'cup'), 'dissolve: salt alone, with no water, stays crystals');
+  ok(!bench({ init: { cup: { water: 10, starch: 1 } } }).occ('dissolve', 'cup'), 'dissolve: cornstarch does not dissolve in cold water');
+  ok(S.has({ [key]: 10 }, 'salt'), 'dissolve: an NaCl solution carries salt, as a lysis buffer does');
+  const core = { tissue: S.TISSUES.potato }, self = { mass: 2, water: 1, diameter: 1 };
+  ok(R.RULES.osmosis.state(0, { box: { contents: end }, prop: core, id: 'c', self, secs: 3600 }).held.mass < 1.9, 'dissolve: the osmosis rule reads the salt water it makes (a core loses mass)');
+}
+
+/* declared rules: a generated spec's own substances and reactions, through the same reactor */
+{
+  S.declare([{ id: 'vinegar', name: 'vinegar', phase: 'liquid', color: '#f4f1e6', density: 1.01, pH: 2.4 }, { id: 'acetate', name: 'sodium acetate', phase: 'liquid', color: '#eef3f6', density: 1.02, tint: 0 }, { id: 'potato-mash', name: 'potato mash', phase: 'solid', color: '#e8d8a0', density: 1.05, has: ['catalase'] }]);
+  ok(S.declared('vinegar') && S.substance('vinegar').blend === 'aqueous' && S.substance('vinegar').phase === 'liquid', 'declare: a declared liquid is aqueous, and the registry resolves it');
+  const rules = R.rulesFor({ rules: [{ id: 'fizz', when: ['vinegar', 'baking-soda'], secs: 30, makes: 'acetate', shows: ['bubbles', 'gas', 'nonsense'] }, { id: 'dissolve', when: ['water'] }] });
+  ok(rules.fizz && rules.fizz.declared && rules.fizz.fx.join() === 'bubbles,gas', 'declared rule: marked declared, with only the presets that exist');
+  ok(rules.dissolve === R.RULES.dissolve, 'declared rule: cannot replace a library rule');
+  ok(Object.keys(rules).indexOf('fizz') > Object.keys(rules).indexOf('osmosis'), 'declared rule: runs after the library\'s');
+  const { at, occ } = bench({ rules, init: { cup: { vinegar: 30 } }, flows: [{ into: 'cup', moves: { 'baking-soda': 1 }, start: 2 }] });
+  const o = occ('fizz', 'cup');
+  ok(o && Math.abs(o.on - 2) < 1e-3, 'declared rule: under way when both inputs are in one container');
+  const e = at(o.on + T(30) + 1, 'cup');
+  near(e.acetate, 31, 'declared rule: the inputs it uses become what it makes, volume for volume', 1e-9);
+  ok(!(e.vinegar > 1e-9) && !(e['baking-soda'] > 1e-9), 'declared rule: and are used up');
+  near(at(o.on + T(15), 'cup').acetate, 15.5, 'declared rule: over its own real seconds', 1e-6);
+  const kept = R.rulesFor({ rules: [{ id: 'eat', when: ['peroxide', 'catalase'], keeps: ['catalase'], makes: { water: 1 } }] });
+  const k2 = bench({ rules: kept, init: { tube: { peroxide: 10, 'potato-mash': 2 } } }).at(1000, 'tube');
+  ok(k2['potato-mash'] === 2 && Math.abs(k2.water - 10) < 1e-9, 'declared rule: a property in when (catalase, from a declared substance) is kept, and keeps spares a substance');
+  ok(!!bench({ rules: R.rulesFor({}), init: { tube: { peroxide: 10, 'potato-mash': 2 } } }).occ('catalase', 'tube'), 'declared substance: its has feeds a library rule (catalase foams on declared potato mash)');
+  const lit = R.rulesFor({ rules: [{ id: 'glowy', when: ['vinegar'], if: { light: true }, shows: ['glow'] }, { id: 'warm', when: ['vinegar'], if: { temp: { min: 30 } }, makes: 'acetate' }, { id: 'room', when: ['vinegar'], if: { temp: { min: 15, max: 30 } }, makes: 'acetate' }] });
+  const dark = bench({ rules: lit, init: { cup: { vinegar: 5 } } });
+  ok(!dark.occ('glowy', 'cup') && !dark.occ('warm', 'cup') && !!dark.occ('room', 'cup'), 'declared rule: light needs something lit; temp reads room temperature when nothing sets one');
+  ok(!!bench({ rules: lit, init: { cup: { vinegar: 5 } }, cond: { lit: true } }).occ('glowy', 'cup'), 'declared rule: lit, it runs');
+  const foamy = R.declaredRules([{ id: 'f', when: ['vinegar'], shows: ['foam'] }]).f;
+  near(foamy.state(1, { box: { contents: { vinegar: 10 } } }).box.froth, 5, 'declared rule: foam stands on the liquid, set as froth');
+  S.declare([]);
+  ok(!S.declared('vinegar'), 'declare: the next bench starts clean');
+}
+
 /* measuring: lab/measure.js, as spec.js runs it */
 {
   const M = await import(url(src('./measure.js')));
@@ -501,6 +559,53 @@ ok(Object.keys(B.BEHAVIOURS).every((k) => typeof B[k] === 'function'), 'every de
     const { spec, text } = base();
     spec.props.push({ id: 'pj', prop: 'jar' });
     ok(says(run(spec, text), 'warn', /a bare jar holds/), 'validator: a bare jar warns of its baking soda');
+  }
+  {
+    const spec = JSON.parse(src('./gen/salt-fizz/spec.json')), text = JSON.parse(src('./gen/salt-fizz/text.json'));
+    const ps = run(spec, text);
+    ok(!ps.length, `validator: salt-fizz (declared substances and a rule, salt dissolving) replays clean (${ps.map((p) => p.msg).join('; ')})`);
+  }
+  {
+    const { spec, text } = base();
+    spec.table.columns[0].unit = 'mg';
+    ok(says(run(spec, text), 'error', /column 'm0' is mg; 'balance' reads g/), 'validator: a column whose unit is not the reading\'s');
+  }
+  {
+    const { spec, text } = base();
+    spec.props.find((d) => d.id === 'b0').opts = { title: 'Water' };
+    ok(says(run(spec, text), 'warn', /beaker50 takes .*label.*; 'title' is ignored/), 'validator: a maker option the maker ignores');
+  }
+  {
+    const { spec, text } = base();
+    text.objects.b0 = { name: 'Amylase' };
+    text.objects.b1 = { name: 'Beaker 2' };
+    const ps = run(spec, text);
+    ok(says(ps, 'warn', /'b0' is called "Amylase" but holds water/), 'validator: a reagent named in text that holds only water');
+    ok(!ps.some((p) => /'b1' is called/.test(p.msg)), 'validator: a vessel named as a vessel is not a reagent');
+  }
+  {
+    const { spec, text } = base();
+    spec.props.push({ id: 'berry', prop: 'strawberry' }, { id: 'narrow', prop: 'tube10' });
+    spec.steps[0].acts.push({ id: 'jam', verb: 'move', args: { obj: 'berry', to: 'narrow.floor' } });
+    ok(says(run(spec, text), 'warn', /'berry' \(strawberry\) is [\d.]+ cm across at its narrowest; 'narrow' \(tube10\) is 0\.9 cm across inside/), 'validator: a held prop wider than its container');
+  }
+  {
+    const { spec, text } = base();
+    spec.substances = [{ id: 'salt', name: 'salt', phase: 'powder', color: '#ffffff', density: 1.2 }, { id: 'goo', name: 'goo', phase: 'gel', color: 'red', density: 1, has: ['sticky'] }];
+    spec.rules = [{ id: 'r1', when: ['goo', 'unobtainium'], shows: ['sparkles'] }, { id: 'r2', when: ['water'], if: { light: true }, makes: 'goo' }, { id: 'osmosis', when: ['water'] }];
+    const ps = check(spec, text, lib);
+    ok(says(ps, 'error', /'salt' is already a substance/), 'validator: a declared substance may not shadow a library one');
+    ok(says(ps, 'error', /is "liquid", "solid" or "powder"/) && says(ps, 'error', /is "#rrggbb"/), 'validator: a declared substance\'s phase and colour');
+    ok(says(ps, 'warn', /no rule reads 'sticky'/), 'validator: a property no rule reads');
+    ok(says(ps, 'error', /'unobtainium' is no substance or property/), 'validator: a declared rule naming what does not exist');
+    ok(says(ps, 'error', /no preset 'sparkles'/), 'validator: an effect preset that does not exist');
+    ok(says(ps, 'warn', /sets 'lit' yet, so this rule never runs/), 'validator: a rule waiting for light nothing gives');
+    ok(says(ps, 'error', /'osmosis' is a library rule/), 'validator: a declared rule may not replace a library one');
+  }
+  {
+    const spec = JSON.parse(src('./gen/salt-fizz/spec.json')), text = JSON.parse(src('./gen/salt-fizz/text.json'));
+    spec.rules.push({ id: 'never', when: ['vinegar', 'salt'], makes: 'acetate' });
+    ok(says(run(spec, text), 'warn', /never runs: no container holds vinegar and salt/), 'validator: a declared rule that never runs on this bench');
   }
 }
 

@@ -59,8 +59,9 @@ async function harvest(port) {
       const V = await import('./verbs.js');
       const { VOCAB, makerOf } = await import('./spec.js');
       const { BEHAVIOURS } = await import('./props/behaviours.js');
-      const { SUBSTANCES, SOLUTES } = await import('./substances.js');
-      const { RULES } = await import('./rules.js');
+      const { SUBSTANCES, SOLUTES, PROPERTIES } = await import('./substances.js');
+      const { RULES, SHOWS, IF } = await import('./rules.js');
+      const LABM = await import('./lab.js');
       const mat = window.VIEWER.mat;
       const CAPS = ['pours', 'liquid', 'volume', 'bulb', 'opens', 'pipette', 'clips', 'scale', 'scoops'];
       const props = {}, skipped = [], built = {};
@@ -74,8 +75,11 @@ async function harvest(port) {
         let capacity = typeof p.capacity === 'number' ? p.capacity : null;
         if (capacity == null && p.liquid && p.liquid.volumeAt && p.liquid.max) { const v = p.liquid.volumeAt(p.liquid.max); if (v > 0) capacity = Math.round(v); }
         const maker = (it.call.match(/^make(\w+)\(mat(,?)/) || []);
+        const fn = LABM['make' + maker[1]], lit = (it.call.match(/^make\w+\(mat,\s*([^]*)\)$/) || [])[1];
         props[it.key] = {
           name: it.name, group: it.group, desc: it.desc || '', variant: !!maker[2] && maker[1].toLowerCase() !== it.key.toLowerCase(),
+          // the maker's source, for the options it takes; none when the catalog call passes them anywhere but second
+          makerSrc: fn && (!lit || /^\{[^]*\}$/.test(lit.trim())) ? fn.toString().slice(0, 3000) : null,
           caps, anchors: Object.keys(p.anchors || {}),
           // its box as built, cm, for lab/layout.js run with no browser (check-lab.mjs); radius: a container's inner one
           box: (() => { const b = new THREE.Box3().setFromObject(p.group); return b.isEmpty() ? null : [b.min.x, b.min.y, b.min.z, b.max.x, b.max.y, b.max.z].map((v) => +v.toFixed(2)); })(),
@@ -111,7 +115,8 @@ async function harvest(port) {
         conditions: r.conditions ? Object.keys(r.conditions) : null, why: r.why || null,
         shows: r.state ? Object.keys((() => { try { return r.state(1, { box: { contents: {} } }) || {}; } catch { return {}; } })().box || {}) : null,   // the container state it sets
       }]));
-      return { props, skipped, verbs, vocab: VOCAB, behaviours: BEHAVIOURS, substances: SUBSTANCES, solutes: Object.fromEntries(Object.entries(SOLUTES).map(([k, v]) => [k, v.name])), rules };
+      return { props, skipped, verbs, vocab: VOCAB, behaviours: BEHAVIOURS, substances: SUBSTANCES, solutes: Object.fromEntries(Object.entries(SOLUTES).map(([k, v]) => [k, v.name])), rules,
+        shows: SHOWS, conditions: Object.fromEntries(Object.entries(IF).map(([k, c]) => [k, { state: c.state, is: c.is }])), properties: PROPERTIES };
     });
   } finally {
     await browser.close();
@@ -136,6 +141,29 @@ function defaultsOf(src) {
   parts.push(cur);
   for (const p of parts) { const m = p.trim().match(/^(\w+)\s*=\s*([^]*)$/); if (m) out[m[1]] = m[2].trim(); }
   return out;
+}
+
+/** The option names a maker destructures from its second parameter, "(mat, { a = 1, b } = {})" →
+ *  ['a', 'b']; null when it takes them some other way or passes the rest on (...o), so any is used. */
+function optsOf(src) {
+  if (!src) return null;
+  const open = src.indexOf('(');
+  const comma = src.indexOf(',', open), close = src.indexOf(')', open);
+  if (comma < 0 || comma > close || src.slice(comma + 1).trimStart()[0] !== '{') return null;
+  const brace = src.indexOf('{', comma);
+  let depth = 0, end = brace;
+  for (let i = brace; i < src.length; i++) { const c = src[i]; if ('{[('.includes(c)) depth++; else if ('}])'.includes(c) && --depth === 0) { end = i; break; } }
+  const body = src.slice(brace + 1, end), parts = [];
+  let d = 0, cur = '';
+  for (const c of body) { if ('{[('.includes(c)) d++; if ('}])'.includes(c)) d--; if (c === ',' && d === 0) { parts.push(cur); cur = ''; } else cur += c; }
+  parts.push(cur);
+  const names = [];
+  for (const p of parts.map((x) => x.trim()).filter(Boolean)) {
+    if (p.startsWith('...')) return null;
+    const m = p.match(/^(\w+)/);
+    if (m) names.push(m[1]);
+  }
+  return names;
 }
 
 const firstSentence = (s, max = 150) => {
@@ -186,7 +214,7 @@ function render(H, schema) {
   add('- **Layout is optional.** Leave `at` out and the page lays the bench out in the order the procedure uses it, like containers in a row by their contents; a rough `at` is kept where it is clear and moved only if it collides. Samples moved into or onto something land inside it on their own. The student moves things later.');
   add('- **Every step\'s first act names the prop the student clicks**, and that prop needs an entry in `text.objects`. A step that only waits (a `lapse` with no obj) is clicked on the bench timer.');
   add('- **Measure, never type a measured number.** `align` a ruler to a prop the catalog marks `measures:` and `read` the ruler; or `read` an instrument marked `reads`. `record` writes the last reading into `spec.table`, and a derived column (percent change) computes itself. Readings follow the rules: a core that took up water weighs more.');
-  add('- **Only what is listed exists**: catalog keys, verbs, substances, anchors, clips. A substance with no rule that uses it is coloured liquid and nothing more. When the request needs a reagent or a reaction the library lacks, still write the lab it asks for: the prop that would hold the reagent (its catalog name or label says what it is) with `water` as contents, and captions that say what the student would see.', '');
+  add('- **Only what is listed exists**: catalog keys, verbs, anchors, clips, and the substances and rules below. When the request needs a substance or a reaction the library lacks, declare it (`spec.substances`, `spec.rules`, "Declaring what the library lacks" below): it runs like a listed one and the page marks it student-defined. A substance no rule uses is coloured liquid and nothing more. A prop the catalog lacks: pick the nearest one whose name or label says what it holds.', '');
 
   add('## spec', '');
   for (const [k, v] of Object.entries(FIELDS)) add(`- \`${k}\`: ${v}`);
@@ -219,7 +247,7 @@ function render(H, schema) {
 
   add('## Substances', '', 'What `contents` may hold. Liquids of one blend group mix into one layer; groups stack by density; a solid is held back by a filter.', '');
   for (const [k, s] of Object.entries(H.substances)) {
-    const bits = [s.powder ? 'powder (scoop it, in g)' : s.phase, s.unit ? `in ${s.unit}` : null, s.density ? `${s.density} g/mL${s.powder ? ' bulk' : ''}` : null, s.blend ? `blend ${s.blend}` : null, s.filterable ? 'passes a filter' : 'held by a filter', s.has ? `has ${s.has.join(', ')}` : null, s.lyses ? `lyses into ${s.lyses}` : null].filter(Boolean);
+    const bits = [s.powder ? 'powder (scoop it, in g)' : s.phase, s.dissolves ? `dissolves in water into \`${s.dissolves}-<M>M\`` : null, s.unit ? `in ${s.unit}` : null, s.density ? `${s.density} g/mL${s.powder ? ' bulk' : ''}` : null, s.blend ? `blend ${s.blend}` : null, s.filterable ? 'passes a filter' : 'held by a filter', s.has ? `has ${s.has.join(', ')}` : null, s.lyses ? `lyses into ${s.lyses}` : null].filter(Boolean);
     add(`- \`${k}\`: ${s.name}; ${bits.join(', ')}`);
   }
   add(`- \`<solute>-<molarity>M\`: a clear aqueous solution at any concentration, e.g. \`sucrose-0.4M\`; solutes ${Object.keys(H.solutes).map((k) => `\`${k}\``).join(', ')}. \`water\` is distilled water.`);
@@ -233,6 +261,19 @@ function render(H, schema) {
     const shown = r.shows && r.shows.length ? Object.entries(H.props).filter(([, p]) => r.shows.every((x) => (p.state || []).includes(x))).map(([key]) => `\`${key}\``) : [];
     add(`- **${k}**: needs ${r.needs || '(undescribed)'}${conds.length ? ` and ${conds.join(', ')}` : ''}; makes ${r.makes || '(undescribed)'}${shown.length ? ` (shown by ${shown.join(', ')})` : ''}; ${when}${r.waits ? `, after ${r.waits} finishes` : ''}.${unset.length ? ` Not available in a generated lab: nothing on the bench sets ${unset.join(', ')}.` : ''} ${r.why ? r.why[0].toUpperCase() + r.why.slice(1) + '.' : ''}`);
   }
+  add('');
+
+  add('## Declaring what the library lacks', '');
+  add('Declare only what the lists above lack; a listed substance or rule always wins, since it is checked. Prefer a listed rule acting on a declared substance (a declared substance with `has: ["catalase"]` foams with peroxide) to a declared rule. A declared rule is a claim nothing checks, so the page shows it as student-defined: keep it to what a student would see at the bench, with real amounts.', '');
+  const lists = (x) => '{\n' + Object.entries(x).map(([k, v]) => ` "${k}": [\n${v.map((it) => '  ' + JSON.stringify(it)).join(',\n')}\n ]`).join(',\n') + '\n}';
+  add('```json', lists({
+    substances: [{ id: 'vinegar', name: 'white vinegar', phase: 'liquid', color: '#f4f1e6', density: 1.01, pH: 2.4, tint: 0.1 }, { id: 'acetate', name: 'sodium acetate solution', phase: 'liquid', color: '#f4f1e6', density: 1.02, pH: 8, tint: 0.1 }],
+    rules: [{ id: 'fizz', when: ['vinegar', 'baking-soda'], secs: 30, makes: 'acetate', shows: ['bubbles', 'gas'] }],
+  }), '```', '');
+  add(`Properties a substance may have (\`has\`), each read by a rule: ${Object.entries(H.properties).map(([k, v]) => `\`${k}\`: ${v}`).join('; ')}.`, '');
+  add(`Conditions a rule may name (\`if\`): ${Object.entries(H.conditions).map(([k, c]) => `\`${k}\` ${c.is}`).join('; ')}. Nothing on a generated bench is lit or heated yet, so a rule that needs light or heat waits forever.`, '');
+  add('Effect presets a rule may show (`shows`):');
+  for (const [k, v] of Object.entries(H.shows)) add(`- \`${k}\`: ${v}`);
   add('');
 
   add('## Catalog', '');
@@ -276,11 +317,13 @@ function render(H, schema) {
 function library(H) {
   return {
     props: Object.fromEntries(Object.entries(H.props).map(([k, p]) => [k, { name: p.name, caps: p.caps, anchors: p.anchors, clips: p.clips, container: p.container, capacity: p.capacity, ...(p.measures ? { measures: p.measures } : {}), ...(p.reads ? { reads: p.reads } : {}), ...(p.powder ? { powder: p.powder } : {}), box: p.box, ...(p.radius != null ? { radius: p.radius } : {}),
-      ...(p.state ? { state: p.state } : {}), ...(p.sites ? { sites: p.sites } : {}), ...(p.tissue ? { tissue: true } : {}), ...(p.becomes ? { becomes: p.becomes } : {}) }])),
+      ...(p.state ? { state: p.state } : {}), ...(p.sites ? { sites: p.sites } : {}), ...(p.tissue ? { tissue: true } : {}), ...(p.becomes ? { becomes: p.becomes } : {}),
+      ...(optsOf(p.makerSrc) ? { opts: optsOf(p.makerSrc) } : {}) }])),
     verbs: Object.fromEntries(Object.entries(H.verbs).map(([k, v]) => [k, { roles: v.roles, opts: v.opts, stages: v.stages }])),
-    substances: Object.fromEntries(Object.entries(H.substances).map(([k, s]) => [k, { name: s.name, phase: s.phase, ...(s.powder ? { powder: true, density: s.density } : {}) }])),
+    substances: Object.fromEntries(Object.entries(H.substances).map(([k, s]) => [k, { name: s.name, phase: s.phase, ...(s.powder ? { powder: true, density: s.density } : {}), ...(s.has ? { has: s.has } : {}), ...(s.dissolves ? { dissolves: s.dissolves } : {}) }])),
     solutes: H.solutes,
     rules: Object.keys(H.rules),
+    shows: H.shows, conditions: H.conditions, properties: H.properties,
   };
 }
 

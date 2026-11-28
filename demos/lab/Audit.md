@@ -62,22 +62,15 @@ Each gap below belongs to one. The principle is what the library holds once the 
 - **Pace resets every step** (`paceOf` in spec.js). Gemini writes one step per sample (weighCore0..2), so Watch plays each weighing at full length. *Key repeats across consecutive steps of a phase.* (seen)
 
 ### K. Reference (LabSpec.md)
-- The fallback reagent props (`lugol`, `methyleneblue`, `crystalviolet`, `safranin`) are not containers, so "the prop with water as contents" is an error for them.
 - Maker options are not printed, and descriptions are cut at about 160 characters (balance, burette, water bath, hot plate): capabilities the model cannot use.
 - Nothing says what is not modelled (temperature, pH, colour indicators), so the model writes captions that claim colour changes the bench never shows.
 - `cut` does not say what length a core starts at or that it only shortens (partly noted now: "about 3 to 5 cm").
 - Coordinates and spacing guidance give no prop sizes.
 - dpip is marked unavailable: lamps have no state its rule can read. *A lamp prop with `lit` state.*
+- Maker options are checked only for makers that destructure them: the 36 that pass the rest on (`...o`: reagentbottle, jar) take any key unwarned.
+- Declared rules may name `if: { light | heat }`, but nothing on a generated bench sets `lit` or `heated`: such a rule never runs (the validator warns). Same root as dpip.
 
 ### L. Drawn vs measured
 - **The ruler reads the unexaggerated core** (potato.js draws swelling 1.6x): after a soak the zero sits right and the end does not. *Read what is drawn, or label the exaggeration where the reading shows.* (seen)
 - **Captions name one tissue and one enzyme source** (captions.js: "the potato", "the yeast's catalase", "climbs the tube"), whatever the rule's inputs. *Names from the rule's inputs.* (seen)
 - **The cut caption types the requested length** ("Trim to 4 cm"), not the length reached. (seen)
-
-### Validator checks still to add
-| Check | Message |
-| --- | --- |
-| column unit vs reading unit | `column 'foam' is mm; the ruler reads cm` |
-| maker option the maker ignores (needs options in library.json) | `reagentbottle takes label, sub; 'title' is ignored` |
-| reagent named in text, contents only water | `'b1' is called "Amylase" but holds water: no rule will run` |
-| held prop larger than its container | `c0 is 4.5 cm long; tube10 is 0.8 cm across` |
