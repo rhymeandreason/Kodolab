@@ -140,3 +140,7 @@ demos/proteins/tools/triage.html
 # The enzyme lesson's still bench writes through the dev server's /api/stills,
 # which is not a Vercel function. What it writes deploys; the bench does not.
 demos/enzyme/enzyme-still.html
+
+# Review screenshots of the bench labs. Gitignored too; this line stops a CLI
+# deploy uploading them.
+demos/lab/screenshots/

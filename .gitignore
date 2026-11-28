@@ -26,3 +26,6 @@ demos/proteins/atp-synthase/data/src/
 
 # Source PNGs for media/; the committed webps are what pages load.
 demos/media/screenshots/
+
+# Review screenshots of the bench labs.
+demos/lab/screenshots/
