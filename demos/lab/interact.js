@@ -284,16 +284,24 @@ export function createInteraction(stage, { targets = () => [], busy = () => fals
   const isShown = (o) => { while (o) { if (!o.visible) return false; o = o.parent; } return true; };
   const keyOf = (o) => { while (o) { if (o.userData && o.userData.key) return o.userData.key; o = o.parent; } return null; };
 
+  const pickBox = new THREE.Box3(), fpBox = new THREE.Box3();
+  /** A prop's own meshes' area seen from above, cm². */
+  const areaOf = (k) => { const sz = boxOf(objects[k].groups, fpBox, true).getSize(v); return sz.x * sz.z; };
   function pick(x, y) {
     const r = canvas.getBoundingClientRect();
     ndc.set(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1);
     raycaster.setFromCamera(ndc, camera);
     const list = [];
     Object.values(objects).forEach((o) => o.groups.forEach((g) => list.push(g)));
-    for (const h of raycaster.intersectObjects(list, true)) {
-      if (!isShown(h.object)) continue;
-      const k = keyOf(h.object);
-      if (k) return k;
+    /* A hit box (padHits) answers for its prop, unless the same ray strikes a smaller prop's own
+       mesh inside that box: a core lying on a thin tile sits inside the tile's padded box. A
+       small prop's box keeps the click from the plate it lies on. */
+    const hits = raycaster.intersectObjects(list, true).filter((h) => isShown(h.object) && keyOf(h.object));
+    for (const h of hits) {
+      if (!h.object.userData.hitProxy) return keyOf(h.object);
+      const k = keyOf(h.object), box = pickBox.setFromObject(h.object).expandByScalar(0.01), own = areaOf(k);
+      const inner = hits.find((o) => !o.object.userData.hitProxy && keyOf(o.object) !== k && box.containsPoint(o.point) && areaOf(keyOf(o.object)) < own);
+      return inner ? keyOf(inner.object) : k;
     }
     return null;
   }
