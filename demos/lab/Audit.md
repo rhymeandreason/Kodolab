@@ -61,4 +61,6 @@ Each gap below belongs to one. The principle is what the library holds once the 
 Generated benches get the fixes (`spec.layout`); hand-built labs keep their own poses.
 - **wash bottle's open clip** ends with the cap and nozzle hovering over the bottle, where the reagent bottle's hides its cap. (seen, low)
 - **A weigh boat is not a container**, so a powder cannot be scooped onto one to weigh it. (seen)
-- **spin** pivots on the origin (the base), not `anchors.center`. **attach** jumps (dur 0.01) and grips the base, not the neck. **align** sinks into a rack's top plate and hides a core's zero under it. **cut** uses scissors closed, and the trimmed piece vanishes. (seen)
+- **align** lays the ruler through what the target stands in (a rack's top plate) and hides a core's zero under the core: `alignPose` (measure.js) ignores neighbours. *Offset along the face normal until the ruler's box clears every other prop.* (seen)
+- **cut** uses scissors closed, like a knife (anchors.tip as the blade), and the trimmed piece vanishes. *Scissors need an open/close clip; the offcut should land on the tile as its own small prop.* (seen)
+- **attach to a low clamp** holds a tube by its neck, so a jaw mounted 4 cm up (the verb sheet's rows) leaves the body through the bench; the carry's 4 cm hop can clip a rack's plate. (seen, low)

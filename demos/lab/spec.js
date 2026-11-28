@@ -956,6 +956,8 @@ export function buildBench(spec, mat, root, local = {}) {
         const [id, anchor] = rest.to.split('.'), host = objOf(id);
         pos[1] = space(host);
         if (anchor) opts.at = host.anchors[anchor];
+        const hole = spec.layout && /^hole(\d+)$/.exec(anchor || '');
+        if (hole && host.holes?.[+hole[1]]) opts.at = host.holes[+hole[1]];   // in the hole, on the tier the rack's holes[] says
       }
       /* A tool put into a vessel (stir, dip) goes in below its liquid whichever anchor names it (a
          model writes "beaker.mouth" as it would for a pour), a stir circles inside the walls, and a
@@ -1013,6 +1015,18 @@ export function buildBench(spec, mat, root, local = {}) {
       }
       /* lid on a v2 openable plays its open or close clip, which the state replay keeps (a plain
          setOpen would be overwritten by it) */
+      /* on a generated bench a spin turns a prop about its middle, and attach carries it onto the
+         anchor and holds it by its neck or top, not its base */
+      if (spec.layout && verb === 'spin' && self && opts.pivot == null) {
+        const g = self.group, par = g.parent || root;
+        g.updateWorldMatrix(true, false);
+        const c = self.anchors?.center ? g.localToWorld(self.anchors.center.clone()) : new THREE.Box3().setFromObject(g).getCenter(new THREE.Vector3());
+        opts.pivot = par.worldToLocal(c);
+      }
+      if (spec.layout && verb === 'attach' && self) {
+        if (/jaw|clamp|grip/.test(String(rest.to).split('.')[1] || '')) opts.grip ??= self.anchors?.grip || self.anchors?.neck || self.anchors?.top || null;   // a clamp holds the neck; a seat (a rack hole) takes the base
+        if (a.len == null) opts.dur ??= 0.8;
+      }
       let verb_ = null;
       if (verb === 'lid' && spec.layout) opts.aside = true;
       if (verb === 'lid' && !rest.to && self?.clips?.[rest.open === false ? 'close' : 'open']) {

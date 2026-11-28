@@ -398,9 +398,15 @@ export function move(obj, to, { dur = 1.4, clear = 0, arc = 0, ease = Ease.inOut
 /** Spin obj `turns` times about a world axis (default up) through its own origin, where it is: a
  *  skewer twirled to wind up DNA, a tube rolled between the palms. ease defaults to linear, a
  *  steady turn. */
-export function spin(obj, { turns = 1, axis = UP, dur = 1.2, ease = Ease.linear, home = null, onPose = null } = {}) {
+export function spin(obj, { turns = 1, axis = UP, dur = 1.2, ease = Ease.linear, pivot = null, home = null, onPose = null } = {}) {
   const g = obj3(obj), h0 = home || poseOf(g), q = new THREE.Quaternion();
-  const seg = { stage: 'spin', dur, ease, apply: (e) => { g.quaternion.copy(q.setFromAxisAngle(axis, e * turns * Math.PI * 2).multiply(h0.quat)); } };
+  // pivot: a point in g's parent space it turns about (its middle), else its own origin
+  const arm = pivot ? h0.pos.clone().sub(pivot) : null;
+  const seg = { stage: 'spin', dur, ease, apply: (e) => {
+    q.setFromAxisAngle(axis, e * turns * Math.PI * 2);
+    g.quaternion.copy(q).multiply(h0.quat);
+    if (arm) g.position.copy(pivot).add(arm.clone().applyQuaternion(q));
+  } };
   const reset = () => { g.position.copy(h0.pos); g.quaternion.copy(h0.quat); };
   return Object.assign(makeVerb('spin', [seg], reset, onPose), { obj: g });
 }
@@ -444,13 +450,20 @@ export function transfer(from, into, { mL, dur = null, ease = Ease.linear, over 
  *  `at` (host-local; default host.anchors.tip), turned as host is, so it rides every later move and
  *  turn of host's. At u = 0 it is back in its own parent where it started, so a scrub either way
  *  takes it on and off. turn: a quaternion it holds at, host-local (default none). */
-export function attach(obj, host, { at = null, turn = null, dur = 0.01, onPose = null } = {}) {
+export function attach(obj, host, { at = null, turn = null, grip = null, dur = 0.01, onPose = null } = {}) {
   const g = obj3(obj), h = obj3(host), own = g.parent, h0 = poseOf(g);
-  const p = (at || host.anchors?.tip || V(0, 0, 0)).clone(), q = turn ? turn.clone() : new THREE.Quaternion();
-  const hold = () => { if (g.parent !== h) h.add(g); g.position.copy(p); g.quaternion.copy(q); };
+  const q = turn ? turn.clone() : new THREE.Quaternion();
+  // grip: the point of obj (its own space) held at the anchor, else its origin
+  const p = (at || host.anchors?.tip || V(0, 0, 0)).clone().sub(grip ? grip.clone().applyQuaternion(q) : V(0, 0, 0));
+  /* a held carry (dur over 0.2 s): from where it stands, in the host's space, onto the anchor */
+  let from = null;
+  if (dur > 0.2) { g.updateWorldMatrix(true, false); h.updateWorldMatrix(true, false); from = toPose(h.matrixWorld.clone().invert().multiply(g.matrixWorld)); }
+  const at01 = (u) => { const k = from ? smooth(clamp(u)) : 1; return from ? { pos: from.pos.clone().lerp(p, k).add(V(0, 4 * Math.sin(Math.PI * k), 0)), quat: from.quat.clone().slerp(q, k) } : { pos: p, quat: q }; };   // a hop on the way
+  let uNow = 1;
+  const hold = () => { if (g.parent !== h) h.add(g); const s = at01(uNow); g.position.copy(s.pos); g.quaternion.copy(s.quat); };
   const release = () => { if (g.parent !== own) own.add(g); g.position.copy(h0.pos); g.quaternion.copy(h0.quat); };
-  const pose = (u) => { if (u > 0) hold(); else release(); onPose?.(u, 'hold', clamp(u) * dur); };
-  const run = ({ from = 0, to = 1, onPose: cb = null } = {}) => anim(dur * Math.abs(to - from), (e, k) => { const u = lerp(from, to, k); pose(u); cb?.(u, 'hold'); }, Ease.linear);
+  const pose = (u) => { uNow = u; if (u > 0) hold(); else release(); onPose?.(u, 'hold', clamp(u) * dur); };
+  const run = ({ from: u0 = 0, to = 1, onPose: cb = null } = {}) => anim(dur * Math.abs(to - u0), (e, k) => { const u = lerp(u0, to, k); pose(u); cb?.(u, 'hold'); }, Ease.linear);
   return { name: 'attach', dur, stages: { hold: [0, 1] }, pose, stage: () => 'hold', run, along: (x, m) => pose(clamp((x - m[0]) / (m[1] - m[0]))), obj: g };
 }
 
