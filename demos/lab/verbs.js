@@ -589,10 +589,10 @@ const coreInBorer = (r, s) => new THREE.Matrix4().compose(V(r, 0.04 + s, 0), new
  *   turns    twists while it cuts (1.5)
  *  Plays target's clip `bore` ({ at: local entry, r, depth }: the hole) as it cuts and core's `bore`
  *  ({ length, diameter }) as it reaches depth. The core's pose is v.sides[0]. */
-export function bore(tool, target, { at = null, depth = null, core = null, to = null, onto = null, turns = 1.5, clear = 3, carry = null, onPose = null } = {}) {
+export function bore(tool, target, { at = null, depth = null, core = null, to = null, onto = null, turns = 1.5, clear = 3, back = true, origin = null, carry = null, onPose = null } = {}) {
   const g = obj3(tool), own = g.parent, local0 = poseOf(g), space = carry || own, away = space !== own;
   g.updateWorldMatrix(true, false); space.updateWorldMatrix(true, false);
-  const h0 = away ? toPose(space.matrixWorld.clone().invert().multiply(g.matrixWorld)) : local0;
+  const h0 = away ? toPose(space.matrixWorld.clone().invert().multiply(g.matrixWorld)) : local0, h1 = origin || h0;   // origin: where a chain of bores began
   let site = null;
   if (!at && target.sites?.length) { target._bores = (target._bores || 0) + 1; site = target.sites[Math.min(target._bores, target.sites.length) - 1]; }
   target.group.updateWorldMatrix(true, false);
@@ -605,7 +605,8 @@ export function bore(tool, target, { at = null, depth = null, core = null, to = 
   if (to) fin = asPose(to, new THREE.Quaternion());
   else { const b = new THREE.Box3().setFromObject(target.group); fin = { pos: V(b.max.x + 1.5, b.min.y, entry.z), quat: new THREE.Quaternion() }; }
   const out = toPose(matOf(fin).multiply(coreInBorer(ri, -(D + 0.15)).invert()));
-  const segs = [['approach', 1.2], ['push', 1.6], ['withdraw', 0.9], ['carry', 1.3], ['eject', 1.0], ['return', 1.2]];
+  // back: false leaves the borer over where the core came out, for the next bore to start from
+  const segs = [['approach', 1.2], ['push', 1.6], ['withdraw', 0.9], ['carry', 1.3], ['eject', 1.0], ...(back ? [['return', 1.2]] : [])];
   const T0 = {};
   let acc = 0;
   for (const [n, d] of segs) { T0[n] = [acc, acc + d]; acc += d; }
@@ -617,11 +618,11 @@ export function bore(tool, target, { at = null, depth = null, core = null, to = 
     if (t <= T0.push[1]) { const e = kOf('push', t); return { pos: V(0, 0, 0).lerpVectors(above.pos, bottom, Ease.inOut(e)), quat: twist(e) }; }
     if (t <= T0.withdraw[1]) return { pos: V(0, 0, 0).lerpVectors(bottom, above.pos, Ease.inOut(kOf('withdraw', t))), quat: twist(1) };
     if (t <= T0.carry[1]) return lerpPose({ pos: above.pos, quat: twist(1) }, out, Ease.inOut(kOf('carry', t)), 2);
-    if (t <= T0.eject[1]) return out;
-    return lerpPose(out, h0, Ease.inOut(kOf('return', t)), 2);
+    if (t <= T0.eject[1] || !back) return out;
+    return lerpPose(out, h1, Ease.inOut(kOf('return', t)), 2);
   };
   const placeTool = (u) => {
-    if (away && (u <= 0 || u >= 1)) { if (g.parent !== own) own.add(g); g.position.copy(local0.pos); g.quaternion.copy(local0.quat); return; }
+    if (away && (u <= 0 || (u >= 1 && back && !origin))) { if (g.parent !== own) own.add(g); g.position.copy(local0.pos); g.quaternion.copy(local0.quat); return; }
     if (g.parent !== space) space.add(g);
     const p = borerAt(clamp(u) * dur);
     g.position.copy(p.pos); g.quaternion.copy(p.quat);
@@ -660,10 +661,10 @@ export function bore(tool, target, { at = null, depth = null, core = null, to = 
  *  origin (a core), `length` cm from that origin: it slices down to what the piece rests on, lifts
  *  and goes back. tilt: radians the handle rises. Plays obj's clip `cut` ({ length }) as the blade
  *  reaches the bottom. Positions in carry's space (spec.js: world). */
-export function cut(tool, obj, { length = 3, tilt = 0.5, clear = 2.5, carry = null, onPose = null } = {}) {
+export function cut(tool, obj, { length = 3, tilt = 0.5, clear = 2.5, back = true, origin = null, carry = null, onPose = null } = {}) {
   const g = obj3(tool), own = g.parent, local0 = poseOf(g), space = carry || own, away = space !== own;
   g.updateWorldMatrix(true, false); space.updateWorldMatrix(true, false);
-  const h0 = away ? toPose(space.matrixWorld.clone().invert().multiply(g.matrixWorld)) : local0;
+  const h0 = away ? toPose(space.matrixWorld.clone().invert().multiply(g.matrixWorld)) : local0, h1 = origin || h0;   // origin: where a chain of cuts began
   const og = obj3(obj);
   og.updateWorldMatrix(true, false);
   const d = obj.state?.diameter ?? 1;
@@ -683,11 +684,11 @@ export function cut(tool, obj, { length = 3, tilt = 0.5, clear = 2.5, carry = nu
     { stage: 'approach', dur: 1.1, apply: (e) => tween(g, h0, high, 2)(e) },
     { stage: 'slice', dur: 0.8, apply: (e) => tween(g, high, low)(e) },
     { stage: 'lift', dur: 0.5, apply: (e) => tween(g, low, high)(e) },
-    { stage: 'return', dur: 1.1, apply: (e) => tween(g, high, h0, 2)(e) },
+    ...(back ? [{ stage: 'return', dur: 1.1, apply: (e) => tween(g, high, h1, 2)(e) }] : []),   // back: false stays raised over the cut, for the next
   ];
   const reset = () => { if (g.parent !== space) space.add(g); g.position.copy(h0.pos); g.quaternion.copy(h0.quat); };
   const settle = (u, st, t) => {
-    if (away && (u <= 0 || u >= 1)) { if (g.parent !== own) own.add(g); g.position.copy(local0.pos); g.quaternion.copy(local0.quat); }
+    if (away && (u <= 0 || (u >= 1 && back && !origin))) { if (g.parent !== own) own.add(g); g.position.copy(local0.pos); g.quaternion.copy(local0.quat); }
     onPose?.(u, st, t);
   };
   const v = makeVerb('cut', segs, reset, settle);

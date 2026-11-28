@@ -235,7 +235,8 @@ const VERBS = { pour: LAB.pour, move: LAB.move, spin: LAB.spin, transfer: LAB.tr
 const ROLES = { pour: ['obj', 'into'], move: ['obj', 'to'], transfer: ['from', 'into'], attach: ['obj', 'to'], bore: ['obj', 'into'], cut: ['obj', 'into'], align: ['obj', 'to'], scoop: ['obj', 'from', 'into'] };   // a verb's positional arguments; the rest take obj alone
 const ON_TWO = ['release', 'bore', 'cut', 'scoop'];   // verbs built on the whole bench as the acts before them leave it at their start
 const PROP_OPTS = ['core'];                   // option keys that name a prop
-const LOOSE = ['transfer', 'lapse', 'record'];   // verbs that carry no prop
+const LOOSE = ['transfer', 'lapse', 'record'];
+const CHAINS = ['bore', 'cut'];   // tool verbs whose trip home a repeat skips   // verbs that carry no prop
 const PROP_ROLES = ['align', 'scoop'];        // verbs whose roles are all prop ids
 const LIQUID_ROLES = ['into', 'from'];        // read as a liquid: 'id' or 'id.layer'
 const TIMING = ['span', 'start', 'after', 'delay', 'len', 'with', 'times'];
@@ -709,9 +710,25 @@ export function buildBench(spec, mat, root, local = {}) {
       seen.set(key, n + 1);
       return Math.max(0.3, 0.5 ** n);
     };
-    for (const a of clearPans(s.acts || [])) {
+    const acts = clearPans(s.acts || []), chainHome = new Map();
+    for (const [ai, a] of acts.entries()) {
       const { name, verb, ...rest } = a;
       const pace = paceOf(a);
+      /* A tool going straight on to the same act again (the next core bored, the next trimmed)
+         chains: it skips its trip home, and the last one goes back. */
+      const next = acts[ai + 1], prevAct = acts[ai - 1];
+      const chained = (x) => x && x.verb === verb && x.obj === rest.obj;
+      if (CHAINS.includes(verb) && rest.back == null) {
+        if (chained(next)) rest.back = false;
+        if (chained(prevAct) && chainHome.has(rest.obj)) { if (!chained(next)) rest.origin = chainHome.get(rest.obj); }
+        else if (chained(next)) {   // the chain's first: remember where the tool lies, in the hand's space
+          const tg = objOf(rest.obj).group;
+          root.updateMatrixWorld(true);
+          const m = root.matrixWorld.clone().invert().multiply(tg.matrixWorld), pos = new THREE.Vector3(), quat = new THREE.Quaternion();
+          m.decompose(pos, quat, new THREE.Vector3());
+          chainHome.set(rest.obj, { pos, quat });
+        }
+      }
       if (!VERBS[verb]) throw new Error(`spec: no verb '${verb}'`);
       const ref = (nm) => { const r = byName[nm]; if (!r) throw new Error(`spec: no earlier act '${nm}'`); return r; };
       let t0 = a.span ? a.span[0] : a.with ? ref(a.with).t0 : (a.start != null ? s0 + a.start : a.after ? ref(a.after).t1 : prev ? prev.t1 : s0) + (a.delay || 0);
