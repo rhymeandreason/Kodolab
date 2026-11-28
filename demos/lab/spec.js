@@ -97,7 +97,11 @@
  *     captions | caption             key: T.steps[id].captions[key] for the whole step; { act: key }
  *                                    from that act's start, { act: { stage: key } } from that stage
  *                                    of its verb (a step's own acts first); [[t, key], ...]
- *                                    (override) the last whose t has passed
+ *                                    (override) the last whose t has passed. Order: the t list, act
+ *                                    and stage keys, the step key, then, with none or a key with no
+ *                                    text, the default captions.js writes from the acts and rules.
+ *                                    runLab's captions: 'default' (or ?captions=default) ignores
+ *                                    every authored caption
  *     clock: { over: [t0, t1], secs }   override: a time-lapse, that stretch standing for secs real
  *                                    seconds; without, a lapse act. The card shows T.steps[id].clock
  *                                    with {m}, {ss}: real time since the rule's inputs met
@@ -189,6 +193,7 @@ import { PROPS as CATALOG } from './props/catalog.js';
 import { levelFromScene } from './scene-level.js';
 import { substance, liquidML, layerColor } from './substances.js';
 import { reactor } from './rules.js';
+import { defaultCaptions } from './captions.js';
 
 const { clamp, lerp, ph, win, Ease, anim, newSession, disposeTree, toast, isInstant, fmt, T,
   createStage, createMaterials, createInteraction, createLesson, createFollowCam, cueAt, createZoom,
@@ -905,7 +910,7 @@ export function buildBench(spec, mat, root, local = {}) {
   /** fn compiled by compile(), at the last pose and frame */
   const value = (fn) => fn(env);
   return {
-    pose, tick, props, point, q: env.q, value, acts: byName, volumes, spans, real, frameOf, clickEnds, lapseOf, touched, named,
+    pose, tick, props, point, q: env.q, value, acts: byName, recs, volumes, spans, real, frameOf, clickEnds, lapseOf, touched, named,
     contents: (t) => Object.fromEntries([...contentsAt(t)].map(([p, c]) => [Object.keys(props).find((k) => props[k] === p), c])),
     // each rule under way: where, from when (clock), and how far through at t (or when poured out)
     rules: (t) => occs.map((o) => ({ rule: o.key, box: Object.keys(props).find((k) => props[k] === o.box), on: o.on, k: o.k(Math.min(t, o.stop)) })),
@@ -916,7 +921,7 @@ export function buildBench(spec, mat, root, local = {}) {
 /* ---------- the page ---------- */
 
 /** Mount a whole lab from its spec: stage, bench, steps, Watch camera, zoom levels, intro. */
-export function runLab(spec, { local = {} } = {}) {
+export function runLab(spec, { local = {}, captions = new URLSearchParams(location.search).get('captions') } = {}) {
   const $ = (s) => document.querySelector(s);
   const views = Object.fromEntries(Object.entries(spec.views).map(([k, v]) => [k, { t: vec(v.t), p: vec(v.p) }]));
   const stage = createStage({ canvas: $('#scene'), views, controls: spec.controls, insets: (w, h) => chromeInsets(w, h) });
@@ -1015,6 +1020,14 @@ export function runLab(spec, { local = {} } = {}) {
   };
 
   const subjectOf = (a) => (a.verb === 'transfer' ? a.from : a.obj);
+  // captions: 'default' ignores every authored caption, so each one shown is generated
+  const authored = captions !== 'default';
+  const generated = new WeakMap();   // bench → its default captions
+  const defaults = () => {
+    if (!generated.has(B)) generated.set(B, defaultCaptions({ spec, B, T, catalog: CATALOG, now: () => S.t }));
+    return generated.get(B);
+  };
+  const generatedAt = (i) => { const list = defaults().steps[i]; return list.length ? cueAt(list, S.t) : STEPS[i].title; };
   const STEPS = spec.steps.map((d, i) => {
     const tx = T.steps[d.id];
     const C = tx.captions || {};
@@ -1022,10 +1035,14 @@ export function runLab(spec, { local = {} } = {}) {
     const first = (d.acts || []).map(subjectOf).find((id) => targetKeys.has(id));
     const s = { id: d.id, beat, title: tx.title, short: tx.short, action: tx.action, hint: tx.hint, detail: tx.detail, targets: d.targets || (first ? [first] : []) };
     if (d.view) s.view = d.view; else Object.defineProperty(s, 'view', { get: () => derivedView(i), enumerable: true });
-    const caps = d.captions ?? d.caption;
-    if (Array.isArray(caps)) { const list = caps.map(([t, k]) => [t, C[k]]); s.caption = () => cueAt(list, S.t); }
-    else if (caps && typeof caps === 'object') { const cues = actCues(caps, i); s.caption = () => cueAt(cues().map(([t, k]) => [t, C[k]]), S.t); }
-    else if (caps) s.caption = C[caps];
+    /* A caption, in order: a t-keyed list, act and stage keys, the step's one caption, and where
+       none is written (or its key has no text) the default generated from the acts (captions.js). */
+    const caps = authored ? d.captions ?? d.caption : null;
+    const fallback = () => generatedAt(i);
+    if (Array.isArray(caps)) { const list = caps.map(([t, k]) => [t, C[k]]); s.caption = list.every(([, c]) => c !== undefined) ? () => cueAt(list, S.t) : () => cueAt(list, S.t) ?? fallback(); }
+    else if (caps && typeof caps === 'object') { const cues = actCues(caps, i); s.caption = () => cueAt(cues().map(([t, k]) => [t, C[k]]), S.t) ?? fallback(); }
+    else if (caps && C[caps] !== undefined) s.caption = C[caps];
+    else s.caption = fallback;
     if (d.why === false) s.noWhy = true; else s.why = T.why[d.why ?? beat].lab;
     const times = (d.acts || []).find((a) => a.times);
     const clicks = d.clicks || (times && !d.run ? Array.from({ length: times.times }, (_, k) => k) : null);
@@ -1071,7 +1088,7 @@ export function runLab(spec, { local = {} } = {}) {
     panel: $('#stepsPanel'),
     completeHint: T.complete.hint,
     completeWhy: T.why[lastBeat].lab,
-    completeCaption: T.complete.caption,
+    completeCaption: authored ? T.complete.caption : () => defaults().complete,
     onEnter: (step) => {
       requestAnimationFrame(() => stage.resize());   // the card's new height changes the free area
       zoom?.onStep();
