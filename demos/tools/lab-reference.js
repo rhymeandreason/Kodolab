@@ -82,7 +82,9 @@ async function harvest(port) {
           ...(typeof p.radius === 'number' && p.state && p.state.contents ? { radius: +p.radius.toFixed(3) } : {}),
           container: !!(p.state && p.state.contents), capacity,
           ...(p.measures ? { measures: Object.fromEntries(Object.entries(p.measures).map(([k, m]) => [k, m.is])) } : {}),
-          ...(p.reads ? { reads: { is: p.reads.is, unit: p.reads.unit } } : {}),
+          ...(p.reads ? { reads: { is: p.reads.is, unit: p.reads.unit, dp: p.reads.dp ?? 1 } } : {}),
+          // what lab/gen/replay.js needs to run the rules and the bores in node
+          ...(p.sites && p.clips?.bore ? { sites: p.sites.map((x) => x.depth) } : {}), ...(p.tissue ? { tissue: true } : {}), ...(p.becomes ? { becomes: p.becomes } : {}),
           ...(() => { const k = Object.keys((p.state && p.state.contents) || {}).find((x) => SUBSTANCES[x] && SUBSTANCES[x].powder); return k ? { powder: k } : {}; })(),
           ...(d ? { behaviours: d.behaviours, state: Object.keys(d.state), clips: Object.fromEntries(Object.entries(d.clips).map(([k, c]) => [k, { stages: Object.keys(c.stages || {}), ...(c.opts ? { opts: c.opts } : {}) }])) } : { clips: {} }),
         };
@@ -107,6 +109,7 @@ async function harvest(port) {
       const rules = Object.fromEntries(Object.entries(RULES).map(([k, r]) => [k, {
         needs: r.needs || null, makes: r.makes || null, on: r.on || null, secs: r.secs || null, waits: r.waits || null,
         conditions: r.conditions ? Object.keys(r.conditions) : null, why: r.why || null,
+        shows: r.state ? Object.keys((() => { try { return r.state(1, { box: { contents: {} } }) || {}; } catch { return {}; } })().box || {}) : null,   // the container state it sets
       }]));
       return { props, skipped, verbs, vocab: VOCAB, behaviours: BEHAVIOURS, substances: SUBSTANCES, solutes: Object.fromEntries(Object.entries(SOLUTES).map(([k, v]) => [k, v.name])), rules };
     });
@@ -177,11 +180,11 @@ function render(H, schema) {
   }), '```', '');
 
   add('## Rules', '');
-  add('- **No timing.** Every act takes its verb\'s or clip\'s own seconds; Watch, the camera and captions are derived. Never write durations, start times or clock numbers. A wait the protocol needs (a minute of mixing, five minutes for a precipitate) is a `lapse` act on the container, and the rules size it.');
+  add('- **No timing.** Every act takes its verb\'s or clip\'s own seconds; Watch, the camera and captions are derived. Never write durations, start times or clock numbers. A wait the protocol needs (a minute of mixing, five minutes for a precipitate) is a `lapse` act: on a container, the rules running in it size the wait; with no obj, the whole bench waits at once, as long as the slowest rule running anywhere. A wait where no rule runs needs `secs` (the protocol\'s real seconds), or it stands for no time.');
   add('- **Real units.** Positions in cm on the bench (y up, the bench top at y = 0; x left to right, about -40 to 40; z toward the camera, about -20 to 20). Amounts in mL (µg for a solute). Rotations in degrees.');
   add('- **One caption per step at least**, in `text.steps.<id>.captions`, keyed by the act it starts with: `"actId"` from the act\'s start, `"actId.stage"` from a stage of its verb (the stages are listed below). Captions are instructions in words a student would follow at the bench, with technique words (gently, slowly, down the side); `{ "text", "note" }` adds a smaller second line.');
   add('- **Layout is optional.** Leave `at` out and the page lays the bench out in the order the procedure uses it, like containers in a row by their contents; a rough `at` is kept where it is clear and moved only if it collides. Samples moved into or onto something land inside it on their own. The student moves things later.');
-  add('- **Every step\'s first act names the prop the student clicks**, and that prop needs an entry in `text.objects`.');
+  add('- **Every step\'s first act names the prop the student clicks**, and that prop needs an entry in `text.objects`. A step that only waits (a `lapse` with no obj) is clicked on the bench timer.');
   add('- **Measure, never type a measured number.** `align` a ruler to a prop the catalog marks `measures:` and `read` the ruler; or `read` an instrument marked `reads`. `record` writes the last reading into `spec.table`, and a derived column (percent change) computes itself. Readings follow the rules: a core that took up water weighs more.');
   add('- **Only what is listed exists**: catalog keys, verbs, substances, anchors, clips. A substance with no rule that uses it is coloured liquid and nothing more. When the request needs a reagent or a reaction the library lacks, still write the lab it asks for: the prop that would hold the reagent (its catalog name or label says what it is) with `water` as contents, and captions that say what the student would see.', '');
 
@@ -225,7 +228,10 @@ function render(H, schema) {
   add('## Reaction rules', '', 'They run by themselves in any container whose contents meet their needs. Seconds are real time; a `lapse` act covers them.', '');
   for (const [k, r] of Object.entries(H.rules)) {
     const when = r.on ? `when the container gets ${r.on.join(' or ')}` : r.secs ? `over ${r.secs >= 60 ? `${r.secs / 60} min` : `${r.secs} s`}` : '';
-    add(`- **${k}**: needs ${r.needs || '(undescribed)'}${r.conditions ? ` and ${r.conditions.join(', ')}` : ''}; makes ${r.makes || '(undescribed)'}; ${when}${r.waits ? `, after ${r.waits} finishes` : ''}. ${r.why ? r.why[0].toUpperCase() + r.why.slice(1) + '.' : ''}`);
+    const conds = (r.conditions || []).filter((c) => !(r.needs || '').includes(c));   // needs usually says them in words
+    const unset = (r.conditions || []).filter((c) => !Object.values(H.props).some((p) => (p.state || []).includes(c)));   // no prop's state can meet it
+    const shown = r.shows && r.shows.length ? Object.entries(H.props).filter(([, p]) => r.shows.every((x) => (p.state || []).includes(x))).map(([key]) => `\`${key}\``) : [];
+    add(`- **${k}**: needs ${r.needs || '(undescribed)'}${conds.length ? ` and ${conds.join(', ')}` : ''}; makes ${r.makes || '(undescribed)'}${shown.length ? ` (shown by ${shown.join(', ')})` : ''}; ${when}${r.waits ? `, after ${r.waits} finishes` : ''}.${unset.length ? ` Not available in a generated lab: nothing on the bench sets ${unset.join(', ')}.` : ''} ${r.why ? r.why[0].toUpperCase() + r.why.slice(1) + '.' : ''}`);
   }
   add('');
 
@@ -244,6 +250,7 @@ function render(H, schema) {
       if (Object.keys(p.clips).length) tags.push(`clips: ${Object.keys(p.clips).join(', ')}`);
       if (p.measures) tags.push(`measures: ${Object.entries(p.measures).map(([m, is]) => `${m} (${is})`).join('; ')}`);
       if (p.reads) tags.push(`reads ${p.reads.unit}`);
+      if (p.sites) tags.push(`sites: ${p.sites.length} (cores it gives)`);
       for (const c of ['scale', 'scoops']) if (p.caps.includes(c)) tags.push(c);
       if (p.powder) tags.push(`powder: ${p.powder}`);
       if (p.anchors.length) tags.push('@' + p.anchors.join(','));
@@ -268,7 +275,8 @@ function render(H, schema) {
 /** The slice of the harvest the validator reads. */
 function library(H) {
   return {
-    props: Object.fromEntries(Object.entries(H.props).map(([k, p]) => [k, { name: p.name, caps: p.caps, anchors: p.anchors, clips: p.clips, container: p.container, capacity: p.capacity, ...(p.measures ? { measures: p.measures } : {}), ...(p.reads ? { reads: p.reads } : {}), ...(p.powder ? { powder: p.powder } : {}), box: p.box, ...(p.radius != null ? { radius: p.radius } : {}) }])),
+    props: Object.fromEntries(Object.entries(H.props).map(([k, p]) => [k, { name: p.name, caps: p.caps, anchors: p.anchors, clips: p.clips, container: p.container, capacity: p.capacity, ...(p.measures ? { measures: p.measures } : {}), ...(p.reads ? { reads: p.reads } : {}), ...(p.powder ? { powder: p.powder } : {}), box: p.box, ...(p.radius != null ? { radius: p.radius } : {}),
+      ...(p.state ? { state: p.state } : {}), ...(p.sites ? { sites: p.sites } : {}), ...(p.tissue ? { tissue: true } : {}), ...(p.becomes ? { becomes: p.becomes } : {}) }])),
     verbs: Object.fromEntries(Object.entries(H.verbs).map(([k, v]) => [k, { roles: v.roles, opts: v.opts, stages: v.stages }])),
     substances: Object.fromEntries(Object.entries(H.substances).map(([k, s]) => [k, { name: s.name, phase: s.phase, ...(s.powder ? { powder: true, density: s.density } : {}) }])),
     solutes: H.solutes,

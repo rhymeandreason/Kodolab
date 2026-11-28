@@ -155,7 +155,9 @@ export const poseOf = (obj) => ({ pos: obj.position.clone(), quat: obj.quaternio
  *             v.transfers still says what moves and when
  *   onFlow(f) the fraction poured, every pose (for lab state that is not a liquid level)
  *   open      true: an openable source (clips.open, closed) plays its open clip as it lifts and its
- *             close as it lands. Off by default: the labs that hide a cap by hand keep doing so
+ *             close as it lands. Off by default: the labs that hide a cap by hand keep doing so.
+ *             close: false leaves it open at the end (a chain of pours: spec.js), true closes an
+ *             open source as it lands; default, it closes only what it opened
  * Effects, timed by the pour. v.fx(seconds, time) draws them for that many seconds into the verb
  * (pose draws them too; a runner that sets levels after posing calls fx again, and every frame):
  *   stream    props/effects makeStream, from the spout to dst's surface while the liquid runs;
@@ -165,7 +167,7 @@ export const poseOf = (obj) => ({ pos: obj.position.clone(), quat: obj.quaternio
  *             a..b and down across c..d, seconds from the flow's start (default [0.6, 2, 5.4, 7.5]),
  *             so they outlast the verb when fx is called past its end
  * With no mL the levels are left to the lab (onFlow still runs). */
-export function pour(src, dst, { mL = null, at = null, above = 2.6, axis = null, tilt = null, arc = 4, clear = null, clearEase = (e) => e, home = null, to = null, back = true, flow = null, durs = {}, lead = null, trail = null, flowEase = null, levels = true, stream = null, width = null, fade = null, bubbles = null, open = false, onFlow = null, onPose = null } = {}) {
+export function pour(src, dst, { mL = null, at = null, above = 2.6, axis = null, tilt = null, arc = 4, clear = null, clearEase = (e) => e, home = null, to = null, back = true, flow = null, durs = {}, lead = null, trail = null, flowEase = null, levels = true, stream = null, width = null, fade = null, bubbles = null, open = false, close = null, onFlow = null, onPose = null } = {}) {
   need('pour', src, ['pours'], 'source');
   if (mL != null) { need('pour', src, ['volume'], 'source'); need('pour', dst, ['volume'], 'target'); }
   const g = src.group, h0 = home || poseOf(g), neck = !!src.anchors.neck, spout = neck ? src.anchors.neck : src.anchors.spout;
@@ -260,20 +262,22 @@ export function pour(src, dst, { mL = null, at = null, above = 2.6, axis = null,
     }
   };
   // the cap comes off while it is carried over, and goes back on as it is set down
-  const opens = open && src.clips?.open && (src.state?.open ?? 0) < 1 ? { s0: { ...src.state }, d: Math.min(durOf(src.clips.open), D.approach), e: Math.min(durOf(src.clips.close), D.return || D.untip) } : null;
+  const shut = open && src.clips?.open && (src.state?.open ?? 0) < 1;
+  const opens = open && src.clips?.open && (shut || close) ? { s0: { ...src.state }, open: shut, close: close ?? true, d: Math.min(durOf(src.clips.open), D.approach), e: Math.min(durOf(src.clips.close), D.return || D.untip) } : null;
   const v = makeVerb('pour', segs, reset, (u, st, t) => {
     last = t;
     const f = amount(t);
     if (mL != null && levels) { src.liquid.setVolume(v0 - mL * f); dst.liquid.setVolume(w0 + mL * f); }
     if (opens) {
-      const s1 = { ...opens.s0, ...src.clips.open.at(1, opens.s0) }, e0 = v.dur - opens.e;
-      src.set(t < e0 ? src.clips.open.at(clamp(t / opens.d), opens.s0) : src.clips.close.at(clamp((t - e0) / opens.e), s1));
+      const s1 = opens.open ? { ...opens.s0, ...src.clips.open.at(1, opens.s0) } : opens.s0, e0 = v.dur - opens.e;
+      if (opens.close && t >= e0) src.set(src.clips.close.at(clamp((t - e0) / opens.e), s1));
+      else if (opens.open) src.set(src.clips.open.at(clamp(t / opens.d), opens.s0));
     }
     fx(t, performance.now() / 1000);
     onFlow?.(f); onPose?.(u, st, t);
   });
   v.transfers = [{ from: src.liquid, into: dst.liquid, mL, k: (u) => amount(clamp(u) * v.dur), raw: (u) => kAt(clamp(u) * v.dur), over: [a / v.dur, b / v.dur], ease: flowEase }];
-  v.plays = opens ? [{ prop: src, clip: 'open', over: [0, opens.d / v.dur] }, { prop: src, clip: 'close', over: [1 - opens.e / v.dur, 1] }] : [];
+  v.plays = opens ? [...(opens.open ? [{ prop: src, clip: 'open', over: [0, opens.d / v.dur] }] : []), ...(opens.close ? [{ prop: src, clip: 'close', over: [1 - opens.e / v.dur, 1] }] : [])] : [];
   return Object.assign(v, { obj: g, fx });
 }
 
@@ -504,8 +508,9 @@ export function lid(prop, { open = true, dur = 0.4, to = null, arc = 2, onPose =
 /** Stir: rod (a prop or an Object3D, origin at its tip) down into a vessel, circling `turns` times
  *  at r cm around `at` (the tip's centre, world), then up and home. lean: radians the rod tilts.
  *  onStir(k) is the stirring's progress, 0..1 (cloud clears, colour mixes). back: false leaves it
- *  raised over the vessel, for chain() into discard(). */
-export function stir(rod, { at, r = 1.3, turns = 3, dur = 2.2, above = 11, lean = 0.16, wobble = 0, dip = 0, back = true, arc = 2, home = null, onStir = null, onPose = null } = {}) {
+ *  raised over the vessel, for chain() into discard() or the next vessel; origin: where it goes
+ *  home to instead of where it started (where a chain of stirs began). */
+export function stir(rod, { at, r = 1.3, turns = 3, dur = 2.2, above = 11, lean = 0.16, wobble = 0, dip = 0, back = true, origin = null, arc = 2, home = null, onStir = null, onPose = null } = {}) {
   const g = obj3(rod), h0 = home || poseOf(g), ql = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, lean));
   const start = at.clone().add(V(r, 0, 0)), high = { pos: start.clone().add(V(0, above, 0)), quat: ql };
   const low = { pos: start.clone(), quat: ql };
@@ -526,7 +531,7 @@ export function stir(rod, { at, r = 1.3, turns = 3, dur = 2.2, above = 11, lean 
     } },
     { stage: 'lift', dur: 0.45, apply: (e) => { g.position.lerpVectors(endP, top, e); g.quaternion.copy(endQ).slerp(ql, e); } },
   ];
-  if (back) segs.push({ stage: 'return', dur: 1.0, apply: tween(g, { pos: top, quat: ql }, h0, 3) });
+  if (back) segs.push({ stage: 'return', dur: 1.0, apply: tween(g, { pos: top, quat: ql }, origin || h0, 3) });
   const reset = () => { k0 = 0; g.position.copy(h0.pos); g.quaternion.copy(h0.quat); };
   return Object.assign(makeVerb('stir', segs, reset, (u, st, t) => { onStir?.(k0); onPose?.(u, st, t); }), { obj: g });
 }
@@ -729,11 +734,13 @@ export function align(tool, { to, back = 1.2, arc = 3, carry = null, onPose = nu
  *  heap (fill: 0..1 of its capacity, color: the powder's, raw), carried level over into's mouth,
  *  rolled over so the powder falls in, tapped twice, rolled back and home. tilt: radians the handle
  *  rises while it digs, to clear the jar's rim. Positions in carry's space (spec.js: world).
+ *  back: false stays over into's mouth (the next scoop starts from there); origin: where it goes home
+ *  to instead (where a chain of scoops began).
  *  v.powder.over: [u0, u1], the stretch the powder leaves the bowl, for a runner that moves contents. */
-export function scoop(tool, from, into, { fill = 1, color = null, tilt = 0.8, carry = null, onPose = null } = {}) {
+export function scoop(tool, from, into, { fill = 1, color = null, tilt = 0.8, back = true, origin = null, carry = null, onPose = null } = {}) {
   const g = obj3(tool), own = g.parent, local0 = poseOf(g), space = carry || own, away = space !== own;
   g.updateWorldMatrix(true, false); space.updateWorldMatrix(true, false);
-  const h0 = away ? toPose(space.matrixWorld.clone().invert().multiply(g.matrixWorld)) : local0;
+  const h0 = away ? toPose(space.matrixWorld.clone().invert().multiply(g.matrixWorld)) : local0, h1 = origin || h0;
   const toSpace = space.matrixWorld.clone().invert();
   const at = (p, a) => { p.group.updateWorldMatrix(true, false); return p.group.localToWorld(a.clone()).applyMatrix4(toSpace); };
   const tip = tool.anchors?.tip || V(0, 0, 0);
@@ -759,7 +766,7 @@ export function scoop(tool, from, into, { fill = 1, color = null, tilt = 0.8, ca
     { stage: 'tip', dur: 0.6, apply: (e, k) => { place(lerpPose(low, tipped, e)); heap = 1 - clamp((k - 0.15) / 0.85); } },   // as v.powder.over
     { stage: 'tap', dur: 0.6, ease: Ease.linear, apply: (e, k) => { place(tipped); g.position.y += 0.18 * Math.abs(Math.sin(k * Math.PI * 2)); heap = 0; } },
     { stage: 'return', dur: 0.45, apply: (e) => place(lerpPose(tipped, hover, e)) },
-    { stage: 'return', dur: 1.0, apply: (e) => place(lerpPose(hover, h0, e, 2)) },
+    ...(back ? [{ stage: 'return', dur: 1.0, apply: (e) => place(lerpPose(hover, h1, e, 2)) }] : []),
   ];
   /* Grains falling from the bowl to what they land on as it rolls over, under gravity, posed from the
      verb's clock: each leaves at its own moment of the tip, as the load leaves the bowl. */
@@ -784,7 +791,7 @@ export function scoop(tool, from, into, { fill = 1, color = null, tilt = 0.8, ca
   const settle = (u, st, t) => {
     tool.setFill(fill * heap, color ?? undefined);
     fall(t);
-    if (away && (u <= 0 || u >= 1)) { if (g.parent !== own) own.add(g); g.position.copy(local0.pos); g.quaternion.copy(local0.quat); }
+    if (away && (u <= 0 || (u >= 1 && back && !origin))) { if (g.parent !== own) own.add(g); g.position.copy(local0.pos); g.quaternion.copy(local0.quat); }
     onPose?.(u, st, t);
   };
   const v = makeVerb('scoop', segs, reset, settle);
@@ -1015,12 +1022,12 @@ export function dropPlan(floor, { spread = 0.9, tip = [1.1, 1.5], within, len = 
  * lead, trail, flow, hold) are the library's and absent on purpose. */
 export const VERB_INFO = {
   pour: {
-    does: 'lifts the source, opens it if it has a cap, tips it over the target\'s mouth clear of the rim, pours, and sets it back where it was',
+    does: 'lifts the source, opens it if it has a cap, tips it over the target\'s mouth clear of the rim, pours, and sets it back where it was. Pours from one source in a row go straight from one target to the next and back once',
     roles: { obj: { is: 'the source', needs: ['pours'] }, into: { is: 'the container poured into', needs: ['liquid'] } },
     opts: { mL: 'real mL poured, or "all" (everything the source holds, solids too). With mL, both props need volume', substance: 'what flows when the source holds no contents (default water)', open: 'false: leave its cap on', stream: 'false hides the stream; { color: "#hex" } colours it', bubbles: '{ count }: bubbles rise through the poured layer', at: 'a point the spout goes to, instead of over the mouth', arc: 'cm the carry rises' },
   },
   move: {
-    does: 'carries a prop to a point: off what it rested on, and set down in or on the prop the point names when it lands over it. A balance holds one sample at a time: moving a new one onto it (or into the weigh boat on it) first puts the last one back where it was',
+    does: 'carries a prop to a point: off what it rested on, and set down in or on the prop the point names when it lands over it. A balance weighs everything resting on it: moving a sample onto it (or into the weigh boat on it) first puts back each sample already read there; unread ones stay, so several moved on before one read are weighed together',
     roles: { obj: { is: 'the prop carried' }, to: { is: 'a point' } },
     opts: { arc: 'cm it rises on the way (0: straight up, across, down)' },
   },
@@ -1034,13 +1041,14 @@ export const VERB_INFO = {
   release: { does: 'lets go of a held prop where it is; it rides onto, else stays on the bench. Has no motion: follow it with a move', roles: { obj: { is: 'the prop let go' } }, opts: { onto: 'a prop id it then rides' } },
   discard: { does: 'carries a prop over a bin and drops it in, tipped and scattered', roles: { obj: { is: 'the prop thrown away' } }, opts: { over: 'a point over the bin (e.g. "bin.top")', floor: 'the point it lands on (e.g. "bin.floor")' } },
   lid: { does: 'opens or closes a cap or lid', roles: { obj: { is: 'the prop with the cap', needs: ['opens'] } }, opts: { open: 'true opens, false closes' } },
-  stir: { does: 'lowers a rod into a vessel, circles, lifts it out', roles: { obj: { is: 'the rod (origin at its tip)' } }, opts: { at: 'the point it circles round (e.g. "beaker.floor")', turns: 'circles', r: 'cm radius of the circle' } },
+  stir: { does: 'lowers a rod into a vessel, circles, lifts it out. Stirs in a row go from one vessel to the next and home once', roles: { obj: { is: 'the rod (origin at its tip)' } }, opts: { at: 'the point it circles round (e.g. "beaker.floor")', turns: 'circles', r: 'cm radius of the circle' } },
   dip: { does: 'lowers a tool to a point, a beat there, and back up: a loop into a colony, forceps onto a disk', roles: { obj: { is: 'the tool (origin at its tip)' } }, opts: { at: 'the point it dips to', wiggle: 'cm side to side while down' } },
   play: { does: 'one of a prop\'s own clips (the catalog lists them). Mashing a bag is play squish', roles: { obj: { is: 'the prop', needs: ['clips'] } }, opts: { clip: 'the clip\'s name (required)', n: 'presses, for a clip that takes n', times: 'the step takes this many clicks; the clip plays n x times presses' } },
   lapse: { does: 'waiting: as long, in real time, as the rules still need (a minute of lysis, five of precipitation), played in a few seconds. On one container, or with no obj on the whole bench: one wait while several containers sit at once. Name the step for what happens during it (the cores soak), not the act of waiting. A bench timer (yours, a timer or stopwatch prop, else one the page adds beside the container) shows the same elapsed time, running during the wait and holding it after', roles: { obj: { is: 'the container the rules run in; leave it out to wait for the whole bench', needs: ['liquid'] } }, opts: { with: 'an earlier act\'s id: runs alongside it (keep mixing while the minute passes)', secs: 'real seconds of the procedure (a 30 minute soak is 1800), when the protocol sets the time rather than the rule' } },
-  bore: { does: 'pushes a cork borer down into a tissue with a twist, draws it out leaving a hole, carries it level and slides the core out at a point', roles: { obj: { is: 'the cork borer' }, into: { is: 'the tissue bored (a potato)' } }, opts: { core: 'the id of a core prop (potatocore, declared with no place) that comes out', to: 'the point the core is set down at (e.g. "tile.top")', at: 'which bore site, default the next free one', depth: 'cm bored, default the site\'s own' } },
-  cut: { does: 'brings a scalpel down square across a core and trims it to length; its mass scales with it', roles: { obj: { is: 'the scalpel' }, into: { is: 'the core trimmed' } }, opts: { length: 'cm the core is cut to' } },  align: { does: 'carries a ruler to a prop and lays it against it, its zero mark on the prop\'s own zero (a core\'s end face, a tube\'s floor, the liquid\'s surface) along what it measures. It stays there until moved', roles: { obj: { is: 'the ruler', needs: ['scale'] }, to: { is: 'the prop measured: one the catalog marks measures' } }, opts: { what: 'which of its measures, when it has more than one (default the first)' } },
+  bore: { does: 'pushes a cork borer down into a tissue with a twist, draws it out leaving a hole, carries it level and slides the core out at a point. A tissue gives as many cores as the bore sites its catalog line lists: more need another one', roles: { obj: { is: 'the cork borer' }, into: { is: 'the tissue bored (a potato)' } }, opts: { core: 'the id of a core prop (potatocore, declared with no place) that comes out', to: 'the point the core is set down at (e.g. "tile.top")', at: 'which bore site, default the next free one', depth: 'cm bored, default the site\'s own' } },
+  cut: { does: 'brings a scalpel down square across a core and trims it to length; its mass scales with it. A cut only shortens: a core is as long as it was bored (the site\'s depth, about 3 to 5 cm)', roles: { obj: { is: 'the scalpel' }, into: { is: 'the core trimmed' } }, opts: { length: 'cm the core is cut to, less than its bored length' } },
+   align: { does: 'carries a ruler to a prop and lays it against it, its zero mark on the prop\'s own zero (a core\'s end face, a tube\'s floor, the liquid\'s surface) along what it measures. It stays there until moved', roles: { obj: { is: 'the ruler', needs: ['scale'] }, to: { is: 'the prop measured: one the catalog marks measures' } }, opts: { what: 'which of its measures, when it has more than one (default the first)' } },
   read: { does: 'the camera looks close at an instrument\'s display (a balance) or at an aligned ruler\'s mark for a beat; the reading is the display\'s own value at that moment, or what the ruler shows of the measured prop\'s state (a core\'s length, a foam\'s height)', roles: { obj: { is: 'the instrument (catalog: reads), or a ruler an earlier align laid down' } }, opts: {} },
   record: { does: 'writes the last reading into the lab\'s table, in the row for obj and the column given; a derived column fills itself once its inputs are in', roles: { obj: { is: 'the row: a prop id, the thing the value belongs to' } }, opts: { column: 'a column id of spec.table, not a derived one (required)' } },
-  scoop: { does: 'dips a scoop into a jar of powder, lifts a heaped load, carries it level over the target, tips it in, taps and goes home; the powder moves from the jar\'s contents to the target\'s', roles: { obj: { is: 'the scoop', needs: ['scoops'] }, from: { is: 'the jar of powder (catalog: powder)' }, into: { is: 'the container it goes into', needs: ['liquid'] } }, opts: { g: 'grams of powder (required): protocols give powders by mass, and a balance reads the same grams' } },
+  scoop: { does: 'dips a scoop into a jar of powder, lifts a heaped load, carries it level over the target, tips it in, taps and goes home (scoops in a row go from one target to the next and home once); the powder moves from the jar\'s contents to the target\'s', roles: { obj: { is: 'the scoop', needs: ['scoops'] }, from: { is: 'the jar of powder (catalog: powder)' }, into: { is: 'the container it goes into', needs: ['liquid'] } }, opts: { g: 'grams of powder (required): protocols give powders by mass, and a balance reads the same grams' } },
 };

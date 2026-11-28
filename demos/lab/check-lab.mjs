@@ -406,5 +406,103 @@ ok(Object.keys(B.BEHAVIOURS).every((k) => typeof B[k] === 'function'), 'every de
   near(M.timerReading([A, Bl], 21).secs, M.lapseSecs(Bl, 21), 'timer: the next lapse takes over, from its own since');
 }
 
+/* the bench's pure bookkeeping (lab/ledger.js): one real clock, and the balance's put-backs */
+{
+  const G = await import(url(src('./ledger.js')));
+  const wall = (t) => t;
+  const A = { over: [10, 20], secs: 600 }, Bx = { over: [30, 40], secs: 1200 };
+  near(G.realClock(wall, [A, Bx])(50), 50 - 20 + 1800, 'real clock: separate lapses add');
+  near(G.realClock(wall, [A, { over: [10, 20], secs: 900 }])(25), 25 - 10 + 900, 'real clock: two lapses over one window stand for the longer, not the sum');
+  near(G.realClock(wall, [A, { over: [15, 25], secs: 100 }])(30), 30 - 15 + 300 + Math.max(300, 50) + 50, 'real clock: a partly overlapping stretch stands for the longer of the two');
+  const mk = () => G.putBack({ weighs: (id) => id === 'bal', holdsSample: (id) => id === 'boat', home: new Map([['a', [1, 0, 0]], ['b', [2, 0, 0]], ['c', [3, 0, 0]]]) });
+  const mv = (obj) => ({ verb: 'move', obj, to: 'bal.pan' }), rd = { verb: 'read', obj: 'bal' };
+  const one = mk()([mv('a'), rd, mv('b'), rd]);
+  ok(one.length === 5 && one[2].obj === 'a' && one[2].to[0] === 1 && one[3].obj === 'b', 'put-back: a sample read is put back home as the next lands');
+  const group = mk()([mv('a'), mv('b'), mv('c'), rd]);
+  ok(group.length === 4, 'put-back: samples moved on before any read stay, weighed together');
+  const next = mk()([mv('a'), mv('b'), rd, mv('c')]);
+  ok(next.length === 6 && next[3].obj === 'a' && next[4].obj === 'b' && next[5].obj === 'c', 'put-back: once read, the whole group goes back before the next sample');
+  const M = await import(url(src('./measure.js')));
+  ok(M.derivedDp('difference', [2, 2], 0.04) === 2 && M.derivedDp('percent', [2, 2], 3.3) === 1 && M.derivedDp('ratio', [2, 2], 1.05) === 2 && M.derivedDp('ratio', [2, 2], 0.987) === 3, 'derived columns: a difference keeps its inputs\' dp, a ratio three figures, a percent one place');
+}
+
+/* the generated-lab validator: schema.js check() and the bench replayed in node (gen/replay.js),
+   each new message on a spec broken for it, from osmosis-sonnet */
+{
+  const inlined = new Map();
+  const modURL = (rel, base = new URL('./', import.meta.url)) => {
+    const u = new URL(rel, base).href;
+    if (!inlined.has(u)) inlined.set(u, url(readFileSync(new URL(u), 'utf8').replace(/(from\s+)'(\.{1,2}\/[^']+)'/g, (m, f, r) => f + JSON.stringify(modURL(r, u)))));
+    return inlined.get(u);
+  };
+  const { check } = await import(modURL('./gen/schema.js'));
+  const { replay } = await import(modURL('./gen/replay.js'));
+  const lib = JSON.parse(src('./gen/library.json'));
+  const base = () => ({ spec: JSON.parse(src('./gen/osmosis-sonnet/spec.json')), text: JSON.parse(src('./gen/osmosis-sonnet/text.json')) });
+  const run = (spec, text) => { const p = check(spec, text, lib); return p.some((x) => x.level === 'error') ? p : [...p, ...replay(spec, text, lib)]; };
+  const says = (ps, level, re) => ps.some((p) => p.level === level && re.test(p.msg));
+  { const { spec, text } = base(); const ps = run(spec, text); ok(!ps.some((p) => p.level === 'error'), `validator: osmosis-sonnet replays clean (${ps.filter((p) => p.level === 'error').map((p) => p.msg).join('; ')})`); }
+  {
+    const { spec, text } = base();
+    spec.props.push({ id: 'jw', prop: 'beaker50', contents: { water: 40 } });
+    spec.steps.find((s) => s.id === 'soak').acts.push({ id: 'laW', verb: 'lapse', args: { obj: 'jw' } });
+    ok(says(run(spec, text), 'error', /stands for 0 s/), 'validator: a lapse where nothing reacts, with no secs, stands for 0 s');
+  }
+  {
+    const { spec, text } = base();
+    spec.steps.find((s) => s.id === 'trim').acts.forEach((a) => (a.args.length = 6));
+    ok(says(run(spec, text), 'warn', /a cut only shortens/), 'validator: a cut longer than the bored core');
+  }
+  {
+    const { spec, text } = base();
+    spec.props.push({ id: 'c6', prop: 'potatocore' });
+    spec.steps.find((s) => s.id === 'bore').acts.push({ id: 'bo6', verb: 'bore', args: { obj: 'borer', into: 'potato', core: 'c6', to: 'tile.top' } });
+    ok(says(run(spec, text), 'error', /gives 6 cores/), 'validator: more bores than the potato has sites');
+  }
+  {
+    const { spec, text } = base();
+    const w = spec.steps.find((s) => s.id === 'weigh').acts;
+    w.find((a) => a.id === 'wa1').args.obj = 'c2';   // c2 goes on the pan, c1's row is filled
+    ok(says(run(spec, text), 'error', /c1'.*row, but that read \(wr1\) weighed 'c2'/), 'validator: a record whose row the last read did not weigh');
+  }
+  {
+    const { spec, text } = base();
+    const w = spec.steps.find((s) => s.id === 'weigh').acts;
+    w.find((a) => a.id === 'wa0').args.to = 'towel.top';
+    ok(says(run(spec, text), 'warn', /empty pan/), 'validator: a read of an empty pan');
+  }
+  {
+    const { spec, text } = base();
+    text.steps.weigh.action = 'Click the core to weigh it';
+    text.steps.weigh.hint = 'Click <b>c0</b> first';
+    text.steps.weigh.detail = 'Weigh each core to 0.1 g; each is about 1.8 g. Soak 45 minutes in 25 mL.';
+    const ps = run(spec, text);
+    ok(says(ps, 'warn', /write "weigh it"/), 'validator: an action starting with Click');
+    ok(says(ps, 'warn', /names <b>c0<\/b>, a prop id/), 'validator: a prop id in bold in a hint');
+    ok(says(ps, 'warn', /balance reads to 0\.0?1 g/), 'validator: a typed balance resolution the balance does not have');
+    ok(says(ps, 'warn', /types a mass \(1\.8 g\)/), 'validator: a typed mass the balance owns');
+    ok(says(ps, 'warn', /says 45 minutes/), 'validator: a typed wait the spec does not have');
+    ok(says(ps, 'warn', /says 25 mL/), 'validator: a typed volume nothing in the spec moves');
+  }
+  {
+    const { spec, text } = base();
+    spec.props.push({ id: 'rx', prop: 'beaker50', contents: { peroxide: 20 } }, { id: 'yj', prop: 'yeastjar' }, { id: 'sc', prop: 'scoop' });
+    spec.steps.push({ id: 'cat', acts: [{ id: 'sy', verb: 'scoop', args: { obj: 'sc', from: 'yj', into: 'rx', g: 1 } }, { id: 'cw', verb: 'lapse', args: { obj: 'rx' } }] });
+    spec.steps.push({ id: 'waitAll', acts: [{ id: 'wb', verb: 'lapse', args: { secs: 600 } }] });
+    spec.phases[spec.phases.length - 1].steps.push('cat', 'waitAll');
+    text.steps.cat = { title: 'Yeast', hint: 'Click the scoop', detail: 'Add yeast.', captions: { sy: 'Add yeast.' } };
+    text.steps.waitAll = { title: 'Wait', hint: 'Click the timer', detail: 'Wait.', captions: { wb: 'Wait.' } };
+    text.objects.sc = { name: 'Scoop' };
+    const ps = run(spec, text);
+    ok(says(ps, 'warn', /catalase runs in 'rx'.*shows none of it \(froth\)/), 'validator: catalase foam in a container that cannot show it');
+    ok(!ps.some((p) => /waitAll/.test(p.where) && /nothing to click/.test(p.msg)), 'validator: a step that only waits on the whole bench is clickable (the timer)');
+  }
+  {
+    const { spec, text } = base();
+    spec.props.push({ id: 'pj', prop: 'jar' });
+    ok(says(run(spec, text), 'warn', /a bare jar holds/), 'validator: a bare jar warns of its baking soda');
+  }
+}
+
 console.log(fails ? `${fails} of ${n} failed` : `all ${n} passed`);
 process.exit(fails ? 1 : 0);

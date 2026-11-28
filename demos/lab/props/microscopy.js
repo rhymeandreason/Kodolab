@@ -34,6 +34,7 @@ function softDot() {
 
 /** Glass microscope slide, 76 × 26 × 1 mm, with a frosted label end (-x). */
 export function makeSlide(mat, { label = ['Allium cepa', 'root tip squash'] } = {}) {
+  if (!Array.isArray(label)) label = [label ?? '', ''];
   const g = new THREE.Group();
   const T = 0.1;
   const glass = mesh(new THREE.BoxGeometry(7.6, T, 2.6), mat.make.glass({ color: '#e4f2fb', opacity: 0.4 }), { cast: false });
@@ -41,7 +42,7 @@ export function makeSlide(mat, { label = ['Allium cepa', 'root tip squash'] } = 
   const c = makeCanvas(256, 352), x = c.getContext('2d');
   x.fillStyle = '#f6f6f3'; x.fillRect(0, 0, 256, 352);
   x.textAlign = 'center'; x.fillStyle = '#3a4352';
-  x.font = `italic 600 40px ${FONT}`; label[0].split(' ').forEach((w, i) => x.fillText(w, 128, 110 + i * 48));
+  x.font = `italic 600 40px ${FONT}`; (label[0] || '').split(' ').forEach((w, i) => x.fillText(w, 128, 110 + i * 48));
   x.font = `500 28px ${FONT}`; x.fillStyle = '#7b8596';
   (label[1] || '').split(' ').forEach((w, i) => x.fillText(w, 128, 230 + i * 36));
   const frost = mesh(new THREE.BoxGeometry(1.9, T + 0.006, 2.6), mat.make.standard({ map: canvasTex(c), roughness: 0.95 }), { cast: false });

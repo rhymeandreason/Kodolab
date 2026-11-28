@@ -203,7 +203,7 @@ export const RULES = {
     why: 'detergent lowers surface tension, so agitation traps air as bubbles; a head takes a moment to build, and with nothing stirring it the bubbles drain and pop within seconds',
   },
   catalase: {
-    needs: 'hydrogen peroxide and a catalase source (dry yeast, scooped in) in one container', makes: 'oxygen foam standing on the liquid (froth, mL) on a container that shows it, such as a test tube',
+    needs: 'hydrogen peroxide and a catalase source (dry yeast, scooped in) in one container', makes: 'oxygen foam standing on the liquid (froth, mL) on a container that shows it',
     inputs: (c) => liquidML(c) > 0 && has(c, 'catalase') && Object.entries(c).some(([k, v]) => v > 0 && substance(k).h2o2),
     secs: CATALASE.secs,
     state: (k, { box }) => ({ box: { froth: froth(box.contents, k * CATALASE.secs) } }),
@@ -340,13 +340,14 @@ export function reactor({ rules = RULES, boxes, base, flows, triggers = () => []
     occurrences: () => list.flatMap(({ i }) => boxes.map((b) => occOf(i, b)).filter(Boolean)),
     /** What an occurrence makes, at full progress from the contents it started on. */
     made: (o) => Object.fromEntries(Object.entries(o.rule.product ? o.rule.product(upTo(index[o.key], o.on, new Map()).get(o.box) || {}, 1, o.held) : {}).filter(([, v]) => v > 0)),
-    /** Real seconds from t until every continuous rule under way in box at t has finished, and how
-     *  long the slowest has already run: what a lapse stands for. */
+    /** Real seconds from t until every continuous rule under way in box at t (begun by t, a core put
+     *  in as the wait starts included) has finished, and how long the slowest has already run: what a
+     *  lapse stands for. */
     untilDone(box, t) {
       let left = 0, since = 0;
       for (const { rule, i } of list) {
         if (rule.on || !(rule.secs > 0)) continue;
-        const o = occOf(i, box, t - AFTER);
+        const o = occOf(i, box, t);
         if (o && real(o.on) + rule.secs - real(t) > left) { left = real(o.on) + rule.secs - real(t); since = real(t) - real(o.on); }
       }
       return { left, since };

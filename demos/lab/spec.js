@@ -68,7 +68,9 @@
  *                                    seconds the protocol gives it, an amount, not a timing). `to`, `home`,
  *                                    `at`, `over`, `floor` are points, `axis` a vector, `ease` and
  *                                    `*Ease` names, the rest pass as they are. One prop through
- *                                    several acts picks up where the last left it, as in chain().
+ *                                    several acts picks up where the last left it, as in chain(),
+ *                                    and a tool repeating its verb in a row (pour, scoop, stir,
+ *                                    bore, cut) goes straight on and home once (CHAINS).
  *                                    A move carries obj in the hand, off whatever it rested on, and
  *                                    sets it down as the child of the prop its `to` names when that
  *                                    prop holds things (a container, or a prop with a top, floor or
@@ -161,7 +163,8 @@
  * LAYOUT: a spec with `layout` (a generated one: schema.js toSpec) has its bench props placed by
  * layout.js: places that are clear kept, the rest in reading order; layout.at ({ id: [x, z] }) is a
  * student's own and wins. B.layout is where each went. One that waits (a lapse) and has no timer
- * or stopwatch gets a timer; either shows the card's lapse clock (measure.js timerReading).
+ * or stopwatch gets a timer; either shows the card's lapse clock (measure.js timerReading), and a
+ * step that only waits on the whole bench (a lapse with no obj) is clicked on it.
  *
  * TIME: the clock's unit is a second unless overrides say otherwise. Rules run in real seconds,
  * B.real(t): each step's runs and clicks say how many seconds a stretch of clock plays over, and a
@@ -227,10 +230,11 @@ import * as LAB from './lab.js';
 import { PROPS as CATALOG } from './props/catalog.js';
 import { levelFromScene } from './scene-level.js';
 import { substance, liquidML, layerColor, scoopOf } from './substances.js';
-import { alignPose, fillTable, round, lapseSecs, timerReading } from './measure.js';
+import { alignPose, fillTable, round, lapseSecs, timerReading, derivedDp } from './measure.js';
 import { reactor } from './rules.js';
 import { defaultCaptions } from './captions.js';
 import { layout, land, benchItems, withTimer, TIMERS, BENCH } from './layout.js';
+import { realClock, putBack } from './ledger.js';
 
 const { clamp, lerp, ph, win, Ease, anim, newSession, disposeTree, toast, isInstant, fmt, T,
   createStage, createMaterials, createInteraction, createLesson, createFollowCam, cueAt, createZoom,
@@ -244,7 +248,10 @@ const ROLES = { pour: ['obj', 'into'], move: ['obj', 'to'], transfer: ['from', '
 const ON_TWO = ['release', 'bore', 'cut', 'scoop'];   // verbs built on the whole bench as the acts before them leave it at their start
 const PROP_OPTS = ['core'];                   // option keys that name a prop
 const LOOSE = ['transfer', 'lapse', 'record'];
-const CHAINS = ['bore', 'cut'];   // tool verbs whose trip home a repeat skips   // verbs that carry no prop
+/* Tool verbs with a trip home a repeat skips, and the option that sends the chain's last act back to
+   where its first began (a pose in the hand's space for a carried tool, else its parent's). */
+const CHAINS = { bore: 'origin', cut: 'origin', scoop: 'origin', stir: 'origin', pour: 'to' };
+const CARRIED = ['move', 'bore', 'cut', 'align', 'scoop'];   // verbs that carry their prop in the hand (bench space)
 const PROP_ROLES = ['align', 'scoop'];        // verbs whose roles are all prop ids
 const LIQUID_ROLES = ['into', 'from'];        // read as a liquid: 'id' or 'id.layer'
 const TIMING = ['span', 'start', 'after', 'delay', 'len', 'with', 'times'];
@@ -434,17 +441,37 @@ export function buildBench(spec, mat, root, local = {}) {
   const init = new Map();     // v2 container → its contents at t = 0
   const showsOf = new Map();  // a prop → the container whose rule product it shows (`of`)
   /* A container given contents and no label is labelled with what it holds ("0.4 M sucrose"),
-     over any sample label a catalog variant prints, the way a student labels each one. */
+     over any sample label a catalog variant prints, the way a student labels each one. A generated
+     lab labels every prop through the one `label` every labelled maker reads: what it holds, unless
+     that is only water standing in for a reagent the library lacks, then the text's name for it
+     (not a bare catalog word like "Beaker"), else nothing, so no catalog example text shows. */
   const labelOf = (contents) => {
     const k = Object.keys(contents).find((x) => substance(x).phase === 'liquid') || Object.keys(contents)[0];
     const n = k ? substance(k).name : '';
     return n ? n[0].toUpperCase() + n.slice(1) : undefined;
   };
+  const words = (s) => String(s).replace(/<[^>]*>/g, '').toLowerCase().match(/[a-z]+/g) || [];
+  const textName = (d) => {
+    const cat = new Set(words(CATALOG.find((c) => c.key === d.prop)?.name || d.prop)), o = T.objects?.[d.id] || {};
+    const n = [o.short, o.name].find((x) => x && words(x).some((w) => !cat.has(w)));
+    return n && n.replace(/<[^>]*>/g, '');
+  };
+  const labelFor = (d) => {
+    const c = d.contents && Object.keys(d.contents).length ? d.contents : null;
+    if (!spec.layout) return c ? labelOf(c) : undefined;
+    if (c && Object.keys(c).some((k) => k !== 'water')) return labelOf(c);
+    return textName(d) || (c ? labelOf(c) : '');
+  };
+  const holdsOwn = (p) => isBox(p) && Object.values(p.state.contents).some((v) => v > 0);
   for (const d of spec.props) {
     const make = makerOf(d.prop, local);
     const opts = resolveOpts(d.opts || {});
-    if (d.contents && Object.keys(d.contents).length && opts.label == null) opts.label = labelOf(d.contents);
-    const p = local[d.prop] ? make(mat, { root, props, point, opts }) : make(mat, opts);
+    const own = opts.label != null || (spec.layout && ['title', 'line', 'sub'].some((k) => opts[k] != null));
+    if (!own) { const l = labelFor(d); if (l !== undefined) opts.label = l; }
+    let p = local[d.prop] ? make(mat, { root, props, point, opts }) : make(mat, opts);
+    /* nothing to call it but a prop its maker filled (a salt jar): its maker's words name what it
+       holds, so it is built again with them */
+    if (spec.layout && !own && opts.label === '' && !d.contents && !local[d.prop] && holdsOwn(p)) { disposeTree(p.group); delete opts.label; p = make(mat, opts); }
     let g = p.group;
     if (d.orient || d.pivot) {
       if (d.pivot === 'center') p.group.position.y = -p.anchors.center.y;
@@ -541,14 +568,7 @@ export function buildBench(spec, mat, root, local = {}) {
     const [t0, w0] = knots[k - 1], [t1, w1] = knots[k] || [t0 + 1, w0 + 1];
     return t1 > t0 ? w0 + ((w1 - w0) * (t - t0)) / (t1 - t0) : w0 + (t - t0);
   };
-  const real = (t) => {
-    let r = wall(t);
-    for (const L of lapses) {
-      const [c0, c1] = L.over;
-      if (t > c0) { const e = Math.min(t, c1); r += (L.secs * (e - c0)) / (c1 - c0) - (wall(e) - wall(c0)); }
-    }
-    return r;
-  };
+  const real = realClock(wall, lapses);   // overlapping lapses stand for the longest, not the sum
 
   /* Contents: v2 containers' ledger, by substance. A flow moves a fixed mix (what its source held
      when it started) at its own progress; a filter keeps back what it holds. */
@@ -724,24 +744,14 @@ export function buildBench(spec, mat, root, local = {}) {
     const f = { from: rec.scoop.from, into: rec.scoop.into, moves: rec.scoop.moves, rec, raw, k: raw };
     return Object.defineProperties(f, { start: { get: () => lerp(rec.t0, rec.t1, u0) }, end: { get: () => lerp(rec.t0, rec.t1, u1) } });
   };
-  /* A balance weighs one sample at a time: a move onto its pan, or into a vessel standing on it,
-     first puts back the sample already there, to where it last stood off a balance (else beside
-     the balance). A vessel (a weigh boat, a beaker) set on the pan stays, tared with it. */
-  const weighing = (p) => !!p?.behaviours?.includes('weighs');
-  const holdsSample = (p) => isBox(p) || !!p?.anchors?.floor;
-  const homeOf = new Map(), sampleOn = new Map(), vesselOn = new Map();   // prop → its last place off a balance; balance → its sample; vessel → the balance it stands on
+  /* A balance weighs what rests on it; a sample already read is put back as the next lands
+     (lab/ledger.js putBack, which lab/gen/replay.js runs too). */
+  const homeOf = new Map();   // prop → its last place off a balance
   for (const d of spec.props) { const h = placed[d.id] ?? d.at; if (h != null) homeOf.set(d.id, h); }
-  const clearPans = (acts) => acts.flatMap((a) => {
-    if (a.verb === 'bore' && a.core && a.to != null) homeOf.set(a.core, a.to);
-    if (a.verb !== 'move' || typeof a.obj !== 'string') return [a];
-    const to = idOf(a.to), bal = weighing(props[to]) ? to : vesselOn.get(to);
-    for (const [b, q] of sampleOn) if (q === a.obj) sampleOn.delete(b);
-    vesselOn.delete(a.obj);
-    if (!bal) { homeOf.set(a.obj, a.to); return [a]; }
-    if (to === bal && holdsSample(props[a.obj])) { vesselOn.set(a.obj, bal); return [a]; }
-    const q = sampleOn.get(bal);
-    sampleOn.set(bal, a.obj);
-    return q && q !== a.obj ? [{ verb: 'move', obj: q, to: homeOf.get(q) ?? { at: bal, add: [-9, 0, 4] } }, a] : [a];
+  const clearPans = putBack({
+    weighs: (id) => !!props[id]?.behaviours?.includes('weighs'),
+    holdsSample: (id) => isBox(props[id]) || !!props[id]?.anchors?.floor,
+    home: homeOf,
   });
   /* Landing (layout.js land): a sample carried into or onto something rests by the centre of its
      own base, inside a container's wall or on a surface, clear of what already rests there. A bare
@@ -861,21 +871,14 @@ export function buildBench(spec, mat, root, local = {}) {
     for (const [ai, a] of acts.entries()) {
       const { name, verb, ...rest } = a;
       const pace = paceOf(a);
-      /* A tool going straight on to the same act again (the next core bored, the next trimmed)
-         chains: it skips its trip home, and the last one goes back. */
+      /* A tool going straight on to the same act again (the next core bored, the next cup stirred,
+         the bottle on to the next tube) chains: it skips its trip home, and the last one goes back to
+         where the first began. A chained pour keeps its cap off until the last. */
       const next = acts[ai + 1], prevAct = acts[ai - 1];
-      const chained = (x) => x && x.verb === verb && x.obj === rest.obj;
-      if (CHAINS.includes(verb) && rest.back == null) {
-        if (chained(next)) rest.back = false;
-        if (chained(prevAct) && chainHome.has(rest.obj)) { if (!chained(next)) rest.origin = chainHome.get(rest.obj); }
-        else if (chained(next)) {   // the chain's first: remember where the tool lies, in the hand's space
-          const tg = objOf(rest.obj).group;
-          root.updateMatrixWorld(true);
-          const m = root.matrixWorld.clone().invert().multiply(tg.matrixWorld), pos = new THREE.Vector3(), quat = new THREE.Quaternion();
-          m.decompose(pos, quat, new THREE.Vector3());
-          chainHome.set(rest.obj, { pos, quat });
-        }
-      }
+      const chained = (x) => x && x.verb === verb && x.obj === rest.obj && x.back == null;
+      const link = CHAINS[verb] && rest.back == null && typeof rest.obj === 'string' ? (chained(prevAct) ? (chained(next) ? 'mid' : 'last') : chained(next) ? 'first' : null) : null;
+      if (link === 'first' || link === 'mid') rest.back = false;
+      if (link && verb === 'pour') rest.close = link === 'last';
       if (!VERBS[verb]) throw new Error(`spec: no verb '${verb}'`);
       const ref = (nm) => { const r = byName[nm]; if (!r) throw new Error(`spec: no earlier act '${nm}'`); return r; };
       let t0 = a.span ? a.span[0] : a.with ? ref(a.with).t0 : (a.start != null ? s0 + a.start : a.after ? ref(a.after).t1 : prev ? prev.t1 : s0) + (a.delay || 0);
@@ -942,6 +945,12 @@ export function buildBench(spec, mat, root, local = {}) {
       const g = LOOSE.includes(verb) ? null : pos[0].group;
       const prior = g ? chains.get(g) || [] : [];
       prior.forEach((r) => r.v.pose(1));
+      if (link === 'first') {   // where the tool lies as the chain begins
+        const pos = g.position.clone(), quat = g.quaternion.clone();
+        if (CARRIED.includes(verb)) { root.updateMatrixWorld(true); root.matrixWorld.clone().invert().multiply(g.matrixWorld).decompose(pos, quat, new THREE.Vector3()); }
+        chainHome.set(rest.obj, { pos, quat });
+      }
+      if (link === 'last') opts[CHAINS[verb]] = chainHome.get(rest.obj);
       /* where a moved prop or a bored core comes to rest, and a carry high enough to clear the rim
          of a container it leaves or enters */
       const lander = verb === 'move' ? self : verb === 'bore' && rest.core ? objOf(rest.core) : null;
@@ -962,7 +971,7 @@ export function buildBench(spec, mat, root, local = {}) {
           opts.clear = Math.max(0.5, top - Math.max(y0, landed.pose.pos.y));
         }
       }
-      if (['move', 'bore', 'cut', 'align', 'scoop'].includes(verb)) opts.carry = root;   // in the hand while it moves
+      if (CARRIED.includes(verb)) opts.carry = root;   // in the hand while it moves
       const measuring = measure(verb, rest, pos, opts, t0);
       if (verb === 'release') opts.into = rest.onto ? objOf(rest.onto).group : root;
       if (verb === 'bore') { const h = landed ? landed.host : hostOf(rest.to); opts.onto = h ? h.group : root; }   // what the core is pushed out onto
@@ -1410,7 +1419,7 @@ function dataPanel(table) {
       const cell = (row, c) => {
         const v = D.cells[row]?.[c.id];
         if (v == null) return '<span class="dash">–</span>';
-        const dp = c.calc ? 1 : D.dp[c.id] ?? 1;
+        const dp = c.calc ? derivedDp(c.calc, (c.from || []).map((k) => D.dp[k]), v) : D.dp[c.id] ?? 1;
         return `${c.calc && v > 0 && c.calc !== 'ratio' ? '+' : ''}${v.toFixed(dp)}`;
       };
       el.innerHTML = `<div class="panel-head"><span class="panel-title"><i class="ph ph-table"></i>${TT.title || 'Data'}</span></div>
@@ -1422,6 +1431,7 @@ function dataPanel(table) {
 
 /** Mount a whole lab from its spec: stage, bench, steps, Watch camera, zoom levels, intro. */
 export function runLab(spec, { local = {}, captions = new URLSearchParams(location.search).get('captions') } = {}) {
+  spec = withTimer(spec);
   const $ = (s) => document.querySelector(s);
   const views = Object.fromEntries(Object.entries(spec.views).map(([k, v]) => [k, { t: vec(v.t), p: vec(v.p) }]));
   const data = spec.table ? dataPanel(spec.table) : null;
@@ -1433,6 +1443,12 @@ export function runLab(spec, { local = {}, captions = new URLSearchParams(locati
   // clickable: what the spec lists, else every prop the text names
   const targetDefs = spec.targets || spec.props.filter((d) => T.objects && T.objects[d.id]).map((d) => ({ key: d.id }));
   const targetKeys = new Set(targetDefs.map((d) => d.key));
+  /* A step that only waits on the whole bench (a lapse with no obj) is clicked on the bench timer:
+     the spec's timer or stopwatch, else the one withTimer added. */
+  const subjectOf = (a) => (a.verb === 'transfer' ? a.from : a.obj);
+  const clock = spec.props.find((d) => TIMERS.includes(d.prop))?.id;
+  const waitsOnly = (d) => !(d.acts || []).map(subjectOf).some((id) => targetKeys.has(id)) && (d.acts || []).some((a) => a.verb === 'lapse' && a.obj == null);
+  if (!spec.targets && clock && !targetKeys.has(clock) && spec.steps.some(waitsOnly)) { targetDefs.push({ key: clock }); targetKeys.add(clock); }
 
   let S = { t: 0, clicks: {} };
   let root = null, B = null, lesson, ix, follow;
@@ -1458,7 +1474,7 @@ export function runLab(spec, { local = {}, captions = new URLSearchParams(locati
     S = { t: 0, clicks: {} };
     B = buildBench(spec, mat, root, local);
     for (const d of targetDefs) {
-      const info = { ...T.objects[d.key] };
+      const info = { ...(T.objects?.[d.key] || { name: CATALOG.find((c) => c.key === spec.props.find((p) => p.id === d.key)?.prop)?.name || d.key }) };
       if (d.anchor) info.anchor = vec(d.anchor);
       const ring = d.ring || spec.props.find((p) => p.id === (d.obj || d.key))?.ring;   // the scene's word, over the prop's own and the derived
       if (ring) info.ring = ring;
@@ -1497,7 +1513,7 @@ export function runLab(spec, { local = {}, captions = new URLSearchParams(locati
   const special = [...((spec.watch && spec.watch.special) || [])];
   const lapseHold = (i) => {
     const L = B.lapseOf[i], name = `lapse:${i}`;
-    stage.views[name] = viewOf(name, () => B.frameOf(i, (L.secs, L.ids.length ? L.ids : B.touched[i]), [L.over[1]]));
+    stage.views[name] = viewOf(name, () => B.frameOf(i, (L.since, L.ids.length ? L.ids : B.touched[i]), [L.over[1]]));
     if (!special.includes(name)) special.push(name);
     return [{ to: L.over[0], dur: L.over[0] - B.spans[i][0] }, { focus: name, dur: 1.6 }, { to: B.spans[i][1], dur: B.spans[i][1] - L.over[0] }];
   };
@@ -1537,7 +1553,6 @@ export function runLab(spec, { local = {}, captions = new URLSearchParams(locati
     };
   };
 
-  const subjectOf = (a) => (a.verb === 'transfer' ? a.from : a.obj);
   // captions: 'default' ignores every authored caption, so each one shown is generated
   const authored = captions !== 'default';
   const generated = new WeakMap();   // bench → its default captions
@@ -1546,12 +1561,16 @@ export function runLab(spec, { local = {}, captions = new URLSearchParams(locati
     return generated.get(B);
   };
   const generatedAt = (i) => { const list = defaults().steps[i]; return list.length ? cueAt(list, S.t) : STEPS[i].title; };
+  /* A generated lab's words, read the way they were meant: an action written as "Click the borer to
+     cut a core" follows the tooltip's own "Click to"; a prop id in bold is that prop's name. */
+  const asAction = (a) => (spec.layout && typeof a === 'string' ? a.replace(/^\s*click\s+(?:on\s+)?(?:[^]*?\s)?to\s+/i, '') : a);
+  const asNamed = (h) => (spec.layout && typeof h === 'string' ? h.replace(/<b>\s*([A-Za-z]\w*)\s*<\/b>/g, (m, id) => { const o = T.objects?.[id]; return o && spec.props.some((d) => d.id === id) ? `<b>${o.short || o.name}</b>` : m; }) : h);
   const STEPS = spec.steps.map((d, i) => {
     const tx = T.steps[d.id];
     const C = tx.captions || {};
     const beat = beatOf_(d);
     const first = (d.acts || []).map(subjectOf).find((id) => targetKeys.has(id));
-    const s = { id: d.id, beat, title: tx.title, short: tx.short, action: tx.action, hint: tx.hint, detail: tx.detail, targets: d.targets || (first ? [first] : []) };
+    const s = { id: d.id, beat, title: tx.title, short: tx.short, action: asAction(tx.action), hint: asNamed(tx.hint), detail: asNamed(tx.detail), targets: d.targets || (first ? [first] : waitsOnly(d) && clock ? [clock] : []) };
     if (d.view) s.view = d.view; else Object.defineProperty(s, 'view', { get: () => derivedView(i), enumerable: true });
     /* A caption, in order: a t-keyed list, act and stage keys, the step's one caption, and where
        none is written (or its key has no text) the default generated from the acts (captions.js). */
@@ -1585,7 +1604,7 @@ export function runLab(spec, { local = {}, captions = new URLSearchParams(locati
       s.run = async () => { const k = count(); if (k >= n) return; S.clicks[d.id] = k + 1; await clockTo(...seg(k)); };
       s.isDone = () => count() >= n;
       s.progress = () => count() / n;
-      if (tx.hintMore) s.hint = () => (count() === 0 ? tx.hint : fmt(tx.hintMore, { n: count(), total: n }));
+      if (tx.hintMore) s.hint = () => (count() === 0 ? asNamed(tx.hint) : fmt(asNamed(tx.hintMore), { n: count(), total: n }));
     } else {
       // a step with no run plays its acts at their own seconds, holding close on a lapse
       s.run = () => runList(d.run || (B.lapseOf[i] ? lapseHold(i) : readHold(i) || [{ to: B.spans[i][1], dur: B.spans[i][1] - B.spans[i][0] }]));

@@ -25,7 +25,10 @@
     9.8,
     3.74
    ],
-   "radius": 3.46
+   "radius": 3.46,
+   "state": [
+    "contents"
+   ]
   },
   "beaker50": {
    "name": "Beaker 50 mL",
@@ -52,7 +55,10 @@
     6.2,
     2.24
    ],
-   "radius": 1.99
+   "radius": 1.99,
+   "state": [
+    "contents"
+   ]
   },
   "beaker1000": {
    "name": "Beaker 1000 mL",
@@ -79,7 +85,10 @@
     14.7,
     5.39
    ],
-   "radius": 5.07
+   "radius": 5.07,
+   "state": [
+    "contents"
+   ]
   },
   "dish": {
    "name": "Petri dish",
@@ -179,6 +188,9 @@
     4,
     9.6,
     4
+   ],
+   "state": [
+    "contents"
    ]
   },
   "wastebin": {
@@ -304,6 +316,9 @@
     3.05,
     6.7,
     3.07
+   ],
+   "state": [
+    "contents"
    ]
   },
   "saltjar": {
@@ -330,6 +345,9 @@
     3.05,
     6.7,
     3.07
+   ],
+   "state": [
+    "contents"
    ]
   },
   "yeastjar": {
@@ -356,6 +374,9 @@
     3.05,
     6.7,
     3.07
+   ],
+   "state": [
+    "contents"
    ]
   },
   "jarlid": {
@@ -532,7 +553,8 @@
     3.3,
     4.07,
     1.31
-   ]
+   ],
+   "state": []
   },
   "punch": {
    "name": "Hole punch",
@@ -613,7 +635,11 @@
     13.16,
     1.45
    ],
-   "radius": 1.15
+   "radius": 1.15,
+   "state": [
+    "froth",
+    "contents"
+   ]
   },
   "tube10": {
    "name": "Test tube 10 x 75",
@@ -642,7 +668,11 @@
     7.56,
     0.56
    ],
-   "radius": 0.43
+   "radius": 0.43,
+   "state": [
+    "froth",
+    "contents"
+   ]
   },
   "tube25": {
    "name": "Test tube 25 x 200",
@@ -671,7 +701,11 @@
     20.15,
     1.39
    ],
-   "radius": 1.12
+   "radius": 1.12,
+   "state": [
+    "froth",
+    "contents"
+   ]
   },
   "rack": {
    "name": "Tube rack",
@@ -718,6 +752,9 @@
     3.42,
     7.7,
     3.42
+   ],
+   "state": [
+    "contents"
    ]
   },
   "blender": {
@@ -771,6 +808,9 @@
     3.91,
     7.2,
     3.76
+   ],
+   "state": [
+    "contents"
    ]
   },
   "bag": {
@@ -821,6 +861,14 @@
     6.45,
     1,
     7.45
+   ],
+   "state": [
+    "foam",
+    "puff",
+    "contents",
+    "squash",
+    "sealed",
+    "air"
    ]
   },
   "ivbag": {
@@ -883,6 +931,10 @@
     1.8,
     10.4,
     1.83
+   ],
+   "state": [
+    "contents",
+    "open"
    ]
   },
   "reagentbottle100": {
@@ -921,6 +973,10 @@
     2.8,
     10.25,
     2.83
+   ],
+   "state": [
+    "contents",
+    "open"
    ]
   },
   "reagentbottle1000": {
@@ -959,6 +1015,10 @@
     5.15,
     22.53,
     5.18
+   ],
+   "state": [
+    "contents",
+    "open"
    ]
   },
   "dropperbottle": {
@@ -1049,6 +1109,10 @@
     3.5,
     14.2,
     3.53
+   ],
+   "state": [
+    "contents",
+    "open"
    ]
   },
   "biuret": {
@@ -1087,6 +1151,10 @@
     3.5,
     14.2,
     3.53
+   ],
+   "state": [
+    "contents",
+    "open"
    ]
   },
   "lugol": {
@@ -1229,6 +1297,10 @@
     4.3,
     17.4,
     4.33
+   ],
+   "state": [
+    "contents",
+    "open"
    ]
   },
   "foodcolour": {
@@ -1334,7 +1406,16 @@
     1.8,
     4,
     1.65
-   ]
+   ],
+   "state": [
+    "whole",
+    "mashed",
+    "pressed"
+   ],
+   "becomes": {
+    "pulp": 12,
+    "juice": 64
+   }
   },
   "calyx": {
    "name": "Calyx",
@@ -1394,7 +1475,8 @@
    "capacity": null,
    "reads": {
     "is": "grams on its display: what rests on the pan, less the tare",
-    "unit": "g"
+    "unit": "g",
+    "dp": 2
    },
    "box": [
     -8,
@@ -1403,6 +1485,10 @@
     8,
     5.5,
     10.8
+   ],
+   "state": [
+    "load",
+    "tare"
    ]
   },
   "triplebeam": {
@@ -1481,6 +1567,10 @@
     1,
     1.46,
     0.99
+   ],
+   "state": [
+    "formed",
+    "wound"
    ]
   },
   "leaf": {
@@ -1549,6 +1639,10 @@
     1.17,
     5.52,
     1.63
+   ],
+   "state": [
+    "contents",
+    "open"
    ]
   },
   "agarplate": {
@@ -1870,7 +1964,7 @@
     0.02,
     -11.3,
     10,
-    3.78,
+    3.79,
     11.3
    ]
   },
@@ -4240,6 +4334,11 @@
     3.9,
     21.48,
     7.7
+   ],
+   "state": [
+    "contents",
+    "squash",
+    "open"
    ]
   },
   "washethanol": {
@@ -4289,6 +4388,11 @@
     3.9,
     21.48,
     7.7
+   ],
+   "state": [
+    "contents",
+    "squash",
+    "open"
    ]
   },
   "wash250": {
@@ -4338,6 +4442,11 @@
     3.1,
     17.05,
     6.11
+   ],
+   "state": [
+    "contents",
+    "squash",
+    "open"
    ]
   },
   "wash1000": {
@@ -4387,6 +4496,11 @@
     4.91,
     27.07,
     9.7
+   ],
+   "state": [
+    "contents",
+    "squash",
+    "open"
    ]
   },
   "spraybottle": {
@@ -6000,6 +6114,17 @@
     5.36,
     5.59,
     2.75
+   ],
+   "state": [
+    "holes"
+   ],
+   "sites": [
+    4.1,
+    4.3,
+    4.9,
+    5,
+    4.3,
+    4.6
    ]
   },
   "potatocore": {
@@ -6043,7 +6168,15 @@
     4.01,
     0.85,
     0.43
-   ]
+   ],
+   "state": [
+    "length",
+    "diameter",
+    "skin",
+    "mass",
+    "water"
+   ],
+   "tissue": true
   },
   "cuttingtile": {
    "name": "Cutting tile",
@@ -6085,7 +6218,8 @@
    "capacity": null,
    "reads": {
     "is": "grams on its display: what rests on the pan, less the tare",
-    "unit": "g"
+    "unit": "g",
+    "dp": 2
    },
    "box": [
     -8,
@@ -6094,6 +6228,10 @@
     8,
     6.8,
     10.8
+   ],
+   "state": [
+    "load",
+    "tare"
    ]
   }
  },
@@ -6315,7 +6453,7 @@
     }
    },
    "opts": {
-    "length": "cm the core is cut to"
+    "length": "cm the core is cut to, less than its bored length"
    },
    "stages": null
   },

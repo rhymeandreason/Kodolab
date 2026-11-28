@@ -2,6 +2,8 @@
 /* =====================================================================
  *  check-lab-spec.js: a generated bench lab, checked: its structure
  *  against the library (lab/gen/schema.js check(), on lab/gen/library.json),
+ *  then, when that finds no errors, its bench replayed in node
+ *  (lab/gen/replay.js: rules, lapses, bores, readings, numbers in the text),
  *  then, with --run, the page itself.
  *
  *  Run:  node tools/check-lab-spec.js <name>                lab/gen/<name>/spec.json + text.json
@@ -11,7 +13,8 @@
  *                                       to the end (as snapshot.js replay does) and report
  *                                       page errors. Needs the dev server, Playwright and network
  *
- *  As a module (tools/gen-lab.js): structural(spec, text) → problems,
+ *  As a module (tools/gen-lab.js): structural(spec, text) → problems (the
+ *  replay's included),
  *  run(name, { port }) → { errors, step, steps }. A problem is
  *  { level: 'error' | 'warn', where, msg }; only errors fail.
  *
@@ -25,17 +28,32 @@ const path = require('path');
 const DEMOS = path.join(__dirname, '..');
 const GEN = path.join(DEMOS, 'lab', 'gen');
 
-let schema = null;
+/** An ES module and the relative imports under it, as data: URLs (these .js files are modules that
+ *  node would read as CommonJS by path). */
+const inlined = new Map();
+function moduleURL(file) {
+  if (inlined.has(file)) return inlined.get(file);
+  const src = fs.readFileSync(file, 'utf8').replace(/(from\s+)'(\.{1,2}\/[^']+)'/g, (m, f, rel) => f + JSON.stringify(moduleURL(path.resolve(path.dirname(file), rel))));
+  const url = 'data:text/javascript,' + encodeURIComponent(src);
+  inlined.set(file, url);
+  return url;
+}
+let schema = null, bench = null;
 async function load() {
-  if (!schema) schema = await import('data:text/javascript,' + encodeURIComponent(fs.readFileSync(path.join(GEN, 'schema.js'), 'utf8')));
-  return schema;
+  if (!schema) schema = await import(moduleURL(path.join(GEN, 'schema.js')));
+  if (!bench) bench = await import(moduleURL(path.join(GEN, 'replay.js')));
+  return { ...schema, ...bench };
 }
 const library = () => JSON.parse(fs.readFileSync(path.join(GEN, 'library.json'), 'utf8'));
 
-/** Structural problems with a generated spec and its text. */
+/** Problems with a generated spec and its text: structure first, then, with none that fail, the
+ *  bench replayed. */
 async function structural(spec, text) {
-  const { check } = await load();
-  return check(spec, text, library());
+  const { check, replay } = await load();
+  const lib = library(), out = check(spec, text, lib);
+  if (out.some((p) => p.level === 'error')) return out;
+  try { out.push(...replay(spec, text, lib)); } catch (e) { out.push({ level: 'warn', where: 'replay', msg: `the bench could not be replayed (${e.message}); its behaviour is unchecked` }); }
+  return out;
 }
 
 /** The page: load it, jump to the end, collect page errors. */

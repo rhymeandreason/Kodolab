@@ -13,12 +13,18 @@ import { ingredient as getIngredient, powderMaterial } from './ingredients.js';
 import { wallML } from './glassware.js';
 import { prop, container, pourable, openable, squeezable } from './behaviours.js';
 
+/* The one label contract: a maker given `label` (and `sub`) prints those and nothing of its own demo
+   text, so a lab that names a bottle (lab/spec.js labels a generated one from its text or contents,
+   '' for nothing) never shows the catalog's example. Without `label` the maker's own words stand. */
+const named = (o, keys) => (o.label == null ? {} : { ...Object.fromEntries(keys.map((k) => [k, ''])), title: o.label, line: o.sub ?? '' });
+
 /** Open jar of white powder with a printed label, coloured by ingredient (props/ingredients.js;
  *  baking soda by default). title, line, color (label bands), body (jar colour) and powder (contents, picked hex)
  *  override the ingredient's. dome = the powder surface. v2 container: it starts holding its
  *  ingredient's substance (holds), as full as it is drawn, and the powder sinks as a scoop takes it. */
 export function makeJar(mat, { ingredient = 'bakingSoda', ...o } = {}) {
   const it = getIngredient(ingredient);
+  Object.assign(o, named(o, []));
   const title = o.title ?? it.title, line = o.line ?? it.line, color = o.color ?? it.label;
   const bodyColor = toLinear(o.body ?? it.body);
   const g = new THREE.Group();
@@ -67,8 +73,10 @@ export function makeJarLid(mat, { ingredient = 'bakingSoda', color = getIngredie
   return { group: g, anchors: {} };
 }
 
-/** Squeeze bottle (dish soap by default). capColor (yellow by default; null for white). */
-export function makeSqueezeBottle(mat, { color = 0x3fbf7f, title = ['DISH', 'SOAP'], line = 'liquid detergent', ink = '#15803d', capColor = toLinear('#f5c518') } = {}) {
+/** Squeeze bottle (dish soap by default). capColor (yellow by default; null for white). label, sub:
+ *  the words instead of title and line. */
+export function makeSqueezeBottle(mat, opts = {}) { return squeezeBottle(mat, { ...opts, ...named(opts, []) }); }
+function squeezeBottle(mat, { color = 0x3fbf7f, title = ['DISH', 'SOAP'], line = 'liquid detergent', ink = '#15803d', capColor = toLinear('#f5c518') } = {}) {
   const g = new THREE.Group();
   const capMat = capColor == null ? mat.white : mat.make.solid(capColor, 0.42);
   const b = mesh(new THREE.LatheGeometry([V2(0.001, 0.015), V2(2.1, 0.015), V2(2.4, 0.4), V2(2.45, 8.4), V2(2.1, 10.5), V2(1.0, 11.8), V2(0.9, 12.5), V2(0.001, 12.5)], 40),
@@ -144,7 +152,7 @@ const REAGENT = { 100: [2.8, 5.1, 1.1, 1.5], 250: [3.5, 7.75, 1.4, 1.8], 500: [4
  *  reagent: a REAGENTS key ('benedicts', 'biuret', 'peroxide'). capacity: ml (60 with none) times
  *  scale³; liquid volumes are real mL, scale included. setOpen(0..1) unscrews the cap and lifts it
  *  clear; open reads it. */
-export function makeReagentBottle(mat, opts = {}) { return reagentBottle(mat, withReagent(opts)); }
+export function makeReagentBottle(mat, opts = {}) { opts = withReagent(opts); return reagentBottle(mat, { ...opts, ...named(opts, ['note']) }); }
 function reagentBottle(mat, { title = 'ISOPROPYL', line = 'ALCOHOL 91%', note = 'keep ice-cold', color = '#2f6fed', liquidColor = 0xdff0ff, liquidOpacity = 0.45, capColor = color, scale = 1, ml, glass = '#eef6ff', glassOpacity = 0.3, reagent = null } = {}) {
   const [R, ys, rn, nl] = REAGENT[ml] || [1.8, 6.8, 0.6, 1.1];
   // k scales the shoulder with the body; wall and floor thicken with its square root
@@ -203,7 +211,7 @@ const DROPPER = { 30: [1.67, 4.2, 4.5, 0.66], 60: [2.05, 5.4, 5.8, 0.66], 125: [
  *  seat. setSqueeze(0..1) squeezes the bulb, setFill(0..1) fills the pipe. color = the label bands;
  *  tint = the glass, tintOpacity how much it hides. reagent: a REAGENTS key ('lugol', 'methyleneblue', ...).
  *  anchors.top is the bottle's mouth and floor its inner floor, in bottle space. */
-export function makeDropperBottle(mat, opts = {}) { return dropperBottle(mat, withReagent(opts)); }
+export function makeDropperBottle(mat, opts = {}) { opts = withReagent(opts); return dropperBottle(mat, { ...opts, ...named(opts, ['note']) }); }
 function dropperBottle(mat, { ml = 30, title = '1 M HCl', line = 'HYDROCHLORIC ACID', note, color = '#e8a23a', liquidColor = 0xe6f2ff, liquidOpacity = 0.4, tint = '#eef6ff', tintOpacity = 0.28, bulb: bulbColor = '#24272e', reagent = null } = {}) {
   const [R, ys, PIPE, rn] = DROPPER[ml] || DROPPER[30], k = R / 1.67, NECK = ys + 1.68 * k;
   const g = new THREE.Group();
@@ -246,7 +254,7 @@ function dropperBottle(mat, { ml = 30, title = '1 M HCl', line = 'HYDROCHLORIC A
  *  blood samples. 9.6 cm tall. color = cap and label band; title, sub, footer = the label;
  *  liquid.setFraction() sets the level. anchors.tip = the nozzle's point, where a drop forms.
  *  reagent: a REAGENTS key; the food colourings ('foodRed', ...) are this bottle. */
-export function makeNozzleBottle(mat, opts = {}) { return nozzleBottle(mat, withReagent(opts)); }
+export function makeNozzleBottle(mat, opts = {}) { opts = withReagent(opts); return nozzleBottle(mat, opts.label == null ? opts : { ...opts, title: opts.label, sub: opts.sub ?? '', footer: '' }); }
 function nozzleBottle(mat, { title = 'Anti-A', sub = 'Antiserum', footer = 'Typing reagent', color = '#2f6fe4', liquidColor = 0x2a66e0, liquidOpacity = 0.9, reagent = null } = {}) {
   const TIP = 8.6;
   const g = new THREE.Group();
@@ -295,8 +303,8 @@ const ldpeShell = (mat, o = {}) => {
  *  methanol) sets cap and label colour. liquid on the body; setSqueeze(0..1) pinches the sides.
  *  anchors.spout = the delivery tip, pointing +z. setOpen(0..1) unscrews the cap, with its tubes,
  *  and lifts it clear; open reads it. */
-export function makeWashBottle(mat, { ml = 500, contents = 'water', liquidColor = 0xcfe3f5 } = {}) {
-  const C = WASH_CONTENTS[contents] ?? WASH_CONTENTS.water, NECK = 17.4, CAP = 1.6;
+export function makeWashBottle(mat, { ml = 500, contents = 'water', liquidColor = 0xcfe3f5, label, sub } = {}) {
+  const C = { ...(WASH_CONTENTS[contents] ?? WASH_CONTENTS.water), ...named({ label, sub }, []) }, NECK = 17.4, CAP = 1.6;
   const s = [250, 500, 1000].includes(ml) ? Math.cbrt(ml / 500) : 1;
   const outer = new THREE.Group(), g = new THREE.Group(), body = new THREE.Group();
   g.scale.setScalar(s); outer.add(g);
@@ -385,7 +393,8 @@ const SPRAY_BODIES = {
  *  label colour). The trigger is a broad lever pinned under the nose, sweeping down and forward with
  *  finger scallops on its front edge. setTrigger(0..1) pulls it about the pin; setNozzle('spray' |
  *  'stream' | 'off') turns the cap so that word is on top. anchors.nozzle = the orifice; liquid on the body. */
-export function makeSprayBottle(mat, { size = 500, title = '70% ETHANOL', line = 'disinfectant · flammable', color = '#d62828', head = '#f2f1ec', accent = color, liquidColor = 0xeef5fb } = {}) {
+export function makeSprayBottle(mat, opts = {}) { return sprayBottle(mat, { ...opts, ...named(opts, []) }); }
+function sprayBottle(mat, { size = 500, title = '70% ETHANOL', line = 'disinfectant · flammable', color = '#d62828', head = '#f2f1ec', accent = color, liquidColor = 0xeef5fb } = {}) {
   const B = SPRAY_BODIES[size] ?? SPRAY_BODIES[500], NECK = B.neck, g = new THREE.Group();
   const clear = mat.make.plastic({ color: '#e8f0f6', opacity: 0.24 });
   const shell = mesh(new THREE.LatheGeometry([[0.001, 0.015], ...B.profile, [1.35, NECK]].map(([r, y]) => V2(r, y)), 56), clear, { cast: false });
