@@ -525,6 +525,10 @@ function bench(spec, mat, root, local = {}) {
     }
     if (g) {
       if (d.rot) g.rotation.set(...d.rot); else if (d.ry != null) g.rotation.y = d.ry;
+      /* a tool its maker builds standing (a rod, a skewer) lies on a generated bench, as the catalog
+         shows it; ry still turns it about vertical */
+      const rest = spec.layout && !d.rot && !d.orient && !d.seat && !d.in && CATALOG.find((c) => c.key === d.prop)?.rest;
+      if (rest) { g.quaternion.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(...rest.rot))); g.position.y += rest.y; }
       if (d.scale != null) g.scale.setScalar(d.scale);
       if (g.parent == null) (d.in ? objOf(d.in).group : root).add(g);
       // placed on or in another prop (seat, or at one of its points): its child from here, where it is
