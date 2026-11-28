@@ -99,15 +99,17 @@ export function makePaperTowel(mat, { w = 17, d = 14, seed = 7 } = {}) {
   const sx = 60, sz = 48;
   const geo = new THREE.PlaneGeometry(w, d, sx, sz); geo.rotateX(-Math.PI / 2);
   const pos = geo.attributes.position, tear = [];
+  let top = 0;
   for (let j = 0; j <= sz; j++) tear.push([R(-0.35, 0.15), R(-0.15, 0.35)]);
   for (let i = 0; i < pos.count; i++) {
     let x = pos.getX(i); const z = pos.getZ(i), j = Math.round((z / d + 0.5) * sz);
     if (Math.abs(x - w / 2) < 1e-4) x += tear[j][0];
     if (Math.abs(x + w / 2) < 1e-4) x += tear[j][1];
-    const crease = 0.18 * Math.exp(-((z / 0.5) ** 2));
-    const lift = 0.05 * Math.sin(x * 0.7 + z * 0.4) * Math.sin(z * 0.9) + 0.06;
+    const crease = 0.035 * Math.exp(-((z / 0.5) ** 2));
+    const lift = 0.012 * Math.sin(x * 0.7 + z * 0.4) * Math.sin(z * 0.9) + 0.025;
     const curl = 0.25 * Math.max(0, Math.abs(x) / (w / 2) - 0.8) ** 2 * 25;
-    pos.setXYZ(i, x, Math.max(0.02, lift + crease + curl * 0.04), z);
+    const y = Math.max(0.02, lift + crease + curl * 0.04);
+    pos.setXYZ(i, x, y, z); top = Math.max(top, y);
   }
   geo.computeVertexNormals();
   const m = mesh(geo, mat.make.standard({
@@ -115,7 +117,8 @@ export function makePaperTowel(mat, { w = 17, d = 14, seed = 7 } = {}) {
   }), { cast: false });
   m.receiveShadow = true;
   const g = new THREE.Group(); g.add(m);
-  return { group: g, anchors: { top: V3(0, 0.08, 0) } };
+  // A flat sample set on top sits above the highest wrinkle, or the crease shows through it.
+  return { group: g, anchors: { top: V3(0, top + 0.01, 0) } };
 }
 
 /** Shallow sky-blue plastic tray. anchors top (rim height, centre), floor. */
