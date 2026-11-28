@@ -1,0 +1,41 @@
+{
+ "request": "Potato Core Lab\nMaterials\n\n* 1 big potato\n* Apple corer (or a knife, with a parent's help)\n* Ruler\n* Paper towels\n* Scale\n* 4 labeled cups\n* Distilled water\n* Salt\n\nSteps\n\n1. Make 4 cups with 100 mL of water each. Add 0 g, 2.5 g, 5 g, and 10 g of salt, one amount per cup. Stir.\n2. Peel the potato and cut cores that are all the same size (about 4 cm).\n3. Dab each core dry, weigh it, and write it down.\n4. Put 1 or 2 cores in each cup, totally under the water.\n5. Wait 30 to 60 minutes.\n6. Dab them dry and weigh them again.\n7. Do the math: (final − starting) ÷ starting × 100\n8. Graph salt on the bottom and percent change on the side.",
+ "from": null,
+ "model": "gemini-3.8-flash",
+ "ms": 35587,
+ "usage": {
+  "input": 221,
+  "output": 4797,
+  "cached": 18693,
+  "written": 18693,
+  "usd": 0.042922725
+ },
+ "retried": false,
+ "first": null,
+ "problems": [
+  {
+   "level": "warn",
+   "where": "steps[1] (salt1).acts[0] (s1).args.g",
+   "msg": "2.5 g of salt is more than one heaped scoop (about 1.2 g); it is carried as one"
+  },
+  {
+   "level": "warn",
+   "where": "steps[2] (salt2).acts[0] (s2).args.g",
+   "msg": "5 g of salt is more than one heaped scoop (about 1.2 g); it is carried as one"
+  },
+  {
+   "level": "warn",
+   "where": "steps[3] (salt3).acts[0] (s3).args.g",
+   "msg": "10 g of salt is more than one heaped scoop (about 1.2 g); it is carried as one"
+  },
+  {
+   "level": "warn",
+   "where": "text.steps.salt1.detail",
+   "msg": "types a mass (0 g) the balance measures: say what to weigh and let the reading show the grams"
+  }
+ ],
+ "invented": {
+  "substances": [],
+  "rules": []
+ }
+}
