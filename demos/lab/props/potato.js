@@ -211,6 +211,9 @@ const fleshTexture = () => texCache('potato-flesh', () => {
    weight and bowing a little, and turn glassy and grey-yellow as air spaces fill and cells shrink. */
 const FRESH = lc('#f2e2b4'), LIMP = lc('#cdb988'), FIRM = lc('#f7ebc6');
 const SEG = 28, RINGS = 18;
+const SWELL = 1.6;   // the drawn change in length over the real one
+/** Linear scale of a core at tissue water `wet`, real (k 1) or drawn (k SWELL). */
+const swell = (wet = 1, k = 1) => 1 + k * (Math.cbrt(1 + 1.08 * TISSUES.potato.water * (wet - 1)) - 1);
 
 /** A cylinder of tuber flesh, as a cork borer cuts it: pale, moist, starchy; until trimmed, a disc of
  *  skin at its +x end (the end that was at the surface). length, diameter in cm (4, 0.85: a No. 4
@@ -238,8 +241,7 @@ export function makePotatoCore(mat, { length = 4, diameter = 0.85, seed = null }
     return Math.PI * (d / 2) ** 2 * len * RHO * vary;
   };
   const draw = (s) => {
-    const wet = s.water ?? 1, gain = TISSUES.potato.water * (wet - 1);
-    const sw = 1 + 1.6 * (Math.cbrt(1 + 1.08 * gain) - 1);
+    const wet = s.water ?? 1, sw = swell(wet, SWELL);
     const limp = clamp((1 - wet) / 0.35), firm = clamp((wet - 1) / 0.15);
     const L = s.length * sw, R = (s.diameter / 2) * sw, ry = R * (1 - 0.12 * limp), rz = R * (1 + 0.06 * limp), bow = 0.03 * limp * L;
     const P = side.attributes.position;
@@ -285,14 +287,16 @@ export function makePotatoCore(mat, { length = 4, diameter = 0.85, seed = null }
     },
   };
   /* A ruler laid flat on what the core rests on, behind it, its zero mark at the end face at the
-     origin (verbs.js align). value: the real length, its swelling unexaggerated (draw shows it 1.6x). */
-  const behind = (s) => -((s.diameter / 2) * (1 + 1.6 * (Math.cbrt(1 + 1.08 * TISSUES.potato.water * ((s.water ?? 1) - 1)) - 1)) + 0.08);
+     origin (verbs.js align). value: the real length; drawn: where its end sits on the ruler, the
+     swelling shown SWELL times over (exaggerated), which the reading says when the two differ. */
+  const behind = (s) => -((s.diameter / 2) * swell(s.water, SWELL) + 0.08);
   const api = {
     group: g, radius: diameter / 2, anchors,
     measures: {
       length: {
         is: 'its length, from the end face at its origin', axis: [1, 0, 0], face: [0, 1, 0], at: (s) => [0, 0, behind(s)],
-        value: (s) => s.length * Math.cbrt(1 + 1.08 * TISSUES.potato.water * ((s.water ?? 1) - 1)),
+        value: (s) => s.length * swell(s.water),
+        drawn: (s) => s.length * swell(s.water, SWELL), exaggerated: SWELL,
       },
     },
   };

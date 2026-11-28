@@ -122,8 +122,9 @@
  *                                    runLab's captions: 'default' (or ?captions=default) ignores
  *                                    every authored caption
  *     clock: { over: [t0, t1], secs }   override: a time-lapse, that stretch standing for secs real
- *                                    seconds; without, a lapse act. The card shows T.steps[id].clock
- *                                    with {m}, {ss}: real time since the rule's inputs met
+ *                                    seconds; without, a lapse act (several: the one under way). The
+ *                                    card shows T.steps[id].clock with {m}, {ss}: real time since the
+ *                                    rule's inputs met
  *     beat: index into T.why and each level's views (its phase's index); why: false for none
  *   state: { name: 'expr' }, bind: [[path, expr | [expr...]]], frame: [...]   what no prop owns,
  *                                    as expressions of t: bind runs whenever t changes ('x.setY'
@@ -139,9 +140,10 @@
  *   targets: [{ key, obj, anchor, ringShape, ring, ringAround, group }]   T.objects[key];
  *                                    group: more prop ids that click as this one (what rests on it
  *                                    already does: PARENTS). None: every prop T.objects names, its
- *                                    marker placed by interact.js. ring: 'flat' lies on what the
- *                                    prop rests on, 'vertical' is a halo round a held or hanging
- *                                    one; the target's, else its prop entry's, else the prop's own,
+ *                                    marker placed by interact.js, and every other prop but the bench
+ *                                    clickable too, under its catalog name (runLab). ring: 'flat'
+ *                                    lies on what the prop rests on, 'vertical' is a halo round a
+ *                                    held or hanging one; the target's, else its prop entry's, else the prop's own,
  *                                    else derived from whether it rests on its support (interact.js)
  *   levels: [{ key, scene, params, views, bg }]   scene: a key of `local` holding a scene module
  *                                    (scene-level.js's contract), text T.levels[key]. params:
@@ -164,7 +166,9 @@
  * layout.js: places that are clear kept, the rest in reading order; layout.at ({ id: [x, z] }) is a
  * student's own and wins. B.layout is where each went. One that waits (a lapse) and has no timer
  * or stopwatch gets a timer; either shows the card's lapse clock (measure.js timerReading), and a
- * step that only waits on the whole bench (a lapse with no obj) is clicked on it.
+ * step that only waits on the whole bench (a lapse with no obj) is clicked on it. A test tube with
+ * no size is the smallest stock tube for what it will hold (glassware.js tubeFor), and a bore with
+ * no `to` lands its core beside the specimen.
  *
  * TIME: the clock's unit is a second unless overrides say otherwise. Rules run in real seconds,
  * B.real(t): each step's runs and clicks say how many seconds a stretch of clock plays over, and a
@@ -187,9 +191,9 @@
  *
  * WEIGHING: a prop whose state has `load` (a balance) is set, at every pose, to the mass of what rests
  * on it at t: every prop whose support (where its last move or release, or its placing, left it;
- * nothing while in the hand) leads to it, each its `mass` state (or a v1 prop's mass field) plus its
- * contents by density. Its clips see the load as it was when each played (tare). B.state(t) is every
- * v2 prop's state at t, by id.
+ * nothing while in the hand) leads to it, each its `mass` state (or its mass field; a container with
+ * neither, its own glass or plastic, from its geometry) plus its contents by density. Its clips see
+ * the load as it was when each played (tare). B.state(t) is every v2 prop's state at t, by id.
  *
  * EXPRESSIONS: numbers, + - * / ( ), < > <= >= && ||, t (the clock), time (s, frame only),
  * state names, and: ramp(a, b, ease?) 0 → 1 across [a, b] (ease: inOut default, linear, in, out);
@@ -227,11 +231,12 @@
 import * as THREE from 'three';
 import * as LAB from './lab.js';
 import { PROPS as CATALOG } from './props/catalog.js';
+import { tubeFor } from './props/glassware.js';
 import { levelFromScene } from './scene-level.js';
 import { substance, liquidML, layerColor, scoopOf } from './substances.js';
 import { alignPose, fillTable, round, lapseSecs, timerReading, derivedDp } from './measure.js';
 import { reactor } from './rules.js';
-import { defaultCaptions } from './captions.js';
+import { defaultCaptions, catalogName } from './captions.js';
 import { layout, land, benchItems, withTimer, TIMERS, BENCH } from './layout.js';
 import { realClock, putBack } from './ledger.js';
 
@@ -462,9 +467,13 @@ export function buildBench(spec, mat, root, local = {}) {
     return textName(d) || (c ? labelOf(c) : '');
   };
   const holdsOwn = (p) => isBox(p) && Object.values(p.state.contents).some((v) => v > 0);
+  /* A generated lab's test tube with no size is the smallest stock tube (glassware.js tubeFor) for
+     the most liquid it could hold: what it starts with plus every measured pour and transfer in. */
+  const inflow = (id) => spec.steps.flatMap((s) => s.acts || []).reduce((v, a) => v + ((a.verb === 'pour' || a.verb === 'transfer') && idOf(a.into) === id && typeof a.mL === 'number' ? a.mL : 0), 0);
   for (const d of spec.props) {
     const make = makerOf(d.prop, local);
     const opts = resolveOpts(d.opts || {});
+    if (spec.layout && d.prop === 'tube' && !local.tube && ['od', 'r', 'h'].every((k) => opts[k] == null)) Object.assign(opts, tubeFor(liquidML(d.contents || {}) + inflow(d.id)));
     const own = opts.label != null || (spec.layout && ['title', 'line', 'sub'].some((k) => opts[k] != null));
     if (!own) { const l = labelFor(d); if (l !== undefined) opts.label = l; }
     let p = local[d.prop] ? make(mat, { root, props, point, opts }) : make(mat, opts);
@@ -640,7 +649,8 @@ export function buildBench(spec, mat, root, local = {}) {
   const spans = [];   // each step's [s0, s1]
   const touched = [];   // each step's prop ids, the ones its acts move, fill or empty
   const clickEnds = [];   // each step's clicks from its acts (`times`): the clock each click runs to, or null
-  const lapseOf = [];   // each step's lapse act: { rec, over, secs, since }, or null
+  const lapseOf = [];   // each step's first lapse act: { rec, over, secs, since }, or null
+  const lapsesOf = [];  // each step's lapse acts, in clock order
   const readsOf = [];   // each step's read acts, which Watch frames close
   const named = [];   // each step's own acts by name, which its captions read first
   const eventsOf = (p) => { if (!events.has(p)) events.set(p, []); return events.get(p); };
@@ -851,16 +861,23 @@ export function buildBench(spec, mat, root, local = {}) {
   const restsIn = (q, t0) => { const l = landings.filter((x) => x.q === q && x.t1 <= t0 + 1e-9).pop(); return l && !(l.until != null && l.until <= t0) ? l : null; };
 
   let clock = 0;
+  /* An act repeating one earlier in its step, or in the steps before it in the same phase (the
+     second of six cores weighed, one core per step or all in one), plays faster each time, down to
+     a floor: the first shows how, the rest keep the procedure moving. An act's own len is kept, and
+     a read is not paced: it is the beat Watch frames the reading for (readHold). */
+  const seen = new Map();
+  const phaseOf = (id) => (spec.phases || []).findIndex((p) => p.steps.includes(id));
+  let lastPhase = -1;
   for (const s of spec.steps) {
     const s0 = clock, given = stepEnd(s);
-    let prev = null, end = s0, timed = null, lapsed = null;
+    const ph = phaseOf(s.id);
+    if (ph < 0 || ph !== lastPhase) seen.clear();
+    lastPhase = ph;
+    let prev = null, end = s0, timed = null;
+    const lapsed = [];   // the step's lapses: the first is the wait Watch holds on, the card shows the one under way
     const ids = new Set(), mine = {};
-    /* An act repeating one earlier in its step (the same verb on the same kind of prop: the
-       second of six cores weighed) plays faster each time, down to a floor: the first shows how,
-       the rest keep the procedure moving. An act's own len is kept. */
-    const seen = new Map();
     const paceOf = (a) => {
-      if (a.len != null || a.verb === 'lapse') return 1;
+      if (a.len != null || a.verb === 'lapse' || a.verb === 'read') return 1;
       const kind = (spec.props.find((d) => d.id === (typeof a.obj === 'string' ? a.obj : null)) || {}).prop;
       const key = `${a.verb}:${kind}`, n = seen.get(key) || 0;
       seen.set(key, n + 1);
@@ -889,6 +906,13 @@ export function buildBench(spec, mat, root, local = {}) {
         ? flows2.filter((f) => f.into === objOf(idOf(rest.from)) && f.rec.t0 >= s0).pop() : null;
       if (fill) t0 = lerp(fill.start, fill.end, 0.25);
       const self = rest.obj ? objOf(rest.obj) : null;
+      /* A generated lab's bore with no `to` pushes its core out beside the specimen, landing clear of
+         the cores already there, and that is where a put-back returns it. */
+      if (verb === 'bore' && spec.layout && rest.core && rest.to == null && rest.into) {
+        const b = bornBox.get(objOf(idOf(rest.into)));
+        rest.to = [b.max.x + 3.5, 0, (b.min.z + b.max.z) / 2];
+        homeOf.set(rest.core, rest.to);
+      }
       let live = false;
       const asPoint = (k, v) => {
         const at = () => (POSES.includes(k) && turnOf(v) ? { pos: point(v, self), quat: turnOf(v) } : point(v, self));
@@ -1045,7 +1069,7 @@ export function buildBench(spec, mat, root, local = {}) {
         Object.defineProperty(L, 'secs', { get: () => (rest.secs != null ? rest.secs : done().left) });
         Object.defineProperty(L, 'since', { get: () => done().since });
         lapses.push(L);
-        lapsed ??= L;   // the card's clock: the step's first lapse, the one that stands for the wait
+        lapsed.push(L);
       }
       if (landed) landings.push({ q: lander, on: landed.frame, rect: landed.rect, rim: landed.rim, t1, until: null });
       if (a.times) timed = { rec, n: a.times };
@@ -1057,7 +1081,8 @@ export function buildBench(spec, mat, root, local = {}) {
     const s1 = given ?? end;
     spans.push([s0, s1]);
     touched.push([...ids]);
-    lapseOf.push(lapsed);
+    lapseOf.push(lapsed[0] || null);
+    lapsesOf.push(lapsed);
     readsOf[spans.length - 1] ??= [];
     named.push(mine);
     clickEnds.push(timed && !s.clicks && !s.run ? Array.from({ length: timed.n }, (_, j) => (j === timed.n - 1 ? s1 : lerp(timed.rec.t0, timed.rec.t1, (j + 1) / timed.n))) : null);
@@ -1146,8 +1171,26 @@ export function buildBench(spec, mat, root, local = {}) {
     return t >= last.rec.t1 ? last.on : null;
   };
   const restsOn = (q, host, t) => { for (let s = supportAt(q, t), n = 0; s && n < 32; s = supportAt(s, t), n++) if (s === host) return true; return false; };
+  /* A container with no mass of its own weighs its wall: the inner profile's area (else a cylinder
+     its own size, base and side), times its thickness (the maker's wall, else a typical one) and the
+     density of what its meshes are made of (materials.js userData.solid). A 50 mL beaker comes to
+     about 35 g, a 16 x 150 tube 14 g, a zip bag 1 g. */
+  const SOLIDS = { glass: { rho: 2.23, wall: 0.15 }, plastic: { rho: 1.05, wall: 0.04 } };
+  const shells = new Map();
+  const shellOf = (q) => {
+    if (shells.has(q)) return shells.get(q);
+    let solid = null;
+    q.group.traverse((o) => { const k = o.isMesh && o.material?.userData?.solid; if (k && solid !== 'glass') solid = k; });
+    const S = SOLIDS[solid || 'plastic'], film = q.behaviours?.includes('inflates');
+    let area;
+    if (q.profile?.length > 1) area = q.profile.reduce((a, [r, y], i) => (i ? a + Math.PI * (r + q.profile[i - 1][0]) * Math.hypot(r - q.profile[i - 1][0], y - q.profile[i - 1][1]) : a), 0);
+    else { const sz = boxIn(q.group).getSize(new THREE.Vector3()), R = (sz.x + sz.z) / 4; area = Math.PI * R * R + 2 * Math.PI * R * sz.y; }
+    const g = area * (film ? 0.006 : typeof q.wall === 'number' ? q.wall : S.wall) * S.rho;
+    shells.set(q, g);
+    return g;
+  };
   const massIn = (q, st) => {
-    let g = (st && st.mass != null ? st.mass : q.mass) || 0;
+    let g = (st && st.mass != null ? st.mass : q.mass ?? (isBox(q) ? shellOf(q) : 0)) || 0;
     for (const [k, v] of Object.entries((st && st.contents) || {})) { const s = substance(k); if (v > 0 && s.phase !== 'solute') g += v * s.density; }
     return g;
   };
@@ -1262,7 +1305,7 @@ export function buildBench(spec, mat, root, local = {}) {
   let posedAt = NaN;
   /* The bench's timer or stopwatch reads the card's clock: the last lapse begun by t, running
      across it, holding its last reading until the next, 0 before any. Replayed from t, never kept. */
-  const clocks = lapseOf.filter(Boolean);
+  const clocks = lapsesOf.flat();
   const timers = spec.props.filter((d) => TIMERS.includes(d.prop)).map((d) => props[d.id]);
   const timerAt = (t) => timerReading(clocks, t);
   const showTimers = (t) => {
@@ -1340,7 +1383,8 @@ export function buildBench(spec, mat, root, local = {}) {
   if (aligned.length) pose(0);
 
   /** A read act's value at its end: an instrument's own display, or what an aligned ruler shows of
-   *  the measured prop's state, to the ruler's millimetre. { value, unit, dp, of, what, al } */
+   *  the measured prop's state, to the ruler's millimetre. { value, unit, dp, of, what, al }, and
+   *  for a measure drawn exaggerated, drawn (where its end sits on the scale) and exaggerated (by how much) */
   const readings = new Map();
   const readingOf = (r) => {
     if (readings.has(r)) return readings.get(r);
@@ -1348,8 +1392,10 @@ export function buildBench(spec, mat, root, local = {}) {
     let out;
     if (p.reads) out = { value: p.reads.value(S.get(p) || p.state || {}), unit: p.reads.unit, dp: p.reads.dp ?? 1, of: r.act.obj, what: null, al: null };
     else {
-      const al = recs.filter((x) => x.al && x.al.tool === p && x.t1 <= r.t0 + 1e-9).pop().al;
-      out = { value: round(al.m.value(S.get(al.target) || al.target.state, al.target), 1), unit: p.scale.unit || 'cm', dp: 1, of: idOfProp(al.target), what: al.what, al };
+      const al = recs.filter((x) => x.al && x.al.tool === p && x.t1 <= r.t0 + 1e-9).pop().al, st = S.get(al.target) || al.target.state;
+      out = { value: round(al.m.value(st, al.target), 1), unit: p.scale.unit || 'cm', dp: 1, of: idOfProp(al.target), what: al.what, al };
+      // a measure drawn exaggerated (a swollen core): where the drawn end sits on the scale, and by how much
+      if (al.m.drawn) Object.assign(out, { drawn: round(al.m.drawn(st, al.target), 1), exaggerated: al.m.exaggerated });
     }
     readings.set(r, out);
     return out;
@@ -1359,7 +1405,10 @@ export function buildBench(spec, mat, root, local = {}) {
     const R = readingOf(r), keep = posedAt;
     pose(r.t1);
     let out;
-    if (R.al) out = { center: R.al.zero.clone().addScaledVector(R.al.axis, R.value / 2), radius: Math.max(2.5, R.value / 2 + 1.5) };
+    if (R.al) {   // the measured stretch of ruler and the whole prop it measures (a tube's rim with its foam)
+      const b = boxIn(R.al.target.group, root).expandByPoint(R.al.zero).expandByPoint(R.al.zero.clone().addScaledVector(R.al.axis, R.drawn ?? R.value));
+      out = { center: b.getCenter(new THREE.Vector3()), radius: Math.max(1.5, b.getSize(new THREE.Vector3()).length() / 2 + 0.5) };
+    }
     else {
       const p = objOf(r.act.obj), a = p.reads.at && p.anchors[p.reads.at];
       space(p).updateWorldMatrix(true, true);
@@ -1384,7 +1433,7 @@ export function buildBench(spec, mat, root, local = {}) {
   /** fn compiled by compile(), at the last pose and frame */
   const value = (fn) => fn(env);
   return {
-    pose, tick, props, point, q: env.q, value, acts: byName, recs, volumes, spans, real, frameOf, clickEnds, lapseOf, readsOf, touched, named,
+    pose, tick, props, point, q: env.q, value, acts: byName, recs, volumes, spans, real, frameOf, clickEnds, lapseOf, lapsesOf, readsOf, touched, named,
     reading: readingOf, readFrame, table: tableAt,
     contents: (t) => Object.fromEntries([...contentsAt(t)].map(([p, c]) => [Object.keys(props).find((k) => props[k] === p), c])),
     // each rule under way: where, from when (clock), and how far through at t (or when poured out)
@@ -1400,14 +1449,14 @@ export function buildBench(spec, mat, root, local = {}) {
 /** The lab's data table (spec `table`), as a panel on the right like the hand-built labs' (egg's
  *  masses): rows the records name, columns as declared, each cell filled once Watch or the student
  *  reaches its record. Words: a column's label ('@table.key' reads the text) else T.table[id], a
- *  row's T.objects name, the title T.table.title. */
-function dataPanel(table) {
+ *  row's T.objects name else its catalog name, numbered ('Potato core 1'), the title T.table.title. */
+function dataPanel(table, spec) {
   const el = document.createElement('section');
   el.className = 'panel lab-data';
   document.getElementById('app').appendChild(el);
   const TT = T.table || {};
   const word = (c) => { const l = c.label ?? TT[c.id] ?? c.id; return typeof l === 'string' && l[0] === '@' ? textAt(l.slice(1)) ?? c.id : l; };
-  const rowName = (id) => (T.objects && T.objects[id] && (T.objects[id].short || T.objects[id].name)) || id;
+  const rowName = (id) => (T.objects && T.objects[id] && (T.objects[id].short || T.objects[id].name)) || catalogName(spec, CATALOG, id);
   let key = '';
   return {
     insets(r, w) { if (w > 820 && el.offsetWidth) r.right = Math.max(r.right, el.offsetWidth + 24); return r; },
@@ -1433,7 +1482,7 @@ export function runLab(spec, { local = {}, captions = new URLSearchParams(locati
   spec = withTimer(spec);
   const $ = (s) => document.querySelector(s);
   const views = Object.fromEntries(Object.entries(spec.views).map(([k, v]) => [k, { t: vec(v.t), p: vec(v.p) }]));
-  const data = spec.table ? dataPanel(spec.table) : null;
+  const data = spec.table ? dataPanel(spec.table, spec) : null;
   const stage = createStage({ canvas: $('#scene'), views, controls: spec.controls, insets: (w, h) => (data ? data.insets(chromeInsets(w, h), w) : chromeInsets(w, h)) });
   const mat = createMaterials(stage);
   // a step's beat (its why, its levels' view) is its phase's index unless it says
@@ -1448,6 +1497,9 @@ export function runLab(spec, { local = {}, captions = new URLSearchParams(locati
   const clock = spec.props.find((d) => TIMERS.includes(d.prop))?.id;
   const waitsOnly = (d) => !(d.acts || []).map(subjectOf).some((id) => targetKeys.has(id)) && (d.acts || []).some((a) => a.verb === 'lapse' && a.obj == null);
   if (!spec.targets && clock && !targetKeys.has(clock) && spec.steps.some(waitsOnly)) { targetDefs.push({ key: clock }); targetKeys.add(clock); }
+  /* Every other prop answers clicks too, under its catalog name, so a tile or towel no text names
+     still passes a click on to the sample it holds (interact.js heldTarget). Not the bench itself. */
+  const pickDefs = spec.targets ? [] : spec.props.filter((d) => !targetKeys.has(d.id) && d.prop !== 'bench').map((d) => ({ key: d.id }));
 
   let S = { t: 0, clicks: {} };
   let root = null, B = null, lesson, ix, follow;
@@ -1472,8 +1524,8 @@ export function runLab(spec, { local = {}, captions = new URLSearchParams(locati
     stage.scene.add(root);
     S = { t: 0, clicks: {} };
     B = buildBench(spec, mat, root, local);
-    for (const d of targetDefs) {
-      const info = { ...(T.objects?.[d.key] || { name: CATALOG.find((c) => c.key === spec.props.find((p) => p.id === d.key)?.prop)?.name || d.key }) };
+    for (const d of [...targetDefs, ...pickDefs]) {
+      const info = { ...(T.objects?.[d.key] || { name: catalogName(spec, CATALOG, d.key) }) };
       if (d.anchor) info.anchor = vec(d.anchor);
       const ring = d.ring || spec.props.find((p) => p.id === (d.obj || d.key))?.ring;   // the scene's word, over the prop's own and the derived
       if (ring) info.ring = ring;
@@ -1608,8 +1660,14 @@ export function runLab(spec, { local = {}, captions = new URLSearchParams(locati
       // a step with no run plays its acts at their own seconds, holding close on a lapse
       s.run = () => runList(d.run || (B.lapseOf[i] ? lapseHold(i) : readHold(i) || [{ to: B.spans[i][1], dur: B.spans[i][1] - B.spans[i][0] }]));
     }
-    // the card's clock: a typed time-lapse, or the step's lapse act standing for what the rules need
-    const lapse = () => (d.clock ? { over: d.clock.over, secs: d.clock.secs, since: 0 } : B && B.lapseOf[i]);
+    // the card's clock: a typed time-lapse, or the step's lapse under way at t (the last begun; a tie keeps the first)
+    const lapse = () => {
+      if (d.clock) return { over: d.clock.over, secs: d.clock.secs, since: 0 };
+      if (!B) return null;
+      let L = B.lapseOf[i];
+      for (const x of B.lapsesOf[i]) if (x.over[0] <= S.t && x.over[0] > L.over[0]) L = x;
+      return L;
+    };
     if (d.clock || (d.acts || []).some((a) => a.verb === 'lapse')) {
       s.clock = () => {
         const L = lapse();

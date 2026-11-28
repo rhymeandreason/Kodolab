@@ -237,7 +237,8 @@ export function createInteraction(stage, { targets = () => [], busy = () => fals
   /* Hit box: an invisible box (never drawn, still raycast) in the group's own space,
    * widened to min cm along any thin axis. It moves and rotates with the group. A prop with
    * nothing visible when registered (a core before its bore) is measured again at the first pick
-   * that finds it shown. */
+   * that finds it shown, and a padded one at every pick, so a prop that changes size (a core
+   * swelling, a bag puffing) keeps a box that fits it. */
   const hitMat = new THREE.MeshBasicMaterial({ visible: false });
   const hb = new THREE.Box3(), hbTmp = new THREE.Box3(), toLocal = new THREE.Matrix4();
   const unpadded = new Map();   // group → its min, for one that had nothing visible to measure
@@ -253,18 +254,25 @@ export function createInteraction(stage, { targets = () => [], busy = () => fals
     if (hb.isEmpty()) { unpadded.set(group, min); return; }
     unpadded.delete(group);
     const size = hb.getSize(new THREE.Vector3());
-    if (Math.min(size.x, size.y, size.z) >= min) return;
-    const proxy = new THREE.Mesh(new THREE.BoxGeometry(Math.max(size.x, min), Math.max(size.y, min), Math.max(size.z, min)), hitMat);
+    let proxy = padded.get(group);
+    if (Math.min(size.x, size.y, size.z) >= min) { if (proxy) { group.remove(proxy); padded.delete(group); } return; }
+    const dims = [Math.max(size.x, min), Math.max(size.y, min), Math.max(size.z, min)], key = dims.map((d) => d.toFixed(3)).join();
+    if (!proxy) {
+      proxy = new THREE.Mesh(undefined, hitMat);
+      proxy.userData.hitProxy = true; proxy.userData.noHL = true;
+      proxy.castShadow = proxy.receiveShadow = false;
+      group.add(proxy);
+      padded.set(group, proxy);
+    }
+    if (proxy.userData.dims !== key) { proxy.geometry.dispose(); proxy.geometry = new THREE.BoxGeometry(...dims); proxy.userData.dims = key; }
     hb.getCenter(proxy.position);
-    proxy.userData.hitProxy = true; proxy.userData.noHL = true;
-    proxy.castShadow = proxy.receiveShadow = false;
-    group.add(proxy);
   }
+  const padded = new Map();   // group → its hit box
 
   function clear() {
     Object.keys(lifts).forEach((k) => { delete lifts[k]; delete riders[k]; }); // the old groups are being thrown away
     objects = {};
-    unpadded.clear();
+    unpadded.clear(); padded.clear();
     hoverKey = null;
     Object.keys(markerEls).forEach((k) => { markerEls[k].remove(); delete markerEls[k]; });
     Object.keys(rings).forEach(dropRing); halo.draw([]);
@@ -297,6 +305,7 @@ export function createInteraction(stage, { targets = () => [], busy = () => fals
     ndc.set(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1);
     raycaster.setFromCamera(ndc, camera);
     for (const [g, min] of unpadded) if (isShown(g)) padHits(g, min);
+    for (const o of Object.values(objects)) for (const g of o.groups) if (padded.has(g) && isShown(g)) padHits(g, o.minHit);
     const list = [];
     Object.values(objects).forEach((o) => o.groups.forEach((g) => list.push(g)));
     /* A hit box (padHits) answers for its prop, unless the same ray strikes a smaller prop's own
