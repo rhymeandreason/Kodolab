@@ -1,0 +1,55 @@
+/* Measuring, with no THREE, so lab/check-lab.mjs asserts it as spec.js runs it: where a scale tool
+ * lies when it is lined up with what it measures (verbs.js align), and a lab's data table (spec
+ * `table`) filled from its record acts, derived columns computed, never typed.
+ *
+ *   alignPose(M, measure, state, api, scale)   → { pos: [x,y,z], R: 3x3 row-major }, the tool's
+ *       world pose: its scale.zero on the measure's zero point, its scale.axis along the measure's
+ *       axis, its printed face (scale.face) the way the measure's face looks. M: the measured prop's
+ *       matrixWorld (column-major, 16); measure: one of its `measures` (props/behaviours.js)
+ *   CALCS.percent(a, b) · difference · ratio      a derived column from its two `from` columns
+ *   fillTable(table, records)                     { row: { column: value } } from [{ row, column,
+ *       value }] in clock order, a later record over an earlier, derived columns added
+ *   round(v, dp) */
+
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const norm = (a) => { const l = Math.hypot(...a) || 1; return a.map((x) => x / l); };
+const point = (M, p) => [0, 1, 2].map((i) => M[i] * p[0] + M[4 + i] * p[1] + M[8 + i] * p[2] + M[12 + i]);
+const dir = (M, v) => norm([0, 1, 2].map((i) => M[i] * v[0] + M[4 + i] * v[1] + M[8 + i] * v[2]));
+/** An orthonormal frame [axis, face, edge] from an axis and a face direction (made square to it). */
+const frame = (axis, face) => {
+  const a = norm(axis), f0 = norm(face), d = dot(f0, a), f = norm(f0.map((x, i) => x - a[i] * d));
+  return [a, f, cross(a, f)];
+};
+
+export function alignPose(M, measure, state, api, scale) {
+  const P = point(M, measure.at(state, api));
+  const [A, F, E] = frame(dir(M, measure.axis), dir(M, measure.face));
+  const [a, f, e] = frame(scale.axis, scale.face);
+  // R takes the tool's frame onto the target's: R = [A F E] [a f e]^T
+  const R = [0, 1, 2].map((r) => [0, 1, 2].map((c) => A[r] * a[c] + F[r] * f[c] + E[r] * e[c]));
+  const z = Array.isArray(scale.zero) ? scale.zero : [scale.zero.x, scale.zero.y, scale.zero.z];
+  const pos = [0, 1, 2].map((r) => P[r] - dot(R[r], z));
+  return { pos, R, zero: P, axis: A };
+}
+
+export const CALCS = {
+  percent: (a, b) => ((b - a) / a) * 100,
+  difference: (a, b) => b - a,
+  ratio: (a, b) => b / a,
+};
+
+export const round = (v, dp) => Math.round(v * 10 ** dp) / 10 ** dp;
+
+export function fillTable(table, records) {
+  const out = {};
+  for (const r of records) (out[r.row] ??= {})[r.column] = r.value;
+  for (const row of Object.values(out)) {
+    for (const c of table.columns || []) {
+      if (!c.calc) continue;
+      const [x, y] = (c.from || []).map((k) => row[k]);
+      if (x != null && y != null && Number.isFinite(x) && Number.isFinite(y) && !(c.calc !== 'difference' && x === 0)) row[c.id] = CALCS[c.calc](x, y);
+    }
+  }
+  return out;
+}

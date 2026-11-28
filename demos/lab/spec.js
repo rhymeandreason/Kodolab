@@ -27,8 +27,9 @@
  *                                    (anchors.center). seat: 'id.anchor', resting on that anchor
  *                                    and turned as that prop is. contents: { substance: amount }
  *                                    a container starts with (lab/substances.js; mL, µg for a
- *                                    solute). of: a container whose rule product this prop shows
- *                                    (the DNA precipitate of the tube). A v1 prop (no behaviours):
+ *                                    solute; none: what its maker filled it with, a jar's powder).
+ *                                    of: a container whose rule product this prop shows (the DNA
+ *                                    precipitate of the tube). A v1 prop (no behaviours):
  *                                    mL, what its liquid starts with; layers: { name: [color,
  *                                    opacity] } on a prop with addLayer, read as id.layers.name.
  *                                    ring: 'flat' | 'vertical', its highlight's plane (below)
@@ -51,7 +52,15 @@
  *                                    until then), to: where the core is pushed out, lying along its
  *                                    +x, resting on what `to` names; at, depth optional (the
  *                                    specimen's next site and its depth); cut: obj a blade, into the
- *                                    piece, length: cm from the piece's origin it is trimmed to; play: clip, a
+ *                                    piece, length: cm from the piece's origin it is trimmed to; align: obj a
+ *                                    ruler (scale), to: the prop it is laid against, what: which of its
+ *                                    measures (default the first), the ruler's end pose worked out from that
+ *                                    prop's pose and state at the act's end; scoop: obj a scoop, from: a
+ *                                    container holding a powder, into: a container, g: grams, moved in the
+ *                                    contents ledger as the bowl rolls over; read: obj an instrument with
+ *                                    reads, or a ruler an align laid down, a beat Watch frames close, its
+ *                                    value taken at the act's end (B.reading); record: obj the row, column:
+ *                                    the table's, the last reading before it; play: clip, a
  *                                    clip of obj's, and that clip's options, n: 6; times: k makes the
  *                                    step k clicks, the clip's presses n times k; lapse: a
  *                                    time-lapse on obj, as long as the rules running in it still
@@ -97,7 +106,8 @@
  *     run: [{ to, dur } | { focus, dur }]   override: clock to `to` over dur s; or, outside a
  *                                    replay, hold Watch's camera on a close-up. With no run or
  *                                    clicks a step plays its acts at their own seconds, and a step
- *                                    with a lapse holds Watch close on the lapse's container
+ *                                    with a lapse holds Watch close on the lapse's container, one with
+ *                                    reads on each display or measured stretch of ruler (B.readFrame)
  *     clicks: [[to, dur], ...]       override: a step clicked several times, one segment each;
  *                                    without, an act's `times`. T.steps[id].hintMore ({n}, {total})
  *                                    is its hint after the first
@@ -119,6 +129,11 @@
  *                                    vector); frame every frame, after bind: [path, exprs] as bind,
  *                                    or { turn: id, axis, by }, turning it by `by` rad
  *   phases: [{ key, steps: [ids] }]  T.phases[key]
+ *   table: { rows, columns: [{ id, label, unit, from, calc }] }   the data table its record acts fill,
+ *                                    shown as a panel (dataPanel): rows prop ids (default: as records name
+ *                                    them); label '@text.path', else T.table[id]; from: [a, b] and calc
+ *                                    ('percent', 'difference', 'ratio'), a derived column (lab/measure.js).
+ *                                    B.table(t) is what it shows at t
  *   targets: [{ key, obj, anchor, ringShape, ring, ringAround, group }]   T.objects[key];
  *                                    group: more prop ids that click as this one (what rests on it
  *                                    already does: PARENTS). None: every prop T.objects names, its
@@ -204,7 +219,8 @@ import * as THREE from 'three';
 import * as LAB from './lab.js';
 import { PROPS as CATALOG } from './props/catalog.js';
 import { levelFromScene } from './scene-level.js';
-import { substance, liquidML, layerColor } from './substances.js';
+import { substance, liquidML, layerColor, scoopOf } from './substances.js';
+import { alignPose, fillTable, round } from './measure.js';
 import { reactor } from './rules.js';
 import { defaultCaptions } from './captions.js';
 
@@ -214,11 +230,13 @@ const { clamp, lerp, ph, win, Ease, anim, newSession, disposeTree, toast, isInst
 
 // verbs whose options are all points, vectors and numbers; drops and pipette nest theirs
 const VERBS = { pour: LAB.pour, move: LAB.move, spin: LAB.spin, transfer: LAB.transfer, attach: LAB.attach, release: LAB.release, discard: LAB.discard, lid: LAB.lid, stir: LAB.stir, dip: LAB.dip, play: LAB.play, bore: LAB.bore, cut: LAB.cut,
+  align: LAB.align, scoop: LAB.scoop, read: LAB.read, record: LAB.record,
   lapse: (obj, { dur } = {}) => LAB.lapse(0, dur ?? undefined) };   // how much real time it stands for is the rules' call (below)
-const ROLES = { pour: ['obj', 'into'], move: ['obj', 'to'], transfer: ['from', 'into'], attach: ['obj', 'to'], bore: ['obj', 'into'], cut: ['obj', 'into'] };   // a verb's positional arguments; the rest take obj alone
-const ON_TWO = ['release', 'bore', 'cut'];     // verbs built on the whole bench as the acts before them leave it at their start
+const ROLES = { pour: ['obj', 'into'], move: ['obj', 'to'], transfer: ['from', 'into'], attach: ['obj', 'to'], bore: ['obj', 'into'], cut: ['obj', 'into'], align: ['obj', 'to'], scoop: ['obj', 'from', 'into'] };   // a verb's positional arguments; the rest take obj alone
+const ON_TWO = ['release', 'bore', 'cut', 'scoop'];   // verbs built on the whole bench as the acts before them leave it at their start
 const PROP_OPTS = ['core'];                   // option keys that name a prop
-const LOOSE = ['transfer', 'lapse'];          // verbs that carry no prop
+const LOOSE = ['transfer', 'lapse', 'record'];   // verbs that carry no prop
+const PROP_ROLES = ['align', 'scoop'];        // verbs whose roles are all prop ids
 const LIQUID_ROLES = ['into', 'from'];        // read as a liquid: 'id' or 'id.layer'
 const TIMING = ['span', 'start', 'after', 'delay', 'len', 'with', 'times'];
 const POSES = ['to', 'home'];                 // option keys read as a point, turned by ry / rot
@@ -380,7 +398,7 @@ export function buildBench(spec, mat, root, local = {}) {
       p.group = g;
     }
     if (d.layers) { p.layers = {}; for (const [k, [c, o]] of Object.entries(d.layers)) p.layers[k] = p.addLayer(linHex(c), o); }
-    if (isBox(p)) init.set(p, { ...(d.contents || (d.mL != null ? { [d.substance || 'water']: d.mL } : {})) });
+    if (isBox(p)) init.set(p, { ...(d.contents || (d.mL != null ? { [d.substance || 'water']: d.mL } : p.state.contents)) });   // none given: what its maker filled it with (a jar's powder)
     else if (d.mL != null) starts.set(p.liquid, d.mL);
     if (d.of) showsOf.set(p, d.of);
     if (d.seat) {
@@ -545,6 +563,7 @@ export function buildBench(spec, mat, root, local = {}) {
   const touched = [];   // each step's prop ids, the ones its acts move, fill or empty
   const clickEnds = [];   // each step's clicks from its acts (`times`): the clock each click runs to, or null
   const lapseOf = [];   // each step's lapse act: { rec, over, secs, since }, or null
+  const readsOf = [];   // each step's read acts, which Watch frames close
   const named = [];   // each step's own acts by name, which its captions read first
   const eventsOf = (p) => { if (!events.has(p)) events.set(p, []); return events.get(p); };
   /* What a prop carried to `ref` ends up resting on or in: the prop the point names, if it holds
@@ -601,6 +620,51 @@ export function buildBench(spec, mat, root, local = {}) {
     const tos = s.clicks ? s.clicks.map((c) => c[0]) : (s.run || []).filter((r) => r.to != null).map((r) => r.to);
     return tos.length ? tos[tos.length - 1] : null;
   };
+  /* Measuring acts, checked as they are built. align: the measure it lays the tool along (its end
+     pose is worked out once the bench is built, below); scoop: what it takes, from the source's
+     contents as it starts; read: something with a display, or a ruler an align laid down; record:
+     a reading before it and a column of the table. Pops align's target off pos. */
+  const table = spec.table || null;
+  function measure(verb, rest, pos, opts, t0) {
+    if (verb === 'align') {
+      const target = pos.pop(), tool = pos[0], what = rest.what ?? Object.keys(target.measures || {})[0], m = target.measures?.[what];
+      if (!LAB.can(tool, 'scale')) throw new Error(`spec: align '${rest.obj}': not a scale tool (a ruler)`);
+      if (!m) throw new Error(`spec: align to '${rest.to}': it offers no measure${rest.what ? ` '${rest.what}'` : ''} (${Object.keys(target.measures || {}).join(', ') || 'none'})`);
+      const al = { target, tool, what, m, end: null };
+      opts.to = () => al.end;
+      return { al };
+    }
+    if (verb === 'scoop') {
+      const [tool, src, dst] = pos;
+      if (!LAB.can(tool, 'scoops')) throw new Error(`spec: scoop '${rest.obj}': not a scoop`);
+      if (!(rest.g > 0)) throw new Error('spec: scoop needs g, the grams it carries');
+      const moves = isBox(src) ? scoopOf(contentsAt(t0).get(src), rest.g) : {};
+      const [key, mL] = Object.entries(moves)[0] || [];
+      if (!key) throw new Error(`spec: scoop from '${rest.from}', which holds no powder then`);
+      if (!isBox(dst)) throw new Error(`spec: scoop into '${rest.into}', which is not a container`);
+      Object.assign(opts, { fill: clamp(mL / tool.capacity, 0.35, 1), color: linHex(substance(key).color) });
+      return { scoop: { from: src, into: dst, moves } };
+    }
+    if (verb === 'read') {
+      const p = pos[0];
+      if (!p.reads && !recs.some((r) => r.al && r.al.tool === p)) throw new Error(`spec: read '${rest.obj}': it has no display, and no align before it laid it against anything`);
+      return null;
+    }
+    if (verb === 'record') {
+      const read = recs.filter((r) => r.verb === 'read' && r.t1 <= t0 + 1e-9).pop();
+      if (!read) throw new Error(`spec: record '${rest.obj}' before any read`);
+      const col = table && (table.columns || []).find((c) => c.id === rest.column);
+      if (!col || col.calc) throw new Error(`spec: record into '${rest.column}': ${!table ? 'the spec has no table' : col ? 'a derived column fills itself' : 'no such column'}`);
+      return { reads: read };
+    }
+    return null;
+  }
+  /** A scoop as a flow: its load leaves the bowl, at a steady rate, as it rolls over. */
+  const scoopFlow = (rec) => {
+    const [u0, u1] = rec.v.powder.over, raw = (t) => clamp((rec.u(t) - u0) / (u1 - u0));
+    const f = { from: rec.scoop.from, into: rec.scoop.into, moves: rec.scoop.moves, rec, raw, k: raw };
+    return Object.defineProperties(f, { start: { get: () => lerp(rec.t0, rec.t1, u0) }, end: { get: () => lerp(rec.t0, rec.t1, u1) } });
+  };
   let clock = 0;
   for (const s of spec.steps) {
     const s0 = clock, given = stepEnd(s);
@@ -612,7 +676,7 @@ export function buildBench(spec, mat, root, local = {}) {
       const ref = (nm) => { const r = byName[nm]; if (!r) throw new Error(`spec: no earlier act '${nm}'`); return r; };
       let t0 = a.span ? a.span[0] : a.with ? ref(a.with).t0 : (a.start != null ? s0 + a.start : a.after ? ref(a.after).t1 : prev ? prev.t1 : s0) + (a.delay || 0);
       const roles = ROLES[verb] || ['obj'];
-      for (const r of [...roles, 'to', ...PROP_OPTS]) { const id = idOf(rest[r]); if (id && props[id]) ids.add(id); }
+      if (verb !== 'record') for (const r of [...roles, 'to', ...PROP_OPTS]) { const id = idOf(rest[r]); if (id && props[id]) ids.add(id); }
       /* A transfer out of a vessel this step fills runs as it fills, unless the act times itself:
          from a quarter of the way into the fill (the filter wets first) to past its end. */
       const fill = verb === 'transfer' && !TIMING.some((k) => a[k] != null) && rest.from
@@ -626,6 +690,7 @@ export function buildBench(spec, mat, root, local = {}) {
         return at();
       };
       const pos = roles.map((r) => {
+        if (PROP_ROLES.includes(verb)) return objOf(rest[r]);
         if (verb === 'attach' && r === 'to') return null;
         if (LIQUID_ROLES.includes(r)) return vessel(rest[r]);
         return POSES.includes(r) || POINTS.includes(r) ? asPoint(r, rest[r]) : objOf(rest[r]);
@@ -672,7 +737,8 @@ export function buildBench(spec, mat, root, local = {}) {
       const g = LOOSE.includes(verb) ? null : pos[0].group;
       const prior = g ? chains.get(g) || [] : [];
       prior.forEach((r) => r.v.pose(1));
-      if (verb === 'move' || verb === 'bore' || verb === 'cut') opts.carry = root;   // in the hand while it moves
+      if (['move', 'bore', 'cut', 'align', 'scoop'].includes(verb)) opts.carry = root;   // in the hand while it moves
+      const measuring = measure(verb, rest, pos, opts, t0);
       if (verb === 'release') opts.into = rest.onto ? objOf(rest.onto).group : root;
       if (verb === 'bore') { const h = hostOf(rest.to); opts.onto = h ? h.group : root; }   // what the core is pushed out onto
       if (ON_TWO.includes(verb)) {   // the bench as the acts before it leave it at t0
@@ -715,7 +781,10 @@ export function buildBench(spec, mat, root, local = {}) {
         const u = (t) => clamp((t - w0()) / (w1() - w0()));
         eventsOf(pl.prop).push({ get t0() { return w0(); }, at: (t, st) => c.at(u(t), st, pl.opts || {}), clip: pl.clip, u, rec });
       }
-      if (verb === 'move' || verb === 'release') {
+      if (measuring) Object.assign(rec, measuring);
+      if (rec.scoop) flows2.push(scoopFlow(rec));
+      if (verb === 'read') (readsOf[spans.length] ??= []).push(rec);
+      if (verb === 'move' || verb === 'release' || verb === 'align') {
         const into = allProps().find((q) => q.group === parent);
         if (!movesOf.has(self)) movesOf.set(self, []);
         movesOf.get(self).push({ into: into && isBox(into) ? into : null, on: into || null, rec });
@@ -744,6 +813,7 @@ export function buildBench(spec, mat, root, local = {}) {
     spans.push([s0, s1]);
     touched.push([...ids]);
     lapseOf.push(lapsed);
+    readsOf[spans.length - 1] ??= [];
     named.push(mine);
     clickEnds.push(timed && !s.clicks && !s.run ? Array.from({ length: timed.n }, (_, j) => (j === timed.n - 1 ? s1 : lerp(timed.rec.t0, timed.rec.t1, (j + 1) / timed.n))) : null);
     if (s.clicks) s.clicks.forEach(([to, dur]) => knots.push([to, knots[knots.length - 1][1] + dur]));
@@ -1000,10 +1070,62 @@ export function buildBench(spec, mat, root, local = {}) {
     if (Number.isNaN(t)) pose(0); else pose(t);
     return box.isEmpty() ? null : { center: box.getCenter(new THREE.Vector3()), radius: box.getSize(new THREE.Vector3()).length() / 2 };
   }
+  /* Where each align leaves its tool: from the measured prop's pose and state at the act's end
+     (lab/measure.js), in bench space, which is the tool's carry space. */
+  const aligned = recs.filter((r) => r.al);
+  for (const r of aligned) {
+    pose(r.t1);
+    const { target, tool, m } = r.al, sp = space(target);
+    sp.updateWorldMatrix(true, false);
+    const A = alignPose(sp.matrixWorld.elements, m, stateAt(r.t1, contentsAt(r.t1)).get(target) || target.state || {}, target, tool.scale);
+    const R = A.R, M = new THREE.Matrix4().set(R[0][0], R[0][1], R[0][2], 0, R[1][0], R[1][1], R[1][2], 0, R[2][0], R[2][1], R[2][2], 0, 0, 0, 0, 1);
+    Object.assign(r.al, { end: { pos: vec(A.pos), quat: new THREE.Quaternion().setFromRotationMatrix(M) }, zero: vec(A.zero), axis: vec(A.axis) });
+  }
+  if (aligned.length) pose(0);
+
+  /** A read act's value at its end: an instrument's own display, or what an aligned ruler shows of
+   *  the measured prop's state, to the ruler's millimetre. { value, unit, dp, of, what, al } */
+  const readings = new Map();
+  const readingOf = (r) => {
+    if (readings.has(r)) return readings.get(r);
+    const p = objOf(r.act.obj), t = r.t1, S = stateAt(t, contentsAt(t));
+    let out;
+    if (p.reads) out = { value: p.reads.value(S.get(p) || p.state || {}), unit: p.reads.unit, dp: p.reads.dp ?? 1, of: r.act.obj, what: null, al: null };
+    else {
+      const al = recs.filter((x) => x.al && x.al.tool === p && x.t1 <= r.t0 + 1e-9).pop().al;
+      out = { value: round(al.m.value(S.get(al.target) || al.target.state, al.target), 1), unit: p.scale.unit || 'cm', dp: 1, of: idOfProp(al.target), what: al.what, al };
+    }
+    readings.set(r, out);
+    return out;
+  };
+  /** What Watch frames for a read: the display, or the stretch of ruler the reading spans. */
+  const readFrame = (r) => {
+    const R = readingOf(r), keep = posedAt;
+    pose(r.t1);
+    let out;
+    if (R.al) out = { center: R.al.zero.clone().addScaledVector(R.al.axis, R.value / 2), radius: Math.max(2.5, R.value / 2 + 1.5) };
+    else {
+      const p = objOf(r.act.obj), a = p.reads.at && p.anchors[p.reads.at];
+      space(p).updateWorldMatrix(true, true);
+      out = a ? { center: space(p).localToWorld(a.clone()), radius: 5 } : (() => { const b = new THREE.Box3().setFromObject(p.group); return { center: b.getCenter(new THREE.Vector3()), radius: b.getSize(new THREE.Vector3()).length() / 2 }; })();
+    }
+    if (Number.isNaN(keep)) pose(0); else pose(keep);
+    return out;
+  };
+  /** The lab's table at t: every record reached by then, derived columns computed. */
+  const records = recs.filter((r) => r.verb === 'record');
+  const rowIds = table ? table.rows || [...new Set(records.map((r) => r.act.obj))] : [];
+  const tableAt = (t) => (table ? {
+    columns: table.columns, rows: rowIds,
+    cells: fillTable(table, records.filter((r) => r.t0 <= t).map((r) => ({ row: r.act.obj, column: r.act.column, value: readingOf(r.reads).value }))),
+    dp: Object.fromEntries(records.map((r) => [r.act.column, readingOf(r.reads).dp])),
+  } : null);
+
   /** fn compiled by compile(), at the last pose and frame */
   const value = (fn) => fn(env);
   return {
-    pose, tick, props, point, q: env.q, value, acts: byName, recs, volumes, spans, real, frameOf, clickEnds, lapseOf, touched, named,
+    pose, tick, props, point, q: env.q, value, acts: byName, recs, volumes, spans, real, frameOf, clickEnds, lapseOf, readsOf, touched, named,
+    reading: readingOf, readFrame, table: tableAt,
     contents: (t) => Object.fromEntries([...contentsAt(t)].map(([p, c]) => [Object.keys(props).find((k) => props[k] === p), c])),
     // each rule under way: where, from when (clock), and how far through at t (or when poured out)
     rules: (t) => occs.map((o) => ({ rule: o.key, box: Object.keys(props).find((k) => props[k] === o.box), on: o.on, k: o.k(Math.min(t, o.stop)) })),
@@ -1014,11 +1136,43 @@ export function buildBench(spec, mat, root, local = {}) {
 
 /* ---------- the page ---------- */
 
+/** The lab's data table (spec `table`), as a panel on the right like the hand-built labs' (egg's
+ *  masses): rows the records name, columns as declared, each cell filled once Watch or the student
+ *  reaches its record. Words: a column's label ('@table.key' reads the text) else T.table[id], a
+ *  row's T.objects name, the title T.table.title. */
+function dataPanel(table) {
+  const el = document.createElement('section');
+  el.className = 'panel lab-data';
+  document.getElementById('app').appendChild(el);
+  const TT = T.table || {};
+  const word = (c) => { const l = c.label ?? TT[c.id] ?? c.id; return typeof l === 'string' && l[0] === '@' ? textAt(l.slice(1)) ?? c.id : l; };
+  const rowName = (id) => (T.objects && T.objects[id] && (T.objects[id].short || T.objects[id].name)) || id;
+  let key = '';
+  return {
+    insets(r, w) { if (w > 820 && el.offsetWidth) r.right = Math.max(r.right, el.offsetWidth + 24); return r; },
+    render(D) {
+      const k = JSON.stringify(D.cells);
+      if (k === key) return;
+      key = k;
+      const cell = (row, c) => {
+        const v = D.cells[row]?.[c.id];
+        if (v == null) return '<span class="dash">–</span>';
+        const dp = c.calc ? 1 : D.dp[c.id] ?? 1;
+        return `${c.calc && v > 0 && c.calc !== 'ratio' ? '+' : ''}${v.toFixed(dp)}`;
+      };
+      el.innerHTML = `<div class="panel-head"><span class="panel-title"><i class="ph ph-table"></i>${TT.title || 'Data'}</span></div>
+        <table class="lab-data-table"><thead><tr><th></th>${D.columns.map((c) => `<th>${word(c)}${c.unit ? ` <small>(${c.unit})</small>` : ''}</th>`).join('')}</tr></thead>
+        <tbody>${D.rows.map((row) => `<tr><td><b>${rowName(row)}</b></td>${D.columns.map((c) => `<td class="${c.calc ? 'calc' : ''}">${cell(row, c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+    },
+  };
+}
+
 /** Mount a whole lab from its spec: stage, bench, steps, Watch camera, zoom levels, intro. */
 export function runLab(spec, { local = {}, captions = new URLSearchParams(location.search).get('captions') } = {}) {
   const $ = (s) => document.querySelector(s);
   const views = Object.fromEntries(Object.entries(spec.views).map(([k, v]) => [k, { t: vec(v.t), p: vec(v.p) }]));
-  const stage = createStage({ canvas: $('#scene'), views, controls: spec.controls, insets: (w, h) => chromeInsets(w, h) });
+  const data = spec.table ? dataPanel(spec.table) : null;
+  const stage = createStage({ canvas: $('#scene'), views, controls: spec.controls, insets: (w, h) => (data ? data.insets(chromeInsets(w, h), w) : chromeInsets(w, h)) });
   const mat = createMaterials(stage);
   // a step's beat (its why, its levels' view) is its phase's index unless it says
   const beatOf_ = (d) => d.beat ?? Math.max(0, (spec.phases || []).findIndex((p) => p.steps.includes(d.id)));
@@ -1094,6 +1248,23 @@ export function runLab(spec, { local = {}, captions = new URLSearchParams(locati
     if (!special.includes(name)) special.push(name);
     return [{ to: L.over[0], dur: L.over[0] - B.spans[i][0] }, { focus: name, dur: 1.6 }, { to: B.spans[i][1], dur: B.spans[i][1] - L.over[0] }];
   };
+  /* A read is watched close up too: on the display, or on the ruler across what it measures, for
+     the read's beat. */
+  const readHold = (i) => {
+    const list = B.readsOf[i] || [];
+    if (!list.length) return null;
+    const out = [];
+    let t = B.spans[i][0];
+    list.forEach((r, j) => {
+      const name = `read:${i}:${j}`;
+      stage.views[name] = viewOf(name, () => B.readFrame(r));
+      if (!special.includes(name)) special.push(name);
+      out.push({ to: r.t0, dur: r.t0 - t }, { focus: name, dur: 1.2 }, { to: r.t1, dur: r.t1 - r.t0 });
+      t = r.t1;
+    });
+    if (B.spans[i][1] > t) out.push({ to: B.spans[i][1], dur: B.spans[i][1] - t });
+    return out;
+  };
   /* Captions keyed to acts: { act: 'key' } shows from the act's start, { act: { stage: 'key' } }
      from that stage's start; before the first, the first. */
   const actCues = (map, i) => {
@@ -1164,7 +1335,7 @@ export function runLab(spec, { local = {}, captions = new URLSearchParams(locati
       if (tx.hintMore) s.hint = () => (count() === 0 ? tx.hint : fmt(tx.hintMore, { n: count(), total: n }));
     } else {
       // a step with no run plays its acts at their own seconds, holding close on a lapse
-      s.run = () => runList(d.run || (B.lapseOf[i] ? lapseHold(i) : [{ to: B.spans[i][1], dur: B.spans[i][1] - B.spans[i][0] }]));
+      s.run = () => runList(d.run || (B.lapseOf[i] ? lapseHold(i) : readHold(i) || [{ to: B.spans[i][1], dur: B.spans[i][1] - B.spans[i][0] }]));
     }
     // the card's clock: a typed time-lapse, or the step's lapse act standing for what the rules need
     const lapse = () => (d.clock ? { over: d.clock.over, secs: d.clock.secs, since: 0 } : B && B.lapseOf[i]);
@@ -1231,6 +1402,7 @@ export function runLab(spec, { local = {}, captions = new URLSearchParams(locati
     lesson.update(dt);
     follow.update(dt);
     if (B) B.tick(S.t, now / 1000);
+    if (B && data) data.render(B.table(S.t));
     zoom?.update(dt);
     ix.update();
   });

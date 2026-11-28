@@ -14,11 +14,14 @@ import { toLinear } from '../materials.js';
  *   label  label bands and lid
  *   body   jar plastic
  *   powder optional contents colour; white powder when absent
+ *   holds  the substance (lab/substances.js) a spec's jar starts with, so a scoop takes it
  */
 export const INGREDIENTS = {
-  bakingSoda: { title: ['Sodium', 'bicarbonate'], line: 'NaHCO₃  ·  500 g', label: '#ea580c', body: '#f6b07c' },
-  yeast: { title: ['Active dry', 'yeast'], line: 'Saccharomyces  ·  113 g', label: '#7c4a21', body: '#d9bd6a', powder: '#c9a25a' },
-  salt: { title: ['Table', 'salt'], line: 'NaCl  ·  sodium chloride', label: '#7c3aed', body: '#c9b8f0' },
+  bakingSoda: { title: ['Sodium', 'bicarbonate'], line: 'NaHCO₃  ·  500 g', label: '#ea580c', body: '#f6b07c', holds: 'baking-soda' },
+  yeast: { title: ['Active dry', 'yeast'], line: 'Saccharomyces  ·  113 g', label: '#7c4a21', body: '#d9bd6a', powder: '#c9a25a', holds: 'yeast' },
+  salt: { title: ['Table', 'salt'], line: 'NaCl  ·  sodium chloride', label: '#7c3aed', body: '#c9b8f0', holds: 'salt' },
+  starch: { title: ['Corn', 'starch'], line: '(C₆H₁₀O₅)ₙ  ·  amylose + amylopectin', label: '#0e7490', body: '#a5dbe6', holds: 'starch' },
+  sucrose: { title: ['Sucrose'], line: 'C₁₂H₂₂O₁₁  ·  table sugar', label: '#be185d', body: '#f5bcd6', holds: 'sucrose' },
 };
 
 /** The ingredient for a key, or throws so a typo doesn't silently give a blank jar. */

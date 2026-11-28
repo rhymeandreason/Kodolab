@@ -21,7 +21,9 @@ export const FIELDS = {
   steps: '[{ id, acts, view, why }] in order. id: the key of its words in text.steps. acts: what happens, in order, each { id, verb, args }. view: a view key, else the camera frames what the acts touch. why: false for no note',
   phases: '[{ key, steps: [step ids] }]: the procedure list\'s groups, in order; every step in exactly one. Words in text.phases',
   complete: 'optional { icon }: a Phosphor icon name (ph-flask) for the last toast',
+  table: 'optional { rows, columns }: the data table shown beside the bench, filled by record acts as the procedure reaches them. rows: prop ids, in order (default: the order records name them). columns: [{ id, label, unit, from, calc }]. label: its words ("@table.key" reads text.table.key; default text.table.<id>); unit: "g", "cm", "%". A derived column has from: [a, b], two column ids, and calc: "percent" ((b - a) / a x 100), "difference" (b - a) or "ratio" (b / a): it is computed, never recorded',
 };
+export const CALCS = ['percent', 'difference', 'ratio'];
 
 /* Keys a generated spec may not hold, and why: the clock is derived (Watch, captions, lapses),
    and anything that needs code is a hand-built lab's. */
@@ -43,6 +45,7 @@ export const TEXT = {
   why: 'optional [{ lab }]: one blue note per phase, in phase order: the science of what just happened',
   complete: '{ hint, caption, toast }: the end card\'s line, Watch\'s last caption, and a toast',
   props: 'optional { key: value }: words printed on props, read by opts "@props.key"',
+  table: 'optional { title, <column id>: label }: the data table\'s words',
 };
 
 const RAD = Math.PI / 180;
@@ -175,8 +178,39 @@ export function check(spec, text, lib) {
     if (xs.some((x) => x !== 0) && xs.every((x) => Math.abs(x) <= 6.3) && xs.some((x) => !Number.isInteger(x))) warn(where, `${JSON.stringify(xs)} looks like radians; rotations are degrees`);
   }
 
+  /* the data table */
+  const table = spec.table;
+  const cols = new Map();   // column id → column
+  if (table != null) {
+    if (!isObj(table) || !Array.isArray(table.columns) || !table.columns.length) err('spec.table', 'is { rows, columns: [{ id, label, unit }] }');
+    else {
+      for (const k of Object.keys(table)) if (!['rows', 'columns'].includes(k)) err('spec.table', `unknown field '${k}'; a table has rows, columns`);
+      table.columns.forEach((c, i) => {
+        const where = `table.columns[${i}]${c && c.id ? ` (${c.id})` : ''}`;
+        if (!isObj(c) || !ID.test(c.id || '')) return err(where, 'a column is { id, label, unit }, id letters, digits and _');
+        if (cols.has(c.id)) err(where, `column id '${c.id}' is used twice`);
+        cols.set(c.id, c);
+        for (const k of Object.keys(c)) if (!['id', 'label', 'unit', 'from', 'calc'].includes(k)) err(where, `unknown field '${k}'`);
+        if (typeof c.label === 'string' && c.label[0] === '@' && textAt(c.label.slice(1)) === undefined) err(`${where}.label`, `'${c.label}' reads text.${c.label.slice(1)}, which the text does not have`);
+        if (c.label == null && !(isObj(T.table) && T.table[c.id])) warn(where, `no label: give label, or text.table.${c.id}`);
+        if ((c.calc == null) !== (c.from == null)) err(where, 'a derived column has both from: [a, b] and calc');
+        if (c.calc != null && !CALCS.includes(c.calc)) err(`${where}.calc`, `is ${CALCS.join(', ')}`);
+      });
+      for (const c of cols.values()) if (c.from != null) {
+        if (!Array.isArray(c.from) || c.from.length !== 2) { err(`table.columns (${c.id}).from`, 'is [a, b], two column ids'); continue; }
+        for (const f of c.from) if (!cols.has(f) || cols.get(f).calc) err(`table.columns (${c.id}).from`, `'${f}' is not a recorded column (${[...cols.values()].filter((x) => !x.calc).map((x) => x.id).join(', ')})`);
+      }
+      if (table.rows != null) {
+        if (!Array.isArray(table.rows)) err('table.rows', 'is [prop ids]');
+        else for (const r of table.rows) if (!P[r]) err('table.rows', `'${r}' is not a declared prop id`);
+      }
+    }
+  }
+
   /* steps and acts */
   const stepIds = new Set(), actIds = new Map();   // act id → step index
+  const aligned = new Set();   // ruler ids an align has laid down, in act order
+  let reads = 0;   // read acts so far: a record needs one before it
   const ledger = new Map();   // container id → mL, as the acts leave it, in order
   for (const [id, { d, info }] of Object.entries(P)) if (info && info.container) ledger.set(id, sumML(d.contents));
   if (!Array.isArray(spec.steps) || !spec.steps.length) err('spec.steps', 'must be a non-empty array');
@@ -228,6 +262,7 @@ export function check(spec, text, lib) {
         else if (p && p.info && !(args.clip in p.info.clips)) err(`${aw}.args.clip`, `'${p.d.prop}' has no clip '${args.clip}'; it has ${Object.keys(p.info.clips).join(', ') || 'none'}`);
       }
       for (const k of ['times', 'n', 'turns']) if (args[k] != null && !(Number.isInteger(args[k]) && args[k] > 0)) err(`${aw}.args.${k}`, 'is a whole number');
+      measuring(a.verb, args, aw);
       if (a.verb === 'lapse' && P[args.obj] && !(P[args.obj].info && P[args.obj].info.container)) err(aw, `lapse is on a container; '${args.obj}' is not one`);
       if (a.verb === 'pour' || a.verb === 'transfer') {
         const src = a.verb === 'pour' ? args.obj : args.from;
@@ -278,6 +313,11 @@ export function check(spec, text, lib) {
     if (!(s.targets || subjects).some((id) => objs[id])) err(`steps (${s.id})`, `nothing to click: name its first act's prop '${subjects[0]}' in text.objects`);
   });
 
+  if (table != null && isObj(table) && Array.isArray(table.columns)) {
+    const recorded = new Set((spec.steps || []).flatMap((s) => (isObj(s) && Array.isArray(s.acts) ? s.acts : [])).filter((a) => a && a.verb === 'record' && a.args).map((a) => a.args.column));
+    for (const c of cols.values()) if (!c.calc && !recorded.has(c.id)) warn(`table.columns (${c.id})`, 'no record act fills this column');
+  }
+
   /* phases */
   if (!Array.isArray(spec.phases) || !spec.phases.length) err('spec.phases', 'must be a non-empty array');
   const inPhase = new Map();
@@ -309,6 +349,41 @@ export function check(spec, text, lib) {
   if (!isObj(T.complete) || !T.complete.hint) warn('text.complete', 'missing { hint, caption, toast }');
 
   return out;
+
+  /** align, read, record and scoop: what each needs of the props it names, in act order. */
+  function measuring(verb, args, aw) {
+    const info = (id) => (P[id] && P[id].info) || null;
+    const with_ = (key) => Object.entries(lib.props).filter(([, p]) => p[key]).map(([k]) => k).slice(0, 8).join(', ');
+    if (verb === 'align') {
+      const m = info(args.to) && info(args.to).measures;
+      if (P[args.to] && !m) err(`${aw}.args.to`, `'${args.to}' (${P[args.to].d.prop}) offers nothing to measure; props that do: ${with_('measures')}`);
+      else if (m && args.what != null && !m[args.what]) err(`${aw}.args.what`, `'${args.to}' measures ${Object.keys(m).join(', ')}`);
+      if (P[args.obj] && info(args.obj) && info(args.obj).caps.includes('scale')) aligned.add(args.obj);
+    } else if (verb === 'read') {
+      const i = info(args.obj);
+      if (i && !i.reads) {
+        if (!i.caps.includes('scale')) err(`${aw}.args.obj`, `'${args.obj}' (${P[args.obj].d.prop}) has no display or reading; instruments that do: ${with_('reads')}, or a ruler after an align`);
+        else if (!aligned.has(args.obj)) err(aw, `read '${args.obj}': align it against something first`);
+      }
+      reads++;
+    } else if (verb === 'record') {
+      if (table == null) err(aw, 'record needs spec.table');
+      else if (args.column == null) err(aw, 'record needs column: a column id of spec.table');
+      else if (!cols.has(args.column)) err(`${aw}.args.column`, `no column '${args.column}'; columns: ${[...cols.keys()].join(', ')}`);
+      else if (cols.get(args.column).calc) err(`${aw}.args.column`, `'${args.column}' is derived (calc); it fills itself`);
+      if (table && Array.isArray(table.rows) && args.obj != null && !table.rows.includes(args.obj)) err(`${aw}.args.obj`, `'${args.obj}' is not one of table.rows`);
+      if (!reads) err(aw, 'record before any read: read the instrument (or the aligned ruler) first');
+    } else if (verb === 'scoop') {
+      if (!(typeof args.g === 'number' && args.g > 0)) err(aw, 'scoop needs g: grams of powder');
+      const p = P[args.from];
+      if (p) {
+        const own = Object.keys(p.d.contents || {}).find((k) => substanceIn(lib, k) && substanceIn(lib, k).powder);
+        const sub = own || (p.info && p.info.powder);
+        if (!sub) err(`${aw}.args.from`, `'${args.from}' (${p.d.prop}) holds no powder; jars that do: ${with_('powder')}`);
+        else if (typeof args.g === 'number' && P[args.obj] && info(args.obj) && info(args.obj).capacity && args.g / (lib.substances[sub].density || 1) > info(args.obj).capacity * 1.05) warn(`${aw}.args.g`, `${args.g} g of ${sub} is more than one heaped scoop (about ${round(info(args.obj).capacity * (lib.substances[sub].density || 1))} g); it is carried as one`);
+      }
+    }
+  }
 
   function capHint(cap) {
     const which = Object.entries(lib.props).filter(([, p]) => p.caps.includes(cap)).map(([k]) => k);

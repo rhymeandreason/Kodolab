@@ -284,7 +284,18 @@ export function makePotatoCore(mat, { length = 4, diameter = 0.85, seed = null }
       },
     },
   };
-  const api = { group: g, radius: diameter / 2, anchors };
+  /* A ruler laid flat on what the core rests on, behind it, its zero mark at the end face at the
+     origin (verbs.js align). value: the real length, its swelling unexaggerated (draw shows it 1.6x). */
+  const behind = (s) => -((s.diameter / 2) * (1 + 1.6 * (Math.cbrt(1 + 1.08 * TISSUES.potato.water * ((s.water ?? 1) - 1)) - 1)) + 0.08);
+  const api = {
+    group: g, radius: diameter / 2, anchors,
+    measures: {
+      length: {
+        is: 'its length, from the end face at its origin', axis: [1, 0, 0], face: [0, 1, 0], at: (s) => [0, 0, behind(s)],
+        value: (s) => s.length * Math.cbrt(1 + 1.08 * TISSUES.potato.water * ((s.water ?? 1) - 1)),
+      },
+    },
+  };
   const p = prop(api, [osmotic({ tissue: 'potato', mass: massOf(length, diameter, null) })],
     { state: { length, diameter, skin: 1 }, keys: null, react: draw });
   Object.assign(p.clips, clips);

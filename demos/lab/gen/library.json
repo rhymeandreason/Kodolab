@@ -175,39 +175,57 @@
   },
   "jar": {
    "name": "Powder jar",
-   "caps": [],
+   "caps": [
+    "clips",
+    "liquid",
+    "volume"
+   ],
    "anchors": [
     "top",
     "floor",
-    "powder"
+    "powder",
+    "mouth"
    ],
    "clips": {},
-   "container": false,
-   "capacity": 156
+   "container": true,
+   "capacity": 156,
+   "powder": "baking-soda"
   },
   "saltjar": {
    "name": "Salt jar",
-   "caps": [],
+   "caps": [
+    "clips",
+    "liquid",
+    "volume"
+   ],
    "anchors": [
     "top",
     "floor",
-    "powder"
+    "powder",
+    "mouth"
    ],
    "clips": {},
-   "container": false,
-   "capacity": 156
+   "container": true,
+   "capacity": 156,
+   "powder": "salt"
   },
   "yeastjar": {
    "name": "Yeast jar",
-   "caps": [],
+   "caps": [
+    "clips",
+    "liquid",
+    "volume"
+   ],
    "anchors": [
     "top",
     "floor",
-    "powder"
+    "powder",
+    "mouth"
    ],
    "clips": {},
-   "container": false,
-   "capacity": 156
+   "container": true,
+   "capacity": 156,
+   "powder": "yeast"
   },
   "jarlid": {
    "name": "Jar lid",
@@ -219,13 +237,15 @@
   },
   "scoop": {
    "name": "Scoop",
-   "caps": [],
+   "caps": [
+    "scoops"
+   ],
    "anchors": [
     "tip"
    ],
    "clips": {},
    "container": false,
-   "capacity": null
+   "capacity": 1
   },
   "squeeze": {
    "name": "Squeeze bottle",
@@ -353,7 +373,11 @@
    ],
    "clips": {},
    "container": true,
-   "capacity": 50.9
+   "capacity": 50.9,
+   "measures": {
+    "liquid": "the height of the liquid, from the inside of its floor",
+    "foam": "the height of the foam, from the surface of the liquid"
+   }
   },
   "tube10": {
    "name": "Test tube 10 x 75",
@@ -369,7 +393,11 @@
    ],
    "clips": {},
    "container": true,
-   "capacity": 4.1
+   "capacity": 4.1,
+   "measures": {
+    "liquid": "the height of the liquid, from the inside of its floor",
+    "foam": "the height of the foam, from the surface of the liquid"
+   }
   },
   "tube25": {
    "name": "Test tube 25 x 200",
@@ -385,7 +413,11 @@
    ],
    "clips": {},
    "container": true,
-   "capacity": 76
+   "capacity": 76,
+   "measures": {
+    "liquid": "the height of the liquid, from the inside of its floor",
+    "foam": "the height of the foam, from the surface of the liquid"
+   }
   },
   "rack": {
    "name": "Tube rack",
@@ -905,7 +937,11 @@
     }
    },
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "reads": {
+    "is": "grams on its display: what rests on the pan, less the tare",
+    "unit": "g"
+   }
   },
   "triplebeam": {
    "name": "Triple beam balance",
@@ -1610,7 +1646,9 @@
   },
   "ruler": {
    "name": "Ruler 30 cm",
-   "caps": [],
+   "caps": [
+    "scale"
+   ],
    "anchors": [
     "zero",
     "end",
@@ -3827,7 +3865,10 @@
     }
    },
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "measures": {
+    "length": "its length, from the end face at its origin"
+   }
   },
   "cuttingtile": {
    "name": "Cutting tile",
@@ -3858,7 +3899,11 @@
     }
    },
    "container": false,
-   "capacity": null
+   "capacity": null,
+   "reads": {
+    "is": "grams on its display: what rests on the pan, less the tare",
+    "unit": "g"
+   }
   }
  },
  "verbs": {
@@ -4083,6 +4128,81 @@
    },
    "stages": null
   },
+  "align": {
+   "roles": {
+    "obj": {
+     "is": "the ruler",
+     "needs": [
+      "scale"
+     ]
+    },
+    "to": {
+     "is": "the prop measured: one the catalog marks measures"
+    }
+   },
+   "opts": {
+    "what": "which of its measures, when it has more than one (default the first)"
+   },
+   "stages": [
+    "approach",
+    "align"
+   ]
+  },
+  "scoop": {
+   "roles": {
+    "obj": {
+     "is": "the scoop",
+     "needs": [
+      "scoops"
+     ]
+    },
+    "from": {
+     "is": "the jar of powder (catalog: powder)"
+    },
+    "into": {
+     "is": "the container it goes into",
+     "needs": [
+      "liquid"
+     ]
+    }
+   },
+   "opts": {
+    "g": "grams of powder (required): protocols give powders by mass, and a balance reads the same grams"
+   },
+   "stages": [
+    "approach",
+    "dig",
+    "lift",
+    "carry",
+    "tip",
+    "tap",
+    "return"
+   ]
+  },
+  "read": {
+   "roles": {
+    "obj": {
+     "is": "the instrument (catalog: reads), or a ruler an earlier align laid down"
+    }
+   },
+   "opts": {},
+   "stages": [
+    "read"
+   ]
+  },
+  "record": {
+   "roles": {
+    "obj": {
+     "is": "the row: a prop id, the thing the value belongs to"
+    }
+   },
+   "opts": {
+    "column": "a column id of spec.table, not a derived one (required)"
+   },
+   "stages": [
+    "record"
+   ]
+  },
   "lapse": {
    "roles": {
     "obj": {
@@ -4149,6 +4269,40 @@
   "chloroplasts-boiled": {
    "name": "boiled chloroplast suspension",
    "phase": "liquid"
+  },
+  "peroxide": {
+   "name": "hydrogen peroxide 3%",
+   "phase": "liquid"
+  },
+  "yeast": {
+   "name": "dry yeast",
+   "phase": "solid",
+   "powder": true,
+   "density": 0.8
+  },
+  "salt": {
+   "name": "table salt",
+   "phase": "solid",
+   "powder": true,
+   "density": 1.2
+  },
+  "starch": {
+   "name": "cornstarch",
+   "phase": "solid",
+   "powder": true,
+   "density": 0.55
+  },
+  "sucrose": {
+   "name": "sucrose crystals",
+   "phase": "solid",
+   "powder": true,
+   "density": 0.85
+  },
+  "baking-soda": {
+   "name": "baking soda",
+   "phase": "solid",
+   "powder": true,
+   "density": 1
   }
  },
  "solutes": {
@@ -4161,6 +4315,7 @@
   "lysis",
   "precipitate",
   "lather",
+  "catalase",
   "osmosis",
   "dpip"
  ]

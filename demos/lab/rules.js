@@ -6,7 +6,7 @@
  *   RULES.lysis                         a rule (fields below)
  *   reactor({ boxes, base, flows, ... })   runs the table over a bench's containers (spec.js, check-lab)
  *   lysed(contents, k) · precipitates(contents) · mashed(curve, u) · foam(secs, agitations) ·
- *   equilibrium(tissue, psi, vary) · soaked(tissue, psi, secs, { diameter, vary })
+ *   equilibrium(tissue, psi, vary) · soaked(tissue, psi, secs, { diameter, vary }) · froth(contents, secs)
  *                                       the pure pieces the entries are made of, exported for checks
  *
  * A RULE
@@ -104,6 +104,26 @@ export function foam(secs, agitations) {
   return smooth(f);
 }
 
+/* ---------- catalase: peroxide on yeast ---------- */
+
+/* 2 H2O2 → 2 H2O + O2: each mL of peroxide gives off half its H2O2 as O2, at 24.2 mL per mmol
+   (RT/P at 22 °C, 1 atm), about 10.7 mL of gas per mL of 3% peroxide. First order in the peroxide,
+   at a rate proportional to the yeast per mL of liquid: `rate` (mL/g/s) puts 0.5 g of dry yeast in
+   10 mL at a 30 s time constant, an order-of-magnitude fit to a class tube frothing up within a
+   minute, not a measured kcat. `trap`: the share of the oxygen that stays as foam with no detergent;
+   the rest escapes. The foam is modelled as standing, not draining. */
+export const CATALASE = { rate: 0.67, trap: 0.25, gas: 24.2, secs: 180 };
+
+/** mL of foam on a container's liquid `secs` real seconds after peroxide met yeast. */
+export function froth(contents, secs) {
+  const c = contents || {}, L = liquidML(c);
+  const g = Object.entries(c).reduce((a, [k, v]) => a + (v > 0 && (substance(k).has || []).includes('catalase') ? v * substance(k).density : 0), 0);
+  const mol = Object.entries(c).reduce((a, [k, v]) => a + (v > 0 ? v * (substance(k).h2o2 || 0) : 0), 0);   // mmol of H2O2
+  if (!(L > 0 && g > 0 && mol > 0 && secs > 0)) return 0;
+  const done = -Math.expm1(-CATALASE.rate * (g / L) * secs);
+  return CATALASE.trap * (mol / 2) * CATALASE.gas * done;
+}
+
 /* ---------- osmosis: tissue in a solution ---------- */
 
 /** Tissue water at equilibrium with a solution of water potential psi (MPa), relative to fresh (1):
@@ -181,6 +201,13 @@ export const RULES = {
     state: (f) => ({ box: { foam: f } }),
     ...LATHER,
     why: 'detergent lowers surface tension, so agitation traps air as bubbles; a head takes a moment to build, and with nothing stirring it the bubbles drain and pop within seconds',
+  },
+  catalase: {
+    needs: 'hydrogen peroxide and a catalase source (dry yeast, scooped in) in one container', makes: 'oxygen foam standing on the liquid (froth, mL) on a container that shows it, such as a test tube',
+    inputs: (c) => liquidML(c) > 0 && has(c, 'catalase') && Object.entries(c).some(([k, v]) => v > 0 && substance(k).h2o2),
+    secs: CATALASE.secs,
+    state: (k, { box }) => ({ box: { froth: froth(box.contents, k * CATALASE.secs) } }),
+    why: 'catalase, one of the fastest enzymes known, splits hydrogen peroxide into water and oxygen; the oxygen bubbles up through the yeast and stands as foam. More yeast means more enzyme and a faster rise; more peroxide means more gas in the end',
   },
   osmosis: {
     needs: 'a tissue prop (a potato core) resting in a container of liquid (water, or a solution such as sucrose-0.4M)', makes: 'the tissue gains or loses mass toward the solution\'s water potential, firm and swollen or limp and shrunk',

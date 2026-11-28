@@ -62,7 +62,7 @@ async function harvest(port) {
       const { SUBSTANCES, SOLUTES } = await import('./substances.js');
       const { RULES } = await import('./rules.js');
       const mat = window.VIEWER.mat;
-      const CAPS = ['pours', 'liquid', 'volume', 'bulb', 'opens', 'pipette', 'clips'];
+      const CAPS = ['pours', 'liquid', 'volume', 'bulb', 'opens', 'pipette', 'clips', 'scale', 'scoops'];
       const props = {}, skipped = [], built = {};
       for (const it of PROPS) {
         let p;
@@ -78,6 +78,9 @@ async function harvest(port) {
           name: it.name, group: it.group, desc: it.desc || '', variant: !!maker[2] && maker[1].toLowerCase() !== it.key.toLowerCase(),
           caps, anchors: Object.keys(p.anchors || {}),
           container: !!(p.state && p.state.contents), capacity,
+          ...(p.measures ? { measures: Object.fromEntries(Object.entries(p.measures).map(([k, m]) => [k, m.is])) } : {}),
+          ...(p.reads ? { reads: { is: p.reads.is, unit: p.reads.unit } } : {}),
+          ...(() => { const k = Object.keys((p.state && p.state.contents) || {}).find((x) => SUBSTANCES[x] && SUBSTANCES[x].powder); return k ? { powder: k } : {}; })(),
           ...(d ? { behaviours: d.behaviours, state: Object.keys(d.state), clips: Object.fromEntries(Object.entries(d.clips).map(([k, c]) => [k, { stages: Object.keys(c.stages || {}), ...(c.opts ? { opts: c.opts } : {}) }])) } : { clips: {} }),
         };
       }
@@ -90,6 +93,7 @@ async function harvest(port) {
         attach: () => V.attach(any, built.skewer || any), release: () => V.release(any), lid: () => V.lid(find('opens')),
         stir: () => V.stir(built.rod || any, { at: o }), dip: () => V.dip(any, { at: o }), discard: () => V.discard(any, { over: o, floor: o }),
         lapse: () => V.lapse(0), play: () => null,
+        align: () => V.align(built.ruler, { to: null, carry: new THREE.Group() }), scoop: () => V.scoop(built.scoop, built.yeastjar, any, { carry: new THREE.Group() }), read: () => V.read(any), record: () => V.record(any),
       };
       const verbs = {};
       for (const name of VOCAB.verbs) {
@@ -175,6 +179,7 @@ function render(H, schema) {
   add('- **One caption per step at least**, in `text.steps.<id>.captions`, keyed by the act it starts with: `"actId"` from the act\'s start, `"actId.stage"` from a stage of its verb (the stages are listed below). Captions are instructions in words a student would follow at the bench, with technique words (gently, slowly, down the side); `{ "text", "note" }` adds a smaller second line.');
   add('- **Layout can be rough.** Space props 6 to 15 cm apart along x, the first step\'s props on the left. The student moves them later.');
   add('- **Every step\'s first act names the prop the student clicks**, and that prop needs an entry in `text.objects`.');
+  add('- **Measure, never type a measured number.** `align` a ruler to a prop the catalog marks `measures:` and `read` the ruler; or `read` an instrument marked `reads`. `record` writes the last reading into `spec.table`, and a derived column (percent change) computes itself. Readings follow the rules: a core that took up water weighs more.');
   add('- **Only what is listed exists**: catalog keys, verbs, substances, anchors, clips. A substance with no rule that uses it is coloured liquid and nothing more. When the request needs a reagent or a reaction the library lacks, still write the lab it asks for: the prop that would hold the reagent (its catalog name or label says what it is) with `water` as contents, and captions that say what the student would see.', '');
 
   add('## spec', '');
@@ -208,7 +213,7 @@ function render(H, schema) {
 
   add('## Substances', '', 'What `contents` may hold. Liquids of one blend group mix into one layer; groups stack by density; a solid is held back by a filter.', '');
   for (const [k, s] of Object.entries(H.substances)) {
-    const bits = [s.phase, s.unit ? `in ${s.unit}` : null, s.density ? `${s.density} g/mL` : null, s.blend ? `blend ${s.blend}` : null, s.filterable ? 'passes a filter' : 'held by a filter', s.has ? `has ${s.has.join(', ')}` : null, s.lyses ? `lyses into ${s.lyses}` : null].filter(Boolean);
+    const bits = [s.powder ? 'powder (scoop it, in g)' : s.phase, s.unit ? `in ${s.unit}` : null, s.density ? `${s.density} g/mL${s.powder ? ' bulk' : ''}` : null, s.blend ? `blend ${s.blend}` : null, s.filterable ? 'passes a filter' : 'held by a filter', s.has ? `has ${s.has.join(', ')}` : null, s.lyses ? `lyses into ${s.lyses}` : null].filter(Boolean);
     add(`- \`${k}\`: ${s.name}; ${bits.join(', ')}`);
   }
   add(`- \`<solute>-<molarity>M\`: a clear aqueous solution at any concentration, e.g. \`sucrose-0.4M\`; solutes ${Object.keys(H.solutes).map((k) => `\`${k}\``).join(', ')}. \`water\` is distilled water.`);
@@ -234,6 +239,10 @@ function render(H, schema) {
       else if (p.caps.includes('volume') && p.capacity) tags.push(`[${ml.trim()}]`);
       for (const c of ['pours', 'opens']) if (p.caps.includes(c)) tags.push(c);
       if (Object.keys(p.clips).length) tags.push(`clips: ${Object.keys(p.clips).join(', ')}`);
+      if (p.measures) tags.push(`measures: ${Object.entries(p.measures).map(([m, is]) => `${m} (${is})`).join('; ')}`);
+      if (p.reads) tags.push(`reads ${p.reads.unit}`);
+      for (const c of ['scale', 'scoops']) if (p.caps.includes(c)) tags.push(c);
+      if (p.powder) tags.push(`powder: ${p.powder}`);
       if (p.anchors.length) tags.push('@' + p.anchors.join(','));
       add(`- \`${k}\`: ${p.name}.${p.variant ? '' : pad(firstSentence(p.desc))}${pad(tags.join(' '))}`);
     }
@@ -256,9 +265,9 @@ function render(H, schema) {
 /** The slice of the harvest the validator reads. */
 function library(H) {
   return {
-    props: Object.fromEntries(Object.entries(H.props).map(([k, p]) => [k, { name: p.name, caps: p.caps, anchors: p.anchors, clips: p.clips, container: p.container, capacity: p.capacity }])),
+    props: Object.fromEntries(Object.entries(H.props).map(([k, p]) => [k, { name: p.name, caps: p.caps, anchors: p.anchors, clips: p.clips, container: p.container, capacity: p.capacity, ...(p.measures ? { measures: p.measures } : {}), ...(p.reads ? { reads: p.reads } : {}), ...(p.powder ? { powder: p.powder } : {}) }])),
     verbs: Object.fromEntries(Object.entries(H.verbs).map(([k, v]) => [k, { roles: v.roles, opts: v.opts, stages: v.stages }])),
-    substances: Object.fromEntries(Object.entries(H.substances).map(([k, s]) => [k, { name: s.name, phase: s.phase }])),
+    substances: Object.fromEntries(Object.entries(H.substances).map(([k, s]) => [k, { name: s.name, phase: s.phase, ...(s.powder ? { powder: true, density: s.density } : {}) }])),
     solutes: H.solutes,
     rules: Object.keys(H.rules),
   };

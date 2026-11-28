@@ -15,7 +15,8 @@ import { prop, container, pourable, openable, squeezable } from './behaviours.js
 
 /** Open jar of white powder with a printed label, coloured by ingredient (props/ingredients.js;
  *  baking soda by default). title, line, color (label bands), body (jar colour) and powder (contents, picked hex)
- *  override the ingredient's. dome = the powder surface. */
+ *  override the ingredient's. dome = the powder surface. v2 container: it starts holding its
+ *  ingredient's substance (holds), as full as it is drawn, and the powder sinks as a scoop takes it. */
 export function makeJar(mat, { ingredient = 'bakingSoda', ...o } = {}) {
   const it = getIngredient(ingredient);
   const title = o.title ?? it.title, line = o.line ?? it.line, color = o.color ?? it.label;
@@ -32,19 +33,30 @@ export function makeJar(mat, { ingredient = 'bakingSoda', ...o } = {}) {
     g.add(th);
   }
   const powderMat = (o.powder ?? it.powder) ? powderMaterial(mat, o.powder ?? it.powder) : mat.powder;
-  const powder = mesh(new THREE.CylinderGeometry(2.82, 2.82, 4.2, 40), powderMat, { cast: false });
-  powder.position.y = 2.5;
+  const R = 2.82, FLOOR = 0.4, H = 4.2, FULL = Math.PI * R * R * H;   // drawn full: 4.2 cm of powder
+  const powder = mesh(new THREE.CylinderGeometry(R, R, H, 40), powderMat, { cast: false });
+  powder.position.y = FLOOR + H / 2;
   const dome = mesh(new THREE.SphereGeometry(2.8, 32, 12, 0, Math.PI * 2, 0, Math.PI / 2), powderMat, { cast: false });
-  dome.scale.y = 0.16; dome.position.y = 4.6;
+  dome.scale.y = 0.16; dome.position.y = FLOOR + H;
   g.add(powder, dome);
   g.add(wrapLabel({
     rTop: 3.07, rBot: 3.07, y0: 1.1, y1: 4.9, arc: 2.6, center: 0.15, w: 640, h: 320,
     draw: (c, w, h) => bandLabel(c, w, h, { header: 'LAB GRADE', title, line, color }),
   }));
-  return {
-    group: g, dome, capacity: Math.round(wallML([[2.85, 0.4], [2.85, 5.6], [2.52, 6.1], [2.52, 6.7]])), height: 6.7,
-    anchors: { top: V3(0, 6.7, 0), floor: V3(0, 0.4, 0), powder: V3(0, 4.95, 0) },
+  const api = {
+    group: g, dome, height: 6.7,
+    anchors: { top: V3(0, 6.7, 0), floor: V3(0, FLOOR, 0), powder: V3(0, 4.95, 0) },
   };
+  const level = (s) => {
+    const mL = Object.values(s.contents || {}).reduce((a, v) => a + Math.max(0, v), 0), h = mL >= FULL * (1 - 1e-9) ? H : (H * mL) / FULL;
+    powder.visible = dome.visible = h > 0.02;
+    powder.scale.y = Math.max(h, 1e-3) / H; powder.position.y = FLOOR + h / 2;
+    dome.position.y = FLOOR + h;
+  };
+  const p = prop(api, [container({ capacity: Math.round(wallML([[2.85, 0.4], [2.85, 5.6], [2.52, 6.1], [2.52, 6.7]])) })], { react: level, keys: ['contents'] });
+  const holds = o.holds ?? it.holds;
+  if (holds) p.set({ contents: { [holds]: FULL } });
+  return p;
 }
 
 /** Screw lid in the ingredient's label colour, to match its jar. color: a picked hex instead. */

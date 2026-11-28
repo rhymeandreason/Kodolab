@@ -40,6 +40,7 @@ import { mesh, wrapLabel, lathe } from '../core/geometry.js';
 import { makeLiquid } from '../core/liquid.js';
 import { toLinear } from '../materials.js';
 import { prop, container, pourable, openable, filters } from './behaviours.js';
+import { liquidML } from '../substances.js';
 
 /** A ring of mat.glassEdge: the denser lip or foot of a vessel, at radius r and height y. */
 function edgeRing(mat, r, y, tube) {
@@ -212,9 +213,54 @@ export function makeTestTube(mat, { od, len, r, h } = {}) {
       return makeLiquid(mat, g, { wall: inner, inset: 0, segments: 40, color, opacity, cloudColor, matOpts: { roughness: 0.1, clearcoat: 0.7 } });
     },
   };
+  /* Foam standing on the liquid (state froth, mL: rules.js catalase), on the same wall as the liquid.
+     Made the first time something needs it, so a tube that never froths has no extra mesh. */
+  let foam = null;
+  const wallLiquid = () => {
+    if (foam) return foam;
+    foam = api.addLayer(FOAM, 0.97);
+    Object.assign(foam.mesh.material, { map: foamTexture(), roughness: 0.95, clearcoat: 0 });   // matte bubbles, not a glassy surface
+    foam.mesh.material.needsUpdate = true;
+    return foam.setRange(0, 0);
+  };
+  const levelOf = (mL) => (mL > 0 ? wallLiquid().levelAt(mL) : 0);   // cm above the inner floor
+  const froth = (s) => {
+    if (!(s.froth > 0) && !foam) return;
+    const L = liquidML(s.contents), w = wallLiquid();
+    w.setRange(w.levelAt(L) / w.max, Math.min(1, w.levelAt(L + Math.max(0, s.froth || 0)) / w.max));
+    w.setColor(FOAM);
+  };
+  /* A ruler held up its left side, printed face to the camera (verbs.js align). */
+  const side = -(r + 0.15 * k + 0.05);
+  api.measures = {
+    liquid: { is: 'the height of the liquid, from the inside of its floor', axis: [0, 1, 0], face: [0, 0, 1], at: () => [side, in0, 0], value: (s) => levelOf(liquidML(s.contents)) },
+    foam: {
+      is: 'the height of the foam, from the surface of the liquid', axis: [0, 1, 0], face: [0, 0, 1],
+      at: (s) => [side, in0 + levelOf(liquidML(s.contents)), 0],
+      value: (s) => { const L = liquidML(s.contents); return Math.min(levelOf(L + Math.max(0, s.froth || 0)), inH) - levelOf(L); },
+    },
+  };
   // contents stack by density, one layer per blend group (filtrate under alcohol), deep enough to read red
-  return prop(api, [container({ capacity: api.capacity, layer: (opacity) => api.addLayer(0xffffff, opacity), depth: 2.6 })]);
+  return prop(api, [container({ capacity: api.capacity, layer: (opacity) => api.addLayer(0xffffff, opacity), depth: 2.6 })], { state: { froth: 0 }, keys: ['contents', 'froth'], react: froth });
 }
+const FOAM = toLinear('#fbf6ea');
+/** Packed bubbles, ringed, tiling round a tube's foam. */
+const foamTexture = () => texCache('foam', () => {
+  const c = makeCanvas(256, 256), x = c.getContext('2d'), R = seeded(7);
+  x.fillStyle = '#f4ecdb'; x.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 260; i++) {
+    const cx = R() * 256, cy = R() * 256, r = 3 + R() * R() * 14;
+    for (const dx of [-256, 0, 256]) for (const dy of [-256, 0, 256]) {
+      x.beginPath(); x.arc(cx + dx, cy + dy, r, 0, Math.PI * 2);
+      x.fillStyle = '#fffdf7'; x.fill();
+      x.lineWidth = 1.2; x.strokeStyle = 'rgba(150, 130, 95, 0.45)'; x.stroke();
+    }
+  }
+  const t = canvasTex(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(2, 12);
+  return t;
+});
 
 /** Funnel. filter: true is a pleated paper coffee filter, 'cheesecloth' four layers of gauze
  *  pushed into the cone and draped over the rim (setStain, setPulp), false none.

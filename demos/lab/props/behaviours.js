@@ -15,7 +15,14 @@
  *   p.clips.open            { dur(opts), stages, at(u, from, opts) → partial state }: a named motion
  *                           posed from progress u, `from` the state it starts in. verbs.js's play()
  *                           runs one; spec.js replays every clip up to t on each pose
- *   p.describe()            { behaviours, state, clips, anchors, caps }: data, for docs and schemas
+ *   p.describe()            { behaviours, state, clips, anchors, caps, measures?, reads? }: data, for docs
+ *                           and schemas
+ *   p.measures              what a ruler held against it measures (verbs.js align): { name: { is,
+ *                           at(state, api) local point the ruler's zero mark goes to, axis, face (local
+ *                           unit vectors: along the scale, and the way its printed face looks), value(state,
+ *                           api) cm } }. The first is the default
+ *   p.reads                 an instrument's display (verbs.js read): { is, unit, dp, at (an anchor: the
+ *                           display), value(state) } at that state
  *
  * State is never accumulated across frames: whoever poses the prop hands it the whole state for
  * that moment (spec.js replays the acts up to t), and set() draws it.
@@ -69,7 +76,7 @@ export const BEHAVIOURS = {
   weighs: {
     state: { load: 'g resting on it, summed from the mass state (and contents) of every prop on it, set by the bench (read only)', tare: 'g zeroed by the tare clip' },
     clips: { tare: 'zeroes the display on what rests on it now' },
-    does: 'a balance: what is set on its pan (or in a weigh boat on it) is weighed, and the display shows load less tare',
+    does: 'a balance: what is set on its pan (or in a weigh boat on it) is weighed, and the display shows load less tare; a read act reads it',
   },
 };
 
@@ -108,6 +115,8 @@ export function prop(base, behaviours = [], { react = null, keys = null, state =
     clips: Object.fromEntries(Object.entries(api.clips).map(([k, c]) => [k, { dur: durOf(c), stages: c.stages, ...(c.opts ? { opts: c.opts } : {}) }])),
     anchors: Object.keys(api.anchors),
     caps: [...new Set(api.caps)],
+    ...(api.measures ? { measures: Object.fromEntries(Object.entries(api.measures).map(([k, m]) => [k, m.is])) } : {}),
+    ...(api.reads ? { reads: { is: api.reads.is, unit: api.reads.unit } } : {}),
   });
   return api;
 }
@@ -276,6 +285,10 @@ export function weighs({ apply }) {
   const tare = { dur: 0.6, stages: { tare: [0, 1] }, at: (u, s0) => (u > 0.5 ? { tare: s0.load || 0 } : {}) };
   return {
     name: 'weighs', state: { load: 0, tare: 0 }, keys: ['load', 'tare'], caps: ['weighs'], clips: { tare },
+    attach(api) {
+      const dp = (api.d ?? 0.1) < 0.1 ? 2 : 1;
+      api.reads = { is: 'grams on its display: what rests on the pan, less the tare', unit: 'g', dp, at: 'screen', value: (s) => +((s.load || 0) - (s.tare || 0)).toFixed(dp) };
+    },
     react: (s) => apply((s.load || 0) - (s.tare || 0), s),
   };
 }

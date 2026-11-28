@@ -129,6 +129,18 @@ html, body {
 }
 .btn:hover { background: #000; }
 
+/* ---------- data table (spec.js: a spec's `table`, filled by its record acts) ---------- */
+.lab-data { right: var(--gutter); bottom: calc(var(--timeline-h) + var(--gutter) * 2); width: 340px; padding-bottom: 12px; }
+.lab-data:empty { display: none; }
+.lab-data-table { width: calc(100% - 24px); margin: 0 12px; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.lab-data-table th { font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); text-align: right; padding: 0 4px 6px; vertical-align: bottom; }
+.lab-data-table th small { font-weight: 500; text-transform: none; letter-spacing: 0; }
+.lab-data-table th:first-child, .lab-data-table td:first-child { text-align: left; white-space: nowrap; }
+.lab-data-table td { padding: 7px 4px; text-align: right; border-top: 1px solid var(--line); }
+.lab-data-table td.calc { color: var(--ink-2); font-weight: 600; }
+.lab-data-table .dash { color: var(--faint, #b4bcc6); }
+@media (max-width: 820px) { .lab-data { left: var(--gutter); right: var(--gutter); width: auto; } }
+
 /* ---------- procedure list (lesson, from OnionRoot) ---------- */
 .steps-panel { top: 76px; left: var(--gutter); width: 260px; padding: 16px 14px 14px; }
 .panel-label { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: 0 8px; }

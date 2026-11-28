@@ -13,7 +13,9 @@
  * RULE_CAPTIONS is keyed by rules.js's rule names; each takes the moments of its progress it has
  * something to say about: begins, visible (at its own threshold), done. One with `byProgress` is
  * tracked by its own progress in each container (B.rules) rather than by what it makes there.
- * A move that changes what a balance reads adds the reading, from the balance's state. No THREE here. */
+ * A move that changes what a balance reads adds the reading, from the balance's state, unless a read
+ * act on that balance follows it. Readings, records and scooped grams come from the bench (B.reading,
+ * B.contents), never from the act's own numbers. No THREE here. */
 import { substance, layers, waterPotential, TISSUES } from './substances.js';
 
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
@@ -43,6 +45,13 @@ export const RULE_CAPTIONS = {
     visible: ({ top, below }) => `DNA strands gather where the ${top} meets the ${below}.`,
     done: () => 'Most of the DNA is now out of solution.',
   },
+  catalase: {
+    byProgress: true,
+    begins: () => 'Bubbles rise as the yeast\'s catalase splits the peroxide.',
+    visibleAt: 0.3,
+    visible: () => 'Oxygen foam climbs the tube.',
+    done: () => 'The foam has stopped rising.',
+  },
   osmosis: {
     byProgress: true,
     begins: () => 'Water starts to cross the cell membranes of the potato.',
@@ -52,6 +61,12 @@ export const RULE_CAPTIONS = {
   },
 };
 const AT = { begins: 0.02, visible: 0.3, done: 0.98 };
+/** What an aligned ruler's reading says, by the measure it was laid along. */
+export const READ_CAPTIONS = {
+  length: ({ of, v }) => `${of} is ${v} long.`,
+  liquid: ({ v }) => `The liquid stands ${v} high.`,
+  foam: ({ v }) => `The foam stands ${v} high.`,
+};
 
 export function defaultCaptions({ spec, B, T = {}, catalog = [], now = () => 0 }) {
   const defs = Object.fromEntries(spec.props.map((d) => [d.id, d]));
@@ -68,6 +83,9 @@ export function defaultCaptions({ spec, B, T = {}, catalog = [], now = () => 0 }
     said.add(id);
     return full;
   };
+
+  /** 'the beaker', but 'core 1': a numbered name takes no article. */
+  const the = (id, o) => { const n = nameOf(id, o); return /\d$/.test(n) ? n : `the ${n}`; };
 
   /* Acts in spec order, matched to the bench's records (built in the same order). */
   const steps = spec.steps.map(() => []);
@@ -113,7 +131,7 @@ export function defaultCaptions({ spec, B, T = {}, catalog = [], now = () => 0 }
         else text = to ? `Move the ${nameOf(id)} to the ${nameOf(to)}.` : `Move the ${nameOf(id)}.`;
         if (to && to !== id) lastPlace.set(id, to);
         say(rec.t0, text);
-        const read = reading(last.t0, last.t1);
+        const read = readAfter(rec) ? null : reading(last.t0, last.t1);
         if (read) say(last.t1, read);   // the reading is what the step is for: shown once the sample rests
         break;
       }
@@ -183,6 +201,26 @@ export function defaultCaptions({ spec, B, T = {}, catalog = [], now = () => 0 }
         say(rec.t0, secs >= 5400 ? `Wait about ${Math.round(secs / 3600)} hours.` : secs >= 90 ? `Wait about ${Math.round(secs / 60)} minutes.` : `Wait ${Math.round(secs)} seconds.`);
         break;
       }
+      case 'align': say(rec.t0, `Line the ${nameOf(a.obj)} up with ${the(idOf(a.to))}.`); break;
+      case 'read': {
+        const R = B.reading(rec), v = `${R.value.toFixed(R.dp)} ${R.unit}`;
+        const says = R.what && READ_CAPTIONS[R.what];
+        say(rec.t0, says ? cap(says({ of: the(R.of, { short: true }), v })) : `The ${nameOf(a.obj, { short: true })} reads ${v}.`);
+        break;
+      }
+      case 'record': {
+        const R = B.reading(rec.reads), col = (spec.table.columns || []).find((c) => c.id === a.column) || {};
+        const label = col.label && col.label[0] !== '@' ? col.label : (T.table || {})[a.column] || (col.label ? textAt(col.label.slice(1)) : null) || a.column;
+        say(rec.t0, `Record ${R.value.toFixed(R.dp)} ${R.unit} for ${the(a.obj, { short: true })}: ${lower(String(label))}.`);
+        break;
+      }
+      case 'scoop': {
+        const into = idOf(a.into), from = idOf(a.from), c0 = contentsAt(into, rec.t0), c1 = contentsAt(into, rec.t1);
+        const [k, mL] = Object.entries(c1).map(([s, v]) => [s, v - (c0[s] || 0)]).filter(([s, v]) => v > 1e-9 && substance(s).powder).sort((x, y) => y[1] - x[1])[0] || [];
+        const g = k ? mL * substance(k).density : 0;
+        say(rec.t0, k ? `Add ${g >= 10 ? Math.round(g) : Math.round(g * 100) / 100} g of ${subName(k)} to the ${nameOf(into)}.` : `Scoop from the ${nameOf(from)} into the ${nameOf(into)}.`);
+        break;
+      }
       case 'discard': say(rec.t0, `Throw away the ${nameOf(a.obj)}.`); break;
       case 'lid': say(rec.t0, `${a.open === false ? 'Close' : 'Open'} the ${nameOf(a.obj)}.`); break;
       case 'stir': say(rec.t0, `Stir the ${nameOf(a.obj)}.`); break;
@@ -192,6 +230,9 @@ export function defaultCaptions({ spec, B, T = {}, catalog = [], now = () => 0 }
     return out;
   };
   const mashedBy = new Map();
+  const textAt = (path) => path.split('.').reduce((o, k) => (o == null ? o : o[k]), T);
+  /** A read act on a balance a move's sample rests on, next in its step: it says the reading. */
+  const readAfter = (rec) => { const list = steps.find((l) => l.includes(rec)), j = list.indexOf(rec); return list.slice(j + 1).some((x) => x.verb === 'read' && P[x.act.obj]?.reads); };
   /* A balance whose reading a move changed: what it reads once the move ends. */
   const scales = Object.keys(P).filter((k) => P[k].state && 'load' in P[k].state);
   const reading = (t0, t1) => {

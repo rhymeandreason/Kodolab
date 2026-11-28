@@ -29,7 +29,7 @@
     4
    ],
    "contents": {
-    "water": 200
+    "peroxide": 200
    }
   },
   {
@@ -81,45 +81,13 @@
    "id": "add_yeast",
    "acts": [
     {
-     "id": "dip_scoop",
-     "verb": "dip",
+     "id": "scoop_yeast",
+     "verb": "scoop",
      "args": {
       "obj": "scoop",
-      "at": "yeast_jar.powder"
-     }
-    },
-    {
-     "id": "move_scoop",
-     "verb": "move",
-     "args": {
-      "obj": "scoop",
-      "to": "rxn_tube.mouth",
-      "arc": 6
-     }
-    },
-    {
-     "id": "tap_scoop",
-     "verb": "spin",
-     "args": {
-      "obj": "scoop",
-      "turns": 1,
-      "axis": [
-       0,
-       0,
-       1
-      ]
-     }
-    },
-    {
-     "id": "return_scoop",
-     "verb": "move",
-     "args": {
-      "obj": "scoop",
-      "to": [
-       18,
-       0,
-       5
-      ]
+      "from": "yeast_jar",
+      "into": "rxn_tube",
+      "g": 0.5
      }
     }
    ]
@@ -141,18 +109,26 @@
    "acts": [
     {
      "id": "bring_ruler",
-     "verb": "move",
+     "verb": "align",
      "args": {
       "obj": "ruler",
-      "to": {
-       "at": "rxn_tube",
-       "add": [
-        3.5,
-        0,
-        0
-       ]
-      },
-      "arc": 4
+      "to": "rxn_tube",
+      "what": "foam"
+     }
+    },
+    {
+     "id": "read_foam",
+     "verb": "read",
+     "args": {
+      "obj": "ruler"
+     }
+    },
+    {
+     "id": "note_foam",
+     "verb": "record",
+     "args": {
+      "obj": "rxn_tube",
+      "column": "foam"
      }
     }
    ]
@@ -173,5 +149,16 @@
     "measure_foam"
    ]
   }
- ]
+ ],
+ "table": {
+  "rows": [
+   "rxn_tube"
+  ],
+  "columns": [
+   {
+    "id": "foam",
+    "unit": "cm"
+   }
+  ]
+ }
 }
