@@ -7,6 +7,8 @@
  *       axis, its printed face (scale.face) the way the measure's face looks. M: the measured prop's
  *       matrixWorld (column-major, 16); measure: one of its `measures` (props/behaviours.js)
  *   CALCS.percent(a, b) · difference · ratio      a derived column from its two `from` columns
+ *   derivedDp(calc, dps, v)                       decimal places a derived value shows: a difference
+ *       keeps its inputs' (the finer of dps), a percent 1, a ratio three significant figures
  *   fillTable(table, records)                     { row: { column: value } } from [{ row, column,
  *       value }] in clock order, a later record over an earlier, derived columns added
  *   round(v, dp)
@@ -42,6 +44,12 @@ export const CALCS = {
   difference: (a, b) => b - a,
   ratio: (a, b) => b / a,
 };
+
+export function derivedDp(calc, dps, v) {
+  if (calc === 'difference') { const d = dps.filter(Number.isFinite); return d.length ? Math.max(...d) : 1; }
+  if (calc === 'ratio') return Number.isFinite(v) && v !== 0 ? Math.max(0, 2 - Math.floor(Math.log10(Math.abs(v)))) : 2;
+  return 1;
+}
 
 export const round = (v, dp) => Math.round(v * 10 ** dp) / 10 ** dp;
 

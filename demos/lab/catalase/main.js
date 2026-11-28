@@ -215,7 +215,7 @@ function rebuild() {
   root.add(printed);
   const tray = place(makeTray(mat, { w: TRAY.w, d: TRAY.d, h: 1.1 }), V3(TRAY.home, 0, TRAY.z));
   const towel = place(makePaperTowel(mat, { w: 8, d: 7.5 }), V3());
-  const hot = place(makeHotPlate(mat), POS.hot);
+  const hot = place(makeHotPlate(mat, { setpoint: 300 }), POS.hot);
   const jar = place(makeJar(mat, { ingredient: 'yeast' }), POS.jar);
   const scoop = place(makeScoop(mat, { powder: yeastPowder }), POS.scoop, Math.PI + 0.25);
   const water = place(makeBeaker(mat, { r: BK.r, h: BK.h, level: 0, label: T.props.water, color: '#b7791f', liquidColor: WATER.color }), V3());

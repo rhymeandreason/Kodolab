@@ -40,8 +40,9 @@ function glowTex() {
  *  setHeat(0..1)    how far the plate has warmed from room temperature to the setpoint (`heat`)
  *  setTemp(°C)      the plate temperature directly; setSetpoint(°C) the target, to `max` (500); the knob turns to it
  *  HOT TOP stays lit above 50 °C even with the heat off; the zone glows dull red only past ~400 °C.
+ *  setpoint: default room temperature, a plate switched off.
  *  anchors.plate    centre of the plate's top; anchors.knob, screen, power */
-export function makeHotPlate(mat, { color = toLinear('#e2735f'), setpoint = 300, max = 500 } = {}) {
+export function makeHotPlate(mat, { color = toLinear('#e2735f'), setpoint = ROOM, max = 500 } = {}) {
   const g = new THREE.Group(), W = 20, FOOT = 0.4, TOP = 2.85, PZ = -1, PS = 15.6, PT = 0.5;
   g.add(mesh(sideSlab([[-11, FOOT + 0.3], [11, FOOT + 0.3], [11, 1.1], [7.6, TOP], [-11, TOP]], W, 1.0), mat.make.solid(color, 0.4)));
   feet(mat, g, W / 2 - 2.5, 8.5, FOOT, 0.9);

@@ -298,6 +298,8 @@ function perfTex(w, d) {
 /** Digital water bath, 15 × 14 cm with its console, 5.5 cm to the rim: a stainless tank with a
  *  rolled rim set in a painted housing, a perforated false bottom (top at y 0.75), a foam float
  *  rack, a stainless gable lid hinged at the back, and a sloped console (screen, keys, HEAT LED).
+ *  setpoint (°C, default room temperature) and label (the mode the active panel shows, none by
+ *  default): a bath as it stands until a lab sets them.
  *  setActive(on, blink)  runs the panel: the label shows, the HEAT LED lights (off on blink frames)
  *  setTemp(°C)           the actual temperature shown (default: the setpoint, a preheated bath);
  *                        steam rises past ~60 °C, the water boils near 100
@@ -306,7 +308,7 @@ function perfTex(w, d) {
  *  update(time)          ripples the water, rocks the float, drifts caustics and steam; without
  *                        calls it runs on its own clock
  *  slots[i]              tube holes in the float (local); anchors top, floor, screen */
-export function makeWaterBath(mat, { setpoint = '42.0', label = 'HEAT SHOCK', color = toLinear('#4fb6cf'), floatColor = toLinear('#fecdd3'), float = true, lid = true, open = 1 } = {}) {
+export function makeWaterBath(mat, { setpoint = '25.0', label = '', color = toLinear('#4fb6cf'), floatColor = toLinear('#fecdd3'), float = true, lid = true, open = 1 } = {}) {
   const g = new THREE.Group(), W = 15, D = 10.4, H = 5.5, FOOT = 0.45, TW = 12.4, TD = 8.4, TR = 0.9, FL = 0.5, WY = 4.75;
   const add = (geo, m, x, y, z, o) => { const b = mesh(geo, m, o); b.position.set(x, y, z); g.add(b); return b; };
   const paintM = mat.make.solid(color, 0.4);

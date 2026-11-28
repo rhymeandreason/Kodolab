@@ -87,10 +87,10 @@ export function defaultCaptions({ spec, B, T = {}, catalog = [], now = () => 0 }
   /** 'the beaker', but 'core 1': a numbered name takes no article. */
   const the = (id, o) => { const n = nameOf(id, o); return /\d$/.test(n) ? n : `the ${n}`; };
 
-  /* Acts in spec order, matched to the bench's records (built in the same order). */
-  const steps = spec.steps.map(() => []);
-  let r = 0;
-  spec.steps.forEach((s, i) => (s.acts || []).forEach((a) => steps[i].push(B.recs[r++])));
+  /* Acts in spec order, matched to the bench's records by the act each was built from: the bench
+     inserts acts of its own (a balance's put-back), which have no caption. */
+  const recOf = new Map(B.recs.map((x) => [x.act, x]));
+  const steps = spec.steps.map((s) => (s.acts || []).map((a) => recOf.get(a)).filter(Boolean));
   const end = B.spans[B.spans.length - 1][1];
 
   /* Where a prop is at t, in the world (the bench is posed there and put back). */

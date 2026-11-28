@@ -29,7 +29,7 @@ export const CALCS = ['percent', 'difference', 'ratio'];
    and anything that needs code is a hand-built lab's. */
 export const DENIED = {
   spec: { levels: 'zoom levels need scene code', state: 'expressions need code', bind: 'expressions need code', frame: 'expressions need code', watch: 'the Watch camera is derived', controls: 'orbit limits are the library\'s', targets: 'clickable props are the ones text.objects names' },
-  step: { run: 'a clock number: a step plays its acts at their own seconds', clicks: 'a clock number: use times on a play act', clock: 'a clock number: a lapse act sizes the time-lapse', beat: 'the beat is the phase\'s index', captions: 'captions are text.steps.<id>.captions, keyed by act id', caption: 'captions are text.steps.<id>.captions, keyed by act id' },
+  step: { run: 'a clock number: a step plays its acts at their own seconds', clicks: 'a clock number: use times on a play act', clock: 'a clock number: a lapse act sizes the time-lapse', beat: 'the beat is the phase\'s index', captions: 'captions are text.steps.<id>.captions, keyed by act id', caption: 'captions are text.steps.<id>.captions, keyed by act id', targets: 'the student clicks the first act\'s prop (the bench timer for a step that only waits)' },
   act: { len: 'a clock number', start: 'a clock number', span: 'a clock number', delay: 'a clock number', lead: 'a clock number', trail: 'a clock number', dur: 'a clock number', durs: 'clock numbers', flow: 'a clock number', hold: 'a clock number', fade: 'a clock number', name: 'the act\'s id is its name', ease: 'motion curves are the library\'s' },
 };
 
@@ -40,7 +40,7 @@ export const TEXT = {
   icon: 'optional Phosphor icon (ph-flask)',
   intro: '{ kicker, title, body }: the title card. title may hold <em>; body is two sentences: what the student will find out',
   phases: '{ key: { title, desc } } for every phase',
-  steps: '{ id: { title, short, action, hint, detail, captions, hintMore } } for every step. action: "Click to <action>". hint: the card\'s instruction, naming the prop to click in <b>. detail: the procedure in a sentence or two, real amounts. captions: { actId: "words" | { text, note } }, what Watch shows from that act on: at least the step\'s first act. hintMore: for a step with times, "Click the <b>bag</b> to keep going · <b>{n}/{total}</b>"',
+  steps: '{ id: { title, short, action, hint, detail, captions, hintMore } } for every step. action: the words after "Click to" on the prop\'s tooltip, a verb phrase ("weigh the core"), never starting with Click. hint: the card\'s instruction, naming the prop to click in <b>. detail: the procedure in a sentence or two, real amounts. captions: { actId: "words" | { text, note } }, what Watch shows from that act on: at least the step\'s first act. hintMore: for a step with times, "Click the <b>bag</b> to keep going · <b>{n}/{total}</b>"',
   objects: '{ propId: { name, short, desc } }: every prop a student clicks (each step\'s first act\'s prop), and any worth a hover name. A prop named here is clickable',
   why: 'optional [{ lab }]: one blue note per phase, in phase order: the science of what just happened',
   complete: '{ hint, caption, toast }: the end card\'s line, Watch\'s last caption, and a toast',
@@ -225,7 +225,7 @@ export function check(spec, text, lib) {
     stepIds.add(s.id);
     for (const k of Object.keys(s)) {
       if (DENIED.step[k]) err(`${where}.${k}`, `not allowed in a generated lab: ${DENIED.step[k]}`);
-      else if (!['id', 'acts', 'view', 'why', 'targets'].includes(k)) err(where, `unknown field '${k}'`);
+      else if (!['id', 'acts', 'view', 'why'].includes(k)) err(where, `unknown field '${k}'`);
     }
     if (s.view != null && !views[s.view]) err(`${where}.view`, `no view '${s.view}'`);
     if (!Array.isArray(s.acts) || !s.acts.length) return err(where, 'acts must be a non-empty array');
@@ -308,11 +308,12 @@ export function check(spec, text, lib) {
     }
     if (Object.keys(caps).length && !Object.keys(caps).some((k) => k.split('.')[0] === mine[0])) warn(`text.steps.${s.id}.captions`, `nothing captions the first act '${mine[0]}': a generated caption shows until the first one you wrote`);
     if (s.acts.some((a) => a.args && a.args.times) && !ts.hintMore) warn(`text.steps.${s.id}`, 'a step with times wants hintMore ({n}/{total})');
-    // what a student clicks: the first act's prop, if text.objects names it
-    // what a student clicks: the first act's prop that text.objects names (spec.js runLab)
+    // what a student clicks: the first act's prop that text.objects names (spec.js runLab), else,
+    // for a step that waits on the whole bench (a lapse with no obj), the bench timer
     const subjects = s.acts.map((a) => a && a.args && (a.verb === 'transfer' ? a.args.from : a.args.obj)).filter(Boolean);
     const objs = isObj(T.objects) ? T.objects : {};
-    if (!(s.targets || subjects).some((id) => objs[id])) err(`steps (${s.id})`, `nothing to click: name its first act's prop '${subjects[0]}' in text.objects`);
+    const benchWait = s.acts.some((a) => a && a.verb === 'lapse' && !(isObj(a.args) && a.args.obj != null));
+    if (!subjects.some((id) => objs[id]) && !benchWait) err(`steps (${s.id})`, subjects.length ? `nothing to click: name its first act's prop '${subjects[0]}' in text.objects` : 'nothing to click: its acts name no prop; a step that only waits is a lapse with no obj (clicked on the bench timer)');
   });
 
   if (table != null && isObj(table) && Array.isArray(table.columns)) {
@@ -346,6 +347,16 @@ export function check(spec, text, lib) {
     else if (!T.objects[id] || !T.objects[id].name) err(`text.objects.${id}`, 'needs a name');
   }
   for (const id of Object.keys(TS)) if (!stepIds.has(id)) warn(`text.steps.${id}`, 'no step with this id');
+  for (const [id, ts] of Object.entries(TS)) {
+    if (!isObj(ts)) continue;
+    if (typeof ts.action === 'string' && /^\s*click\b/i.test(ts.action)) warn(`text.steps.${id}.action`, `it follows "Click to" on the tooltip: write "${ts.action.replace(/^\s*click\s+(?:on\s+)?(?:[^]*?\s)?to\s+/i, '')}", not "${ts.action}"`);
+    const bare = (x) => String(x).toLowerCase().replace(/[^a-z0-9]/g, '');
+    for (const k of ['hint', 'hintMore', 'detail']) for (const m of String(ts[k] ?? '').matchAll(/<b>\s*([A-Za-z][A-Za-z0-9_]*)\s*<\/b>/g)) {
+      const o = isObj(T.objects) && T.objects[m[1]];
+      if (P[m[1]] && o && o.name && ![o.name, o.short].some((n) => n && bare(n) === bare(m[1]))) warn(`text.steps.${id}.${k}`, `names <b>${m[1]}</b>, a prop id: use its name in text.objects ("${o.short || o.name}")`);
+    }
+  }
+  for (const { d, info } of Object.values(P)) if (info && info.powder && !(d.contents && Object.keys(d.contents).length) && d.prop === 'jar') warn(`props (${d.id})`, `a bare jar holds ${info.powder}: give contents, or pick a jar the catalog fills with the powder you mean`);
   if (T.why != null && (!Array.isArray(T.why) || T.why.some((w) => !isObj(w) || typeof w.lab !== 'string'))) err('text.why', 'is [{ lab: "..." }], one per phase');
   else if (Array.isArray(T.why) && spec.phases && T.why.length !== spec.phases.length) warn('text.why', `${T.why.length} notes for ${spec.phases.length} phases`);
   if (!isObj(T.complete) || !T.complete.hint) warn('text.complete', 'missing { hint, caption, toast }');

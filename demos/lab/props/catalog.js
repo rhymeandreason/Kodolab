@@ -367,9 +367,9 @@ export const PROPS = [
     desc: 'The 1 L foam ice pan in orange foam, eight slots.',
     make: (mat) => { const b = makeIceBucket(mat, { size: 1, color: toLinear('#f2a65a') }); [0, 3, 5].forEach((i) => b.seat(makeMicroTube(mat, { color: toLinear('#38bdf8') }), i)); return b; },
     controls: [slider('Lid', 0, 1, 0.01, 1, '', (p, v) => p.setOpen(v)), slider('Ice', 0, 1, 0.01, 0.8, '', (p, v) => p.setIce(v))] },
-  { key: 'waterbath', group: 'Equipment', name: 'Water bath', file: 'cabinets.js', call: "makeWaterBath(mat, { setpoint: '42.0' })",
+  { key: 'waterbath', group: 'Equipment', name: 'Water bath', file: 'cabinets.js', call: 'makeWaterBath(mat)',
     desc: 'Digital water bath: stainless tank with a rolled rim in a painted housing, perforated false bottom, foam float rack, gable lid hinged at the back, console with actual and set temperature, keys and a HEAT LED. slots[] are the float holes; setActive(on, blink); setTemp(°C) (steam past 60, boiling near 100); setOpen(0..1) the lid; update(time) ripples the water, or it runs on its own clock. anchors top, floor, bottom, screen.',
-    make: (mat) => makeWaterBath(mat),
+    make: (mat) => makeWaterBath(mat, { setpoint: '42.0', label: 'HEAT SHOCK' }),
     controls: [toggle('Heating', false, (p, on) => p.setActive(on)), slider('Temp', 20, 100, 0.5, 42, '°C', (p, v) => p.setTemp(v)), slider('Lid', 0, 1, 0.01, 1, '', (p, v) => p.setOpen(v))] },
   { key: 'microfuge', group: 'Equipment', name: 'Microcentrifuge', file: 'equipment.js', call: 'makeMicrocentrifuge(mat)',
     desc: '12-place fixed-angle rotor for 1.5 mL tubes at 45°, hinged lid with a window, setOpen(0..1). seat(tube, i) puts a tube in slot i, hinge out; slots[i].pellet is where the pellet forms. setSpeed(rpm) spins it (blurs when fast), setImbalance(k) shakes it, setScreen() shows ×g from rcf(rpm), which reads the rotor radius rMax.',
@@ -405,9 +405,9 @@ export const PROPS = [
       return m;
     },
     controls: [slider('Lid', 0, 1, 0.01, 1, '', (p, v) => p.setOpen(v)), toggle('Power', false, (p, on) => p.setPower(on)), slider('Spin', 0, 1, 0.01, 0, '', (p, v) => p.setSpin(v))] },
-  { key: 'hotplate', group: 'Equipment', name: 'Hot plate', file: 'hotplate.js', call: 'makeHotPlate(mat, { setpoint: 300 })',
+  { key: 'hotplate', group: 'Equipment', name: 'Hot plate', file: 'hotplate.js', call: 'makeHotPlate(mat)',
     desc: 'Digital hot plate: black glass-ceramic top in a steel trim, console with plate temperature and setpoint, HEAT and HOT TOP lights, a temperature knob with a printed scale, a power key. setHeat(0..1) warms it from room temperature to the setpoint; setTemp(°C); setSetpoint(°C) to 500 turns the knob. HOT TOP stays lit above 50 °C; the zone glows past about 400 °C. anchors.plate is the top of the plate; knob, power, screen.',
-    make: (mat) => makeHotPlate(mat),
+    make: (mat) => makeHotPlate(mat, { setpoint: 300 }),
     controls: [slider('Heat', 0, 1, 0.01, 0, '', (p, v) => p.setHeat(v)), slider('Setpoint', 50, 500, 5, 300, '°C', (p, v) => p.setSetpoint(v))] },
   { key: 'uvlamp', group: 'Equipment', name: 'UV lamp', file: 'equipment.js', call: 'makeUvLamp(mat)',
     desc: 'Handheld UV lamp, from Ecoli, with a spotlight pointing down. Origin at the centre of its top face; setOn(0..1).',
@@ -942,18 +942,18 @@ export const PROPS = [
   { key: 'heatblock', group: 'Equipment', name: 'Dry heat block', file: 'instruments.js', call: 'makeHeatBlock(mat)',
     desc: 'Digital dry bath, 18 × 26 cm: painted housing, removable aluminium block (12 × 1.5 mL, tube-shaped pockets) in a well, smoked lid hinged at the back, console with block temperature, setpoint and timer, HEAT LED, SET ▲ ▼ TIMER keys. block: 1.5, 0.2 (96-well) or 15. slots[i] are tube tips; seat(tube, i). setTemp, setSetpoint, setHeat(0..1), setTimer(s), setPower, setOpen(0..1) the lid, setBlockOut(0..1). anchors top, screen, set, up, down, timer, lid.',
     make: (mat) => {
-      const h = makeHeatBlock(mat);
+      const h = makeHeatBlock(mat, { setpoint: 37 });
       [[1, '#6366f1'], [2, '#f59e0b'], [6, '#10b981']].forEach(([i, c]) => { const t = makeMicroTube(mat, { color: toLinear(c) }); t.liquid.setLevel(1.4); h.seat(t, i); });
       return h;
     },
     controls: heatBlockControls(true) },
   { key: 'heatblock02', group: 'Equipment', name: 'Dry heat block, 0.2 mL', file: 'instruments.js', call: 'makeHeatBlock(mat, { block: 0.2 })',
     desc: 'The dry bath with the 96-well 0.2 mL block (9 mm pitch) for PCR tubes and strips; a strip seated at slot i runs toward the front.',
-    make: (mat) => { const h = makeHeatBlock(mat, { block: 0.2 }), s = makePcrTube(mat, { strip: 8 }); s.setVolume(25); h.seat(s, 3); return h; },
+    make: (mat) => { const h = makeHeatBlock(mat, { block: 0.2, setpoint: 37 }), s = makePcrTube(mat, { strip: 8 }); s.setVolume(25); h.seat(s, 3); return h; },
     controls: heatBlockControls(true) },
   { key: 'heatblock15', group: 'Equipment', name: 'Dry heat block, 15 mL', file: 'instruments.js', call: 'makeHeatBlock(mat, { block: 15 })',
     desc: 'The dry bath with the 12-hole 15 mL conical block; no lid by default, the tubes stand 9 cm proud.',
-    make: (mat) => { const h = makeHeatBlock(mat, { block: 15 }); [0, 5].forEach((i) => { const t = makeConicalTube(mat); h.seat(t, i); }); return h; },
+    make: (mat) => { const h = makeHeatBlock(mat, { block: 15, setpoint: 37 }); [0, 5].forEach((i) => { const t = makeConicalTube(mat); h.seat(t, i); }); return h; },
     controls: heatBlockControls(false) },
   { key: 'incubator', group: 'Equipment', name: 'Incubator', file: 'cabinets.js', call: 'makeIncubator(mat)',
     desc: 'Benchtop incubator, 45 × 45 × 50 cm: insulated outer door, inner glass door, three wire shelves, steel chamber, control panel. setOpen(0..1) the outer door, setInnerDoor(0..1), setScreen({ temp, setpoint }), setLight(k) (default follows the door). shelves[i] are shelf tops, local. Shown with plates on a shelf.',

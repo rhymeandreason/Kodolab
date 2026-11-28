@@ -103,7 +103,7 @@ function rebuild() {
   const lb = place(makeReagentBottle(mat, { ...T.props.lb, color: '#f59e0b', liquidColor: hex('#f1d58a') }), POS.lb, -0.15);
   lb.liquid.setFraction(0.7);
   const ice = place(makeIceBath(mat, { cubes: 9, seed: 5 }), POS.ice);
-  const bath = place(makeWaterBath(mat), POS.bath);
+  const bath = place(makeWaterBath(mat, { setpoint: '42.0', label: 'HEAT SHOCK' }), POS.bath);
   const vialHolder = place(makeToolHolder(mat, { color: hex('#bfe8cc') }), POS.vial);
   const vial = place(makeMicroTube(mat, { color: hex('#22c55e'), liquidColor: hex('#e6f7ea') }), POS.vial.clone().add(V3(0, 0.2, 0)));
   vial.liquid.setLevel(0.9);

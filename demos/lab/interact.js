@@ -235,9 +235,12 @@ export function createInteraction(stage, { targets = () => [], busy = () => fals
   }
 
   /* Hit box: an invisible box (never drawn, still raycast) in the group's own space,
-   * widened to min cm along any thin axis. It moves and rotates with the group. */
+   * widened to min cm along any thin axis. It moves and rotates with the group. A prop with
+   * nothing visible when registered (a core before its bore) is measured again at the first pick
+   * that finds it shown. */
   const hitMat = new THREE.MeshBasicMaterial({ visible: false });
   const hb = new THREE.Box3(), hbTmp = new THREE.Box3(), toLocal = new THREE.Matrix4();
+  const unpadded = new Map();   // group → its min, for one that had nothing visible to measure
   function padHits(group, min = 2.4) {
     if (!min) return;
     group.updateWorldMatrix(true, true);
@@ -247,7 +250,8 @@ export function createInteraction(stage, { targets = () => [], busy = () => fals
       if (m.isInstancedMesh) return;
       hb.union(hbTmp.copy(m.geometry.boundingBox).applyMatrix4(new THREE.Matrix4().multiplyMatrices(toLocal, m.matrixWorld)));
     });
-    if (hb.isEmpty()) return;
+    if (hb.isEmpty()) { unpadded.set(group, min); return; }
+    unpadded.delete(group);
     const size = hb.getSize(new THREE.Vector3());
     if (Math.min(size.x, size.y, size.z) >= min) return;
     const proxy = new THREE.Mesh(new THREE.BoxGeometry(Math.max(size.x, min), Math.max(size.y, min), Math.max(size.z, min)), hitMat);
@@ -260,6 +264,7 @@ export function createInteraction(stage, { targets = () => [], busy = () => fals
   function clear() {
     Object.keys(lifts).forEach((k) => { delete lifts[k]; delete riders[k]; }); // the old groups are being thrown away
     objects = {};
+    unpadded.clear();
     hoverKey = null;
     Object.keys(markerEls).forEach((k) => { markerEls[k].remove(); delete markerEls[k]; });
     Object.keys(rings).forEach(dropRing); halo.draw([]);
@@ -291,6 +296,7 @@ export function createInteraction(stage, { targets = () => [], busy = () => fals
     const r = canvas.getBoundingClientRect();
     ndc.set(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1);
     raycaster.setFromCamera(ndc, camera);
+    for (const [g, min] of unpadded) if (isShown(g)) padHits(g, min);
     const list = [];
     Object.values(objects).forEach((o) => o.groups.forEach((g) => list.push(g)));
     /* A hit box (padHits) answers for its prop, unless the same ray strikes a smaller prop's own

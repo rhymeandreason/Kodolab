@@ -374,16 +374,18 @@ const BLOCKS = {
  *  slots[i]         where a tube's tip goes, local, with the block home; i runs left to right
  *                   along the back row first. seat(tube, i) parents tube.group to `block` there
  *                   (a PCR strip runs from slot i toward the front)
- *  setTemp(°C)      the block temperature shown; setSetpoint(°C) the target (to `max`, 150);
+ *  setTemp(°C)      the block temperature shown; setSetpoint(°C) the target (to `max`, 150;
+ *                   default room temperature, a block not yet heating);
  *                   setHeat(0..1) is room temperature to the setpoint. HEAT lights while below it
  *  setTimer(s)      the countdown, mm:ss; null shows dashes. setPower(on) blanks the panel
  *  setOpen(0..1)    0 closed, 1 open on its back hinge (opts open, default 1); open reads it back
  *  setBlockOut(0..1) lifts the block clear of the well; or reparent block.group yourself
  *  anchors          top (block top, centre), screen, set, up, down, timer, lid (its front grip, closed) */
-export function makeHeatBlock(mat, { block: size = 1.5, color = toLinear('#a796d6'), setpoint = 37, max = 150, lid = size !== 15, open = 1 } = {}) {
+const ROOM = 25;
+export function makeHeatBlock(mat, { block: size = 1.5, color = toLinear('#a796d6'), setpoint = ROOM, max = 150, lid = size !== 15, open = 1 } = {}) {
   const B = BLOCKS[size] || BLOCKS[1.5];
   const g = new THREE.Group(), W = 18, FOOT = 0.4, TOP = 8.4, ZB = -13, ZD = 8.8, ZF = 12.7, WZ = -3;
-  const BW = 12, BD = 9.6, HB = 5, PROUD = 0.3, BY = TOP + PROUD - HB, ROOM = 25;
+  const BW = 12, BD = 9.6, HB = 5, PROUD = 0.3, BY = TOP + PROUD - HB;
   const paintM = mat.make.solid(color, 0.4);
   const add = (geo, m, x, y, z, o) => { const b = mesh(geo, m, o); b.position.set(x, y, z); g.add(b); return b; };
 
