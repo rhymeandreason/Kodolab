@@ -234,12 +234,12 @@ The osmosis runs used about 17k tokens in and 4.4k out: the model has room to do
 
 11. **The student-written eval**: the potato-core request written as a student would (`demos/lab/gen/requests/potato-student.md`: kitchen materials, salt in cups, an apple corer, a graph), sent to Gemini and Sonnet with the same prompt. It needs §10's dissolving, a corer, peeling or a stand-in, and a graph panel.
 
-12. **Tier 1** (§9): promote `pipette` and `drops`, a days clock on `lapse`, then property rules (indicator and enzyme first) and the `run` verb, 1a to 1d.
+12. **Tier 1** (§9): promote `pipette` and `drops` (gap 9 in `spec.js`), a days clock on `lapse`, then property rules (indicator and enzyme first) and the `run` verb, 1a to 1d. With the property rules: conditions watched continuously (a rule pauses when its light goes off, keeps reacting in a half-poured vessel; gap 5), and nothing overflowing at run time (the validator warns, the runtime still lets a transfer overfill; gap 6). Seeds keyed by act id (AdvancedLabs §1 seam 2): only the osmosis rule's per-core variation is seeded stably today. The rest of the props move to v2 as Tier 1's labs use them.
 
 13. **The benches and the request eval** (§9): substance bench with fuzzing, verb contact sheet, about 50 student requests scored on Gemini.
 
 14. **Teaching words in generated captions**: a per-act `how` (gently, slowly) and a per-step `note`, words a model writes well; a cold prop and a buffer's ingredients as data.
 
-15. **The `lab` template** (§6) in `SHELLS`, with phase presets (AdvancedLabs), then dpip and ecoli on the spec, levels bound to prop state instead of the 0..6 clock.
+15. **The `lab` template** (§6) in `SHELLS`, with the bench as one phase of the wrapper and phase presets (Procedure, Technique, Investigation, Hypothesis; AdvancedLabs), which also give the generator four names to pick from; then dpip and ecoli on the spec, levels bound to prop state instead of the 0..6 clock (gap 8).
 
-16. Later: layout by zones (a front workstation, instruments, rows of like containers), a surface too small for what it will hold swapped for a larger one, and the overview framing every prop, so a spec needs no positions; tiers 2 to 5; the student editor as an override layer; modules alongside the bake work (§7); "component" to "scene" before `Components.md` grows.
+16. Later: layout by zones (a front workstation, instruments, rows of like containers), a surface too small for what it will hold swapped for a larger one, the overview framing every prop and derived views no wider than the step (gap 3), and carries that steer round other props (gap 1), so a spec needs no positions; captions keyed to what the rules make, read from the reactor (gap 2); idle motion triggered by state, not t (gap 4); `release` with a motion of its own (gap 7); dpip on the spec; AdvancedLabs §§2-4 with the yeast design-mode lab (the record as the lab, Response, goals, truth and noise, clocks, scales); tiers 2 to 5; the student editor as an override layer; modules alongside the bake work (§7); "component" to "scene" before `Components.md` grows.
