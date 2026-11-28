@@ -47,10 +47,10 @@ How a verb works:
 
 * **A pose function of progress.** `pose(u)`, u ∈ [0, 1] split into approach, act and return windows. `await run(verb)` only tweens u. One verb serves hands-on, Watch scrubbing and bakes.
 * **Amounts in real units; tilt derived.** `pour(bottle, beaker, { mL: 20 })` computes tilt from the bottle's liquid level.
-* **Capabilities are anchors plus a liquid interface.** Pour needs `anchors.spout` or `anchors.neck` and a liquid with `levelAt`/`setVolume`; dropper and pipette need `anchors.tip`; a receiver needs `anchors.top`, `anchors.floor` and a liquid. `can()` checks before running, so the library, not prompt wording, stops a pour from scissors.
+* **Capabilities are anchors plus a liquid interface.** Pour needs `anchors.spout` (a rim lip), `anchors.neck` or `anchors.nozzle` (a squeezed delivery tube: turned to face the target, tipped a little, squeezed, never opened) and a liquid with `levelAt`/`setVolume`; dropper and pipette need `anchors.tip`; a receiver needs `anchors.top`, `anchors.floor` and a liquid. `can()` checks before running, so the library, not prompt wording, stops a pour from scissors.
 * **Props name what verbs read one way.** `AddingAProp.md`'s "Names verbs read"; `tools/check-props.js` fails a wrong name or type.
 * **Callbacks are setters of progress.** `onPose(u, stage, seconds)` carries channels the verb doesn't own (a tube cap, captions), so a scrub moves them too. Named stages (`tip`, `draw`, `load`, `eject`) drive captions.
-* **Fitting and composing.** `durs` and `v.along(x, marks)` fit a verb to a posed lab's window. `chain(...makers)` plays verbs back to back from the pose the last ended in. A `with: true` segment runs beside the one before and adds no clock; one that outlasts the verb keeps posing after `run()` resolves.
+* **Fitting and composing.** `durs` and `v.along(x, marks)` fit a verb to a posed lab's window. `chain(...makers)` plays verbs back to back from the pose the last ended in. In a spec, a tool repeating its verb (pour, scoop, stir, bore, cut) chains on its own, across the steps of one phase too: it skips the trip home and waits where it stopped. A `with: true` segment runs beside the one before and adds no clock; one that outlasts the verb keeps posing after `run()` resolves.
 * **Two pipettes.** A micropipette (plunger, tip, set volume) is `pipette`. Anything squeezed (`bulb`: dropper, transfer pipette, nozzle bottle) is `drops`.
 
 **Open**: a tool that leaves a used copy in the bin and returns home (ecoli's `binned` in `ecoli/main.js` is the one instance); `pour` stages that overlap (dpip's approach runs into its tip); `pipette` and `drops` are not in the spec's `VERBS` (gap 9).
@@ -109,7 +109,7 @@ A behaviour brings state, reactions, clips, anchors, capabilities and its descri
 
 **Measuring.** A scale tool is `align`ed (moves to the object, zero at its reference point); an instrument is only `read` (the camera frames its display); `record` writes the reading into a data table whose derived columns are computed. `scoop` moves powder.
 
-**Student edits are an override layer** over the generated spec, like prefab overrides, so regenerating keeps their placements and views.
+**Student edits are an override layer** over the generated spec, like prefab overrides, so regenerating keeps their placements and views. A change in words regenerates: `tools/gen-lab.js --edit <slug>` sends the lab as it stands plus the request.
 
 **Golden snapshots.** `tools/snapshot.js` records, diffs and replays every lab; every library change is checked against all 13.
 
@@ -168,8 +168,14 @@ An osmosis run uses about 17k tokens in and 4.4k out, so the model has room to d
 
 ## Order
 
-1. **The student-written eval**, two requests sent to Gemini and Sonnet with the same prompt. `requests/potato-simple.md` names only what the library has (cork borer, scalpel, beakers, salt, balance, a table): it tests the student's wording alone. `requests/potato-student.md` (kitchen materials, salt in cups, an apple corer, peeling, a graph) is run before any kitchen prop exists, to see what the model does with what the library lacks (substitutes, declares, or falls back) and what the page tells the student. Then build what it shows is missing: likely an apple corer that bores, a paring knife that cuts, a peeler, and a graph panel.
-2. **The request eval, baseline** (§9): about 50 student requests on Gemini (`requests/catalase-temperature.md` is the pattern) before Tier 1, so fallback counts rank its work, including which props move to v2 first; rerun after each batch.
+1. **Build what the student-written eval found missing.** Both potato requests ran on Gemini (`lab/gen/potato-simple-gemini`, `potato-student-gemini`); Sonnet waits on an Anthropic key. Both validated and replayed first time. The model picked the cork borer unprompted and the dissolve rule gave the right molarity. **It substituted silently rather than declare anything**, so the page never tells the student what changed. Worst first:
+   * a graph panel: step 8 was dropped without a word, and the table has no salt column to graph against;
+   * the apple corer became `corkborer`: build it, or have the page name a substitution;
+   * peeling was written into the scalpel step's text with no act behind it (a peeler or paring knife);
+   * salt is never weighed: one scoop per amount, past what a heaped scoop holds (weighing a powder on the balance);
+   * the validator's "types a mass" fires on "0 g" and on grams of salt in object descriptions;
+   * layout: the borer in front of the balance display, the scalpel through a cup wall, the towel under the beakers, the student overview framed too wide.
+2. **The request eval, baseline** (§9): about 50 student requests on Gemini (`requests/catalase-temperature.md` is the pattern) before Tier 1, so fallback counts rank its work, including which props move to v2 first; rerun after each batch. Edit requests belong in it too (`gen-lab.js --edit`): the first, "I don't want to have to click the scoop every time", merged three scoop steps into one and left the rest of the lab unchanged (`potato-student-edit-scoop`).
 3. **Tier 1** (§9): promote `pipette` and `drops` (gap 9), a days clock on `lapse`, a lamp and a hotplate that set `lit` and `heated` (dpip and any declared `if: light | heat` rule wait on them), then property rules (indicator and enzyme first) and the `run` verb, 1a to 1d. With the property rules: conditions watched continuously (gap 5), nothing overflowing at run time (gap 6), and seeds keyed by act id (AdvancedLabs §1 seam 2; only osmosis's per-core variation is seeded stably today). The rest of Audit A, B and K closes here (temperature, readable instruments, what is not modelled).
 4. **The rest of Freedom** (§10): primitive props (a `makeRough` maker, its capacity, anchors and box computed without three.js so the validator and node replay read the same numbers), then parallel calls for what is missing, then an invention log in the builder backend.
 5. **Teaching words in generated captions**: a per-act `how` (gently, slowly) and a per-step `note`; a cold prop and a buffer's ingredients as data.
