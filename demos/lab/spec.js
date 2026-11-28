@@ -216,7 +216,6 @@
  *      start): a condition read from a `state` expression changes between them unseen. Once under
  *      way a rule runs on if its conditions lapse (a light switched off), and it stops where it is
  *      at the first outflow of anything it consumes, so a vessel half poured out stops reacting.
- *      "Inside" is a move to a container or its anchor, until props are parented.
  *   6. Nothing overflows: a filter passes what no transfer takes to waste, but a vessel takes
  *      whatever mL a transfer names, over its capacity or not.
  *   7. release lets go in place and has no motion of its own: a dropped or set-down prop needs a
