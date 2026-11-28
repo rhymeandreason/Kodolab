@@ -169,19 +169,19 @@ Students will ask for variations nobody planned: boil the yeast first, salt inst
 
 **Build by inventory, not by lab.** `demos/lab/Inventory.md` maps every planned lab (102 rows: 65 core labs to build, 12 built, 25 family rows standing for 116 smaller labs) to the verbs, rules, substances, properties, props and panels it needs, sorted by frequency. The labs become test cases for the library, not the unit of work. What it found:
 
-* **Verbs**: 18 exist (with `align`, `read`, `record`, `scoop`); about 9 more cover the core labs. The largest is one `run` verb for devices (heat, incubate, centrifuge, run a gel, thermocycle, light, vortex), in 30 of 65. `pipette` and `drops` are written in `verbs.js` but not in the spec's `VERBS`, and sit in 16 and 22 labs: the cheapest line in the plan. `view` (the microscope) is in 23 and missing; every microscope scene today is bespoke.
+* **Verbs**: 18 exist (with `align`, `read`, `record`, `scoop`); about 9 more cover the core labs. The largest is one `run` verb for devices (heat, incubate, centrifuge, run a gel, thermocycle, light, vortex), in 31 of 65. `pipette` and `drops` are written in `verbs.js` but not in the spec's `VERBS`, and sit in 16 and 22 labs: the cheapest line in the plan. `view` (the microscope) is in 23 and missing; every microscope scene today is bespoke.
 * **Rules**: the 6 existing rules are all named cases. 26 property rules, in 8 engines, cover the core labs. The biggest: a rate law (enzyme, denaturation, metabolism, gas, temperature, pH, light; 26 labs), a readout (indicator, pH, absorbance; 17), population (growth, plating, sampling, selection; 21). One indicator rule replaces 12 recipes (Lugol, Benedict's, biuret, Sudan, DPIP, bromothymol blue, litmus, methylene blue, crystal violet, X-gal, cabbage, glucose strip); one enzyme rule covers catalase, amylase, rennet, bromelain, lactase and protease.
-* **Properties**: the days clock is the most needed (25 labs), then living cells (19) and concentration (18). Lugol, Benedict's, biuret, the stains and peroxide exist as bottle props with no substance behind them.
+* **Properties**: the days clock is the most needed (24 labs), then living cells (20) and concentration (19). Lugol, Benedict's, biuret, the stains and peroxide exist as bottle props with no substance behind them.
 * **Props** mostly exist (267 keyed); the older wishlists call several missing that now exist.
 * **Hard**: 7 core labs need a body, a stage or a signal model rather than bench chemistry (field sampling, owl pellet, exercise CO₂, heart rate and reaction time, senses, Loewi, SpikerBox).
 
-**Tier 1, the chemistry strand: 13 labs from 7 verbs and 12 rules.**
+**Tier 1, the chemistry strand: 14 labs from 7 verbs and 12 rules.**
 
 | Tier | Build | Unlocks |
 | --- | --- | --- |
 | 1a readout | `pipette`, `drops` promoted; `mix` and `heat` as `run`; rules temperature, denaturation, enzyme, indicator, pH, absorbance; concentration for any solute; food samples, colour card | Food tests, amylase and starch, spectrophotometry, buffers and pH, potato cores |
 | 1b gas and light | `view`, `fit`, `light`; rules gas, metabolism, light; balloon, gas reader, sugar jars | Pond water, catalase by temperature/pH/amount, respiration in peas, Gram stain |
-| 1c transport | rule diffusion; dialysis bag, Elodea | Elodea plasmolysis, dialysis and amylase |
+| 1c transport | rule diffusion; dialysis bag, Elodea | Elodea plasmolysis, dialysis tubing, guided yeast |
 | 1d kitchen set | rules solubility, mineral; gelatin cup, agar cubes, mineral samples | Pineapple in gelatin, agar-cube diffusion |
 
 Tier 1a's rules need no new props, only substances. Tiers 2 to 5 (growth and plates, living things and separation, recognition and genetics, the hard ones) reuse its engines; `Inventory.md` §7 has them. Before building a vague row (composting, MEGA-plate, Hershey-Chase and the family rows have one wishlist line each), firm up its outline.

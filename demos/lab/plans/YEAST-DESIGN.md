@@ -3,7 +3,7 @@
 **What the student learns:** yeast turns sugar into ethanol and CO₂ without O₂, and the rate depends on sugar type, amount, temperature and yeast; plus how to design a fair test that can show it (control, replicates, timing, randomization).
 **What this lab tests for the platform:** a bench BUILT FROM the student's design, not a fixed script. If a lab as data (Architecture §1: Props, Scene, Verbs, Template, small named state) can lay out N bottles from a design, run them, and grade the design, the Builder can make most labs.
 
-Builds on [DESIGN-MODE.md](DESIGN-MODE.md) (cited as DM §n); does not restate it. LabsWishlist first-year #8; zoom ladder in [README.md](../README.md).
+Builds on [DESIGN-MODE.md](DESIGN-MODE.md) (cited as DM §n); does not restate it. LabsWishlist advanced labs (the guided version is launch #13); zoom ladder in [README.md](../README.md).
 
 ---
 

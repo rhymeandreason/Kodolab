@@ -6,10 +6,10 @@ The reference for `demos/lab/`: every bench lab, the shortcuts and quirks worth 
 
 | Doc | What it holds |
 | --- | --- |
-| [LabsWishlist.md](LabsWishlist.md) | which labs to build next: the launch and first-year lists with status, build order, the idea pools, design-your-own mode |
+| [LabsWishlist.md](LabsWishlist.md) | which labs to build next: the 30 launch labs with status, build order, the idea pools, design-your-own mode |
 | [plans/DESIGN-MODE.md](plans/DESIGN-MODE.md) | design-your-own mode in full: the experiment model, noise and traps, feedback, build order |
-| `plans/` | full outlines for labs about to be built (science, steps, what each tests for the platform); LabsWishlist.md's "Outlined labs" lists them |
-| [PropsWishlist.md](PropsWishlist.md) | which props to build next: school staples, props the first-year labs need, household substitutes, sizes, fixes |
+| `plans/` | full outlines for labs about to be built (science, steps, what each tests for the platform); LabsWishlist.md's "Advanced labs" lists them |
+| [PropsWishlist.md](PropsWishlist.md) | which props to build next: school staples, props the launch labs need, household substitutes, sizes, fixes |
 | `props/catalog.js` | every built prop's call, origin, anchors and setters, read by `gallery.html` and `props.html` |
 
 ## Labs

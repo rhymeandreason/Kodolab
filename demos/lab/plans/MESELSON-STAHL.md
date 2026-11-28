@@ -3,7 +3,7 @@
 * **The student learns:** each new DNA double helix keeps one old strand and builds one new one (semiconservative), and how three rival models were tested by predicting bands and crossing out the ones the data contradicted.
 * **The platform tests:** ruling out hypotheses as the response structure. Every model's prediction sits beside the observation, and each sample can strike a model off. If this works, Hershey–Chase, Avery and Beadle–Tatum reuse the board.
 
-LabsWishlist §2 #18 (Historic, phase 3), §4 "How to present them", §4c. ⚑ = source check before it becomes a constant.
+LabsWishlist advanced labs (Historic), §4 "How to present them", §4c. ⚑ = source check before it becomes a constant.
 
 ---
 
@@ -179,7 +179,7 @@ From `verbs.js`: `move`, `pour`. From `core/tween.js`: `moveTo`, `anim`, `wait`.
 * **Hypothesis board** (the main ask). A template panel: N models × observations, each model a function `(conditions) → prediction`, the student's prediction stored beside it, a verdict per model with the evidence that struck it. Generic over the prediction's renderer (band strip here; counts for Hershey–Chase; growth yes/no for Beadle–Tatum and Avery). Graded verdicts, ungraded predictions, built in.
 * **Band strip renderer and input**, shared with Gel's measure panel: draw from `[{pos, amt, width}]`, click to read, drag to place. Gel, Pigments and this lab all read positions off a 1D strip.
 * **Density-gradient engine.** `ρ(r, t)` relaxing to equilibrium, isopycnic band positions and widths from a density table. Reused by the mRNA mini-sim (heavy ribosomes), "spin out the mitochondria" and the Hershey–Chase centrifuge (pellet vs supernatant is the degenerate case).
-* **Strand lineage.** A tiny model where each strand carries a label and copying rules produce the next generation's duplexes; the board's predictions and the explainer's colours both come from it. Isotope tracking is a phase-3 library item (LabsWishlist §2 build order).
+* **Strand lineage.** A tiny model where each strand carries a label and copying rules produce the next generation's duplexes; the board's predictions and the explainer's colours both come from it. Isotope tracking is a library item no launch lab needs.
 * **Generation clock as the step's input.** A time the student chooses to sample, recorded as a payload in the step log (as streak's gesture is).
 * **Historic gating.** A per-step "what is known now" list the card and the vocabulary obey ("subunit" until Conclude).
 * **Explainer with branches.** "Three ways to copy" is one scene with three beat sequences; the step-through template needs a branch selector or three short explainers on one scene.

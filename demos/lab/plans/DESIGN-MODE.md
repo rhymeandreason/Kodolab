@@ -193,7 +193,7 @@ mode where students **sample** instead of **assign**:
 
 ## 8. Which experiments to support first
 
-The picks that made the launch and first-year lists are in [LabsWishlist.md](../LabsWishlist.md) §2.
+The launch list is in [LabsWishlist.md](../LabsWishlist.md) §2.
 
 From the list of experiments students typically design, these fit the model best and reuse the most
 existing work:

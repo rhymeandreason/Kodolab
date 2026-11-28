@@ -1,6 +1,6 @@
 # Props wishlist
 
-What to build next for the bench library, in priority order: the one doc to build from. What is already built is `props.html` (search, every prop as a tile, then one prop's call, anchors and sliders), `props/catalog.js` behind it, and a transparent thumbnail of each in `media/props/<key>.webp`. The lists here come from the first-year labs and idea pools in [LabsWishlist.md](LabsWishlist.md), which holds the detail for each idea, and from what a school lab actually stocks.
+What to build next for the bench library, in priority order: the one doc to build from. What is already built is `props.html` (search, every prop as a tile, then one prop's call, anchors and sliders), `props/catalog.js` behind it, and a transparent thumbnail of each in `media/props/<key>.webp`. The lists here come from the launch labs and idea pools in [LabsWishlist.md](LabsWishlist.md), which holds the detail for each idea, and from what a school lab actually stocks.
 
 ## How props get built
 
@@ -25,30 +25,23 @@ Send the human a contact sheet tiled from those thumbnails: `montage -label '%t'
 
 Tell the human what to open in Safari and what still looks off. Remove what was built from the lists below.
 
-## 1. Props the first-year labs need
+## 1. Props the launch labs need
 
-Each roadmap lab, and what its bench needs that doesn't exist yet. Labs already built are left out.
+The bench props still missing for [LabsWishlist.md](LabsWishlist.md) §2, by build wave. No new bench props: amylase, potato cores, Gram stain, cheek and onion cells, PCR, ELISA, lac operon. Zoom-level shapes are in §5.
 
-| Lab | Missing props |
-|---|---|
-| Food tests | a boiling-water bath in a beaker |
-| Pineapple in gelatin | gelatin cups that set and liquefy, pineapple chunks (fresh and canned), knife and cutting board |
-| Elodea plasmolysis | Elodea sprig in a tube of pond water, a salt-solution dropper (the existing dropper with a label) |
-| Dialysis tubing and amylase | knotted dialysis bag that swells, string, iodine colour in the beaker outside |
-| Yeast fermentation | balloon inflating on a bottle, sugar jar (a new ingredient colour), fermentation tube or respirometer |
-| Engelmann's spectrum | prism, light beam and spectrum effect, filamentous alga on a slide |
-| Sordaria crossing over | plate with two strains and the perithecia line where they meet |
-| Hershey–Chase | blender (built) with a phage suspension, centrifuge tube with pellet and supernatant, radioactive-label colours |
-| Meselson–Stahl | ultracentrifuge with a CsCl gradient tube and its bands |
-| Antibiotic disks | paper antibiotic disks and a disk dispenser, zone-of-inhibition plate, caliper for the zones |
-| Pasteur's swan-neck flask | swan-neck and broken-neck flasks, broth that clouds over days |
-| The MEGA-plate | giant rectangular agar plate with antibiotic bands |
-| Composting | layered bottle composter, soil and compost bag, compost thermometer |
-| Algae bloom | pond-water jars that green over days, fertilizer bottle, grow light, dissolved-oxygen kit |
-| Van Helmont's tree | willow in a soil tub, large scale under the tub |
-| Loewi's two hearts | two-heart setup with a drum recorder |
-| Daphnia heart rate | Daphnia in a depression slide, ice and warm water for temperature |
-| Almost made the list | Gram-stain set, kombucha jar with SCOBY, microplastics filter funnel, pillbug choice chamber |
+| Wave | Lab | Missing props |
+|---|---|---|
+| 1 | Food tests | food samples, colour reference card |
+| 1 | Respiration in germinating peas | respirometer, germinating peas |
+| 1 | Yeast fermentation | balloon inflating on a bottle, plastic drink bottle, sugar jars (a new ingredient colour), string |
+| 1 | Elodea plasmolysis | Elodea sprig in a tube of pond water, salt-solution dropper (the existing dropper with a label) |
+| 1 | Dialysis tubing | knotted dialysis bag that swells, string, iodine colour in the beaker outside |
+| 2 | Antibiotic disks | labelled antibiotic disks and a disk dispenser, zone-of-inhibition plate |
+| 2 | The MEGA-plate | giant rectangular agar plate with antibiotic bands |
+| 2 | Algae bloom | pond-water jars that green over days, fertilizer bottle, dissolved-oxygen kit |
+| 2 | Composting | layered bottle composter, soil and compost bag, food scraps and leaves |
+| 3 | Sordaria crossing over | plate with two strains and the perithecia line where they meet |
+| 3 | Transpiration | potometer, leafy plant cutting |
 
 ## 2. Household substitutes
 
@@ -94,7 +87,20 @@ Variants that are listed as planned but not built:
 
 ## 5. Later
 
-Ideas from [LabsWishlist.md](LabsWishlist.md)'s pools that no first-year lab needs yet; the lab rows there have the detail.
+For labs off the launch list, in [LabsWishlist.md](LabsWishlist.md)'s order. The advanced labs' outlines in `plans/` list their own props; check `props/catalog.js` first.
+
+| Lab | Missing props |
+|---|---|
+| Pineapple in gelatin | gelatin cups that set and liquefy, pineapple chunks (fresh and canned), knife |
+| Pasteur's swan-neck flask | swan-neck and broken-neck flasks, broth that clouds over days |
+| Meselson–Stahl | ultracentrifuge with a CsCl gradient tube and its bands |
+| Daphnia heart rate | live Daphnia, cotton fibres and petroleum jelly, tally counter |
+| Hershey–Chase | phage suspension, centrifuge tube with pellet and supernatant, radioactive-label colours, radiation counter |
+| Engelmann's spectrum | light beam and spectrum effect, filamentous alga on a slide |
+| Loewi's two hearts | two-heart setup with a drum recorder |
+| In reserve | agar cubes with dye, kombucha jar with SCOBY, microplastics filter funnel |
+
+Idea pools from LabsWishlist.md follow. The launch labs' zoom shapes are under *Microscope field and cell scale* and *Molecule scale*.
 
 **Settings.** Period rooms: a 17th-century study, a 19th-century lab, a 1950s lab. Outdoor scenes: garden patch, woods, tide pool, stream, island, field with quadrats. Shelves that hold experiment units.
 

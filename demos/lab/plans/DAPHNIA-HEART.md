@@ -3,7 +3,7 @@
 * **The student learns:** an ectotherm's heart rate follows the temperature of its water, drugs shift it, and a count made by eye is itself a measurement with an error they can see.
 * **The platform tests:** timed live input. The microscope view runs live, the student taps beats against a clock, and the taps are graded against a beat schedule the model knows exactly.
 
-LabsWishlist #30 (first year, "Classic, D": levels B, M, rated for the heartbeat under the microscope). Design-mode notes are [DESIGN-MODE.md](DESIGN-MODE.md), cited as DM; its table already lists this lab's traps (individual variation, counting error, order effects).
+LabsWishlist advanced labs (Classic, D: levels B, M, for the heartbeat under the microscope). Design-mode notes are [DESIGN-MODE.md](DESIGN-MODE.md), cited as DM; its table already lists this lab's traps (individual variation, counting error, order effects).
 
 ## 1. The science
 

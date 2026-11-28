@@ -10,13 +10,12 @@ Dates and details in the history pools were written from memory: check them befo
 
 | Stage | Labs | What it gives teachers |
 |---|---|---|
-| **Launch** | 12 | One strong lab for every unit of a high school or AP biology course, so the site fits a whole year |
-| **First year** | 30 | Two or three labs per unit, so a teacher can choose, and assign a different one next year |
+| **Launch** | 30 | At least two labs for every unit of a high school or AP biology course, so the site fits a whole year and a teacher can choose |
 | **Later** | 50+ | Enough to replace a course's lab program. Only once usage shows which kinds teachers pick |
 
-Teachers decide unit by unit: one who finds nothing for this month's unit may not come back. AP Biology has 8 units; most high school courses have 8–10. Alongside the labs, a shelf of 10–12 short "How do we know?" mini-sims (§5) makes the site feel full well before 30 labs exist.
+Teachers decide unit by unit: one who finds nothing for this month's unit may not come back.
 
-**The quality bar.** Twelve polished labs beat 30 rough ones. Every lab:
+**The quality bar.** Every lab:
 
 - fits one class period (45–50 minutes), or splits cleanly into parts
 - ships teacher materials: standards alignment (NGSS, AP), a short guide, pre- and post-lab questions, answer keys
@@ -27,75 +26,84 @@ Teachers decide unit by unit: one who finds nothing for this month's unit may no
 
 **What ranks a lab high:** a class can do the bench part of any lab. Software adds *why* the result happens, so a lab ranks high when the bench result is puzzling until you see the small scale.
 
-## 2. The first-year list (30)
+**Between two good labs, build the one that shares an engine.** [Inventory.md](Inventory.md) counts what each lab asks of the library.
 
-Bold = the launch set (one lab per unit, plus a second microscope lab for cells). **Kind:** Classic = a standard class lab · Historic = a famous experiment (§4) · Question = starts from an everyday question (§6) · D = also suits design-your-own mode (§7). **Extra chapters** are optional add-ons inside a lab, mostly college level, from §5 and the respiration story.
+## 2. The launch list (30)
+
+12 built, 18 to build. **Status:** the wave under Build order. **Kind:** Classic = a standard class lab · Historic = a famous experiment (§4) · Question = starts from an everyday question (§6) · D = also suits design-your-own mode (§7). **Extra chapters** are optional add-ons inside a lab, not needed for launch.
 
 | # | Unit | Lab | Kind | The zoom | Extra chapters | Status |
 |---|---|---|---|---|---|---|
-| 1 | Enzymes and biomolecules | **Catalase** | Classic, D | Peroxide splitting at the active site; heat unfolds the enzyme | | built (Yeast Catalase) |
-| 2 | | Food tests (sugar, starch, protein) | Classic | What each reagent binds and why it changes colour | | |
-| 3 | | Pineapple in gelatin | Question | Bromelain cutting collagen so it can't tangle into a gel; cooking unfolds bromelain | | |
-| 4 | Cells and transport | **Egg osmosis** | Classic | Water crossing the membrane each way; shell dissolving in acid | | built |
-| 5 | | **Elodea plasmolysis** | Classic | The vacuole shrinks and the membrane pulls from the wall; chloroplasts stream (cyclosis) | | |
-| 6 | | Dialysis tubing and amylase | Classic | Small iodine and glucose pass the pores, big starch can't | | |
-| 7 | Cell energy | **Leaf-disk photosynthesis** | Classic, D | O₂ filling the leaf's air spaces | Kok's flashes; Emerson's two light colours | built |
-| 8 | | Yeast fermentation ([outline](plans/YEAST-DESIGN.md)) | Classic, D | Sugar to ethanol and CO₂ in the cell | | |
-| 9 | | Engelmann's spectrum | Historic | Bacteria crowding at red and blue light | | |
-| 10 | | How respiration was cracked | Historic | Poison one step and see what piles up; the Krebs cycle closes; ATP synthase spins | Chapters from §5b | |
-| 11 | Cell division | **Onion root mitosis** | Classic | Chromosomes condensing and splitting | Hunt's cyclin | built |
-| 12 | | Sordaria crossing over | Classic | Crossover changing the spore order | | |
-| 13 | Heredity | **Mendel's peas** | Historic | Alleles sorting into egg and pollen | | built |
-| 14 | | Fruit fly crosses | Classic | Following the X chromosome | | built (Fruit Fly Genetics) |
-| 15 | Gene expression | **Crick and Brenner's frameshifts** | Historic | Letters added or removed change how the code reads in threes | | |
-| 16 | DNA | **Strawberry DNA extraction** | Classic | Membranes dissolve, DNA clumps | | built |
-| 17 | | Hershey–Chase | Historic | Phages inject DNA; the blender knocks off the coats | | |
-| 18 | | Meselson–Stahl ([outline](plans/MESELSON-STAHL.md)) | Historic | Old and new strands in the centrifuge bands | | |
-| 19 | Biotech | **E. coli transformation** | Classic | A plasmid enters and the cell glows | | built |
-| 20 | | Gel electrophoresis and restriction digest | Classic | Enzymes cut; fragments thread through the gel | | built (Gel Electrophoresis) |
-| 21 | | PCR | Classic | Strands separate, primers stick, copies double | | |
-| 22 | Microbes and evolution | **Antibiotic disks** | Classic, D | Bacteria near the disk can't build walls and burst; resistant ones survive | | |
-| 23 | | Pasteur's swan-neck flask | Historic | Microbes trapped in the neck | | |
-| 24 | | The MEGA-plate | Historic | Mutants spreading band by band | | |
-| 25 | Ecology | **Composting** | Question, D | Microbes take turns; enzymes break down cellulose | | |
-| 26 | | Algae bloom (fertilizer in pond water) | Question, D | Algae multiply, then bacteria use up the oxygen | | |
-| 27 | | The mass of a tree (van Helmont) | Historic | CO₂ from the air becoming wood | | |
-| 28 | Physiology | **Blood typing** | Classic | Antibodies clump red cells | | built |
-| 29 | | Loewi's two hearts | Historic | Acetylcholine crossing the synapse | The patch clamp | |
-| 30 | | Daphnia heart rate ([outline](plans/DAPHNIA-HEART.md)) | Classic, D | The heartbeat under the microscope | | |
+| 1 | Enzymes and biomolecules | Yeast Catalase | Classic, D | Peroxide splitting at the active site; heat unfolds the enzyme | Temperature, pH, enzyme amount | built |
+| 2 | | Food tests (sugar, starch, protein, fat) | Classic | What each reagent binds and why it changes colour | | wave 1 |
+| 3 | | Amylase and starch | Classic, D | Iodine sits inside the starch coil (that is the colour); amylase chops the coil | | wave 1 |
+| 4 | Cells and transport | Cheek and onion skin cells | Classic | Methylene blue binds DNA in the nucleus | Pond water | wave 1 |
+| 5 | | Egg Osmosis | Classic | Water crossing the membrane each way; shell dissolving in acid | | built, needs zoom |
+| 6 | | Potato cores | Classic, D | Cells swell or shrink; water flows by concentration | | wave 1 |
+| 7 | | Elodea plasmolysis | Classic | The vacuole shrinks and the membrane pulls from the wall; chloroplasts stream | | wave 1 |
+| 8 | | Dialysis tubing | Classic | Small iodine and glucose pass the pores, big starch can't | | wave 1 |
+| 9 | Cell energy | Floating Leaf Disks | Classic, D | O₂ filling the leaf's air spaces | Kok's flashes; Emerson's two light colours | built, needs zoom |
+| 10 | | Plant Pigments | Classic | Pigments split between paper fibres and solvent | Autumn leaves | built |
+| 11 | | DPIP Photosynthesis | Classic, D | Light drives electrons from photosystem II to the dye | | built, not on lessons page |
+| 12 | | Respiration in germinating peas | Classic, D | Mitochondria use O₂; KOH traps CO₂, so gas volume drops | | wave 1 |
+| 13 | | Yeast fermentation, guided | Classic, D | Sugar to ethanol and CO₂ in the cell | Design mode ([outline](plans/YEAST-DESIGN.md)) | wave 1 |
+| 14 | Cell division | Onion Root Tip | Classic | Chromosomes condensing and splitting | Hunt's cyclin | built |
+| 15 | | Sordaria crossing over | Classic | Crossover changing the spore order | | wave 3 |
+| 16 | Heredity | Mendel's Peas | Historic | Alleles sorting into egg and pollen | | built, not on lessons page |
+| 17 | | Fruit Fly Genetics | Classic | Following the X chromosome | | built, not on lessons page |
+| 18 | DNA and gene expression | Strawberry DNA | Classic | Membranes dissolve, DNA clumps | | built |
+| 19 | | Lac operon with X-gal | Classic | A repressor lets go, the gene turns on, colonies turn blue | Jacob and Monod | wave 3 |
+| 20 | Biotech | Glowing E. coli | Classic | A plasmid enters and the cell glows | | built |
+| 21 | | Gel Electrophoresis | Classic | Enzymes cut; fragments thread through the gel | | built |
+| 22 | | PCR | Classic | Strands separate, primers stick, copies double | | wave 3 |
+| 23 | Microbes and evolution | Gram stain | Classic | A thick wall holds the purple dye; alcohol washes it out of a thin one | | wave 1 |
+| 24 | | Antibiotic disks | Classic, D | Bacteria near the disk can't build walls and burst; resistant ones survive | Fleming's penicillin | wave 2 |
+| 25 | | The MEGA-plate | Historic | Mutants spreading band by band | | wave 2 |
+| 26 | Ecology | Algae bloom (fertilizer in pond water) | Question, D | Algae multiply, then bacteria use up the oxygen | | wave 2 |
+| 27 | | Composting | Question, D | Microbes take turns; enzymes break down cellulose | | wave 2 |
+| 28 | Physiology | Blood Typing | Classic | Antibodies clump red cells | | built, needs zoom |
+| 29 | | ELISA | Classic | Antibody sandwich catches the target; a linked enzyme makes colour | | wave 3 |
+| 30 | | Transpiration | Classic, D | Water pulled up the xylem as leaves evaporate | Hales (§4a) | wave 3 |
 
-Balance: 17 classic, 10 historic, 3 question-driven; seven suit design-your-own mode. Gene expression has one lab plus the mini-sims; Crick and Brenner started on the mini-sim shelf and became a lab because the unit had nothing else. Van Helmont sits in ecology because it is a carbon-cycle story.
-
-Built off this list: **Plant Pigments** (from "almost made the list") and **DPIP Photosynthesis** (chloroplast isolation, from §3c).
-
-**Almost made the list** (swaps if a lab turns out weak or teachers ask): Gram stain, pigment chromatography (now built), CRISPR, kombucha, microplastics, Frye–Edidin cell fusion, pillbug choice chamber (dropped for having no zoom).
+Balance: 26 classic, 2 historic, 2 question-driven; eleven suit design-your-own mode.
 
 ### Build order
 
-Labs are grouped by the engines they share, so each phase builds a piece of the library and then uses it several times. Phase 0 (moving the prototypes onto `lab/`) is done.
+Each wave builds a piece of the library and uses it several times. Wave 1 is most of [Architecture.md](../../docs/Architecture.md)'s Tier 1, plus the cheek cells. [Inventory.md](Inventory.md) §7 has each wave's verbs, rules and props.
 
-| Phase | Labs left | Library work |
+| Wave | Labs, in order | Library work |
 |---|---|---|
-| 1, launch | Elodea plasmolysis | Eyepiece view + plant cell kit + **membrane rules** |
-| | Antibiotic disks | Growth and division on agar; diffusion from a disk |
-| | Crick and Brenner's frameshifts | Mostly interface: a sequence puzzle |
-| | Composting | **Days-long timeline**, polymer breakdown, microbe community, experiment-set layout |
-| | (all 12) | Teacher materials |
-| 2, core units | Yeast fermentation, food tests, pineapple in gelatin, dialysis tubing | Colour change in liquids, size-based membrane rules. Start the mini-sim shelf with the first six |
-| 3, molecular and historic | Hershey–Chase, Meselson–Stahl, PCR, how respiration was cracked, Engelmann's spectrum, Sordaria | **Pathway puzzle** (reaction steps, blockers, a live chart of what builds up), isotope tracking, centrifuge with density gradient, phage, swimmers |
-| 4, the rest | Pasteur's flask, the MEGA-plate, algae bloom, van Helmont, Loewi, Daphnia | Populations over generations, period settings, the remaining mini-sims |
+| Finish the 12 | Zoom for Egg Osmosis, Leaf Disks, Blood Typing; lessons-page rows for DPIP, Mendel, Fruit Fly | Egg's membrane level also serves potato cores and Elodea |
+| 1, chemistry and microscope (9) | Food tests, amylase, potato cores; then peas, yeast, Gram stain, cheek and onion cells; then Elodea, dialysis | `pipette`, `drops`, heat, mix, fit, peel, **view** (specimens in the eyepiece); concentration for any solute; **indicator**, **enzyme**, temperature, denaturation, gas, metabolism and diffusion rules; food samples, colour card, gas reader, balloon, drink bottle, sugar jars, string, dialysis bag, Elodea |
+| 2, growth and plates (4) | Antibiotic disks, MEGA-plate, algae bloom, composting | **Days clock**, incubate, inoculate and spread, light; **growth**, plating and selection rules; polymer breakdown, experiment-set layout, colony render, population panel; antibiotic disks, giant plate, algae jars, oxygen kit, composter. Outline MEGA-plate, algae bloom and composting first |
+| 3, matching and copying (5) | PCR, ELISA, lac operon, Sordaria, transpiration | Thermocycler, centrifuge, gel run; **binding**, copying, inheritance, absorbance and organism-response rules; Sordaria plate, potometer, plant cutting |
+| All 30 | Teacher materials, data export, Chromebook budget | |
 
-Design-your-own mode starts after launch (§7).
+### Off the launch list
 
-## Outlined labs
+| Lab | Why it waits |
+|---|---|
+| Pineapple in gelatin | Enzymes has three. First swap-in: after wave 1 it needs only a gel-setting rule |
+| Pasteur's swan-neck flask | Cheap after wave 2: first historic swap-in |
+| Meselson–Stahl, Daphnia heart rate, yeast design mode | Advanced labs (below) |
+| Hershey–Chase | Reuses Meselson–Stahl's centrifuge, isotopes and hypothesis board |
+| How respiration was cracked | Eight sims and a pathway puzzle (§5b) |
+| Engelmann's spectrum | Photosynthesis has three |
+| Crick and Brenner's frameshifts | A sequence puzzle with no bench: back to the mini-sim shelf |
+| Loewi's two hearts | Signal traces and electrophysiology props |
+| The mass of a tree | Already a lesson ([The Mass of a Tree](../tree/tree-lab.html)) |
 
-Labs with a full outline in `plans/`: the science with its source checks, the steps, and what the lab tests for the platform. Build from the outline; the rows below say where each sits on this list.
+Also in reserve: agar-cube diffusion, CRISPR, kombucha, microplastics, Frye–Edidin cell fusion.
 
-| Lab | Outline | The student learns | The platform tests | On this list |
+## Advanced labs: after launch
+
+The eight labs with a full outline in `plans/`: the science with its source checks, the steps, and what the lab tests for the platform. Each stresses the architecture ([AdvancedLabs.md](../../docs/AdvancedLabs.md)), so they follow the launch list, yeast first. Build from the outline.
+
+| Lab | Outline | The student learns | The platform tests | See also |
 |---|---|---|---|---|
-| Yeast fermentation, design mode | [YEAST-DESIGN.md](plans/YEAST-DESIGN.md) | sugar to ethanol and CO₂ without O₂, and how to design a fair test of what sets the rate | a bench built from the student's design, then run and graded | §2 #8 |
-| Meselson–Stahl | [MESELSON-STAHL.md](plans/MESELSON-STAHL.md) | DNA copies semiconservatively, shown by striking off the models the bands contradict | ruling out hypotheses as the response; Hershey–Chase, Avery and Beadle–Tatum reuse the board | §2 #18, §4c |
-| Daphnia heart rate | [DAPHNIA-HEART.md](plans/DAPHNIA-HEART.md) | an ectotherm's heart rate follows water temperature, drugs shift it, and a count by eye has its own error | timed live input: beats tapped against a clock, graded against a known schedule | §2 #30 |
+| Yeast fermentation, design mode | [YEAST-DESIGN.md](plans/YEAST-DESIGN.md) | sugar to ethanol and CO₂ without O₂, and how to design a fair test of what sets the rate | a bench built from the student's design, then run and graded | §2 #13 is the guided version |
+| Meselson–Stahl | [MESELSON-STAHL.md](plans/MESELSON-STAHL.md) | DNA copies semiconservatively, shown by striking off the models the bands contradict | ruling out hypotheses as the response; Hershey–Chase, Avery and Beadle–Tatum reuse the board | §4c |
+| Daphnia heart rate | [DAPHNIA-HEART.md](plans/DAPHNIA-HEART.md) | an ectotherm's heart rate follows water temperature, drugs shift it, and a count by eye has its own error | timed live input: beats tapped against a clock, graded against a known schedule | §7 |
 | Streak plate and aseptic technique | [STREAK-PLATE.md](plans/STREAK-PLATE.md) | one colony comes from one CFU, and streaking plus clean technique is how you get one | a gesture as the answer: the drawn path is graded, and the plate grows from it | §3a |
 | Serial dilution and plate count | [SERIAL-DILUTION.md](plans/SERIAL-DILUTION.md) | dilute a culture to a countable plate and work back to CFU/mL; one sloppy transfer moves the answer 10× | no single right path: the student's record sets the outcome, and a review finds the first mistake | §3a |
 | Owl pellet dissection | [OWL-PELLET.md](plans/OWL-PELLET.md) | what an owl ate, from bones identified by a key and counted honestly (MNI), into a food web | an order the student chooses, a dichotomous key walked couplet by couplet, drag-to-place | §3a |
@@ -106,29 +114,20 @@ Labs with a full outline in `plans/`: the science with its source checks, the st
 
 ### 3a. School staples
 
-The labs most curricula share, high school through intro college, not already on the list.
+The labs most curricula share, high school through intro college, not on the launch list.
 
 | Lab | Topic | The zoom | Levels | ★ | Key props |
 |---|---|---|---|---|---|
-| Onion skin / cheek cells | Cells | Methylene blue binds DNA in the nucleus | M, C | ★★ | slide, stain dropper, swab |
 | Pond water, prepared slides | Cells | Protists and algae in the field | M | | prepared-slide box, depression slide |
-| Potato cores in salt or sugar | Transport | Cells swell (turgid) or shrink (plasmolyzed); water flows by concentration | C, Mol | ★★ | potato, cork borer, balance, ruler |
 | Agar-cube diffusion (surface area to volume) | Transport | Dye penetration against cube size; at cell scale, diffusion failing to keep up with volume | B, C | | agar cubes, dye |
-| Fat test (Sudan / paper), the fourth food test | Biomolecules | | | | reagent bottles |
-| Catalase: temperature, pH, enzyme amount | Enzymes | The optimum, and the enzyme unfolding past it | Mol | ★★★ | liver chunk, potato, thermometer |
-| Amylase and starch | Enzymes | Iodine sits inside the starch coil (that is the colour); amylase chops the coil | Mol | ★★★ | spot plate, Lugol's iodine |
-| Respiration in germinating peas | Energy | Mitochondria use O₂; KOH traps CO₂, so gas volume drops | C, Mol | ★★ | respirometer, peas |
-| ELISA | Molecular | Antibody sandwich catches the target; a linked enzyme makes colour | Mol | ★★★ | well plate, micropipette |
 | Corn-ear counts | Genetics | Kernel ratios from crosses | B | | corn ear |
 | Fast Plants artificial selection | Evolution | | B | | pots, grow light |
 | Hardy-Weinberg | Evolution | Allele frequencies in a population | | | |
 | Aseptic technique and streaking ([outline](plans/STREAK-PLATE.md)) | Microbes | One cell becomes one colony | B, M | | Bunsen burner, loop, plates, spray bottle |
 | Serial dilution and plate count ([outline](plans/SERIAL-DILUTION.md)) | Microbes | A culture too dense to count, diluted until colonies can be counted, then worked back to CFU/mL | B | | tubes, micropipette, spreader, plates |
-| Gram stain | Microbes | Thick peptidoglycan holds the purple dye; a thin wall plus outer membrane lets alcohol wash it out | M, C | ★★★ | Gram-stain set, staining rack |
 | Heart rate and exercise ([outline](plans/EXERCISE-CO2.md): CO₂ in your own breath), lung capacity, reaction time (ruler drop) | Physiology | | B | | stopwatch, balloon, ruler, sensor probe |
 | Taste, smell, vision and memory tests | Physiology | | B | | |
 | Dissection: earthworm, frog, fetal pig, owl pellet ([outline](plans/OWL-PELLET.md)) | Physiology, ecology | Organ layers | B | | dissection tray, T-pins, scissors, probe |
-| Transpiration | Plants | Water pulled up the xylem as leaves evaporate (also Hales, §4a) | B, C, Mol | | potometer |
 | Tropisms | Plants | Cells on the shaded side stretch more (also the Darwins, §4a) | B, C | | seedlings, lamp |
 | Seed germination | Plants | Water wakes the embryo; amylase turns stored starch to sugar (also §6) | B, C | | germination tray, seeds |
 | Flower dissection | Plants | Parts separated | B | | flower, stereo microscope |
@@ -152,14 +151,12 @@ The labs most curricula share, high school through intro college, not already on
 | Slime mould maze | Physarum spreads, then thins to the shortest path | ★★ |
 | Cockroach leg action potentials (SpikerBox) | Ion channels open in sequence along the nerve | ★★★ |
 | Glycerinated muscle + ATP | Myosin walks along actin when ATP is added | ★★★ |
-| Lac operon with X-gal | A repressor lets go, the gene turns on, colonies turn blue (also Jacob and Monod, §4c) | ★★★ |
 | SDS-PAGE / western blot | SDS unfolds proteins and coats them in charge; antibodies find one band | ★★ |
 | Cell fractionation | Organelles separate by size and density in layers | ★★ |
 | Biofilm crystal violet assay | Bacteria stick, build a slime matrix, and resist washing | ★★ |
 | Quorum sensing (Vibrio) | Signal molecules build up until all the cells light up at once | ★★★ |
 | Pollen tube germination | A tube grows out of a pollen grain toward a sugar source | ★★ |
 | Tardigrades drying out | Tun state; protective sugars and proteins replace water | ★★ |
-| Chloroplast isolation and DPIP | Light-driven electron flow turns the dye clear. **Built** (DPIP Photosynthesis) | ★★ |
 
 ### 3c. Experiments only software can run
 
@@ -187,13 +184,13 @@ Most were clever ways to infer something invisible from a visible result, so the
 
 **How to present them.** Predict first (most had a surprising answer). Show the competing ideas (Meselson–Stahl's three models, each with its predicted bands). The scientist's view, then ours, including where they were wrong (van Helmont's water). Let students check original data where it is known (van Helmont's weights, Mendel's counts). Show animals (Priestley's and Griffith's mice, Galvani's and Loewi's frogs) as models or abstract readouts.
 
-**First picks:** van Helmont (tests time-lapse state), Engelmann (eyepiece view and swimmers), Meselson–Stahl (DNA kit), Hershey–Chase (cell and DNA kits), Pasteur (one prop and a tilt), Loewi (the dream, a synapse zoom). All six are on the first-year list.
+**First picks after launch:** Pasteur (one prop and a tilt), Meselson–Stahl then Hershey–Chase (DNA kit), Engelmann (eyepiece view and swimmers), Loewi (the dream, a synapse zoom).
 
 ### 4a. Plants and photosynthesis
 
 | Experiment | Who, when | Bench → zoom | Levels | ★ | Key props |
 |---|---|---|---|---|---|
-| The mass of a tree | Jan Baptist van Helmont, about 1640s | A 5 lb willow in 200 lb of dried soil, only water for 5 years: tree about 169 lb, soil lost about 2 oz; he concluded water. Fast-forward with a scale, then zoom: most of the mass is carbon from the air | B, C, Mol | ★★★ | willow, soil tub, large scale |
+| The mass of a tree | Jan Baptist van Helmont, about 1640s | A 5 lb willow in 200 lb of dried soil, only water for 5 years: tree about 169 lb, soil lost about 2 oz; he concluded water. Fast-forward with a scale, then zoom: most of the mass is carbon from the air. **Built** as a lesson (The Mass of a Tree) | B, C, Mol | ★★★ | willow, soil tub, large scale |
 | Mint revives the air | Joseph Priestley, 1771–72 | A candle under a sealed jar goes out; mint for some days restores the air. Gas molecules: the flame uses O₂ and adds CO₂, the plant reverses it; a live O₂ / CO₂ meter | B, Mol | ★★★ | bell jar, candle, mint |
 | Light is needed | Jan Ingenhousz, 1779 | Underwater leaves bubble in sunlight, not dark; only green parts. Toggle light; zoom into chloroplasts making O₂ | B, C | ★★ | bell jar |
 | Which colours drive photosynthesis | Theodor Engelmann, 1882 | A prism's spectrum along the alga Spirogyra; oxygen-loving bacteria crowd at red and blue. Move the spectrum or change the light | M, C | ★★★ | prism, Spirogyra slide |
@@ -277,12 +274,12 @@ Most were clever ways to infer something invisible from a visible result, so the
 
 ### 5a. The mini-sim shelf
 
-Short mini-sims, 5–10 minutes each: one clever trick and one aha, for warm-ups and discussion. Most run at the molecule scale on engines the labs already need. **Shelf**: 1 = the first six, 2 = the next six.
+Short mini-sims, 5–10 minutes each: one clever trick and one aha, for warm-ups and discussion. Most run at the molecule scale on engines the labs already need. **Shelf**, after launch: 1 = build first, 2 = next.
 
 | How do we know... | The trick | Sim | Levels | Shelf |
 |---|---|---|---|---|
 | Humans have 46 chromosomes? | For about 30 years the number was 48. In 1956 Joe Hin Tjio and Albert Levan swelled cells in dilute salt water so the chromosomes spread, and counted cleanly | Count a crowded spread, then swell and recount | M, C | 1 |
-| The code is read in threes? | Francis Crick and Sydney Brenner (1961): one or two letters added or deleted in a phage gene broke it; three close together restored it | A word puzzle of three-letter words. Now a first-year lab | Mol | lab |
+| The code is read in threes? | Francis Crick and Sydney Brenner (1961): one or two letters added or deleted in a phage gene broke it; three close together restored it | A word puzzle of three-letter words | Mol | 1 |
 | mRNA exists? | Brenner, François Jacob and Matthew Meselson (1961): phage RNA went onto old heavy ribosomes, so ribosomes reuse a short-lived message | Heavy and light ribosomes in a centrifuge tube | B, Mol | |
 | DNA copies one strand in short pieces? | Reiji and Tsuneko Okazaki (1968): a seconds-long radioactive label shows the newest DNA as short fragments, later joined | Shorten the pulse; zoom into the fork | Mol | 2 |
 | The order of letters in DNA? | Frederick Sanger's method (1977) stops copying at each letter in turn and sorts the pieces by length on a gel | Run four reactions, read the ladder | B, Mol | |
@@ -308,7 +305,7 @@ Key props: laser trap with bead, patch pipette and current trace, flash lamp wit
 
 ### 5b. How respiration was cracked
 
-One connected lesson in seven short chapters (first-year #10). The poison-and-pile-up puzzle returns in chapters 3, 4 and 6, so students get better at it each time.
+One connected lesson in seven short chapters (after launch). The poison-and-pile-up puzzle returns in chapters 3, 4 and 6, so students get better at it each time.
 
 | Ch. | Finding | Who, when | The trick |
 |---|---|---|---|

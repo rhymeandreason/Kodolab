@@ -3,7 +3,7 @@
 **What the student learns:** the CO₂ in their breath is made in their own mitochondria, carried as bicarbonate, and dumped faster when muscles work; and how noisy a body measurement is until you pair it and pool it.
 **What this lab tests for the platform:** our reference lab for REAL DATA FROM THE STUDENT (the student is the subject and types in their own numbers) and A DATASET SHARED ACROSS A CLASS (pooled through class codes, shown back as a distribution). Every later "measure yourself" lab (heart rate, reaction time, lung capacity, taste) reuses what this one builds.
 
-Not on the first-year list; closest is LabsWishlist §3a "Heart rate and exercise". Reuses YEAST-DESIGN's seeded noise, data panel and reveal (cited as YD §n); the class dataset is [DESIGN-MODE.md](DESIGN-MODE.md) §7.
+Closest pool row is LabsWishlist §3a "Heart rate and exercise". Reuses YEAST-DESIGN's seeded noise, data panel and reveal (cited as YD §n); the class dataset is [DESIGN-MODE.md](DESIGN-MODE.md) §7.
 
 ---
 
