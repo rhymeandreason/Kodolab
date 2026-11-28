@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Substance Bench</title>
+<!-- A test bench for the lab's chemistry: put containers on a bench, then add, pour, mix, drop in,
+     light, heat and wait, and read what each container holds at any moment. The session is data
+     (bench-session.js) written as a generated spec and run by spec.js's buildBench on the real
+     substance registry, rule reactor and container props, rebuilt and replayed to t on every act,
+     so a substance or rule added to substances.js or rules.js shows here with no change. The scrub
+     bar replays any moment. tools/fuzz-substances.mjs drives the same sessions in node.
+     window.bench: { session, B, at(t), load(session) } for the console. -->
+<script src="page.js"></script>
+<link rel="stylesheet" href="../css/kodo.css">
+<link rel="stylesheet" href="../css/lesson-shell.css">
+<style>
+  .sb-group { display: flex; flex-direction: column; gap: 10px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .sb-group:first-child { padding-top: 0; border-top: 0; }
+  .sb-hd { font-family: var(--display); font-weight: 500; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); }
+  .sb-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .sb-row > label { font-size: 12px; color: var(--ink-3); min-width: 34px; }
+  .sb-row select, .sb-row input[type=number] {
+    font: 13px var(--sans); color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 10px;
+    padding: 6px 8px; min-width: 0; flex: 1 1 90px;
+  }
+  .sb-row input[type=number] { flex: 0 1 76px; }
+  .sb-row .unit { font-size: 12px; color: var(--ink-3); min-width: 18px; }
+  .sb-row .btn { padding: 7px 14px; font-size: 13px; }
+  .sb-acts { margin: 0; padding: 0 0 0 20px; font-size: 12.5px; color: var(--ink-2); max-height: 160px; overflow-y: auto; }
+  .sb-acts li.is-now { color: var(--ink); font-weight: 600; }
+  .sb-time { display: flex; justify-content: space-between; font-size: 12px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+  .lshell-panel .body p { font-size: 14px; }
+
+  /* the readout: a second glass panel on the right */
+  .sb-readout {
+    position: fixed; right: 24px; top: 76px; bottom: 24px; width: min(380px, calc(100vw - 48px)); z-index: 4;
+    overflow-y: auto; padding: 22px 22px 18px; box-sizing: border-box;
+    background: var(--panel); backdrop-filter: blur(20px) saturate(1.3); -webkit-backdrop-filter: blur(20px) saturate(1.3);
+    border: 1px solid rgba(255,255,255,0.7); border-radius: 24px;
+    box-shadow: 0 30px 70px -40px rgba(20,30,20,0.45), 0 1px 0 rgba(0,0,0,0.03);
+    font: 13px/1.45 var(--sans); color: var(--ink); scrollbar-width: thin;
+  }
+  .sb-readout h2 { font: 500 11px var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); margin: 18px 0 8px; }
+  .sb-readout h2:first-child { margin-top: 0; }
+  .sb-box { border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; margin-bottom: 10px; background: rgba(255,255,255,.55); }
+  .sb-box h3 { font: 600 14px var(--display); margin: 0 0 6px; display: flex; justify-content: space-between; gap: 8px; }
+  .sb-box h3 small { font: 12px var(--sans); color: var(--ink-3); font-variant-numeric: tabular-nums; }
+  .sb-kv { display: grid; grid-template-columns: 92px 1fr; gap: 2px 8px; font-size: 12.5px; }
+  .sb-kv dt { color: var(--ink-3); }
+  .sb-kv dd { margin: 0; font-variant-numeric: tabular-nums; }
+  .sb-layer { display: flex; align-items: center; gap: 6px; }
+  .sb-sw { width: 14px; height: 14px; border-radius: 4px; border: 1px solid var(--line); flex: none; }
+  .sb-flag { color: var(--soil); font-weight: 600; }
+  .sb-off { color: var(--ink-3); font-style: italic; }
+  .sb-rule { font-size: 12.5px; }
+  .sb-rule b { font-weight: 600; }
+  .sb-bar { display: inline-block; vertical-align: middle; width: 54px; height: 5px; border-radius: 3px; background: var(--line); margin: 0 4px; position: relative; overflow: hidden; }
+  .sb-bar i { position: absolute; inset: 0 auto 0 0; background: var(--accent); }
+  .sb-msg { font-size: 12px; margin: 0 0 6px; }
+  .sb-msg.err { color: var(--soil); }
+  .sb-rules-all { font-size: 12px; color: var(--ink-2); margin: 0; padding-left: 16px; }
+  .sb-rules-all li { margin-bottom: 4px; }
+  @media (max-width: 900px) { .sb-readout { display: none; } }
+</style>
+</head>
+<body>
+<script src="../kit/lesson-shell.js"></script>
+<script src="../kit/sandbox-shell.js"></script>
+<script type="module">
+import * as THREE from 'three';
+import { createStage, createMaterials, disposeTree } from './lab.js';
+import { buildBench } from './spec.js';
+import { SUBSTANCES, SOLUTES, substance, layers, layerColor, liquidML, ROOM_C } from './substances.js';
+import { RULES } from './rules.js';
+import { toGenerated, toRuntime, SWITCHES } from './bench-session.js';
+import { check } from './gen/schema.js';
+import { replay } from './gen/replay.js';
+
+const LIB = await fetch('gen/library.json', { cache: 'no-store' }).then((r) => r.json());
+const CONTAINERS = Object.entries(LIB.props).filter(([, p]) => p.container).sort((a, b) => a[1].name.localeCompare(b[1].name));
+const ITEMS = Object.entries(LIB.props).filter(([, p]) => p.becomes || p.tissue);
+/* every substance the registry holds now, and each solute as a solution of a molarity typed here */
+const SUBS = Object.entries(SUBSTANCES).map(([k, s]) => [k, s.name]);
+const unitOf = (k) => { const s = substance(k); return s.phase === 'liquid' ? 'mL' : s.phase === 'solute' || s.unit === 'µg' ? 'µg' : 'g'; };
+const TEMP_RULES = Object.entries(RULES).filter(([, r]) => Object.keys(r.conditions || {}).some((n) => /temp|heat/i.test(n))).map(([k]) => k);
+const readers = (name) => Object.entries(RULES).filter(([, r]) => name in (r.conditions || {})).map(([k]) => k);
+
+let session = { boxes: [], items: [], acts: [] };
+let n = 0;
+const fresh = (p) => { let id; do id = `${p}${++n}`; while ([...session.boxes, ...session.items].some((b) => b.id === id)); return id; };
+const label = (id) => { const d = [...session.boxes, ...session.items].find((b) => b.id === id); return d ? `${id} · ${LIB.props[d.prop]?.name || d.prop}` : id; };
+
+const shell = Sandbox.create({
+  brand: 'Substance bench',
+  hint: 'Drag to orbit · Scroll to zoom',
+  eyebrow: 'lab/substances.js · lab/rules.js',
+  title: 'Substance bench',
+  body: '<p>Put containers on the bench and act on them. Every act rebuilds the bench from the list and replays it, so the readout is the library\'s own answer at that moment. Scrub to look back.</p>',
+  controls: controlsHTML(),
+  onReady: wire,
+});
+
+const readout = document.createElement('aside');
+readout.className = 'sb-readout';
+readout.setAttribute('aria-label', 'Readout');
+document.body.appendChild(readout);
+
+const canvas = document.createElement('canvas');
+canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;outline:none';
+shell.stage.appendChild(canvas);
+const insets = () => {
+  const p = document.querySelector('.lshell-panel')?.getBoundingClientRect();
+  return { left: p ? p.right : 0, right: readout.offsetWidth ? readout.offsetWidth + 24 : 0, top: 60, bottom: 0 };
+};
+const OVERVIEW = { t: new THREE.Vector3(0, 3, 0), p: new THREE.Vector3(0, 44, 66) };
+const stage = createStage({ canvas, views: { overview: OVERVIEW }, insets });
+const mat = createMaterials(stage);
+
+let root = null, B = null, buildError = null, gen = null, end = 0, t = 0, anim = null, framedFor = '';
+
+function controlsHTML() {
+  const opt = (list) => list.map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+  return `
+  <div class="sb-group">
+    <div class="sb-hd">bench</div>
+    <div class="sb-row"><select id="c-prop" aria-label="Container">${opt(CONTAINERS.map(([k, p]) => [k, p.name]))}</select><button class="btn ghost" id="c-add" type="button">Add container</button></div>
+    <div class="sb-row"><select id="i-prop" aria-label="Item">${opt(ITEMS.map(([k, p]) => [k, p.name]))}</select><button class="btn ghost" id="i-add" type="button">Add item</button></div>
+  </div>
+  <div class="sb-group">
+    <div class="sb-hd">add from stock</div>
+    <div class="sb-row"><select id="a-sub" aria-label="Substance">${opt(SUBS)}<optgroup label="solution of">${opt(Object.entries(SOLUTES).map(([k, s]) => [`@${k}`, `${s.name}, molar`]))}</optgroup></select>
+      <input type="number" id="a-molar" value="0.4" min="0" step="0.05" aria-label="Molarity" hidden><span class="unit" id="a-molar-u" hidden>M</span></div>
+    <div class="sb-row"><input type="number" id="a-amt" value="20" min="0" step="any" aria-label="Amount"><span class="unit" id="a-unit">mL</span><label for="a-into">into</label><select id="a-into" class="sb-boxes"></select><button class="btn primary" id="a-go" type="button">Add</button></div>
+  </div>
+  <div class="sb-group">
+    <div class="sb-hd">act</div>
+    <div class="sb-row"><label>pour</label><select id="p-from" class="sb-boxes" aria-label="Pour from"></select><span class="unit">to</span><select id="p-into" class="sb-boxes sb-waste" aria-label="Pour into"></select></div>
+    <div class="sb-row"><input type="number" id="p-ml" value="10" min="0" step="any" aria-label="mL to pour"><span class="unit">mL</span><label class="switch"><input type="checkbox" id="p-all"><span class="track"></span>all</label><button class="btn primary" id="p-go" type="button">Pour</button></div>
+    <div class="sb-row"><label>mix</label><select id="m-obj" class="sb-boxes" aria-label="Mix"></select><button class="btn ghost" id="m-go" type="button">Mix</button></div>
+    <div class="sb-row"><label>drop</label><select id="d-obj" class="sb-items" aria-label="Item to drop"></select><span class="unit">in</span><select id="d-into" class="sb-boxes" aria-label="Drop into"></select><button class="btn ghost" id="d-go" type="button">Drop</button></div>
+    <div class="sb-row"><label>wait</label><select id="w-obj" class="sb-boxes sb-all" aria-label="Wait on"></select><input type="number" id="w-secs" placeholder="rules" min="0" step="any" aria-label="Real seconds, or blank for as long as the rules need"><span class="unit">s</span><button class="btn primary" id="w-go" type="button">Wait</button></div>
+    <div class="sb-row"><label class="switch"><input type="checkbox" id="s-light"><span class="track"></span>lamp</label><label class="switch"><input type="checkbox" id="s-heat"><span class="track"></span>hotplate</label></div>
+    <p class="foot" style="margin:0;font-size:12px;color:var(--ink-3)">Lamp and hotplate are bench-wide and take effect from the next act.</p>
+  </div>
+  <div class="sb-group">
+    <div class="sb-hd">replay</div>
+    <input type="range" id="t" min="0" max="1" step="0.001" value="1" aria-label="Clock">
+    <div class="sb-time"><span id="t-clock">t 0 s</span><span id="t-real">real 0 s</span></div>
+    <ol class="sb-acts" id="acts"></ol>
+    <div class="sb-row"><button class="btn ghost" id="undo" type="button">Undo</button><button class="btn ghost" id="clear" type="button">Clear</button></div>
+  </div>`;
+}
+
+let ui, syncT = null, drawing = false;
+function wire(ctx) {
+  ui = ctx;
+  const q = (s) => ctx.q(s);
+  q('#c-add').onclick = () => { session.boxes.push({ id: fresh('b'), prop: q('#c-prop').value }); commit(); };
+  q('#i-add').onclick = () => { session.items.push({ id: fresh('i'), prop: q('#i-prop').value }); commit(); };
+  const subKey = () => { const v = q('#a-sub').value; return v[0] === '@' ? `${v.slice(1)}-${+q('#a-molar').value || 0}M` : v; };
+  q('#a-sub').onchange = () => {
+    const solution = q('#a-sub').value[0] === '@';
+    q('#a-molar').hidden = q('#a-molar-u').hidden = !solution;
+    q('#a-unit').textContent = unitOf(subKey());
+  };
+  q('#a-go').onclick = () => act({ do: 'add', into: q('#a-into').value, substance: subKey(), amount: +q('#a-amt').value || 0 });
+  q('#p-go').onclick = () => act({ do: 'pour', from: q('#p-from').value, into: q('#p-into').value || null, mL: q('#p-all').checked ? 'all' : +q('#p-ml').value || 0 });
+  q('#m-go').onclick = () => act({ do: 'mix', obj: q('#m-obj').value });
+  q('#d-go').onclick = () => act({ do: 'drop', obj: q('#d-obj').value, into: q('#d-into').value });
+  q('#w-go').onclick = () => { const s = q('#w-secs').value; act({ do: 'wait', obj: q('#w-obj').value || null, secs: s === '' ? null : +s }); };
+  q('#s-light').onchange = (e) => act({ do: 'light', on: e.target.checked });
+  q('#s-heat').onchange = (e) => act({ do: 'heat', on: e.target.checked });
+  syncT = ctx.range(q('#t'), (v) => { if (!anim && !drawing) { t = +v * end; draw(); B?.pose(t); } });
+  q('#undo').onclick = () => { session.acts.pop(); commit(); };
+  q('#clear').onclick = () => { session = { boxes: [], items: [], acts: [] }; commit(); };
+  syncControls();
+}
+
+function act(a) {
+  if ((a.into === '' || a.from === '' || a.obj === '') && a.do !== 'wait') return;
+  session.acts.push(a);
+  commit(true);
+}
+
+function syncControls() {
+  if (!ui) return;
+  const opts = (list, extra) => (extra || '') + list.map((b) => `<option value="${b.id}">${label(b.id)}</option>`).join('');
+  for (const s of ui.qa('.sb-boxes')) {
+    const keep = s.value;
+    s.innerHTML = opts(session.boxes, s.classList.contains('sb-waste') ? '<option value="">waste</option>' : s.classList.contains('sb-all') ? '<option value="">whole bench</option>' : '');
+    if ([...s.options].some((o) => o.value === keep)) s.value = keep;
+  }
+  for (const s of ui.qa('.sb-items')) { const keep = s.value; s.innerHTML = opts(session.items); if ([...s.options].some((o) => o.value === keep)) s.value = keep; }
+  const on = (k) => { let v = false; for (const a of session.acts) if (a.do === k) v = a.on; return v; };
+  ui.q('#s-light').checked = on('light');
+  ui.q('#s-heat').checked = on('heat');
+  ui.q('#a-unit').textContent = unitOf(ui.q('#a-sub').value[0] === '@' ? `${ui.q('#a-sub').value.slice(1)}-1M` : ui.q('#a-sub').value);
+}
+
+/* ---------- build and replay ---------- */
+
+function commit(animate = false) {
+  const before = end;
+  gen = toGenerated(session, LIB);
+  if (root) { stage.scene.remove(root); disposeTree(root); }
+  root = new THREE.Group();
+  stage.scene.add(root);
+  B = null; buildError = null;
+  try { B = buildBench(toRuntime(gen), mat, root); } catch (e) { buildError = e; console.warn('substance bench:', e); }
+  end = B && B.spans.length ? B.spans[B.spans.length - 1][1] : 0;
+  frame();
+  syncControls();
+  if (animate && B && end > before) {
+    const t0 = performance.now(), dur = Math.min(6, end - before) * 1000;
+    anim = { from: before, dur, t0 };
+  } else { anim = null; t = end; }
+  draw();
+}
+
+/* Frame every prop on the bench from the overview's angle, once per set of props. */
+function frame() {
+  const key = [...session.boxes, ...session.items].map((b) => b.id).join();
+  if (!B || key === framedFor) return;
+  framedFor = key;
+  const box = new THREE.Box3();
+  for (const [id, p] of Object.entries(B.props)) if (p && p.group && id !== 'bench') box.expandByObject(p.group);
+  if (box.isEmpty()) { stage.focus(OVERVIEW, 0.8); return; }
+  const c = box.getCenter(new THREE.Vector3()), r = Math.max(10, box.getSize(new THREE.Vector3()).length() / 2);
+  const dir = OVERVIEW.p.clone().sub(OVERVIEW.t).normalize();
+  const dist = Math.min(stage.controls.maxDistance, (r / Math.sin(THREE.MathUtils.degToRad(stage.camera.fov) / 2)) * 1.15);
+  stage.focus({ t: c, p: c.clone().addScaledVector(dir, dist) }, 0.8);
+}
+
+stage.onFrame((dt, now) => {
+  if (anim) {
+    const k = Math.min(1, (performance.now() - anim.t0) / anim.dur);
+    t = anim.from + (end - anim.from) * k;
+    if (k >= 1) anim = null;
+    draw();
+  }
+  if (B) B.tick(t, now / 1000);
+});
+
+/* ---------- the readout ---------- */
+
+const fmt = (v, dp = 1) => (Math.abs(v) >= 100 ? v.toFixed(0) : v.toFixed(dp));
+const secsText = (s) => (s < 120 ? `${fmt(s, 0)} s` : s < 7200 ? `${Math.floor(s / 60)} min ${Math.round(s % 60)} s` : `${(s / 3600).toFixed(1)} h`);
+const swatch = (hex) => `#${new THREE.Color().setHex(hex, THREE.LinearSRGBColorSpace).getHexString()}`;
+const switchAt = (name, tt) => !!(B && gen && gen.switches.some((s) => s.name === name && s.act) && evalSwitch(name, tt));
+function evalSwitch(name, tt) {
+  let on = false;
+  for (const s of gen.switches) if (s.name === name && s.act && B.acts[s.act] && tt > B.acts[s.act].t0) on = s.on;
+  return on;
+}
+/* which item each container holds at t: the last drop of each item that has begun by then */
+function heldIn(box, tt) {
+  return session.items.filter((it) => {
+    const i = session.acts.map((a, j) => [a, gen.actOf[j]]).filter(([a, id]) => a.do === 'drop' && a.obj === it.id && id && B.acts[id] && B.acts[id].t1 <= tt).pop();
+    return i && i[0].into === box;
+  }).map((it) => B.props[it.id]).filter(Boolean);
+}
+
+function draw() {
+  if (ui) {
+    drawing = true;
+    try { if (syncT) syncT(end > 0 ? t / end : 1); else ui.q('#t').value = end > 0 ? t / end : 1; } finally { drawing = false; }
+    ui.q('#t-clock').textContent = `clock ${fmt(t)} s`;
+    ui.q('#t-real').textContent = B ? `real ${secsText(B.real(t))}` : '';
+    const now = B ? gen.actOf.findIndex((id, j) => id && B.acts[id] && B.acts[id].t0 <= t && t < B.acts[id].t1 + 1e-6) : -1;
+    ui.q('#acts').innerHTML = session.acts.map((a, j) => `<li class="${j === now ? 'is-now' : ''}">${actText(a)}</li>`).join('') || '<li class="sb-off">no acts yet</li>';
+  }
+  readout.innerHTML = readoutHTML();
+}
+
+function actText(a) {
+  if (a.do === 'add') return `add ${a.amount} ${unitOf(a.substance)} ${substance(a.substance).name} to ${a.into}`;
+  if (a.do === 'pour') return `pour ${a.mL === 'all' ? 'all' : `${a.mL} mL`} from ${a.from} to ${a.into || 'waste'}`;
+  if (a.do === 'mix') return `mix ${a.obj}`;
+  if (a.do === 'drop') return `drop ${a.obj} in ${a.into}`;
+  if (a.do === 'wait') return `wait ${a.secs != null ? secsText(a.secs) : 'as long as the rules need'}${a.obj ? ` on ${a.obj}` : ''}`;
+  return `${a.do === 'light' ? 'lamp' : 'hotplate'} ${a.on ? 'on' : 'off'}`;
+}
+
+function readoutHTML() {
+  const out = [];
+  if (buildError) out.push(`<h2>build</h2><p class="sb-msg err">spec.js threw: ${esc(buildError.message)}</p><p class="sb-msg">Undo the last act to go back.</p>`);
+  if (!session.boxes.length) out.push('<h2>containers</h2><p class="sb-off">Add a container to start.</p>');
+  if (B) {
+    const C = B.contents(t), S = B.state(t), running = B.rules(t);
+    const lit = switchAt(SWITCHES.light, t), hot = switchAt(SWITCHES.heat, t);
+    out.push('<h2>containers</h2>');
+    for (const b of session.boxes) out.push(boxHTML(b, C[b.id] || {}, S[b.id] || {}, running.filter((r) => r.box === b.id), { lit, hot }));
+    out.push(`<h2>bench</h2><dl class="sb-kv">
+      <dt>lamp</dt><dd>${lit ? 'on' : 'off'} <span class="sb-off">${readers(SWITCHES.light).length ? `read by ${readers(SWITCHES.light).join(', ')}` : 'no rule reads it'}</span></dd>
+      <dt>hotplate</dt><dd>${hot ? 'on' : 'off'} <span class="sb-off">${readers(SWITCHES.heat).length ? `read by ${readers(SWITCHES.heat).join(', ')}` : 'no rule reads it'}</span></dd>
+      <dt>real time</dt><dd>${secsText(B.real(t))}</dd></dl>`);
+  }
+  out.push(`<h2>rules</h2><ul class="sb-rules-all">${Object.entries(RULES).map(([k, r]) => {
+    const where = B ? [...new Set(B.rules(end).filter((o) => o.rule === k).map((o) => o.box))] : [];
+    return `<li><b>${k}</b>${where.length ? ` · ran in ${where.join(', ')}` : ''}: needs ${esc(r.needs || '?')}; makes ${esc(r.makes || '?')}${r.conditions ? ` <span class="sb-off">(conditions: ${Object.keys(r.conditions).join(', ')})</span>` : ''}</li>`;
+  }).join('')}</ul>`);
+  out.push(validatorHTML());
+  return out.join('');
+}
+
+function boxHTML(b, c, st, running, { lit, hot }) {
+  const cap = B.props[b.id]?.capacity ?? LIB.props[b.prop]?.capacity;
+  const liq = liquidML(c), over = cap && liq > cap + 1e-6;
+  const neg = Object.entries(c).filter(([, v]) => v < -1e-9);
+  const L = layers(c);
+  const layerRows = L.length ? L.map((l) => `<div class="sb-layer"><span class="sb-sw" style="background:${swatch(layerColor(l.subs))}"></span>${l.blend} ${fmt(l.mL)} mL, ${l.density.toFixed(3)} g/mL</div>`).reverse().join('') : '<span class="sb-off">no liquid</span>';
+  const pieces = Object.entries(c).filter(([k, v]) => v > 1e-9 && substance(k).phase !== 'liquid');
+  const piecesText = pieces.length ? pieces.map(([k, v]) => { const s = substance(k), u = s.phase === 'solute' || s.unit === 'µg' ? 'µg' : 'g'; return `${s.name} ${fmt(u === 'g' ? v * s.density : v, 2)} ${u}`; }).join('<br>') : '<span class="sb-off">none</span>';
+  const liquids = Object.entries(c).filter(([k, v]) => v > 1e-9 && substance(k).phase === 'liquid');
+  const pHs = Object.entries(c).filter(([k, v]) => v > 1e-9 && substance(k).pH != null);
+  const extra = Object.entries(st).filter(([k, v]) => k !== 'contents' && typeof v === 'number');
+  const held = heldIn(b.id, t);
+  const stalled = Object.entries(RULES).filter(([k, r]) => {
+    if (r.on || running.some((o) => o.rule === k)) return false;
+    try { return r.inputs(c, held) && Object.entries(r.conditions || {}).every(([n, test]) => test(n === SWITCHES.light ? lit : n === SWITCHES.heat ? hot : st[n])); } catch { return false; }
+  }).map(([k]) => k);
+  return `<div class="sb-box"><h3>${esc(label(b.id))}<small>${fmt(liq)}${cap ? ` / ${fmt(cap)}` : ''} mL</small></h3><dl class="sb-kv">
+    ${over ? `<dt></dt><dd class="sb-flag">over capacity by ${fmt(liq - cap)} mL (nothing overflows: spec.js GAPS 6)</dd>` : ''}
+    ${neg.length ? `<dt></dt><dd class="sb-flag">negative: ${neg.map(([k, v]) => `${k} ${fmt(v, 2)}`).join(', ')}</dd>` : ''}
+    <dt>liquids</dt><dd>${liquids.length ? liquids.map(([k, v]) => `${substance(k).name} ${fmt(v)} mL`).join('<br>') : '<span class="sb-off">none</span>'}</dd>
+    <dt>layers</dt><dd>${layerRows}</dd>
+    <dt>solids, solutes</dt><dd>${piecesText}</dd>
+    ${held.length ? `<dt>holds</dt><dd>${held.map((p) => esc(session.items.find((it) => B.props[it.id] === p)?.id || '?')).join(', ')}</dd>` : ''}
+    ${extra.map(([k, v]) => `<dt>${k}</dt><dd>${fmt(v, 2)}</dd>`).join('')}
+    <dt>pH</dt><dd>${pHs.length ? pHs.map(([k]) => `${substance(k).name} declares ${substance(k).pH}`).join('<br>') + ' <span class="sb-off">(no mixing rule)</span>' : '<span class="sb-off">not modelled: nothing here declares a pH</span>'}</dd>
+    <dt>temperature</dt><dd>${TEMP_RULES.length ? `read by ${TEMP_RULES.join(', ')}` : `<span class="sb-off">not modelled: no rule reads it (room ${ROOM_C} °C)</span>`}</dd>
+    <dt>rules</dt><dd>${running.length ? running.map((o) => RULES[o.rule].on
+      ? `<div class="sb-rule"><b>${o.rule}</b> <span class="sb-off">on ${RULES[o.rule].on.join(', ')}</span> ${fmt(o.k, 2)}</div>`
+      : `<div class="sb-rule"><b>${o.rule}</b><span class="sb-bar"><i style="width:${Math.round(o.k * 100)}%"></i></span>${o.k >= 1 - 1e-6 ? 'done' : `${Math.round(o.k * 100)}%`} <span class="sb-off">from ${secsText(B.real(o.on))}</span></div>`).join('') : '<span class="sb-off">none under way</span>'}
+      ${stalled.map((k) => `<div class="sb-rule sb-flag">${k}: ready now, never started (spec.js fixes onsets before it can read lab state such as the lamp, and tests them only at pours, clips and moves)</div>`).join('')}</dd>
+  </dl></div>`;
+}
+
+function validatorHTML() {
+  if (!gen || !gen.spec.steps.length) return '';
+  let probs = [];
+  try {
+    probs = check(gen.spec, gen.text, LIB).filter((p) => !/^nothing to click/.test(p.msg));
+    if (!probs.some((p) => p.level === 'error' && !p.where.endsWith('.args.substance'))) probs.push(...replay(gen.spec, gen.text, LIB));
+  } catch (e) { probs.push({ level: 'error', where: 'replay.js', msg: `threw: ${e.message}` }); }
+  if (!probs.length) return '<h2>validator</h2><p class="sb-off">schema.js and replay.js find nothing.</p>';
+  return `<h2>validator</h2>${probs.map((p) => `<p class="sb-msg ${p.level === 'error' ? 'err' : ''}">${p.level} · ${esc(p.where)}: ${esc(p.msg)}</p>`).join('')}`;
+}
+
+const esc = (s) => String(s).replace(/[&<>]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[ch]);
+
+window.bench = {
+  get session() { return session; }, get B() { return B; }, get t() { return t; },
+  at(tt) { t = Math.max(0, Math.min(end, tt)); anim = null; draw(); B?.pose(t); },
+  load(s) { session = { boxes: [], items: [], acts: [], ...JSON.parse(JSON.stringify(s)) }; n = 100; commit(); },
+};
+const hash = decodeURIComponent(location.hash.slice(1));
+if (hash) { try { session = { boxes: [], items: [], acts: [], ...JSON.parse(hash) }; n = 100; } catch {} }
+shell.goTo(0);
+stage.start();
+commit();
+</script>
+</body>
+</html>
