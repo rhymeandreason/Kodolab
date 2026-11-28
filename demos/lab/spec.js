@@ -612,7 +612,7 @@ export function buildBench(spec, mat, root, local = {}) {
     const g = { from, into, rec, k: (t) => f.k(rec.u(t)), raw: (t) => (f.raw || f.k)(rec.u(t)) };
     Object.defineProperties(g, { start: { get: () => rec.t0 + f.over[0] * span() }, end: { get: () => rec.t0 + f.over[1] * span() } });
     if (from) {
-      const c = contentsAt(mixAt ?? g.start + AFTER).get(from), L = liquidML(c), factor = all ? 1 : L > 0 ? Math.min(1, f.mL / L) : 0;   // a pour can take no more than is there
+      const c = contentsAt(mixAt ?? g.start + AFTER).get(from), L = liquidML(c), factor = all ? 1 : L > 0 ? (spec.layout ? Math.min(1, f.mL / L) : f.mL / L) : 0;   // a generated pour takes no more than is there (strawberry's tuned filtrate overdraws: Audit N)
       g.moves = {};
       for (const [s, v] of Object.entries(c)) if (v > 0 && !(from.holds && from.holds(s))) g.moves[s] = v * factor;
     } else {
@@ -696,8 +696,8 @@ export function buildBench(spec, mat, root, local = {}) {
       ...flows2.filter((f) => f.into === box).map((f) => ({ on: 'pour-in', t0: f.start, t1: f.rec.t1, u: f.rec.u })),   // until the pour is set down
       ...(events.get(box) || []).filter((e) => e.clip).map((e) => ({ on: e.clip, t0: e.rec.t0, t1: e.rec.t1, u: e.rec.u })),
     ],
+    edges: () => recs.flatMap((r) => [r.t0, r.t1]),   // a condition from spec state (a lamp on) changes at an act's edge
     moments: (box) => [
-      ...recs.flatMap((r) => [r.t0, r.t1]),   // a condition from spec state (a lamp on) changes at an act's edge
       ...[...events.values()].flat().map((e) => e.t0),
       ...[...movesOf.values()].flat().filter((m) => m.into === box).map((m) => m.rec.t1),
     ],
@@ -773,9 +773,9 @@ export function buildBench(spec, mat, root, local = {}) {
      every spec; a generated spec (layout) also lands every other point a move or bore aims at,
      on the surface under it, else the bench. A point with live, rest or level is the author's own
      pose, and so, outside a generated spec, is one with add, ry or rot. */
-  /** Inner radius at the floor: the prop's own, else its liquid's wall a little above the floor
-   *  (a cup, a reagent bottle, a bag declare none). */
-  const innerR = (h) => (h.radius > 0 ? h.radius : h.liquid?.radiusAt ? h.liquid.radiusAt((h.anchors?.floor?.y ?? 0) + 0.3) || 0 : 0);
+  /** Inner radius at the floor: the prop's own, else on a generated bench its liquid's wall a
+   *  little above the floor (a cup, a reagent bottle, a bag declare none). */
+  const innerR = (h) => (h.radius > 0 ? h.radius : spec.layout && h.liquid?.radiusAt ? h.liquid.radiusAt((h.anchors?.floor?.y ?? 0) + 0.3) || 0 : 0);
   const walled = (h) => innerR(h) > 0 && (isBox(h) || !!h.anchors?.floor);
   const flats = new Map();
   const flatTop = (h) => { if (!flats.has(h)) flats.set(h, !!h.anchors?.pan || (!!h.anchors?.top && boxIn(space(h)).getSize(new THREE.Vector3()).y <= 2)); return flats.get(h); };
@@ -830,6 +830,15 @@ export function buildBench(spec, mat, root, local = {}) {
     if (!self || ref == null || ref.isVector3 || ref.live || ref.rest != null || ref.level != null) return null;
     const named = typeof ref === 'string' || typeof ref?.at === 'string' ? hostOf(ref) : null;
     const anchor = (typeof ref === 'string' ? ref : typeof ref.at === 'string' ? ref.at : '').split('.')[1];
+    /* a rack's hole: stood upright in it, on the tier the rack's holes[] says, the rack its holder */
+    const hole = /^hole(\d+)$/.exec(anchor || ''), rack = hole && props[idOf(typeof ref === 'string' ? ref : ref.at)];
+    if (rack && rack.holes?.[+hole[1]]) {
+      const frame = space(rack);
+      frame.updateWorldMatrix(true, false);
+      const box = sampleBox(self, t0, then);
+      const pos = frame.localToWorld(rack.holes[+hole[1]].clone()).add(new THREE.Vector3(0, -box.min.y, 0));
+      return { host: rack, frame, rect: null, rim: frame.localToWorld(rack.anchors[anchor].clone()).y, size: box.getSize(new THREE.Vector3()), pose: { pos, quat: frame.getWorldQuaternion(new THREE.Quaternion()) } };
+    }
     let host = null, want = null;
     if (!spec.layout) {
       if (!named || ref.add || ref.ry != null || ref.rot) return null;
@@ -952,7 +961,7 @@ export function buildBench(spec, mat, root, local = {}) {
          model writes "beaker.mouth" as it would for a pour), a stir circles inside the walls, and a
          tool lying on the bench turns tip-down to go in. */
       const atId = typeof rest.at === 'string' ? idOf(rest.at) : typeof rest.at?.at === 'string' ? idOf(rest.at.at) : null;
-      if ((verb === 'stir' || verb === 'dip') && atId && props[atId] && walled(objOf(atId))) {
+      if (spec.layout && (verb === 'stir' || verb === 'dip') && atId && props[atId] && walled(objOf(atId))) {
         const host = objOf(atId), sp = space(host), exact = typeof rest.at !== 'string';   // a level or offset given: its height stands
         setAt(t0);
         sp.updateWorldMatrix(true, false);
@@ -977,6 +986,37 @@ export function buildBench(spec, mat, root, local = {}) {
           if (along.lengthSq() > 1e-6 && along.clone().normalize().applyQuaternion(g.quaternion).y < 0.9) opts.quat = new THREE.Quaternion().setFromUnitVectors(along.normalize(), UP);
         }
         if (verb === 'dip' && rest.back == null && !(next && next.obj === rest.obj)) opts.back = true;   // home unless its next act carries it on
+      }
+      /* A discard drops into the bin in bench space (a tube taken from a rack would read the bin's
+         points in the rack's), and a long prop leans in at the angle the bin's width allows. */
+      if (spec.layout && verb === 'discard' && self) {
+        opts.parent ??= root;
+        const binId = idOf(rest.floor) || idOf(rest.over), bin = binId && props[binId];
+        if (bin && opts.within == null) {
+          const g = self.group, lb = new THREE.Box3(), inv = g.matrixWorld.clone().invert();   // its box in its own space: which way it is long
+          g.updateMatrixWorld(true);
+          g.traverse((o) => { if (o.isMesh && o.geometry) { o.geometry.computeBoundingBox?.(); lb.union(o.geometry.boundingBox.clone().applyMatrix4(inv.clone().multiply(o.matrixWorld))); } });
+          const size = lb.getSize(new THREE.Vector3()), len = Math.max(size.x, size.y, size.z);
+          const R = Math.max(0.5, (innerR(bin) || new THREE.Box3().setFromObject(bin.group).getSize(new THREE.Vector3()).x / 2) - 0.3);
+          const thick = [size.x, size.y, size.z].sort((p, q) => q - p)[1];
+          if (len < 2 * thick) Object.assign(opts, { within: Math.max(0, R - Math.hypot(size.x, size.z) / 2), len: 0, tip: [0.05, 0.2], spread: 0 });   // squat: dropped near upright, all of it inside
+          else {
+            const c = lb.getCenter(new THREE.Vector3()), k = ['x', 'y', 'z'].find((a) => size[a] === len);
+            const body = new THREE.Vector3(); body[k] = c[k] < 0 ? -1 : 1;   // its long way, toward where most of it is
+            const rz = Math.asin(Math.min(1, (1.6 * R) / len));   // tipped from upright as far as the bin is wide
+            /* dropPlan centres a span that starts at the origin; a prop whose origin is mid-way (a core)
+               spans less from it, and its far half eats into the room to scatter */
+            const off = 2 * Math.abs(c[k]), reach = len * Math.sin(rz);
+            Object.assign(opts, { within: Math.max(0, R - reach / 2) + (off * Math.sin(rz)) / 2, len: off, body, tip: [rz * 0.8, rz], spread: 0 });
+          }
+        }
+      }
+      /* lid on a v2 openable plays its open or close clip, which the state replay keeps (a plain
+         setOpen would be overwritten by it) */
+      let verb_ = null;
+      if (verb === 'lid' && spec.layout) opts.aside = true;
+      if (verb === 'lid' && !rest.to && self?.clips?.[rest.open === false ? 'close' : 'open']) {
+        verb_ = 'play'; opts.clip = rest.open === false ? 'close' : 'open'; delete opts.open;
       }
       if (fill && opts.ease == null) opts.ease = Ease.inOut;   // it starts slowly and tails off
       if (a.times) {   // one click per time: a clip with presses plays them all
@@ -1031,6 +1071,26 @@ export function buildBench(spec, mat, root, local = {}) {
           const y0 = g.getWorldPosition(new THREE.Vector3()).y, top = Math.max(...rims) + Math.max(landed.size.x, landed.size.y, landed.size.z) + 0.5;
           opts.clear = Math.max(0.5, top - Math.max(y0, landed.pose.pos.y));
         }
+        /* any carry lifts over what stands in its path (a tile, a rack's plate), not through it */
+        if (spec.layout && verb === 'move' && rest.clear == null && rest.arc == null) {
+          root.updateMatrixWorld(true);
+          const a0 = new THREE.Box3().setFromObject(g);
+          const a1 = a0.clone().translate(landed.pose.pos.clone().sub(g.getWorldPosition(new THREE.Vector3())));
+          const lane = a0.clone().union(a1);
+          let top = -Infinity;
+          for (const q of allProps()) {
+            if (q === self || benchProps.has(q)) continue;
+            let mine = false;
+            for (let o = q.group; o; o = o.parent) if (o === g) mine = true;
+            for (let o = g.parent; o; o = o.parent) if (o === q.group) mine = true;   // what it stands in now
+            if (mine) continue;
+            const b = new THREE.Box3().setFromObject(q.group);
+            if (b.isEmpty() || b.max.x < lane.min.x || b.min.x > lane.max.x || b.max.z < lane.min.z || b.min.z > lane.max.z) continue;
+            top = Math.max(top, b.max.y);
+          }
+          if (top > -Infinity) opts.clear = Math.max(opts.clear || 0, top + 0.5 - Math.min(a0.min.y, a1.min.y));
+          else if (!opts.clear) opts.arc = 1.5;
+        }
       }
       if (CARRIED.includes(verb)) opts.carry = root;   // in the hand while it moves
       const measuring = measure(verb, rest, pos, opts, t0);
@@ -1044,7 +1104,7 @@ export function buildBench(spec, mat, root, local = {}) {
           for (let k = 0; k <= i; k++) list[k].v.pose(k < i ? 1 : list[k].u(t0));
         }
       }
-      let v = VERBS[verb](...pos, opts);
+      let v = VERBS[verb_ || verb](...pos, opts);
       let parent = null;   // the group a move or release leaves the prop in
       if (verb === 'move') {   // set down on or in what it was carried to, it rides that
         v.pose(1);

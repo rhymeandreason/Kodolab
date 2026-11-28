@@ -207,13 +207,17 @@ export function pour(src, dst, { mL = null, at = null, above = 2.6, axis = null,
   const inv = g.matrixWorld.clone().invert(), wb = new THREE.Box3().setFromObject(g), corners = [];
   for (const x of [wb.min.x, wb.max.x]) for (const y of [wb.min.y, wb.max.y]) for (const z of [wb.min.z, wb.max.z]) corners.push(new THREE.Vector3(x, y, z).applyMatrix4(inv));
   const lowAt = (p) => Math.min(...corners.map((c) => c.clone().applyQuaternion(p.quat).add(p.pos).y));
+  dst.group.updateMatrixWorld(true);
+  const dstBox = new THREE.Box3().setFromObject(dst.group).applyMatrix4(toLocal);
+  /** Whether the source at pose p sits over the target, so its base must clear the rim. */
+  const over = (p) => { const b = new THREE.Box3().setFromPoints(corners.map((c) => c.clone().applyQuaternion(p.quat).add(p.pos))); return b.max.x > dstBox.min.x && b.min.x < dstBox.max.x && b.max.z > dstBox.min.z && b.min.z < dstBox.max.z; };
   const rimY = Math.max(...[dst.anchors.top, mouthOf(dst)].filter(Boolean).map((a) => dst.group.localToWorld(a.clone()).applyMatrix4(toLocal).y));
   if (!at && mL != null) {   // a measured pour with no point given: high enough that the tipped source clears the target's rim
     const low = Math.min(lowAt(poseAt(th0)), lowAt(poseAt(th1)));
     if (low < rimY + 1) target.y += rimY + 1 - low;
   }
   // how far above the pour point the near-upright source waits, so its base clears the rim before it tips
-  const lift = clear || at ? 2 : Math.max(2, rimY + 1 - lowAt(poseAt(pre)));
+  const lift = clear || at || !over(poseAt(pre)) ? 2 : Math.max(2, rimY + 1 - lowAt(poseAt(pre)));
   const wait = clear ? target.clone().add(clear) : null;
   const ready = clear ? poseAt(0, wait) : poseAt(pre); if (!clear) ready.pos.y += lift;
   // the spout's path while it tips: down from the waiting point, or straight onto the pour point
@@ -471,14 +475,14 @@ export function release(obj, { into = null, dur = 0.01, onPose = null } = {}) {
  *  stays (dropPlan's rule; within + len keep a long thing inside the bin's floor). `end` ({ pos,
  *  quat }) replaces the fall's landing with a pose of the lab's own (a stick leaning on the wall).
  *  parent: re-parent to it first, keeping the world pose (a stick taken from its cup). */
-export function discard(obj, { over, floor, within, len = 0, spread, tip, end = null, arc = 2, parent = null, home = null, onPose = null } = {}) {
+export function discard(obj, { over, floor, within, len = 0, body, spread, tip, end = null, arc = 2, parent = null, home = null, onPose = null } = {}) {
   const g = obj3(obj), own = g.parent, local0 = poseOf(g);
   const space = parent || own;
   g.updateMatrixWorld(true); space.updateMatrixWorld(true);
   const m = space.matrixWorld.clone().invert().multiply(g.matrixWorld), h0 = home || { pos: V(0, 0, 0), quat: new THREE.Quaternion() };
   if (!home) m.decompose(h0.pos, h0.quat, V(0, 0, 0));
   const above = { pos: over.clone(), quat: h0.quat.clone() };
-  const plan = end ? null : dropPlan(floor, { within, len, ...(spread != null ? { spread } : {}), ...(tip ? { tip } : {}) });
+  const plan = end ? null : dropPlan(floor, { within, len, ...(body ? { body } : {}), ...(spread != null ? { spread } : {}), ...(tip ? { tip } : {}) });
   const segs = [
     { stage: 'carry', dur: 0.8, apply: (e, k) => { if (g.parent !== space) space.attach(g); tween(g, h0, above, arc)(e, k); } },
     { stage: 'drop', dur: 0.45, ease: Ease.in, apply: (e) => {
@@ -494,13 +498,29 @@ export function discard(obj, { over, floor, within, len = 0, spread, tip, end = 
 }
 
 /** Open (open: true) or close a cap or lid: prop.setOpen(k), from where prop.open says it is; or, with `to` (a point in the cap's parent space), carries
- *  prop.cap there on an arc: set aside beside the bottle to open, back onto its seat to close. */
-export function lid(prop, { open = true, dur = 0.4, to = null, arc = 2, onPose = null } = {}) {
+ *  prop.cap there on an arc: set aside beside the bottle to open, back onto its seat to close. aside: a loose cap with no
+ *  `to` is set down beside the vessel and put back on its seat to close, lifted clear of the rim both ways (generated labs). */
+export function lid(prop, { open = true, dur = 0.4, to = null, arc = 2, aside = false, onPose = null } = {}) {
   let seg, reset;
+  if (aside && prop.cap && !to) {   // a loose cap: off and set down beside the vessel, or back onto its seat
+    const c = prop.cap;
+    c.userData.seat ??= poseOf(c);
+    if (open) {
+      const b = new THREE.Box3().setFromObject(prop.group), side = (b.max.x - b.min.x) / 2 + 2;
+      to = prop.group.worldToLocal(prop.group.localToWorld(new THREE.Vector3()).add(V(side, 0, 1)));
+      to.y = c.geometry?.boundingBox ? -c.geometry.boundingBox.min.y : 0.4;
+    } else if (c.position.distanceTo(c.userData.seat.pos) > 0.05) to = c.userData.seat.pos.clone();
+  }
   if (to) {
     if (!prop.cap) throw new Error('lid: prop has no cap to carry');
     const c = prop.cap, h0 = poseOf(c), b = { pos: to.clone(), quat: h0.quat };
-    seg = { stage: open ? 'open' : 'close', dur, apply: tween(c, h0, b, arc) };
+    // aside: up off the rim, across, then down, never through the vessel's wall
+    const top = Math.max(h0.pos.y, b.pos.y) + arc;
+    seg = !aside ? { stage: open ? 'open' : 'close', dur, apply: tween(c, h0, b, arc) } : { stage: open ? 'open' : 'close', dur: Math.max(dur, 0.8), ease: Ease.linear, apply: (e, k) => {
+      const hh = smooth(clamp((k - 0.25) / 0.5));
+      c.position.x = lerp(h0.pos.x, b.pos.x, hh); c.position.z = lerp(h0.pos.z, b.pos.z, hh);
+      c.position.y = k < 0.5 ? lerp(h0.pos.y, top, smooth(clamp(k / 0.3))) : lerp(top, b.pos.y, smooth(clamp((k - 0.7) / 0.3)));
+    } };
     reset = () => { c.position.copy(h0.pos); c.quaternion.copy(h0.quat); };
   } else {
     if (typeof prop.setOpen !== 'function') throw new Error('lid: prop has no setOpen or cap');
@@ -750,16 +770,20 @@ export function scoop(tool, from, into, { fill = 1, color = null, tilt = 0.8, ba
   const toSpace = space.matrixWorld.clone().invert();
   const at = (p, a) => { p.group.updateWorldMatrix(true, false); return p.group.localToWorld(a.clone()).applyMatrix4(toSpace); };
   const tip = tool.anchors?.tip || V(0, 0, 0);
-  const yaw = new THREE.Quaternion().setFromAxisAngle(UP, new THREE.Euler().setFromQuaternion(h0.quat, 'YXZ').y);
-  const turn = (ax, a) => yaw.clone().multiply(new THREE.Quaternion().setFromAxisAngle(ax, a));
-  const level = yaw, dig = turn(V(0, 0, 1), tilt), over = turn(V(1, 0, 0), 1.9);
-  const byTip = (p, q) => ({ pos: p.clone().sub(tip.clone().applyQuaternion(q)), quat: q });
   const top = at(from, from.anchors.top || from.anchors.mouth), surf = at(from, from.anchors.powder || from.anchors.floor || from.anchors.top);
   const mouth = at(into, mouthOf(into));
+  /* the handle (the scoop's +x from its tip) points away from the receiver while it digs and away
+     from the jar while it pours, so it never swings through either */
+  const yaw0 = new THREE.Quaternion().setFromAxisAngle(UP, new THREE.Euler().setFromQuaternion(h0.quat, 'YXZ').y);
+  const yawFrom = (a, b) => { const d = a.clone().sub(b).setY(0); return d.lengthSq() > 1e-6 ? new THREE.Quaternion().setFromAxisAngle(UP, Math.atan2(-d.z, d.x)) : yaw0; };
+  const yawDig = yawFrom(top, mouth), yawPour = yawFrom(mouth, top);
+  const turn = (yaw, ax, a) => yaw.clone().multiply(new THREE.Quaternion().setFromAxisAngle(ax, a));
+  const dig = turn(yawDig, V(0, 0, 1), tilt), over = turn(yawPour, V(1, 0, 0), 1.9);
+  const byTip = (p, q) => ({ pos: p.clone().sub(tip.clone().applyQuaternion(q)), quat: q });
   const above = byTip(top.clone().add(V(0, 2.5, 0)), dig), down = byTip(surf.clone().add(V(0, -0.35, 0)), dig);
-  const scooped = byTip(surf.clone().add(V(-0.6, 0.1, 0).applyQuaternion(yaw)), turn(V(0, 0, 1), tilt * 0.6));
-  const lifted = byTip(top.clone().add(V(0, 3, 0)), level), hover = byTip(mouth.clone().add(V(0, 3, 0)), level);
-  const low = byTip(mouth.clone().add(V(0, 1.6, 0)), level), tipped = byTip(mouth.clone().add(V(0, 1.6, 0)), over);
+  const scooped = byTip(surf.clone().add(V(-0.6, 0.1, 0).applyQuaternion(yawDig)), turn(yawDig, V(0, 0, 1), tilt * 0.6));
+  const lifted = byTip(top.clone().add(V(0, 3, 0)), yawDig), hover = byTip(mouth.clone().add(V(0, 3, 0)), yawPour);
+  const low = byTip(mouth.clone().add(V(0, 1.6, 0)), yawPour), tipped = byTip(mouth.clone().add(V(0, 1.6, 0)), over);
   const place = (p) => { g.position.copy(p.pos); g.quaternion.copy(p.quat); };
   let heap = 0;
   const segs = [
@@ -1004,8 +1028,11 @@ export function pipette(pip, { tip = null, from, to, eject = null, rest = null, 
 
 /* Where a dropped object lands: its scatter and tip-over drawn once (core/random.js), so the
    pose is a function of e. */
-export function dropPlan(floor, { spread = 0.9, tip = [1.1, 1.5], within, len = 0 } = {}) {
+export function dropPlan(floor, { spread = 0.9, tip = [1.1, 1.5], within, len = 0, body = null } = {}) {
+  /* body: the prop's long direction in its own space, from its origin; it is turned upright first,
+     then tipped rz from vertical, so a prop made lying along x or z lands like one made standing */
   const rz = rand(tip[0], tip[1]), ry = rand(0, Math.PI * 2);
+  const upright = body ? new THREE.Quaternion().setFromUnitVectors(body.clone().normalize(), new THREE.Vector3(0, 1, 0)) : new THREE.Quaternion();
   let x = floor.x + rand(-spread, spread), z = floor.z + rand(-spread, spread);
   if (within != null) {
     const reach = len * Math.sin(rz), dx = -Math.cos(ry) * reach, dz = Math.sin(ry) * reach;
@@ -1013,7 +1040,7 @@ export function dropPlan(floor, { spread = 0.9, tip = [1.1, 1.5], within, len = 
     x = floor.x - dx / 2 + Math.cos(sa) * room; z = floor.z - dz / 2 + Math.sin(sa) * room;
   }
   return {
-    land: { pos: new THREE.Vector3(x, floor.y, z), quat: new THREE.Quaternion().setFromEuler(new THREE.Euler(0, ry, rz)) },
+    land: { pos: new THREE.Vector3(x, floor.y, z), quat: new THREE.Quaternion().setFromEuler(new THREE.Euler(0, ry, rz)).multiply(upright) },
     pose(obj, from, e) {
       obj.position.set(lerp(from.x, x, e), lerp(from.y, floor.y, e), lerp(from.z, z, e));
       obj.rotation.set(0, ry, rz * e);

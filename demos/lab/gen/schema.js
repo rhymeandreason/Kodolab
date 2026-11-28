@@ -283,6 +283,7 @@ export function check(spec, text, lib) {
       for (const k of ['times', 'n', 'turns']) if (args[k] != null && !(Number.isInteger(args[k]) && args[k] > 0)) err(`${aw}.args.${k}`, 'is a whole number');
       measuring(a.verb, args, aw);
       if (a.verb === 'lapse' && P[args.obj] && !(P[args.obj].info && P[args.obj].info.container)) err(aw, `lapse is on a container; '${args.obj}' is not one`);
+      if (a.verb === 'scoop' && P[args.into] && !(P[args.into].info && P[args.into].info.container)) err(`${aw}.args.into`, `scoop tips into a container that keeps a ledger; '${args.into}' (${P[args.into].d.prop}) does not: use a beaker, cup or tube`);
       if (a.verb === 'pour' || a.verb === 'transfer') {
         const src = a.verb === 'pour' ? args.obj : args.from;
         const v = args.mL;

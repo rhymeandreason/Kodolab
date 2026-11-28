@@ -54,14 +54,11 @@ Each gap below belongs to one. The principle is what the library holds once the 
 - Declared rules may name `if: { light | heat }`, but nothing on a generated bench sets `lit` or `heated`: such a rule never runs (the validator warns). Same root as dpip.
 
 ### N. Ledger and reactor (`tools/fuzz-substances.mjs`; repros from the substance bench)
+- **Strawberry's filtrate overdraws the funnel**: its transfer of 20.5 mL from the funnel finds less there at the fill's end, so the ledger drains past empty. Generated labs cap a pour at what the source holds; hand-built specs do not, so strawberry looks as tuned. *Find why the funnel holds less than the tuned 20.5 mL (the filter's `holds`, or the mix read at fill end), then cap everywhere.* (seen)
 - **dissolve re-run across pours can drive a solution negative**: cup b0 0.7 g salt; b1 0.31 g salt and 54 mL nacl-0.8M; wait 60 s on b1; pour all b1 to b0; pour 16.3 mL b0 to b1: b1 holds -54 mL of the solution it made. The product is recomputed on the contents at each t, and the pour-out does not stop it (it carries the product, not an input). 1 in 600 sessions. (seen)
 
 ### O. Verb poses (`tools/verb-sheet.js`)
-- **pour**: an upright source taller than `at` (2.6 cm over the mouth) sinks through its target before tipping; spec.js passes no `clear`. Pour opens the source but not a stoppered target (erlenmeyer50). (seen)
-- **dip**: `quat` defaults to the start pose, so a tool lying on the bench goes in flat through the walls; `back` defaults to false, so every dip ends hovering. (seen)
-- **lid**: on v2 openable props it does nothing (no `v.plays`, so the replay overwrites `setOpen`); on v1 props the cap floats above the vessel with no set-down. (seen)
-- **discard**: no `within`/`len` from spec.js, so long props land across the bin; a prop parented to a rack reads world points in parent space and falls beside it. (seen)
-- **move**: arc 0 by default, so props slide through tiles and racks; a rack has no top/floor/mouth, so a move to `rack.hole2` lands beside the rack. (seen)
-- **scoop**: the handle follows the scoop's +x through the receiver beside the jar; the bowl digs at the rim. `library.json` lets a model scoop into a non-container (erlenmeyer, watch glass), which throws at build. (seen)
-- **stir**: puts the rod's tip at `at`, so `at: "<vessel>.mouth"` (what a model writes, as pour aims there; lab/gen/salt-fizz does) circles the whole rod above the vessel. *Resolve any anchor of a container to a point under its liquid surface, and clamp r and lean to the inner radius.* Verb sheet row "rod at beaker50 mouth". (seen)
-- **spin** pivots on the origin (the base), not `anchors.center`. **attach** jumps (dur 0.01) and grips the base, not the neck. **stir**'s radius and lean are not clamped to narrow vessels. **align** sinks into a rack's top plate and hides a core's zero under it. **cut** uses scissors closed, and the trimmed piece vanishes. (seen)
+Generated benches get the fixes (`spec.layout`); hand-built labs keep their own poses.
+- **wash bottle's open clip** ends with the cap and nozzle hovering over the bottle, where the reagent bottle's hides its cap. (seen, low)
+- **A weigh boat is not a container**, so a powder cannot be scooped onto one to weigh it. (seen)
+- **spin** pivots on the origin (the base), not `anchors.center`. **attach** jumps (dur 0.01) and grips the base, not the neck. **align** sinks into a rack's top plate and hides a core's zero under it. **cut** uses scissors closed, and the trimmed piece vanishes. (seen)

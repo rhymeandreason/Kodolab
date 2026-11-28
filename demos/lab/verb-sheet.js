@@ -149,12 +149,12 @@ export const ROWS = {
   scoop: [
     R('yeast jar → tube (rack)', [rack, tubeIn('v', 'tube', 1, water(10)), { id: 'jar', prop: 'yeastjar', at: [-12, 0, 0] }, { id: 's', prop: 'scoop', at: [12, 0, 6] }], { verb: 'scoop', args: { obj: 's', from: 'jar', into: 'v', g: 0.5 } }),
     R('salt jar → beaker', [{ id: 'v', prop: 'beaker', at: [0, 0, 0], fill: water(100) }, { id: 'jar', prop: 'saltjar', at: [-12, 0, 0] }, { id: 's', prop: 'scoop', at: [12, 0, 6] }], { verb: 'scoop', args: { obj: 's', from: 'jar', into: 'v', g: 2 } }),
-    R('jar → erlenmeyer (neck)', [{ id: 'v', prop: 'erlenmeyer', at: [0, 0, 0], fill: water(100) }, { id: 'jar', prop: 'jar', at: [-12, 0, 0] }, { id: 's', prop: 'scoop', at: [12, 0, 6] }], { verb: 'scoop', args: { obj: 's', from: 'jar', into: 'v', g: 1 } }),
-    R('yeast jar → watch glass', [{ id: 'v', prop: 'watchglass', at: [0, 0, 0] }, { id: 'jar', prop: 'yeastjar', at: [-12, 0, 0] }, { id: 's', prop: 'scoop', at: [12, 0, 6] }], { verb: 'scoop', args: { obj: 's', from: 'jar', into: 'v', g: 0.5 } }),
+    R('jar → reagent bottle 100 (neck)', [{ id: 'v', prop: 'reagentbottle100', at: [0, 0, 0], fill: water(60) }, { id: 'jar', prop: 'jar', at: [-12, 0, 0] }, { id: 's', prop: 'scoop', at: [12, 0, 6] }], { verb: 'scoop', args: { obj: 's', from: 'jar', into: 'v', g: 1 } }),
+    R('yeast jar → cup', [{ id: 'v', prop: 'cup', at: [0, 0, 0] }, { id: 'jar', prop: 'yeastjar', at: [-12, 0, 0] }, { id: 's', prop: 'scoop', at: [12, 0, 6] }], { verb: 'scoop', args: { obj: 's', from: 'jar', into: 'v', g: 0.5 } }),
     R('salt jar → beaker1000', [{ id: 'v', prop: 'beaker1000', at: [0, 0, 0], fill: water(500) }, { id: 'jar', prop: 'saltjar', at: [-16, 0, 0] }, { id: 's', prop: 'scoop', at: [16, 0, 6] }], { verb: 'scoop', args: { obj: 's', from: 'jar', into: 'v', g: 2 } }),
     R('yeast jar → beaker50', [{ id: 'v', prop: 'beaker50', at: [0, 0, 0], fill: water(30) }, { id: 'jar', prop: 'yeastjar', at: [-12, 0, 0] }, { id: 's', prop: 'scoop', at: [12, 0, 6] }], { verb: 'scoop', args: { obj: 's', from: 'jar', into: 'v', g: 0.5 } }),
     R('salt jar → cup', [{ id: 'v', prop: 'cup', at: [0, 0, 0], fill: water(150) }, { id: 'jar', prop: 'saltjar', at: [-12, 0, 0] }, { id: 's', prop: 'scoop', at: [12, 0, 6] }], { verb: 'scoop', args: { obj: 's', from: 'jar', into: 'v', g: 1 } }),
-    R('jar → gradcyl10',[{ id: 'v', prop: 'gradcyl10', at: [0, 0, 0], fill: water(5) }, { id: 'jar', prop: 'jar', at: [-12, 0, 0] }, { id: 's', prop: 'scoop', at: [12, 0, 6] }], { verb: 'scoop', args: { obj: 's', from: 'jar', into: 'v', g: 0.5 } }),
+    R('jar → microtube',[{ id: 'v', prop: 'microtube', at: [0, 0, 0], fill: water(1) }, { id: 'jar', prop: 'jar', at: [-12, 0, 0] }, { id: 's', prop: 'scoop', at: [12, 0, 6] }], { verb: 'scoop', args: { obj: 's', from: 'jar', into: 'v', g: 0.5 } }),
   ],
   read: [
     R('balance, weigh boat on pan', [{ id: 'bal', prop: 'balance', at: [0, 0, 0] }, { id: 'boat', prop: 'weighboat', seat: 'bal.pan' }], { verb: 'read', args: { obj: 'bal' } }, { cols: [0, 1] }),

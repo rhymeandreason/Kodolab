@@ -369,13 +369,15 @@ export const rulesFor = (spec) => (spec && Array.isArray(spec.rules) && spec.rul
  *    flows                 [{ from, into, moves, start }] (read live: it grows as acts are built)
  *    triggers(box)         [{ on, t0, t1, u(t) }]: clips played on it ('squish'), liquid arriving ('pour-in')
  *    moments(box)          more clock times its inputs or conditions may change (a prop put in it)
+ *    edges(box)            clock times a condition may change (an act's start or end, when a lamp is
+ *                          switched), tried only for rules with conditions
  *    held(box, t)          the props it holds at t
  *    cond(box, name, t)    a condition's value
  *    real(t), clockAt(r)   clock to real seconds and back
  *    version()             changes whenever flows, clips or moves are added, so onsets are kept between
  *  → { contentsAt(t), occurrences(), made(o), untilDone(box, t) }. An occurrence is one rule under
  *  way in one box: { key, rule, box, on, held, k(t) }. */
-export function reactor({ rules = RULES, boxes, base, flows, triggers = () => [], moments = () => [], held = () => [], cond = () => undefined, real = (t) => t, clockAt = (r) => r, version = () => 0 }) {
+export function reactor({ rules = RULES, boxes, base, flows, triggers = () => [], moments = () => [], edges = () => [], held = () => [], cond = () => undefined, real = (t) => t, clockAt = (r) => r, version = () => 0 }) {
   const list = Object.entries(rules).map(([key, rule], i) => ({ key, rule, i }));
   const index = Object.fromEntries(list.map(({ key, i }) => [key, i]));
   for (const { key, rule, i } of list) {
@@ -425,7 +427,7 @@ export function reactor({ rules = RULES, boxes, base, flows, triggers = () => []
     const trig = triggers(box);
     const earlier = list.slice(0, i).map((x) => occOf(x.i, box, lim)).filter(Boolean);   // their products may complete its inputs
     const at = [...new Set([
-      0, ...flows.filter((f) => f.into === box).map((f) => f.start + AFTER), ...trig.map((e) => e.t0), ...moments(box),
+      0, ...flows.filter((f) => f.into === box).map((f) => f.start + AFTER), ...trig.map((e) => e.t0), ...moments(box), ...(rule.conditions ? edges(box) : []),
       ...earlier.flatMap((o) => [o.on + AFTER, ...o.events.map((e) => e.t1)]),
     ])].filter((c) => c <= lim).sort((a, b) => a - b);
     // a trigger a flow's first drop set off counts from the flow's start
