@@ -339,7 +339,7 @@ document.addEventListener('click', (e) => {
 });
 
 const intro = createIntro(stage, { art: $('.intro-art')?.introArt });
-bindChrome({ stage, restart, expose: { get S() { return S; }, get B() { return B; }, get CASE() { return CASE; }, lesson, ix, stage, follow, mag, notebook, newCase, typeLabel, closeIntro: intro.close } });
+bindChrome({ stage, restart, expose: { get S() { return S; }, get B() { return B; }, get CASE() { return CASE; }, lesson, ix, stage, follow, mag, notebook, newCase, typeLabel, STEPS, closeIntro: intro.close } });
 stage.focus(VIEWS.overview, 0);
 lesson.start().then(() => focusWell(0, 0));
 stage.start();

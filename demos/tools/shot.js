@@ -25,8 +25,8 @@
  *  Bash sandbox off. Playwright's own Chromium on the Metal GPU; Chromium,
  *  not Safari, so Safari-only bugs still need the human.
  *
- *  As a module (tools/fit-views.js): openPage(browser, target, opts) gives a
- *  settled page; settle(page) waits out shader compiles and camera moves.
+ *  As a module (fit-views.js, shot-panels.js): openPage(browser, target, opts)
+ *  gives a settled page; settle(page) waits out shader compiles and camera moves.
  * ===================================================================== */
 const fs = require('fs');
 const os = require('os');

@@ -58,10 +58,11 @@ npm i && node tools/check-handedness.js
 ```bash
 node tools/shot.js pigments --step hang            # a lab step; --steps for every one
 node tools/shot.js water-lab.html --dpr 0.5        # any page under demos/, at half size
+node tools/shot-panels.js gel egg                  # every panel state of those labs → lab/screenshots/; none = all published
 node tools/bake-prop-thumbs.js beaker tube         # bench prop thumbnails → media/props/<key>.webp; no keys = all
 ```
 
-Headless Chromium at 1440x900 on the Metal GPU, so rAF, glides and shader compiles all run, and the shot waits for them to settle. `--eval "<js>"` drives the page first (click a target, scrub a slider); `--size`, `--dark`, `--out` are in its header. It prints the paths it wrote. **An agent runs it with the Bash sandbox off**, since the pages load three.js from a CDN. Chromium, not Safari: a Safari-only bug still needs the human. `tools/fit-views.js <lab>` is the same harness walking every step and reporting the camera's target-fit moves.
+Headless Chromium at 1440x900 on the Metal GPU, so rAF, glides and shader compiles all run, and the shot waits for them to settle. `--eval "<js>"` drives the page first (click a target, scrub a slider); `--size`, `--dark`, `--out` are in its header. It prints the paths it wrote. **An agent runs it with the Bash sandbox off**, since the pages load three.js from a CDN. Chromium, not Safari: a Safari-only bug still needs the human. `tools/fit-views.js <lab>` is the same harness walking every step and reporting the camera's target-fit moves. `tools/shot-panels.js` walks the bench labs for review, playing the student's answers; what it shoots is `lab/LABS.md` "Panel screenshots", and its `ANSWERS` table needs an entry for each new step the student answers.
 
 `tools/snapshot.js compare <lab|all> --base <port> --port <port>` is the same harness recording every object's pose, liquid levels and captions across a bench lab's procedure from two dev servers (a baseline worktree and yours) and diffing them, exit 1 on any change; `replay` jumps every lab to its end and fails on page errors. Usage in its header.
 

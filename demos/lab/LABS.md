@@ -52,6 +52,17 @@ Benches: `gallery.html` (every prop), `props.html#<prop>` (one prop on a turntab
 | DPIP Photosynthesis | The version is `model.js`'s `PROTOCOL`; cuvettes, steps and the words naming them derive from it. `?controls=dark,none` runs only the controls listed (`?controls=` none of them, which also drops the question). `?prep=ready` skips making the chloroplasts (blend, filter, boil, store) and starts with them on ice. `?lamp=desk` swaps the LED bar lamp behind the rack for the desk lamp. The panel's **Zoom shows** buttons pick which cuvette the zoom levels show; during a read step they follow the cuvette in the spectrophotometer. The question waits on the card; Watch skips it. Rates and readings are drawn once per session, so **restart** gives new data. `levels-test.html` poses both zoom worlds. Its views are fitted at 1440x900 so Hands-on's target correction (`follow.js`) never fires there; on a smaller screen it may. Too much motion: `fitTargets: false` on `createFollowCam` (compare with `?fit=0`) |
 | Juniper's Seizures | Not in `lessons.js`; status unknown |
 
+## Panel screenshots
+
+For reviewing every panel at once:
+
+```bash
+node tools/shot-panels.js              # every published lab
+node tools/shot-panels.js gel          # some: folder names or /labs/ slugs
+```
+
+Writes `lab/screenshots/<slug>/` (gitignored): each step on entering, its blue why note or a late time-lapse frame, each student answer from partly filled and wrong to right, and the complete card. Hands-on at 1440x900, no zoom levels. A step the student answers needs a script in the tool's `ANSWERS`; without one only the unanswered card is shot, and the run says so. The rest is in its header.
+
 ## Every lab
 
 From `page.js`, `lesson.js`, `intro.js` and `core/`.
