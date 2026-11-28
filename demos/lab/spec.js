@@ -698,8 +698,20 @@ export function buildBench(spec, mat, root, local = {}) {
     const s0 = clock, given = stepEnd(s);
     let prev = null, end = s0, timed = null, lapsed = null;
     const ids = new Set(), mine = {};
+    /* An act repeating one earlier in its step (the same verb on the same kind of prop: the
+       second of six cores weighed) plays faster each time, down to a floor: the first shows how,
+       the rest keep the procedure moving. An act's own len is kept. */
+    const seen = new Map();
+    const paceOf = (a) => {
+      if (a.len != null || a.verb === 'lapse') return 1;
+      const kind = (spec.props.find((d) => d.id === (typeof a.obj === 'string' ? a.obj : null)) || {}).prop;
+      const key = `${a.verb}:${kind}`, n = seen.get(key) || 0;
+      seen.set(key, n + 1);
+      return Math.max(0.3, 0.5 ** n);
+    };
     for (const a of clearPans(s.acts || [])) {
       const { name, verb, ...rest } = a;
+      const pace = paceOf(a);
       if (!VERBS[verb]) throw new Error(`spec: no verb '${verb}'`);
       const ref = (nm) => { const r = byName[nm]; if (!r) throw new Error(`spec: no earlier act '${nm}'`); return r; };
       let t0 = a.span ? a.span[0] : a.with ? ref(a.with).t0 : (a.start != null ? s0 + a.start : a.after ? ref(a.after).t1 : prev ? prev.t1 : s0) + (a.delay || 0);
@@ -787,7 +799,7 @@ export function buildBench(spec, mat, root, local = {}) {
         if (parent) v = VERBS.move(...pos, { ...opts, into: parent });
       }
       if (verb === 'release') parent = opts.into;
-      const t1 = a.span ? a.span[1] : a.with ? ref(a.with).t1 : fill ? Math.max(t0 + v.dur, fill.end + v.dur / 2) : t0 + (a.len ?? v.dur);
+      const t1 = a.span ? a.span[1] : a.with ? ref(a.with).t1 : fill ? Math.max(t0 + v.dur, fill.end + v.dur / 2) : t0 + (a.len ?? v.dur * pace);
       const rec = { v, t0, t1, obj: g, late: live || verb === 'attach' || verb === 'release', verb, act: a };
       rec.u = (t) => clamp((t - rec.t0) / (rec.t1 - rec.t0));
       rec.secs = (t) => ((t - rec.t0) / (rec.t1 - rec.t0)) * v.dur;   // past either end too, for effects that outlast the verb
@@ -841,7 +853,7 @@ export function buildBench(spec, mat, root, local = {}) {
         Object.defineProperty(L, 'secs', { get: () => (rest.secs != null ? rest.secs : done().left) });
         Object.defineProperty(L, 'since', { get: () => done().since });
         lapses.push(L);
-        lapsed = L;
+        lapsed ??= L;   // the card's clock: the step's first lapse, the one that stands for the wait
       }
       if (a.times) timed = { rec, n: a.times };
       recs.push(rec);
@@ -1390,7 +1402,12 @@ export function runLab(spec, { local = {}, captions = new URLSearchParams(locati
         const [c0, c1] = L.over;
         if (S.t < c0) return null;
         const sec = Math.round(L.since + Math.min(1, (S.t - c0) / (c1 - c0)) * L.secs);
-        return fmt(tx.clock, { m: Math.floor(sec / 60), ss: String(sec % 60).padStart(2, '0') });
+        const h = Math.floor(sec / 3600), mm = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+        const vars = { m: Math.floor(sec / 60), ss: String(sec % 60).padStart(2, '0'), h, mm };
+        // no clock text written (a generated lab): the elapsed time on its own
+        if (tx.clock) return fmt(tx.clock, vars);
+        if (L.since + L.secs < 600) return `${vars.m}:${vars.ss}`;   // a short wait by the second; a soak by the minute
+        return sec >= 3600 ? `${h} h ${mm} min` : `${vars.m} min`;
       };
     }
     return s;
