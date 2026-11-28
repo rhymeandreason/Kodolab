@@ -46,11 +46,17 @@
  *                                    the target; move: to, a point; transfer: from and into, no
  *                                    obj; attach: to, 'id.anchor' it holds obj at; release: obj
  *                                    let go where it is when the act is built (the clock reaches
- *                                    it), onto: a prop id it then rides, else the bench; play: clip, a
+ *                                    it), onto: a prop id it then rides, else the bench; bore: obj a
+ *                                    cork borer, into the specimen, core: the prop it cuts (hidden
+ *                                    until then), to: where the core is pushed out, lying along its
+ *                                    +x, resting on what `to` names; at, depth optional (the
+ *                                    specimen's next site and its depth); cut: obj a blade, into the
+ *                                    piece, length: cm from the piece's origin it is trimmed to; play: clip, a
  *                                    clip of obj's, and that clip's options, n: 6; times: k makes the
  *                                    step k clicks, the clip's presses n times k; lapse: a
  *                                    time-lapse on obj, as long as the rules running in it still
- *                                    need, in real time, played over a few seconds). `to`, `home`,
+ *                                    need, in real time, played over a few seconds, or secs: real
+ *                                    seconds the protocol gives it, an amount, not a timing). `to`, `home`,
  *                                    `at`, `over`, `floor` are points, `axis` a vector, `ease` and
  *                                    `*Ease` names, the rest pass as they are. One prop through
  *                                    several acts picks up where the last left it, as in chain().
@@ -58,7 +64,8 @@
  *                                    sets it down as the child of the prop its `to` names when that
  *                                    prop holds things (a container, or a prop with a top, floor or
  *                                    mouth) and obj lands over it, no higher than its top; else on
- *                                    the bench. Scrubbing back before the move restores its parent
+ *                                    the bench (a balance's pan counts: what rests there is weighed).
+ *                                    Scrubbing back before the move restores its parent
  *                                    Acts are built in the order listed. name: what u(), prog(),
  *                                    stageWin(), `after` and `with` call it
  *       timing                       an act starts where the one before it in its step ends (the
@@ -151,7 +158,13 @@
  * prop's open and squash, follow from the same replay. Suspended solids with a look are drawn as
  * particles across the containers they pass through. A v1 prop's liquid is summed the old way (the
  * mL ledger) and set after bind; nothing else should set those levels. B.rules(t) lists the rules
- * under way: where, from when, how far.
+ * under way: where, from when, how far. A rule marked `each` takes each held prop over its own stay.
+ *
+ * WEIGHING: a prop whose state has `load` (a balance) is set, at every pose, to the mass of what rests
+ * on it at t: every prop whose support (where its last move or release, or its placing, left it;
+ * nothing while in the hand) leads to it, each its `mass` state (or a v1 prop's mass field) plus its
+ * contents by density. Its clips see the load as it was when each played (tare). B.state(t) is every
+ * v2 prop's state at t, by id.
  *
  * EXPRESSIONS: numbers, + - * / ( ), < > <= >= && ||, t (the clock), time (s, frame only),
  * state names, and: ramp(a, b, ease?) 0 → 1 across [a, b] (ease: inOut default, linear, in, out);
@@ -200,9 +213,11 @@ const { clamp, lerp, ph, win, Ease, anim, newSession, disposeTree, toast, isInst
   createIntro, chromeInsets, bindChrome, makeStream, makeBubbles, makeDrips, makeParticles } = LAB;
 
 // verbs whose options are all points, vectors and numbers; drops and pipette nest theirs
-const VERBS = { pour: LAB.pour, move: LAB.move, spin: LAB.spin, transfer: LAB.transfer, attach: LAB.attach, release: LAB.release, discard: LAB.discard, lid: LAB.lid, stir: LAB.stir, dip: LAB.dip, play: LAB.play,
+const VERBS = { pour: LAB.pour, move: LAB.move, spin: LAB.spin, transfer: LAB.transfer, attach: LAB.attach, release: LAB.release, discard: LAB.discard, lid: LAB.lid, stir: LAB.stir, dip: LAB.dip, play: LAB.play, bore: LAB.bore, cut: LAB.cut,
   lapse: (obj, { dur } = {}) => LAB.lapse(0, dur ?? undefined) };   // how much real time it stands for is the rules' call (below)
-const ROLES = { pour: ['obj', 'into'], move: ['obj', 'to'], transfer: ['from', 'into'], attach: ['obj', 'to'] };   // a verb's positional arguments; the rest take obj alone
+const ROLES = { pour: ['obj', 'into'], move: ['obj', 'to'], transfer: ['from', 'into'], attach: ['obj', 'to'], bore: ['obj', 'into'], cut: ['obj', 'into'] };   // a verb's positional arguments; the rest take obj alone
+const ON_TWO = ['release', 'bore', 'cut'];     // verbs built on the whole bench as the acts before them leave it at their start
+const PROP_OPTS = ['core'];                   // option keys that name a prop
 const LOOSE = ['transfer', 'lapse'];          // verbs that carry no prop
 const LIQUID_ROLES = ['into', 'from'];        // read as a liquid: 'id' or 'id.layer'
 const TIMING = ['span', 'start', 'after', 'delay', 'len', 'with', 'times'];
@@ -347,6 +362,7 @@ export function buildBench(spec, mat, root, local = {}) {
   const levelY = (p, f) => (p.levelY ? p.levelY(f) : p.liquid.yAt(f * p.liquid.max));
   const idOf = (ref) => (typeof ref === 'string' ? ref : ref && typeof ref.at === 'string' ? ref.at : null)?.split('.')[0];
 
+  const bornOn = new Map();   // a prop → the prop it was placed on or in
   const starts = new Map();   // v1 liquid → the mL its prop's `mL` starts it with
   const init = new Map();     // v2 container → its contents at t = 0
   const showsOf = new Map();  // a prop → the container whose rule product it shows (`of`)
@@ -382,7 +398,8 @@ export function buildBench(spec, mat, root, local = {}) {
       if (g.parent == null) (d.in ? objOf(d.in).group : root).add(g);
       // placed on or in another prop (seat, or at one of its points): its child from here, where it is
       const on = d.in ? null : d.seat ? d.seat.split('.')[0] : idOf(d.at);
-      if (on && props[on]) { root.updateMatrixWorld(true); props[on].group.attach(g); }
+      if (on && props[on]) { root.updateMatrixWorld(true); props[on].group.attach(g); bornOn.set(p, props[on]); }
+      if (d.in) bornOn.set(p, objOf(d.in));
       g.userData.prop = d.id;
     }
     props[d.id] = p;
@@ -534,13 +551,19 @@ export function buildBench(spec, mat, root, local = {}) {
      things (a container, or anything with a top, floor or mouth; not what a rule makes or unmakes)
      and the point is its floor or mouth, or the moved prop, posed where it lands, sits over it and
      no higher than its top. Else null, the bench. */
-  const supportOf = (g, ref) => {
+  const SUPPORTS = ['top', 'floor', 'mouth', 'pan'];
+  /** The prop a point names, if things can rest on or in it. */
+  const hostOf = (ref) => {
     const id = idOf(ref), host = id && props[id];
-    if (!host || host.group === g || !(isBox(host) || ['top', 'floor', 'mouth'].some((k) => host.anchors?.[k]))) return null;
-    if (host.behaviours?.some((b) => b === 'forms' || b === 'becomes')) return null;
+    if (!host || !(isBox(host) || SUPPORTS.some((k) => host.anchors?.[k]))) return null;
+    return host.behaviours?.some((b) => b === 'forms' || b === 'becomes') ? null : host;
+  };
+  const supportOf = (g, ref) => {
+    const host = hostOf(ref);
+    if (!host || host.group === g) return null;
     for (let o = host.group; o; o = o.parent) if (o === g) return null;
     const at = typeof ref === 'string' ? ref : ref.at;
-    if (!ref.add && /\.(floor|mouth)$/.test(at)) return host.group;
+    if (!ref.add && /\.(floor|mouth|pan)$/.test(at)) return host.group;
     root.updateMatrixWorld(true);
     const a = new THREE.Box3().setFromObject(g), b = new THREE.Box3().setFromObject(host.group), c = a.getCenter(new THREE.Vector3());
     return c.x > b.min.x && c.x < b.max.x && c.z > b.min.z && c.z < b.max.z && a.min.y < b.max.y + 0.3 ? host.group : null;
@@ -589,7 +612,7 @@ export function buildBench(spec, mat, root, local = {}) {
       const ref = (nm) => { const r = byName[nm]; if (!r) throw new Error(`spec: no earlier act '${nm}'`); return r; };
       let t0 = a.span ? a.span[0] : a.with ? ref(a.with).t0 : (a.start != null ? s0 + a.start : a.after ? ref(a.after).t1 : prev ? prev.t1 : s0) + (a.delay || 0);
       const roles = ROLES[verb] || ['obj'];
-      for (const r of [...roles, 'to']) { const id = idOf(rest[r]); if (id && props[id]) ids.add(id); }
+      for (const r of [...roles, 'to', ...PROP_OPTS]) { const id = idOf(rest[r]); if (id && props[id]) ids.add(id); }
       /* A transfer out of a vessel this step fills runs as it fills, unless the act times itself:
          from a quarter of the way into the fill (the filter wets first) to past its end. */
       const fill = verb === 'transfer' && !TIMING.some((k) => a[k] != null) && rest.from
@@ -610,7 +633,8 @@ export function buildBench(spec, mat, root, local = {}) {
       const opts = {};
       for (const [k, v] of Object.entries(rest)) {
         if (roles.includes(k) || TIMING.includes(k) || ['stream', 'bubbles', 'drips', 'substance', 'onto'].includes(k)) continue;
-        if (POSES.includes(k) || POINTS.includes(k)) opts[k] = asPoint(k, v);
+        if (PROP_OPTS.includes(k)) opts[k] = objOf(v);
+        else if (POSES.includes(k) || POINTS.includes(k)) opts[k] = asPoint(k, v);
         else if (VECTORS.includes(k) && Array.isArray(v)) opts[k] = vec(v);
         else if (/^ease$|Ease$/.test(k) && typeof v === 'string') opts[k] = EASE[v];
         else opts[k] = v;
@@ -648,9 +672,10 @@ export function buildBench(spec, mat, root, local = {}) {
       const g = LOOSE.includes(verb) ? null : pos[0].group;
       const prior = g ? chains.get(g) || [] : [];
       prior.forEach((r) => r.v.pose(1));
-      if (verb === 'move') opts.carry = root;   // in the hand while it moves
-      if (verb === 'release') {   // it lets go where the acts before it leave it at t0
-        opts.into = rest.onto ? objOf(rest.onto).group : root;
+      if (verb === 'move' || verb === 'bore' || verb === 'cut') opts.carry = root;   // in the hand while it moves
+      if (verb === 'release') opts.into = rest.onto ? objOf(rest.onto).group : root;
+      if (verb === 'bore') { const h = hostOf(rest.to); opts.onto = h ? h.group : root; }   // what the core is pushed out onto
+      if (ON_TWO.includes(verb)) {   // the bench as the acts before it leave it at t0
         for (const list of [...chains.values()].sort((x, y) => x.some((r) => r.late) - y.some((r) => r.late))) {
           let i = -1;
           while (i < list.length - 1 && t0 >= list[i + 1].t0) i++;
@@ -673,6 +698,13 @@ export function buildBench(spec, mat, root, local = {}) {
       rec.secs = (t) => ((t - rec.t0) / (rec.t1 - rec.t0)) * v.dur;   // past either end too, for effects that outlast the verb
       rec.edge = (stage) => { const [u0, u1] = v.stages[stage]; return [lerp(rec.t0, rec.t1, u0), lerp(rec.t0, rec.t1, u1)]; };
       if (g) { prior.push(rec); chains.set(g, prior); } else loose.push(rec);
+      for (const sd of v.sides || []) {   // a second prop the verb poses (bore's core), on its own chain
+        const sr = { ...rec, v: sd, obj: sd.obj, late: true };
+        if (!chains.has(sd.obj)) chains.set(sd.obj, []);
+        chains.get(sd.obj).push(sr);
+        const q = allProps().find((x) => x.group === sd.obj), on = verb === 'bore' ? hostOf(rest.to) : null;
+        if (q) { if (!movesOf.has(q)) movesOf.set(q, []); movesOf.get(q).push({ into: on && isBox(on) ? on : null, on, rec: sr }); }
+      }
       for (const f of v.transfers || []) {
         own(f.from); own(f.into);
         flows.push({ ...f, from: ownerOf.has(f.from) ? null : f.from, into: ownerOf.has(f.into) ? null : f.into, rec });
@@ -686,7 +718,7 @@ export function buildBench(spec, mat, root, local = {}) {
       if (verb === 'move' || verb === 'release') {
         const into = allProps().find((q) => q.group === parent);
         if (!movesOf.has(self)) movesOf.set(self, []);
-        movesOf.get(self).push({ into: into && isBox(into) ? into : null, rec });
+        movesOf.get(self).push({ into: into && isBox(into) ? into : null, on: into || null, rec });
       }
       if (verb === 'lapse') {
         const L = { rec, id: rest.obj, box: objOf(rest.obj), over: [t0, t1], memo: null };
@@ -697,7 +729,7 @@ export function buildBench(spec, mat, root, local = {}) {
           busy = true;
           try { return (L.memo = rx.untilDone(L.box, t0)); } finally { busy = false; }
         };
-        Object.defineProperty(L, 'secs', { get: () => done().left });
+        Object.defineProperty(L, 'secs', { get: () => (rest.secs != null ? rest.secs : done().left) });
         Object.defineProperty(L, 'since', { get: () => done().since });
         lapses.push(L);
         lapsed = L;
@@ -778,20 +810,63 @@ export function buildBench(spec, mat, root, local = {}) {
 
   /** Every v2 prop's state at t: as built, then each clip and flow event up to t, then contents and
    *  what the rules make of them. Containers first: what is inside reads its host. */
-  const stateAt = (t, C) => {
+  const idOfProp = (p) => Object.keys(props).find((k) => props[k] === p);
+  /** For a rule taking held props one at a time: the real seconds p has spent in o's container by t,
+   *  from when it went in (or the rule began) to when it was lifted out; null if it never went in. */
+  const stay = (o, p, t) => {
+    const list = movesOf.get(p) || [];
+    let inn = null;
+    for (const m of list) if (m.into === o.box && m.rec.t1 <= t && (!inn || m.rec.t1 >= inn.rec.t1)) inn = m;
+    if (!inn) return null;
+    const out = list.filter((m) => m !== inn && m.rec.t0 >= inn.rec.t1).reduce((a, m) => Math.min(a, m.rec.t0), Infinity);
+    const from = Math.max(inn.rec.t1, o.on);
+    return t < from ? null : Math.max(0, real(Math.min(t, out)) - real(from));
+  };
+  const weighs = (p) => 'load' in (born.get(p) || {});
+  /** What p rests on at t: where its last move or release (or its placing) left it, null in the hand. */
+  const supportAt = (q, t) => {
+    let last = null;
+    for (const m of movesOf.get(q) || []) if ((m.rec.t0 < t || m.rec.t1 <= t) && (!last || m.rec.t0 >= last.rec.t0)) last = m;
+    if (!last) return bornOn.get(q) || null;
+    return t >= last.rec.t1 ? last.on : null;
+  };
+  const restsOn = (q, host, t) => { for (let s = supportAt(q, t), n = 0; s && n < 32; s = supportAt(s, t), n++) if (s === host) return true; return false; };
+  const massIn = (q, st) => {
+    let g = (st && st.mass != null ? st.mass : q.mass) || 0;
+    for (const [k, v] of Object.entries((st && st.contents) || {})) { const s = substance(k); if (v > 0 && s.phase !== 'solute') g += v * s.density; }
+    return g;
+  };
+  const loadOn = (w, t, S) => allProps().reduce((g, q) => (q !== w && restsOn(q, w, t) ? g + massIn(q, S.get(q)) : g), 0);
+  /** Every v2 prop's state at t: as built, then each clip and flow event up to t, then contents and
+   *  what the rules make of them. Containers first: what is inside reads its host; balances last,
+   *  weighing what rests on them. weigh: false leaves balances out. */
+  const stateAt = (t, C, { weigh = true } = {}) => {
     const out = new Map();
-    const boxes = v2.filter(isBox), rest = v2.filter((p) => !isBox(p));
-    for (const p of [...boxes, ...rest]) {
+    const boxes = v2.filter(isBox), rest = v2.filter((p) => !isBox(p) && !weighs(p)), scales = weigh ? v2.filter((p) => weighs(p) && !isBox(p)) : [];
+    for (const p of [...boxes, ...rest, ...scales]) {
       const st = JSON.parse(JSON.stringify(born.get(p)));
-      for (const e of events.get(p) || []) if (t >= e.t0) Object.assign(st, e.at(t, st));
+      const scale = weighs(p);
+      for (const e of events.get(p) || []) if (t >= e.t0) {
+        if (scale) st.load = loadOn(p, e.t0, stateAt(e.t0, contentsAt(e.t0), { weigh: false }));
+        Object.assign(st, e.at(t, st));
+      }
       if (isBox(p)) st.contents = C.get(p);
       for (const o of occs) {   // what each rule under way sets: on its container, what it holds, what shows it
-        const role = o.box === p ? 'box' : o.held.includes(p) ? 'held' : showsOf.get(p) === o.box ? 'of' : null;
-        if (!role || t < o.on || !o.rule.state) continue;
-        const set = o.rule.state(o.k(t), { box: out.get(o.box) || st })[role] || {};
-        for (const [k, v] of Object.entries(set)) if (k in st) st[k] = v;
+        if (t < o.on || !o.rule.state) continue;
+        const ctx = { box: out.get(o.box) || st };
+        let role = o.box === p ? 'box' : null, k = o.k(t);
+        if (!role && o.rule.each) {
+          const secs = stay(o, p, t);
+          if (secs != null) { role = 'held'; ctx.secs = secs; k = o.rule.progress ? o.rule.progress({ secs }) : clamp(secs / o.rule.secs); }
+        } else if (!role && o.held.includes(p)) role = 'held';
+        if (!role && showsOf.get(p) === o.box) role = 'of';
+        if (!role) continue;
+        if (role === 'held') Object.assign(ctx, { prop: p, id: idOfProp(p), self: { ...st } });
+        const set = o.rule.state(k, ctx)[role] || {};
+        for (const [key, v] of Object.entries(set)) if (key in st) st[key] = v;
       }
       if (winds.has(p)) st.wound = winds.get(p).reduce((m, r) => Math.max(m, ease(r.u(t))), 0);
+      if (scale) st.load = loadOn(p, t, out);
       out.set(p, st);
     }
     return out;
@@ -933,6 +1008,7 @@ export function buildBench(spec, mat, root, local = {}) {
     // each rule under way: where, from when (clock), and how far through at t (or when poured out)
     rules: (t) => occs.map((o) => ({ rule: o.key, box: Object.keys(props).find((k) => props[k] === o.box), on: o.on, k: o.k(Math.min(t, o.stop)) })),
     manifest: () => LAB.manifest(props),
+    state: (t) => Object.fromEntries([...stateAt(t, contentsAt(t))].map(([p, st]) => [idOfProp(p), st])),
   };
 }
 

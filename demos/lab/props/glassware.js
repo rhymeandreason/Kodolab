@@ -141,10 +141,10 @@ export function makeCup(mat, { label, sub, color = '#94a3b8', liquidColor = 0x5a
   const rWall = (y) => rb - w - 0.02 + (rt - rb) * (y / h);
   const wall = [[rWall(base), base], [rWall(h), h]];
   const liquid = makeLiquid(mat, g, { wall, inset: 0.03, color: liquidColor });
-  return {
+  return prop({
     group: g, rb, rt, base, rAt, liquid, capacity: Math.round(wallML(wall)), height: h,
     anchors: { top: V3(0, h, 0), floor: V3(0, base, 0) },
-  };
+  }, [container({ liquid, clear: liquidColor })]);
 }
 
 /** Glass Petri dish bases by nominal diameter (mm): outer radius r, height h, wall w (cm).

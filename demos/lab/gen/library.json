@@ -102,14 +102,16 @@
    "name": "Plastic cup",
    "caps": [
     "liquid",
-    "volume"
+    "volume",
+    "clips"
    ],
    "anchors": [
     "top",
-    "floor"
+    "floor",
+    "mouth"
    ],
    "clips": {},
-   "container": false,
+   "container": true,
    "capacity": 322
   },
   "wastebin": {
@@ -330,7 +332,9 @@
   "towel": {
    "name": "Paper towel",
    "caps": [],
-   "anchors": [],
+   "anchors": [
+    "top"
+   ],
    "clips": {},
    "container": false,
    "capacity": null
@@ -884,13 +888,22 @@
   },
   "balance": {
    "name": "Top-loading balance",
-   "caps": [],
+   "caps": [
+    "clips",
+    "weighs"
+   ],
    "anchors": [
     "pan",
     "screen",
     "tare"
    ],
-   "clips": {},
+   "clips": {
+    "tare": {
+     "stages": [
+      "tare"
+     ]
+    }
+   },
    "container": false,
    "capacity": null
   },
@@ -3759,6 +3772,93 @@
    "clips": {},
    "container": false,
    "capacity": null
+  },
+  "potato": {
+   "name": "Potato",
+   "caps": [
+    "clips"
+   ],
+   "anchors": [
+    "top",
+    "center"
+   ],
+   "clips": {
+    "bore": {
+     "stages": [
+      "bore"
+     ],
+     "opts": {
+      "at": "local [x, y, z] where the borer went in",
+      "r": "cm, the borer's outer radius",
+      "depth": "cm"
+     }
+    }
+   },
+   "container": false,
+   "capacity": null
+  },
+  "potatocore": {
+   "name": "Potato core",
+   "caps": [
+    "clips"
+   ],
+   "anchors": [
+    "start",
+    "center",
+    "end"
+   ],
+   "clips": {
+    "bore": {
+     "stages": [
+      "bore"
+     ],
+     "opts": {
+      "length": "cm the borer went in",
+      "diameter": "cm, the borer's bore"
+     }
+    },
+    "cut": {
+     "stages": [
+      "cut"
+     ],
+     "opts": {
+      "length": "cm from its origin end it is trimmed to"
+     }
+    }
+   },
+   "container": false,
+   "capacity": null
+  },
+  "cuttingtile": {
+   "name": "Cutting tile",
+   "caps": [],
+   "anchors": [
+    "top"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "balanceFine": {
+   "name": "Top-loading balance, 0.01 g",
+   "caps": [
+    "clips",
+    "weighs"
+   ],
+   "anchors": [
+    "pan",
+    "screen",
+    "tare"
+   ],
+   "clips": {
+    "tare": {
+     "stages": [
+      "tare"
+     ]
+    }
+   },
+   "container": false,
+   "capacity": null
   }
  },
  "verbs": {
@@ -3952,6 +4052,37 @@
    },
    "stages": null
   },
+  "bore": {
+   "roles": {
+    "obj": {
+     "is": "the cork borer"
+    },
+    "into": {
+     "is": "the tissue bored (a potato)"
+    }
+   },
+   "opts": {
+    "core": "the id of a core prop (potatocore, declared with no place) that comes out",
+    "to": "the point the core is set down at (e.g. \"tile.top\")",
+    "at": "which bore site, default the next free one",
+    "depth": "cm bored, default the site's own"
+   },
+   "stages": null
+  },
+  "cut": {
+   "roles": {
+    "obj": {
+     "is": "the scalpel"
+    },
+    "into": {
+     "is": "the core trimmed"
+    }
+   },
+   "opts": {
+    "length": "cm the core is cut to"
+   },
+   "stages": null
+  },
   "lapse": {
    "roles": {
     "obj": {
@@ -3962,7 +4093,8 @@
     }
    },
    "opts": {
-    "with": "an earlier act's id: runs alongside it (keep mixing while the minute passes)"
+    "with": "an earlier act's id: runs alongside it (keep mixing while the minute passes)",
+    "secs": "real seconds of the procedure (a 30 minute soak is 1800), when the protocol sets the time rather than the rule"
    },
    "stages": [
     "lapse"
@@ -4024,6 +4156,7 @@
   "lysis",
   "precipitate",
   "lather",
+  "osmosis",
   "dpip"
  ]
 }

@@ -81,7 +81,9 @@ An act is `{ "id", "verb", "args" }`. `id` is unique across the lab (letters, di
 - **stir**: lowers a rod into a vessel, circles, lifts it out. Roles: `obj` the rod (origin at its tip). Options: `at`: the point it circles round (e.g. "beaker.floor"); `turns` [3]: circles; `r` [1.3]: cm radius of the circle. Stages: approach, stir, lift, return.
 - **dip**: lowers a tool to a point, a beat there, and back up: a loop into a colony, forceps onto a disk. Roles: `obj` the tool (origin at its tip). Options: `at`: the point it dips to; `wiggle` [0]: cm side to side while down. Stages: approach, dip, rise.
 - **play**: one of a prop's own clips (the catalog lists them). Mashing a bag is play squish. Roles: `obj` the prop (needs clips). Options: `clip`: the clip's name (required); `n`: presses, for a clip that takes n; `times`: the step takes this many clicks; the clip plays n x times presses.
-- **lapse**: a time-lapse on a container: as long, in real time, as the rules running in it still need (a minute of lysis, five of precipitation), shown over a few seconds with a clock. Roles: `obj` the container the rules run in (needs liquid). Options: `with`: an earlier act's id: runs alongside it (keep mixing while the minute passes). Stages: lapse.
+- **bore**: pushes a cork borer down into a tissue with a twist, draws it out leaving a hole, carries it level and slides the core out at a point. Roles: `obj` the cork borer; `into` the tissue bored (a potato). Options: `core`: the id of a core prop (potatocore, declared with no place) that comes out; `to`: the point the core is set down at (e.g. "tile.top"); `at`: which bore site, default the next free one; `depth`: cm bored, default the site's own.
+- **cut**: brings a scalpel down square across a core and trims it to length; its mass scales with it. Roles: `obj` the scalpel; `into` the core trimmed. Options: `length` [3]: cm the core is cut to.
+- **lapse**: a time-lapse on a container: as long, in real time, as the rules running in it still need (a minute of lysis, five of precipitation), shown over a few seconds with a clock. Roles: `obj` the container the rules run in (needs liquid). Options: `with`: an earlier act's id: runs alongside it (keep mixing while the minute passes); `secs`: real seconds of the procedure (a 30 minute soak is 1800), when the protocol sets the time rather than the rule. Stages: lapse.
 
 Capabilities a role may need: `pours` (a spout or neck), `liquid` (holds liquid), `volume` (measured in mL), `opens` (a cap or lid), `clips` (has clips). The catalog lists each prop's.
 
@@ -98,6 +100,8 @@ What a v2 prop is made of, and what each brings.
 - **filters**: passes liquids and solutes, holds solids; what no vessel takes runs on to waste.
 - **becomes**: a prop that turns into contents (a berry into pulp and juice) when a rule transforms it. State: whole (1 … 0 as it turns into contents), mashed (0 … 1), pressed (its container's squash, while whole).
 - **forms**: what a rule forms in a container (DNA at an alcohol boundary), shown as its own prop. State: formed (0 … 1, how much has come out of solution), wound (0 … 1, wound on a spinning tool it is attached to).
+- **osmotic**: plant tissue that takes up or loses water in a solution it sits in (rules.js osmosis), toward the solution's water potential, and keeps what it reached when lifted out. State: mass (g, what a balance reads), water (tissue water relative to fresh (1): more is swollen and firm, less limp).
+- **weighs**: a balance: what is set on its pan (or in a weigh boat on it) is weighed, and the display shows load less tare. State: load (g resting on it, summed from the mass state (and contents) of every prop on it, set by the bench (read only)), tare (g zeroed by the tare clip). Clips: tare (zeroes the display on what rests on it now).
 
 ## Substances
 
@@ -124,6 +128,7 @@ They run by themselves in any container whose contents meet their needs. Seconds
 - **lysis**: needs detergent and salt (buffer) with pulp that holds DNA; makes dissolved DNA, and the pulp lysed; over 1 min. Detergent dissolves the lipid membranes of the cells and their nuclei, freeing the DNA into the buffer; mixing for about a minute is the protocol.
 - **precipitate**: needs a salty aqueous layer holding dissolved DNA, with alcohol layered on top (poured gently, not mixed); makes DNA fibres where the layers meet, shown by a prop whose of names the container; over 5 min, after lysis finishes. Na⁺ shields the phosphate backbone's negative charges; alcohol lowers the solvent's dielectric constant, so the shielded strands aggregate where alcohol meets the filtrate. Strands show within a minute; most has gathered in about five.
 - **lather**: needs detergent, then liquid poured in or the container squished; makes foam on a container that shows it, which drains when agitation stops; when the container gets pour-in or squish. Detergent lowers surface tension, so agitation traps air as bubbles; a head takes a moment to build, and with nothing stirring it the bubbles drain and pop within seconds.
+- **osmosis**: needs a tissue prop (a potato core) resting in a container of liquid (water, or a solution such as sucrose-0.4M); makes the tissue gains or loses mass toward the solution's water potential, firm and swollen or limp and shrunk; over 140 min. Water crosses the cell membranes toward the lower water potential: into the cells from a dilute solution, until the stretched walls push back, and out to a concentrated one, until the membranes pull away from the walls (plasmolysis). Where the solution matches the cells, the mass does not change. A 1 cm core makes most of its change in the first hour or two.
 - **dpip**: needs DPIP solution and a chloroplast suspension in one container, lit and lit; makes reduced (colourless) DPIP; over 20 min. Light excites photosystem II, which splits water and passes electrons down the transport chain; DPIP takes them in place of NADP⁺ (the Hill reaction) and turns from blue to colourless as it is reduced. Boiled chloroplasts' photosystems are denatured and pass no electrons, and in the dark nothing excites them, so DPIP stays blue.
 
 ## Catalog
@@ -177,7 +182,7 @@ Every prop, `key`: name. What it is. Tags: `[holds N mL]` a container whose `con
 
 ### Plastic
 
-- `cup`: Plastic cup. Clear tapered cup. [322 mL] @top,floor
+- `cup`: Plastic cup. Clear tapered cup with a tape label. [holds 322 mL] @top,floor,mouth
 - `wastebin`: Waste bin. Red plastic waste bin (from BloodType). @top,floor
 - `syringe`: Syringe 10 mL. Plastic syringe with a printed mL scale, a removable plunger and a tip cap. opens @tip,top
 - `pipette`: Transfer pipette. LDPE transfer pipette. @tip
@@ -249,7 +254,7 @@ Every prop, `key`: name. What it is. Tags: `[holds N mL]` a container whose `con
 - `punch`: Hole punch. Single-hole punch lying flat. @die
 - `blender`: Blender. Countertop blender, 31 cm: 1.2 L jar printed to 1000 mL, spout +x, handle -x. [1200 mL] pours opens @spout,top,floor,dial
 - `icebath`: Ice bath. Glass bowl of ice water with cubes, for keeping a reagent cold. @floor,top
-- `balance`: Top-loading balance. Digital top-loading balance, 0.1 g: round stainless pan on a spider over the deck, display pod with ON/OFF, MODE, CAL, TARE, level bubble, screw feet. @pan,screen,tare
+- `balance`: Top-loading balance. Digital top-loading balance, 0.1 g (d: 0.01 reads to 0.01 g): round stainless pan on a spider over the deck, display pod with ON/OFF, MODE, CAL,… clips: tare @pan,screen,tare
 - `triplebeam`: Triple beam balance. Mechanical triple beam balance, 610 g × 0.1 g: cast base, round stainless pan on a hanger, agate pivot, beams 0-10 g (0.1 g ticks, sliding rider),… @pan,zero,knob
 - `blockrack`: Block rack. @hole0,hole1
 - `toolholder`: Tool holder. Small cup a pipette or loop stands in, from Ecoli. @floor,top
@@ -287,11 +292,12 @@ Every prop, `key`: name. What it is. Tags: `[holds N mL]` a container whose `con
 - `orbitalmat`: Orbital shaker, sticky mat. @platform,knob,screen
 - `lightbox`: White light box. White-light transilluminator, 32 × 24 cm, 2.6 cm slim: rounded frame round an opal acrylic top (28 × 20 cm) that glows white, rocker switch with a… @bed,top,switch
 - `kettle`: Electric kettle. 1.7 L electric kettle on its power base: brushed steel jug, coloured handle, lid and skirt, front water window marked MIN to MAX from its own volume… [1700 mL] pours opens @top,spout,switch,floor
+- `balanceFine`: Top-loading balance, 0.01 g. clips: tare @pan,screen,tare
 
 ### Bench
 
 - `workmat`: Work mat. Silicone work mat: an alternative work surface to the bench, not laid on top of it.
-- `towel`: Paper towel. Folded paper towel for drying and spills.
+- `towel`: Paper towel. Folded paper towel for drying and spills; a sample set on it (to: 'towel.top') is blotted there. @top
 - `benchcard`: Bench card. A printed card lying on the bench, naming what stands behind it.
 - `wipesbox`: Lab wipes box. Delicate-task wipes, 21.5 × 11.8 × 6.2 cm, a wipe standing out of the pop-up slot. @wipe,top
 - `glovebox`: Glove box. Box of 100 nitrile exam gloves, 24 × 12.5 × 6.6 cm, two gloves out of the top. @top
@@ -312,6 +318,7 @@ Every prop, `key`: name. What it is. Tags: `[holds N mL]` a container whose `con
 - `boilingchipssic`: Boiling chips, silicon carbide. @center
 - `dissectiontray`: Dissecting tray. Dissecting pan, 32 × 22 cm at the rim, 4.4 cm deep: moulded plastic, flared walls, rolled rim, black wax bed 1.2 cm thick poured to the walls. @floor,top,rim
 - `labnotebook`: Lab notebook. Open bound lab notebook, letter pages in a cloth hardcover, 45 cm open: 5 mm grid, printed header and witness line, a dated handwritten entry with a… @top,left,right
+- `cuttingtile`: Cutting tile. White glazed ceramic tile, 15 × 15 cm, 6.5 mm thick, rounded edges, faint knife marks in the glaze: what a specimen is bored and trimmed on. @top
 
 ### Hand tools
 
@@ -371,6 +378,8 @@ Every prop, `key`: name. What it is. Tags: `[holds N mL]` a container whose `con
 - `leaf`: Spinach leaf. Spinach leaf lying flat, with 20 punch spots.
 - `leafdisk`: Leaf disk. A 6 mm disk punched from the leaf.
 - `onion`: Onion with roots. Onion bulb sprouted over water, from OnionRoot. @cut,top,floor
+- `potato`: Potato. Russet potato tuber lying on its side, about 10 cm long (length): irregular, slightly bean-curved, narrower at the stem end, eyes clustered toward… clips: bore @top,center
+- `potatocore`: Potato core. Cylinder of potato flesh as a cork borer cuts it, lying along +x from its origin end: pale, moist, starchy, a skin disc on its +x end until trimmed. clips: bore, cut @start,center,end
 
 ### Culture
 
@@ -462,11 +471,14 @@ Every prop, `key`: name. What it is. Tags: `[holds N mL]` a container whose `con
 The props whose state the acts drive: their behaviours, state and clips. A clip's stages name `actId.stage` captions on a `play` act; a clip whose only stage is its own name has none listed.
 
 - `beaker`, `beaker50`, `beaker1000`: container, pourable. State: contents.
-- `tube`, `tube10`, `tube25`: container. State: contents.
+- `cup`, `tube`, `tube10`, `tube25`: container. State: contents.
 - `funnel`, `cheesecloth`: container, filters. State: contents.
 - `bag`: inflates, container, pourable, squeezable, sealable. State: foam, puff, contents, squash, sealed, air. Clips: squish {"n":"presses, 0.8 s each (1)","strength":"0..1 (1)","vent":"share of a sealed bag's trapped air pressed out (0.65)"}; seal; unseal.
 - `reagentbottle`, `reagentbottle100`, `reagentbottle1000`, `benedicts`, `biuret`, `peroxide`: container, pourable, openable. State: contents, open. Clips: open; close.
 - `strawberry`: becomes. State: whole, mashed, pressed.
+- `balance`, `balanceFine`: weighs. State: load, tare. Clips: tare.
 - `dna`: forms. State: formed, wound.
 - `microtube`: container, openable. State: contents, open. Clips: open; close.
 - `washbottle`, `washethanol`, `wash250`, `wash1000`: container, pourable, squeezable, openable. State: contents, squash, open. Clips: squish {"n":"presses, 0.8 s each (1)","strength":"0..1 (1)","vent":"share of a sealed bag's trapped air pressed out (0.65)"}; open; close.
+- `potato`: . State: holes. Clips: bore {"at":"local [x, y, z] where the borer went in","r":"cm, the borer's outer radius","depth":"cm"}.
+- `potatocore`: osmotic. State: length, diameter, skin, mass, water. Clips: bore {"length":"cm the borer went in","diameter":"cm, the borer's bore"}; cut {"length":"cm from its origin end it is trimmed to"}.

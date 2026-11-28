@@ -14,8 +14,12 @@
  * current progress, never events, so lab state follows a scrub backwards as well as forwards.
  *
  * Verbs: pour · pipette (micropipette) · drops (anything squeezed) · move · spin · transfer · attach · release · discard · lid ·
- * stir · dip · lapse (a time-lapse) · play (a prop's own clip), and chain() for one prop through several. makeVerb
- * writes a lab's own.
+ * stir · dip · lapse (a time-lapse) · play (a prop's own clip) · bore (a cork borer through a specimen, the core pushed
+ * out) · cut (a blade trims a piece to length), and chain() for one prop through several. makeVerb writes a lab's own.
+ *
+ * A verb that poses a second prop besides its own (bore carries the core it cuts) gives it in v.sides
+ * ([{ obj, pose(u), stages, dur }]), so a runner that keeps one chain of acts per prop poses each
+ * from its own chain.
  *
  * Clips are a v2 prop's own motions (props/behaviours.js): a bag's squish, a bottle's open. play() runs one;
  * pour plays its source's open and close when asked (open: true; spec.js asks). A verb that plays a clip says
@@ -553,6 +557,139 @@ export function play(prop, { clip, dur = null, onPose = null, ...opts } = {}) {
 }
 const durOf = (clip, opts = {}) => (typeof clip.dur === 'function' ? clip.dur(opts) : clip.dur);
 
+/* ---------- bore and cut: tools that take a piece out of a specimen ---------- */
+
+const _s1 = new THREE.Vector3(1, 1, 1);
+const toPose = (m) => { const pos = V(0, 0, 0), quat = new THREE.Quaternion(); m.decompose(pos, quat, V(0, 0, 0)); return { pos, quat }; };
+const matOf = (p) => new THREE.Matrix4().compose(p.pos, p.quat, _s1);
+const lerpPose = (a, b, e, arc = 0) => {
+  const pos = V(0, 0, 0).lerpVectors(a.pos, b.pos, e);
+  if (arc) pos.y += Math.sin(Math.PI * e) * arc;
+  return { pos, quat: a.quat.clone().slerp(b.quat, e) };
+};
+/* Where a core sits inside a borer, in the borer's space: its axis on the tube's, its leading end at
+   the cutting edge plus s (negative s: pushed out past the edge). A core lies along its own +x with
+   its origin under the end that entered first, so its +x runs up the tube. */
+const coreInBorer = (r, s) => new THREE.Matrix4().compose(V(r, 0.04 + s, 0), new THREE.Quaternion().setFromAxisAngle(V(0, 0, 1), Math.PI / 2), _s1);
+
+/** A cork borer (tool: tube along +y from its cutting edge at the origin, inner radius ri) pushed
+ *  down into target with a twist, drawn back out, carried to `to`, the core pushed out there, and
+ *  back where it began. Positions are in carry's space (spec.js passes the bench root: world).
+ *   at       entry point on the target's surface (default: target.sites, the next unused one)
+ *   depth    cm it bores (default the site's, else 4): the core's length
+ *   core     the prop that becomes the core: hidden until the borer reaches depth, carried up inside
+ *            the tube, laid at `to` lying along its +x (to's quat turns it), then rests on `onto`
+ *   to       where the core is pushed out ({ pos, quat } or a point; default beside the target)
+ *   turns    twists while it cuts (1.5)
+ *  Plays target's clip `bore` ({ at: local entry, r, depth }: the hole) as it cuts and core's `bore`
+ *  ({ length, diameter }) as it reaches depth. The core's pose is v.sides[0]. */
+export function bore(tool, target, { at = null, depth = null, core = null, to = null, onto = null, turns = 1.5, clear = 3, carry = null, onPose = null } = {}) {
+  const g = obj3(tool), own = g.parent, local0 = poseOf(g), space = carry || own, away = space !== own;
+  g.updateWorldMatrix(true, false); space.updateWorldMatrix(true, false);
+  const h0 = away ? toPose(space.matrixWorld.clone().invert().multiply(g.matrixWorld)) : local0;
+  let site = null;
+  if (!at && target.sites?.length) { target._bores = (target._bores || 0) + 1; site = target.sites[Math.min(target._bores, target.sites.length) - 1]; }
+  target.group.updateWorldMatrix(true, false);
+  const entry = at ? (at.isVector3 ? at.clone() : V(...at)) : target.group.localToWorld((site ? site.at : target.anchors.top || V(0, 0, 0)).clone());
+  const D = depth ?? site?.depth ?? 4, ri = tool.ri ?? 0.4, ro = tool.ro ?? ri + 0.05;
+  const above = { pos: entry.clone().add(V(0, clear, 0)), quat: new THREE.Quaternion() };
+  const bottom = entry.clone().add(V(0, -D, 0));
+  const twist = (k) => new THREE.Quaternion().setFromAxisAngle(UP, k * turns * Math.PI * 2);
+  let fin;
+  if (to) fin = asPose(to, new THREE.Quaternion());
+  else { const b = new THREE.Box3().setFromObject(target.group); fin = { pos: V(b.max.x + 1.5, b.min.y, entry.z), quat: new THREE.Quaternion() }; }
+  const out = toPose(matOf(fin).multiply(coreInBorer(ri, -(D + 0.15)).invert()));
+  const segs = [['approach', 1.2], ['push', 1.6], ['withdraw', 0.9], ['carry', 1.3], ['eject', 1.0], ['return', 1.2]];
+  const T0 = {};
+  let acc = 0;
+  for (const [n, d] of segs) { T0[n] = [acc, acc + d]; acc += d; }
+  const dur = acc;
+  const kOf = (n, t) => clamp((t - T0[n][0]) / (T0[n][1] - T0[n][0]));
+  /** The borer's pose in space at t seconds in. */
+  const borerAt = (t) => {
+    if (t <= T0.approach[1]) return lerpPose(h0, above, Ease.inOut(kOf('approach', t)), 2);
+    if (t <= T0.push[1]) { const e = kOf('push', t); return { pos: V(0, 0, 0).lerpVectors(above.pos, bottom, Ease.inOut(e)), quat: twist(e) }; }
+    if (t <= T0.withdraw[1]) return { pos: V(0, 0, 0).lerpVectors(bottom, above.pos, Ease.inOut(kOf('withdraw', t))), quat: twist(1) };
+    if (t <= T0.carry[1]) return lerpPose({ pos: above.pos, quat: twist(1) }, out, Ease.inOut(kOf('carry', t)), 2);
+    if (t <= T0.eject[1]) return out;
+    return lerpPose(out, h0, Ease.inOut(kOf('return', t)), 2);
+  };
+  const placeTool = (u) => {
+    if (away && (u <= 0 || u >= 1)) { if (g.parent !== own) own.add(g); g.position.copy(local0.pos); g.quaternion.copy(local0.quat); return; }
+    if (g.parent !== space) space.add(g);
+    const p = borerAt(clamp(u) * dur);
+    g.position.copy(p.pos); g.quaternion.copy(p.quat);
+  };
+  const uOf = (t) => t / dur;
+  const v = makeVerb('bore', segs.map(([stage, d]) => ({ stage, dur: d, ease: Ease.linear, apply: () => {} })), () => {}, (u, st, t) => { placeTool(u); onPose?.(u, st, t); });
+  const plays = [];
+  if (target.clips?.bore) plays.push({ prop: target, clip: 'bore', over: [uOf(T0.push[0] + 0.25), uOf(T0.push[1])], opts: { at: target.group.worldToLocal(entry.clone()).toArray(), r: ro, depth: D } });
+  const sides = [];
+  if (core) {
+    const cg = obj3(core), cown = cg.parent, c0 = poseOf(cg), dest = onto || space;
+    if (core.clips?.bore) plays.push({ prop: core, clip: 'bore', over: [uOf(T0.push[1] - 0.02), uOf(T0.push[1])], opts: { length: D, diameter: 2 * ri } });
+    const m = new THREE.Matrix4(), inv = new THREE.Matrix4();
+    const pose = (u) => {
+      const t = clamp(u) * dur;
+      if (t < T0.push[1]) { if (cg.parent !== cown) cown.add(cg); cg.position.copy(c0.pos); cg.quaternion.copy(c0.quat); cg.visible = false; return; }
+      cg.visible = true;
+      space.updateWorldMatrix(true, false);
+      if (t < T0.eject[1]) {
+        const s = t <= T0.eject[0] ? 0 : -(D + 0.15) * Ease.inOut(kOf('eject', t));
+        m.copy(space.matrixWorld).multiply(matOf(borerAt(t))).multiply(coreInBorer(ri, s));
+      } else m.copy(space.matrixWorld).multiply(matOf(fin));
+      const host = t < T0.eject[1] ? space : dest;
+      if (cg.parent !== host) host.add(cg);
+      host.updateWorldMatrix(true, false);
+      const p = toPose(inv.copy(host.matrixWorld).invert().multiply(m));
+      cg.position.copy(p.pos); cg.quaternion.copy(p.quat);
+    };
+    sides.push({ name: 'bore', obj: cg, dur, stages: v.stages, pose });
+  }
+  return Object.assign(v, { obj: g, plays, sides });
+}
+
+/** A blade (tool: anchors.tip on its edge, the edge facing its local -x and the flat of the blade
+ *  ±y, as the scalpel lies) brought down square across obj, a piece lying along its own +x from its
+ *  origin (a core), `length` cm from that origin: it slices down to what the piece rests on, lifts
+ *  and goes back. tilt: radians the handle rises. Plays obj's clip `cut` ({ length }) as the blade
+ *  reaches the bottom. Positions in carry's space (spec.js: world). */
+export function cut(tool, obj, { length = 3, tilt = 0.5, clear = 2.5, carry = null, onPose = null } = {}) {
+  const g = obj3(tool), own = g.parent, local0 = poseOf(g), space = carry || own, away = space !== own;
+  g.updateWorldMatrix(true, false); space.updateWorldMatrix(true, false);
+  const h0 = away ? toPose(space.matrixWorld.clone().invert().multiply(g.matrixWorld)) : local0;
+  const og = obj3(obj);
+  og.updateWorldMatrix(true, false);
+  const d = obj.state?.diameter ?? 1;
+  const toSpace = space.matrixWorld.clone().invert();
+  const at = og.localToWorld(V(length, 0, 0)).applyMatrix4(toSpace);
+  const axis = V(1, 0, 0).transformDirection(og.matrixWorld);
+  axis.y = 0;
+  if (axis.lengthSq() < 1e-6) axis.set(1, 0, 0);
+  axis.normalize();
+  // the spine side (local +x) up, so the edge faces down, and the flat of the blade square to the piece
+  const quat = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(UP.clone(), axis, V(0, 0, 0).crossVectors(UP, axis)))
+    .multiply(new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), -tilt));
+  const tip = tool.anchors?.tip || V(0, 0, 0);
+  const placed = (p) => ({ pos: p.clone().sub(tip.clone().applyQuaternion(quat)), quat });
+  const high = placed(at.clone().add(V(0, d + clear, 0))), low = placed(at.clone().add(V(0, 0.03, 0)));
+  const segs = [
+    { stage: 'approach', dur: 1.1, apply: (e) => tween(g, h0, high, 2)(e) },
+    { stage: 'slice', dur: 0.8, apply: (e) => tween(g, high, low)(e) },
+    { stage: 'lift', dur: 0.5, apply: (e) => tween(g, low, high)(e) },
+    { stage: 'return', dur: 1.1, apply: (e) => tween(g, high, h0, 2)(e) },
+  ];
+  const reset = () => { if (g.parent !== space) space.add(g); g.position.copy(h0.pos); g.quaternion.copy(h0.quat); };
+  const settle = (u, st, t) => {
+    if (away && (u <= 0 || u >= 1)) { if (g.parent !== own) own.add(g); g.position.copy(local0.pos); g.quaternion.copy(local0.quat); }
+    onPose?.(u, st, t);
+  };
+  const v = makeVerb('cut', segs, reset, settle);
+  const [s0, s1] = v.stages.slice;
+  const plays = obj.clips?.cut ? [{ prop: obj, clip: 'cut', over: [lerp(s0, s1, 0.6), s1], opts: { length } }] : [];
+  return Object.assign(v, { obj: g, plays });
+}
+
 /** A time-lapse: `secs` of lab time over `real` seconds (6) (ease: Ease.linear). onTick(k, secsNow) every pose, for a
  *  clock, a colony growing, a colour developing. */
 export function lapse(secs, real = 6, { ease = Ease.linear, onTick = null, onPose = null } = {}) {
@@ -784,5 +921,7 @@ export const VERB_INFO = {
   stir: { does: 'lowers a rod into a vessel, circles, lifts it out', roles: { obj: { is: 'the rod (origin at its tip)' } }, opts: { at: 'the point it circles round (e.g. "beaker.floor")', turns: 'circles', r: 'cm radius of the circle' } },
   dip: { does: 'lowers a tool to a point, a beat there, and back up: a loop into a colony, forceps onto a disk', roles: { obj: { is: 'the tool (origin at its tip)' } }, opts: { at: 'the point it dips to', wiggle: 'cm side to side while down' } },
   play: { does: 'one of a prop\'s own clips (the catalog lists them). Mashing a bag is play squish', roles: { obj: { is: 'the prop', needs: ['clips'] } }, opts: { clip: 'the clip\'s name (required)', n: 'presses, for a clip that takes n', times: 'the step takes this many clicks; the clip plays n x times presses' } },
-  lapse: { does: 'a time-lapse on a container: as long, in real time, as the rules running in it still need (a minute of lysis, five of precipitation), shown over a few seconds with a clock', roles: { obj: { is: 'the container the rules run in', needs: ['liquid'] } }, opts: { with: 'an earlier act\'s id: runs alongside it (keep mixing while the minute passes)' } },
+  lapse: { does: 'a time-lapse on a container: as long, in real time, as the rules running in it still need (a minute of lysis, five of precipitation), shown over a few seconds with a clock', roles: { obj: { is: 'the container the rules run in', needs: ['liquid'] } }, opts: { with: 'an earlier act\'s id: runs alongside it (keep mixing while the minute passes)', secs: 'real seconds of the procedure (a 30 minute soak is 1800), when the protocol sets the time rather than the rule' } },
+  bore: { does: 'pushes a cork borer down into a tissue with a twist, draws it out leaving a hole, carries it level and slides the core out at a point', roles: { obj: { is: 'the cork borer' }, into: { is: 'the tissue bored (a potato)' } }, opts: { core: 'the id of a core prop (potatocore, declared with no place) that comes out', to: 'the point the core is set down at (e.g. "tile.top")', at: 'which bore site, default the next free one', depth: 'cm bored, default the site\'s own' } },
+  cut: { does: 'brings a scalpel down square across a core and trims it to length; its mass scales with it', roles: { obj: { is: 'the scalpel' }, into: { is: 'the core trimmed' } }, opts: { length: 'cm the core is cut to' } },
 };

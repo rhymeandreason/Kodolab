@@ -8,6 +8,9 @@
  *   layers(contents)                          [{ blend, mL, subs, density }], bottom up
  *   layerColor(subs, { clear, depth })        a raw hex (linear) for liquid.setColor
  *   has(contents, 'salt')                     a property any substance present carries
+ *   'sucrose-0.4M'                            a solution named by solute and molarity (SOLUTES)
+ *   osmolarity(contents) · waterPotential(contents, °C)   osmol/L of the liquid, and its ψ in MPa
+ *   TISSUES.potato                            a plant tissue's water relations, for rules.js's osmosis
  *
  * Fields
  *   phase       'liquid' | 'solid' (suspended pieces) | 'solute' (dissolved, rides with its liquid)
@@ -20,7 +23,8 @@
  *   filterable  passes a paper filter (liquids and solutes do; solids do not)
  *   has         properties a rule reads: 'detergent', 'salt', 'electron-transport'
  *   look        a particle preset (props/particles.js PRESETS) for a solid
- *   dna, lyses  µg of DNA a mL of it holds, and what it becomes once lysis has released it */
+ *   dna, lyses  µg of DNA a mL of it holds, and what it becomes once lysis has released it
+ *   molar       { solute: mol/L } a solution carries (SOLUTES), read by osmolarity() */
 
 export const SUBSTANCES = {
   water: { name: 'water', phase: 'liquid', color: 0xcfe3f5, density: 1.0, blend: 'aqueous', filterable: true },
@@ -49,10 +53,74 @@ export const SUBSTANCES = {
   'chloroplasts-boiled': { name: 'boiled chloroplast suspension', phase: 'liquid', color: '#6f7a34', tint: 0.8, opacity: 0.9, density: 1.02, blend: 'aqueous', filterable: true },
 };
 
+/* Solutions by molarity: a key '<solute>-<M>M' ('sucrose-0.4M', 'nacl-0.15M') names a clear aqueous
+   solution of that solute, so a spec writes any concentration without a table row per molarity.
+   i: the van 't Hoff factor (ions per formula unit, less ion pairing: NaCl measures about 1.8-1.9
+   at these strengths). density: g/mL gained per mol/L over water (sucrose 1.0 M is 1.13 g/mL, NaCl
+   1.0 M 1.04 g/mL, CRC Handbook concentrative-property tables). */
+export const SOLUTES = {
+  sucrose: { name: 'sucrose', i: 1, mw: 342.3, density: 0.13 },
+  glucose: { name: 'glucose', i: 1, mw: 180.2, density: 0.066 },
+  nacl: { name: 'NaCl', i: 1.85, mw: 58.44, density: 0.04 },
+};
+const SOLUTION = /^([a-z]+)-(\d*\.?\d+)M$/;
+const solutions = new Map();
+function solution(key) {
+  const m = SOLUTION.exec(key);
+  if (!m || !SOLUTES[m[1]]) return null;
+  if (!solutions.has(key)) {
+    const S = SOLUTES[m[1]], M = +m[2];
+    solutions.set(key, { name: `${M} M ${S.name}`, phase: 'liquid', color: SUBSTANCES.water.color, density: 0.998 + S.density * M, blend: 'aqueous', filterable: true, molar: { [m[1]]: M } });
+  }
+  return solutions.get(key);
+}
+
 export const substance = (key) => {
-  const s = SUBSTANCES[key];
+  const s = SUBSTANCES[key] || solution(key);
   if (!s) throw new Error(`substances: no substance '${key}'`);
   return s;
+};
+
+/* ---------- water potential ---------- */
+
+export const ROOM_C = 22;           // the room a bench lab stands in, °C
+const R_MPA = 0.008314;             // gas constant, L·MPa/(mol·K)
+
+/** Osmol per litre of a container's liquid: each solution's molarity times its solute's i, diluted
+ *  by every other liquid in the mix (water carries none). */
+export function osmolarity(contents) {
+  let L = 0, osm = 0;
+  for (const [k, v] of amounts(contents)) {
+    const s = substance(k);
+    if (s.phase !== 'liquid') continue;
+    L += v;
+    for (const [sol, M] of Object.entries(s.molar || {})) osm += (v * M * SOLUTES[sol].i);
+  }
+  return L > 0 ? osm / L : 0;
+}
+
+/** A liquid's water potential in MPa: its osmotic potential ψs = -iCRT (van 't Hoff, ideal; open
+ *  to the air, so no pressure term). 0 for pure water, about -0.74 for 0.3 M sucrose at 22 °C. */
+export const waterPotential = (contents, tempC = ROOM_C) => -osmolarity(contents) * R_MPA * (tempC + 273.15);
+
+/* Plant tissues' water relations, a Höfler model the osmosis rule solves. Fresh tissue holds `water`
+   of its mass as water; `inactive` of that water (walls, intercellular space, the protoplasts'
+   non-osmotic volume: 0.2-0.4 in Boyle-van 't Hoff plots of plant tissue) does not follow the
+   gradient. Cell sap starts at osmotic potential psiS and turgor psiP (MPa); eps is the wall's bulk
+   elastic modulus at that turgor, and turgor falls exponentially as the cells lose water, since a
+   relaxing wall softens. tau: seconds for a core 1 cm across to make 63% of its change, scaling with
+   diameter² (water moves by diffusion through the tissue).
+   potato: ψw = psiS + psiP = -0.75 MPa, which ideal van 't Hoff matches with 0.31 M sucrose at 22 °C,
+   inside the 0.25-0.35 M where class core series cross zero. Stored tubers measure -0.5 to -0.6 MPa
+   after five to seven weeks (Am. Potato J., doi:10.1007/BF02852927) and fall further in storage, so
+   supermarket tubers sit lower. With these constants a core at equilibrium gains about 14% in water
+   and loses about 32% in 1.0 M, the spread class data show after a long soak.
+   Tuber flesh is about 79% water and 1.08 g/mL (USDA FoodData Central, raw potato flesh; specific
+   gravity 1.06-1.10 by cultivar). tau: protocols soak cores at least 90 min and find most of the
+   change within the first one or two hours (S. Saupe, CSB/SJU plant physiology lab, gravimetric
+   water potential), so 35 min for a 1 cm core. */
+export const TISSUES = {
+  potato: { name: 'potato tuber', density: 1.08, water: 0.79, inactive: 0.35, psiS: -0.95, psiP: 0.2, eps: 1.5, tau: 35 * 60 },
 };
 
 const amounts = (contents) => Object.entries(contents || {}).filter(([, v]) => v > 1e-9);

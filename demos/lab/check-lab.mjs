@@ -173,6 +173,74 @@ ok(!dpipTube('chloroplasts', false).occ('dpip', 'tube'), 'dpip: in the dark, it 
 near(dpipTube('chloroplasts', false).at(100, 'tube').dpip, 5, 'dpip: in the dark, nothing reduced');
 ok(!bench({ init: { tube: { dpip: 5, water: 1 } }, cond: { lit: true } }).occ('dpip', 'tube'), 'dpip: no chloroplasts, no electrons');
 
+/* solutions by molarity, and water potential */
+{
+  const s = S.substance('sucrose-0.4M');
+  ok(s.phase === 'liquid' && s.blend === 'aqueous' && s.molar.sucrose === 0.4, 'solution: sucrose-0.4M is an aqueous liquid carrying 0.4 M sucrose');
+  near(S.substance('sucrose-1M').density, 1.128, 'solution: 1 M sucrose is about 1.13 g/mL', 0.005);
+  near(S.osmolarity({ 'sucrose-0.4M': 50, water: 50 }), 0.2, 'solution: diluting 0.4 M sucrose with as much water halves it');
+  ok(S.osmolarity({ 'nacl-0.1M': 10 }) > 0.17 && S.osmolarity({ 'nacl-0.1M': 10 }) < 0.2, 'solution: NaCl counts its ions, less pairing');
+  near(S.waterPotential({ water: 50 }), 0, 'water potential: pure water is 0');
+  near(S.waterPotential({ 'sucrose-1M': 50 }, 22), -0.008314 * 295.15, 'water potential: ψs = -iCRT', 1e-9);
+  let threw = false;
+  try { S.substance('sugar-0.4M'); } catch { threw = true; }
+  ok(threw, 'solution: an unknown solute is an error, not water');
+}
+
+/* rule: osmosis. A potato core (a held prop with a tissue) in sucrose solutions */
+{
+  const T = S.TISSUES.potato, O = R.RULES.osmosis, psi = (M) => S.waterPotential({ [`sucrose-${M}M`]: 50 });
+  const core = { tissue: T }, self = { mass: 2, water: 1, diameter: 1 };
+  const at = (M, secs, id = 'c') => O.state(0, { box: { contents: { [`sucrose-${M}M`]: 50 } }, prop: core, id, self, secs }).held;
+  ok(at(0, 3600).mass > 2.1, `osmosis: a core in water gains mass (${at(0, 3600).mass.toFixed(3)} g from 2 in an hour)`);
+  ok(at(1, 3600).mass < 1.7, `osmosis: a core in 1.0 M sucrose loses mass (${at(1, 3600).mass.toFixed(3)} g)`);
+  ok(at(0, 3600).water > 1 && at(1, 3600).water < 1, 'osmosis: water swells it in water, shrinks it in 1.0 M');
+  // where the class's line crosses zero: the molarity at which a core neither gains nor loses
+  let lo = 0, hi = 1;
+  for (let i = 0; i < 50; i++) { const m = (lo + hi) / 2; if (R.equilibrium(T, psi(m)) > 1) lo = m; else hi = m; }
+  ok(lo >= 0.25 && lo <= 0.35, `osmosis: isotonic point ${lo.toFixed(3)} M, inside the 0.25-0.35 M potato cores show`);
+  ok(Math.abs(at(+lo.toFixed(4), 7200).mass - 2) < 0.01, 'osmosis: at the isotonic point the mass holds');
+  const series = [0, 600, 1800, 3600, 7200, 86400].map((s) => at(0, s).mass), down = [0, 600, 1800, 3600, 7200, 86400].map((s) => at(1, s).mass);
+  ok(series.every((m, i) => !i || m > series[i - 1]) && down.every((m, i) => !i || m < down[i - 1]), 'osmosis: the approach is monotone, never turning back');
+  const g1 = (at(0, 1800).mass - 2) / (at(0, 86400).mass - 2), g2 = (at(0, 7200).mass - 2) / (at(0, 86400).mass - 2);
+  ok(g1 > 0.5 && g1 < 0.85 && g2 > 0.95, `osmosis: most of the change in the first hour or two for a 1 cm core (${(g1 * 100).toFixed(0)}% at 30 min, ${(g2 * 100).toFixed(0)}% at 2 h)`);
+  const thin = O.state(0, { box: { contents: { water: 50 } }, prop: core, id: 'c', self: { ...self, diameter: 0.5 }, secs: 600 }).held.mass;
+  ok(thin > at(0, 600).mass, 'osmosis: a thinner core gets there sooner (diffusion: diameter²)');
+  const gainMax = at(0, 1e7).mass / 2 - 1, lossMax = at(1, 1e7).mass / 2 - 1;
+  ok(gainMax > 0.08 && gainMax < 0.2, `osmosis: gain capped by the wall: +${(gainMax * 100).toFixed(1)}% at most in water`);
+  ok(lossMax < -0.25 && lossMax > -0.45, `osmosis: loss to plasmolysis, held by wall water: ${(lossMax * 100).toFixed(1)}% in 1.0 M`);
+  ok(at(2, 1e7).mass > 2 * (1 - T.water * (1 - T.inactive)), 'osmosis: even 2 M cannot take the water the walls hold');
+  // class data: cores differ by a few percent, the same on every load, and the trend survives them
+  const a = at(0.6, 3600, 'core3').mass, b = at(0.6, 3600, 'core4').mass;
+  ok(a !== b && Math.abs(a / b - 1) < 0.08, `osmosis: two cores in one cup differ a little (${a.toFixed(3)} vs ${b.toFixed(3)} g)`);
+  near(at(0.6, 3600, 'core3').mass, a, 'osmosis: seeded by id, the same every time');
+  const means = [0, 0.2, 0.4, 0.6, 0.8, 1].map((M) => [1, 2, 3].reduce((s, k) => s + at(M, 3600, `m${M}-${k}`).mass, 0) / 3);
+  ok(means.every((m, i) => !i || m < means[i - 1]), 'osmosis: a 0-1.0 M series falls monotonically, variation and all');
+  near(O.progress({ secs: O.secs }), 1, 'osmosis: a lapse with no secs waits until the 1 cm core is done');
+  ok(O.secs >= 3600, 'osmosis: real hours, not seconds');
+  // the reactor: under way once a core sits in liquid
+  const cup = (init, held) => bench({ init: { cup: init }, held: { cup: held } });
+  ok(cup({ water: 50 }, [[core, 2]]).occ('osmosis', 'cup')?.on === 2, 'osmosis: starts when the core goes in');
+  ok(!cup({ water: 50 }, []).occ('osmosis', 'cup'), 'osmosis: no tissue, nothing happens');
+  ok(!cup({}, [[core, 2]]).occ('osmosis', 'cup'), 'osmosis: a core in an empty cup stays as it is');
+  ok(Object.keys(O.state(0, { box: { contents: { water: 50 } } })).length === 0, 'osmosis: a rule call with no prop sets nothing');
+}
+
+/* behaviours: a balance weighs and tares */
+{
+  let shown = null;
+  const bal = B.prop({}, [B.weighs({ apply: (net) => (shown = net) })]);
+  bal.set({ load: 3.25 });
+  near(shown, 3.25, 'weighs: shows its load');
+  const t = bal.clips.tare.at(1, { ...bal.state });
+  near(t.tare, 3.25, 'weighs: tare zeroes on the load as it plays');
+  bal.set({ ...t, load: 5 });
+  near(shown, 1.75, 'weighs: then shows load less tare');
+  ok(Object.keys(bal.clips.tare.at(0.2, bal.state)).length === 0, 'weighs: not tared before the press');
+  const c = B.prop({}, [B.osmotic({ tissue: 'potato', mass: 2 })]);
+  ok(c.tissue === S.TISSUES.potato && c.state.mass === 2 && c.state.water === 1, 'osmotic: a tissue prop carries its constants and mass');
+}
+
 /* the table is the code: spec.js names no rule, and a rule added to RULES runs through it */
 const specCode = src('./spec.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
 for (const key of Object.keys(R.RULES)) ok(!new RegExp(`\\b${key}\\b`).test(specCode), `spec.js names no rule: '${key}' appears in its code`);
