@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Verb Sheet</title>
+  <!-- The verb contact sheet (verb-sheet.js): ?verb=pour draws that verb's grid here; with no verb,
+       a list. tools/verb-sheet.js drives it headless and writes one PNG per verb. -->
+  <script src="page.js"></script>
+  <style>
+    body { margin: 0; padding: 16px; background: #f4f2ee; font: 14px system-ui, sans-serif; color: #17181a; }
+    img { max-width: 100%; display: block; }
+    a { margin-right: 12px; }
+  </style>
+</head>
+<body>
+  <div id="out"></div>
+  <script type="module">
+    import * as SHEET from './verb-sheet.js';
+    window.SHEET = SHEET;
+    const verb = new URLSearchParams(location.search).get('verb');
+    const out = document.getElementById('out');
+    if (!verb) out.innerHTML = SHEET.verbs.map((v) => `<a href="?verb=${v}">${v}</a>`).join('');
+    else if (SHEET.ROWS[verb]) { const r = await SHEET.render(verb); out.innerHTML = `<img src="${r.png}" alt="${verb}">`; }
+    document.body.dataset.ready = '1';
+  </script>
+</body>
+</html>
