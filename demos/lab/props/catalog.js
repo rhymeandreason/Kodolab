@@ -50,6 +50,7 @@ function hangSep(mat, capacity, r) {
     setLayers: (a, b) => s.setLayers(a, b), setStopcock: (k) => s.setStopcock(k), setOpen: (k) => s.setOpen(k), get open() { return s.open; } };
 }
 import { makeSink, makeGasTap, makeFridge, makeCoatHook, makeEyewash, makeBrokenGlassBox, makeSharpsBin, makeBiohazardBag, makeSpillKit } from '../lab.js';
+import { makePotato, makePotatoCore, makeCuttingTile } from '../lab.js';
 
 // fly room demos: a 3 red : 1 white brood, adults half each sex, and a pile of knocked-out flies
 const flyEyes = (n) => Array.from({ length: n }, (_, i) => (i % 4 === 3 ? 'white' : 'red'));
@@ -125,7 +126,7 @@ export const PROPS = [
     desc: 'Glass stirring rod, 18 cm. Built standing up; shown here lying on the bench.',
     make: (mat) => { const r = makeRod(mat); r.group.rotation.z = Math.PI / 2; r.group.position.y = 0.24; return r; }, controls: [] },
   { key: 'cup', group: 'Plastic', name: 'Plastic cup', file: 'glassware.js', call: "makeCup(mat, { label: 'Cup A', sub: 'sample' })",
-    desc: 'Clear tapered cup. liquid.setVolume(mL) solves for the height in the taper.',
+    desc: 'Clear tapered cup with a tape label. liquid.setVolume(mL) solves for the height in the taper. v2 (container): contents, so a spec fills it and soaks things in it.',
     make: (mat) => { const c = makeCup(mat, { label: 'Cup A', sub: 'sample', color: '#16a34a' }); c.liquid.setVolume(150); return c; },
     controls: [slider('Volume', 0, 300, 1, 150, 'mL', (p, v) => p.liquid.setVolume(v))] },
   { key: 'wastebin', group: 'Plastic', name: 'Waste bin', file: 'surfaces.js', call: "makeWasteBin(mat, { label: 'WASTE', symbol: null })",
@@ -191,7 +192,7 @@ export const PROPS = [
   { key: 'workmat', group: 'Bench', name: 'Work mat', file: 'surfaces.js', call: 'makeWorkMat(mat, { w: 16, d: 12 })',
     desc: 'Silicone work mat: an alternative work surface to the bench, not laid on top of it.', make: (mat) => makeWorkMat(mat, { w: 16, d: 12 }), controls: [] },
   { key: 'towel', group: 'Bench', name: 'Paper towel', file: 'surfaces.js', call: 'makePaperTowel(mat)',
-    desc: 'Folded paper towel for drying and spills.', make: (mat) => makePaperTowel(mat), controls: [] },
+    desc: 'Folded paper towel for drying and spills; a sample set on it (to: \'towel.top\') is blotted there. anchors top.', make: (mat) => makePaperTowel(mat), controls: [] },
   { key: 'tube', group: 'Glassware', name: 'Test tube', file: 'glassware.js', call: 'makeTestTube(mat)',
     desc: 'Glass test tube, 26 x 130 mm. od (mm): 10, 13, 16, 18, 20 or 25, with len (mm), gives a standard tube; r/h (cm) override. addLayer(color) gives a liquid; setRange(f0, f1) fills it between two fractions of the height, so layers can stack (filtrate under alcohol).',
     make: (mat) => { const t = makeTestTube(mat); t.layers = [t.addLayer(0xef7593, 0.85), t.addLayer(0xc9e3fb, 0.42)]; t.layers[0].setRange(0, 0.42); t.layers[1].setRange(0.42, 0.72); return t; },
@@ -296,7 +297,7 @@ export const PROPS = [
       slider('Shrivel', 0, 1, 0.01, 0, '', (p, v) => p.setShape({ wrinkle: v, sag: v })),
     ] },
   { key: 'balance', group: 'Equipment', name: 'Top-loading balance', file: 'measuring.js', call: 'makeBalance(mat)',
-    desc: 'Digital top-loading balance, 0.1 g: round stainless pan on a spider over the deck, display pod with ON/OFF, MODE, CAL, TARE, level bubble, screw feet. show(grams) prints the reading less any tare; tare(g); setStable(on) shows * or ~; shield: true adds a draft ring. anchors.pan is the top of the pan.',
+    desc: 'Digital top-loading balance, 0.1 g (d: 0.01 reads to 0.01 g): round stainless pan on a spider over the deck, display pod with ON/OFF, MODE, CAL, TARE, level bubble, screw feet. show(grams) prints the reading less any tare; tare(g); setStable(on) shows * or ~; shield: true adds a draft ring. anchors.pan is the top of the pan. v2 (weighs): in a spec it weighs whatever is moved onto it (to: \'balance.pan\', or into a weigh boat on it), summing their mass state and contents, and the tare clip zeroes on what is there.',
     make: (mat) => makeBalance(mat),
     controls: [slider('Reading', 0, 100, 0.1, 0, 'g', (p, v) => p.show(v > 0 ? v : null)), toggle('Stable', true, (p, on) => p.setStable(on)), toggle('Tare', false, (p, on) => p.tare(on ? undefined : 0))] },
   { key: 'triplebeam', group: 'Equipment', name: 'Triple beam balance', file: 'measuring.js', call: 'makeTripleBeamBalance(mat)',
@@ -418,7 +419,7 @@ export const PROPS = [
     make: (mat) => { const o = makeOnion(mat); o.group.position.y = 5; return o; },
     controls: [slider('Stain', 0, 1, 0.01, 0, '', (p, v) => p.setStain(0x6e1238, v))] },
   { key: 'scalpel', group: 'Hand tools', name: 'Scalpel', file: 'tools.js', call: 'makeScalpel(mat)',
-    desc: 'Disposable scalpel, 14.5 cm: #10 blade, blue plastic handle, lying flat. Origin on the belly; edge faces -x, handle along -z.', make: (mat) => makeScalpel(mat), controls: [] },
+    desc: 'Disposable scalpel, 14.5 cm: #10 blade, blue plastic handle, lying flat. Origin on the belly; edge faces -x, handle along -z. anchors tip (on the belly), point, end. A cut act (obj: the scalpel, into: a core, length: cm) slices the core square to that length.', make: (mat) => makeScalpel(mat), controls: [] },
   { key: 'forceps', group: 'Hand tools', name: 'Forceps', file: 'tools.js', call: 'makeForceps(mat)',
     desc: 'Stainless forceps, 11.5 cm, lying flat. Origin at the closed tips; the legs run along -z. setOpen(0..1) spreads the tips to 1 cm. anchors.tip is where a held disk sits.',
     make: (mat) => makeForceps(mat),
@@ -792,7 +793,7 @@ export const PROPS = [
   { key: 'markerRed', group: 'Hand tools', name: 'Marker, red', file: 'handtools.js', call: "makeMarker(mat, { ink: 'red' }).setOpen(1, true)",
     desc: 'Red ink, cap posted on the back end.', make: (mat) => { const m = makeMarker(mat, { ink: 'red' }); m.setOpen(1, true); return m; }, controls: [] },
   { key: 'weighboat', group: 'Hand tools', name: 'Weigh boat', file: 'benchtools.js', call: "makeWeighBoat(mat, { size: 'medium', ingredient: 'yeast' })",
-    desc: 'Anti-static polystyrene weigh boat, 89 mm diamond (small is 41 mm). setHeap(0..1) piles powder; anchors floor, top, spout (the +x corner).',
+    desc: 'Anti-static polystyrene weigh boat, 89 mm diamond (small is 41 mm). setHeap(0..1) piles powder; anchors floor, top, spout (the +x corner). mass: the empty boat\'s grams, which a balance it sits on adds in (tare it out).',
     make: (mat) => makeWeighBoat(mat, { ingredient: 'yeast' }),
     controls: [slider('Heap', 0, 1, 0.01, 0.5, '', (p, v) => p.setHeap(v))] },
   { key: 'weighboatSmall', group: 'Hand tools', name: 'Weigh boat, small', file: 'benchtools.js', call: "makeWeighBoat(mat, { size: 'small' })",
@@ -1155,7 +1156,7 @@ export const PROPS = [
     desc: 'Nickel-plated steel T-pin, 38 mm, 0.65 mm wire bent into a flat T head 1 cm across. Origin at the point, standing up. anchors tip, top.',
     make: (mat) => makeTPin(mat), controls: [] },
   { key: 'corkborer', group: 'Hand tools', name: 'Cork borer', file: 'dissection.js', call: 'makeCorkBorer(mat, { size: 6 })',
-    desc: 'Brass cork borer: tube sharpened on the outside at the bottom (11 cm at No. 6, 0.95 cm longer per size down), open collar on top with a cross handle on its sides, size stamped on the collar. size No. 1 to 12 (BORER_SIZES, OD 4.8 to 22.2 mm); pusher: true is the solid rod. Origin at the cutting edge; anchors tip, top.',
+    desc: 'Brass cork borer: tube sharpened on the outside at the bottom (11 cm at No. 6, 0.95 cm longer per size down), open collar on top with a cross handle on its sides, size stamped on the collar. size No. 1 to 12 (BORER_SIZES, OD 4.8 to 22.2 mm); pusher: true is the solid rod. Origin at the cutting edge; anchors tip, top. ri: its bore, the radius of the core it cuts. A bore act (obj: the borer, into: a specimen, core: a core prop, to: where the core is pushed out) bores, twists, withdraws and ejects the core.',
     make: (mat) => makeCorkBorer(mat, { size: 6 }), controls: [] },
   { key: 'corkborerset', group: 'Hand tools', name: 'Cork borer set', file: 'dissection.js', call: 'makeCorkBorerSet(mat)',
     desc: 'Nested brass cork borers No. 1 to 6, tube in tube with edges together; each smaller one stands taller, so the collars step up and the handles fan round. Solid pusher rod alongside. count. setSpread(0..1) lays them out head to tail in a row. borers[i] smallest first, pusher.',
@@ -1284,4 +1285,18 @@ export const PROPS = [
     desc: 'Chemical spill kit in a 20 L safety-yellow pail, 30 cm across, 36 cm tall: ribbed body, lid with tear strip, wire bail laid back, SPILL KIT label; inside, grey absorbent pillows and white pads. setOpen(0..1) lifts the lid off and tips it back. anchors top, floor.',
     make: (mat) => makeSpillKit(mat),
     controls: [slider('Lid', 0, 1, 0.01, 1, '', (p, v) => p.setOpen(v))] },
+  { key: 'potato', group: 'Specimens', name: 'Potato', file: 'potato.js', call: 'makePotato(mat, { seed: 1 })',
+    desc: 'Russet potato tuber lying on its side, about 10 cm long (length): irregular, slightly bean-curved, narrower at the stem end, eyes clustered toward the rose end (+x), netted tan skin with lenticels. seed changes shape, eyes and skin. mass (g) from its volume at 1.08 g/mL, so a balance weighs it. sites: six bore sites on top with the depth a core there can be. v2: state holes; a bore act into it (obj a cork borer) draws each hole where the borer went in. anchors top, center.',
+    make: (mat) => makePotato(mat, { seed: 1 }), controls: [] },
+  { key: 'potatocore', group: 'Specimens', name: 'Potato core', file: 'potato.js', call: 'makePotatoCore(mat, { length: 4, diameter: 0.85 })',
+    desc: 'Cylinder of potato flesh as a cork borer cuts it, lying along +x from its origin end: pale, moist, starchy, a skin disc on its +x end until trimmed. length, diameter (cm; 0.85 is a No. 4 borer). v2 (osmotic): mass (g, from its volume at 1.08 g/mL), water (1 fresh; more is swollen and firm, less is shrunk, limp, glassy and grey-yellow; drawn 1.6 times the real volume change), length, diameter, skin. A bore act naming it as core makes it, hidden until then; a cut act trims it and scales its mass; held in a solution, rules.js osmosis moves its mass toward the solution\'s water potential. anchors start, center, end.',
+    make: (mat) => { const c = makePotatoCore(mat); c.group.position.x = -2; return c; },
+    controls: [slider('Length', 1, 5, 0.1, 4, 'cm', (p, v) => p.set({ length: v })), slider('Water', 0.5, 1.25, 0.01, 1, '', (p, v) => p.set({ water: v }))] },
+  { key: 'cuttingtile', group: 'Bench', name: 'Cutting tile', file: 'surfaces.js', call: 'makeCuttingTile(mat)',
+    desc: 'White glazed ceramic tile, 15 × 15 cm, 6.5 mm thick, rounded edges, faint knife marks in the glaze: what a specimen is bored and trimmed on. size. anchors top.',
+    make: (mat) => makeCuttingTile(mat), controls: [] },
+  { key: 'balanceFine', group: 'Equipment', name: 'Top-loading balance, 0.01 g', file: 'measuring.js', call: 'makeBalance(mat, { d: 0.01, shield: true })',
+    desc: 'The top-loading balance reading to 0.01 g (max 200 g) with its draft ring, for small samples such as potato cores.',
+    make: (mat) => makeBalance(mat, { d: 0.01, shield: true }),
+    controls: [slider('Reading', 0, 20, 0.01, 2.43, 'g', (p, v) => p.show(v > 0 ? v : null))] },
 ];

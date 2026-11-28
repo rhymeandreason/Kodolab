@@ -11,8 +11,10 @@
  * a layer floating), is placed only where it can be read before the next primary cue.
  *
  * RULE_CAPTIONS is keyed by rules.js's rule names; each takes the moments of its progress it has
- * something to say about: begins, visible (at its own threshold), done. No THREE here. */
-import { substance, layers } from './substances.js';
+ * something to say about: begins, visible (at its own threshold), done. One with `byProgress` is
+ * tracked by its own progress in each container (B.rules) rather than by what it makes there.
+ * A move that changes what a balance reads adds the reading, from the balance's state. No THREE here. */
+import { substance, layers, waterPotential, TISSUES } from './substances.js';
 
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const idOf = (ref) => (typeof ref === 'string' ? ref.split('.')[0] : ref && typeof ref.at === 'string' ? ref.at.split('.')[0] : null);
@@ -40,6 +42,13 @@ export const RULE_CAPTIONS = {
     visibleAt: 0.2,   // rules.js: strands show within a minute of the five
     visible: ({ top, below }) => `DNA strands gather where the ${top} meets the ${below}.`,
     done: () => 'Most of the DNA is now out of solution.',
+  },
+  osmosis: {
+    byProgress: true,
+    begins: () => 'Water starts to cross the cell membranes of the potato.',
+    visibleAt: 0.3,
+    visible: ({ solution, dir }) => `Cores in ${solution} ${dir} water.`,
+    done: () => 'The cores are close to equilibrium with their solutions.',
   },
 };
 const AT = { begins: 0.02, visible: 0.3, done: 0.98 };
@@ -104,6 +113,19 @@ export function defaultCaptions({ spec, B, T = {}, catalog = [], now = () => 0 }
         else text = to ? `Move the ${nameOf(id)} to the ${nameOf(to)}.` : `Move the ${nameOf(id)}.`;
         if (to && to !== id) lastPlace.set(id, to);
         say(rec.t0, text);
+        const read = reading(last.t0, last.t1);
+        if (read) say(last.t1, read);   // the reading is what the step is for: shown once the sample rests
+        break;
+      }
+      case 'bore': {
+        const into = idOf(a.into);
+        say(rec.t0, `Bore a core from the ${nameOf(into)} with the ${nameOf(a.obj)}.`);
+        if (a.core && rec.edge) say(rec.edge('eject')[0], `Push the core out onto the ${nameOf(idOf(a.to) || into)}.`, true);
+        break;
+      }
+      case 'cut': {
+        const len = typeof a.length === 'number' ? `${a.length} cm` : 'length';
+        say(rec.t0, `Trim the ${nameOf(idOf(a.into))} to ${len} with the ${nameOf(a.obj)}.`);
         break;
       }
       case 'pour': {
@@ -158,7 +180,7 @@ export function defaultCaptions({ spec, B, T = {}, catalog = [], now = () => 0 }
         break;
       case 'lapse': {
         const L = B.lapseOf[i], secs = L ? L.since + L.secs : 0;
-        say(rec.t0, secs >= 90 ? `Wait about ${Math.round(secs / 60)} minutes.` : `Wait ${Math.round(secs)} seconds.`);
+        say(rec.t0, secs >= 5400 ? `Wait about ${Math.round(secs / 3600)} hours.` : secs >= 90 ? `Wait about ${Math.round(secs / 60)} minutes.` : `Wait ${Math.round(secs)} seconds.`);
         break;
       }
       case 'discard': say(rec.t0, `Throw away the ${nameOf(a.obj)}.`); break;
@@ -170,6 +192,17 @@ export function defaultCaptions({ spec, B, T = {}, catalog = [], now = () => 0 }
     return out;
   };
   const mashedBy = new Map();
+  /* A balance whose reading a move changed: what it reads once the move ends. */
+  const scales = Object.keys(P).filter((k) => P[k].state && 'load' in P[k].state);
+  const reading = (t0, t1) => {
+    if (!scales.length || !B.state) return null;
+    const S0 = B.state(t0), S1 = B.state(t1 + 1e-6);
+    for (const k of scales) {
+      const net = (st) => (st.load || 0) - (st.tare || 0), d = P[k].d ?? 0.1, dp = d < 0.1 ? 2 : 1;
+      if (Math.abs(net(S1[k]) - net(S0[k])) >= d / 2) return `The ${nameOf(k, { short: true })} reads ${net(S1[k]).toFixed(dp)} g.`;
+    }
+    return null;
+  };
 
   const cues = steps.map((recs, i) => {
     const out = [];
@@ -227,6 +260,29 @@ export function defaultCaptions({ spec, B, T = {}, catalog = [], now = () => 0 }
       vars: () => { const L = layers(contentsAt(id, end)); return { top: L.length ? layerName(L[L.length - 1], id) : 'alcohol', below: L.length > 1 ? layerName(L[L.length - 2], id) : 'liquid' }; },
     });
   }
+  /* Rules tracked by their own progress (osmosis), one track per container they run in. */
+  const T0 = TISSUES.potato.psiS + TISSUES.potato.psiP;
+  for (const o of B.rules ? B.rules(end) : []) {
+    if (!RULE_CAPTIONS[o.rule]?.byProgress) continue;
+    const box = o.box;
+    tracks.push({
+      rule: o.rule, g: (t) => (B.rules(t).find((x) => x.rule === o.rule && x.box === box)?.k ?? 0),
+      vars: () => { const c = contentsAt(box, end); return { solution: mainLiquid(c) || 'the solution', dir: waterPotential(c) > T0 ? 'gain' : 'lose' }; },
+    });
+  }
+  const crossingT = (g, thr) => {
+    let prev = null;
+    for (const [t] of samples) {
+      if (g(t) >= thr) {
+        if (prev == null) return t;
+        let a = prev, b = t;
+        for (let j = 0; j < 16; j++) { const m = (a + b) / 2; if (g(m) >= thr) b = m; else a = m; }
+        return b;
+      }
+      prev = t;
+    }
+    return null;
+  };
   const fired = new Set();
   for (const tr of tracks) {
     const R = RULE_CAPTIONS[tr.rule];
@@ -234,7 +290,8 @@ export function defaultCaptions({ spec, B, T = {}, catalog = [], now = () => 0 }
     for (const moment of ['begins', 'visible', 'done']) {
       const key = `${tr.rule}:${moment}`;
       if (!R[moment] || fired.has(key)) continue;
-      const t = crossing(tr.f, moment === 'visible' ? R.visibleAt ?? AT.visible : AT[moment]);
+      const thr = moment === 'visible' ? R.visibleAt ?? AT.visible : AT[moment];
+      const t = tr.g ? crossingT(tr.g, thr) : crossing(tr.f, thr);
       if (t == null) continue;
       const i = B.spans.findIndex(([a, b]) => t >= a && t < b);
       if (i < 0) continue;

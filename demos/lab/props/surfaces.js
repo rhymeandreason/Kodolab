@@ -1,9 +1,10 @@
 /* Surfaces and set dressing: the lab bench (speckled worktop, top surface at y = 0,
  * cabinet below), a silicone work mat to use instead of the bench (not on top of it),
  * a paper towel you can lay on either, a shallow tray, a waste bin (from the
- * BloodType lab) and a printed bench card (from Ecoli). Origins at the centre of the base. */
+ * BloodType lab), a printed bench card (from Ecoli) and a ceramic cutting tile. Origins at the
+ * centre of the base. */
 import * as THREE from 'three';
-import { rand } from '../core/random.js';
+import { rand, seeded } from '../core/random.js';
 import { makeCanvas, canvasTex, FONT } from '../core/canvas.js';
 import { mesh, roundedRectShape, rbox } from '../core/geometry.js';
 import { toLinear } from '../materials.js';
@@ -67,7 +68,7 @@ export function makePaperTowel(mat, { w = 17, d = 14 } = {}) {
   const m = mesh(new THREE.BoxGeometry(w, 0.06, d), mat.make.standard({ map: t, roughness: 1 }), { cast: false });
   m.position.y = 0.03;
   const g = new THREE.Group(); g.add(m);
-  return { group: g, anchors: {} };
+  return { group: g, anchors: { top: V3(0, 0.06, 0) } };
 }
 
 /** Shallow sky-blue plastic tray. anchors top (rim height, centre), floor. */
@@ -147,4 +148,20 @@ export function makeBenchCard(mat, { title, sub, subColor = '#64748b', w = 7.1, 
   card.rotation.x = -Math.PI / 2; card.position.y = 0.03;
   const g = new THREE.Group(); g.add(card);
   return { group: g, anchors: {} };
+}
+
+/** White glazed ceramic tile to cut on, 15 × 15 cm, 6.5 mm thick, edges rounded, the glaze faintly
+ *  scored by old knife cuts. size (cm). anchors top (centre of the glazed face). */
+export function makeCuttingTile(mat, { size = 15.2 } = {}) {
+  const h = 0.65, c = makeCanvas(512, 512), x = c.getContext('2d'), R = seeded(29), rnd = (a, b) => a + R() * (b - a);
+  x.fillStyle = '#f6f5f0'; x.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 70; i++) {
+    const px = rnd(40, 472), py = rnd(40, 472), a = rnd(0, Math.PI), l = rnd(12, 70);
+    x.strokeStyle = `rgba(150,150,140,${rnd(0.08, 0.2)})`; x.lineWidth = rnd(0.5, 1.2);
+    x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(a) * l, py + Math.sin(a) * l); x.stroke();
+  }
+  const tile = mesh(rbox(size, h, size, 0.3), mat.make.physical({ map: canvasTex(c), color: 0xffffff, roughness: 0.18, clearcoat: 0.8, clearcoatRoughness: 0.12 }));
+  tile.position.y = 0.015;
+  const g = new THREE.Group(); g.add(tile);
+  return { group: g, size, height: h + 0.015, anchors: { top: V3(0, h + 0.015, 0) } };
 }

@@ -125,11 +125,13 @@ function diamond(h, rc, n = 6) {
   return pts;
 }
 
-const BOATS = { small: { top: 2.05, bot: 1.3, H: 0.8, heap: 0.85 }, medium: { top: 4.45, bot: 2.6, H: 2.5, heap: 2.05 } };
+// mass: g of the empty boat, about what polystyrene boats of these sizes weigh; a balance reads it
+const BOATS = { small: { top: 2.05, bot: 1.3, H: 0.8, heap: 0.85, mass: 0.35 }, medium: { top: 4.45, bot: 2.6, H: 2.5, heap: 2.05, mass: 1.4 } };
 
 /** Anti-static polystyrene weigh boat, diamond in plan with sloped walls and a flat rim. size 'small'
  *  (41 × 41 × 8 mm) or 'medium' (89 × 89 × 25 mm), in rose pink (color). setHeap(0..1) piles powder on the floor: a hex, or
- *  an ingredient key from ingredients.js for its powder colour. anchors floor, top, spout (the +x corner, where it pinches to pour). */
+ *  an ingredient key from ingredients.js for its powder colour. anchors floor, top, spout (the +x corner, where it pinches to pour).
+ *  mass: g of the empty boat, which a balance it rests on adds in. */
 export function makeWeighBoat(mat, { size = 'medium', color = toLinear('#e88ea4'), powder, ingredient } = {}) {
   powder = powder || (ingredient && ingredientOf(ingredient).powder) || '#ece6d6';
   const S = BOATS[size] || BOATS.medium, Y0 = 0.015, rcB = S.bot * 0.3, rcT = S.top * 0.22;
@@ -166,7 +168,7 @@ export function makeWeighBoat(mat, { size = 'medium', color = toLinear('#e88ea4'
   heap.position.y = Y0 + 0.004; heap.visible = false; heap.userData.noHL = true;
   g.add(heap);
   const out = {
-    group: g, heap, heapK: 0,
+    group: g, heap, heapK: 0, mass: S.mass,
     anchors: { floor: V3(0, Y0, 0), top: V3(0, S.H, 0), spout: V3((S.top - rcT) * Math.SQRT2 + rcT + 0.3, S.H + 0.035, 0) },
     /** Powder on the floor, 0 none … 1 a heap most of the floor wide. */
     setHeap(k) {

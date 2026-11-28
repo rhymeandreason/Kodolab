@@ -4,6 +4,7 @@
  *   bal.show(61.4)            // grams on the display, to 0.1 g; show(null) reads 0.0
  *   bal.tare(); bal.setStable(false);
  *   bal.anchors.pan           // the top of the pan, local space: rest a sample at its y
+ *   bal.set({ load, tare })   // v2: spec.js sets load from what rests on the pan; the tare clip zeroes
  *
  *   const tb = makeTripleBeamBalance(mat);
  *   tb.setLoad(247.3); tb.setMass(240);   // pointer above zero: 7.3 g short
@@ -16,6 +17,7 @@ import { mesh, rbox, lathe } from '../core/geometry.js';
 import { FONT, roundRect } from '../core/canvas.js';
 import { toLinear } from '../materials.js';
 import { MONO, screen, printedPanel, sideSlab, slopeFrame, ticker } from './instruments.js';
+import { prop, weighs } from './behaviours.js';
 
 /** Top-loading balance, 0.1 g, 16 × 21 cm: a round stainless pan on a four-arm spider, raised
  *  clear of the deck; a display pod standing proud at the front with a sloped screen and ON/OFF,
@@ -24,8 +26,12 @@ import { MONO, screen, printedPanel, sideSlab, slopeFrame, ticker } from './inst
  *  tare(g)          zeroes on g (default: the last load shown); tare(0) clears it and NET
  *  setStable(on)    '*' when settled; '~' and dimmer digits while it settles
  *  shield: true     adds a clear draft ring around the pan
- *  anchors.pan      the top of the pan; anchors.screen, anchors.tare */
-export function makeBalance(mat, { color = toLinear('#7f6189'), trim = toLinear('#2b3138'), shield = false } = {}) {
+ *  d: 0.01          reads to 0.01 g (max 200 g), the balance a class weighs small samples on
+ *  anchors.pan      the top of the pan; anchors.screen, anchors.tare
+ *  v2 (weighs): state load (g on the pan, which spec.js sums from what rests there) and tare; the
+ *  tare clip zeroes on the load as it plays. Labs that pose it by hand keep calling show(). */
+export function makeBalance(mat, { color = toLinear('#7f6189'), trim = toLinear('#2b3138'), shield = false, d = 0.1 } = {}) {
+  const dp = d < 0.1 ? 2 : 1;
   const g = new THREE.Group(), W = 16, FOOT = 0.5, DECK = 2.9, PZ = -1.6, PY = 4.3, PR = 6;
   g.add(mesh(sideSlab([[-10.5, FOOT + 0.3], [10.5, FOOT + 0.3], [10.5, 2.2], [8.8, 5.2], [6.4, 5.2], [5.8, DECK], [-10.5, DECK]], W, 1.0), mat.make.solid(color, 0.42)));
   const deck = DECK + 0.3;
@@ -68,7 +74,7 @@ export function makeBalance(mat, { color = toLinear('#7f6189'), trim = toLinear(
   g.add(face.group);
   face.group.add(printedPanel(mat, FW, face.len - 0.5, 512, (x, cw, ch) => {
     x.fillStyle = '#' + new THREE.Color(trim).convertLinearToSRGB().getHexString(); roundRect(x, 0, 0, cw, ch, 14); x.fill();
-    x.fillStyle = '#94a3b8'; x.font = `700 11px ${FONT}`; x.textAlign = 'right'; x.fillText('Max 600 g   d = 0.1 g', cw - 14, 14);
+    x.fillStyle = '#94a3b8'; x.font = `700 11px ${FONT}`; x.textAlign = 'right'; x.fillText(dp === 2 ? 'Max 200 g   d = 0.01 g' : 'Max 600 g   d = 0.1 g', cw - 14, 14);
   }).mesh);
   const scr = screen(6.8, 2.2, 640);
   scr.mesh.position.set(-3.1, 0.15, 0.03); face.group.add(scr.mesh);
@@ -85,18 +91,18 @@ export function makeBalance(mat, { color = toLinear('#7f6189'), trim = toLinear(
 
   let last = '', gross = null, tareG = 0, stable = true;
   const api = {
-    group: g, pan,
+    group: g, pan, d,
     anchors: { pan: V3(0, PY, PZ), screen: face.at(V3(-3.1, 0.15, 0.3)), tare: face.at(V3(5.75, 0.05, 0.5)) },
     show(grams) {
       gross = grams;
-      const net = (grams == null ? 0 : grams) - tareG, str = net.toFixed(1);
+      const net = (grams == null ? 0 : grams) - tareG, str = net.toFixed(dp);
       const key = `${str}|${tareG}|${stable}|${grams == null}`;
       if (key === last) return;
       last = key;
-      const { ctx: x, cw, ch } = scr, zero = Math.abs(net) < 0.05;
+      const { ctx: x, cw, ch } = scr, zero = Math.abs(net) < d / 2;
       x.fillStyle = '#0b1220'; x.fillRect(0, 0, cw, ch);
-      x.font = `700 150px ${MONO}`; x.textAlign = 'right'; x.textBaseline = 'alphabetic';
-      x.fillStyle = 'rgba(94,234,212,0.06)'; x.fillText('888.8', 540, 178);
+      x.font = `700 ${dp === 2 ? 128 : 150}px ${MONO}`; x.textAlign = 'right'; x.textBaseline = 'alphabetic';
+      x.fillStyle = 'rgba(94,234,212,0.06)'; x.fillText(dp === 2 ? '888.88' : '888.8', 540, 178);
       x.fillStyle = zero ? '#5eead4' : stable ? '#e6fff8' : '#9fb7b1'; x.fillText(str, 540, 178);
       x.font = `700 56px ${FONT}`; x.textAlign = 'left'; x.fillStyle = '#5eead4'; x.fillText('g', 556, 172);
       x.font = `700 26px ${FONT}`; x.fillStyle = '#64748b'; x.fillText('GROSS', 24, 40);
@@ -109,7 +115,7 @@ export function makeBalance(mat, { color = toLinear('#7f6189'), trim = toLinear(
     setStable(on) { stable = !!on; last = ''; this.show(gross); return this; },
   };
   api.show(null);
-  return api;
+  return prop(api, [weighs({ apply: (net, s) => { tareG = s.tare || 0; last = ''; api.show(s.load || 0); } })]);
 }
 
 const TB_X0 = -4.2, TB_X1 = 19.8, TB_PIV = -7, TB_PANX = -16.5;   // rider zero, rider full, knife edge, pan hanger

@@ -5,7 +5,8 @@
  *
  *   RULES.lysis                         a rule (fields below)
  *   reactor({ boxes, base, flows, ... })   runs the table over a bench's containers (spec.js, check-lab)
- *   lysed(contents, k) · precipitates(contents) · mashed(curve, u) · foam(secs, agitations)
+ *   lysed(contents, k) · precipitates(contents) · mashed(curve, u) · foam(secs, agitations) ·
+ *   equilibrium(tissue, psi, vary) · soaked(tissue, psi, secs, { diameter, vary })
  *                                       the pure pieces the entries are made of, exported for checks
  *
  * A RULE
@@ -24,12 +25,19 @@
  *                            real s }. Default: secs / this.secs, or u for a triggered rule
  *   product(contents, k, held)   the change to contents at progress k, from contents before it.
  *                            Once something it consumes is poured out, it stops where it was
- *   state(k, { box })        prop state it sets: { box: {...}, held: {...}, of: {...} }, the
+ *   state(k, ctx)            prop state it sets: { box: {...}, held: {...}, of: {...} }, the
  *                            container, the props it holds, a prop showing it (spec `of`); only keys
- *                            the prop already has
+ *                            the prop already has. ctx: { box } the container's state; for a held
+ *                            prop also prop (the prop), id (its spec id), self (its state as the acts
+ *                            leave it, before this rule) and, with `each`, secs
+ *   each                     true: held props are taken one at a time, each from the moment it went
+ *                            in (or the rule began) to the moment it was lifted out, so ctx.secs is
+ *                            the real seconds that prop has spent in the container and what the rule
+ *                            set stays when it leaves. Without: the props held at onset, for as long
+ *                            as the rule runs
  *   particles                { appear(k), spread(k) }: how the solids it makes show as pieces
  *   why                      the science */
-import { SUBSTANCES, substance, layers, has } from './substances.js';
+import { substance, layers, has, liquidML, waterPotential, TISSUES } from './substances.js';
 
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const smooth = (k) => { k = clamp(k); return k < 0.5 ? 4 * k * k * k : 1 - (2 - 2 * k) ** 3 / 2; };   // core/math.js's Ease.inOut
@@ -66,7 +74,7 @@ export function precipitates(contents) {
   const L = layers(contents);
   for (let i = 0; i + 1 < L.length; i++) {
     const a = L[i], b = L[i + 1];
-    const salty = Object.keys(a.subs).some((k) => (SUBSTANCES[k].has || []).includes('salt'));
+    const salty = Object.keys(a.subs).some((k) => (substance(k).has || []).includes('salt'));
     if (a.blend === 'aqueous' && b.blend === 'alcohol' && (a.subs.dna || 0) > 0 && salty) return true;
   }
   return false;
@@ -93,6 +101,43 @@ export function foam(secs, agitations) {
   if (secs > end) settle(secs);
   return smooth(f);
 }
+
+/* ---------- osmosis: tissue in a solution ---------- */
+
+/** Tissue water at equilibrium with a solution of water potential psi (MPa), relative to fresh (1):
+ *  where the cells' own ψ (osmotic ψs diluted or concentrated, plus turgor from the stretched wall)
+ *  equals the solution's. The stretched wall pushes back harder the more it takes up, so gain is capped;
+ *  losing water, turgor falls away and the protoplasts shrink as osmometers (plasmolysis), down to the
+ *  water that never follows the gradient. vary: { psiS, eps } factors. */
+export function equilibrium(T, psi, vary = {}) {
+  const psiS = T.psiS * (vary.psiS ?? 1), eps = T.eps * (vary.eps ?? 1), b = T.inactive;
+  const f = (x) => (psiS * (1 - b)) / (x - b) + T.psiP * Math.exp(((x - 1) * eps) / T.psiP) - psi;
+  let lo = b + 1e-3, hi = 1.6;
+  for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (f(m) < 0) lo = m; else hi = m; }
+  return (lo + hi) / 2;
+}
+
+/** A piece of tissue `secs` real seconds into a solution of ψ psi: { water, gain }, water relative to
+ *  fresh and gain the fraction its mass has changed. It approaches equilibrium exponentially with a
+ *  time constant that grows with the square of its diameter (cm), since water diffuses through it. */
+export function soaked(T, psi, secs, { diameter = 1, vary = {} } = {}) {
+  const x = equilibrium(T, psi, vary), tau = T.tau * diameter * diameter * (vary.tau ?? 1);
+  const k = secs > 0 ? 1 - Math.exp(-secs / tau) : 0;
+  const water = 1 + (x - 1) * k;
+  return { water, gain: T.water * (water - 1) };
+}
+
+/* Each piece of tissue varies a little, as cores from one tuber do: a few percent in its cells'
+   solute content, more in wall stiffness and in how fast water moves through it. Seeded by the
+   prop's id, so a class's data are the same on every load. */
+const hash = (str) => { let h = 2166136261 >>> 0; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+export function tissueVary(id) {
+  let h = hash(String(id ?? ''));
+  const u = () => { h = Math.imul(h ^ (h >>> 15), 2246822519) >>> 0; h = Math.imul(h ^ (h >>> 13), 3266489917) >>> 0; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+  const g = () => (u() + u() + u() - 1.5) * 2;   // about -1..1, centred
+  return { psiS: 1 + 0.04 * g(), eps: 1 + 0.15 * g(), tau: 1 + 0.15 * g() };
+}
+const TAU_REF = TISSUES.potato.tau;   // a 1 cm potato core: what a lapse with no secs waits for
 
 /* ---------- the table ---------- */
 
@@ -130,6 +175,18 @@ export const RULES = {
     state: (f) => ({ box: { foam: f } }),
     ...LATHER,
     why: 'detergent lowers surface tension, so agitation traps air as bubbles; a head takes a moment to build, and with nothing stirring it the bubbles drain and pop within seconds',
+  },
+  osmosis: {
+    inputs: (c, held) => liquidML(c) > 0 && held.some((p) => p.tissue),
+    each: true,
+    secs: 4 * TAU_REF,
+    progress: (time) => clamp((1 - Math.exp(-time.secs / TAU_REF)) / (1 - Math.exp(-4))),
+    state(k, { box, prop, id, self, secs }) {
+      if (!prop?.tissue || !self || !(self.mass > 0)) return {};
+      const { water, gain } = soaked(prop.tissue, waterPotential(box.contents), secs, { diameter: self.diameter, vary: tissueVary(id) });
+      return { held: { water: (self.water ?? 1) * water, mass: self.mass * (1 + gain) } };
+    },
+    why: 'water crosses the cell membranes toward the lower water potential: into the cells from a dilute solution, until the stretched walls push back, and out to a concentrated one, until the membranes pull away from the walls (plasmolysis). Where the solution matches the cells, the mass does not change. A 1 cm core makes most of its change in the first hour or two',
   },
   dpip: {
     inputs: (c) => (c.dpip || 0) > 0 && has(c, 'electron-transport'),

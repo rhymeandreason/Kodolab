@@ -21,7 +21,7 @@
  * that moment (spec.js replays the acts up to t), and set() draws it.
  *
  * BEHAVIOURS is each behaviour's description without a prop, for a manifest built with no meshes. */
-import { liquidML, layers, layerColor, layerOpacity, passes } from '../substances.js';
+import { liquidML, layers, layerColor, layerOpacity, passes, TISSUES } from '../substances.js';
 
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const smooth = (k) => { k = clamp(k); return k < 0.5 ? 4 * k * k * k : 1 - (2 - 2 * k) ** 3 / 2; };   // core/math.js's Ease.inOut
@@ -60,6 +60,16 @@ export const BEHAVIOURS = {
   forms: {
     state: { formed: '0 … 1, how much has come out of solution', wound: '0 … 1, wound on a spinning tool it is attached to' },
     does: 'what a rule forms in a container (DNA at an alcohol boundary), shown as its own prop',
+  },
+  osmotic: {
+    state: { mass: 'g, what a balance reads', water: 'tissue water relative to fresh (1): more is swollen and firm, less limp' },
+    fields: ['tissue'],
+    does: 'plant tissue that takes up or loses water in a solution it sits in (rules.js osmosis), toward the solution\'s water potential, and keeps what it reached when lifted out',
+  },
+  weighs: {
+    state: { load: 'g resting on it, summed from the mass state (and contents) of every prop on it, set by the bench (read only)', tare: 'g zeroed by the tare clip' },
+    clips: { tare: 'zeroes the display on what rests on it now' },
+    does: 'a balance: what is set on its pan (or in a weigh boat on it) is weighed, and the display shows load less tare',
   },
 };
 
@@ -248,3 +258,24 @@ export function becomes({ contents, apply }) {
 
 /** What a rule forms, shown as a prop of its own: apply(state). */
 export const forms = ({ apply }) => ({ name: 'forms', state: { formed: 0, wound: 0 }, keys: ['formed', 'wound'], react: (s) => apply(s) });
+
+/** Plant tissue in water relations with what it sits in: TISSUES[tissue] (substances.js) gives the
+ *  rule its constants; mass is the prop's own, set by whatever made it (a bore, a cut). apply(state)
+ *  draws it. */
+export function osmotic({ tissue = 'potato', mass = 0, apply = null } = {}) {
+  return {
+    name: 'osmotic', state: { mass, water: 1 }, keys: ['mass', 'water'],
+    attach(api) { api.tissue = TISSUES[tissue]; },
+    react: (s) => apply?.(s),
+  };
+}
+
+/** A balance. load (g) is what rests on it, which the bench sums at every pose; tare zeroes it on the
+ *  load at the moment the tare clip plays. apply(net, state) draws the display. */
+export function weighs({ apply }) {
+  const tare = { dur: 0.6, stages: { tare: [0, 1] }, at: (u, s0) => (u > 0.5 ? { tare: s0.load || 0 } : {}) };
+  return {
+    name: 'weighs', state: { load: 0, tare: 0 }, keys: ['load', 'tare'], caps: ['weighs'], clips: { tare },
+    react: (s) => apply((s.load || 0) - (s.tare || 0), s),
+  };
+}
