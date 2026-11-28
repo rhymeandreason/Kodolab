@@ -167,12 +167,13 @@ An osmosis run uses about 17k tokens in and 4.4k out, so the model has room to d
 ## Order
 
 1. **Freedom** (§10): declared substances and declarative rules with effect presets (salt dissolving first), then primitive props, then parallel calls for what is missing.
-2. **The student-written eval**: `demos/lab/gen/requests/potato-student.md` (kitchen materials, salt in cups, an apple corer, a graph) sent to Gemini and Sonnet with the same prompt. Needs §10's dissolving, a corer, peeling or a stand-in, and a graph panel.
-3. **Tier 1** (§9): promote `pipette` and `drops` (gap 9), a days clock on `lapse`, then property rules (indicator and enzyme first) and the `run` verb, 1a to 1d. With the property rules: conditions watched continuously (gap 5), nothing overflowing at run time (gap 6), and seeds keyed by act id (AdvancedLabs §1 seam 2; only osmosis's per-core variation is seeded stably today).
-4. **The benches and the request eval** (§9).
-5. **Teaching words in generated captions**: a per-act `how` (gently, slowly) and a per-step `note`; a cold prop and a buffer's ingredients as data.
-6. **The `lab` template** (§6); then dpip and ecoli on the spec, levels bound to prop state instead of the clock (gap 8).
-7. Later:
+2. **The bench gaps in [`Audit.md`](../demos/lab/Audit.md)** the potato eval will hit, so its results show library gaps rather than these: container mass for taring (A), put-backs and ejects spread on the surface (E), read framing and reads exempt from pacing (G), table rows named from the catalog (H), pacing keyed across consecutive steps (I), the ruler reading what is drawn and the cut caption reading the length reached (L), every prop pickable (D), the common test tube as default (B), and the four validator checks. Tier 1 closes the rest of A, B and K (temperature, the days clock, readable instruments, the lamp's `lit`, what is not modelled); the low ones wait.
+3. **The student-written eval**: `demos/lab/gen/requests/potato-student.md` (kitchen materials, salt in cups, an apple corer, a graph) sent to Gemini and Sonnet with the same prompt. Needs §10's dissolving, a corer, peeling or a stand-in, and a graph panel.
+4. **Tier 1** (§9): promote `pipette` and `drops` (gap 9), a days clock on `lapse`, then property rules (indicator and enzyme first) and the `run` verb, 1a to 1d. With the property rules: conditions watched continuously (gap 5), nothing overflowing at run time (gap 6), and seeds keyed by act id (AdvancedLabs §1 seam 2; only osmosis's per-core variation is seeded stably today).
+5. **The benches and the request eval** (§9).
+6. **Teaching words in generated captions**: a per-act `how` (gently, slowly) and a per-step `note`; a cold prop and a buffer's ingredients as data.
+7. **The `lab` template** (§6); then dpip and ecoli on the spec, levels bound to prop state instead of the clock (gap 8).
+8. Later:
    * **Layout**: zones (a front workstation, instruments, rows of like containers), a too-small surface swapped for a larger one, the overview framing every prop and derived views no wider than the step (gap 3), carries that steer round other props (gap 1), so a spec needs no positions.
    * **Spec gaps**: captions keyed to what the rules make (gap 2); idle motion triggered by state (gap 4); `release` with a motion of its own (gap 7); click-picking in the card host (§2); a binned-copy tool and overlapping pour stages (§4).
    * **Scope**: AdvancedLabs §§2-4 with the yeast design-mode lab; tiers 2 to 5; the student editor as an override layer.
