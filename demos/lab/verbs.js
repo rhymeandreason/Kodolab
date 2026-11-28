@@ -154,6 +154,8 @@ export const poseOf = (obj) => ({ pos: obj.position.clone(), quat: obj.quaternio
  *   levels    false leaves the levels to a caller that sums every transfer (spec.js's ledger);
  *             v.transfers still says what moves and when
  *   onFlow(f) the fraction poured, every pose (for lab state that is not a liquid level)
+ *   nozzle    a source with anchors.nozzle (a wash bottle's delivery tube) turns to face dst, tips
+ *             only `tilt` (0.4) and is squeezed (clips.squish) while it flows; it never opens
  *   open      true: an openable source (clips.open, closed) plays its open clip as it lifts and its
  *             close as it lands. Off by default: the labs that hide a cap by hand keep doing so.
  *             close: false leaves it open at the end (a chain of pours: spec.js), true closes an
@@ -170,7 +172,8 @@ export const poseOf = (obj) => ({ pos: obj.position.clone(), quat: obj.quaternio
 export function pour(src, dst, { mL = null, at = null, above = 2.6, axis = null, tilt = null, arc = 4, clear = null, clearEase = (e) => e, home = null, to = null, back = true, flow = null, durs = {}, lead = null, trail = null, flowEase = null, levels = true, stream = null, width = null, fade = null, bubbles = null, open = false, close = null, onFlow = null, onPose = null } = {}) {
   need('pour', src, ['pours'], 'source');
   if (mL != null) { need('pour', src, ['volume'], 'source'); need('pour', dst, ['volume'], 'target'); }
-  const g = src.group, h0 = home || poseOf(g), neck = !!src.anchors.neck, spout = neck ? src.anchors.neck : src.anchors.spout;
+  const g = src.group, h0 = home || poseOf(g), nozzle = src.anchors.nozzle || null, neck = !nozzle && !!src.anchors.neck;
+  const spout = nozzle || (neck ? src.anchors.neck : src.anchors.spout);
 
   const parentInv = (o) => { o.parent?.updateMatrixWorld(true); return o.parent ? o.parent.matrixWorld.clone().invert() : new THREE.Matrix4(); };
   const toLocal = parentInv(g);
@@ -183,7 +186,12 @@ export function pour(src, dst, { mL = null, at = null, above = 2.6, axis = null,
   }
   target.applyMatrix4(toLocal);   // work in src's parent space from here
 
-  const lean = spout.clone().setY(0).applyQuaternion(h0.quat);
+  let q0 = h0.quat;   // the upright pose it tips from: a nozzle is first turned about vertical to face dst
+  if (nozzle) {
+    const a = spout.clone().applyQuaternion(h0.quat), b = target.clone().sub(h0.pos);
+    q0 = new THREE.Quaternion().setFromAxisAngle(UP, Math.atan2(a.z * b.x - a.x * b.z, a.x * b.x + a.z * b.z)).multiply(h0.quat);
+  }
+  const lean = spout.clone().setY(0).applyQuaternion(q0);
   const rim = !neck;      // a lip on the rim (a beaker) vs a central neck (a bottle)
   if (!rim) lean.copy(target).sub(h0.pos).setY(0);
   lean.normalize();
@@ -195,11 +203,12 @@ export function pour(src, dst, { mL = null, at = null, above = 2.6, axis = null,
   const soft = src.behaviours?.includes('inflates');   // a bag: no rigid lip to read a level against
   const angleAt = (f) => {
     if (tilt != null) return tilt;
+    if (nozzle) return 0.4;   // the tube's tip is already bent down; squeezing does the rest
     if (soft) return 1.85;   // held up by its far edge and tipped past horizontal
     if (rim) return Math.atan2(spout.y - floorY - level(f), rs) + 0.06;
     return 1.95;   // a neck pours once past horizontal; how far is the lab's call (`tilt`)
   };
-  const poseAt = (th, at = target) => pivotPose(spout, at, ax, th, h0.quat);
+  const poseAt = (th, at = target) => pivotPose(spout, at, ax, th, q0);
   const th0 = angleAt(0), th1 = angleAt(1), pre = clear ? 0 : 0.25 * Math.sign(th0 || 1);   // lean in toward the pour
   /* the source's box corners in its own space, and the lowest any of them sits at a pose: what
      keeps a tall bottle's body out of the target */
@@ -240,16 +249,17 @@ export function pour(src, dst, { mL = null, at = null, above = 2.6, axis = null,
   // the liquid runs across [a, b] s of the verb: the flow stage, widened by lead and trail
   const f0 = D.approach + D.tip, a = f0 - lead, b = f0 + secs + trail;
   const kAt = (tt) => clamp((tt - a) / (b - a)), amount = (tt) => flowEase(kAt(tt));
+  const setPour = (k) => { if (!nozzle) src.liquid?.setPour(k); };   // a nozzle draws from the floor through its dip tube
   const reset = () => {
     g.position.copy(h0.pos); g.quaternion.copy(h0.quat);
-    src.liquid?.setPour(0);
+    setPour(0);
   };
   const at_ = (p) => { g.position.copy(p.pos); g.quaternion.copy(p.quat); };
   const segs = [
     { stage: 'approach', dur: D.approach, apply: tween(g, h0, ready, arc) },
-    { stage: 'tip', dur: D.tip, apply: (e) => { at_(tipAt(lerp(pre, th0, e), e)); src.liquid?.setPour(e); } },
-    { stage: 'flow', dur: secs, ease: Ease.linear, apply: (e) => { at_(poseAt(angleAt(e))); src.liquid?.setPour(1); } },
-    { stage: 'untip', dur: D.untip, apply: (e) => { at_(untipAt(lerp(th1, 0, e), e)); src.liquid?.setPour(1 - e); } },
+    { stage: 'tip', dur: D.tip, apply: (e) => { at_(tipAt(lerp(pre, th0, e), e)); setPour(e); } },
+    { stage: 'flow', dur: secs, ease: Ease.linear, apply: (e) => { at_(poseAt(angleAt(e))); setPour(1); } },
+    { stage: 'untip', dur: D.untip, apply: (e) => { at_(untipAt(lerp(th1, 0, e), e)); setPour(1 - e); } },
   ];
   if (back) {
     segs.push({ stage: 'return', dur: D.return, apply: tween(g, untipAt(0, 1), to || h0, arc) });
@@ -270,8 +280,9 @@ export function pour(src, dst, { mL = null, at = null, above = 2.6, axis = null,
     }
   };
   // the cap comes off while it is carried over, and goes back on as it is set down
-  const shut = open && src.clips?.open && (src.state?.open ?? 0) < 1;
-  const opens = open && src.clips?.open && (shut || close) ? { s0: { ...src.state }, open: shut, close: close ?? true, d: Math.min(durOf(src.clips.open), D.approach), e: Math.min(durOf(src.clips.close), D.return || D.untip) } : null;
+  const shut = open && !nozzle && src.clips?.open && (src.state?.open ?? 0) < 1;
+  const opens = open && !nozzle && src.clips?.open && (shut || close) ? { s0: { ...src.state }, open: shut, close: close ?? true, d: Math.min(durOf(src.clips.open), D.approach), e: Math.min(durOf(src.clips.close), D.return || D.untip) } : null;
+  const squish = nozzle && src.clips?.squish ? { n: 0.5, strength: 0.8 } : null;   // one press held across the flow
   const stopper = open && dst.closure && dst.setClosure ? dst.closure : null;   // a stoppered flask poured into is unstoppered first, and stays open
   const v = makeVerb('pour', segs, reset, (u, st, t) => {
     last = t;
@@ -283,11 +294,13 @@ export function pour(src, dst, { mL = null, at = null, above = 2.6, axis = null,
       if (opens.close && t >= e0) src.set(src.clips.close.at(clamp((t - e0) / opens.e), s1));
       else if (opens.open) src.set(src.clips.open.at(clamp(t / opens.d), opens.s0));
     }
+    if (squish) src.set(src.clips.squish.at(kAt(t), src.state, squish));
     fx(t, performance.now() / 1000);
     onFlow?.(f); onPose?.(u, st, t);
   });
   v.transfers = [{ from: src.liquid, into: dst.liquid, mL, k: (u) => amount(clamp(u) * v.dur), raw: (u) => kAt(clamp(u) * v.dur), over: [a / v.dur, b / v.dur], ease: flowEase }];
   v.plays = opens ? [...(opens.open ? [{ prop: src, clip: 'open', over: [0, opens.d / v.dur] }] : []), ...(opens.close ? [{ prop: src, clip: 'close', over: [1 - opens.e / v.dur, 1] }] : [])] : [];
+  if (squish) v.plays.push({ prop: src, clip: 'squish', over: [a / v.dur, b / v.dur], opts: squish });
   return Object.assign(v, { obj: g, fx });
 }
 

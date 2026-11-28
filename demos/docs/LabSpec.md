@@ -101,7 +101,7 @@ Capabilities a role may need: `pours` (a spout or neck), `liquid` (holds liquid)
 What a v2 prop is made of, and what each brings.
 
 - **container**: holds contents; its liquid shows them: blended within a blend group, stacked by density, coloured by what tints it. mouth: where a pour aims, the top unless the prop says. State: contents (substance → amount (mL; µg for a solute), lab/substances.js).
-- **pourable**: pours from a rim lip (spout) or a central mouth (neck).
+- **pourable**: pours from a rim lip (spout), a central mouth (neck), or a squeezed delivery tube (nozzle).
 - **openable**: a cap, lid or hinge; pour plays open before it tips. State: open (0 closed … 1 open). Clips: open (to 1), close (to 0).
 - **squeezable**: pressed by hand; a squish also presses whatever is inside. State: squash (0 … 1, how hard it is pressed). Clips: squish ({ n, strength, vent }: n presses; vent, the share of trapped air a sealed bag loses).
 - **sealable**: a zip or a heat seal. State: sealed (0 open … 1 sealed), air (mL of air trapped inside). Clips: seal (closes it, trapping its air), unseal (opens it).
@@ -281,10 +281,10 @@ Every prop, `key`: name. What it is. Tags: `[holds N mL]` a container whose `con
 - `peroxide`: Hydrogen peroxide 3%. [holds 500 mL] pours opens clips: open, close @neck,top,floor,mouth
 - `foodcolour`: Food colouring. [37 mL] @tip,top,floor
 - `nozzlebottle`: Nozzle dropper bottle. Squeeze bottle with a pointed nozzle, from BloodType: antisera and blood samples. [37 mL] @tip,top,floor
-- `washbottle`: Wash bottle. LDPE wash bottle, ml 250 / 500 (default) / 1000, bent delivery tube; contents water, ethanol, acetone, isopropanol, methanol set the cap and label… [holds 500 mL] pours opens clips: squish, open, close @spout,top,floor,mouth
-- `washethanol`: Wash bottle, ethanol. [holds 500 mL] pours opens clips: squish, open, close @spout,top,floor,mouth
-- `wash250`: Wash bottle 250 mL. [holds 250 mL] pours opens clips: squish, open, close @spout,top,floor,mouth
-- `wash1000`: Wash bottle 1000 mL. [holds 1000 mL] pours opens clips: squish, open, close @spout,top,floor,mouth
+- `washbottle`: Wash bottle. LDPE wash bottle, ml 250 / 500 (default) / 1000, bent delivery tube; contents water, ethanol, acetone, isopropanol, methanol set the cap and label… [holds 500 mL] pours opens clips: squish, open, close @spout,top,floor,mouth,nozzle
+- `washethanol`: Wash bottle, ethanol. [holds 500 mL] pours opens clips: squish, open, close @spout,top,floor,mouth,nozzle
+- `wash250`: Wash bottle 250 mL. [holds 250 mL] pours opens clips: squish, open, close @spout,top,floor,mouth,nozzle
+- `wash1000`: Wash bottle 1000 mL. [holds 1000 mL] pours opens clips: squish, open, close @spout,top,floor,mouth,nozzle
 - `spraybottle`: Spray bottle. 500 mL teardrop trigger spray bottle of 70% ethanol for wiping down the bench: white flat-topped shroud with a rear wedge, column over the pump… [500 mL] @nozzle,top,floor
 - `spraybottle1l`: Spray bottle 32 oz. [1000 mL] @nozzle,top,floor
 - `litmusvial`: Litmus paper vial. Vial of 100 litmus strips, 2.6 × 7.6 cm: clear vial with screw neck, the strip bundle, reagent label, ribbed cap. opens @top,floor

@@ -349,7 +349,7 @@ export function makeWashBottle(mat, { ml = 500, contents = 'water', liquidColor 
   // a half, to 1 lifted 4 cm with the dip tube still in the neck
   return prop(api, [
     container({ capacity: api.capacity, liquid, clear: liquidColor }),
-    pourable({ spout: api.anchors.spout }),
+    pourable({ nozzle: api.anchors.spout }),
     squeezable({ apply: (k) => body.scale.set(1 - 0.16 * k, 1 - 0.02 * k, 1 + 0.05 * k) }),
     openable({ style: 'unscrew', apply: (k) => {
       const u = Math.min(1, k / 0.6), v = Math.max(0, (k - 0.6) / 0.4);

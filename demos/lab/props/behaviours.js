@@ -41,7 +41,7 @@ export const BEHAVIOURS = {
     fields: ['capacity', 'liquid'], caps: ['liquid', 'volume'], anchors: ['top', 'floor', 'mouth'],
     does: 'holds contents; its liquid shows them: blended within a blend group, stacked by density, coloured by what tints it. mouth: where a pour aims, the top unless the prop says',
   },
-  pourable: { caps: ['pours'], anchors: ['spout | neck'], does: 'pours from a rim lip (spout) or a central mouth (neck)' },
+  pourable: { caps: ['pours'], anchors: ['spout | neck | nozzle'], does: 'pours from a rim lip (spout), a central mouth (neck), or a squeezed delivery tube (nozzle)' },
   openable: {
     state: { open: '0 closed … 1 open' }, fields: ['setOpen(k)', 'open'], caps: ['opens'],
     clips: { open: 'to 1', close: 'to 0' }, does: 'a cap, lid or hinge; pour plays open before it tips',
@@ -191,8 +191,8 @@ function stackView(api, made, layer) {
   };
 }
 
-/** Pours from a rim lip (spout) or a central mouth (neck): one, never both. */
-export const pourable = ({ spout = null, neck = null } = {}) => ({ name: 'pourable', anchors: { spout, neck }, caps: ['pours'] });
+/** Pours from a rim lip (spout), a central mouth (neck) or a squeezed delivery tube (nozzle): one only. */
+export const pourable = ({ spout = null, neck = null, nozzle = null } = {}) => ({ name: 'pourable', anchors: { spout, neck, nozzle }, caps: ['pours'] });
 
 /** Opens: apply(k) draws it at k (0 closed, 1 open). style sets the clips' pace: 'unscrew' a screw
  *  cap's turns, 'hinge' a snap cap flipping, 'lift' a lid. */
