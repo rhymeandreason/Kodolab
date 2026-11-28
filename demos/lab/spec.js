@@ -70,7 +70,8 @@
  *                                    `*Ease` names, the rest pass as they are. One prop through
  *                                    several acts picks up where the last left it, as in chain(),
  *                                    and a tool repeating its verb in a row (pour, scoop, stir,
- *                                    bore, cut) goes straight on and home once (CHAINS).
+ *                                    bore, cut) goes straight on and home once (CHAINS), across
+ *                                    the steps of one phase too.
  *                                    A move carries obj in the hand, off whatever it rested on, and
  *                                    sets it down as the child of the prop its `to` names when that
  *                                    prop holds things (a container, or a prop with a top, floor or
@@ -910,7 +911,18 @@ function bench(spec, mat, root, local = {}) {
   const seen = new Map();
   const phaseOf = (id) => (spec.phases || []).findIndex((p) => p.steps.includes(id));
   let lastPhase = -1;
-  for (const s of spec.steps) {
+  /* each step's acts with their put-backs, built as the loop reaches it (a put-back reads where an
+     earlier step left a core); a step not reached yet is read as written, its first act unchanged */
+  const stepActs = [], chainHome = new Map();
+  /** The act just before or after acts[ai] of step si, across a step boundary within one phase. */
+  const beside = (si, ai, d) => {
+    const own = stepActs[si][ai + d];
+    if (own || (d > 0 ? ai < stepActs[si].length - 1 : ai > 0)) return own;
+    const sj = si + d, other = stepActs[sj] ?? spec.steps[sj]?.acts;
+    if (!other?.length || phaseOf(spec.steps[sj].id) !== phaseOf(spec.steps[si].id)) return undefined;
+    return d > 0 ? other[0] : other[other.length - 1];
+  };
+  for (const [si, s] of spec.steps.entries()) {
     const s0 = clock, given = stepEnd(s);
     const ph = phaseOf(s.id);
     if (ph < 0 || ph !== lastPhase) seen.clear();
@@ -925,14 +937,15 @@ function bench(spec, mat, root, local = {}) {
       seen.set(key, n + 1);
       return Math.max(0.3, 0.5 ** n);
     };
-    const acts = clearPans(s.acts || []), chainHome = new Map();
+    const acts = stepActs[si] = clearPans(s.acts || []);
     for (const [ai, a] of acts.entries()) {
       const { name, verb, ...rest } = a;
       const pace = paceOf(a);
       /* A tool going straight on to the same act again (the next core bored, the next cup stirred,
          the bottle on to the next tube) chains: it skips its trip home, and the last one goes back to
-         where the first began. A chained pour keeps its cap off until the last. */
-      const next = acts[ai + 1], prevAct = acts[ai - 1];
+         where the first began. A chained pour keeps its cap off until the last. The chain runs on
+         into the next step of the same phase (one scoop per step): the tool waits where it stopped. */
+      const next = beside(si, ai, 1), prevAct = beside(si, ai, -1);
       const chained = (x) => x && x.verb === verb && x.obj === rest.obj && x.back == null;
       const link = CHAINS[verb] && rest.back == null && typeof rest.obj === 'string' ? (chained(prevAct) ? (chained(next) ? 'mid' : 'last') : chained(next) ? 'first' : null) : null;
       if (link === 'first' || link === 'mid') rest.back = false;
