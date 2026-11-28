@@ -90,7 +90,7 @@ An act is `{ "id", "verb", "args" }`. `id` is unique across the lab (letters, di
 - **scoop**: dips a scoop into a jar of powder, lifts a heaped load, carries it level over the target, tips it in, taps and goes home; the powder moves from the jar's contents to the target's. Roles: `obj` the scoop (needs scoops); `from` the jar of powder (catalog: powder); `into` the container it goes into (needs liquid). Options: `g`: grams of powder (required): protocols give powders by mass, and a balance reads the same grams. Stages: approach, dig, lift, carry, tip, tap, return.
 - **read**: the camera looks close at an instrument's display (a balance) or at an aligned ruler's mark for a beat; the reading is the display's own value at that moment, or what the ruler shows of the measured prop's state (a core's length, a foam's height). Roles: `obj` the instrument (catalog: reads), or a ruler an earlier align laid down. Stages: read.
 - **record**: writes the last reading into the lab's table, in the row for obj and the column given; a derived column fills itself once its inputs are in. Roles: `obj` the row: a prop id, the thing the value belongs to. Options: `column`: a column id of spec.table, not a derived one (required). Stages: record.
-- **lapse**: a time-lapse on a container: as long, in real time, as the rules running in it still need (a minute of lysis, five of precipitation), shown over a few seconds with a clock. Roles: `obj` the container the rules run in (needs liquid). Options: `with`: an earlier act's id: runs alongside it (keep mixing while the minute passes); `secs`: real seconds of the procedure (a 30 minute soak is 1800), when the protocol sets the time rather than the rule. Stages: lapse.
+- **lapse**: a time-lapse: as long, in real time, as the rules still need (a minute of lysis, five of precipitation), shown over a few seconds with a clock. On one container, or with no obj on the whole bench: one wait while several containers soak or incubate at once. Roles: `obj` the container the rules run in; leave it out to wait for the whole bench (needs liquid). Options: `with`: an earlier act's id: runs alongside it (keep mixing while the minute passes); `secs`: real seconds of the procedure (a 30 minute soak is 1800), when the protocol sets the time rather than the rule. Stages: lapse.
 
 Capabilities a role may need: `pours` (a spout or neck), `liquid` (holds liquid), `volume` (measured in mL), `opens` (a cap or lid), `clips` (has clips). The catalog lists each prop's.
 
@@ -269,7 +269,7 @@ Every prop, `key`: name. What it is. Tags: `[holds N mL]` a container whose `con
 - `punch`: Hole punch. Single-hole punch lying flat. @die
 - `blender`: Blender. Countertop blender, 31 cm: 1.2 L jar printed to 1000 mL, spout +x, handle -x. [1200 mL] pours opens @spout,top,floor,dial
 - `icebath`: Ice bath. Glass bowl of ice water with cubes, for keeping a reagent cold. @floor,top
-- `balance`: Top-loading balance. Digital top-loading balance, 0.1 g (d: 0.01 reads to 0.01 g): round stainless pan on a spider over the deck, display pod with ON/OFF, MODE, CAL,… clips: tare reads g @pan,screen,tare
+- `balance`: Top-loading balance. Digital top-loading balance, 0.01 g, max 200 g (d: 0.1 reads to 0.1 g, max 600 g, for heavy samples): round stainless pan on a spider over the deck,… clips: tare reads g @pan,screen,tare
 - `triplebeam`: Triple beam balance. Mechanical triple beam balance, 610 g × 0.1 g: cast base, round stainless pan on a hanger, agate pivot, beams 0-10 g (0.1 g ticks, sliding rider),… @pan,zero,knob
 - `blockrack`: Block rack. @hole0,hole1
 - `toolholder`: Tool holder. Small cup a pipette or loop stands in, from Ecoli. @floor,top
@@ -307,7 +307,7 @@ Every prop, `key`: name. What it is. Tags: `[holds N mL]` a container whose `con
 - `orbitalmat`: Orbital shaker, sticky mat. @platform,knob,screen
 - `lightbox`: White light box. White-light transilluminator, 32 × 24 cm, 2.6 cm slim: rounded frame round an opal acrylic top (28 × 20 cm) that glows white, rocker switch with a… @bed,top,switch
 - `kettle`: Electric kettle. 1.7 L electric kettle on its power base: brushed steel jug, coloured handle, lid and skirt, front water window marked MIN to MAX from its own volume… [1700 mL] pours opens @top,spout,switch,floor
-- `balanceFine`: Top-loading balance, 0.01 g. clips: tare reads g @pan,screen,tare
+- `balanceFine`: Top-loading balance, draft ring. clips: tare reads g @pan,screen,tare
 
 ### Bench
 

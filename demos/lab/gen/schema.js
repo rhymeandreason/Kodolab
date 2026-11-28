@@ -249,7 +249,7 @@ export function check(spec, text, lib) {
         const v = args[r];
         if (a.verb === 'move' && r === 'to') { if (v == null) err(aw, 'move needs to: a point'); else checkPoint(`${aw}.args.to`, v); continue; }
         if (a.verb === 'attach' && r === 'to') { if (v == null) err(aw, 'attach needs to: "id.anchor"'); else checkAnchorRef(`${aw}.args.to`, v); continue; }
-        if (v == null) { if (a.verb !== 'transfer') err(aw, `${a.verb} needs ${r}: ${V.roles[r].is}`); continue; }
+        if (v == null) { if (a.verb !== 'transfer' && a.verb !== 'lapse') err(aw, `${a.verb} needs ${r}: ${V.roles[r].is}`); continue; }
         const id = typeof v === 'string' ? v.split('.')[0] : null;
         const p = id && P[id];
         if (!p) { err(`${aw}.args.${r}`, `'${v}' is not a declared prop id`); continue; }

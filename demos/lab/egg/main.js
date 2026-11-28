@@ -123,7 +123,7 @@ function rebuild() {
   S = { vin: 0, hours: 0, osmo: 0, E: LIQ.map(() => ({ w0: 0, w1: 0, fill: 0, w2: 0 })), key: {} };
 
   place(makeBench(mat), V3());
-  const balance = place(makeBalance(mat), POS.balance);
+  const balance = place(makeBalance(mat, { d: 0.1 }), POS.balance);
   const beakers = LIQ.map((L, i) => place(makeBeaker(mat, {
     r: BK.r, h: BK.h, level: 0, capacity: 500, label: fmt(T.props.beaker, { egg: LETTER[i] }), sub: T.liquids[i].name, color: L.tape, liquidColor: VINEGAR.color, labelAt: BK_LABEL, labelTop: true,
   }), V3(BX[i], 0, BZ), -BK_LABEL));

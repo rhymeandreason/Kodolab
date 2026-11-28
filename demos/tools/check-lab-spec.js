@@ -57,7 +57,7 @@ async function run(name, { port = 8817 } = {}) {
     });
     await page.waitForTimeout(500);
     if (r.step == null && !errors.length) errors.push('the lab never started (no LAB.lesson)');
-    const warnings = (r.lapses || []).filter((L) => !(L.secs > 0)).map((L) => `the lapse on '${L.id}' stands for 0 s: no timed rule runs there, so nothing changes while it plays`);
+    const warnings = (r.lapses || []).filter((L) => !(L.secs > 0)).map((L) => `the lapse on '${L.id ?? 'the bench'}' stands for 0 s: no timed rule runs there, so nothing changes while it plays${L.id ? ' (one lapse with no obj waits for everything on the bench at once)' : ''}`);
     return { errors, warnings, ...r };
   } finally { await browser.close(); }
 }

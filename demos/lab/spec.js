@@ -709,6 +709,7 @@ export function buildBench(spec, mat, root, local = {}) {
         return at();
       };
       const pos = roles.map((r) => {
+        if (verb === 'lapse' && rest[r] == null) return null;   // the whole bench
         if (PROP_ROLES.includes(verb)) return objOf(rest[r]);
         if (verb === 'attach' && r === 'to') return null;
         if (LIQUID_ROLES.includes(r)) return vessel(rest[r]);
@@ -809,13 +810,24 @@ export function buildBench(spec, mat, root, local = {}) {
         movesOf.get(self).push({ into: into && isBox(into) ? into : null, on: into || null, rec });
       }
       if (verb === 'lapse') {
-        const L = { rec, id: rest.obj, box: objOf(rest.obj), over: [t0, t1], memo: null };
+        /* On one container, as long as its rules still need; with no obj, on the whole bench, as
+           long as the slowest rule running anywhere (six cores soaking at once is one wait). */
+        const boxes = rest.obj ? [objOf(rest.obj)] : allProps().filter(isBox);
+        const L = { rec, id: rest.obj ?? null, box: boxes[0], over: [t0, t1], memo: null, ids: rest.obj ? [rest.obj] : [] };
         let busy = false;
         const done = () => {
           if (L.memo) return L.memo;
-          if (busy) throw new Error(`spec: the lapse on '${rest.obj}' needs its own length to size itself`);
+          if (busy) throw new Error(`spec: the lapse on '${rest.obj ?? 'the bench'}' needs its own length to size itself`);
           busy = true;
-          try { return (L.memo = rx.untilDone(L.box, t0)); } finally { busy = false; }
+          try {
+            let best = { left: 0, since: 0 };
+            for (const b of boxes) {
+              const d = rx.untilDone(b, t0);
+              if (d.left > 0 && !rest.obj) L.ids.push(Object.keys(props).find((k) => props[k] === b));
+              if (d.left > best.left) best = d;
+            }
+            return (L.memo = best);
+          } finally { busy = false; }
         };
         Object.defineProperty(L, 'secs', { get: () => (rest.secs != null ? rest.secs : done().left) });
         Object.defineProperty(L, 'since', { get: () => done().since });
@@ -1263,7 +1275,7 @@ export function runLab(spec, { local = {}, captions = new URLSearchParams(locati
   const special = [...((spec.watch && spec.watch.special) || [])];
   const lapseHold = (i) => {
     const L = B.lapseOf[i], name = `lapse:${i}`;
-    stage.views[name] = viewOf(name, () => B.frameOf(i, [L.id], [L.over[1]]));
+    stage.views[name] = viewOf(name, () => B.frameOf(i, (L.secs, L.ids.length ? L.ids : B.touched[i]), [L.over[1]]));
     if (!special.includes(name)) special.push(name);
     return [{ to: L.over[0], dur: L.over[0] - B.spans[i][0] }, { focus: name, dur: 1.6 }, { to: B.spans[i][1], dur: B.spans[i][1] - L.over[0] }];
   };

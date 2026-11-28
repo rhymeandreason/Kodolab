@@ -1,7 +1,7 @@
 /* Instruments that read a number off a sample: a top-loading balance and a triple beam balance.
  *
  *   const bal = makeBalance(mat);
- *   bal.show(61.4)            // grams on the display, to 0.1 g; show(null) reads 0.0
+ *   bal.show(1.83)            // grams on the display, to 0.01 g; show(null) reads 0.00
  *   bal.tare(); bal.setStable(false);
  *   bal.anchors.pan           // the top of the pan, local space: rest a sample at its y
  *   bal.set({ load, tare })   // v2: spec.js sets load from what rests on the pan; the tare clip zeroes
@@ -19,18 +19,19 @@ import { toLinear } from '../materials.js';
 import { MONO, screen, printedPanel, sideSlab, slopeFrame, ticker } from './instruments.js';
 import { prop, weighs } from './behaviours.js';
 
-/** Top-loading balance, 0.1 g, 16 × 21 cm: a round stainless pan on a four-arm spider, raised
+/** Top-loading balance, 0.01 g, 16 × 21 cm: a round stainless pan on a four-arm spider, raised
  *  clear of the deck; a display pod standing proud at the front with a sloped screen and ON/OFF,
  *  MODE, CAL and TARE keys; a level bubble at the back; screw-adjustable front feet.
- *  show(grams)      the gross load; the screen prints it less the tare, to 0.1 g (null reads 0.0)
+ *  show(grams)      the gross load; the screen prints it less the tare, to d (null reads zero)
  *  tare(g)          zeroes on g (default: the last load shown); tare(0) clears it and NET
  *  setStable(on)    '*' when settled; '~' and dimmer digits while it settles
  *  shield: true     adds a clear draft ring around the pan
- *  d: 0.01          reads to 0.01 g (max 200 g), the balance a class weighs small samples on
+ *  d: 0.1           reads to 0.1 g (max 600 g), for heavy samples such as whole eggs; the default
+ *                   0.01 g (max 200 g) is what a class weighs small samples on
  *  anchors.pan      the top of the pan; anchors.screen, anchors.tare
  *  v2 (weighs): state load (g on the pan, which spec.js sums from what rests there) and tare; the
  *  tare clip zeroes on the load as it plays. Labs that pose it by hand keep calling show(). */
-export function makeBalance(mat, { color = toLinear('#7f6189'), trim = toLinear('#2b3138'), shield = false, d = 0.1 } = {}) {
+export function makeBalance(mat, { color = toLinear('#7f6189'), trim = toLinear('#2b3138'), shield = false, d = 0.01 } = {}) {
   const dp = d < 0.1 ? 2 : 1;
   const g = new THREE.Group(), W = 16, FOOT = 0.5, DECK = 2.9, PZ = -1.6, PY = 4.3, PR = 6;
   g.add(mesh(sideSlab([[-10.5, FOOT + 0.3], [10.5, FOOT + 0.3], [10.5, 2.2], [8.8, 5.2], [6.4, 5.2], [5.8, DECK], [-10.5, DECK]], W, 1.0), mat.make.solid(color, 0.42)));

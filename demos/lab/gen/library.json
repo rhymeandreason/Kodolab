@@ -3881,7 +3881,7 @@
    "capacity": null
   },
   "balanceFine": {
-   "name": "Top-loading balance, 0.01 g",
+   "name": "Top-loading balance, draft ring",
    "caps": [
     "clips",
     "weighs"
@@ -4206,7 +4206,7 @@
   "lapse": {
    "roles": {
     "obj": {
-     "is": "the container the rules run in",
+     "is": "the container the rules run in; leave it out to wait for the whole bench",
      "needs": [
       "liquid"
      ]
