@@ -4,6 +4,8 @@
 
 A prop is a 3D object for the bench labs: `makeX(mat, opts)` in a `lab/props/` file, listed in `props/catalog.js`, which `props.html` and `gallery.html` both read. Every lab shares the library, so a prop changed for one lab changes it in all of them.
 
+**Changing a prop** is §§4, 6 and 7 in short: keep its defaults, footprint and anchors · `grep -rn "makeX(" lab` and shoot each caller at its step (`node tools/shot.js <lab> --step <id>`) · shoot the prop itself · re-bake its thumbnail · commit the `.webp` with the code. A pale or flat prop vanishes on the viewer's paper: zoom in before judging it.
+
 ## 1. Reuse first
 
 `lab/props.html` searches the catalog (`/`), shows every prop as a tile (`G`), then one at a time with its sliders (`props.html#<key>`). **For a prop's call, origin, anchors and setters, read its entry in `props/catalog.js`, not its source.** A size or colour of a prop that exists is an option on it, not a new prop.
