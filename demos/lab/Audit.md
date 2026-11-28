@@ -23,7 +23,6 @@ Each gap below belongs to one. The principle is what the library holds once the 
 | K | Reference wording steers the model | The reference never uses a word it does not want copied, and says what is not modelled. |
 | L | Drawn diverges from measured | A scale tool reads what is drawn under it, or the exaggeration is labelled. |
 | M | Text types numbers the runtime owns | A number in generated text is checked against the spec or written by the runtime. |
-| N | Ledger and reactor break on combinations no lab tried | Amounts never go negative, every unit converts, and a rule can start whenever its inputs and conditions are met. |
 | O | Verb poses assume one prop shape | A pose is a function of both props' boxes and what holds them, checked on the smallest and largest. |
 
 ## Open gaps
@@ -35,7 +34,6 @@ Each gap below belongs to one. The principle is what the library holds once the 
 ### B. Magnitudes
 - **Card clock tops out at hours** (the card's `clock` in spec.js). Days-long labs (24 in `Inventory.md`) read "52 h 00 min". *Days above 48 h, as the lapse caption does.* (seen)
 - **The balance has no maximum** (`weighs` in behaviours.js). A 250 mL beaker of water reads 250.00 g on a balance labelled max 200 g. *Display Err over max, or a validator warning.* (seen, low)
-- **Foam stops at the rim** (glassware.js test tube `froth` and its `foam` measure, capped at the inner height). A tube is sized for its liquid (`tubeFor`), not for what the rules make in it: catalase-yeast's 10 mL of 3% peroxide gets a 22 mL tube and makes about 27 mL of foam, so the ruler reads the rim. *Size for the rule's product too, or let it spill and say so.* (seen)
 
 ### F. Defaults
 - **A bare `jar` holds baking soda** (catalog `jar`). A model picking `jar` for starch scoops baking soda. *The validator warns (it does); better, a bare jar is empty.* (seen)
@@ -53,14 +51,7 @@ Each gap below belongs to one. The principle is what the library holds once the 
 - Maker options are checked only for makers that destructure them: the 36 that pass the rest on (`...o`: reagentbottle, jar) take any key unwarned.
 - Declared rules may name `if: { light | heat }`, but nothing on a generated bench sets `lit` or `heated`: such a rule never runs (the validator warns). Same root as dpip.
 
-### N. Ledger and reactor (`tools/fuzz-substances.mjs`; repros from the substance bench)
-- **Strawberry's filtrate overdraws the funnel**: its transfer of 20.5 mL from the funnel finds less there at the fill's end, so the ledger drains past empty. Generated labs cap a pour at what the source holds; hand-built specs do not, so strawberry looks as tuned. *Find why the funnel holds less than the tuned 20.5 mL (the filter's `holds`, or the mix read at fill end), then cap everywhere.* (seen)
-- **dissolve re-run across pours can drive a solution negative**: cup b0 0.7 g salt; b1 0.31 g salt and 54 mL nacl-0.8M; wait 60 s on b1; pour all b1 to b0; pour 16.3 mL b0 to b1: b1 holds -54 mL of the solution it made. The product is recomputed on the contents at each t, and the pour-out does not stop it (it carries the product, not an input). 1 in 600 sessions. (seen)
-
 ### O. Verb poses (`tools/verb-sheet.js`)
 Generated benches get the fixes (`spec.layout`); hand-built labs keep their own poses.
 - **wash bottle's open clip** ends with the cap and nozzle hovering over the bottle, where the reagent bottle's hides its cap. (seen, low)
-- **A weigh boat is not a container**, so a powder cannot be scooped onto one to weigh it. (seen)
-- **align** lays the ruler through what the target stands in (a rack's top plate) and hides a core's zero under the core: `alignPose` (measure.js) ignores neighbours. *Offset along the face normal until the ruler's box clears every other prop.* (seen)
-- **cut** uses scissors closed, like a knife (anchors.tip as the blade), and the trimmed piece vanishes. *Scissors need an open/close clip; the offcut should land on the tile as its own small prop.* (seen)
 - **attach to a low clamp** holds a tube by its neck, so a jaw mounted 4 cm up (the verb sheet's rows) leaves the body through the bench; the carry's 4 cm hop can clip a rack's plate. (seen, low)

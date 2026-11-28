@@ -194,24 +194,24 @@ export function dissolution(contents, k, test = false) {
   for (const [solute, w] of want) {
     const S = SOLUTES[solute], W = (water * w.n) / nAll;   // its share of the water, mL = g
     let n = 0, g = W, kg = W / 1000;   // mol, grams of solution, kg of water
-    const had = Object.entries(c).filter(([key, v]) => pos(v) && solutionOf(key)?.solute === solute);
+    // a solution it made and that has since been poured off shows as a negative entry here: netted in, so what left is not made again
+    const had = Object.entries(c).filter(([key, v]) => Math.abs(v) > 1e-9 && solutionOf(key)?.solute === solute);
     for (const [key, v] of had) {
       const ni = (v * solutionOf(key).M) / 1000, gi = v * substance(key).density;
       n += ni; g += gi; kg += (gi - ni * S.mw) / 1000;
     }
-    if (!(g > 0)) continue;
     const gPowder = w.powders.reduce((a, [s, v]) => a + v * substance(s).density, 0) * k;
     const nAdd = Math.min(gPowder / S.mw, Math.max(0, S.sat * kg - n));
     if (!(nAdd > 0)) continue;
     if (test) return true;
     const share = (nAdd * S.mw) / gPowder;   // of the powder's k-portion, what goes in
     n += nAdd; g += nAdd * S.mw;
+    const drop = () => { if (W > 0) addTo(out, { water: -W }); for (const [h, v] of had) addTo(out, { [h]: -v }); for (const [p, v] of w.powders) addTo(out, { [p]: -v * k * share }); };
+    if (n < 1e-9 || g < 1e-6) { drop(); continue; }   // all of what it made has been poured off: nothing left to name
     // M = n / V with V = g / (0.998 + a M) mL, solved for M
     const key = solutionKey(solute, (998 * n) / (g - 1000 * n * S.density));
     if (!(solutionOf(key).M > 0)) continue;   // too little yet to name
-    if (W > 0) addTo(out, { water: -W });
-    for (const [h, v] of had) addTo(out, { [h]: -v });
-    for (const [s, v] of w.powders) addTo(out, { [s]: -v * k * share });
+    drop();
     addTo(out, { [key]: (1000 * n) / solutionOf(key).M });   // mL at the key's own (rounded) molarity, so it holds n mol
   }
   return test ? false : out;

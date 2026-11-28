@@ -198,7 +198,7 @@ function ledger(session) {
 
 /* ---------- invariants ---------- */
 
-const EPS = 1e-6;
+const EPS = 1e-4;   // mL: solution keys round M to six figures, which leaves a few µL either way
 const rel = (a, b) => Math.abs(a - b) <= 1e-6 + 1e-6 * Math.max(Math.abs(a), Math.abs(b));
 const sameContents = (A, B) => {
   const keys = new Set([...Object.keys(A), ...Object.keys(B)]);
@@ -225,7 +225,7 @@ function failures(session, { prefix = true } = {}) {
           let s;
           try { s = S.substance(k); } catch { fail('finite', `${box} holds '${k}', no substance`); continue; }
           if (!Number.isFinite(v)) fail('finite', `${box}.${k} = ${v} at t=${t}`);
-          else if (v < -EPS) fail('negative', `${box} holds ${+v.toFixed(3)} ${s.unit || 'mL'} of ${k} at t=${t}`);
+          else if (v < -EPS) fail("negative", `${box} holds ${v.toExponential(2)} ${s.unit || 'mL'} of ${k} at t=${t}`);
         }
         inBoxes += grams(b);
         const dm = grams(c) - grams(b);

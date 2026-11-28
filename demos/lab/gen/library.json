@@ -726,7 +726,7 @@
     0.02,
     -7,
     8.63,
-    0.25,
+    0.07,
     7
    ],
    "opts": [
@@ -4411,16 +4411,20 @@
   "weighboat": {
    "name": "Weigh boat",
    "caps": [
-    "pours"
+    "pours",
+    "clips",
+    "liquid",
+    "volume"
    ],
    "anchors": [
     "floor",
     "top",
-    "spout"
+    "spout",
+    "mouth"
    ],
    "clips": {},
-   "container": false,
-   "capacity": null,
+   "container": true,
+   "capacity": 100,
    "box": [
     -6.24,
     0.01,
@@ -4428,6 +4432,9 @@
     6.24,
     2.54,
     6.24
+   ],
+   "state": [
+    "contents"
    ],
    "opts": [
     "size",
@@ -4439,16 +4446,20 @@
   "weighboatSmall": {
    "name": "Weigh boat, small",
    "caps": [
-    "pours"
+    "pours",
+    "clips",
+    "liquid",
+    "volume"
    ],
    "anchors": [
     "floor",
     "top",
-    "spout"
+    "spout",
+    "mouth"
    ],
    "clips": {},
-   "container": false,
-   "capacity": null,
+   "container": true,
+   "capacity": 7,
    "box": [
     -3.07,
     0.01,
@@ -4456,6 +4467,9 @@
     3.07,
     0.99,
     3.07
+   ],
+   "state": [
+    "contents"
    ],
    "opts": [
     "size",

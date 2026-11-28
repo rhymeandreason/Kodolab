@@ -724,21 +724,36 @@ export function cut(tool, obj, { length = 3, tilt = 0.5, clear = 2.5, back = tru
   const tip = tool.anchors?.tip || V(0, 0, 0);
   const placed = (p) => ({ pos: p.clone().sub(tip.clone().applyQuaternion(quat)), quat });
   const high = placed(at.clone().add(V(0, d + clear, 0))), low = placed(at.clone().add(V(0, 0.03, 0)));
+  // scissors (setOpen) open as they arrive and close through the slice; a blade just presses down
+  const jaw = typeof tool.setOpen === 'function' ? (k) => tool.setOpen(k) : () => {};
   const segs = [
-    { stage: 'approach', dur: 1.1, apply: (e) => tween(g, h0, high, 2)(e) },
-    { stage: 'slice', dur: 0.8, apply: (e) => tween(g, high, low)(e) },
-    { stage: 'lift', dur: 0.5, apply: (e) => tween(g, low, high)(e) },
+    { stage: 'approach', dur: 1.1, apply: (e) => { tween(g, h0, high, 2)(e); jaw(clamp((e - 0.5) / 0.5)); } },
+    { stage: 'slice', dur: 0.8, apply: (e) => { tween(g, high, low)(e); jaw(1 - e); } },
+    { stage: 'lift', dur: 0.5, apply: (e) => { tween(g, low, high)(e); jaw(0); } },
     ...(back ? [{ stage: 'return', dur: 1.1, apply: (e) => tween(g, high, h1, 2)(e) }] : []),   // back: false stays raised over the cut, for the next
   ];
-  const reset = () => { if (g.parent !== space) space.add(g); g.position.copy(h0.pos); g.quaternion.copy(h0.quat); };
+  /* the trimmed-off piece stays where it fell, a little off the cut end, rather than vanishing */
+  const L0 = obj.state?.length, skinMat = og.getObjectByProperty?.('isMesh', true)?.material;
+  let offcut = null;
+  if (L0 > length + 0.05 && skinMat) {
+    const piece = L0 - length;
+    offcut = new THREE.Mesh(new THREE.CylinderGeometry(d / 2, d / 2, piece, 20).rotateZ(Math.PI / 2), skinMat);
+    offcut.position.copy(og.localToWorld(V(length + piece / 2 + 0.5, d / 2, 0)).applyMatrix4(toSpace));
+    offcut.quaternion.copy(og.getWorldQuaternion(new THREE.Quaternion())).premultiply(new THREE.Quaternion().setFromRotationMatrix(toSpace));
+    offcut.visible = false; offcut.userData.noHL = true;
+    space.add(offcut);
+  }
+  const reset = () => { if (g.parent !== space) space.add(g); g.position.copy(h0.pos); g.quaternion.copy(h0.quat); jaw(0); if (offcut) offcut.visible = false; };
+  let s0 = 0, s1 = 1;
   const settle = (u, st, t) => {
     if (away && (u <= 0 || (u >= 1 && back && !origin))) { if (g.parent !== own) own.add(g); g.position.copy(local0.pos); g.quaternion.copy(local0.quat); }
+    if (offcut) offcut.visible = u >= s1;
     onPose?.(u, st, t);
   };
   const v = makeVerb('cut', segs, reset, settle);
-  const [s0, s1] = v.stages.slice;
+  [s0, s1] = v.stages.slice;
   const plays = obj.clips?.cut ? [{ prop: obj, clip: 'cut', over: [lerp(s0, s1, 0.6), s1], opts: { length } }] : [];
-  return Object.assign(v, { obj: g, plays });
+  return Object.assign(v, { obj: g, plays, dispose: () => { if (offcut) { offcut.removeFromParent(); offcut.geometry.dispose(); } } });
 }
 
 /* ---------- align, scoop, read, record: measuring ---------- */

@@ -390,8 +390,8 @@ Every prop, `key`: name. What it is. Tags: `[holds N mL]` a container whose `con
 - `retriever`: Stir bar retriever. PTFE rod, 30 cm, magnet in the thick end. @tip,end
 - `marker`: Marker. Fine-point permanent marker, lying flat, clip up. opens @tip,end
 - `markerRed`: Marker, red. opens @tip,end
-- `weighboat`: Weigh boat. Anti-static polystyrene weigh boat, 89 mm diamond (small is 41 mm). pours @floor,top,spout
-- `weighboatSmall`: Weigh boat, small. pours @floor,top,spout
+- `weighboat`: Weigh boat. Anti-static polystyrene weigh boat, 89 mm diamond (small is 41 mm). [holds 100 mL] pours @floor,top,spout,mouth
+- `weighboatSmall`: Weigh boat, small. [holds 7 mL] pours @floor,top,spout,mouth
 - `pasteur`: Pasteur pipette. @tip,end
 - `razor`: Razor blade. Single-edge razor blade, 38 × 19 mm, folded steel spine. @tip,end
 - `probe`: Teasing needle. Dissecting needle, 16 cm, wooden handle (or handle: plastic). @tip,end
@@ -520,7 +520,7 @@ Every prop, `key`: name. What it is. Tags: `[holds N mL]` a container whose `con
 The props whose state the acts drive: their behaviours, state and clips. A clip's stages name `actId.stage` captions on a `play` act; a clip whose only stage is its own name has none listed.
 
 - `beaker`, `beaker50`, `beaker1000`: container, pourable. State: contents.
-- `cup`, `jar`, `saltjar`, `yeastjar`: container. State: contents.
+- `cup`, `jar`, `saltjar`, `yeastjar`, `weighboat`, `weighboatSmall`: container. State: contents.
 - `timer`: . State: .
 - `tube`, `tube10`, `tube25`: container. State: froth, contents.
 - `funnel`, `cheesecloth`: container, filters. State: contents.

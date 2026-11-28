@@ -8,6 +8,7 @@ import { toLinear } from '../materials.js';
 import { ingredient as ingredientOf } from './ingredients.js';
 import { live, paint } from './shapes.js';
 import { axial, hash3 } from './handtools.js';
+import { prop, container } from './behaviours.js';
 
 const IN_R = 4.4, IN_TOP = 4.7, FLOOR = 0.9, DEPTH = IN_TOP - FLOOR;
 /** Inner radius of the mortar's bowl at height y. */
@@ -126,12 +127,13 @@ function diamond(h, rc, n = 6) {
 }
 
 // mass: g of the empty boat, about what polystyrene boats of these sizes weigh; a balance reads it
-const BOATS = { small: { top: 2.05, bot: 1.3, H: 0.8, heap: 0.85, mass: 0.35 }, medium: { top: 4.45, bot: 2.6, H: 2.5, heap: 2.05, mass: 1.4 } };
+const BOATS = { small: { top: 2.05, bot: 1.3, H: 0.8, heap: 0.85, mass: 0.35, capacity: 7 }, medium: { top: 4.45, bot: 2.6, H: 2.5, heap: 2.05, mass: 1.4, capacity: 100 } };   // capacity: mL brim-full
 
 /** Anti-static polystyrene weigh boat, diamond in plan with sloped walls and a flat rim. size 'small'
  *  (41 × 41 × 8 mm) or 'medium' (89 × 89 × 25 mm), in rose pink (color). setHeap(0..1) piles powder on the floor: a hex, or
  *  an ingredient key from ingredients.js for its powder colour. anchors floor, top, spout (the +x corner, where it pinches to pour).
- *  mass: g of the empty boat, which a balance it rests on adds in. */
+ *  mass: g of the empty boat, which a balance it rests on adds in. A container: a powder scooped onto it is
+ *  in its contents, and the heap follows how much (setHeap still sets it by hand). */
 export function makeWeighBoat(mat, { size = 'medium', color = toLinear('#e88ea4'), powder, ingredient } = {}) {
   powder = powder || (ingredient && ingredientOf(ingredient).powder) || '#ece6d6';
   const S = BOATS[size] || BOATS.medium, Y0 = 0.015, rcB = S.bot * 0.3, rcT = S.top * 0.22;
@@ -176,7 +178,9 @@ export function makeWeighBoat(mat, { size = 'medium', color = toLinear('#e88ea4'
       heap.scale.setScalar(Math.max(0.001, S.heap * Math.cbrt(clamp(k))));
     },
   };
-  return out;
+  // a heap most of the floor wide is about a third of what the boat holds brim-full
+  const fromContents = (st) => { const mL = Object.values(st.contents || {}).reduce((a, v) => a + Math.max(0, v), 0); if (mL > 0 || out.heapK > 0) out.setHeap(clamp(mL / (S.capacity / 3))); };
+  return prop(out, [container({ capacity: S.capacity })], { react: fromContents, keys: ['contents'] });
 }
 
 /** Glass Pasteur pipette, 150 mm (or length 230), with a 2 mL rubber bulb ('red' or 'black').

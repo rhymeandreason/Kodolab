@@ -377,7 +377,25 @@ const AFTER = 1e-6;   // just past a flow's start, where its first drop has move
 
 /** Build the bench a spec describes under root. pose(t) whenever t changes; tick(t, time) every
  *  frame (it poses first if t moved). */
+/** A generated bench sizes a tube it was not given a size for by its liquid (tubeFor); what the
+ *  rules then make in it (foam) is only known once the bench is built. Built once, and again with
+ *  the stock tube that holds liquid and foam if any such tube would overflow. */
 export function buildBench(spec, mat, root, local = {}) {
+  const before = new Set(root.children);
+  const B = bench(spec, mat, root, local);
+  if (!spec.layout || local.tube) return B;
+  const end = Math.max(0, ...B.recs.map((r) => r.t1)), S = B.state(end), C = B.contents(end), grow = {};
+  for (const d of spec.props) {
+    if (d.prop !== 'tube' || ['od', 'r', 'h'].some((k) => d.opts?.[k] != null)) continue;
+    const p = B.props[d.id], need = liquidML(C[d.id] || {}) + (S[d.id]?.froth || 0);
+    if (p?.capacity && need > p.capacity * 0.95) grow[d.id] = tubeFor(need, 0.9);
+  }
+  if (!Object.keys(grow).length) return B;
+  for (const o of [...root.children]) if (!before.has(o)) { root.remove(o); disposeTree(o); }
+  return bench({ ...spec, props: spec.props.map((d) => (grow[d.id] ? { ...d, opts: { ...(d.opts || {}), ...grow[d.id] } } : d)) }, mat, root, local);
+}
+
+function bench(spec, mat, root, local = {}) {
   spec = withTimer(spec);
   declare(spec.substances);   // a generated spec's own substances, before anything holds them
   const props = {};
@@ -612,7 +630,10 @@ export function buildBench(spec, mat, root, local = {}) {
     const g = { from, into, rec, k: (t) => f.k(rec.u(t)), raw: (t) => (f.raw || f.k)(rec.u(t)) };
     Object.defineProperties(g, { start: { get: () => rec.t0 + f.over[0] * span() }, end: { get: () => rec.t0 + f.over[1] * span() } });
     if (from) {
-      const c = contentsAt(mixAt ?? g.start + AFTER).get(from), L = liquidML(c), factor = all ? 1 : L > 0 ? (spec.layout ? Math.min(1, f.mL / L) : f.mL / L) : 0;   // a generated pour takes no more than is there (strawberry's tuned filtrate overdraws: Audit N)
+      /* a pour takes no more than is there, unless its source is being filled while it runs (a filter
+         draining as the bag pours in): then it takes from what passes through */
+      const fed = mixAt != null || flows2.some((x) => x.into === from && x.start < g.end && x.end > g.start);
+      const c = contentsAt(mixAt ?? g.start + AFTER).get(from), L = liquidML(c), factor = all ? 1 : L > 0 ? (fed ? f.mL / L : Math.min(1, f.mL / L)) : 0;
       g.moves = {};
       for (const [s, v] of Object.entries(c)) if (v > 0 && !(from.holds && from.holds(s))) g.moves[s] = v * factor;
     } else {
@@ -1493,6 +1514,27 @@ export function buildBench(spec, mat, root, local = {}) {
     const A = alignPose(sp.matrixWorld.elements, m, stateAt(r.t1, contentsAt(r.t1)).get(target) || target.state || {}, target, tool.scale);
     const R = A.R, M = new THREE.Matrix4().set(R[0][0], R[0][1], R[0][2], 0, R[1][0], R[1][1], R[1][2], 0, R[2][0], R[2][1], R[2][2], 0, 0, 0, 0, 1);
     Object.assign(r.al, { end: { pos: vec(A.pos), quat: new THREE.Quaternion().setFromRotationMatrix(M) }, zero: vec(A.zero), axis: vec(A.axis) });
+    /* on a generated bench the scale lies beside what it measures, not through it or through what
+       holds it (a rack's plate): pushed out across its axis, away from the target, until clear */
+    if (spec.layout) {
+      const g = tool.group, keep = [g.position.clone(), g.quaternion.clone()], end = r.al.end;
+      const others = allProps().filter((q) => q !== tool && !benchProps.has(q)).map((q) => {
+        const b = new THREE.Box3().setFromObject(q.group);
+        return b.expandByScalar(-0.1);   // resting on a tile or against the target is not passing through it
+      }).filter((b) => !b.isEmpty());
+      const tc = new THREE.Box3().setFromObject(target.group).getCenter(new THREE.Vector3());   // for a scale lying along z
+      const ax = r.al.axis.clone().normalize(), out = new THREE.Vector3();
+      const hits = () => { g.position.copy(end.pos); g.quaternion.copy(end.quat); g.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(g); out.copy(b.getCenter(new THREE.Vector3())).sub(tc); return others.some((o) => o.intersectsBox(b)); };
+      if (hits()) {
+        // toward the camera (it looks from +z), across the scale's axis, where a hand holds it in front
+        let away = new THREE.Vector3(0, 0, 1).addScaledVector(ax, -ax.z).setY(0);
+        if (away.lengthSq() < 1e-6) away = out.addScaledVector(ax, -out.dot(ax)).setY(0);
+        if (away.lengthSq() < 1e-6) away.set(1, 0, 0);
+        away.normalize();
+        for (let k = 0; k < 30 && hits(); k++) end.pos.addScaledVector(away, 0.25);
+      }
+      g.position.copy(keep[0]); g.quaternion.copy(keep[1]); g.updateMatrixWorld(true);
+    }
   }
   if (aligned.length) pose(0);
 
