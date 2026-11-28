@@ -5,6 +5,7 @@
  *  Run, from demos/:
  *    node tools/gen-lab.js "a teacher's request" --name <slug> [--provider gemini|anthropic] [--model m]
  *    node tools/gen-lab.js --from-file <reply.json> --name <slug>
+ *    node tools/gen-lab.js "an edit request" --edit <slug> --name <new slug>   (the lab as it stands is in the turn)
  *    add --run [--port 8817] to load the installed lab headless after (check-lab-spec.js run)
  *    --think gives the model its own thinking; the default is low, for one turn under a minute
  *
@@ -56,6 +57,7 @@ const model    = flag('--model', true);
 const provider = flag('--provider', true);
 const FROM     = flag('--from-file', true);
 const NAME     = flag('--name', true);
+const EDIT     = flag('--edit', true);
 const RUN      = flag('--run', false);
 const PORT     = Number(flag('--port', true) || 8817);
 const THINK    = flag('--think', false) ? 'default' : 'low';   // the model's own thinking, or low (the default: one turn under a minute)
@@ -95,6 +97,13 @@ function shape(json) {
   return { title: (json && json.title) || text.title || NAME, spec, text };
 }
 
+/** An edit's turn: the installed lab as one { title, spec, text } object, then what the student asks. */
+function editTurn(slug, ask) {
+  const dir = path.join(DEMOS, 'lab', 'gen', slug), read = (f) => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
+  const text = read('text.json'), lab = { title: text.title, spec: read('spec.json'), text };
+  return `This is the lab as it stands:\n${JSON.stringify(lab)}\n\nThe student asks for this change: ${ask}\n\nReply with the whole revised lab.`;
+}
+
 function install(r, meta) {
   const dir = path.join(DEMOS, 'lab', 'gen', NAME);
   fs.mkdirSync(dir, { recursive: true });
@@ -120,7 +129,7 @@ function install(r, meta) {
       served = o.served;
       return shape(o.json);
     };
-    const req = `Request from a teacher: ${request}`;
+    const req = EDIT ? editTurn(EDIT, request) : `Request from a teacher: ${request}`;
     reply = await ask(req);
     problems = await check.structural(reply.spec, reply.text);
     if (errorsOf(problems).length) {
@@ -134,7 +143,7 @@ function install(r, meta) {
   const errs = errorsOf(problems);
   const u = usage || {};
   const invented = reply.spec ? await check.inventions(reply.spec) : { substances: [], rules: [] };   // student-defined, unchecked: what the library should learn next
-  const out = install(reply, { request: request || null, from: FROM || null, model: served, ms, usage, retried, first, problems, invented });
+  const out = install(reply, { request: request || null, edit: EDIT || undefined, from: FROM || null, model: served, ms, usage, retried, first, problems, invented });
   let run;
   if (RUN) { const r = await check.run(NAME, { port: PORT }); run = { errors: r.errors, step: `${r.step} of ${r.steps}`, rules: r.rules, warnings: r.warnings }; }
   for (const x of problems) console.error(check.fmt(x));
