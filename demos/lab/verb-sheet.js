@@ -14,14 +14,17 @@
  * Columns: the act's start, then the end of each of its stages; a verb with fewer than three
  * stages gets five evenly spaced frames instead. Each row draws twice: a wide strip framing its
  * props across every column, and a close-up on the prop acted on or into (row.focus overrides),
- * where a spout misses a mouth or a rod goes through a wall. tools/verb-sheet.js drives this page
- * and writes the PNGs. */
+ * where a spout misses a mouth or a rod goes through a wall. The tool that moves (row.tint, else
+ * the act's obj, else a direct row's p, pip or dropper bottle) is drawn opaque in one loud colour,
+ * since a glass rod over a pale bench and a white sky reads as nothing. tools/verb-sheet.js drives
+ * this page and writes the PNGs. */
 import * as THREE from 'three';
 import * as LAB from './lab.js';
 import { buildBench } from './spec.js';
 import { toSpec } from './gen/schema.js';
 
 const W = 300, H = 250, LABEL = 190, PAD = 6;   // cell px, row label px
+const TINT = 0xe0457b;   // the moving tool: no lab material is this colour
 const AZ = 28 * Math.PI / 180, EL = 22 * Math.PI / 180;   // camera: from the front, a little right and above
 
 /* Rows. props as a generated spec writes them, plus `fill` (mL of a substance, as contents on a
@@ -94,6 +97,7 @@ export const ROWS = {
   ],
   stir: [
     R('rod in beaker', [{ id: 'v', prop: 'beaker', at: [0, 0, 0], fill: water(150) }, { id: 'rod', prop: 'rod', at: [10, 0, 4] }], { verb: 'stir', args: { obj: 'rod', at: 'v.floor' } }),
+    R('rod at beaker50 mouth (as a model writes it)', [{ id: 'v', prop: 'beaker50', at: [0, 0, 0], fill: water(40) }, { id: 'rod', prop: 'rod', at: [10, 0, 4] }], { verb: 'stir', args: { obj: 'rod', at: 'v.mouth' } }),
     R('rod in beaker1000', [{ id: 'v', prop: 'beaker1000', at: [0, 0, 0], fill: water(700) }, { id: 'rod', prop: 'rod', at: [14, 0, 4] }], { verb: 'stir', args: { obj: 'rod', at: 'v.floor' } }),
     R('rod in tube (rack)', [rack, tubeIn('v', 'tube', 1, water(25)), { id: 'rod', prop: 'rod', at: [10, 0, 4] }], { verb: 'stir', args: { obj: 'rod', at: 'v.floor' } }),
     R('stir stick in cup', [{ id: 'v', prop: 'cup', at: [0, 0, 0], fill: water(200) }, { id: 'rod', prop: 'stirstick', at: [10, 0, 4] }], { verb: 'stir', args: { obj: 'rod', at: 'v.floor' } }),
@@ -268,6 +272,19 @@ function cols(v, row) {
 
 /* ---------- drawing ---------- */
 
+/** The moving tool's id: row.tint, the act's obj, or the tool a direct row drives. */
+function toolOf(row) {
+  if (row.tint) return row.tint;
+  const o = row.act && row.act.args && row.act.args.obj;
+  if (o) return o;
+  return ['p', 'pip', 'a'].find((id) => row.props.some((d) => d.id === id));
+}
+/** Paint every mesh under g opaque TINT, on fresh materials so shared ones stay as they are. */
+function tint(g) {
+  const m = new THREE.MeshStandardMaterial({ color: TINT, roughness: 0.55 });
+  g.traverse((o) => { if (o.isMesh) o.material = m; });
+}
+
 let S = null;
 function stage() {
   if (S) return S;
@@ -302,6 +319,8 @@ async function renderRow(row) {
     const B = buildBench(toSpec(specOf(row)), mat, root);
     B.dropMat = mat.make.liquid(0x5aa9e6, 0.85);
     const F = framesOf(row, B, root);
+    const tool = B.props[toolOf(row)];
+    if (tool) tint(tool.dropper || tool.group);
     const ids = row.props.map((d) => d.id);
     const box = new THREE.Box3(), tmp = new THREE.Box3();
     for (const f of F.frames) {
