@@ -1,0 +1,240 @@
+{
+ "title": "Potato Core Osmosis Lab",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "How does external salt concentration affect plant <em>water potential</em>?",
+  "body": "Measure the net movement of water into or out of potato cores bathed in varying concentrations of salt solution. Determine the tissue's isotonic point by tracking changes in mass."
+ },
+ "phases": {
+  "solutions": {
+   "title": "Prepare Solutions",
+   "desc": "Mix salt solutions of graded concentrations"
+  },
+  "cores": {
+   "title": "Sample Preparation",
+   "desc": "Bore, trim, and record baseline masses"
+  },
+  "soak": {
+   "title": "Incubation",
+   "desc": "Submerge cores and allow osmosis to proceed"
+  },
+  "results": {
+   "title": "Measurements",
+   "desc": "Blot cores dry and record final masses"
+  }
+ },
+ "steps": {
+  "water": {
+   "title": "Dispense Distilled Water",
+   "short": "Water",
+   "action": "dispense 100 mL of water into each cup",
+   "hint": "Click the <b>wash bottle</b> to pour 100 mL of water into all four cups.",
+   "detail": "Fill each of the four labeled cups with 100 mL of distilled water.",
+   "captions": {
+    "w0": "Pour 100 mL of distilled water into each cup"
+   }
+  },
+  "addSalt": {
+   "title": "Add Salt to Cups",
+   "short": "Add Salt",
+   "action": "add salt to cups 2, 3, and 4",
+   "hint": "Click the <b>scoop</b> to measure salt into cups 2, 3, and 4 in one go.",
+   "detail": "Leave cup 1 as pure water (0 g). Scoop 2.5 g into cup 2, 5.0 g into cup 3, and 10.0 g into cup 4.",
+   "captions": {
+    "s1": "Scoop 2.5 g, 5.0 g, and 10.0 g of salt across cups 2, 3, and 4"
+   }
+  },
+  "stirSolutions": {
+   "title": "Dissolve Salt",
+   "short": "Stir",
+   "action": "stir to dissolve salt crystals",
+   "hint": "Click the <b>stirring rod</b> to mix each solution thoroughly.",
+   "detail": "Stir each solution until all crystalline solute dissolves completely into clear saline.",
+   "captions": {
+    "st1": "Stir the salt solutions thoroughly to dissolve all solute"
+   }
+  },
+  "boreCores": {
+   "title": "Bore Potato Cores",
+   "short": "Bore",
+   "action": "bore four tissue cylinders",
+   "hint": "Click the <b>cork borer</b> to cut four uniform potato cores.",
+   "detail": "Press the cork borer straight through the potato tuber to excise four cylindrical cores.",
+   "captions": {
+    "b0": "Bore four cylindrical cores from the potato tuber onto the cutting tile"
+   }
+  },
+  "trimCores": {
+   "title": "Trim Cores to 4 cm",
+   "short": "Trim",
+   "action": "trim cores with the scalpel",
+   "hint": "Click the <b>scalpel</b> to cut each core to exactly 4 cm.",
+   "detail": "Slice off the outer potato skin and trim each cylinder to a standard length of 4 cm.",
+   "captions": {
+    "t0": "Carefully trim each potato core to 4 cm in length"
+   }
+  },
+  "initialWeights": {
+   "title": "Weigh Initial Cores",
+   "short": "Initial mass",
+   "action": "weigh initial potato cores",
+   "hint": "Click <b>core 0</b> to weigh and log each core on the digital balance.",
+   "detail": "Place each core on the balance, record its starting mass in grams, and clear the pan.",
+   "captions": {
+    "m0_0": "Weigh each potato core and record its initial mass"
+   }
+  },
+  "soakCores": {
+   "title": "Submerge Cores in Cups",
+   "short": "Submerge",
+   "action": "place cores into salt solutions",
+   "hint": "Click <b>core 0</b> to place each core into its corresponding cup.",
+   "detail": "Immerse core 0 into pure water (0 g) and cores 1, 2, and 3 into their respective salt baths.",
+   "captions": {
+    "in0": "Submerge one core fully into each salt solution"
+   }
+  },
+  "incubate": {
+   "title": "Incubate Cores",
+   "short": "Incubate",
+   "action": "wait 45 minutes for osmosis",
+   "hint": "Click the <b>timer</b> to let the cores soak for 45 minutes.",
+   "detail": "Water moves down its potential gradient across the selectively permeable cell membranes.",
+   "captions": {
+    "wait": "Incubate cores for 45 minutes to allow osmotic equilibrium to develop"
+   }
+  },
+  "blotCores": {
+   "title": "Blot Cores Dry",
+   "short": "Blot",
+   "action": "transfer cores to paper towel",
+   "hint": "Click <b>core 0</b> to lift the cores and dab them dry on paper towels.",
+   "detail": "Transfer each soaked core onto a paper towel to remove excess liquid clinging to the surface.",
+   "captions": {
+    "bl0": "Remove cores from cups and gently blot excess moisture on paper towel"
+   }
+  },
+  "finalWeights": {
+   "title": "Weigh Final Cores",
+   "short": "Final mass",
+   "action": "weigh incubated cores",
+   "hint": "Click <b>core 0</b> to measure the post-incubation mass on the balance.",
+   "detail": "Weigh each blotted core. Mass change reflects water gained (hypotonic) or lost (hypertonic).",
+   "captions": {
+    "m1_0": "Record final mass for each core to calculate percent change"
+   }
+  }
+ },
+ "objects": {
+  "washbottle": {
+   "name": "Wash bottle (water)",
+   "short": "Wash bottle",
+   "desc": "Distilled water for preparing test solutions"
+  },
+  "saltjar": {
+   "name": "Salt jar",
+   "short": "Salt",
+   "desc": "Dry sodium chloride crystals"
+  },
+  "scoop": {
+   "name": "Measuring scoop",
+   "short": "Scoop",
+   "desc": "Stainless scoop for measuring dry chemicals"
+  },
+  "rod": {
+   "name": "Stirring rod",
+   "short": "Stir rod",
+   "desc": "Glass rod for mixing solutions"
+  },
+  "potato": {
+   "name": "Potato tuber",
+   "short": "Potato",
+   "desc": "Russet potato plant tissue"
+  },
+  "corkborer": {
+   "name": "Cork borer",
+   "short": "Cork borer",
+   "desc": "Hollow brass coring tool for uniform sampling"
+  },
+  "scalpel": {
+   "name": "Scalpel",
+   "short": "Scalpel",
+   "desc": "Sharp blade for trimming potato cores to length"
+  },
+  "balance": {
+   "name": "Digital balance",
+   "short": "Balance",
+   "desc": "Top-loading electronic balance reading to 0.01 g"
+  },
+  "towel": {
+   "name": "Paper towel",
+   "short": "Paper towel",
+   "desc": "Absorbent towel for blotting surface moisture"
+  },
+  "core0": {
+   "name": "Potato core 1 (0 g salt)",
+   "short": "Core 0",
+   "desc": "Tissue sample bathed in pure distilled water"
+  },
+  "core1": {
+   "name": "Potato core 2 (2.5 g salt)",
+   "short": "Core 1",
+   "desc": "Tissue sample bathed in 2.5% salt solution"
+  },
+  "core2": {
+   "name": "Potato core 3 (5 g salt)",
+   "short": "Core 2",
+   "desc": "Tissue sample bathed in 5% salt solution"
+  },
+  "core3": {
+   "name": "Potato core 4 (10 g salt)",
+   "short": "Core 3",
+   "desc": "Tissue sample bathed in 10% salt solution"
+  },
+  "cup0": {
+   "name": "Cup 1 (0 g salt)",
+   "short": "Cup 0",
+   "desc": "100 mL distilled water control"
+  },
+  "cup1": {
+   "name": "Cup 2 (2.5 g salt)",
+   "short": "Cup 1",
+   "desc": "100 mL water with 2.5 g NaCl"
+  },
+  "cup2": {
+   "name": "Cup 3 (5.0 g salt)",
+   "short": "Cup 2",
+   "desc": "100 mL water with 5.0 g NaCl"
+  },
+  "cup3": {
+   "name": "Cup 4 (10.0 g salt)",
+   "short": "Cup 3",
+   "desc": "100 mL water with 10.0 g NaCl"
+  }
+ },
+ "why": [
+  {
+   "lab": "Preparing distinct solute concentrations establishes different external water potentials."
+  },
+  {
+   "lab": "Standardizing core length and measuring baseline mass allows controlled comparison across treatments."
+  },
+  {
+   "lab": "Water molecules diffuse across semipermeable cell membranes toward regions of lower free water potential."
+  },
+  {
+   "lab": "Cores placed in hypotonic media gain mass and turgor, while hypertonic solutions draw water out, causing mass loss."
+  }
+ ],
+ "complete": {
+  "hint": "<b>Done.</b> You have gathered all initial and final masses.",
+  "caption": "Osmosis data recorded. Plot salt concentration against percent mass change to find the isotonic point.",
+  "toast": "Experiment complete"
+ },
+ "table": {
+  "title": "Potato Core Osmosis Data",
+  "m0": "Initial Mass (g)",
+  "m1": "Final Mass (g)",
+  "pct": "% Change in Mass"
+ }
+}
