@@ -1,0 +1,99 @@
+#!/usr/bin/env node
+/* =====================================================================
+ *  check-lab-spec.js: a generated bench lab, checked: its structure
+ *  against the library (lab/gen/schema.js check(), on lab/gen/library.json),
+ *  then, with --run, the page itself.
+ *
+ *  Run:  node tools/check-lab-spec.js <name>                lab/gen/<name>/spec.json + text.json
+ *        node tools/check-lab-spec.js <reply.json>          a model's { title, spec, text }
+ *        node tools/check-lab-spec.js <name> --run [--port 8817]
+ *                                       also load lab/gen/run.html?lab=<name> headless, jump
+ *                                       to the end (as snapshot.js replay does) and report
+ *                                       page errors. Needs the dev server, Playwright and network
+ *
+ *  As a module (tools/gen-lab.js): structural(spec, text) → problems,
+ *  run(name, { port }) → { errors, step, steps }. A problem is
+ *  { level: 'error' | 'warn', where, msg }; only errors fail.
+ *
+ *  The checks are messages a model can act on, so gen-lab.js quotes them
+ *  back on its one retry. library.json is regenerated with docs/LabSpec.md
+ *  (tools/lab-reference.js); a stale one checks against yesterday's catalog.
+ * ===================================================================== */
+const fs = require('fs');
+const path = require('path');
+
+const DEMOS = path.join(__dirname, '..');
+const GEN = path.join(DEMOS, 'lab', 'gen');
+
+let schema = null;
+async function load() {
+  if (!schema) schema = await import('data:text/javascript,' + encodeURIComponent(fs.readFileSync(path.join(GEN, 'schema.js'), 'utf8')));
+  return schema;
+}
+const library = () => JSON.parse(fs.readFileSync(path.join(GEN, 'library.json'), 'utf8'));
+
+/** Structural problems with a generated spec and its text. */
+async function structural(spec, text) {
+  const { check } = await load();
+  return check(spec, text, library());
+}
+
+/** The page: load it, jump to the end, collect page errors. */
+async function run(name, { port = 8817 } = {}) {
+  const { launch, openPage } = require('./shot.js');
+  const browser = await launch();
+  const errors = [];
+  try {
+    const { page } = await openPage(browser, `lab/gen/run.html?lab=${encodeURIComponent(name)}`, { port, dpr: 0.5, log: (m) => errors.push(m) });
+    const r = await page.evaluate(async () => {
+      if (!(window.LAB && LAB.lesson)) return { step: null, steps: 0 };
+      await LAB.lesson.jumpTo(1e6);
+      await new Promise((res) => setTimeout(res, 1500));
+      // what the rules made of it: which ran where, and what each lapse stood for
+      const B = LAB.B, end = B.spans[B.spans.length - 1][1];
+      const rules = B.rules(end).map((o) => `${o.rule} in ${o.box} (${Math.round(o.k * 100)}%)`);
+      const lapses = B.lapseOf.filter(Boolean).map((L) => ({ id: L.id, secs: Math.round(L.secs) }));
+      return { step: LAB.lesson.step, steps: LAB.STEPS.length, rules, lapses };
+    });
+    await page.waitForTimeout(500);
+    if (r.step == null && !errors.length) errors.push('the lab never started (no LAB.lesson)');
+    const warnings = (r.lapses || []).filter((L) => !(L.secs > 0)).map((L) => `the lapse on '${L.id}' stands for 0 s: no timed rule runs there, so nothing changes while it plays`);
+    return { errors, warnings, ...r };
+  } finally { await browser.close(); }
+}
+
+const fmt = (p) => `${p.level === 'error' ? 'ERROR' : 'warn '} ${p.where}: ${p.msg}`;
+
+/** A lab name or a reply file → { name, spec, text }. */
+function read(arg) {
+  if (/\.json$/.test(arg) && fs.existsSync(arg)) {
+    const j = JSON.parse(fs.readFileSync(arg, 'utf8'));
+    return { name: null, spec: j.spec, text: j.text };
+  }
+  const dir = path.join(GEN, arg);
+  return { name: arg, spec: JSON.parse(fs.readFileSync(path.join(dir, 'spec.json'), 'utf8')), text: JSON.parse(fs.readFileSync(path.join(dir, 'text.json'), 'utf8')) };
+}
+
+module.exports = { structural, run, fmt, read };
+
+if (require.main === module) (async () => {
+  const args = process.argv.slice(2);
+  const port = Number(args[args.indexOf('--port') + 1]) || 8817;
+  const target = args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--port');
+  if (!target) { console.error('usage: check-lab-spec.js <name | reply.json> [--run] [--port N]'); process.exit(2); }
+  const { name, spec, text } = read(target);
+  const problems = await structural(spec, text);
+  for (const p of problems) console.log(fmt(p));
+  const errs = problems.filter((p) => p.level === 'error').length;
+  console.log(`${target}: ${errs} errors, ${problems.length - errs} warnings`);
+  let bad = errs > 0;
+  if (args.includes('--run')) {
+    if (!name) { console.error('--run needs an installed lab name'); process.exit(2); }
+    const r = await run(name, { port });
+    console.log(`run: step ${r.step} of ${r.steps}  ${r.errors.length ? 'ERRORS:\n  ' + r.errors.join('\n  ') : 'ok'}`);
+    console.log(`rules: ${(r.rules || []).join(', ') || 'none ran'}`);
+    for (const w of r.warnings) console.log(`warn  run: ${w}`);
+    bad = bad || r.errors.length > 0;
+  }
+  process.exit(bad ? 1 : 0);
+})().catch((e) => { console.error(e.message || e); process.exit(2); });

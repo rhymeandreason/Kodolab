@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Generated lab</title>
+  <script src="../page.js"></script>
+</head>
+<body>
+  <div id="app"></div>
+  <script type="module">
+    /* A generated lab: run.html?lab=<name> runs lab/gen/<name>/spec.json and text.json, plain JSON
+       a model wrote from docs/LabSpec.md (tools/gen-lab.js). schema.js turns the JSON into
+       lab/spec.js's spec; the text goes where page.js would have put a text.js. */
+    import { toSpec } from './schema.js';
+    const name = new URLSearchParams(location.search).get('lab') || '';
+    const fail = (msg) => { document.getElementById('app').innerHTML = `<p style="padding:2rem;font:15px system-ui">${msg}</p>`; throw new Error(msg); };
+    if (!/^[\w-]+$/.test(name)) fail('run.html?lab=&lt;name&gt; runs lab/gen/&lt;name&gt;/spec.json');
+    const get = (f) => fetch(`${name}/${f}`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : fail(`lab/gen/${name}/${f}: ${r.status}`)));
+    const [spec, text] = await Promise.all([get('spec.json'), get('text.json')]);
+    LabText.add('en', text);
+    if (spec.theme) document.documentElement.dataset.labTheme = spec.theme;
+    document.title = text.title || name;
+    LabPage.chrome();
+    const { runLab } = await import('../spec.js');
+    runLab(toSpec(spec));
+  </script>
+</body>
+</html>

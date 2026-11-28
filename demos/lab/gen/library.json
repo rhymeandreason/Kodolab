@@ -1,0 +1,4029 @@
+{
+ "props": {
+  "beaker": {
+   "name": "Beaker 250 mL",
+   "caps": [
+    "pours",
+    "liquid",
+    "volume",
+    "clips"
+   ],
+   "anchors": [
+    "spout",
+    "top",
+    "floor",
+    "mouth"
+   ],
+   "clips": {},
+   "container": true,
+   "capacity": 250
+  },
+  "beaker50": {
+   "name": "Beaker 50 mL",
+   "caps": [
+    "pours",
+    "liquid",
+    "volume",
+    "clips"
+   ],
+   "anchors": [
+    "spout",
+    "top",
+    "floor",
+    "mouth"
+   ],
+   "clips": {},
+   "container": true,
+   "capacity": 50
+  },
+  "beaker1000": {
+   "name": "Beaker 1000 mL",
+   "caps": [
+    "pours",
+    "liquid",
+    "volume",
+    "clips"
+   ],
+   "anchors": [
+    "spout",
+    "top",
+    "floor",
+    "mouth"
+   ],
+   "clips": {},
+   "container": true,
+   "capacity": 1000
+  },
+  "dish": {
+   "name": "Petri dish",
+   "caps": [],
+   "anchors": [
+    "floor",
+    "top"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 73
+  },
+  "dish60": {
+   "name": "Petri dish 60 mm",
+   "caps": [],
+   "anchors": [
+    "floor",
+    "top"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 26
+  },
+  "dish150": {
+   "name": "Petri dish 150 mm",
+   "caps": [],
+   "anchors": [
+    "floor",
+    "top"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 234
+  },
+  "rod": {
+   "name": "Stirring rod",
+   "caps": [],
+   "anchors": [
+    "tip",
+    "end"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "cup": {
+   "name": "Plastic cup",
+   "caps": [
+    "liquid",
+    "volume"
+   ],
+   "anchors": [
+    "top",
+    "floor"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 322
+  },
+  "wastebin": {
+   "name": "Waste bin",
+   "caps": [],
+   "anchors": [
+    "top",
+    "floor"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "syringe": {
+   "name": "Syringe 10 mL",
+   "caps": [
+    "opens"
+   ],
+   "anchors": [
+    "tip",
+    "top"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 10
+  },
+  "pipette": {
+   "name": "Transfer pipette",
+   "caps": [
+    "bulb"
+   ],
+   "anchors": [
+    "tip"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 3
+  },
+  "serological": {
+   "name": "Serological pipette 10 mL",
+   "caps": [],
+   "anchors": [
+    "tip",
+    "top",
+    "bottom"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 10
+  },
+  "tray": {
+   "name": "Tray",
+   "caps": [],
+   "anchors": [
+    "top",
+    "floor"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "jar": {
+   "name": "Powder jar",
+   "caps": [],
+   "anchors": [
+    "top",
+    "floor",
+    "powder"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 156
+  },
+  "saltjar": {
+   "name": "Salt jar",
+   "caps": [],
+   "anchors": [
+    "top",
+    "floor",
+    "powder"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 156
+  },
+  "yeastjar": {
+   "name": "Yeast jar",
+   "caps": [],
+   "anchors": [
+    "top",
+    "floor",
+    "powder"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 156
+  },
+  "jarlid": {
+   "name": "Jar lid",
+   "caps": [],
+   "anchors": [],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "scoop": {
+   "name": "Scoop",
+   "caps": [],
+   "anchors": [
+    "tip"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "squeeze": {
+   "name": "Squeeze bottle",
+   "caps": [
+    "pours"
+   ],
+   "anchors": [
+    "neck",
+    "top",
+    "floor"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 178
+  },
+  "lamp": {
+   "name": "Desk lamp",
+   "caps": [],
+   "anchors": [
+    "head",
+    "spot",
+    "switch"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "ledlamp": {
+   "name": "LED task lamp",
+   "caps": [],
+   "anchors": [
+    "head",
+    "beam",
+    "switch"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "ledbar": {
+   "name": "LED task lamp, bar head",
+   "caps": [],
+   "anchors": [
+    "head",
+    "beam",
+    "switch"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "clamplamp": {
+   "name": "LED clamp lamp",
+   "caps": [],
+   "anchors": [
+    "head",
+    "beam",
+    "switch"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "analyzer": {
+   "name": "Blood analyzer",
+   "caps": [],
+   "anchors": [
+    "port",
+    "top",
+    "screen"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "timer": {
+   "name": "Lab timer",
+   "caps": [],
+   "anchors": [
+    "button"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "punch": {
+   "name": "Hole punch",
+   "caps": [],
+   "anchors": [
+    "die"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "workmat": {
+   "name": "Work mat",
+   "caps": [],
+   "anchors": [],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "towel": {
+   "name": "Paper towel",
+   "caps": [],
+   "anchors": [],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "tube": {
+   "name": "Test tube",
+   "caps": [
+    "liquid",
+    "volume",
+    "clips"
+   ],
+   "anchors": [
+    "top",
+    "floor",
+    "mouth"
+   ],
+   "clips": {},
+   "container": true,
+   "capacity": 50.9
+  },
+  "tube10": {
+   "name": "Test tube 10 x 75",
+   "caps": [
+    "liquid",
+    "volume",
+    "clips"
+   ],
+   "anchors": [
+    "top",
+    "floor",
+    "mouth"
+   ],
+   "clips": {},
+   "container": true,
+   "capacity": 4.1
+  },
+  "tube25": {
+   "name": "Test tube 25 x 200",
+   "caps": [
+    "liquid",
+    "volume",
+    "clips"
+   ],
+   "anchors": [
+    "top",
+    "floor",
+    "mouth"
+   ],
+   "clips": {},
+   "container": true,
+   "capacity": 76
+  },
+  "rack": {
+   "name": "Tube rack",
+   "caps": [],
+   "anchors": [
+    "hole0",
+    "hole1",
+    "hole2"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "funnel": {
+   "name": "Funnel + coffee filter",
+   "caps": [
+    "liquid",
+    "volume",
+    "clips",
+    "filters"
+   ],
+   "anchors": [
+    "stem",
+    "cone",
+    "top",
+    "floor",
+    "mouth"
+   ],
+   "clips": {},
+   "container": true,
+   "capacity": 36
+  },
+  "blender": {
+   "name": "Blender",
+   "caps": [
+    "pours",
+    "liquid",
+    "volume",
+    "opens"
+   ],
+   "anchors": [
+    "spout",
+    "top",
+    "floor",
+    "dial"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 1200
+  },
+  "cheesecloth": {
+   "name": "Funnel + cheesecloth",
+   "caps": [
+    "liquid",
+    "volume",
+    "clips",
+    "filters"
+   ],
+   "anchors": [
+    "stem",
+    "cone",
+    "top",
+    "floor",
+    "mouth"
+   ],
+   "clips": {},
+   "container": true,
+   "capacity": 36
+  },
+  "bag": {
+   "name": "Zip-top bag",
+   "caps": [
+    "pours",
+    "liquid",
+    "volume",
+    "bulb",
+    "clips",
+    "seals"
+   ],
+   "anchors": [
+    "spout",
+    "top",
+    "floor",
+    "center",
+    "mouth"
+   ],
+   "clips": {
+    "squish": {
+     "stages": [
+      "squish"
+     ],
+     "opts": {
+      "n": "presses, 0.8 s each (1)",
+      "strength": "0..1 (1)",
+      "vent": "share of a sealed bag's trapped air pressed out (0.65)"
+     }
+    },
+    "seal": {
+     "stages": [
+      "seal"
+     ]
+    },
+    "unseal": {
+     "stages": [
+      "unseal"
+     ]
+    }
+   },
+   "container": true,
+   "capacity": 261
+  },
+  "ivbag": {
+   "name": "IV fluid bag",
+   "caps": [
+    "liquid",
+    "volume"
+   ],
+   "anchors": [
+    "port",
+    "top",
+    "floor",
+    "center"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 74
+  },
+  "reagentbottle": {
+   "name": "Reagent bottle",
+   "caps": [
+    "pours",
+    "liquid",
+    "volume",
+    "opens",
+    "clips"
+   ],
+   "anchors": [
+    "neck",
+    "top",
+    "floor",
+    "mouth"
+   ],
+   "clips": {
+    "open": {
+     "stages": [
+      "open"
+     ]
+    },
+    "close": {
+     "stages": [
+      "close"
+     ]
+    }
+   },
+   "container": true,
+   "capacity": 60
+  },
+  "reagentbottle100": {
+   "name": "Reagent bottle 100 mL",
+   "caps": [
+    "pours",
+    "liquid",
+    "volume",
+    "opens",
+    "clips"
+   ],
+   "anchors": [
+    "neck",
+    "top",
+    "floor",
+    "mouth"
+   ],
+   "clips": {
+    "open": {
+     "stages": [
+      "open"
+     ]
+    },
+    "close": {
+     "stages": [
+      "close"
+     ]
+    }
+   },
+   "container": true,
+   "capacity": 100
+  },
+  "reagentbottle1000": {
+   "name": "Reagent bottle 1000 mL",
+   "caps": [
+    "pours",
+    "liquid",
+    "volume",
+    "opens",
+    "clips"
+   ],
+   "anchors": [
+    "neck",
+    "top",
+    "floor",
+    "mouth"
+   ],
+   "clips": {
+    "open": {
+     "stages": [
+      "open"
+     ]
+    },
+    "close": {
+     "stages": [
+      "close"
+     ]
+    }
+   },
+   "container": true,
+   "capacity": 1000
+  },
+  "dropperbottle": {
+   "name": "Dropper bottle",
+   "caps": [
+    "pours",
+    "liquid",
+    "volume",
+    "bulb"
+   ],
+   "anchors": [
+    "tip",
+    "neck",
+    "top",
+    "floor"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 30
+  },
+  "dropperbottle125": {
+   "name": "Dropper bottle 125 mL",
+   "caps": [
+    "pours",
+    "liquid",
+    "volume",
+    "bulb"
+   ],
+   "anchors": [
+    "tip",
+    "neck",
+    "top",
+    "floor"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 125
+  },
+  "benedicts": {
+   "name": "Benedict's reagent",
+   "caps": [
+    "pours",
+    "liquid",
+    "volume",
+    "opens",
+    "clips"
+   ],
+   "anchors": [
+    "neck",
+    "top",
+    "floor",
+    "mouth"
+   ],
+   "clips": {
+    "open": {
+     "stages": [
+      "open"
+     ]
+    },
+    "close": {
+     "stages": [
+      "close"
+     ]
+    }
+   },
+   "container": true,
+   "capacity": 250
+  },
+  "biuret": {
+   "name": "Biuret reagent",
+   "caps": [
+    "pours",
+    "liquid",
+    "volume",
+    "opens",
+    "clips"
+   ],
+   "anchors": [
+    "neck",
+    "top",
+    "floor",
+    "mouth"
+   ],
+   "clips": {
+    "open": {
+     "stages": [
+      "open"
+     ]
+    },
+    "close": {
+     "stages": [
+      "close"
+     ]
+    }
+   },
+   "container": true,
+   "capacity": 250
+  },
+  "lugol": {
+   "name": "Lugol's iodine",
+   "caps": [
+    "pours",
+    "liquid",
+    "volume",
+    "bulb"
+   ],
+   "anchors": [
+    "tip",
+    "neck",
+    "top",
+    "floor"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 60
+  },
+  "methyleneblue": {
+   "name": "Methylene blue",
+   "caps": [
+    "pours",
+    "liquid",
+    "volume",
+    "bulb"
+   ],
+   "anchors": [
+    "tip",
+    "neck",
+    "top",
+    "floor"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 30
+  },
+  "crystalviolet": {
+   "name": "Crystal violet",
+   "caps": [
+    "pours",
+    "liquid",
+    "volume",
+    "bulb"
+   ],
+   "anchors": [
+    "tip",
+    "neck",
+    "top",
+    "floor"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 30
+  },
+  "safranin": {
+   "name": "Safranin",
+   "caps": [
+    "pours",
+    "liquid",
+    "volume",
+    "bulb"
+   ],
+   "anchors": [
+    "tip",
+    "neck",
+    "top",
+    "floor"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 30
+  },
+  "peroxide": {
+   "name": "Hydrogen peroxide 3%",
+   "caps": [
+    "pours",
+    "liquid",
+    "volume",
+    "opens",
+    "clips"
+   ],
+   "anchors": [
+    "neck",
+    "top",
+    "floor",
+    "mouth"
+   ],
+   "clips": {
+    "open": {
+     "stages": [
+      "open"
+     ]
+    },
+    "close": {
+     "stages": [
+      "close"
+     ]
+    }
+   },
+   "container": true,
+   "capacity": 500
+  },
+  "foodcolour": {
+   "name": "Food colouring",
+   "caps": [
+    "liquid",
+    "volume"
+   ],
+   "anchors": [
+    "tip",
+    "top",
+    "floor"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 37
+  },
+  "watchglass": {
+   "name": "Watch glass",
+   "caps": [
+    "liquid",
+    "volume"
+   ],
+   "anchors": [
+    "floor",
+    "top"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 34
+  },
+  "icebath": {
+   "name": "Ice bath",
+   "caps": [],
+   "anchors": [
+    "floor",
+    "top"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 299
+  },
+  "skewer": {
+   "name": "Wooden skewer",
+   "caps": [],
+   "anchors": [
+    "tip",
+    "end"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "strawberry": {
+   "name": "Strawberry",
+   "caps": [
+    "clips"
+   ],
+   "anchors": [
+    "tip",
+    "top",
+    "center"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "calyx": {
+   "name": "Calyx",
+   "caps": [],
+   "anchors": [
+    "stem"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "egg": {
+   "name": "Egg",
+   "caps": [],
+   "anchors": [
+    "top"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "balance": {
+   "name": "Top-loading balance",
+   "caps": [],
+   "anchors": [
+    "pan",
+    "screen",
+    "tare"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "triplebeam": {
+   "name": "Triple beam balance",
+   "caps": [],
+   "anchors": [
+    "pan",
+    "zero",
+    "knob"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "plate": {
+   "name": "Plate",
+   "caps": [],
+   "anchors": [
+    "floor",
+    "top"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "bowl": {
+   "name": "Bowl",
+   "caps": [],
+   "anchors": [
+    "floor",
+    "top"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 139
+  },
+  "dna": {
+   "name": "DNA precipitate",
+   "caps": [
+    "clips"
+   ],
+   "anchors": [
+    "top"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "leaf": {
+   "name": "Spinach leaf",
+   "caps": [],
+   "anchors": [],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "leafdisk": {
+   "name": "Leaf disk",
+   "caps": [],
+   "anchors": [],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "microtube": {
+   "name": "Microcentrifuge tube",
+   "caps": [
+    "liquid",
+    "volume",
+    "opens",
+    "clips"
+   ],
+   "anchors": [
+    "top",
+    "floor",
+    "mouth"
+   ],
+   "clips": {
+    "open": {
+     "stages": [
+      "open"
+     ]
+    },
+    "close": {
+     "stages": [
+      "close"
+     ]
+    }
+   },
+   "container": true,
+   "capacity": 1.5
+  },
+  "agarplate": {
+   "name": "Agar plate",
+   "caps": [
+    "opens"
+   ],
+   "anchors": [
+    "floor",
+    "top"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 31
+  },
+  "agarplate60": {
+   "name": "Agar plate 60 mm",
+   "caps": [
+    "opens"
+   ],
+   "anchors": [
+    "floor",
+    "top"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 30
+  },
+  "streakplate150": {
+   "name": "Streak plate 150 mm",
+   "caps": [
+    "opens"
+   ],
+   "anchors": [
+    "floor",
+    "top"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 222
+  },
+  "streakplate": {
+   "name": "Streak plate",
+   "caps": [
+    "opens"
+   ],
+   "anchors": [
+    "floor",
+    "top"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 31
+  },
+  "lawnplate": {
+   "name": "Lawn plate",
+   "caps": [
+    "opens"
+   ],
+   "anchors": [
+    "floor",
+    "top"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 31
+  },
+  "loop": {
+   "name": "Inoculation loop",
+   "caps": [],
+   "anchors": [
+    "tip",
+    "end"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 0.01
+  },
+  "blockrack": {
+   "name": "Block rack",
+   "caps": [],
+   "anchors": [
+    "hole0",
+    "hole1"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "toolholder": {
+   "name": "Tool holder",
+   "caps": [],
+   "anchors": [
+    "floor",
+    "top"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "icebucket": {
+   "name": "Ice bucket (4 L)",
+   "caps": [
+    "opens"
+   ],
+   "anchors": [
+    "top",
+    "floor",
+    "surface"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 4000
+  },
+  "icebucket1": {
+   "name": "Ice bucket (1 L)",
+   "caps": [
+    "opens"
+   ],
+   "anchors": [
+    "top",
+    "floor",
+    "surface"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 1000
+  },
+  "waterbath": {
+   "name": "Water bath",
+   "caps": [
+    "opens"
+   ],
+   "anchors": [
+    "top",
+    "floor",
+    "bottom",
+    "screen"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 517.3234502470387
+  },
+  "microfuge": {
+   "name": "Microcentrifuge",
+   "caps": [
+    "opens"
+   ],
+   "anchors": [
+    "top",
+    "rotor",
+    "screen",
+    "start",
+    "open",
+    "latch"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "minifuge": {
+   "name": "Mini centrifuge",
+   "caps": [
+    "opens"
+   ],
+   "anchors": [
+    "top",
+    "rotor",
+    "release",
+    "power",
+    "grip"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "minifugestrip": {
+   "name": "Mini centrifuge, strip rotor",
+   "caps": [
+    "opens"
+   ],
+   "anchors": [
+    "top",
+    "rotor",
+    "release",
+    "power",
+    "grip"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "hotplate": {
+   "name": "Hot plate",
+   "caps": [],
+   "anchors": [
+    "plate",
+    "screen",
+    "knob",
+    "power"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "uvlamp": {
+   "name": "UV lamp",
+   "caps": [],
+   "anchors": [
+    "spot",
+    "top"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "benchcard": {
+   "name": "Bench card",
+   "caps": [],
+   "anchors": [],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "onion": {
+   "name": "Onion with roots",
+   "caps": [],
+   "anchors": [
+    "cut",
+    "top",
+    "floor"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "scalpel": {
+   "name": "Scalpel",
+   "caps": [],
+   "anchors": [
+    "tip",
+    "point",
+    "end"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "forceps": {
+   "name": "Forceps",
+   "caps": [
+    "opens"
+   ],
+   "anchors": [
+    "tip",
+    "grip"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "pencil": {
+   "name": "Pencil",
+   "caps": [],
+   "anchors": [
+    "tip",
+    "end"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "slide": {
+   "name": "Microscope slide",
+   "caps": [],
+   "anchors": [
+    "top",
+    "floor"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "coverslip": {
+   "name": "Coverslip",
+   "caps": [],
+   "anchors": [
+    "top"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "filterpaper": {
+   "name": "Filter paper",
+   "caps": [],
+   "anchors": [
+    "top"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "paperdisk": {
+   "name": "Paper disk",
+   "caps": [],
+   "anchors": [
+    "top"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "microscope": {
+   "name": "Compound microscope",
+   "caps": [],
+   "anchors": [
+    "stage",
+    "eye",
+    "eyeAxis",
+    "top"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "gelbox": {
+   "name": "Gel box",
+   "caps": [],
+   "anchors": [
+    "bed",
+    "floor",
+    "top",
+    "lidTop",
+    "black",
+    "red",
+    "fill"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 1366.71725
+  },
+  "agarosegel": {
+   "name": "Agarose gel",
+   "caps": [],
+   "anchors": [
+    "top",
+    "wells"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "gelcomb": {
+   "name": "Gel comb",
+   "caps": [],
+   "anchors": [
+    "top"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "powersupply": {
+   "name": "Power supply",
+   "caps": [],
+   "anchors": [
+    "black",
+    "red",
+    "button",
+    "top"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "transilluminator": {
+   "name": "Blue-light transilluminator",
+   "caps": [
+    "opens"
+   ],
+   "anchors": [
+    "bed",
+    "switch"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "micropipette": {
+   "name": "Micropipette",
+   "caps": [
+    "pipette"
+   ],
+   "anchors": [
+    "tip",
+    "nose",
+    "top",
+    "hook"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "tipbox": {
+   "name": "Pipette tip box",
+   "caps": [],
+   "anchors": [
+    "top"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "pipettestand": {
+   "name": "Pipette stand",
+   "caps": [],
+   "anchors": [
+    "hang"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "pipetterack": {
+   "name": "Pipette rack",
+   "caps": [],
+   "anchors": [
+    "hang"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "nozzlebottle": {
+   "name": "Nozzle dropper bottle",
+   "caps": [
+    "liquid",
+    "volume"
+   ],
+   "anchors": [
+    "tip",
+    "top",
+    "floor"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 37
+  },
+  "typingtray": {
+   "name": "Blood typing tray",
+   "caps": [],
+   "anchors": [
+    "floor",
+    "top"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "stirstick": {
+   "name": "Stir stick",
+   "caps": [],
+   "anchors": [
+    "tip",
+    "end"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "stickcup": {
+   "name": "Cup of stir sticks",
+   "caps": [],
+   "anchors": [
+    "top",
+    "floor"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "pot": {
+   "name": "Plant pot",
+   "caps": [],
+   "anchors": [
+    "soil",
+    "top"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "peaPlant": {
+   "name": "Pea plant",
+   "caps": [],
+   "anchors": [
+    "base",
+    "top"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "plantTag": {
+   "name": "Plant tag",
+   "caps": [],
+   "anchors": [
+    "top"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "pea": {
+   "name": "Pea seed",
+   "caps": [],
+   "anchors": [],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "peaPod": {
+   "name": "Pea pod",
+   "caps": [
+    "opens"
+   ],
+   "anchors": [
+    "stalk",
+    "tip",
+    "seam"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "peaFlower": {
+   "name": "Pea flower",
+   "caps": [
+    "opens"
+   ],
+   "anchors": [
+    "stigma",
+    "anthers",
+    "keel",
+    "ovary"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "brush": {
+   "name": "Fine paintbrush",
+   "caps": [],
+   "anchors": [
+    "tip"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "pollinationBag": {
+   "name": "Pollination bag",
+   "caps": [
+    "opens"
+   ],
+   "anchors": [
+    "mouth"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "chromaStrip": {
+   "name": "Chromatography strip",
+   "caps": [],
+   "anchors": [
+    "tip",
+    "origin",
+    "top",
+    "clip"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "chromaTube": {
+   "name": "Chromatography tube",
+   "caps": [
+    "liquid",
+    "volume"
+   ],
+   "anchors": [
+    "top",
+    "mouth",
+    "floor",
+    "seat"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 77.42581425178429
+  },
+  "coin": {
+   "name": "Coin",
+   "caps": [],
+   "anchors": [
+    "center",
+    "top"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "ruler": {
+   "name": "Ruler 30 cm",
+   "caps": [],
+   "anchors": [
+    "zero",
+    "end",
+    "center"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "spectro": {
+   "name": "Spectrophotometer",
+   "caps": [
+    "opens"
+   ],
+   "anchors": [
+    "well",
+    "lid",
+    "top",
+    "screen"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "cuvette": {
+   "name": "Cuvette 13 × 100 mm",
+   "caps": [
+    "liquid",
+    "volume"
+   ],
+   "anchors": [
+    "top",
+    "floor"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 9.232261382751988
+  },
+  "cuvetteRack": {
+   "name": "Cuvette rack (5)",
+   "caps": [],
+   "anchors": [
+    "hole0",
+    "hole1",
+    "hole2",
+    "hole3",
+    "hole4"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "stockTube": {
+   "name": "Stock tube on ice",
+   "caps": [
+    "liquid",
+    "volume"
+   ],
+   "anchors": [
+    "top",
+    "floor"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 22.621364722483086
+  },
+  "fly": {
+   "name": "Fruit fly ♀",
+   "caps": [],
+   "anchors": [],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "flyMale": {
+   "name": "Fruit fly ♂",
+   "caps": [],
+   "anchors": [],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "flyvial": {
+   "name": "Fly vial",
+   "caps": [
+    "opens"
+   ],
+   "anchors": [
+    "mouth",
+    "top",
+    "floor",
+    "center"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 39.44096160667507
+  },
+  "flyswarm": {
+   "name": "Flies (instanced)",
+   "caps": [],
+   "anchors": [],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "flypad": {
+   "name": "CO₂ fly pad",
+   "caps": [],
+   "anchors": [
+    "top",
+    "barb"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "co2gun": {
+   "name": "CO₂ blowgun",
+   "caps": [],
+   "anchors": [
+    "tip",
+    "grip"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "stereoscope": {
+   "name": "Stereo microscope",
+   "caps": [],
+   "anchors": [
+    "stage",
+    "lens",
+    "eyepiece",
+    "eyeAxis",
+    "top"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "morgue": {
+   "name": "Morgue",
+   "caps": [
+    "liquid",
+    "volume"
+   ],
+   "anchors": [
+    "top",
+    "floor"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 150.23724911595883
+  },
+  "erlenmeyer": {
+   "name": "Erlenmeyer flask 250 mL",
+   "caps": [
+    "pours",
+    "liquid",
+    "volume"
+   ],
+   "anchors": [
+    "top",
+    "floor",
+    "spout"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 250
+  },
+  "erlenmeyer125": {
+   "name": "Erlenmeyer flask 125 mL",
+   "caps": [
+    "pours",
+    "liquid",
+    "volume"
+   ],
+   "anchors": [
+    "top",
+    "floor",
+    "spout"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 125
+  },
+  "erlenmeyer500": {
+   "name": "Erlenmeyer flask 500 mL",
+   "caps": [
+    "pours",
+    "liquid",
+    "volume"
+   ],
+   "anchors": [
+    "top",
+    "floor",
+    "spout"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 500
+  },
+  "erlenmeyer50": {
+   "name": "Erlenmeyer flask 50 mL",
+   "caps": [
+    "pours",
+    "liquid",
+    "volume"
+   ],
+   "anchors": [
+    "top",
+    "floor",
+    "spout"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 50
+  },
+  "erlenmeyer2000": {
+   "name": "Erlenmeyer flask 2000 mL",
+   "caps": [
+    "pours",
+    "liquid",
+    "volume"
+   ],
+   "anchors": [
+    "top",
+    "floor",
+    "spout"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 2000
+  },
+  "volflask": {
+   "name": "Volumetric flask 100 mL",
+   "caps": [
+    "pours",
+    "liquid",
+    "volume"
+   ],
+   "anchors": [
+    "top",
+    "floor",
+    "spout",
+    "mark"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 100
+  },
+  "volflask250": {
+   "name": "Volumetric flask 250 mL",
+   "caps": [
+    "pours",
+    "liquid",
+    "volume"
+   ],
+   "anchors": [
+    "top",
+    "floor",
+    "spout",
+    "mark"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 250
+  },
+  "volflask10": {
+   "name": "Volumetric flask 10 mL",
+   "caps": [
+    "pours",
+    "liquid",
+    "volume"
+   ],
+   "anchors": [
+    "top",
+    "floor",
+    "spout",
+    "mark"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 10
+  },
+  "volflask1000": {
+   "name": "Volumetric flask 1000 mL",
+   "caps": [
+    "pours",
+    "liquid",
+    "volume"
+   ],
+   "anchors": [
+    "top",
+    "floor",
+    "spout",
+    "mark"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 1000
+  },
+  "burette": {
+   "name": "Burette 50 mL",
+   "caps": [
+    "liquid",
+    "volume"
+   ],
+   "anchors": [
+    "tip",
+    "top",
+    "floor",
+    "stopcock",
+    "zero",
+    "grip"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 50
+  },
+  "buretteclamp": {
+   "name": "Double burette clamp",
+   "caps": [
+    "opens"
+   ],
+   "anchors": [
+    "rod"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "volpipette": {
+   "name": "Volumetric pipette 10 mL",
+   "caps": [
+    "liquid",
+    "volume"
+   ],
+   "anchors": [
+    "tip",
+    "top",
+    "floor",
+    "mark",
+    "grip"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 10
+  },
+  "mohrpipette": {
+   "name": "Mohr pipette 10 mL",
+   "caps": [
+    "liquid",
+    "volume"
+   ],
+   "anchors": [
+    "tip",
+    "top",
+    "floor",
+    "zero",
+    "grip"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 10
+  },
+  "pipettebulb": {
+   "name": "Pipette bulb (3-valve)",
+   "caps": [
+    "bulb"
+   ],
+   "anchors": [
+    "mouth",
+    "seat",
+    "top",
+    "side"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "gradcyl": {
+   "name": "Graduated cylinder 100 mL",
+   "caps": [
+    "pours",
+    "liquid",
+    "volume"
+   ],
+   "anchors": [
+    "top",
+    "floor",
+    "spout"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 100
+  },
+  "gradcyl10": {
+   "name": "Graduated cylinder 10 mL",
+   "caps": [
+    "pours",
+    "liquid",
+    "volume"
+   ],
+   "anchors": [
+    "top",
+    "floor",
+    "spout"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 10
+  },
+  "gradcyl250": {
+   "name": "Graduated cylinder 250 mL",
+   "caps": [
+    "pours",
+    "liquid",
+    "volume"
+   ],
+   "anchors": [
+    "top",
+    "floor",
+    "spout"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 250
+  },
+  "gradcyl5": {
+   "name": "Graduated cylinder 5 mL",
+   "caps": [
+    "pours",
+    "liquid",
+    "volume"
+   ],
+   "anchors": [
+    "top",
+    "floor",
+    "spout"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 5
+  },
+  "gradcyl1000": {
+   "name": "Graduated cylinder 1000 mL",
+   "caps": [
+    "pours",
+    "liquid",
+    "volume"
+   ],
+   "anchors": [
+    "top",
+    "floor",
+    "spout"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 1000
+  },
+  "conical15": {
+   "name": "Conical tube 15 mL",
+   "caps": [
+    "pours",
+    "liquid",
+    "volume",
+    "opens"
+   ],
+   "anchors": [
+    "top",
+    "floor",
+    "spout"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 15
+  },
+  "conical50": {
+   "name": "Conical tube 50 mL",
+   "caps": [
+    "pours",
+    "liquid",
+    "volume",
+    "opens"
+   ],
+   "anchors": [
+    "top",
+    "floor",
+    "spout"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 50
+  },
+  "scissors": {
+   "name": "Dissecting scissors",
+   "caps": [
+    "opens"
+   ],
+   "anchors": [
+    "tip",
+    "pivot",
+    "grip"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "mortar": {
+   "name": "Mortar and pestle",
+   "caps": [
+    "pours"
+   ],
+   "anchors": [
+    "top",
+    "floor",
+    "spout"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "mortarPowder": {
+   "name": "Mortar, powder",
+   "caps": [
+    "pours"
+   ],
+   "anchors": [
+    "top",
+    "floor",
+    "spout"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "spreader": {
+   "name": "Cell spreader",
+   "caps": [],
+   "anchors": [
+    "tip",
+    "end"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "hockeystick": {
+   "name": "Glass hockey stick",
+   "caps": [],
+   "anchors": [
+    "tip",
+    "end"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "swab": {
+   "name": "Cotton swab",
+   "caps": [],
+   "anchors": [
+    "tip",
+    "end"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "swabPlastic": {
+   "name": "Swab, plastic stick",
+   "caps": [],
+   "anchors": [
+    "tip",
+    "end"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "toothpick": {
+   "name": "Toothpick",
+   "caps": [],
+   "anchors": [
+    "tip",
+    "end"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "stirbar": {
+   "name": "Stir bar",
+   "caps": [],
+   "anchors": [
+    "center",
+    "end"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "stirbarLarge": {
+   "name": "Stir bar, large",
+   "caps": [],
+   "anchors": [
+    "center",
+    "end"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "retriever": {
+   "name": "Stir bar retriever",
+   "caps": [],
+   "anchors": [
+    "tip",
+    "end"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "marker": {
+   "name": "Marker",
+   "caps": [
+    "opens"
+   ],
+   "anchors": [
+    "tip",
+    "end"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "markerRed": {
+   "name": "Marker, red",
+   "caps": [
+    "opens"
+   ],
+   "anchors": [
+    "tip",
+    "end"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "weighboat": {
+   "name": "Weigh boat",
+   "caps": [
+    "pours"
+   ],
+   "anchors": [
+    "floor",
+    "top",
+    "spout"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "weighboatSmall": {
+   "name": "Weigh boat, small",
+   "caps": [
+    "pours"
+   ],
+   "anchors": [
+    "floor",
+    "top",
+    "spout"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "pasteur": {
+   "name": "Pasteur pipette",
+   "caps": [
+    "bulb"
+   ],
+   "anchors": [
+    "tip",
+    "end"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 0.9810662753807737
+  },
+  "razor": {
+   "name": "Razor blade",
+   "caps": [],
+   "anchors": [
+    "tip",
+    "end"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "probe": {
+   "name": "Teasing needle",
+   "caps": [],
+   "anchors": [
+    "tip",
+    "end"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "ringstand": {
+   "name": "Ring stand",
+   "caps": [],
+   "anchors": [
+    "top",
+    "rod",
+    "floor"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "supportring": {
+   "name": "Support ring",
+   "caps": [],
+   "anchors": [
+    "top",
+    "center"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "utilityclamp": {
+   "name": "Utility clamp",
+   "caps": [
+    "opens"
+   ],
+   "anchors": [
+    "jaw"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "testtubeclamp": {
+   "name": "Test-tube clamp",
+   "caps": [
+    "opens"
+   ],
+   "anchors": [
+    "jaw"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "wiregauze": {
+   "name": "Wire gauze",
+   "caps": [],
+   "anchors": [
+    "top"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "bunsen": {
+   "name": "Bunsen burner",
+   "caps": [],
+   "anchors": [
+    "top",
+    "flameTip",
+    "barb"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "alcohollamp": {
+   "name": "Alcohol lamp",
+   "caps": [
+    "liquid",
+    "volume",
+    "opens"
+   ],
+   "anchors": [
+    "top",
+    "flameTip",
+    "floor"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 270.64157625186635
+  },
+  "tongs-crucible": {
+   "name": "Crucible tongs",
+   "caps": [
+    "opens"
+   ],
+   "anchors": [
+    "tip",
+    "grip"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "tongs-beaker": {
+   "name": "Beaker tongs",
+   "caps": [
+    "opens"
+   ],
+   "anchors": [
+    "tip",
+    "grip"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "tongs-testtube": {
+   "name": "Test-tube holder",
+   "caps": [
+    "opens"
+   ],
+   "anchors": [
+    "tip",
+    "grip"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "thermometer": {
+   "name": "Thermometer",
+   "caps": [],
+   "anchors": [
+    "tip",
+    "bulb",
+    "top"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "thermometer-digital": {
+   "name": "Digital thermometer",
+   "caps": [],
+   "anchors": [
+    "tip",
+    "bulb",
+    "top",
+    "screen"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "wipesbox": {
+   "name": "Lab wipes box",
+   "caps": [],
+   "anchors": [
+    "wipe",
+    "top"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "glovebox": {
+   "name": "Glove box",
+   "caps": [],
+   "anchors": [
+    "top"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "glove": {
+   "name": "Nitrile glove",
+   "caps": [],
+   "anchors": [
+    "cuff",
+    "tip"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "goggles": {
+   "name": "Safety goggles",
+   "caps": [],
+   "anchors": [
+    "lens"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "parafilm": {
+   "name": "Sealing film",
+   "caps": [],
+   "anchors": [
+    "cutter",
+    "top"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "foil": {
+   "name": "Aluminium foil",
+   "caps": [
+    "opens"
+   ],
+   "anchors": [
+    "top"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "tape": {
+   "name": "Labelling tape",
+   "caps": [],
+   "anchors": [
+    "end",
+    "top"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "phstrips": {
+   "name": "pH strips and chart",
+   "caps": [
+    "opens"
+   ],
+   "anchors": [
+    "top",
+    "chart"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "phstrip": {
+   "name": "pH strip",
+   "caps": [],
+   "anchors": [
+    "tip",
+    "end"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "wellplate96": {
+   "name": "96-well plate",
+   "caps": [
+    "liquid",
+    "opens"
+   ],
+   "anchors": [
+    "top",
+    "floor"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 0.36
+  },
+  "wellplate24": {
+   "name": "24-well plate",
+   "caps": [
+    "liquid",
+    "opens"
+   ],
+   "anchors": [
+    "top",
+    "floor"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 3.4
+  },
+  "wellplate6": {
+   "name": "6-well plate",
+   "caps": [
+    "liquid",
+    "opens"
+   ],
+   "anchors": [
+    "top",
+    "floor"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 16.8
+  },
+  "spotplate": {
+   "name": "Spot plate",
+   "caps": [],
+   "anchors": [
+    "top",
+    "floor"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 0.41
+  },
+  "washbottle": {
+   "name": "Wash bottle",
+   "caps": [
+    "pours",
+    "liquid",
+    "volume",
+    "bulb",
+    "opens",
+    "clips"
+   ],
+   "anchors": [
+    "spout",
+    "top",
+    "floor",
+    "mouth"
+   ],
+   "clips": {
+    "squish": {
+     "stages": [
+      "squish"
+     ],
+     "opts": {
+      "n": "presses, 0.8 s each (1)",
+      "strength": "0..1 (1)",
+      "vent": "share of a sealed bag's trapped air pressed out (0.65)"
+     }
+    },
+    "open": {
+     "stages": [
+      "open"
+     ]
+    },
+    "close": {
+     "stages": [
+      "close"
+     ]
+    }
+   },
+   "container": true,
+   "capacity": 500
+  },
+  "washethanol": {
+   "name": "Wash bottle, ethanol",
+   "caps": [
+    "pours",
+    "liquid",
+    "volume",
+    "bulb",
+    "opens",
+    "clips"
+   ],
+   "anchors": [
+    "spout",
+    "top",
+    "floor",
+    "mouth"
+   ],
+   "clips": {
+    "squish": {
+     "stages": [
+      "squish"
+     ],
+     "opts": {
+      "n": "presses, 0.8 s each (1)",
+      "strength": "0..1 (1)",
+      "vent": "share of a sealed bag's trapped air pressed out (0.65)"
+     }
+    },
+    "open": {
+     "stages": [
+      "open"
+     ]
+    },
+    "close": {
+     "stages": [
+      "close"
+     ]
+    }
+   },
+   "container": true,
+   "capacity": 500
+  },
+  "wash250": {
+   "name": "Wash bottle 250 mL",
+   "caps": [
+    "pours",
+    "liquid",
+    "volume",
+    "bulb",
+    "opens",
+    "clips"
+   ],
+   "anchors": [
+    "spout",
+    "top",
+    "floor",
+    "mouth"
+   ],
+   "clips": {
+    "squish": {
+     "stages": [
+      "squish"
+     ],
+     "opts": {
+      "n": "presses, 0.8 s each (1)",
+      "strength": "0..1 (1)",
+      "vent": "share of a sealed bag's trapped air pressed out (0.65)"
+     }
+    },
+    "open": {
+     "stages": [
+      "open"
+     ]
+    },
+    "close": {
+     "stages": [
+      "close"
+     ]
+    }
+   },
+   "container": true,
+   "capacity": 250
+  },
+  "wash1000": {
+   "name": "Wash bottle 1000 mL",
+   "caps": [
+    "pours",
+    "liquid",
+    "volume",
+    "bulb",
+    "opens",
+    "clips"
+   ],
+   "anchors": [
+    "spout",
+    "top",
+    "floor",
+    "mouth"
+   ],
+   "clips": {
+    "squish": {
+     "stages": [
+      "squish"
+     ],
+     "opts": {
+      "n": "presses, 0.8 s each (1)",
+      "strength": "0..1 (1)",
+      "vent": "share of a sealed bag's trapped air pressed out (0.65)"
+     }
+    },
+    "open": {
+     "stages": [
+      "open"
+     ]
+    },
+    "close": {
+     "stages": [
+      "close"
+     ]
+    }
+   },
+   "container": true,
+   "capacity": 1000
+  },
+  "spraybottle": {
+   "name": "Spray bottle",
+   "caps": [
+    "liquid",
+    "volume"
+   ],
+   "anchors": [
+    "nozzle",
+    "top",
+    "floor"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 500
+  },
+  "spraybottle1l": {
+   "name": "Spray bottle 32 oz",
+   "caps": [
+    "liquid",
+    "volume"
+   ],
+   "anchors": [
+    "nozzle",
+    "top",
+    "floor"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 1000
+  },
+  "vortex": {
+   "name": "Vortex mixer",
+   "caps": [],
+   "anchors": [
+    "cup",
+    "dial",
+    "switch"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "stirhotplate": {
+   "name": "Stirring hot plate",
+   "caps": [],
+   "anchors": [
+    "plate",
+    "heatKnob",
+    "stirKnob"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "phmeter": {
+   "name": "pH meter",
+   "caps": [],
+   "anchors": [
+    "under",
+    "socket"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "heatblock": {
+   "name": "Dry heat block",
+   "caps": [
+    "opens"
+   ],
+   "anchors": [
+    "top",
+    "screen",
+    "set",
+    "up",
+    "down",
+    "timer",
+    "lid"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "heatblock02": {
+   "name": "Dry heat block, 0.2 mL",
+   "caps": [
+    "opens"
+   ],
+   "anchors": [
+    "top",
+    "screen",
+    "set",
+    "up",
+    "down",
+    "timer",
+    "lid"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "heatblock15": {
+   "name": "Dry heat block, 15 mL",
+   "caps": [
+    "opens"
+   ],
+   "anchors": [
+    "top",
+    "screen",
+    "set",
+    "up",
+    "down",
+    "timer",
+    "lid"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "incubator": {
+   "name": "Incubator",
+   "caps": [
+    "opens"
+   ],
+   "anchors": [
+    "handle",
+    "chamber",
+    "screen"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "thermalcycler": {
+   "name": "Thermal cycler",
+   "caps": [
+    "opens"
+   ],
+   "anchors": [
+    "block",
+    "grip",
+    "screen"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "pcrtube": {
+   "name": "PCR tube",
+   "caps": [
+    "liquid",
+    "volume",
+    "opens"
+   ],
+   "anchors": [
+    "top",
+    "floor",
+    "tip"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 0.2
+  },
+  "pcrstrip": {
+   "name": "PCR 8-tube strip",
+   "caps": [
+    "liquid",
+    "volume",
+    "opens"
+   ],
+   "anchors": [
+    "top",
+    "floor",
+    "tip"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 0.2
+  },
+  "swingfuge": {
+   "name": "Swing-bucket centrifuge",
+   "caps": [
+    "opens"
+   ],
+   "anchors": [
+    "top",
+    "rotor",
+    "screen",
+    "start",
+    "latch"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "crucible": {
+   "name": "Crucible and lid",
+   "caps": [
+    "opens"
+   ],
+   "anchors": [
+    "top",
+    "floor",
+    "center"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 15
+  },
+  "crucible30": {
+   "name": "Crucible, 30 mL",
+   "caps": [
+    "opens"
+   ],
+   "anchors": [
+    "top",
+    "floor",
+    "center"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 30
+  },
+  "claytriangle": {
+   "name": "Pipe-clay triangle",
+   "caps": [],
+   "anchors": [
+    "seat",
+    "center"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "evapdish": {
+   "name": "Evaporating dish",
+   "caps": [
+    "pours",
+    "liquid",
+    "volume"
+   ],
+   "anchors": [
+    "top",
+    "floor",
+    "spout"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 35
+  },
+  "evapdish100": {
+   "name": "Evaporating dish, 100 mm",
+   "caps": [
+    "pours",
+    "liquid",
+    "volume"
+   ],
+   "anchors": [
+    "top",
+    "floor",
+    "spout"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 150
+  },
+  "buchner": {
+   "name": "Büchner funnel",
+   "caps": [
+    "liquid",
+    "volume"
+   ],
+   "anchors": [
+    "top",
+    "floor",
+    "tip",
+    "seat"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 240
+  },
+  "filterflask": {
+   "name": "Filter flask",
+   "caps": [
+    "liquid",
+    "volume"
+   ],
+   "anchors": [
+    "top",
+    "floor",
+    "end"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 500
+  },
+  "vacuumhose": {
+   "name": "Vacuum tubing",
+   "caps": [],
+   "anchors": [
+    "tip",
+    "end"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "rubbertubing": {
+   "name": "Rubber tubing, thin wall",
+   "caps": [],
+   "anchors": [
+    "tip",
+    "end"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "glasstubing": {
+   "name": "Glass tubing",
+   "caps": [],
+   "anchors": [
+    "tip",
+    "end"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "roundflask": {
+   "name": "Round-bottom flask",
+   "caps": [
+    "liquid",
+    "volume"
+   ],
+   "anchors": [
+    "top",
+    "floor",
+    "center"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 250
+  },
+  "corkring": {
+   "name": "Cork ring",
+   "caps": [],
+   "anchors": [
+    "top",
+    "center"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "sepfunnel": {
+   "name": "Separatory funnel",
+   "caps": [
+    "liquid",
+    "volume",
+    "opens"
+   ],
+   "anchors": [
+    "tip",
+    "floor",
+    "center",
+    "top"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 125
+  },
+  "sepfunnel250": {
+   "name": "Separatory funnel, 250 mL",
+   "caps": [
+    "liquid",
+    "volume",
+    "opens"
+   ],
+   "anchors": [
+    "tip",
+    "floor",
+    "center",
+    "top"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 250
+  },
+  "stopper": {
+   "name": "Rubber stopper",
+   "caps": [],
+   "anchors": [
+    "top",
+    "tip"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "stopper0": {
+   "name": "Rubber stoppers, #0 to #8",
+   "caps": [],
+   "anchors": [
+    "top",
+    "tip"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "boilingchips": {
+   "name": "Boiling chips",
+   "caps": [],
+   "anchors": [
+    "center"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "boilingchipssic": {
+   "name": "Boiling chips, silicon carbide",
+   "caps": [],
+   "anchors": [
+    "center"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "springscale": {
+   "name": "Spring scale (newton meter)",
+   "caps": [],
+   "anchors": [
+    "top",
+    "tip"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "springscale5": {
+   "name": "Spring scale, 5 N",
+   "caps": [],
+   "anchors": [
+    "top",
+    "tip"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "kitchenscale": {
+   "name": "Kitchen scale",
+   "caps": [],
+   "anchors": [
+    "top",
+    "screen",
+    "tare"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "stopwatch": {
+   "name": "Stopwatch",
+   "caps": [],
+   "anchors": [
+    "screen",
+    "mode",
+    "start",
+    "lap",
+    "end"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "caliper": {
+   "name": "Digital caliper",
+   "caps": [],
+   "anchors": [
+    "center",
+    "end",
+    "screen"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "handlens": {
+   "name": "Hand lens",
+   "caps": [],
+   "anchors": [
+    "center",
+    "end"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "pipettepump": {
+   "name": "Pipette pump",
+   "caps": [],
+   "anchors": [
+    "tip",
+    "top",
+    "lever"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "pipettepump2": {
+   "name": "Pipette pump, 2 mL",
+   "caps": [],
+   "anchors": [
+    "tip",
+    "top",
+    "lever"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "transferpipette": {
+   "name": "Transfer pipette, large bulb",
+   "caps": [
+    "liquid",
+    "volume",
+    "bulb"
+   ],
+   "anchors": [
+    "tip",
+    "end"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 3.5
+  },
+  "transferpipetteSmall": {
+   "name": "Transfer pipette, small bulb",
+   "caps": [
+    "liquid",
+    "volume",
+    "bulb"
+   ],
+   "anchors": [
+    "tip",
+    "end"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 2.1
+  },
+  "litmusvial": {
+   "name": "Litmus paper vial",
+   "caps": [
+    "opens"
+   ],
+   "anchors": [
+    "top",
+    "floor"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 24
+  },
+  "litmusvialblue": {
+   "name": "Litmus paper vial, blue",
+   "caps": [
+    "opens"
+   ],
+   "anchors": [
+    "top",
+    "floor"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 24
+  },
+  "litmusstrip": {
+   "name": "Litmus strip, red",
+   "caps": [],
+   "anchors": [
+    "tip",
+    "end"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "litmusstripblue": {
+   "name": "Litmus strip, blue",
+   "caps": [],
+   "anchors": [
+    "tip",
+    "end"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "dissectiontray": {
+   "name": "Dissecting tray",
+   "caps": [],
+   "anchors": [
+    "floor",
+    "top",
+    "rim"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "tpin": {
+   "name": "T-pin",
+   "caps": [],
+   "anchors": [
+    "tip",
+    "top"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "corkborer": {
+   "name": "Cork borer",
+   "caps": [],
+   "anchors": [
+    "tip",
+    "top"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "corkborerset": {
+   "name": "Cork borer set",
+   "caps": [],
+   "anchors": [
+    "top"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "depressionslide": {
+   "name": "Depression slide",
+   "caps": [],
+   "anchors": [
+    "top",
+    "floor"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 0.0705512698204416
+  },
+  "lenspaper": {
+   "name": "Lens paper",
+   "caps": [],
+   "anchors": [
+    "top",
+    "sheet"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "immersionoil": {
+   "name": "Immersion oil",
+   "caps": [
+    "liquid",
+    "volume",
+    "opens"
+   ],
+   "anchors": [
+    "tip",
+    "top",
+    "floor"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 10
+  },
+  "slidebox": {
+   "name": "Slide box",
+   "caps": [
+    "opens"
+   ],
+   "anchors": [
+    "top",
+    "lid"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "culturetube": {
+   "name": "Culture tube",
+   "caps": [
+    "liquid",
+    "volume",
+    "opens"
+   ],
+   "anchors": [
+    "top",
+    "floor"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 18.54767724744545
+  },
+  "germinationtray": {
+   "name": "Germination tray",
+   "caps": [
+    "opens"
+   ],
+   "anchors": [
+    "top"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "stainingrack": {
+   "name": "Staining rack",
+   "caps": [],
+   "anchors": [
+    "top",
+    "floor"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "labnotebook": {
+   "name": "Lab notebook",
+   "caps": [],
+   "anchors": [
+    "top",
+    "left",
+    "right"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "rocker": {
+   "name": "Platform rocker",
+   "caps": [],
+   "anchors": [
+    "mat",
+    "knob",
+    "screen"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "orbitalshaker": {
+   "name": "Orbital shaker",
+   "caps": [],
+   "anchors": [
+    "platform",
+    "knob",
+    "screen"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "orbitalmat": {
+   "name": "Orbital shaker, sticky mat",
+   "caps": [],
+   "anchors": [
+    "platform",
+    "knob",
+    "screen"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "lightbox": {
+   "name": "White light box",
+   "caps": [],
+   "anchors": [
+    "bed",
+    "top",
+    "switch"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "kettle": {
+   "name": "Electric kettle",
+   "caps": [
+    "pours",
+    "liquid",
+    "volume",
+    "opens"
+   ],
+   "anchors": [
+    "top",
+    "spout",
+    "switch",
+    "floor"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 1700
+  },
+  "tubebrush": {
+   "name": "Test-tube brush",
+   "caps": [],
+   "anchors": [
+    "tip",
+    "end",
+    "center"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "burettebrush": {
+   "name": "Burette brush",
+   "caps": [],
+   "anchors": [
+    "tip",
+    "end",
+    "center"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "prism": {
+   "name": "Glass prism",
+   "caps": [],
+   "anchors": [
+    "top",
+    "center",
+    "entry",
+    "exit"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "sink": {
+   "name": "Lab sink",
+   "caps": [
+    "pours"
+   ],
+   "anchors": [
+    "spout",
+    "basin",
+    "floor",
+    "drain",
+    "top"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "gastap": {
+   "name": "Gas tap",
+   "caps": [
+    "opens"
+   ],
+   "anchors": [
+    "barb",
+    "top"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "fridge": {
+   "name": "Lab fridge",
+   "caps": [
+    "opens"
+   ],
+   "anchors": [
+    "handle",
+    "chamber",
+    "screen"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "coathook": {
+   "name": "Lab coat on hook",
+   "caps": [],
+   "anchors": [
+    "hook",
+    "end"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "apronhook": {
+   "name": "Apron on hook",
+   "caps": [],
+   "anchors": [
+    "hook",
+    "end"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "eyewash": {
+   "name": "Eyewash",
+   "caps": [
+    "pours"
+   ],
+   "anchors": [
+    "top",
+    "spout"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "brokenglass": {
+   "name": "Broken-glass box",
+   "caps": [
+    "opens"
+   ],
+   "anchors": [
+    "top",
+    "floor"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "sharpsbin": {
+   "name": "Sharps bin",
+   "caps": [
+    "opens"
+   ],
+   "anchors": [
+    "top",
+    "floor"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "biobag": {
+   "name": "Biohazard bag",
+   "caps": [],
+   "anchors": [
+    "top",
+    "floor"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  },
+  "spillkit": {
+   "name": "Spill kit",
+   "caps": [
+    "opens"
+   ],
+   "anchors": [
+    "top",
+    "floor"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null
+  }
+ },
+ "verbs": {
+  "pour": {
+   "roles": {
+    "obj": {
+     "is": "the source",
+     "needs": [
+      "pours"
+     ]
+    },
+    "into": {
+     "is": "the container poured into",
+     "needs": [
+      "liquid"
+     ]
+    }
+   },
+   "opts": {
+    "mL": "real mL poured, or \"all\" (everything the source holds, solids too). With mL, both props need volume",
+    "substance": "what flows when the source holds no contents (default water)",
+    "open": "false: leave its cap on",
+    "stream": "false hides the stream; { color: \"#hex\" } colours it",
+    "bubbles": "{ count }: bubbles rise through the poured layer",
+    "at": "a point the spout goes to, instead of over the mouth",
+    "arc": "cm the carry rises"
+   },
+   "stages": [
+    "approach",
+    "tip",
+    "flow",
+    "untip",
+    "return"
+   ]
+  },
+  "move": {
+   "roles": {
+    "obj": {
+     "is": "the prop carried"
+    },
+    "to": {
+     "is": "a point"
+    }
+   },
+   "opts": {
+    "arc": "cm it rises on the way (0: straight up, across, down)"
+   },
+   "stages": [
+    "move"
+   ]
+  },
+  "spin": {
+   "roles": {
+    "obj": {
+     "is": "the prop turned"
+    }
+   },
+   "opts": {
+    "turns": "how many turns",
+    "axis": "[x, y, z], default up"
+   },
+   "stages": [
+    "spin"
+   ]
+  },
+  "transfer": {
+   "roles": {
+    "from": {
+     "is": "the source container, or none (off the bench)",
+     "needs": [
+      "liquid"
+     ]
+    },
+    "into": {
+     "is": "the container it runs into, or none (waste)",
+     "needs": [
+      "liquid"
+     ]
+    }
+   },
+   "opts": {
+    "mL": "real mL",
+    "drips": "false: no drops; on by default from a prop with a stem or tip"
+   },
+   "stages": [
+    "flow"
+   ]
+  },
+  "attach": {
+   "roles": {
+    "obj": {
+     "is": "the prop held"
+    },
+    "to": {
+     "is": "\"id.anchor\" it is held at"
+    }
+   },
+   "opts": {},
+   "stages": [
+    "hold"
+   ]
+  },
+  "release": {
+   "roles": {
+    "obj": {
+     "is": "the prop let go"
+    }
+   },
+   "opts": {
+    "onto": "a prop id it then rides"
+   },
+   "stages": [
+    "release"
+   ]
+  },
+  "discard": {
+   "roles": {
+    "obj": {
+     "is": "the prop thrown away"
+    }
+   },
+   "opts": {
+    "over": "a point over the bin (e.g. \"bin.top\")",
+    "floor": "the point it lands on (e.g. \"bin.floor\")"
+   },
+   "stages": null
+  },
+  "lid": {
+   "roles": {
+    "obj": {
+     "is": "the prop with the cap",
+     "needs": [
+      "opens"
+     ]
+    }
+   },
+   "opts": {
+    "open": "true opens, false closes"
+   },
+   "stages": [
+    "open"
+   ]
+  },
+  "stir": {
+   "roles": {
+    "obj": {
+     "is": "the rod (origin at its tip)"
+    }
+   },
+   "opts": {
+    "at": "the point it circles round (e.g. \"beaker.floor\")",
+    "turns": "circles",
+    "r": "cm radius of the circle"
+   },
+   "stages": [
+    "approach",
+    "stir",
+    "lift",
+    "return"
+   ]
+  },
+  "dip": {
+   "roles": {
+    "obj": {
+     "is": "the tool (origin at its tip)"
+    }
+   },
+   "opts": {
+    "at": "the point it dips to",
+    "wiggle": "cm side to side while down"
+   },
+   "stages": [
+    "approach",
+    "dip",
+    "rise"
+   ]
+  },
+  "play": {
+   "roles": {
+    "obj": {
+     "is": "the prop",
+     "needs": [
+      "clips"
+     ]
+    }
+   },
+   "opts": {
+    "clip": "the clip's name (required)",
+    "n": "presses, for a clip that takes n",
+    "times": "the step takes this many clicks; the clip plays n x times presses"
+   },
+   "stages": null
+  },
+  "lapse": {
+   "roles": {
+    "obj": {
+     "is": "the container the rules run in",
+     "needs": [
+      "liquid"
+     ]
+    }
+   },
+   "opts": {
+    "with": "an earlier act's id: runs alongside it (keep mixing while the minute passes)"
+   },
+   "stages": [
+    "lapse"
+   ]
+  }
+ },
+ "substances": {
+  "water": {
+   "name": "water",
+   "phase": "liquid"
+  },
+  "buffer": {
+   "name": "extraction buffer",
+   "phase": "liquid"
+  },
+  "juice": {
+   "name": "strawberry juice",
+   "phase": "liquid"
+  },
+  "pulp": {
+   "name": "strawberry pulp",
+   "phase": "solid"
+  },
+  "debris": {
+   "name": "lysed pulp",
+   "phase": "solid"
+  },
+  "isopropanol": {
+   "name": "isopropyl alcohol 91%",
+   "phase": "liquid"
+  },
+  "dna": {
+   "name": "DNA, dissolved",
+   "phase": "solute"
+  },
+  "dna-fibres": {
+   "name": "DNA, precipitated",
+   "phase": "solid"
+  },
+  "dpip": {
+   "name": "DPIP solution",
+   "phase": "liquid"
+  },
+  "dpip-reduced": {
+   "name": "DPIP solution, reduced",
+   "phase": "liquid"
+  },
+  "chloroplasts": {
+   "name": "chloroplast suspension",
+   "phase": "liquid"
+  },
+  "chloroplasts-boiled": {
+   "name": "boiled chloroplast suspension",
+   "phase": "liquid"
+  }
+ },
+ "rules": [
+  "mash",
+  "lysis",
+  "precipitate",
+  "lather",
+  "dpip"
+ ]
+}

@@ -1,0 +1,107 @@
+{
+ "title": "Catalase Activity in Yeast",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "How fast does yeast break down <em>peroxide</em>?",
+  "body": "Catalase protects living cells by accelerating the decomposition of toxic hydrogen peroxide into water and oxygen gas. In this lab, you will add active yeast to hydrogen peroxide and quantify the enzyme reaction by measuring the height of oxygen foam generated."
+ },
+ "phases": {
+  "setup": {
+   "title": "Setting Up Reaction",
+   "desc": "Add substrate and enzyme to the reaction tube."
+  },
+  "measure": {
+   "title": "Reaction & Measurement",
+   "desc": "Observe oxygen gas production and measure foam height."
+  }
+ },
+ "steps": {
+  "add_peroxide": {
+   "title": "Add hydrogen peroxide",
+   "short": "Peroxide",
+   "action": "Click to pour hydrogen peroxide",
+   "hint": "Click the <b>peroxide bottle</b> to fill the tube.",
+   "detail": "Carefully dispense 10 mL of 3% hydrogen peroxide into the reaction test tube.",
+   "captions": {
+    "pour_h2o2": "Pour 10 mL of 3% hydrogen peroxide into the reaction tube."
+   }
+  },
+  "add_yeast": {
+   "title": "Add yeast",
+   "short": "Yeast",
+   "action": "Click to transfer yeast",
+   "hint": "Click the <b>scoop</b> to deliver yeast to the reaction tube.",
+   "detail": "Scoop active dry yeast and introduce it directly into the hydrogen peroxide solution.",
+   "captions": {
+    "dip_scoop": "Take a scoop of active yeast.",
+    "move_scoop": "Transfer the scoop of yeast over the reaction tube.",
+    "tap_scoop": "Tap the yeast into the hydrogen peroxide."
+   }
+  },
+  "observe_reaction": {
+   "title": "Observe catalytic bubbling",
+   "short": "React",
+   "action": "Click to observe reaction",
+   "hint": "Click the <b>test tube</b> to watch the enzymatic reaction take place.",
+   "detail": "Allow catalase to decompose the peroxide into water and trapped oxygen bubbles.",
+   "captions": {
+    "reaction_wait": "Observe rapid gas evolution as catalase converts hydrogen peroxide to water and oxygen foam."
+   }
+  },
+  "measure_foam": {
+   "title": "Measure foam height",
+   "short": "Measure",
+   "action": "Click to measure foam",
+   "hint": "Click the <b>ruler</b> to measure the height of the foam column.",
+   "detail": "Hold the millimeter ruler against the side of the tube to record the height of the oxygen foam column.",
+   "captions": {
+    "bring_ruler": "Position the ruler alongside the tube and record the maximum foam height."
+   }
+  }
+ },
+ "objects": {
+  "h2o2_bottle": {
+   "name": "Hydrogen Peroxide (3%)",
+   "short": "H2O2",
+   "desc": "Substrate solution that releases oxygen gas when degraded by catalase."
+  },
+  "yeast_jar": {
+   "name": "Yeast Jar",
+   "short": "Yeast",
+   "desc": "Active yeast cells rich in intracellular catalase enzyme."
+  },
+  "scoop": {
+   "name": "Lab Scoop",
+   "short": "Scoop",
+   "desc": "Stainless lab spatula used for transferring dry yeast."
+  },
+  "rxn_tube": {
+   "name": "Reaction Tube",
+   "short": "Tube",
+   "desc": "Glass test tube holding the reaction mixture."
+  },
+  "ruler": {
+   "name": "Metric Ruler",
+   "short": "Ruler",
+   "desc": "Clear plastic ruler used to measure the height of foam produced."
+  },
+  "rack": {
+   "name": "Test Tube Rack",
+   "short": "Rack",
+   "desc": "Supports test tubes during bench work."
+  }
+ },
+ "why": [
+  {
+   "lab": "Catalase has one of the highest turnover rates of all enzymes; bringing substrate and enzyme together triggers immediate catalytic cleavage of H2O2 into H2O and O2."
+  },
+  {
+   "lab": "Because the volume of evolved oxygen gas is proportional to substrate conversion, measuring foam layer height provides a direct, semi-quantitative assay of catalase activity."
+  }
+ ],
+ "complete": {
+  "hint": "<b>Done.</b> You have successfully measured the catalytic activity of yeast catalase.",
+  "caption": "Catalase experiment complete.",
+  "toast": "Experiment finished"
+ }
+}

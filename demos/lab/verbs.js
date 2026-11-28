@@ -754,3 +754,35 @@ export function dropPlan(floor, { spread = 0.9, tip = [1.1, 1.5], within, len = 
     },
   };
 }
+
+/* What each verb is, as data: tools/lab-reference.js prints it into docs/LabSpec.md and
+ * tools/check-lab-spec.js checks acts against it. roles: the props an act names (spec.js's role
+ * keys) and what each must be able to do (CAPS); opts: the options a spec may set. Defaults are
+ * read from each function's own signature, so they are not restated here. Seconds (dur, durs,
+ * lead, trail, flow, hold) are the library's and absent on purpose. */
+export const VERB_INFO = {
+  pour: {
+    does: 'lifts the source, opens it if it has a cap, tips it over the target\'s mouth clear of the rim, pours, and sets it back where it was',
+    roles: { obj: { is: 'the source', needs: ['pours'] }, into: { is: 'the container poured into', needs: ['liquid'] } },
+    opts: { mL: 'real mL poured, or "all" (everything the source holds, solids too). With mL, both props need volume', substance: 'what flows when the source holds no contents (default water)', open: 'false: leave its cap on', stream: 'false hides the stream; { color: "#hex" } colours it', bubbles: '{ count }: bubbles rise through the poured layer', at: 'a point the spout goes to, instead of over the mouth', arc: 'cm the carry rises' },
+  },
+  move: {
+    does: 'carries a prop to a point: off what it rested on, and set down in or on the prop the point names when it lands over it',
+    roles: { obj: { is: 'the prop carried' }, to: { is: 'a point' } },
+    opts: { arc: 'cm it rises on the way (0: straight up, across, down)' },
+  },
+  transfer: {
+    does: 'liquid moving with nothing carried: a filter dripping into the vessel under it, liquid soaking away. From a vessel filled in the same step, it runs as that fills',
+    roles: { from: { is: 'the source container, or none (off the bench)', needs: ['liquid'] }, into: { is: 'the container it runs into, or none (waste)', needs: ['liquid'] } },
+    opts: { mL: 'real mL', drips: 'false: no drops; on by default from a prop with a stem or tip' },
+  },
+  spin: { does: 'turns a prop about its own origin where it is: a skewer twirled, a tube rolled', roles: { obj: { is: 'the prop turned' } }, opts: { turns: 'how many turns', axis: '[x, y, z], default up' } },
+  attach: { does: 'holds obj at an anchor of another prop, so it rides that prop from then on (DNA on a skewer\'s tip)', roles: { obj: { is: 'the prop held' }, to: { is: '"id.anchor" it is held at' } }, opts: {} },
+  release: { does: 'lets go of a held prop where it is; it rides onto, else stays on the bench. Has no motion: follow it with a move', roles: { obj: { is: 'the prop let go' } }, opts: { onto: 'a prop id it then rides' } },
+  discard: { does: 'carries a prop over a bin and drops it in, tipped and scattered', roles: { obj: { is: 'the prop thrown away' } }, opts: { over: 'a point over the bin (e.g. "bin.top")', floor: 'the point it lands on (e.g. "bin.floor")' } },
+  lid: { does: 'opens or closes a cap or lid', roles: { obj: { is: 'the prop with the cap', needs: ['opens'] } }, opts: { open: 'true opens, false closes' } },
+  stir: { does: 'lowers a rod into a vessel, circles, lifts it out', roles: { obj: { is: 'the rod (origin at its tip)' } }, opts: { at: 'the point it circles round (e.g. "beaker.floor")', turns: 'circles', r: 'cm radius of the circle' } },
+  dip: { does: 'lowers a tool to a point, a beat there, and back up: a loop into a colony, forceps onto a disk', roles: { obj: { is: 'the tool (origin at its tip)' } }, opts: { at: 'the point it dips to', wiggle: 'cm side to side while down' } },
+  play: { does: 'one of a prop\'s own clips (the catalog lists them). Mashing a bag is play squish', roles: { obj: { is: 'the prop', needs: ['clips'] } }, opts: { clip: 'the clip\'s name (required)', n: 'presses, for a clip that takes n', times: 'the step takes this many clicks; the clip plays n x times presses' } },
+  lapse: { does: 'a time-lapse on a container: as long, in real time, as the rules running in it still need (a minute of lysis, five of precipitation), shown over a few seconds with a clock', roles: { obj: { is: 'the container the rules run in', needs: ['liquid'] } }, opts: { with: 'an earlier act\'s id: runs alongside it (keep mixing while the minute passes)' } },
+};

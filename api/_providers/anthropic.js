@@ -55,8 +55,8 @@ async function ask({ system, context, messages, schema, max, thinking, model }) 
     // The tutor's answer is three sentences. Low effort keeps latency and cost
     // in the range a question box can afford without changing what the model
     // knows; a first draft of a page is the one case that asks for more.
-    output_config: { ...(thinking === 'default' ? {} : { effort: 'low' }),
-                     format: { type: 'json_schema', schema } },
+    ...(thinking === 'default' && !schema ? {} : { output_config: { ...(thinking === 'default' ? {} : { effort: 'low' }),
+                     ...(schema ? { format: { type: 'json_schema', schema } } : {}) } }),
     // Two blocks with the breakpoint between them. The first is byte-stable for
     // the whole lesson, so it is paid once and read back at a tenth on every
     // later question; the second is this turn's step and screen readings, which
@@ -73,7 +73,7 @@ async function ask({ system, context, messages, schema, max, thinking, model }) 
   const text = res.content.find(b => b.type === 'text').text;
 
   return {
-    json: JSON.parse(text),
+    json: JSON.parse(schema ? text : text.replace(/^[^{]*/, '').replace(/[^}]*$/, '')),   // no schema: the object, without fences or prose
     served: res.model || m,   // what answered, not what was asked for
     model: m,
     usage: {

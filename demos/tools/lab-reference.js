@@ -1,0 +1,297 @@
+#!/usr/bin/env node
+/* =====================================================================
+ *  lab-reference.js: docs/LabSpec.md and lab/gen/library.json, from the
+ *  lab library's own self-descriptions, so the reference a model writes a
+ *  bench lab from cannot drift from the code that runs it.
+ *
+ *  Run:  node tools/lab-reference.js               (starts its own dev server)
+ *        node tools/lab-reference.js --port 8993   (one already running)
+ *        node tools/lab-reference.js --check       exit 1 if either file is stale
+ *
+ *  Builds every catalog prop the way lab/spec.js does (makerOf) in a headless
+ *  page and reads what it can do: capabilities (verbs.js can), anchors, v2
+ *  describe(), capacity. Verbs from verbs.js VERB_INFO, their defaults from
+ *  each function's own signature and their stages from a sample build; the
+ *  generated spec's fields from lab/gen/schema.js; behaviours, substances and
+ *  rules from their tables. The only prose here is the short frame around
+ *  them. library.json is what tools/check-lab-spec.js validates against.
+ *
+ *  Needs Playwright (the main checkout's node_modules: NODE_PATH) and network
+ *  for three.js, so an agent runs it with the Bash sandbox off.
+ * ===================================================================== */
+const fs = require('fs');
+const path = require('path');
+const net = require('net');
+const { spawn } = require('child_process');
+
+const DEMOS = path.join(__dirname, '..');
+const OUT_MD = path.join(DEMOS, 'docs', 'LabSpec.md');
+const OUT_LIB = path.join(DEMOS, 'lab', 'gen', 'library.json');
+const argv = process.argv.slice(2);
+const opt = (k) => { const i = argv.indexOf(k); return i < 0 ? null : argv[i + 1]; };
+const CHECK = argv.includes('--check');
+
+const freePort = () => new Promise((res) => { const s = net.createServer(); s.listen(0, () => { const p = s.address().port; s.close(() => res(p)); }); });
+
+async function serve() {
+  const given = opt('--port');
+  if (given) return { port: Number(given), stop: () => {} };
+  const port = await freePort();
+  const child = spawn(process.execPath, [path.join(__dirname, 'dev-server.js'), String(port)], { stdio: 'ignore' });
+  for (let i = 0; i < 50; i++) {
+    const up = await new Promise((res) => { const c = net.connect(port, '127.0.0.1', () => { c.end(); res(true); }); c.on('error', () => res(false)); });
+    if (up) break;
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  return { port, stop: () => child.kill() };
+}
+
+/** Everything the page knows: built in props.html, where VIEWER.mat exists. */
+async function harvest(port) {
+  const { launch, openPage } = require('./shot.js');
+  const browser = await launch();
+  const errors = [];
+  try {
+    const { page } = await openPage(browser, 'lab/props.html', { port, dpr: 0.5, log: (m) => errors.push(m) });
+    return await page.evaluate(async () => {
+      const THREE = await import('three');
+      const { PROPS } = await import('./props/catalog.js');
+      const V = await import('./verbs.js');
+      const { VOCAB, makerOf } = await import('./spec.js');
+      const { BEHAVIOURS } = await import('./props/behaviours.js');
+      const { SUBSTANCES } = await import('./substances.js');
+      const { RULES } = await import('./rules.js');
+      const mat = window.VIEWER.mat;
+      const CAPS = ['pours', 'liquid', 'volume', 'bulb', 'opens', 'pipette', 'clips'];
+      const props = {}, skipped = [], built = {};
+      for (const it of PROPS) {
+        let p;
+        try { p = makerOf(it.key)(mat, {}); } catch (e) { skipped.push(`${it.key}: ${e.message}`); continue; }
+        if (!p || !p.group) { skipped.push(`${it.key}: no group`); continue; }
+        built[it.key] = p;
+        const d = p.describe ? p.describe() : null;
+        const caps = [...new Set([...CAPS.filter((c) => V.can(p, c)), ...(d ? d.caps : [])])];
+        let capacity = typeof p.capacity === 'number' ? p.capacity : null;
+        if (capacity == null && p.liquid && p.liquid.volumeAt && p.liquid.max) { const v = p.liquid.volumeAt(p.liquid.max); if (v > 0) capacity = Math.round(v); }
+        const maker = (it.call.match(/^make(\w+)\(mat(,?)/) || []);
+        props[it.key] = {
+          name: it.name, group: it.group, desc: it.desc || '', variant: !!maker[2] && maker[1].toLowerCase() !== it.key.toLowerCase(),
+          caps, anchors: Object.keys(p.anchors || {}),
+          container: !!(p.state && p.state.contents), capacity,
+          ...(d ? { behaviours: d.behaviours, state: Object.keys(d.state), clips: Object.fromEntries(Object.entries(d.clips).map(([k, c]) => [k, { stages: Object.keys(c.stages || {}), ...(c.opts ? { opts: c.opts } : {}) }])) } : { clips: {} }),
+        };
+      }
+      // each verb's stages, from one sample build on props that can take it
+      const find = (...need) => Object.values(built).find((p) => need.every((c) => V.can(p, c)));
+      const any = built.tube || Object.values(built)[0], o = new THREE.Vector3();
+      const samples = {
+        pour: () => V.pour(find('pours', 'volume'), find('volume'), { mL: 5, levels: false }),
+        move: () => V.move(any, o), spin: () => V.spin(any), transfer: () => V.transfer(find('volume'), find('volume'), { mL: 1, levels: false }),
+        attach: () => V.attach(any, built.skewer || any), release: () => V.release(any), lid: () => V.lid(find('opens')),
+        stir: () => V.stir(built.rod || any, { at: o }), dip: () => V.dip(any, { at: o }), discard: () => V.discard(any, { over: o, floor: o }),
+        lapse: () => V.lapse(0), play: () => null,
+      };
+      const verbs = {};
+      for (const name of VOCAB.verbs) {
+        let stages = null;
+        try { const v = samples[name] && samples[name](); if (v && v.stages) stages = Object.keys(v.stages); } catch { /* listed without stages */ }
+        verbs[name] = { ...V.VERB_INFO[name], stages, src: V[name] ? V[name].toString().slice(0, 1500) : '' };
+      }
+      const rules = Object.fromEntries(Object.entries(RULES).map(([k, r]) => [k, {
+        needs: r.needs || null, makes: r.makes || null, on: r.on || null, secs: r.secs || null, waits: r.waits || null,
+        conditions: r.conditions ? Object.keys(r.conditions) : null, why: r.why || null,
+      }]));
+      return { props, skipped, verbs, vocab: VOCAB, behaviours: BEHAVIOURS, substances: SUBSTANCES, rules };
+    });
+  } finally {
+    await browser.close();
+    if (errors.length) console.error(errors.join('\n'));
+  }
+}
+
+/** The defaults in a function's destructured options: "{ mL = null, arc = 4 } = {}" → { mL: 'null', arc: '4' }. */
+function defaultsOf(src) {
+  const open = src.indexOf('{', src.indexOf('('));
+  if (open < 0) return {};
+  let depth = 0, end = open;
+  for (let i = open; i < src.length; i++) {
+    const c = src[i];
+    if ('{[('.includes(c)) depth++;
+    else if ('}])'.includes(c) && --depth === 0) { end = i; break; }
+  }
+  const body = src.slice(open + 1, end), out = {};
+  let d = 0, cur = '';
+  const parts = [];
+  for (const c of body) { if ('{[('.includes(c)) d++; if ('}])'.includes(c)) d--; if (c === ',' && d === 0) { parts.push(cur); cur = ''; } else cur += c; }
+  parts.push(cur);
+  for (const p of parts) { const m = p.trim().match(/^(\w+)\s*=\s*([^]*)$/); if (m) out[m[1]] = m[2].trim(); }
+  return out;
+}
+
+const firstSentence = (s, max = 150) => {
+  const m = String(s).match(/^[^]*?[.!?](?=\s|$)/);
+  let t = (m ? m[0] : String(s)).trim();
+  if (t.length > max) t = t.slice(0, max - 1).replace(/\s+\S*$/, '') + '…';
+  return t;
+};
+const pad = (s) => (s ? ` ${s}` : '');
+/** JSON two levels deep, each value below that on one line. */
+const compact = (x) => '{\n' + Object.entries(x).map(([k, v]) => (v && typeof v === 'object'
+  ? ` "${k}": {\n${Object.entries(v).map(([k2, v2]) => `  "${k2}": ${JSON.stringify(v2)}`).join(',\n')}\n }`
+  : ` "${k}": ${JSON.stringify(v)}`)).join(',\n') + '\n}';
+
+function render(H, schema) {
+  const { FIELDS, DENIED, POINT, TEXT } = schema;
+  const L = [];
+  const add = (...xs) => L.push(...xs);
+
+  add('<!-- KIND: reference, generated by tools/lab-reference.js from the lab library; do not edit by hand. The whole of what a model is handed to write a bench lab as JSON (tools/gen-lab.js). Load when working on generated labs, the lab schema or gen-lab.js. -->', '');
+  add('# Writing a bench lab', '');
+  add('A bench lab is a 3D lab bench a student works through step by step: props on a bench, and a procedure of acts (pour, move, play a prop\'s clip) with real amounts. You write it as data, a fixed page runs it. In **Hands-on** the student clicks the prop each step names; **Watch** plays the steps itself, captioned. Prop state (what each container holds, what has formed) follows from the acts and the reaction rules below, so you never state the chemistry, only the procedure.', '');
+  add('## The reply', '');
+  add('One JSON object: `{ "title": "...", "spec": {...}, "text": {...} }`. `spec` is the bench and the procedure; `text` is every word the student reads, keyed by the spec\'s ids. Nothing else: no code, no comments.', '');
+  add('```json', compact({
+    title: '<lab name>',
+    spec: {
+      theme: 'teal',
+      props: [{ id: 'flask', prop: '<catalog key>', at: [-10, 0, 0], contents: { '<substance>': 100 } }, { id: 'tube', prop: '<catalog key>', at: [10, 0, 0] }],
+      steps: [{ id: 'add', acts: [{ id: 'pourIn', verb: 'pour', args: { obj: 'flask', into: 'tube', mL: 10 } }] }],
+      phases: [{ key: 'setup', steps: ['add'] }],
+    },
+    text: {
+      title: '<lab name>',
+      intro: { kicker: 'Interactive 3D lab', title: '<a question, with <em>one word</em> stressed>', body: '<two sentences>' },
+      phases: { setup: { title: '<group title>', desc: '<a few words>' } },
+      steps: { add: { title: '<step title>', short: '<one word>', action: '<verb phrase>', hint: 'Click the <b>flask</b> to ...', detail: '<the procedure, real amounts>', captions: { pourIn: 'Slowly pour 10 mL into the tube' } } },
+      objects: { flask: { name: '<hover name>', short: '<marker label>', desc: '<what it is for>' }, tube: { name: '...', desc: '...' } },
+      why: [{ lab: '<the science of this phase>' }],
+      complete: { hint: '<b>Done.</b> ...', caption: '<last Watch caption>', toast: '<short>' },
+    },
+  }), '```', '');
+
+  add('## Rules', '');
+  add('- **No timing.** Every act takes its verb\'s or clip\'s own seconds; Watch, the camera and captions are derived. Never write durations, start times or clock numbers. A wait the protocol needs (a minute of mixing, five minutes for a precipitate) is a `lapse` act on the container, and the rules size it.');
+  add('- **Real units.** Positions in cm on the bench (y up, the bench top at y = 0; x left to right, about -40 to 40; z toward the camera, about -20 to 20). Amounts in mL (µg for a solute). Rotations in degrees.');
+  add('- **One caption per step at least**, in `text.steps.<id>.captions`, keyed by the act it starts with: `"actId"` from the act\'s start, `"actId.stage"` from a stage of its verb (the stages are listed below). Captions are instructions in words a student would follow at the bench, with technique words (gently, slowly, down the side); `{ "text", "note" }` adds a smaller second line.');
+  add('- **Layout can be rough.** Space props 6 to 15 cm apart along x, the first step\'s props on the left. The student moves them later.');
+  add('- **Every step\'s first act names the prop the student clicks**, and that prop needs an entry in `text.objects`.');
+  add('- **Only what is listed exists**: catalog keys, verbs, substances, anchors, clips. A substance with no rule that uses it is coloured liquid and nothing more. When the request needs a reagent or a reaction the library lacks, still write the lab it asks for: the prop that would hold the reagent (its catalog name or label says what it is) with `water` as contents, and captions that say what the student would see.', '');
+
+  add('## spec', '');
+  for (const [k, v] of Object.entries(FIELDS)) add(`- \`${k}\`: ${v}`);
+  add('', POINT + '.', '');
+  add(`Not allowed (the page derives them, or they need code): ${[...Object.keys(DENIED.spec), ...Object.keys(DENIED.step).map((k) => 'step.' + k), ...Object.keys(DENIED.act).map((k) => 'act.' + k)].map((k) => '`' + k + '`').join(', ')}.`, '');
+
+  add('## text', '');
+  for (const [k, v] of Object.entries(TEXT)) add(`- \`${k}\`: ${v}`);
+  add('', 'Markup allowed in text: `<b>`, `<i>`, `<em>`, `<sup>`, `<sub>`.', '');
+
+  add('## Verbs', '');
+  add('An act is `{ "id", "verb", "args" }`. `id` is unique across the lab (letters, digits, _). `args` holds the roles and options below; `after` or `with` (an earlier act\'s id) start it after, or alongside, that act instead of after the one before it. Defaults are in brackets.', '');
+  for (const [name, v] of Object.entries(H.verbs)) {
+    const defs = defaultsOf(v.src);
+    const roles = Object.entries(v.roles || {}).map(([r, x]) => `\`${r}\` ${x.is}${x.needs ? ` (needs ${x.needs.join(', ')})` : ''}`).join('; ');
+    Object.assign(defs, (H.vocab.defaults || {})[name]);
+    const lit = (x) => x != null && /^(-?[\d.]+|true|false|'[^']*')$/.test(String(x));
+    const opts = Object.entries(v.opts || {}).map(([o, m]) => `\`${o}\`${lit(defs[o]) ? ` [${defs[o]}]` : ''}: ${m}`).join('; ');
+    add(`- **${name}**: ${v.does}. Roles: ${roles}.${opts ? ` Options: ${opts}.` : ''}${v.stages ? ` Stages: ${v.stages.join(', ')}.` : ''}`);
+  }
+  add('', 'Capabilities a role may need: `pours` (a spout or neck), `liquid` (holds liquid), `volume` (measured in mL), `opens` (a cap or lid), `clips` (has clips). The catalog lists each prop\'s.', '');
+
+  add('## Behaviours', '', 'What a v2 prop is made of, and what each brings.', '');
+  for (const [k, b] of Object.entries(H.behaviours)) {
+    const clips = b.clips ? ` Clips: ${Object.entries(b.clips).map(([c, m]) => `${c} (${m})`).join(', ')}.` : '';
+    const state = b.state ? ` State: ${Object.entries(b.state).map(([s, m]) => `${s} (${m})`).join(', ')}.` : '';
+    add(`- **${k}**: ${b.does}.${state}${clips}`);
+  }
+  add('');
+
+  add('## Substances', '', 'What `contents` may hold. Liquids of one blend group mix into one layer; groups stack by density; a solid is held back by a filter.', '');
+  for (const [k, s] of Object.entries(H.substances)) {
+    const bits = [s.phase, s.unit ? `in ${s.unit}` : null, s.density ? `${s.density} g/mL` : null, s.blend ? `blend ${s.blend}` : null, s.filterable ? 'passes a filter' : 'held by a filter', s.has ? `has ${s.has.join(', ')}` : null, s.lyses ? `lyses into ${s.lyses}` : null].filter(Boolean);
+    add(`- \`${k}\`: ${s.name}; ${bits.join(', ')}`);
+  }
+  add('');
+
+  add('## Reaction rules', '', 'They run by themselves in any container whose contents meet their needs. Seconds are real time; a `lapse` act covers them.', '');
+  for (const [k, r] of Object.entries(H.rules)) {
+    const when = r.on ? `when the container gets ${r.on.join(' or ')}` : r.secs ? `over ${r.secs >= 60 ? `${r.secs / 60} min` : `${r.secs} s`}` : '';
+    add(`- **${k}**: needs ${r.needs || '(undescribed)'}${r.conditions ? ` and ${r.conditions.join(', ')}` : ''}; makes ${r.makes || '(undescribed)'}; ${when}${r.waits ? `, after ${r.waits} finishes` : ''}. ${r.why ? r.why[0].toUpperCase() + r.why.slice(1) + '.' : ''}`);
+  }
+  add('');
+
+  add('## Catalog', '');
+  add('Every prop, `key`: name. What it is. Tags: `[holds N mL]` a container whose `contents` you set and that rules run in; `[N mL]` measured liquid without contents; `pours`, `opens`, `clips: …`; `@` its anchors (for points and seat). A prop without `[holds]` takes no `contents`.', '');
+  const byGroup = {};
+  for (const [k, p] of Object.entries(H.props)) (byGroup[p.group] = byGroup[p.group] || []).push([k, p]);
+  for (const [g, list] of Object.entries(byGroup)) {
+    add(`### ${g}`, '');
+    for (const [k, p] of list) {
+      const tags = [];
+      const ml = p.capacity ? ` ${p.capacity >= 10 ? Math.round(p.capacity) : Math.round(p.capacity * 10) / 10} mL` : '';
+      if (p.container) tags.push(`[holds${ml}]`);
+      else if (p.caps.includes('volume') && p.capacity) tags.push(`[${ml.trim()}]`);
+      for (const c of ['pours', 'opens']) if (p.caps.includes(c)) tags.push(c);
+      if (Object.keys(p.clips).length) tags.push(`clips: ${Object.keys(p.clips).join(', ')}`);
+      if (p.anchors.length) tags.push('@' + p.anchors.join(','));
+      add(`- \`${k}\`: ${p.name}.${p.variant ? '' : pad(firstSentence(p.desc))}${pad(tags.join(' '))}`);
+    }
+    add('');
+  }
+
+  add('## v2 props in full', '', 'The props whose state the acts drive: their behaviours, state and clips. A clip\'s stages name `actId.stage` captions on a `play` act; a clip whose only stage is its own name has none listed.', '');
+  const same = new Map();
+  for (const [k, p] of Object.entries(H.props)) {
+    if (!p.behaviours) continue;
+    const clips = Object.entries(p.clips).map(([c, x]) => `${c}${x.stages.length && x.stages.join() !== c ? ` (stages ${x.stages.join(', ')})` : ''}${x.opts ? ` ${JSON.stringify(x.opts)}` : ''}`).join('; ');
+    const line = `${p.behaviours.join(', ')}. State: ${p.state.join(', ')}.${clips ? ` Clips: ${clips}.` : ''}`;
+    same.set(line, [...(same.get(line) || []), k]);
+  }
+  for (const [line, keys] of same) add(`- ${keys.map((k) => '`' + k + '`').join(', ')}: ${line}`);
+  add('');
+  return L.join('\n');
+}
+
+/** The slice of the harvest the validator reads. */
+function library(H) {
+  return {
+    props: Object.fromEntries(Object.entries(H.props).map(([k, p]) => [k, { name: p.name, caps: p.caps, anchors: p.anchors, clips: p.clips, container: p.container, capacity: p.capacity }])),
+    verbs: Object.fromEntries(Object.entries(H.verbs).map(([k, v]) => [k, { roles: v.roles, opts: v.opts, stages: v.stages }])),
+    substances: Object.fromEntries(Object.entries(H.substances).map(([k, s]) => [k, { name: s.name, phase: s.phase }])),
+    rules: Object.keys(H.rules),
+  };
+}
+
+/** VERB_INFO's roles against how spec.js reads an act: a role list that drifted fails here. */
+function assertRoles(H) {
+  const bad = [];
+  for (const [name, v] of Object.entries(H.verbs)) {
+    if (!v.roles) { bad.push(`${name}: no VERB_INFO entry in verbs.js`); continue; }
+    const want = H.vocab.roles[name] || ['obj'];
+    const have = Object.keys(v.roles);
+    if (want.some((r) => !have.includes(r))) bad.push(`${name}: spec.js reads ${want.join(', ')}, VERB_INFO says ${have.join(', ')}`);
+  }
+  if (bad.length) throw new Error('verbs.js VERB_INFO is out of step with spec.js:\n  ' + bad.join('\n  '));
+}
+
+(async () => {
+  const schema = await import('data:text/javascript,' + encodeURIComponent(fs.readFileSync(path.join(DEMOS, 'lab/gen/schema.js'), 'utf8')));
+  const srv = await serve();
+  let H;
+  try { H = await harvest(srv.port); } finally { srv.stop(); }
+  assertRoles(H);
+  const md = render(H, schema);
+  const lib = JSON.stringify(library(H), null, 1) + '\n';
+  if (CHECK) {
+    const stale = [[OUT_MD, md], [OUT_LIB, lib]].filter(([f, s]) => !fs.existsSync(f) || fs.readFileSync(f, 'utf8') !== s).map(([f]) => path.relative(DEMOS, f));
+    if (stale.length) { console.log(`stale: ${stale.join(', ')}; run node tools/lab-reference.js`); process.exit(1); }
+    console.log('LabSpec.md and library.json are current');
+    return;
+  }
+  fs.mkdirSync(path.dirname(OUT_LIB), { recursive: true });
+  fs.writeFileSync(OUT_MD, md);
+  fs.writeFileSync(OUT_LIB, lib);
+  const n = Object.keys(H.props).length;
+  console.log(`${path.relative(DEMOS, OUT_MD)}: ${md.length} chars, ~${Math.round(md.length / 3.8)} tokens; ${n} props, ${Object.keys(H.verbs).length} verbs, ${Object.keys(H.substances).length} substances, ${Object.keys(H.rules).length} rules`);
+  if (H.skipped.length) console.log(`not buildable by a spec, left out (${H.skipped.length}):\n  ${H.skipped.join('\n  ')}`);
+})().catch((e) => { console.error(e.message || e); process.exit(1); });

@@ -209,6 +209,8 @@ const TIMING = ['span', 'start', 'after', 'delay', 'len', 'with', 'times'];
 const POSES = ['to', 'home'];                 // option keys read as a point, turned by ry / rot
 const POINTS = ['at', 'over', 'floor'];       // option keys read as points
 const VECTORS = ['axis', 'swingAxis', 'clear'];
+/** How this file reads an act, for the generated reference (tools/lab-reference.js). */
+export const VOCAB = { verbs: Object.keys(VERBS), defaults: { pour: { open: true } }, roles: ROLES, loose: LOOSE, liquidRoles: LIQUID_ROLES, timing: TIMING, poses: POSES, points: POINTS, vectors: VECTORS };
 
 /* ---------- values ---------- */
 
@@ -224,13 +226,29 @@ function resolveOpts(o) {
   return o;
 }
 
-/** A catalog key, a lab.js maker without 'make', or a lab's own. */
-function makerOf(key, local) {
+/** A catalog key, a lab.js maker without 'make', or a lab's own. A catalog variant (a key that is
+ *  not its maker's own name: beaker1000, yeastjar, peroxide) is built with its call's arguments,
+ *  the spec's opts merged over the last of them, so the key means what the catalog says. */
+export function makerOf(key, local = {}) {
   if (local[key]) return local[key];
   const c = CATALOG.find((p) => p.key === key);
   const name = c ? (c.call.match(/^(make\w+)\(/) || [])[1] : 'make' + key[0].toUpperCase() + key.slice(1);
   if (!LAB[name]) throw new Error(`spec: no prop '${key}'`);
-  return LAB[name];
+  const args = c && name.slice(4).toLowerCase() !== key.toLowerCase() ? variantArgs(c.call, name) : null;
+  if (!args || !args.length) return LAB[name];
+  return (mat, opts = {}) => {
+    const last = args[args.length - 1];
+    const tail = last && typeof last === 'object' ? [{ ...last, ...opts }] : [last, opts];
+    return LAB[name](mat, ...args.slice(0, -1), ...tail);
+  };
+}
+/** "makeJar(mat, { ingredient: 'yeast' })" → [{ ingredient: 'yeast' }]; null for a call that
+ *  is not makeX(mat, literals). The catalog is library code, so its literals are evaluated. */
+function variantArgs(call, name) {
+  const m = call.match(new RegExp(`^${name}\\(mat(?:,\\s*([^]*))?\\)$`));
+  if (!m) return null;
+  if (!m[1]) return [];
+  try { return new Function('toLinear', `return [${m[1]}];`)(LAB.toLinear); } catch { return null; }
 }
 
 /* ---------- expressions ---------- */
@@ -1011,7 +1029,7 @@ export function runLab(spec, { local = {}, captions = new URLSearchParams(locati
           const r = B.named[i][name] || B.acts[name];
           if (!r) throw new Error(`spec: captions name no act '${name}'`);
           if (typeof v === 'string') list.push([r.t0, v]);
-          else for (const [stage, k] of Object.entries(v)) list.push([r.edge(stage)[0], k]);
+          else for (const [stage, k] of Object.entries(v)) list.push([stage === '*' ? r.t0 : r.edge(stage)[0], k]);   // '*': the act's start
         }
         list.sort((a, b) => a[0] - b[0]);
       }
@@ -1037,13 +1055,23 @@ export function runLab(spec, { local = {}, captions = new URLSearchParams(locati
     if (d.view) s.view = d.view; else Object.defineProperty(s, 'view', { get: () => derivedView(i), enumerable: true });
     /* A caption, in order: a t-keyed list, act and stage keys, the step's one caption, and where
        none is written (or its key has no text) the default generated from the acts (captions.js). */
-    const caps = authored ? d.captions ?? d.caption : null;
+    /* None written: the text's captions keyed by this step's act names, 'act' from its start and
+       'act.stage' from that stage of its verb. */
+    const own = {};
+    for (const a of d.acts || []) {
+      if (!a.name) continue;
+      const stages = Object.keys(C).filter((k) => k.startsWith(a.name + '.')).map((k) => [k.slice(a.name.length + 1), k]);
+      if (stages.length) own[a.name] = Object.fromEntries(C[a.name] !== undefined ? [['*', a.name], ...stages] : stages);
+      else if (C[a.name] !== undefined) own[a.name] = a.name;
+    }
+    const caps = authored ? d.captions ?? d.caption ?? (Object.keys(own).length ? own : undefined) : null;
     const fallback = () => generatedAt(i);
     if (Array.isArray(caps)) { const list = caps.map(([t, k]) => [t, C[k]]); s.caption = list.every(([, c]) => c !== undefined) ? () => cueAt(list, S.t) : () => cueAt(list, S.t) ?? fallback(); }
     else if (caps && typeof caps === 'object') { const cues = actCues(caps, i); s.caption = () => cueAt(cues().map(([t, k]) => [t, C[k]]), S.t) ?? fallback(); }
     else if (caps && C[caps] !== undefined) s.caption = C[caps];
     else s.caption = fallback;
-    if (d.why === false) s.noWhy = true; else s.why = T.why[d.why ?? beat].lab;
+    const why = T.why && T.why[d.why ?? beat];
+    if (d.why === false || !why) s.noWhy = true; else s.why = why.lab;
     const times = (d.acts || []).find((a) => a.times);
     const clicks = d.clicks || (times && !d.run ? Array.from({ length: times.times }, (_, k) => k) : null);
     if (clicks) {
@@ -1081,18 +1109,18 @@ export function runLab(spec, { local = {}, captions = new URLSearchParams(locati
   let firstEnter = true;
   lesson = createLesson({
     zoom,
-    levelWhy: (k, s) => (s && s.noWhy ? null : T.why[s ? s.beat : lastBeat][k]),
+    levelWhy: (k, s) => (s && s.noWhy ? null : T.why?.[s ? s.beat : lastBeat]?.[k]),
     steps: STEPS,
     phases: PHASES,
     rebuild,
     panel: $('#stepsPanel'),
-    completeHint: T.complete.hint,
-    completeWhy: T.why[lastBeat].lab,
-    completeCaption: authored ? T.complete.caption : () => defaults().complete,
+    completeHint: T.complete?.hint,
+    completeWhy: T.why?.[lastBeat]?.lab,
+    completeCaption: authored && T.complete?.caption ? T.complete.caption : () => defaults().complete,
     onEnter: (step) => {
       requestAnimationFrame(() => stage.resize());   // the card's new height changes the free area
       zoom?.onStep();
-      if (!step) { const c = spec.complete || {}; if (c.view) stage.focus(c.view, c.dur); toast(T.complete.toast, { icon: c.icon }); return; }
+      if (!step) { const c = spec.complete || {}; if (c.view) stage.focus(c.view, c.dur); if (T.complete?.toast) toast(T.complete.toast, { icon: c.icon }); return; }
       if (firstEnter) { firstEnter = false; intro.started.then(() => stage.focus(step.view, 2.2)); return; }   // the opening move, after Start
       stage.focus(step.view);
     },

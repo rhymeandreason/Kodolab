@@ -235,9 +235,10 @@ async function ask({ system, context, messages, schema, max, thinking, model }) 
     ...(heavy ? { thinkingConfig: { thinkingLevel: heavy } }
        : think ? { thinkingConfig: think } : {}),
     responseMimeType: 'application/json',
-    ...(LOOSE(m) ? {} : { responseJsonSchema: forGemini(schema) }),
+    // no schema: JSON mode alone, for a reply whose maps a schema cannot say (the caller validates)
+    ...(LOOSE(m) || !schema ? {} : { responseJsonSchema: forGemini(schema) }),
   };
-  if (LOOSE(m)) system = `${system}\n\nReply with one JSON object matching this JSON Schema:\n${JSON.stringify(forGemini(schema))}`;
+  if (LOOSE(m) && schema) system = `${system}\n\nReply with one JSON object matching this JSON Schema:\n${JSON.stringify(forGemini(schema))}`;
 
   const handle = await cacheFor(system, m);
   if (handle) config.cachedContent = handle;   // holds the system instruction

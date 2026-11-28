@@ -1,0 +1,177 @@
+{
+ "theme": "rose",
+ "props": [
+  {
+   "id": "rack",
+   "prop": "rack",
+   "at": [
+    -4,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "rxn_tube",
+   "prop": "tube",
+   "at": [
+    -4,
+    0,
+    0
+   ],
+   "seat": "rack.hole0"
+  },
+  {
+   "id": "h2o2_bottle",
+   "prop": "peroxide",
+   "at": [
+    -18,
+    0,
+    4
+   ],
+   "contents": {
+    "water": 200
+   }
+  },
+  {
+   "id": "yeast_jar",
+   "prop": "yeastjar",
+   "at": [
+    10,
+    0,
+    2
+   ]
+  },
+  {
+   "id": "scoop",
+   "prop": "scoop",
+   "at": [
+    18,
+    0,
+    5
+   ],
+   "ry": -30
+  },
+  {
+   "id": "ruler",
+   "prop": "ruler",
+   "at": [
+    12,
+    0,
+    -10
+   ],
+   "ry": 90
+  }
+ ],
+ "steps": [
+  {
+   "id": "add_peroxide",
+   "acts": [
+    {
+     "id": "pour_h2o2",
+     "verb": "pour",
+     "args": {
+      "obj": "h2o2_bottle",
+      "into": "rxn_tube",
+      "mL": 10
+     }
+    }
+   ]
+  },
+  {
+   "id": "add_yeast",
+   "acts": [
+    {
+     "id": "dip_scoop",
+     "verb": "dip",
+     "args": {
+      "obj": "scoop",
+      "at": "yeast_jar.powder"
+     }
+    },
+    {
+     "id": "move_scoop",
+     "verb": "move",
+     "args": {
+      "obj": "scoop",
+      "to": "rxn_tube.mouth",
+      "arc": 6
+     }
+    },
+    {
+     "id": "tap_scoop",
+     "verb": "spin",
+     "args": {
+      "obj": "scoop",
+      "turns": 1,
+      "axis": [
+       0,
+       0,
+       1
+      ]
+     }
+    },
+    {
+     "id": "return_scoop",
+     "verb": "move",
+     "args": {
+      "obj": "scoop",
+      "to": [
+       18,
+       0,
+       5
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "observe_reaction",
+   "acts": [
+    {
+     "id": "reaction_wait",
+     "verb": "lapse",
+     "args": {
+      "obj": "rxn_tube"
+     }
+    }
+   ]
+  },
+  {
+   "id": "measure_foam",
+   "acts": [
+    {
+     "id": "bring_ruler",
+     "verb": "move",
+     "args": {
+      "obj": "ruler",
+      "to": {
+       "at": "rxn_tube",
+       "add": [
+        3.5,
+        0,
+        0
+       ]
+      },
+      "arc": 4
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "setup",
+   "steps": [
+    "add_peroxide",
+    "add_yeast"
+   ]
+  },
+  {
+   "key": "measure",
+   "steps": [
+    "observe_reaction",
+    "measure_foam"
+   ]
+  }
+ ]
+}

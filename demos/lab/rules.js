@@ -28,7 +28,9 @@
  *                            container, the props it holds, a prop showing it (spec `of`); only keys
  *                            the prop already has
  *   particles                { appear(k), spread(k) }: how the solids it makes show as pieces
- *   why                      the science */
+ *   why                      the science
+ *   needs, makes             what it takes and what it gives, in words: the generated reference
+ *                            (tools/lab-reference.js) prints them for the model writing a spec */
 import { SUBSTANCES, substance, layers, has } from './substances.js';
 
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -98,6 +100,7 @@ export function foam(secs, agitations) {
 
 export const RULES = {
   mash: {
+    needs: 'a prop that becomes contents (a strawberry) in the container, then the container squished (play squish)', makes: 'the prop\'s contents (pulp and juice)',
     on: ['squish'],
     inputs: (c, held) => held.some((p) => p.becomes),
     product: (c, u, held) => {
@@ -110,12 +113,14 @@ export const RULES = {
     why: 'squeezing tears the fruit\'s flesh apart: juice runs once it splits, and what is left is pulp, cells broken loose but with their membranes, and the DNA inside them, still whole',
   },
   lysis: {
+    needs: 'detergent and salt (buffer) with pulp that holds DNA', makes: 'dissolved DNA, and the pulp lysed',
     inputs: (c) => has(c, 'detergent') && has(c, 'salt') && dnaIn(c) > 0,
     secs: 60,
     product: lysed,
     why: 'detergent dissolves the lipid membranes of the cells and their nuclei, freeing the DNA into the buffer; mixing for about a minute is the protocol',
   },
   precipitate: {
+    needs: 'a salty aqueous layer holding dissolved DNA, with alcohol layered on top (poured gently, not mixed)', makes: 'DNA fibres where the layers meet, shown by a prop whose of names the container',
     inputs: precipitates,
     waits: 'lysis',
     secs: 300,
@@ -124,6 +129,7 @@ export const RULES = {
     why: "Na⁺ shields the phosphate backbone's negative charges; alcohol lowers the solvent's dielectric constant, so the shielded strands aggregate where alcohol meets the filtrate. Strands show within a minute; most has gathered in about five",
   },
   lather: {
+    needs: 'detergent, then liquid poured in or the container squished', makes: 'foam on a container that shows it, which drains when agitation stops',
     on: ['pour-in', 'squish'],
     inputs: (c) => has(c, 'detergent'),
     progress: (time) => foam(time.at, time.events),
@@ -132,6 +138,7 @@ export const RULES = {
     why: 'detergent lowers surface tension, so agitation traps air as bubbles; a head takes a moment to build, and with nothing stirring it the bubbles drain and pop within seconds',
   },
   dpip: {
+    needs: 'DPIP solution and a chloroplast suspension in one container, lit', makes: 'reduced (colourless) DPIP',
     inputs: (c) => (c.dpip || 0) > 0 && has(c, 'electron-transport'),
     conditions: { lit: (v) => !!v },
     secs: 1200,
