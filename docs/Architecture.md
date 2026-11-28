@@ -147,11 +147,17 @@ One prop is a clip or a reaction; between props is a verb. A `play` verb wraps a
 
 **Props describe themselves.** Each declares its behaviours, state, clips and anchors as data. From that one declaration come the lab section of `Components.md`, the spec's schema (prop keys, verbs, clips as enums) and the student's inspector.
 
-**The spec is plain JSON, checked by a schema.** No functions; formulas stay strings. Gemini's structured output is held to the schema, and a validator catches what a schema cannot (pour from a prop with no spout, mL over capacity) with an error Builder can feed back once.
+**The spec is plain JSON, checked by a validator.** No functions. A generated lab is one `{ title, spec, text }` object run by a fixed page (`lab/gen/run.html`), so the model writes no JS. Gemini held to a response schema with free-form objects returned `{}`, so the reply is plain JSON mode and `lab/gen/schema.js` checks it: unknown keys, props, verbs, roles, capabilities, the mL ledger, and every clock field refused, with errors fed back for one retry. Acts are `{ id, verb, args }` with unique ids, and rotations are degrees (AdvancedLabs §1).
+
+**Containment is parenting.** A prop set on or in another becomes its scene-graph child, so hover lifts the stack and a move re-parents. `holds(box, p, t)` reads the parent a move or `release` left, and the balance weighs what rests on its pan. The highlight ring derives from support (flat on a solid, else a vertical halo); `anchors.mouth` is the default pour aim.
+
+**Rules are data.** `RULES` in `lab/rules.js` is run by a generic reactor; `spec.js` names no rule. Each rule carries `needs` and `makes` in words for the reference. Six so far: mash, lysis, precipitate, lather, DPIP, osmosis.
+
+**Measuring.** A scale tool is `align`ed (it moves to the object, zero at the object's reference point, along its axis); an instrument is only `read` (the camera frames its display, the value is its state); `record` writes the reading into a data table panel whose derived columns (percent change) are computed. `scoop` moves powder.
 
 **Student edits are an override layer** over the generated spec, like prefab overrides, so regenerating keeps their placements and views.
 
-**Golden snapshots.** The parity sweep the agents built (every prop's pose, levels and captions across t, diffed against a baseline) moves into `tools/` as a standing check.
+**Golden snapshots.** `tools/snapshot.js`: record, diff, compare against a baseline server, replay every lab. Every library change is checked against all 13 labs.
 
 **Skipped on purpose**: rigid-body physics (poses are scripted and scrubbable), animation state machines and blend trees (clips and reactions cover a lab), a full entity-component-system rewrite (behaviours get the benefit), LOD and networking. Events stay setters of progress.
 
@@ -163,16 +169,18 @@ One prop is a clip or a reaction; between props is a verb. A `play` verb wraps a
 
 3. ~~Capabilities and verbs.~~ Done (§4): every bench lab acts through `verbs.js`. ~~Strawberry as data.~~ Done: `strawberry/lab-spec.js` run by `lab/spec.js` (props in real mL, acts that time themselves, effects owned by the verbs, levels as scenes bound to state). What it could not say is the gap list in `lab/spec.js`'s header, and §8.
 
-4. **Props v2 contract** (§8): behaviours, prop state replayed per pose, clips and `play`, reactions, substances and contents-driven looks, self-description, the seconds clock. `AddingAProp.md`, `spec.js`, `verbs.js`. Golden snapshots into `tools/` alongside.
+4. ~~Props v2 contract~~ Done (§8): behaviours, prop state replayed per pose, clips and `play`, substances, self-description, the seconds clock, `tools/snapshot.js`.
 
-5. **Strawberry's props on v2**: bag (squish, seal, inflates, contents), berry (becomes pulp and juice), bottle (open clip, played by pour), DNA (precipitate by rule, wound by spin). First reaction rules: mashing, ethanol precipitation. The hand-tuned lab must still look the same.
+5. ~~Strawberry's props on v2~~ Done: bag, berry, bottle, DNA; mash, lysis, precipitate and lather as rules. Then parenting, the derived ring and `mouth`, and rules as data (§8).
 
-6. ~~Derived Watch and captions; the hand-tuned timings become overrides.~~ Done in `lab/spec.js`: a step with no `run` plays its acts at their own seconds, frames what they touch, takes clicks from `times`, captions from its acts and stages, and its time-lapse from a `lapse` act the rules size. Strawberry's typed timings are overrides and replay unchanged.
+6. ~~Derived Watch and captions; the hand-tuned timings become overrides.~~ Done in `lab/spec.js`: a step with no `run` plays its acts at their own seconds, frames what they touch, takes clicks from `times`, captions from its acts and stages, and its time-lapse from a `lapse` act the rules size. Strawberry's typed timings are overrides and replay unchanged. Default captions (`lab/captions.js`) fill any step without its own: right on actions and amounts, flat on technique.
 
-7. ~~`strawberry/simple-spec.js`: the same lab with no clock numbers, beside the reference.~~ Done: `strawberry/simple.html`, zero clock numbers. What looked wrong became defaults (a measured pour's lead, trail, fade and stream width, a soft source's tilt, a pour point that clears the rim, drips from a stem, the Watch rig and a lapse close-up). What is left is `lab/spec.js`'s gap list.
+7. ~~`strawberry/simple-spec.js`: the same lab with no clock numbers, beside the reference.~~ Done: `strawberry/simple.html`, zero clock numbers; `simple-captions.html` runs it on generated captions only.
 
-8. **The `lab` template and the real eval.** `lab` in `SHELLS` as a wrapper on `lesson-shell.js` (§6), the spec schema, the lab section of `Components.md` generated from prop descriptions. Gemini gets the doc and "make a strawberry DNA lab": time the turn, check it runs.
+8. **The generation eval.** Done: `docs/LabSpec.md`, generated by `tools/lab-reference.js` from the library's self-descriptions (about 15k tokens); `tools/gen-lab.js` (one call, validate, one retry, a cost line; `--from-file` installs a reply written elsewhere); strawberry as a JSON fixture. Gemini Flash wrote a catalase lab in 18.5 s for $0.027 that ran, but nothing reacted: no scoop, no catalase rule. In progress: the measuring verbs (§8), then osmosis in potato cores generated by Sonnet and by Gemini from the same reference, a lab nobody hand-tuned. Its kit is built: potato, cores, `bore`, `cut`, the balance weighing its load, solutions by molarity, the osmosis rule.
 
-9. **dpip on the spec**: a level live from prop state (`lit`), branching state (boiled), DPIP decolourising as the third reaction rule, overlapping pours. Then ecoli, for repeated steps.
+9. **Teaching words in generated captions**: a per-act `how` (gently, slowly) and a per-step `note`, words a model writes well; a cold prop and a buffer's ingredients as data.
 
-10. Later: the student editor as an override layer; modules alongside the bake work (§7); "component" to "scene" before `Components.md` grows.
+10. **The `lab` template** (§6) in `SHELLS`, with phase presets (AdvancedLabs), then dpip and ecoli on the spec, levels bound to prop state instead of the 0..6 clock.
+
+11. Later: the student editor as an override layer; modules alongside the bake work (§7); "component" to "scene" before `Components.md` grows.
