@@ -59,7 +59,7 @@ async function harvest(port) {
       const V = await import('./verbs.js');
       const { VOCAB, makerOf } = await import('./spec.js');
       const { BEHAVIOURS } = await import('./props/behaviours.js');
-      const { SUBSTANCES } = await import('./substances.js');
+      const { SUBSTANCES, SOLUTES } = await import('./substances.js');
       const { RULES } = await import('./rules.js');
       const mat = window.VIEWER.mat;
       const CAPS = ['pours', 'liquid', 'volume', 'bulb', 'opens', 'pipette', 'clips'];
@@ -101,7 +101,7 @@ async function harvest(port) {
         needs: r.needs || null, makes: r.makes || null, on: r.on || null, secs: r.secs || null, waits: r.waits || null,
         conditions: r.conditions ? Object.keys(r.conditions) : null, why: r.why || null,
       }]));
-      return { props, skipped, verbs, vocab: VOCAB, behaviours: BEHAVIOURS, substances: SUBSTANCES, rules };
+      return { props, skipped, verbs, vocab: VOCAB, behaviours: BEHAVIOURS, substances: SUBSTANCES, solutes: Object.fromEntries(Object.entries(SOLUTES).map(([k, v]) => [k, v.name])), rules };
     });
   } finally {
     await browser.close();
@@ -211,6 +211,7 @@ function render(H, schema) {
     const bits = [s.phase, s.unit ? `in ${s.unit}` : null, s.density ? `${s.density} g/mL` : null, s.blend ? `blend ${s.blend}` : null, s.filterable ? 'passes a filter' : 'held by a filter', s.has ? `has ${s.has.join(', ')}` : null, s.lyses ? `lyses into ${s.lyses}` : null].filter(Boolean);
     add(`- \`${k}\`: ${s.name}; ${bits.join(', ')}`);
   }
+  add(`- \`<solute>-<molarity>M\`: a clear aqueous solution at any concentration, e.g. \`sucrose-0.4M\`; solutes ${Object.keys(H.solutes).map((k) => `\`${k}\``).join(', ')}. \`water\` is distilled water.`);
   add('');
 
   add('## Reaction rules', '', 'They run by themselves in any container whose contents meet their needs. Seconds are real time; a `lapse` act covers them.', '');
@@ -258,6 +259,7 @@ function library(H) {
     props: Object.fromEntries(Object.entries(H.props).map(([k, p]) => [k, { name: p.name, caps: p.caps, anchors: p.anchors, clips: p.clips, container: p.container, capacity: p.capacity }])),
     verbs: Object.fromEntries(Object.entries(H.verbs).map(([k, v]) => [k, { roles: v.roles, opts: v.opts, stages: v.stages }])),
     substances: Object.fromEntries(Object.entries(H.substances).map(([k, s]) => [k, { name: s.name, phase: s.phase }])),
+    solutes: H.solutes,
     rules: Object.keys(H.rules),
   };
 }

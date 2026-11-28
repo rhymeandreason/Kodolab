@@ -4151,6 +4151,11 @@
    "phase": "liquid"
   }
  },
+ "solutes": {
+  "sucrose": "sucrose",
+  "glucose": "glucose",
+  "nacl": "NaCl"
+ },
  "rules": [
   "mash",
   "lysis",

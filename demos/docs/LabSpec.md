@@ -119,6 +119,7 @@ What `contents` may hold. Liquids of one blend group mix into one layer; groups 
 - `dpip-reduced`: DPIP solution, reduced; liquid, 1 g/mL, blend aqueous, passes a filter
 - `chloroplasts`: chloroplast suspension; liquid, 1.02 g/mL, blend aqueous, passes a filter, has electron-transport
 - `chloroplasts-boiled`: boiled chloroplast suspension; liquid, 1.02 g/mL, blend aqueous, passes a filter
+- `<solute>-<molarity>M`: a clear aqueous solution at any concentration, e.g. `sucrose-0.4M`; solutes `sucrose`, `glucose`, `nacl`. `water` is distilled water.
 
 ## Reaction rules
 

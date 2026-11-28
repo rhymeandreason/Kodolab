@@ -141,7 +141,7 @@ export function check(spec, text, lib) {
         if (info && !info.container) err(where, `contents: '${d.prop}' is not a container. Containers: props marked [holds]`);
         let mL = 0;
         for (const [s, v] of Object.entries(d.contents)) {
-          const sub = lib.substances[s];
+          const sub = substanceIn(lib, s);
           if (!sub) err(`${where}.contents`, `no substance '${s}'; substances: ${Object.keys(lib.substances).join(', ')}`);
           if (!(typeof v === 'number' && v >= 0)) err(`${where}.contents.${s}`, 'an amount is a number (mL; µg for a solute)');
           else if (sub && sub.phase !== 'solute') mL += v;
@@ -238,7 +238,7 @@ export function check(spec, text, lib) {
           const p = P[args[r]];
           if (p && p.info && !p.info.caps.includes('volume')) err(`${aw}.args.${r}`, `'${args[r]}' (${p.d.prop}) has no measured volume, so it cannot take a pour in mL`);
         }
-        if (args.substance != null && !lib.substances[args.substance]) err(`${aw}.args.substance`, `no substance '${args.substance}'`);
+        if (args.substance != null && !substanceIn(lib, args.substance)) err(`${aw}.args.substance`, `no substance '${args.substance}'`);
         // the ledger: a container poured from must hold something by then
         const has = src != null && ledger.has(src) ? ledger.get(src) : null;
         if (has != null && has <= 1e-6) err(aw, `pours from '${src}', which holds nothing at that point: give it contents, or fill it first`);
@@ -331,4 +331,11 @@ function near(word, keys) {
   };
   const best = keys.map((k) => [k, d(word.toLowerCase(), k.toLowerCase())]).sort((x, y) => x[1] - y[1])[0];
   return best && best[1] <= Math.max(2, word.length / 3) ? `; did you mean '${best[0]}'?` : '';
+}
+
+/** A substance the library knows: a listed one, or a '<solute>-<M>M' solution of a listed solute. */
+function substanceIn(lib, key) {
+  if (lib.substances[key]) return lib.substances[key];
+  const m = /^([a-z]+)-(\d*\.?\d+)M$/.exec(key);
+  return m && lib.solutes && lib.solutes[m[1]] ? { name: `${m[2]} M ${lib.solutes[m[1]]}`, phase: 'liquid' } : null;
 }
