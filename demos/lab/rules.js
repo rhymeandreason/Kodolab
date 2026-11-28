@@ -1,47 +1,40 @@
 /* Reaction rules: what happens in a container because of what is in it, so a spec says "pour
- * 17 mL of alcohol" and the precipitate follows. Each rule is inputs, conditions, a product and a
- * rate in real seconds (a spec's run durations, or a time-lapse's seconds, say how real seconds map
- * onto its clock). spec.js finds when each rule's inputs first meet and poses the product from
- * there; lab/check-lab.mjs asserts every rule. No THREE here.
+ * 17 mL of alcohol" and the precipitate follows. RULES is the table and the code: spec.js runs
+ * every entry through reactor() below and names none of them, and lab/check-lab.mjs asserts each.
+ * Adding a rule is an entry here plus its assertions there. No THREE here.
  *
- *   RULES.precipitate                        the table entry: what it needs, makes, how fast
- *   precipitates(contents)                   do the conditions hold
- *   precipitated(secs)                       0..1 of the dissolved DNA out of solution, secs after they met
- *   lyses(contents) · lysed(contents, secs)  what lysis has changed: pulp to debris, its DNA dissolved
- *   MASH · mashCurve(phase) · mashed(curve, u)   a transformation's product, 0..1, at clip progress u
- *   foam(secs, agitations)                   0..1 of a detergent's lather at real time secs */
+ *   RULES.lysis                         a rule (fields below)
+ *   reactor({ boxes, base, flows, ... })   runs the table over a bench's containers (spec.js, check-lab)
+ *   lysed(contents, k) · precipitates(contents) · mashed(curve, u) · foam(secs, agitations)
+ *                                       the pure pieces the entries are made of, exported for checks
+ *
+ * A RULE
+ *   inputs(contents, held)   true when the container's contents (as the rules before this one in the
+ *                            table have left them) and the props it holds (spec.js's holds()) can react
+ *   conditions               { name: (value) => bool }: lab or prop state that must hold too (lit,
+ *                            temperature). spec.js reads the name from the container's state, else
+ *                            the spec's `state` expressions
+ *   waits                    a rule earlier in the table that must finish in this container first
+ *   on                       ['squish', 'pour-in', ...]: a triggered rule, driven by those clips of
+ *                            the container or by liquid arriving in it. Without: continuous, running
+ *                            from the moment inputs and conditions first hold
+ *   secs                     a continuous rule's length in real seconds (spec.js's real(t))
+ *   progress(time)           0..1 at time = { secs: real s since onset, at: real s now, u: progress
+ *                            of the first trigger since onset, events: [[r0, r1]] trigger windows in
+ *                            real s }. Default: secs / this.secs, or u for a triggered rule
+ *   product(contents, k, held)   the change to contents at progress k, from contents before it.
+ *                            Once something it consumes is poured out, it stops where it was
+ *   state(k, { box })        prop state it sets: { box: {...}, held: {...}, of: {...} }, the
+ *                            container, the props it holds, a prop showing it (spec `of`); only keys
+ *                            the prop already has
+ *   particles                { appear(k), spread(k) }: how the solids it makes show as pieces
+ *   why                      the science */
 import { SUBSTANCES, substance, layers, has } from './substances.js';
 
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const smooth = (k) => { k = clamp(k); return k < 0.5 ? 4 * k * k * k : 1 - (2 - 2 * k) ** 3 / 2; };   // core/math.js's Ease.inOut
-
-export const RULES = {
-  mash: {
-    kind: 'transform',
-    needs: 'a prop with `becomes` inside a squeezable container',
-    when: "the container plays 'squish'",
-    makes: "the prop's contents (a berry: pulp and juice)",
-    rate: 'mechanical: across the squish clip, liquid running from a third of the way in, pieces from a quarter',
-  },
-  lysis: {
-    needs: ['a solid holding DNA (pulp)', 'detergent', 'salt'],
-    makes: 'dna (dissolved)',
-    secs: 60,
-    why: 'detergent dissolves the lipid membranes of the cells and their nuclei, freeing the DNA into the buffer; mixing for about a minute is the protocol',
-  },
-  precipitate: {
-    needs: ['dna dissolved in an aqueous layer', 'salt in that layer', 'an alcohol layer resting on it'],
-    makes: 'dna-fibres at the boundary',
-    secs: 300,
-    why: "Na⁺ shields the phosphate backbone's negative charges; alcohol lowers the solvent's dielectric constant, so the shielded strands aggregate where alcohol meets the filtrate. Strands show within a minute; most has gathered in about five",
-  },
-  lather: {
-    needs: ['detergent', 'agitation (liquid poured in, a squish)'],
-    makes: 'foam on the surface',
-    lag: 1.3, rise: 2, linger: 0.5, collapse: 1.8,
-    why: 'detergent lowers surface tension, so agitation traps air as bubbles; a head takes a moment to build, and with nothing stirring it the bubbles drain and pop within seconds',
-  },
-};
+const addTo = (c, moves, k = 1) => { for (const [s, v] of Object.entries(moves)) c[s] = (c[s] || 0) + v * k; };
+const AFTER = 1e-6;   // just past a flow's start, where its first drop has moved
 
 /* ---------- mash: a prop becomes contents ---------- */
 
@@ -53,22 +46,15 @@ export const mashed = ([a, b], u) => smooth((u - a) / (b - a));
 
 /* ---------- lysis ---------- */
 
-const dnaIn = (contents) => Object.entries(contents || {}).reduce((a, [k, v]) => a + v * (substance(k).dna || 0), 0);
+const dnaIn = (contents) => Object.entries(contents || {}).reduce((a, [k, v]) => a + (v > 0 ? v * (substance(k).dna || 0) : 0), 0);
 
-export const lyses = (contents) => has(contents, 'detergent') && has(contents, 'salt') && dnaIn(contents) > 0;
-
-/** What lysis has changed, secs after detergent, salt and the cells met (linear over the minute
- *  of mixing): each solid holding DNA turns into its `lyses` product, its DNA dissolved. */
-export function lysed(contents, secs) {
+/** At progress k: each solid holding DNA turned into its `lyses` product, its DNA dissolved. */
+export function lysed(contents, k) {
   const out = {};
-  if (!lyses(contents)) return out;
-  const f = clamp(secs / RULES.lysis.secs);
-  for (const [k, v] of Object.entries(contents)) {
-    const s = substance(k);
-    if (!s.dna || !(v > 0)) continue;
-    out[k] = (out[k] || 0) - v * f;
-    out[s.lyses] = (out[s.lyses] || 0) + v * f;
-    out.dna = (out.dna || 0) + v * f * s.dna;
+  for (const [s, v] of Object.entries(contents)) {
+    const d = substance(s);
+    if (!d.dna || !(v > 0)) continue;
+    addTo(out, { [s]: -v, [d.lyses]: v, dna: v * d.dna }, k);
   }
   return out;
 }
@@ -86,15 +72,15 @@ export function precipitates(contents) {
   return false;
 }
 
-export const precipitated = (secs) => clamp(secs / RULES.precipitate.secs);
-
 /* ---------- lather ---------- */
+
+const LATHER = { lag: 1.3, rise: 2, linger: 0.5, collapse: 1.8 };
 
 /** Foam 0..1 at real time `secs`, from agitation intervals [[s0, s1], ...] in real seconds, eased.
  *  From nothing, a head starts `lag` s into agitation and builds over `rise` s; agitation keeps it
  *  up; `linger` s after the last it collapses over `collapse` s. */
 export function foam(secs, agitations) {
-  const { lag, rise, linger, collapse } = RULES.lather;
+  const { lag, rise, linger, collapse } = LATHER;
   const list = agitations.filter(([a]) => a < secs).sort((x, y) => x[0] - y[0]);
   let f = 0, end = -Infinity;
   const settle = (to) => { const idle = to - end - linger; if (idle > 0) f = Math.max(0, f - idle / collapse); };
@@ -106,4 +92,172 @@ export function foam(secs, agitations) {
   }
   if (secs > end) settle(secs);
   return smooth(f);
+}
+
+/* ---------- the table ---------- */
+
+export const RULES = {
+  mash: {
+    on: ['squish'],
+    inputs: (c, held) => held.some((p) => p.becomes),
+    product: (c, u, held) => {
+      const out = {};
+      for (const p of held) for (const [s, v] of Object.entries(p.becomes || {})) addTo(out, { [s]: v }, mashed(mashCurve(substance(s).phase), u));
+      return out;
+    },
+    state: (u, { box }) => ({ held: { mashed: u, whole: 1 - mashed(MASH.gone, u), pressed: box.squash || 0 } }),
+    particles: { appear: (u) => mashed(MASH.solid, u), spread: (u) => mashed(MASH.spread, u) },
+    why: 'squeezing tears the fruit\'s flesh apart: juice runs once it splits, and what is left is pulp, cells broken loose but with their membranes, and the DNA inside them, still whole',
+  },
+  lysis: {
+    inputs: (c) => has(c, 'detergent') && has(c, 'salt') && dnaIn(c) > 0,
+    secs: 60,
+    product: lysed,
+    why: 'detergent dissolves the lipid membranes of the cells and their nuclei, freeing the DNA into the buffer; mixing for about a minute is the protocol',
+  },
+  precipitate: {
+    inputs: precipitates,
+    waits: 'lysis',
+    secs: 300,
+    product: (c, k) => (c.dna > 0 ? { dna: -c.dna * k, 'dna-fibres': c.dna * k } : {}),
+    state: (k) => ({ of: { formed: k } }),
+    why: "Na⁺ shields the phosphate backbone's negative charges; alcohol lowers the solvent's dielectric constant, so the shielded strands aggregate where alcohol meets the filtrate. Strands show within a minute; most has gathered in about five",
+  },
+  lather: {
+    on: ['pour-in', 'squish'],
+    inputs: (c) => has(c, 'detergent'),
+    progress: (time) => foam(time.at, time.events),
+    state: (f) => ({ box: { foam: f } }),
+    ...LATHER,
+    why: 'detergent lowers surface tension, so agitation traps air as bubbles; a head takes a moment to build, and with nothing stirring it the bubbles drain and pop within seconds',
+  },
+  dpip: {
+    inputs: (c) => (c.dpip || 0) > 0 && has(c, 'electron-transport'),
+    conditions: { lit: (v) => !!v },
+    secs: 1200,
+    // first order in the dye (the rate falls as oxidized DPIP runs out), scaled to finish at secs
+    progress(time) { return clamp((1 - Math.exp((-3 * time.secs) / this.secs)) / (1 - Math.exp(-3))); },
+    product: (c, k) => (c.dpip > 0 ? { dpip: -c.dpip * k, 'dpip-reduced': c.dpip * k } : {}),
+    why: 'light excites photosystem II, which splits water and passes electrons down the transport chain; DPIP takes them in place of NADP⁺ (the Hill reaction) and turns from blue to colourless as it is reduced. Boiled chloroplasts\' photosystems are denatured and pass no electrons, and in the dark nothing excites them, so DPIP stays blue',
+  },
+};
+
+/* ---------- the reactor ---------- */
+
+/** The table run over a bench's containers, from what spec.js knows of its clock:
+ *    boxes                 the containers
+ *    base(t)               Map box → contents at clock t from flows alone, a fresh copy
+ *    flows                 [{ from, into, moves, start }] (read live: it grows as acts are built)
+ *    triggers(box)         [{ on, t0, t1, u(t) }]: clips played on it ('squish'), liquid arriving ('pour-in')
+ *    moments(box)          more clock times its inputs or conditions may change (a prop put in it)
+ *    held(box, t)          the props it holds at t
+ *    cond(box, name, t)    a condition's value
+ *    real(t), clockAt(r)   clock to real seconds and back
+ *    version()             changes whenever flows, clips or moves are added, so onsets are kept between
+ *  → { contentsAt(t), occurrences(), made(o), untilDone(box, t) }. An occurrence is one rule under
+ *  way in one box: { key, rule, box, on, held, k(t) }. */
+export function reactor({ rules = RULES, boxes, base, flows, triggers = () => [], moments = () => [], held = () => [], cond = () => undefined, real = (t) => t, clockAt = (r) => r, version = () => 0 }) {
+  const list = Object.entries(rules).map(([key, rule], i) => ({ key, rule, i }));
+  const index = Object.fromEntries(list.map(({ key, i }) => [key, i]));
+  for (const { key, rule, i } of list) {
+    if (rule.waits != null && !(index[rule.waits] < i)) throw new Error(`rules: '${key}' waits for '${rule.waits}', which must come before it in the table`);
+    if (!rule.on && !(rule.secs > 0) && !rule.progress) throw new Error(`rules: continuous '${key}' needs secs`);
+  }
+  const progressOf = (rule, time) => (rule.progress ? rule.progress(time) : rule.on ? time.u : clamp(time.secs / rule.secs));
+
+  /** Contents with the first n rules applied, at t. */
+  const upTo = (n, t, memo) => {
+    const key = n + ':' + t;
+    if (memo.has(key)) return memo.get(key);
+    let C;
+    if (n === 0) C = base(t);
+    else {
+      const prev = upTo(n - 1, t, memo), { rule } = list[n - 1];
+      C = new Map([...prev].map(([b, c]) => [b, { ...c }]));
+      if (rule.product) for (const box of boxes) {
+        const o = occOf(n - 1, box, t);
+        if (!o) continue;
+        const u = Math.min(t, o.stop + AFTER);   // the instant an outflow took what it consumes
+        addTo(C.get(box), rule.product((u === t ? prev : upTo(n - 1, u, memo)).get(box), o.k(u), o.held));
+      }
+    }
+    memo.set(key, C);
+    return C;
+  };
+
+  /* onsets: the first clock time, up to lim, that rule i's inputs and conditions hold in box */
+  let kept = new Map(), seen = null;   // `${i}` → Map box → { lim, o }, for one version of the bench
+  const occOf = (i, box, lim = Infinity) => {
+    const v = version();
+    if (v !== seen) { kept = new Map(); seen = v; }
+    const m = kept.get(i)?.get(box);
+    if (m && (m.o ? true : m.lim >= lim)) return m.o && m.o.on <= lim ? m.o : null;
+    const o = find(i, box, lim);
+    if (!kept.has(i)) kept.set(i, new Map());
+    kept.get(i).set(box, { lim, o });
+    return o;
+  };
+  const doneAt = (o) => {
+    if (o.rule.on) return o.events.length ? o.events[0].t1 : o.on;
+    return o.rule.secs > 0 ? clockAt(real(o.on) + o.rule.secs) : o.on;
+  };
+  function find(i, box, lim) {
+    const { key, rule } = list[i];
+    const trig = triggers(box);
+    const earlier = list.slice(0, i).map((x) => occOf(x.i, box, lim)).filter(Boolean);   // their products may complete its inputs
+    const at = [...new Set([
+      0, ...flows.filter((f) => f.into === box).map((f) => f.start + AFTER), ...trig.map((e) => e.t0), ...moments(box),
+      ...earlier.flatMap((o) => [o.on + AFTER, ...o.events.map((e) => e.t1)]),
+    ])].filter((c) => c <= lim).sort((a, b) => a - b);
+    // a trigger a flow's first drop set off counts from the flow's start
+    const from = (c) => (rule.on ? trig.find((e) => e.on === 'pour-in' && e.t0 + AFTER === c)?.t0 ?? c : c);
+    const pass = (c) => rule.inputs(upTo(i, c, new Map()).get(box) || {}, held(box, c))
+      && Object.entries(rule.conditions || {}).every(([name, test]) => test(cond(box, name, c)));
+    let ready = null;
+    for (let j = 0; j < at.length; j++) {
+      const c = at[j];
+      if (ready != null && c < ready) continue;
+      if (!pass(c)) continue;
+      if (rule.waits != null && ready == null) {
+        const w = occOf(index[rule.waits], box, c);
+        ready = w ? doneAt(w) : -Infinity;
+        if (c < ready) { if (ready <= lim) { at.push(ready); at.sort((a, b) => a - b); } continue; }
+      }
+      return make(i, key, rule, box, from(c), trig);
+    }
+    return null;
+  }
+  function make(i, key, rule, box, on, trig) {
+    const o = { key, rule, box, on, held: held(box, on), stop: Infinity };
+    o.events = rule.on ? trig.filter((e) => rule.on.includes(e.on) && e.t1 > on).map((e) => ({ ...e, t0: Math.max(e.t0, on) })).sort((a, b) => a.t0 - b.t0) : [];
+    o.time = (t) => ({
+      secs: real(t) - real(on), at: real(t),
+      u: o.events.length ? o.events[0].u(t) : 0,
+      events: o.events.filter((e) => e.t0 < t).map((e) => [real(e.t0), real(Math.min(e.t1, t))]),
+    });
+    o.k = (t) => (t < on ? 0 : progressOf(rule, o.time(t)));
+    if (rule.product) {   // it stops at the first outflow carrying something it consumes
+      const used = Object.entries(rule.product(upTo(i, on, new Map()).get(box) || {}, 1, o.held)).filter(([, v]) => v < 0).map(([s]) => s);
+      for (const f of flows) if (f.from === box && f.start >= on && used.some((s) => f.moves[s] > 0)) o.stop = Math.min(o.stop, f.start);
+    }
+    return o;
+  }
+
+  return {
+    contentsAt: (t) => upTo(list.length, t, new Map()),
+    occurrences: () => list.flatMap(({ i }) => boxes.map((b) => occOf(i, b)).filter(Boolean)),
+    /** What an occurrence makes, at full progress from the contents it started on. */
+    made: (o) => Object.fromEntries(Object.entries(o.rule.product ? o.rule.product(upTo(index[o.key], o.on, new Map()).get(o.box) || {}, 1, o.held) : {}).filter(([, v]) => v > 0)),
+    /** Real seconds from t until every continuous rule under way in box at t has finished, and how
+     *  long the slowest has already run: what a lapse stands for. */
+    untilDone(box, t) {
+      let left = 0, since = 0;
+      for (const { rule, i } of list) {
+        if (rule.on || !(rule.secs > 0)) continue;
+        const o = occOf(i, box, t - AFTER);
+        if (o && real(o.on) + rule.secs - real(t) > left) { left = real(o.on) + rule.secs - real(t); since = real(t) - real(o.on); }
+      }
+      return { left, since };
+    },
+  };
 }

@@ -1,9 +1,9 @@
 /* Strawberry DNA with no clock numbers: what a model writes from the spec vocabulary (lab/spec.js's
  * header) and the words in text.js. Props and their places are lab-spec.js's; every act takes its
  * verb's or clip's own seconds, Watch plays the steps in order, a step with no view frames what
- * its acts touch, captions follow the acts, and the five minutes the DNA needs is a lapse the
- * precipitate rule sizes. lab-spec.js is the hand-tuned reference to hold it against
- * (simple.html beside strawberry-lab.html). Amounts are mL, as there. */
+ * its acts touch, captions follow the acts, and the minute of mixing and the five minutes the DNA
+ * needs are lapses the lysis and precipitate rules size. lab-spec.js is the hand-tuned reference
+ * to hold it against (simple.html beside strawberry-lab.html). Amounts are mL, as there. */
 const PI = Math.PI;
 
 export default {
@@ -53,7 +53,7 @@ export default {
     },
     {
       id: 'mix', caption: 'mix',
-      acts: [{ verb: 'play', obj: 'bag', clip: 'squish', n: 3 }],
+      acts: [{ name: 'mixing', verb: 'play', obj: 'bag', clip: 'squish', n: 3 }, { verb: 'lapse', obj: 'bag', with: 'mixing' }],
     },
     {
       id: 'filter', captions: { pourBag: 'pour', drip: 'drip' },
