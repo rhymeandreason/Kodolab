@@ -105,13 +105,15 @@ export function createMaterials(stage) {
   const shell = (m) => { m.userData.shell = true; return m; };
   const std = (color, roughness = 0.45, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color, roughness }, o));
 
+  // userData.solid: what the wall is made of, so a container weighs its own glass or plastic (spec.js)
+  const of = (solid, m) => { m.userData.solid = solid; return m; };
   const make = {
-    glass: (o = {}) => glassMaterial(Object.assign({ envMap: glassEnv }, o)),
+    glass: (o = {}) => of('glass', glassMaterial(Object.assign({ envMap: glassEnv }, o))),
     /* Clear plastic: same optics as glass, a touch softer and bluer. */
-    plastic: (o = {}) => glassMaterial(Object.assign({ envMap: glassEnv, opacity: 0.3, color: '#d6e2ee', roughness: 0.1, envMapIntensity: 1.2, edge: 0.6 }, o)),
+    plastic: (o = {}) => of('plastic', glassMaterial(Object.assign({ envMap: glassEnv, opacity: 0.3, color: '#d6e2ee', roughness: 0.1, envMapIntensity: 1.2, edge: 0.6 }, o))),
     /* For beakers, cups, petri dishes: see wideGlassMaterial. */
-    wideGlass: (o = {}) => wideGlassMaterial(Object.assign({ envMap: wideEnv }, o)),
-    widePlastic: (o = {}) => wideGlassMaterial(Object.assign({ envMap: wideEnv, opacity: 0.28, color: '#d9e4ef', roughness: 0.14, envMapIntensity: 0.95, edge: 0.55 }, o)),
+    wideGlass: (o = {}) => of('glass', wideGlassMaterial(Object.assign({ envMap: wideEnv }, o))),
+    widePlastic: (o = {}) => of('plastic', wideGlassMaterial(Object.assign({ envMap: wideEnv, opacity: 0.28, color: '#d9e4ef', roughness: 0.14, envMapIntensity: 0.95, edge: 0.55 }, o))),
     liquid: (color = 0x5aa9e6, opacity = 0.5, o = {}) => {
       const m = new THREE.MeshPhysicalMaterial(Object.assign({
         color, roughness: 0.06, transparent: true, opacity, envMapIntensity: 1.2, depthWrite: false, side: THREE.DoubleSide,
@@ -136,8 +138,8 @@ export function createMaterials(stage) {
     plastic: shared(make.plastic()),
     wideGlass: shared(make.wideGlass()),
     widePlastic: shared(make.widePlastic()),
-    frosted: shell(shared(new THREE.MeshPhysicalMaterial({ color: 0xe9eef3, roughness: 0.35, transparent: true, opacity: 0.8, envMapIntensity: 1.2, depthWrite: false }))),
-    ldpe: shell(shared(new THREE.MeshPhysicalMaterial({ color: 0xdde5e0, roughness: 0.32, transparent: true, opacity: 0.88, envMapIntensity: 1.1, depthWrite: false }))),
+    frosted: of('plastic', shell(shared(new THREE.MeshPhysicalMaterial({ color: 0xe9eef3, roughness: 0.35, transparent: true, opacity: 0.8, envMapIntensity: 1.2, depthWrite: false })))),
+    ldpe: of('plastic', shell(shared(new THREE.MeshPhysicalMaterial({ color: 0xdde5e0, roughness: 0.32, transparent: true, opacity: 0.88, envMapIntensity: 1.1, depthWrite: false })))),
     water: shared(make.liquid()),
     white: shared(std(0xf7f8f9, 0.42)),
     whiteMatte: shared(std(0xf2f3f4, 0.75)),

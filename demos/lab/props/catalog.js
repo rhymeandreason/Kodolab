@@ -194,7 +194,7 @@ export const PROPS = [
   { key: 'towel', group: 'Bench', name: 'Paper towel', file: 'surfaces.js', call: 'makePaperTowel(mat)',
     desc: 'Folded paper towel for drying and spills; a sample set on it (to: \'towel.top\') is blotted there. anchors top.', make: (mat) => makePaperTowel(mat), controls: [] },
   { key: 'tube', group: 'Glassware', name: 'Test tube', file: 'glassware.js', call: 'makeTestTube(mat)',
-    desc: 'Glass test tube, 26 x 130 mm. od (mm): 10, 13, 16, 18, 20 or 25, with len (mm), gives a standard tube; r/h (cm) override. label: marker on masking tape round the neck. addLayer(color) gives a liquid; setRange(f0, f1) fills it between two fractions of the height, so layers can stack (filtrate under alcohol).',
+    desc: 'Glass test tube. With no size, a generated lab takes the smallest stock tube from the class 16 x 150 mm up that its liquid fills no more than 70% (16 x 150 holds 22 mL, 25 x 150 56 mL); a hand-built one the 26 x 130. od (mm): 10, 13, 16, 18, 20 or 25, with len (mm), gives a standard tube; r/h (cm) override. label: marker on masking tape round the neck. addLayer(color) gives a liquid; setRange(f0, f1) fills it between two fractions of the height, so layers can stack (filtrate under alcohol).',
     make: (mat) => { const t = makeTestTube(mat); t.layers = [t.addLayer(0xef7593, 0.85), t.addLayer(0xc9e3fb, 0.42)]; t.layers[0].setRange(0, 0.42); t.layers[1].setRange(0.42, 0.72); return t; },
     controls: [slider('Filtrate', 0, 1, 0.01, 0.42, '', (p, v) => { p.lo = v; p.layers[0].setRange(0, v); p.layers[1].setRange(v, Math.max(v, p.hi ?? 0.72)); }),
                slider('Alcohol top', 0, 1, 0.01, 0.72, '', (p, v) => { p.hi = v; const lo = Math.min(p.lo ?? 0.42, v); p.layers[1].setRange(lo, v); })] },

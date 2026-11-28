@@ -16,6 +16,7 @@
  *   labelTop: put the label just under the rim, clear of whatever sits inside
  *
  *   const tube = makeTestTube(mat, { od: 16, len: 150, label: '0.4 M sucrose' });   // no od: the 26 x 130 mm tube
+ *   tubeFor(12)               // { od: 16, len: 150 }: the smallest stock tube 12 mL fills no more than 70%
  *   label: written in marker on masking tape round its neck. tube.profile: the inner wall
  *   [[r, y], ...], round bottom and all, which a sample landing in it rests against
  *   const filtrate = tube.addLayer(0xef7593, 0.85);   // each layer is a liquid
@@ -184,8 +185,26 @@ export const TUBE_SIZES = {
   25: { len: [150, 200], wall: 0.13 },
 };
 
+/** A tube's inner wall [[r, y], ...]: a round bottom, then straight to 0.2 cm under the rim. */
+const tubeInner = (r, wall, h) => {
+  const ri = r - wall, in0 = r - ri, inner = [[0, in0]];
+  for (let i = 1; i <= 10; i++) { const a = (i / 10) * Math.PI / 2; inner.push([ri * Math.sin(a), r - ri * Math.cos(a)]); }
+  inner.push([ri, h - 0.2]);
+  return inner;
+};
+/** The tubes a lab with no size reaches for, smallest first: 16 x 150 is the class test tube. */
+const STOCK_TUBES = [[16, 150], [18, 150], [20, 150], [25, 150], [25, 200]];
+/** { od, len } of the smallest stock tube that holds mL at most `fill` full, leaving room for
+ *  foam or a sample; the largest if none does. */
+export function tubeFor(mL = 0, fill = 0.7) {
+  const cap = ([od, len]) => wallML(tubeInner(od / 20, TUBE_SIZES[od].wall, len / 10));
+  const [od, len] = STOCK_TUBES.find((s) => cap(s) * fill >= mL) || STOCK_TUBES[STOCK_TUBES.length - 1];
+  return { od, len };
+}
+
 /** od (mm) and len (mm) give a real tube from TUBE_SIZES; explicit r/h (cm) win. With neither,
- *  the 26 x 130 tube the labs were built on. Rim bead scales with the radius. */
+ *  the 26 x 130 tube the hand-built labs were made on (a generated lab sizes its own: tubeFor).
+ *  Rim bead scales with the radius. */
 export function makeTestTube(mat, { od, len, r, h, label } = {}) {
   let wall = 0.15;
   if (od !== undefined && r === undefined) {
@@ -209,9 +228,7 @@ export function makeTestTube(mat, { od, len, r, h, label } = {}) {
     }));
   }
   const ri = r - wall, in0 = r - ri, inH = h - 0.2 - in0;
-  const inner = [[0, in0]];
-  for (let i = 1; i <= 10; i++) { const a = (i / 10) * Math.PI / 2; inner.push([ri * Math.sin(a), r - ri * Math.cos(a)]); }
-  inner.push([ri, h - 0.2]);
+  const inner = tubeInner(r, wall, h);
   const api = {
     group: g, glass, wall, radius: ri, outerRadius: r, height: h, capacity: +wallML(inner).toFixed(1), profile: inner,
     anchors: { top: V3(0, h, 0), floor: V3(0, in0, 0) },

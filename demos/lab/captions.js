@@ -47,26 +47,36 @@ export const RULE_CAPTIONS = {
   },
   catalase: {
     byProgress: true,
-    begins: () => 'Bubbles rise as the yeast\'s catalase splits the peroxide.',
+    begins: ({ source }) => `Bubbles rise as the catalase in the ${source} splits the peroxide.`,
     visibleAt: 0.3,
-    visible: () => 'Oxygen foam climbs the tube.',
+    visible: ({ box }) => `Oxygen foam climbs the ${box}.`,
     done: () => 'The foam has stopped rising.',
   },
   osmosis: {
     byProgress: true,
-    begins: () => 'Water starts to cross the cell membranes of the potato.',
+    begins: ({ tissue }) => `Water starts to cross the cell membranes of the ${tissue}.`,
     visibleAt: 0.3,
-    visible: ({ solution, dir }) => `Cores in ${solution} ${dir} water.`,
-    done: () => 'The cores are close to equilibrium with their solutions.',
+    visible: ({ samples, solution, dir }) => `${cap(samples)} in ${solution} ${dir} water.`,
+    done: ({ samples }) => `The ${samples} are close to equilibrium with their solutions.`,
   },
 };
 const AT = { begins: 0.02, visible: 0.3, done: 0.98 };
 /** What an aligned ruler's reading says, by the measure it was laid along. */
 export const READ_CAPTIONS = {
-  length: ({ of, v }) => `${of} is ${v} long.`,
+  length: ({ of, v, drawn }) => `${of} is ${v} long.${drawn ? ` Its swelling is drawn ${drawn.k}× so it shows: its end sits at ${drawn.v}.` : ''}`,
   liquid: ({ v }) => `The liquid stands ${v} high.`,
   foam: ({ v }) => `The foam stands ${v} high.`,
 };
+
+/** A prop's name when no text gives it one: its catalog name, numbered among the spec's props of
+ *  that kind when there are several ('Potato core 2'). */
+export function catalogName(spec, catalog, id) {
+  const d = spec.props.find((x) => x.id === id);
+  if (!d) return id;
+  const name = (catalog.find((c) => c.key === d.prop)?.name || id).replace(/ \d+ mL$/, '');
+  const kin = spec.props.filter((x) => x.prop === d.prop);
+  return kin.length > 1 ? `${name} ${kin.indexOf(d) + 1}` : name;
+}
 
 export function defaultCaptions({ spec, B, T = {}, catalog = [], now = () => 0 }) {
   const defs = Object.fromEntries(spec.props.map((d) => [d.id, d]));
@@ -76,8 +86,8 @@ export function defaultCaptions({ spec, B, T = {}, catalog = [], now = () => 0 }
   /* Names: the first mention is the full name, later ones the short one. */
   const said = new Set();
   const nameOf = (id, { short: brief = false } = {}) => {
-    const o = (T.objects || {})[id], c = catalog.find((x) => x.key === defs[id]?.prop);
-    const full = lower((o?.name || c?.name || id).replace(/ \d+ mL$/, '').replace(/ \+ /g, ' and '));
+    const o = (T.objects || {})[id];
+    const full = lower((o?.name || catalogName(spec, catalog, id)).replace(/ \d+ mL$/, '').replace(/ \+ /g, ' and '));
     const short = o?.short ? lower(o.short) : full;
     if (said.has(id) || brief) { said.add(id); return short; }
     said.add(id);
@@ -141,9 +151,10 @@ export function defaultCaptions({ spec, B, T = {}, catalog = [], now = () => 0 }
         if (a.core && rec.edge) say(rec.edge('eject')[0], `Push the core out onto the ${nameOf(idOf(a.to) || into)}.`, true);
         break;
       }
-      case 'cut': {
-        const len = typeof a.length === 'number' ? `${a.length} cm` : 'length';
-        say(rec.t0, `Trim the ${nameOf(idOf(a.into))} to ${len} with the ${nameOf(a.obj)}.`);
+      case 'cut': {   // the length it reached: a cut only shortens
+        const into = idOf(a.into), got = B.state ? B.state(rec.t1 + 1e-6)[into]?.length : null;
+        const len = typeof got === 'number' ? `${Math.round(got * 10) / 10} cm` : 'length';
+        say(rec.t0, `Trim ${the(into)} to ${len} with the ${nameOf(a.obj)}.`);
         break;
       }
       case 'pour': {
@@ -197,7 +208,7 @@ export function defaultCaptions({ spec, B, T = {}, catalog = [], now = () => 0 }
         say(rec.t0, `The ${nameOf(a.obj)} catches on the ${nameOf(idOf(a.to))}.`, true);
         break;
       case 'lapse': {
-        const L = B.lapseOf[i], secs = L ? L.since + L.secs : 0;
+        const L = (B.lapsesOf?.[i] || []).find((x) => x.rec === rec) || B.lapseOf[i], secs = L ? L.since + L.secs : 0;
         say(rec.t0, secs >= 5400 ? `Wait about ${Math.round(secs / 3600)} hours.` : secs >= 90 ? `Wait about ${Math.round(secs / 60)} minutes.` : `Wait ${Math.round(secs)} seconds.`);
         break;
       }
@@ -205,7 +216,8 @@ export function defaultCaptions({ spec, B, T = {}, catalog = [], now = () => 0 }
       case 'read': {
         const R = B.reading(rec), v = `${R.value.toFixed(R.dp)} ${R.unit}`;
         const says = R.what && READ_CAPTIONS[R.what];
-        say(rec.t0, says ? cap(says({ of: the(R.of, { short: true }), v })) : `The ${nameOf(a.obj, { short: true })} reads ${v}.`);
+        const drawn = R.drawn != null && Math.abs(R.drawn - R.value) >= 0.05 ? { v: `${R.drawn.toFixed(R.dp)} ${R.unit}`, k: R.exaggerated } : null;
+        say(rec.t0, says ? cap(says({ of: the(R.of, { short: true }), v, drawn })) : `The ${nameOf(a.obj, { short: true })} reads ${v}.`);
         break;
       }
       case 'record': {
@@ -301,14 +313,24 @@ export function defaultCaptions({ spec, B, T = {}, catalog = [], now = () => 0 }
       vars: () => { const L = layers(contentsAt(id, end)); return { top: L.length ? layerName(L[L.length - 1], id) : 'alcohol', below: L.length > 1 ? layerName(L[L.length - 2], id) : 'liquid' }; },
     });
   }
-  /* Rules tracked by their own progress (osmosis), one track per container they run in. */
-  const T0 = TISSUES.potato.psiS + TISSUES.potato.psiP;
+  /* Rules tracked by their own progress (catalase, osmosis), one track per container they run in,
+     their words named from the rule's inputs there: the catalase source, the tissue and its samples. */
+  const kind = (id) => lower(catalog.find((x) => x.key === defs[id]?.prop)?.name || id);
+  const heldIn = (box) => [...new Set(B.recs.filter((x) => x.verb === 'move' && idOf(x.act.to) === box && P[x.act.obj]?.tissue).map((x) => x.act.obj))];
   for (const o of B.rules ? B.rules(end) : []) {
     if (!RULE_CAPTIONS[o.rule]?.byProgress) continue;
     const box = o.box;
     tracks.push({
       rule: o.rule, g: (t) => (B.rules(t).find((x) => x.rule === o.rule && x.box === box)?.k ?? 0),
-      vars: () => { const c = contentsAt(box, end); return { solution: mainLiquid(c) || 'the solution', dir: waterPotential(c) > T0 ? 'gain' : 'lose' }; },
+      vars: () => {
+        const c = contentsAt(box, end), held = heldIn(box), T_ = held.length ? P[held[0]].tissue : TISSUES.potato;
+        const source = Object.keys(c).find((k) => c[k] > 0 && (substance(k).has || []).includes('catalase'));
+        return {
+          source: source ? subName(source) : 'enzyme source', box: nameOf(box, { short: true }),
+          tissue: T_.name, samples: held.length ? `${kind(held[0])}s` : 'samples',
+          solution: mainLiquid(c) || 'the solution', dir: waterPotential(c) > T_.psiS + T_.psiP ? 'gain' : 'lose',
+        };
+      },
     });
   }
   const crossingT = (g, thr) => {
