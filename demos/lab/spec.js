@@ -665,12 +665,31 @@ export function buildBench(spec, mat, root, local = {}) {
     const f = { from: rec.scoop.from, into: rec.scoop.into, moves: rec.scoop.moves, rec, raw, k: raw };
     return Object.defineProperties(f, { start: { get: () => lerp(rec.t0, rec.t1, u0) }, end: { get: () => lerp(rec.t0, rec.t1, u1) } });
   };
+  /* A balance weighs one sample at a time: a move onto its pan, or into a vessel standing on it,
+     first puts back the sample already there, to where it last stood off a balance (else beside
+     the balance). A vessel (a weigh boat, a beaker) set on the pan stays, tared with it. */
+  const weighing = (p) => !!p?.behaviours?.includes('weighs');
+  const holdsSample = (p) => isBox(p) || !!p?.anchors?.floor;
+  const homeOf = new Map(), sampleOn = new Map(), vesselOn = new Map();   // prop → its last place off a balance; balance → its sample; vessel → the balance it stands on
+  for (const d of spec.props) if (d.at != null) homeOf.set(d.id, d.at);
+  const clearPans = (acts) => acts.flatMap((a) => {
+    if (a.verb === 'bore' && a.core && a.to != null) homeOf.set(a.core, a.to);
+    if (a.verb !== 'move' || typeof a.obj !== 'string') return [a];
+    const to = idOf(a.to), bal = weighing(props[to]) ? to : vesselOn.get(to);
+    for (const [b, q] of sampleOn) if (q === a.obj) sampleOn.delete(b);
+    vesselOn.delete(a.obj);
+    if (!bal) { homeOf.set(a.obj, a.to); return [a]; }
+    if (to === bal && holdsSample(props[a.obj])) { vesselOn.set(a.obj, bal); return [a]; }
+    const q = sampleOn.get(bal);
+    sampleOn.set(bal, a.obj);
+    return q && q !== a.obj ? [{ verb: 'move', obj: q, to: homeOf.get(q) ?? { at: bal, add: [-9, 0, 4] } }, a] : [a];
+  });
   let clock = 0;
   for (const s of spec.steps) {
     const s0 = clock, given = stepEnd(s);
     let prev = null, end = s0, timed = null, lapsed = null;
     const ids = new Set(), mine = {};
-    for (const a of s.acts || []) {
+    for (const a of clearPans(s.acts || [])) {
       const { name, verb, ...rest } = a;
       if (!VERBS[verb]) throw new Error(`spec: no verb '${verb}'`);
       const ref = (nm) => { const r = byName[nm]; if (!r) throw new Error(`spec: no earlier act '${nm}'`); return r; };

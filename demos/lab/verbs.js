@@ -1019,7 +1019,7 @@ export const VERB_INFO = {
     opts: { mL: 'real mL poured, or "all" (everything the source holds, solids too). With mL, both props need volume', substance: 'what flows when the source holds no contents (default water)', open: 'false: leave its cap on', stream: 'false hides the stream; { color: "#hex" } colours it', bubbles: '{ count }: bubbles rise through the poured layer', at: 'a point the spout goes to, instead of over the mouth', arc: 'cm the carry rises' },
   },
   move: {
-    does: 'carries a prop to a point: off what it rested on, and set down in or on the prop the point names when it lands over it',
+    does: 'carries a prop to a point: off what it rested on, and set down in or on the prop the point names when it lands over it. A balance holds one sample at a time: moving a new one onto it (or into the weigh boat on it) first puts the last one back where it was',
     roles: { obj: { is: 'the prop carried' }, to: { is: 'a point' } },
     opts: { arc: 'cm it rises on the way (0: straight up, across, down)' },
   },
