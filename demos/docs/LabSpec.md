@@ -36,6 +36,7 @@ One JSON object: `{ "title": "...", "spec": {...}, "text": {...} }`. `spec` is t
 - **One caption per step at least**, in `text.steps.<id>.captions`, keyed by the act it starts with: `"actId"` from the act's start, `"actId.stage"` from a stage of its verb (the stages are listed below). Captions are instructions in words a student would follow at the bench, with technique words (gently, slowly, down the side); `{ "text", "note" }` adds a smaller second line.
 - **Layout can be rough.** Space props 6 to 15 cm apart along x, the first step's props on the left. The student moves them later.
 - **Every step's first act names the prop the student clicks**, and that prop needs an entry in `text.objects`.
+- **Measure, never type a measured number.** `align` a ruler to a prop the catalog marks `measures:` and `read` the ruler; or `read` an instrument marked `reads`. `record` writes the last reading into `spec.table`, and a derived column (percent change) computes itself. Readings follow the rules: a core that took up water weighs more.
 - **Only what is listed exists**: catalog keys, verbs, substances, anchors, clips. A substance with no rule that uses it is coloured liquid and nothing more. When the request needs a reagent or a reaction the library lacks, still write the lab it asks for: the prop that would hold the reagent (its catalog name or label says what it is) with `water` as contents, and captions that say what the student would see.
 
 ## spec
@@ -47,6 +48,7 @@ One JSON object: `{ "title": "...", "spec": {...}, "text": {...} }`. `spec` is t
 - `steps`: [{ id, acts, view, why }] in order. id: the key of its words in text.steps. acts: what happens, in order, each { id, verb, args }. view: a view key, else the camera frames what the acts touch. why: false for no note
 - `phases`: [{ key, steps: [step ids] }]: the procedure list's groups, in order; every step in exactly one. Words in text.phases
 - `complete`: optional { icon }: a Phosphor icon name (ph-flask) for the last toast
+- `table`: optional { rows, columns }: the data table shown beside the bench, filled by record acts as the procedure reaches them. rows: prop ids, in order (default: the order records name them). columns: [{ id, label, unit, from, calc }]. label: its words ("@table.key" reads text.table.key; default text.table.<id>); unit: "g", "cm", "%". A derived column has from: [a, b], two column ids, and calc: "percent" ((b - a) / a x 100), "difference" (b - a) or "ratio" (b / a): it is computed, never recorded
 
 A point is [x, y, z] in cm on the bench (y up, the bench top at 0, the camera looks from +z); "id", a prop's origin; "id.anchor", one of its anchors; or { at: "id" | "id.anchor", add: [dx, dy, dz], level: f, rest: dy, ry, rot }. level: y at that fraction of the prop's liquid height; rest: y where the moved prop rests on the bench, plus dy; ry or rot (degrees) also turn a moved prop. A move to a container's anchor (tube.top, bag.floor) puts the prop inside it.
 
@@ -63,6 +65,7 @@ Not allowed (the page derives them, or they need code): `levels`, `state`, `bind
 - `why`: optional [{ lab }]: one blue note per phase, in phase order: the science of what just happened
 - `complete`: { hint, caption, toast }: the end card's line, Watch's last caption, and a toast
 - `props`: optional { key: value }: words printed on props, read by opts "@props.key"
+- `table`: optional { title, <column id>: label }: the data table's words
 
 Markup allowed in text: `<b>`, `<i>`, `<em>`, `<sup>`, `<sub>`.
 
@@ -83,6 +86,10 @@ An act is `{ "id", "verb", "args" }`. `id` is unique across the lab (letters, di
 - **play**: one of a prop's own clips (the catalog lists them). Mashing a bag is play squish. Roles: `obj` the prop (needs clips). Options: `clip`: the clip's name (required); `n`: presses, for a clip that takes n; `times`: the step takes this many clicks; the clip plays n x times presses.
 - **bore**: pushes a cork borer down into a tissue with a twist, draws it out leaving a hole, carries it level and slides the core out at a point. Roles: `obj` the cork borer; `into` the tissue bored (a potato). Options: `core`: the id of a core prop (potatocore, declared with no place) that comes out; `to`: the point the core is set down at (e.g. "tile.top"); `at`: which bore site, default the next free one; `depth`: cm bored, default the site's own.
 - **cut**: brings a scalpel down square across a core and trims it to length; its mass scales with it. Roles: `obj` the scalpel; `into` the core trimmed. Options: `length` [3]: cm the core is cut to.
+- **align**: carries a ruler to a prop and lays it against it, its zero mark on the prop's own zero (a core's end face, a tube's floor, the liquid's surface) along what it measures. It stays there until moved. Roles: `obj` the ruler (needs scale); `to` the prop measured: one the catalog marks measures. Options: `what`: which of its measures, when it has more than one (default the first). Stages: approach, align.
+- **scoop**: dips a scoop into a jar of powder, lifts a heaped load, carries it level over the target, tips it in, taps and goes home; the powder moves from the jar's contents to the target's. Roles: `obj` the scoop (needs scoops); `from` the jar of powder (catalog: powder); `into` the container it goes into (needs liquid). Options: `g`: grams of powder (required): protocols give powders by mass, and a balance reads the same grams. Stages: approach, dig, lift, carry, tip, tap, return.
+- **read**: the camera looks close at an instrument's display (a balance) or at an aligned ruler's mark for a beat; the reading is the display's own value at that moment, or what the ruler shows of the measured prop's state (a core's length, a foam's height). Roles: `obj` the instrument (catalog: reads), or a ruler an earlier align laid down. Stages: read.
+- **record**: writes the last reading into the lab's table, in the row for obj and the column given; a derived column fills itself once its inputs are in. Roles: `obj` the row: a prop id, the thing the value belongs to. Options: `column`: a column id of spec.table, not a derived one (required). Stages: record.
 - **lapse**: a time-lapse on a container: as long, in real time, as the rules running in it still need (a minute of lysis, five of precipitation), shown over a few seconds with a clock. Roles: `obj` the container the rules run in (needs liquid). Options: `with`: an earlier act's id: runs alongside it (keep mixing while the minute passes); `secs`: real seconds of the procedure (a 30 minute soak is 1800), when the protocol sets the time rather than the rule. Stages: lapse.
 
 Capabilities a role may need: `pours` (a spout or neck), `liquid` (holds liquid), `volume` (measured in mL), `opens` (a cap or lid), `clips` (has clips). The catalog lists each prop's.
@@ -101,7 +108,7 @@ What a v2 prop is made of, and what each brings.
 - **becomes**: a prop that turns into contents (a berry into pulp and juice) when a rule transforms it. State: whole (1 … 0 as it turns into contents), mashed (0 … 1), pressed (its container's squash, while whole).
 - **forms**: what a rule forms in a container (DNA at an alcohol boundary), shown as its own prop. State: formed (0 … 1, how much has come out of solution), wound (0 … 1, wound on a spinning tool it is attached to).
 - **osmotic**: plant tissue that takes up or loses water in a solution it sits in (rules.js osmosis), toward the solution's water potential, and keeps what it reached when lifted out. State: mass (g, what a balance reads), water (tissue water relative to fresh (1): more is swollen and firm, less limp).
-- **weighs**: a balance: what is set on its pan (or in a weigh boat on it) is weighed, and the display shows load less tare. State: load (g resting on it, summed from the mass state (and contents) of every prop on it, set by the bench (read only)), tare (g zeroed by the tare clip). Clips: tare (zeroes the display on what rests on it now).
+- **weighs**: a balance: what is set on its pan (or in a weigh boat on it) is weighed, and the display shows load less tare; a read act reads it. State: load (g resting on it, summed from the mass state (and contents) of every prop on it, set by the bench (read only)), tare (g zeroed by the tare clip). Clips: tare (zeroes the display on what rests on it now).
 
 ## Substances
 
@@ -119,6 +126,12 @@ What `contents` may hold. Liquids of one blend group mix into one layer; groups 
 - `dpip-reduced`: DPIP solution, reduced; liquid, 1 g/mL, blend aqueous, passes a filter
 - `chloroplasts`: chloroplast suspension; liquid, 1.02 g/mL, blend aqueous, passes a filter, has electron-transport
 - `chloroplasts-boiled`: boiled chloroplast suspension; liquid, 1.02 g/mL, blend aqueous, passes a filter
+- `peroxide`: hydrogen peroxide 3%; liquid, 1.01 g/mL, blend aqueous, passes a filter
+- `yeast`: dry yeast; powder (scoop it, in g), 0.8 g/mL bulk, held by a filter, has catalase
+- `salt`: table salt; powder (scoop it, in g), 1.2 g/mL bulk, held by a filter
+- `starch`: cornstarch; powder (scoop it, in g), 0.55 g/mL bulk, held by a filter
+- `sucrose`: sucrose crystals; powder (scoop it, in g), 0.85 g/mL bulk, held by a filter
+- `baking-soda`: baking soda; powder (scoop it, in g), 1 g/mL bulk, held by a filter
 - `<solute>-<molarity>M`: a clear aqueous solution at any concentration, e.g. `sucrose-0.4M`; solutes `sucrose`, `glucose`, `nacl`. `water` is distilled water.
 
 ## Reaction rules
@@ -129,6 +142,7 @@ They run by themselves in any container whose contents meet their needs. Seconds
 - **lysis**: needs detergent and salt (buffer) with pulp that holds DNA; makes dissolved DNA, and the pulp lysed; over 1 min. Detergent dissolves the lipid membranes of the cells and their nuclei, freeing the DNA into the buffer; mixing for about a minute is the protocol.
 - **precipitate**: needs a salty aqueous layer holding dissolved DNA, with alcohol layered on top (poured gently, not mixed); makes DNA fibres where the layers meet, shown by a prop whose of names the container; over 5 min, after lysis finishes. Na⁺ shields the phosphate backbone's negative charges; alcohol lowers the solvent's dielectric constant, so the shielded strands aggregate where alcohol meets the filtrate. Strands show within a minute; most has gathered in about five.
 - **lather**: needs detergent, then liquid poured in or the container squished; makes foam on a container that shows it, which drains when agitation stops; when the container gets pour-in or squish. Detergent lowers surface tension, so agitation traps air as bubbles; a head takes a moment to build, and with nothing stirring it the bubbles drain and pop within seconds.
+- **catalase**: needs hydrogen peroxide and a catalase source (dry yeast, scooped in) in one container; makes oxygen foam standing on the liquid (froth, mL) on a container that shows it, such as a test tube; over 3 min. Catalase, one of the fastest enzymes known, splits hydrogen peroxide into water and oxygen; the oxygen bubbles up through the yeast and stands as foam. More yeast means more enzyme and a faster rise; more peroxide means more gas in the end.
 - **osmosis**: needs a tissue prop (a potato core) resting in a container of liquid (water, or a solution such as sucrose-0.4M); makes the tissue gains or loses mass toward the solution's water potential, firm and swollen or limp and shrunk; over 140 min. Water crosses the cell membranes toward the lower water potential: into the cells from a dilute solution, until the stretched walls push back, and out to a concentrated one, until the membranes pull away from the walls (plasmolysis). Where the solution matches the cells, the mass does not change. A 1 cm core makes most of its change in the first hour or two.
 - **dpip**: needs DPIP solution and a chloroplast suspension in one container, lit and lit; makes reduced (colourless) DPIP; over 20 min. Light excites photosystem II, which splits water and passes electrons down the transport chain; DPIP takes them in place of NADP⁺ (the Hill reaction) and turns from blue to colourless as it is reduced. Boiled chloroplasts' photosystems are denatured and pass no electrons, and in the dark nothing excites them, so DPIP stays blue.
 
@@ -145,9 +159,9 @@ Every prop, `key`: name. What it is. Tags: `[holds N mL]` a container whose `con
 - `dish60`: Petri dish 60 mm. @floor,top
 - `dish150`: Petri dish 150 mm. @floor,top
 - `rod`: Stirring rod. Glass stirring rod, 18 cm. @tip,end
-- `tube`: Test tube. Glass test tube, 26 x 130 mm. [holds 51 mL] @top,floor,mouth
-- `tube10`: Test tube 10 x 75. [holds 4.1 mL] @top,floor,mouth
-- `tube25`: Test tube 25 x 200. [holds 76 mL] @top,floor,mouth
+- `tube`: Test tube. Glass test tube, 26 x 130 mm. [holds 51 mL] measures: liquid (the height of the liquid, from the inside of its floor); foam (the height of the foam, from the surface of the liquid) @top,floor,mouth
+- `tube10`: Test tube 10 x 75. [holds 4.1 mL] measures: liquid (the height of the liquid, from the inside of its floor); foam (the height of the foam, from the surface of the liquid) @top,floor,mouth
+- `tube25`: Test tube 25 x 200. [holds 76 mL] measures: liquid (the height of the liquid, from the inside of its floor); foam (the height of the foam, from the surface of the liquid) @top,floor,mouth
 - `rack`: Tube rack. Two-tier rack with posts. @hole0,hole1,hole2
 - `funnel`: Funnel + coffee filter. Glass funnel with a pleated coffee filter. [holds 36 mL] @stem,cone,top,floor,mouth
 - `cheesecloth`: Funnel + cheesecloth. [holds 36 mL] @stem,cone,top,floor,mouth
@@ -213,11 +227,11 @@ Every prop, `key`: name. What it is. Tags: `[holds N mL]` a container whose `con
 
 ### Reagents
 
-- `jar`: Powder jar. Open jar of white powder, coloured by ingredient (props/ingredients.js). @top,floor,powder
-- `saltjar`: Salt jar. @top,floor,powder
-- `yeastjar`: Yeast jar. @top,floor,powder
+- `jar`: Powder jar. Open jar of white powder, coloured by ingredient (props/ingredients.js). [holds 156 mL] powder: baking-soda @top,floor,powder,mouth
+- `saltjar`: Salt jar. [holds 156 mL] powder: salt @top,floor,powder,mouth
+- `yeastjar`: Yeast jar. [holds 156 mL] powder: yeast @top,floor,powder,mouth
 - `jarlid`: Jar lid. Screw lid in the ingredient's label colour.
-- `scoop`: Scoop. Steel scoop lying along +x. @tip
+- `scoop`: Scoop. Steel scoop lying along +x. scoops @tip
 - `squeeze`: Squeeze bottle. Dish soap squeeze bottle. pours @neck,top,floor
 - `reagentbottle`: Reagent bottle. Narrow-neck bottle with a printed label and a cap (isopropyl alcohol by default). [holds 60 mL] pours opens clips: open, close @neck,top,floor,mouth
 - `reagentbottle100`: Reagent bottle 100 mL. [holds 100 mL] pours opens clips: open, close @neck,top,floor,mouth
@@ -255,7 +269,7 @@ Every prop, `key`: name. What it is. Tags: `[holds N mL]` a container whose `con
 - `punch`: Hole punch. Single-hole punch lying flat. @die
 - `blender`: Blender. Countertop blender, 31 cm: 1.2 L jar printed to 1000 mL, spout +x, handle -x. [1200 mL] pours opens @spout,top,floor,dial
 - `icebath`: Ice bath. Glass bowl of ice water with cubes, for keeping a reagent cold. @floor,top
-- `balance`: Top-loading balance. Digital top-loading balance, 0.1 g (d: 0.01 reads to 0.01 g): round stainless pan on a spider over the deck, display pod with ON/OFF, MODE, CAL,… clips: tare @pan,screen,tare
+- `balance`: Top-loading balance. Digital top-loading balance, 0.1 g (d: 0.01 reads to 0.01 g): round stainless pan on a spider over the deck, display pod with ON/OFF, MODE, CAL,… clips: tare reads g @pan,screen,tare
 - `triplebeam`: Triple beam balance. Mechanical triple beam balance, 610 g × 0.1 g: cast base, round stainless pan on a hanger, agate pivot, beams 0-10 g (0.1 g ticks, sliding rider),… @pan,zero,knob
 - `blockrack`: Block rack. @hole0,hole1
 - `toolholder`: Tool holder. Small cup a pipette or loop stands in, from Ecoli. @floor,top
@@ -293,7 +307,7 @@ Every prop, `key`: name. What it is. Tags: `[holds N mL]` a container whose `con
 - `orbitalmat`: Orbital shaker, sticky mat. @platform,knob,screen
 - `lightbox`: White light box. White-light transilluminator, 32 × 24 cm, 2.6 cm slim: rounded frame round an opal acrylic top (28 × 20 cm) that glows white, rocker switch with a… @bed,top,switch
 - `kettle`: Electric kettle. 1.7 L electric kettle on its power base: brushed steel jug, coloured handle, lid and skirt, front water window marked MIN to MAX from its own volume… [1700 mL] pours opens @top,spout,switch,floor
-- `balanceFine`: Top-loading balance, 0.01 g. clips: tare @pan,screen,tare
+- `balanceFine`: Top-loading balance, 0.01 g. clips: tare reads g @pan,screen,tare
 
 ### Bench
 
@@ -380,7 +394,7 @@ Every prop, `key`: name. What it is. Tags: `[holds N mL]` a container whose `con
 - `leafdisk`: Leaf disk. A 6 mm disk punched from the leaf.
 - `onion`: Onion with roots. Onion bulb sprouted over water, from OnionRoot. @cut,top,floor
 - `potato`: Potato. Russet potato tuber lying on its side, about 10 cm long (length): irregular, slightly bean-curved, narrower at the stem end, eyes clustered toward… clips: bore @top,center
-- `potatocore`: Potato core. Cylinder of potato flesh as a cork borer cuts it, lying along +x from its origin end: pale, moist, starchy, a skin disc on its +x end until trimmed. clips: bore, cut @start,center,end
+- `potatocore`: Potato core. Cylinder of potato flesh as a cork borer cuts it, lying along +x from its origin end: pale, moist, starchy, a skin disc on its +x end until trimmed. clips: bore, cut measures: length (its length, from the end face at its origin) @start,center,end
 
 ### Culture
 
@@ -431,7 +445,7 @@ Every prop, `key`: name. What it is. Tags: `[holds N mL]` a container whose `con
 - `chromaStrip`: Chromatography strip. Chromatography paper, 16 × 1.8 cm, the bottom 1 cm cut to a point. @tip,origin,top,clip
 - `chromaTube`: Chromatography tube. Round-bottomed glass tube, 25 × 200 mm, standing in makeTubeRack(mat) (shown). [77 mL] @top,mouth,floor,seat
 - `coin`: Coin. Generic silver coin, 2.4 cm: raised rim, a leaf on one face and a star on the other, reeded edge. @center,top
-- `ruler`: Ruler 30 cm. Clear plastic ruler printed in mm and cm. @zero,end,center
+- `ruler`: Ruler 30 cm. Clear plastic ruler printed in mm and cm. scale @zero,end,center
 
 ### Spectrophotometry
 
@@ -472,7 +486,8 @@ Every prop, `key`: name. What it is. Tags: `[holds N mL]` a container whose `con
 The props whose state the acts drive: their behaviours, state and clips. A clip's stages name `actId.stage` captions on a `play` act; a clip whose only stage is its own name has none listed.
 
 - `beaker`, `beaker50`, `beaker1000`: container, pourable. State: contents.
-- `cup`, `tube`, `tube10`, `tube25`: container. State: contents.
+- `cup`, `jar`, `saltjar`, `yeastjar`: container. State: contents.
+- `tube`, `tube10`, `tube25`: container. State: froth, contents.
 - `funnel`, `cheesecloth`: container, filters. State: contents.
 - `bag`: inflates, container, pourable, squeezable, sealable. State: foam, puff, contents, squash, sealed, air. Clips: squish {"n":"presses, 0.8 s each (1)","strength":"0..1 (1)","vent":"share of a sealed bag's trapped air pressed out (0.65)"}; seal; unseal.
 - `reagentbottle`, `reagentbottle100`, `reagentbottle1000`, `benedicts`, `biuret`, `peroxide`: container, pourable, openable. State: contents, open. Clips: open; close.

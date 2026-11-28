@@ -31,11 +31,9 @@
    "short": "Yeast",
    "action": "Click to transfer yeast",
    "hint": "Click the <b>scoop</b> to deliver yeast to the reaction tube.",
-   "detail": "Scoop active dry yeast and introduce it directly into the hydrogen peroxide solution.",
+   "detail": "Scoop 0.5 g of active dry yeast and tip it straight into the hydrogen peroxide.",
    "captions": {
-    "dip_scoop": "Take a scoop of active yeast.",
-    "move_scoop": "Transfer the scoop of yeast over the reaction tube.",
-    "tap_scoop": "Tap the yeast into the hydrogen peroxide."
+    "scoop_yeast": "Scoop half a gram of active yeast into the peroxide."
    }
   },
   "observe_reaction": {
@@ -55,7 +53,7 @@
    "hint": "Click the <b>ruler</b> to measure the height of the foam column.",
    "detail": "Hold the millimeter ruler against the side of the tube to record the height of the oxygen foam column.",
    "captions": {
-    "bring_ruler": "Position the ruler alongside the tube and record the maximum foam height."
+    "bring_ruler": "Hold the ruler against the tube, zero at the liquid's surface."
    }
   }
  },
@@ -103,5 +101,9 @@
   "hint": "<b>Done.</b> You have successfully measured the catalytic activity of yeast catalase.",
   "caption": "Catalase experiment complete.",
   "toast": "Experiment finished"
+ },
+ "table": {
+  "title": "Foam height",
+  "foam": "Foam"
  }
 }

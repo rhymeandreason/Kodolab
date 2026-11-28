@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /* check-lab.mjs: lab/substances.js, lab/rules.js and the behaviours in lab/props/behaviours.js,
  * asserted with no browser. Every reaction rule ships with its assertions here, run through
- * rules.js reactor() on a toy bench, the same code spec.js runs.
+ * rules.js reactor() on a toy bench, the same code spec.js runs; so does measuring (lab/measure.js:
+ * align's pose, the table's derived columns), an instrument's reading and a scoop's grams.
  *
  *   node lab/check-lab.mjs          exit 1 on any failure */
 import { readFileSync } from 'node:fs';
@@ -239,6 +240,60 @@ ok(!bench({ init: { tube: { dpip: 5, water: 1 } }, cond: { lit: true } }).occ('d
   ok(Object.keys(bal.clips.tare.at(0.2, bal.state)).length === 0, 'weighs: not tared before the press');
   const c = B.prop({}, [B.osmotic({ tissue: 'potato', mass: 2 })]);
   ok(c.tissue === S.TISSUES.potato && c.state.mass === 2 && c.state.water === 1, 'osmotic: a tissue prop carries its constants and mass');
+}
+
+/* rule: catalase. Peroxide in a tube from clock 0, yeast scooped in at 1: foam in real seconds */
+{
+  const { froth, CATALASE } = R;
+  const mix = (g, mL = 10) => ({ peroxide: mL, yeast: S.powderML('yeast', g) });
+  near(froth(mix(0.5), 0), 0, 'catalase: no time, no foam');
+  ok(froth(mix(0.5), 30) < froth(mix(0.5), 120), 'catalase: the foam climbs with time');
+  ok(froth(mix(1), 20) > froth(mix(0.25), 20), 'catalase: more yeast, faster');
+  near(froth(mix(1), 1e5), froth(mix(0.25), 1e5), 'catalase: in the end the foam is the peroxide\'s, whatever the yeast', 1e-9);
+  near(froth(mix(0.5), 1e5), CATALASE.trap * (10 * 0.88 / 2) * CATALASE.gas, 'catalase: 2 H2O2 → O2, 24.2 mL a mmol, trap of it as foam', 1e-6);
+  ok(froth({ peroxide: 10 }, 60) === 0 && froth({ water: 10, yeast: 0.6 }, 60) === 0, 'catalase: needs both peroxide and yeast');
+  const { occ } = bench({ init: { tube: {} }, flows: [{ into: 'tube', moves: { peroxide: 10 }, start: 0 }, { into: 'tube', moves: { yeast: 0.625 }, start: 1 }] });
+  const o = occ('catalase', 'tube');
+  ok(o && Math.abs(o.on - 1) < 1e-3, 'catalase: under way when the yeast lands in the peroxide');
+  near(R.RULES.catalase.state(o.k(1 + T(60)), { box: { contents: mix(0.5) } }).box.froth, froth(mix(0.5), 60), 'catalase: the state it sets is the froth at its real seconds', 1e-4);
+  ok(!bench({ init: { tube: { water: 10, yeast: 1 } } }).occ('catalase', 'tube'), 'catalase: yeast in water makes no foam');
+}
+
+/* measuring: lab/measure.js, as spec.js runs it */
+{
+  const M = await import(url(src('./measure.js')));
+  // a tube turned 90° about z and moved: its measure up its local y, face +z, zero beside it
+  const c = 0, s = 1, tx = [5, 2, -3];
+  const Mt = [c, s, 0, 0, -s, c, 0, 0, 0, 0, 1, 0, ...tx, 1];   // column-major: local y → world -x
+  const measure = { axis: [0, 1, 0], face: [0, 0, 1], at: (st) => [-1.4, 0.5 + st.h, 0] };
+  const scale = { zero: [0, 0.015, 0], axis: [1, 0, 0], face: [0, 1, 0] };
+  const A = M.alignPose(Mt, measure, { h: 2 }, null, scale);
+  const apply = (v, p = [0, 0, 0]) => [0, 1, 2].map((r) => A.R[r][0] * v[0] + A.R[r][1] * v[1] + A.R[r][2] * v[2] + p[r]);
+  const zeroW = apply(scale.zero, A.pos), want = [tx[0] - 2.5, tx[1] - 1.4, tx[2]];
+  ok(zeroW.every((v, i) => Math.abs(v - want[i]) < 1e-9), `align: the tool's zero mark lands on the measure's zero point (${zeroW} vs ${want})`);
+  ok(apply([1, 0, 0]).every((v, i) => Math.abs(v - [-1, 0, 0][i]) < 1e-9), 'align: the tool\'s scale runs along the measured axis');
+  ok(apply([0, 1, 0]).every((v, i) => Math.abs(v - [0, 0, 1][i]) < 1e-9), 'align: its printed face looks the way the measure says');
+  const det = A.R[0][0] * (A.R[1][1] * A.R[2][2] - A.R[1][2] * A.R[2][1]) - A.R[0][1] * (A.R[1][0] * A.R[2][2] - A.R[1][2] * A.R[2][0]) + A.R[0][2] * (A.R[1][0] * A.R[2][1] - A.R[1][1] * A.R[2][0]);
+  near(det, 1, 'align: a rotation, not a mirror', 1e-9);
+  // read: an instrument's value is its state's
+  const bal = B.prop({ d: 0.01 }, [B.weighs({ apply: () => {} })]);
+  near(bal.reads.value({ load: 7.256, tare: 5.03 }), 2.23, 'read: a 0.01 g balance reads load less tare, to its digit');
+  ok(bal.reads.dp === 2 && bal.reads.unit === 'g' && B.prop({}, [B.weighs({ apply: () => {} })]).reads.dp === 1, 'read: its digits follow d');
+  ok(bal.describe().reads && bal.describe().reads.unit === 'g', 'describe: an instrument says what it reads');
+  // record: derived columns are computed
+  const table = { columns: [{ id: 'm0' }, { id: 'm1' }, { id: 'pct', from: ['m0', 'm1'], calc: 'percent' }, { id: 'd', from: ['m0', 'm1'], calc: 'difference' }] };
+  const cells = M.fillTable(table, [{ row: 'a', column: 'm0', value: 2 }, { row: 'a', column: 'm1', value: 2.3 }, { row: 'b', column: 'm0', value: 1.5 }, { row: 'b', column: 'm0', value: 1.6 }]);
+  near(cells.a.pct, 15, 'record: percent change is (after - before) / before x 100', 1e-9);
+  near(cells.a.d, 0.3, 'record: difference is after - before', 1e-9);
+  ok(cells.b.m0 === 1.6 && cells.b.pct == null, 'record: a later record wins, and a derived cell waits for both inputs');
+  // scoop: grams through bulk density, conserved
+  const jar = { yeast: 100 }, took = S.scoopOf(jar, 0.5), mL = took.yeast;
+  near(mL * S.substance('yeast').density, 0.5, 'scoop: half a gram of yeast is its bulk density\'s mL', 1e-12);
+  const { at } = bench({ init: { jar: { ...jar }, tube: {} }, flows: [{ from: 'jar', into: 'tube', moves: took, start: 1 }] });
+  const mass = (c) => Object.entries(c).reduce((g, [k, v]) => g + v * S.substance(k).density, 0);
+  near(mass(at(5, 'jar')) + mass(at(5, 'tube')), mass(jar), 'scoop: the jar loses what the tube gains', 1e-9);
+  near(mass(at(5, 'tube')), 0.5, 'scoop: the tube gains the grams asked for', 1e-9);
+  ok(Object.keys(S.scoopOf({ water: 10 }, 1)).length === 0 && S.scoopOf({ salt: 0.1 }, 5).salt === 0.1, 'scoop: nothing from a jar of no powder, no more than it holds');
 }
 
 /* the table is the code: spec.js names no rule, and a rule added to RULES runs through it */

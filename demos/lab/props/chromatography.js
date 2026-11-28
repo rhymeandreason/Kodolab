@@ -410,5 +410,10 @@ export function makeRuler(mat, { len = 30, w = 3.2, t = 0.2 } = {}) {
   print.renderOrder = 5;
   print.userData.noSketch = true;
   g.add(print);
-  return { group: g, len, w, t, anchors: { zero: V3(0, y0 + t, 0), end: V3(len, y0 + t, 0), center: V3(len / 2, y0 + t, -w / 2) } };
+  /* scale: what verbs.js align lines up: the 0 mark on the measuring edge, on the back face, and
+     the scale running along +x with the printed face up +y. */
+  return {
+    group: g, len, w, t, anchors: { zero: V3(0, y0 + t, 0), end: V3(len, y0 + t, 0), center: V3(len / 2, y0 + t, -w / 2) },
+    scale: { zero: V3(0, y0, 0), axis: [1, 0, 0], face: [0, 1, 0], unit: 'cm', len },
+  };
 }

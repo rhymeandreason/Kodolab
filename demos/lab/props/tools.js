@@ -247,7 +247,7 @@ export function makeScoop(mat, { powder = mat.powder } = {}) {
   g.add(blade, spoon, handle, heap);
   const tip = V3(-0.1, 0.25, 0);
   const out = {
-    group: g, heap, fill: 0,
+    group: g, heap, fill: 0, capacity: 1,   // mL heaped: a 1.7 x 1 cm bowl and the mound on it
     anchors: { tip },
     setFill(f, c) {
       out.fill = clamp(f, 0, 1);

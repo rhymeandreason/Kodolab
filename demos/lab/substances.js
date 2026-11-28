@@ -8,6 +8,7 @@
  *   layers(contents)                          [{ blend, mL, subs, density }], bottom up
  *   layerColor(subs, { clear, depth })        a raw hex (linear) for liquid.setColor
  *   has(contents, 'salt')                     a property any substance present carries
+ *   powderML(key, g) · scoopOf(contents, g)   a powder's grams as mL, and what a scoop of g takes
  *   'sucrose-0.4M'                            a solution named by solute and molarity (SOLUTES)
  *   osmolarity(contents) · waterPotential(contents, °C)   osmol/L of the liquid, and its ψ in MPa
  *   TISSUES.potato                            a plant tissue's water relations, for rules.js's osmosis
@@ -23,6 +24,8 @@
  *   filterable  passes a paper filter (liquids and solutes do; solids do not)
  *   has         properties a rule reads: 'detergent', 'salt', 'electron-transport'
  *   look        a particle preset (props/particles.js PRESETS) for a solid
+ *   powder      a dry solid a scoop carries (verbs.js scoop); its density is its bulk density, so
+ *               a scoop's grams and a balance's reading agree with the mL the ledger holds
  *   dna, lyses  µg of DNA a mL of it holds, and what it becomes once lysis has released it
  *   molar       { solute: mol/L } a solution carries (SOLUTES), read by osmolarity() */
 
@@ -51,7 +54,30 @@ export const SUBSTANCES = {
      proteins and turns some chlorophyll to olive pheophytin: the same suspension, no transport. */
   chloroplasts: { name: 'chloroplast suspension', phase: 'liquid', color: '#3d8a2c', tint: 0.8, opacity: 0.9, density: 1.02, blend: 'aqueous', filterable: true, has: ['electron-transport'] },
   'chloroplasts-boiled': { name: 'boiled chloroplast suspension', phase: 'liquid', color: '#6f7a34', tint: 0.8, opacity: 0.9, density: 1.02, blend: 'aqueous', filterable: true },
+
+  /* 3% w/v hydrogen peroxide, the drugstore strength: 30 g/L over 34.01 g/mol is 0.88 mol/L
+     (h2o2). rules.js's catalase decomposes it. */
+  peroxide: { name: 'hydrogen peroxide 3%', phase: 'liquid', color: 0xd3e5f3, density: 1.01, blend: 'aqueous', filterable: true, h2o2: 0.88 },
+
+  /* Powders, as a scoop carries them: density is bulk density (loose-poured, g/mL), so grams and
+     the ledger's mL convert through it. Active dry yeast 0.8 (granules), table salt 1.2, cornstarch
+     0.55, granulated sucrose 0.85, baking soda 1.0: food-engineering bulk density tables. Not
+     dissolved: what lands in a liquid stays a solid in the ledger. Yeast cells carry catalase. */
+  yeast: { name: 'dry yeast', phase: 'solid', powder: true, color: '#c9a25a', density: 0.8, filterable: false, has: ['catalase'] },
+  salt: { name: 'table salt', phase: 'solid', powder: true, color: '#f2f0ec', density: 1.2, filterable: false },
+  starch: { name: 'cornstarch', phase: 'solid', powder: true, color: '#f6f3ea', density: 0.55, filterable: false },
+  sucrose: { name: 'sucrose crystals', phase: 'solid', powder: true, color: '#f7f5ef', density: 0.85, filterable: false },
+  'baking-soda': { name: 'baking soda', phase: 'solid', powder: true, color: '#f4f4f0', density: 1.0, filterable: false },
 };
+
+/** mL of a powder in g grams, through its bulk density. */
+export const powderML = (key, g) => g / substance(key).density;
+/** What a scoop of g grams takes from a source's contents: { key: mL } of its most plentiful powder,
+ *  no more than it holds; {} if it holds none. */
+export function scoopOf(contents, g) {
+  const [key, has] = Object.entries(contents || {}).filter(([k, v]) => v > 0 && substance(k).powder).sort((a, b) => b[1] - a[1])[0] || [];
+  return key ? { [key]: Math.min(has, powderML(key, g)) } : {};
+}
 
 /* Solutions by molarity: a key '<solute>-<M>M' ('sucrose-0.4M', 'nacl-0.15M') names a clear aqueous
    solution of that solute, so a spec writes any concentration without a table row per molarity.
