@@ -298,12 +298,26 @@ export function createInteraction(stage, { targets = () => [], busy = () => fals
        small prop's box keeps the click from the plate it lies on. */
     const hits = raycaster.intersectObjects(list, true).filter((h) => isShown(h.object) && keyOf(h.object));
     for (const h of hits) {
-      if (!h.object.userData.hitProxy) return keyOf(h.object);
+      if (!h.object.userData.hitProxy) return heldTarget(keyOf(h.object), h.point);
       const k = keyOf(h.object), box = pickBox.setFromObject(h.object).expandByScalar(0.01), own = areaOf(k);
       const inner = hits.find((o) => !o.object.userData.hitProxy && keyOf(o.object) !== k && box.containsPoint(o.point) && areaOf(keyOf(o.object)) < own);
-      return inner ? keyOf(inner.object) : k;
+      return heldTarget(inner ? keyOf(inner.object) : k, h.point);
     }
     return null;
+  }
+  /* A prop that is not a target but holds one (a core in a beaker, on a tile) answers for it, so
+     a small sample is clicked through its container; of several, the one nearest the hit. */
+  const heldPos = new THREE.Vector3();
+  function heldTarget(k, at) {
+    if (!k || busy() || targets().includes(k)) return k;
+    let best = null, bd = Infinity;
+    for (const t of targets()) {
+      const o = objects[t];
+      if (!o || !o.groups.some((g) => isShown(g) && objects[k].groups.some((h) => g !== h && within(g, h)))) continue;
+      const d = o.groups[0].getWorldPosition(heldPos).distanceTo(at);
+      if (d < bd) { bd = d; best = t; }
+    }
+    return best || k;
   }
 
   const isTarget = (k) => !!k && !busy() && targets().includes(k);
