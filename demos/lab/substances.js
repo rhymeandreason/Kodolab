@@ -76,6 +76,13 @@ export const SUBSTANCES = {
 
 /** mL of a powder in g grams, through its bulk density. */
 export const powderML = (key, g) => g / substance(key).density;
+/** Grams of `amount` of substance k on a balance: mL x density, a µg amount as µg, a solute
+ *  nothing (its solution's density already carries it). */
+export function grams(k, amount) {
+  const s = substance(k);
+  if (!(amount > 0) || s.phase === 'solute') return 0;
+  return s.unit === 'µg' ? amount * 1e-6 : amount * s.density;
+}
 /** What a scoop of g grams takes from a source's contents: { key: mL } of its most plentiful powder,
  *  no more than it holds; {} if it holds none. */
 export function scoopOf(contents, g) {
@@ -95,8 +102,9 @@ export const SOLUTES = {
   glucose: { name: 'glucose', i: 1, mw: 180.2, density: 0.066, sat: 5.04 },
   nacl: { name: 'NaCl', i: 1.85, mw: 58.44, density: 0.04, sat: 6.16, has: ['salt'] },
 };
-/** The key of a solution of solute at M mol/L, to four figures (so keys made along a dissolve repeat). */
-export const solutionKey = (solute, M) => { const r = +(+M).toPrecision(4); return `${solute}-${r < 1e-6 ? 0 : r}M`; };
+/** The key of a solution of solute at M mol/L, to six figures: few enough that keys made along a
+ *  dissolve repeat, enough that the rounding moves a balance reading by well under a milligram. */
+export const solutionKey = (solute, M) => { const r = +(+M).toPrecision(6); return `${solute}-${r < 1e-6 ? 0 : r}M`; };
 const SOLUTION = /^([a-z]+)-(\d*\.?\d+)M$/;
 const solutions = new Map();
 function solution(key) {

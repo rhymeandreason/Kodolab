@@ -7554,6 +7554,7 @@
    },
    "opts": {
     "mL": "real mL",
+    "substance": "with no from: what comes in from off the bench (a substance key; default water)",
     "drips": "false: no drops; on by default from a prop with a stem or tip"
    },
    "stages": [

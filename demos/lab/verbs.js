@@ -201,20 +201,24 @@ export function pour(src, dst, { mL = null, at = null, above = 2.6, axis = null,
   };
   const poseAt = (th, at = target) => pivotPose(spout, at, ax, th, h0.quat);
   const th0 = angleAt(0), th1 = angleAt(1), pre = clear ? 0 : 0.25 * Math.sign(th0 || 1);   // lean in toward the pour
+  /* the source's box corners in its own space, and the lowest any of them sits at a pose: what
+     keeps a tall bottle's body out of the target */
+  g.updateMatrixWorld(true);
+  const inv = g.matrixWorld.clone().invert(), wb = new THREE.Box3().setFromObject(g), corners = [];
+  for (const x of [wb.min.x, wb.max.x]) for (const y of [wb.min.y, wb.max.y]) for (const z of [wb.min.z, wb.max.z]) corners.push(new THREE.Vector3(x, y, z).applyMatrix4(inv));
+  const lowAt = (p) => Math.min(...corners.map((c) => c.clone().applyQuaternion(p.quat).add(p.pos).y));
+  const rimY = Math.max(...[dst.anchors.top, mouthOf(dst)].filter(Boolean).map((a) => dst.group.localToWorld(a.clone()).applyMatrix4(toLocal).y));
   if (!at && mL != null) {   // a measured pour with no point given: high enough that the tipped source clears the target's rim
-    g.updateMatrixWorld(true);
-    const inv = g.matrixWorld.clone().invert(), wb = new THREE.Box3().setFromObject(g), corners = [];
-    for (const x of [wb.min.x, wb.max.x]) for (const y of [wb.min.y, wb.max.y]) for (const z of [wb.min.z, wb.max.z]) corners.push(new THREE.Vector3(x, y, z).applyMatrix4(inv));
-    const rimY = Math.max(...[dst.anchors.top, mouthOf(dst)].filter(Boolean).map((a) => dst.group.localToWorld(a.clone()).applyMatrix4(toLocal).y));
-    let low = Infinity;
-    for (const th of [th0, th1]) { const p = poseAt(th); for (const c of corners) low = Math.min(low, c.clone().applyQuaternion(p.quat).add(p.pos).y); }
+    const low = Math.min(lowAt(poseAt(th0)), lowAt(poseAt(th1)));
     if (low < rimY + 1) target.y += rimY + 1 - low;
   }
+  // how far above the pour point the near-upright source waits, so its base clears the rim before it tips
+  const lift = clear || at ? 2 : Math.max(2, rimY + 1 - lowAt(poseAt(pre)));
   const wait = clear ? target.clone().add(clear) : null;
-  const ready = clear ? poseAt(0, wait) : poseAt(pre); if (!clear) ready.pos.y += 2;
+  const ready = clear ? poseAt(0, wait) : poseAt(pre); if (!clear) ready.pos.y += lift;
   // the spout's path while it tips: down from the waiting point, or straight onto the pour point
-  const tipAt = (th, e) => { if (clear) return poseAt(th, wait.clone().lerp(target, clearEase(e))); const p = poseAt(th); p.pos.y += 2 * (1 - e); return p; };
-  const untipAt = (th, e) => { if (clear) return poseAt(th, target.clone().lerp(wait, 1 - clearEase(1 - e))); const p = poseAt(th); p.pos.y += 3 * e; return p; };
+  const tipAt = (th, e) => { if (clear) return poseAt(th, wait.clone().lerp(target, clearEase(e))); const p = poseAt(th); p.pos.y += lift * (1 - e); return p; };
+  const untipAt = (th, e) => { if (clear) return poseAt(th, target.clone().lerp(wait, 1 - clearEase(1 - e))); const p = poseAt(th); p.pos.y += Math.max(3, lift) * e; return p; };
   const secs = flow ?? (mL != null ? clamp(0.8 + mL / 80, 0.8, 2.5) : 1.4);
 
   const D = { approach: 1.2, tip: 0.6, untip: 0.6, return: 1.1, ...durs };
@@ -264,8 +268,10 @@ export function pour(src, dst, { mL = null, at = null, above = 2.6, axis = null,
   // the cap comes off while it is carried over, and goes back on as it is set down
   const shut = open && src.clips?.open && (src.state?.open ?? 0) < 1;
   const opens = open && src.clips?.open && (shut || close) ? { s0: { ...src.state }, open: shut, close: close ?? true, d: Math.min(durOf(src.clips.open), D.approach), e: Math.min(durOf(src.clips.close), D.return || D.untip) } : null;
+  const stopper = open && dst.closure && dst.setClosure ? dst.closure : null;   // a stoppered flask poured into is unstoppered first, and stays open
   const v = makeVerb('pour', segs, reset, (u, st, t) => {
     last = t;
+    if (stopper) dst.setClosure(u > 0 ? null : stopper);
     const f = amount(t);
     if (mL != null && levels) { src.liquid.setVolume(v0 - mL * f); dst.liquid.setVolume(w0 + mL * f); }
     if (opens) {
@@ -1034,7 +1040,7 @@ export const VERB_INFO = {
   transfer: {
     does: 'liquid moving with nothing carried: a filter dripping into the vessel under it, liquid soaking away. From a vessel filled in the same step, it runs as that fills',
     roles: { from: { is: 'the source container, or none (off the bench)', needs: ['liquid'] }, into: { is: 'the container it runs into, or none (waste)', needs: ['liquid'] } },
-    opts: { mL: 'real mL', drips: 'false: no drops; on by default from a prop with a stem or tip' },
+    opts: { mL: 'real mL', substance: 'with no from: what comes in from off the bench (a substance key; default water)', drips: 'false: no drops; on by default from a prop with a stem or tip' },
   },
   spin: { does: 'turns a prop about its own origin where it is: a skewer twirled, a tube rolled', roles: { obj: { is: 'the prop turned' } }, opts: { turns: 'how many turns', axis: '[x, y, z], default up' } },
   attach: { does: 'holds obj at an anchor of another prop, so it rides that prop from then on (DNA on a skewer\'s tip)', roles: { obj: { is: 'the prop held' }, to: { is: '"id.anchor" it is held at' } }, opts: {} },

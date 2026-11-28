@@ -439,7 +439,10 @@ export function reactor({ rules = RULES, boxes, base, flows, triggers = () => []
       if (!pass(c)) continue;
       if (rule.waits != null && ready == null) {
         const w = occOf(index[rule.waits], box, c);
-        ready = w ? doneAt(w) : -Infinity;
+        /* not done by lim, compared in real seconds: turning that back into clock time would read
+           a lapse sizing itself from this very search */
+        const late = w && !w.rule.on && w.rule.secs > 0 && Number.isFinite(lim) && real(w.on) + w.rule.secs > real(lim);
+        ready = !w ? -Infinity : late ? Infinity : doneAt(w);
         if (c < ready) { if (ready <= lim) { at.push(ready); at.sort((a, b) => a - b); } continue; }
       }
       return make(i, key, rule, box, from(c), trig);

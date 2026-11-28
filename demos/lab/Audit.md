@@ -54,12 +54,7 @@ Each gap below belongs to one. The principle is what the library holds once the 
 - Declared rules may name `if: { light | heat }`, but nothing on a generated bench sets `lit` or `heated`: such a rule never runs (the validator warns). Same root as dpip.
 
 ### N. Ledger and reactor (`tools/fuzz-substances.mjs`; repros from the substance bench)
-- **A pour larger than its source drives it negative** (`addFlow` in spec.js, copied in `gen/replay.js`: `mL / liquidML` uncapped). 10 mL buffer in b1, pour 25 mL b1 to b0: b1 holds -15 mL. 119 of 1006 sessions. (seen)
-- **dpip's `lit` always reads undefined in a spec lab**: onsets are fixed at `rx.occurrences()` before the state reader is defined. Lamp on, chloroplasts and dpip, wait 1800 s: no change. (seen)
-- **A lapse with no seconds cannot size itself while lysis runs and precipitate waits on it**: the done-time search reads the lapse's own length. spec.js throws; `gen/replay.js` overflows the stack (no guard). *Compare in real seconds.* (seen)
-- **dna-fibres weigh 30 µg as 51 g**: the balance takes amount x density, and the amount is µg. (seen)
-- **A core in a cup or reagent bottle is not held**, so osmosis never starts; a beaker works. (seen)
-- **`transfer`'s `substance` is refused by the validator**, yet spec.js uses it to bring a substance in from off the bench: a generated lab can add only water from stock. (seen)
+- **dissolve re-run across pours can drive a solution negative**: cup b0 0.7 g salt; b1 0.31 g salt and 54 mL nacl-0.8M; wait 60 s on b1; pour all b1 to b0; pour 16.3 mL b0 to b1: b1 holds -54 mL of the solution it made. The product is recomputed on the contents at each t, and the pour-out does not stop it (it carries the product, not an input). 1 in 600 sessions. (seen)
 
 ### O. Verb poses (`tools/verb-sheet.js`)
 - **pour**: an upright source taller than `at` (2.6 cm over the mouth) sinks through its target before tipping; spec.js passes no `clear`. Pour opens the source but not a stoppered target (erlenmeyer50). (seen)

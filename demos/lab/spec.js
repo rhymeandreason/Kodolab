@@ -233,7 +233,7 @@ import * as LAB from './lab.js';
 import { PROPS as CATALOG } from './props/catalog.js';
 import { tubeFor } from './props/glassware.js';
 import { levelFromScene } from './scene-level.js';
-import { substance, liquidML, layerColor, scoopOf, declare } from './substances.js';
+import { substance, liquidML, layerColor, scoopOf, declare, grams } from './substances.js';
 import { alignPose, fillTable, round, lapseSecs, timerReading, derivedDp } from './measure.js';
 import { reactor, rulesFor } from './rules.js';
 import { ruleEffects } from './rule-fx.js';
@@ -612,7 +612,7 @@ export function buildBench(spec, mat, root, local = {}) {
     const g = { from, into, rec, k: (t) => f.k(rec.u(t)), raw: (t) => (f.raw || f.k)(rec.u(t)) };
     Object.defineProperties(g, { start: { get: () => rec.t0 + f.over[0] * span() }, end: { get: () => rec.t0 + f.over[1] * span() } });
     if (from) {
-      const c = contentsAt(mixAt ?? g.start + AFTER).get(from), L = liquidML(c), factor = all ? 1 : L > 0 ? f.mL / L : 0;
+      const c = contentsAt(mixAt ?? g.start + AFTER).get(from), L = liquidML(c), factor = all ? 1 : L > 0 ? Math.min(1, f.mL / L) : 0;   // a pour can take no more than is there
       g.moves = {};
       for (const [s, v] of Object.entries(c)) if (v > 0 && !(from.holds && from.holds(s))) g.moves[s] = v * factor;
     } else {
@@ -687,15 +687,17 @@ export function buildBench(spec, mat, root, local = {}) {
   };
   const allProps = () => Object.values(props).filter(Boolean);
   let labState = () => undefined;   // a spec `state` expression's value at t, once they are compiled
+  let stateV = 0;   // bumped when they are, so onsets found before then are found again
   rx = reactor({
     rules: rulesFor(spec),
     boxes: [...init.keys()], base: baseAt, flows: flows2, real, clockAt,
-    version: () => [flows2.length, lapses.length, knots.length, ...[...events.values(), ...movesOf.values()].map((l) => l.length)].join(),
+    version: () => [stateV, flows2.length, recs.length, lapses.length, knots.length, ...[...events.values(), ...movesOf.values()].map((l) => l.length)].join(),
     triggers: (box) => [
       ...flows2.filter((f) => f.into === box).map((f) => ({ on: 'pour-in', t0: f.start, t1: f.rec.t1, u: f.rec.u })),   // until the pour is set down
       ...(events.get(box) || []).filter((e) => e.clip).map((e) => ({ on: e.clip, t0: e.rec.t0, t1: e.rec.t1, u: e.rec.u })),
     ],
     moments: (box) => [
+      ...recs.flatMap((r) => [r.t0, r.t1]),   // a condition from spec state (a lamp on) changes at an act's edge
       ...[...events.values()].flat().map((e) => e.t0),
       ...[...movesOf.values()].flat().filter((m) => m.into === box).map((m) => m.rec.t1),
     ],
@@ -771,7 +773,10 @@ export function buildBench(spec, mat, root, local = {}) {
      every spec; a generated spec (layout) also lands every other point a move or bore aims at,
      on the surface under it, else the bench. A point with live, rest or level is the author's own
      pose, and so, outside a generated spec, is one with add, ry or rot. */
-  const walled = (h) => h.radius > 0 && (isBox(h) || !!h.anchors?.floor);
+  /** Inner radius at the floor: the prop's own, else its liquid's wall a little above the floor
+   *  (a cup, a reagent bottle, a bag declare none). */
+  const innerR = (h) => (h.radius > 0 ? h.radius : h.liquid?.radiusAt ? h.liquid.radiusAt((h.anchors?.floor?.y ?? 0) + 0.3) || 0 : 0);
+  const walled = (h) => innerR(h) > 0 && (isBox(h) || !!h.anchors?.floor);
   const flats = new Map();
   const flatTop = (h) => { if (!flats.has(h)) flats.set(h, !!h.anchors?.pan || (!!h.anchors?.top && boxIn(space(h)).getSize(new THREE.Vector3()).y <= 2)); return flats.get(h); };
   const benchProps = new Set(spec.props.filter((d) => d.prop === 'bench').map((d) => props[d.id]));
@@ -846,7 +851,7 @@ export function buildBench(spec, mat, root, local = {}) {
     if (host && walled(host)) {
       const fl = host.anchors.floor || V0, wall = host.profile;
       const lift = wall ? (r) => { for (let i = 1; i < wall.length; i++) if (wall[i][0] >= r) { const [r0, y0] = wall[i - 1], [r1, y1] = wall[i]; return Math.max(0, lerp(y0, y1, r1 > r0 ? clamp((r - r0) / (r1 - r0)) : 1) - fl.y); } return 0; } : null;
-      H = { kind: 'round', axis: [fl.x, fl.z], floor: fl.y, radius: host.radius, lift };
+      H = { kind: 'round', axis: [fl.x, fl.z], floor: fl.y, radius: innerR(host), lift };
       rim = frame.localToWorld((host.anchors.top || fl).clone()).y;
     } else if (host) {
       const name = ['pan', 'top', 'floor'].includes(anchor) ? anchor : ['top', 'pan', 'floor'].find((k) => host.anchors[k]);
@@ -942,6 +947,36 @@ export function buildBench(spec, mat, root, local = {}) {
         const [id, anchor] = rest.to.split('.'), host = objOf(id);
         pos[1] = space(host);
         if (anchor) opts.at = host.anchors[anchor];
+      }
+      /* A tool put into a vessel (stir, dip) goes in below its liquid whichever anchor names it (a
+         model writes "beaker.mouth" as it would for a pour), a stir circles inside the walls, and a
+         tool lying on the bench turns tip-down to go in. */
+      const atId = typeof rest.at === 'string' ? idOf(rest.at) : typeof rest.at?.at === 'string' ? idOf(rest.at.at) : null;
+      if ((verb === 'stir' || verb === 'dip') && atId && props[atId] && walled(objOf(atId))) {
+        const host = objOf(atId), sp = space(host), exact = typeof rest.at !== 'string';   // a level or offset given: its height stands
+        setAt(t0);
+        sp.updateWorldMatrix(true, false);
+        const fl = sp.localToWorld((host.anchors.floor || new THREE.Vector3()).clone());
+        const topY = sp.localToWorld((host.anchors.top || host.anchors.mouth || host.anchors.floor).clone()).y;
+        const sy = host.liquid?.surfaceY ? host.liquid.surfaceY() : null, wet = sy != null && sy > fl.y + 0.3;
+        const y = verb === 'stir' ? (wet ? Math.min(fl.y + 0.5, sy - 0.2) : fl.y + 0.4) : wet ? Math.max(fl.y + 0.3, sy - 0.8) : fl.y + 0.3;
+        if (!exact) opts.at = new THREE.Vector3(fl.x, y, fl.z);
+        const R = innerR(host);
+        if (verb === 'stir') {
+          opts.r = Math.min(opts.r ?? 1.3, Math.max(0.15, R * 0.45));
+          opts.lean = Math.min(opts.lean ?? 0.16, Math.atan2(Math.max(0, R - 0.15 - opts.r), Math.max(0.1, topY - (opts.at?.y ?? y))));
+        }
+        if (verb === 'dip' && opts.quat == null && self) {
+          const g = self.group;
+          g.updateMatrixWorld(true);
+          const lb = new THREE.Box3(), inv = g.matrixWorld.clone().invert();   // the tool's box in its own space
+          g.traverse((o) => { if (o.isMesh && o.geometry) { o.geometry.computeBoundingBox?.(); lb.union(o.geometry.boundingBox.clone().applyMatrix4(inv.clone().multiply(o.matrixWorld))); } });
+          const size = lb.getSize(new THREE.Vector3()), long = Math.max(size.x, size.y, size.z);
+          let along = lb.getCenter(new THREE.Vector3());   // origin at the tip: the handle runs toward the centre
+          if (along.length() < 0.2 * long) along = new THREE.Vector3(+(size.x === long), +(size.y === long && size.x !== long), +(size.z === long && size.x !== long && size.y !== long));   // origin mid-way (a strip): its long axis
+          if (along.lengthSq() > 1e-6 && along.clone().normalize().applyQuaternion(g.quaternion).y < 0.9) opts.quat = new THREE.Quaternion().setFromUnitVectors(along.normalize(), UP);
+        }
+        if (verb === 'dip' && rest.back == null && !(next && next.obj === rest.obj)) opts.back = true;   // home unless its next act carries it on
       }
       if (fill && opts.ease == null) opts.ease = Ease.inOut;   // it starts slowly and tails off
       if (a.times) {   // one click per time: a clip with presses plays them all
@@ -1195,7 +1230,7 @@ export function buildBench(spec, mat, root, local = {}) {
   };
   const massIn = (q, st) => {
     let g = (st && st.mass != null ? st.mass : q.mass ?? (isBox(q) ? shellOf(q) : 0)) || 0;
-    for (const [k, v] of Object.entries((st && st.contents) || {})) { const s = substance(k); if (v > 0 && s.phase !== 'solute') g += v * s.density; }
+    for (const [k, v] of Object.entries((st && st.contents) || {})) g += grams(k, v);
     return g;
   };
   const loadOn = (w, t, S) => allProps().reduce((g, q) => (q !== w && restsOn(q, w, t) ? g + massIn(q, S.get(q)) : g), 0);
@@ -1267,6 +1302,7 @@ export function buildBench(spec, mat, root, local = {}) {
     phase: () => phaseAt(env.t),
   };
   const evalAt = (fn) => fn(env);
+  stateV++;
   labState = (name, t) => {   // a rule's condition, read at a clock time other than the pose's
     if (!stateFns[name]) return undefined;
     const keep = [env.t, env.memo];

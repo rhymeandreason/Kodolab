@@ -120,8 +120,8 @@ const clamp = (x) => Math.min(1, Math.max(0, x));
 const unitOf = (k) => S.substance(k).unit || null;
 /** Grams of contents: a µg-counted substance in µg, a solute's mass ignored past its µg. */
 const grams = (c) => Object.entries(c || {}).reduce((g, [k, v]) => { const s = S.substance(k); return g + (unitOf(k) === 'µg' || s.phase === 'solute' ? v * 1e-6 : v * s.density); }, 0);
-/** What spec.js's balance counts (massIn): every non-solute at amount x density. */
-const weighed = (c) => Object.entries(c || {}).reduce((g, [k, v]) => { const s = S.substance(k); return g + (v > 0 && s.phase !== 'solute' ? v * s.density : 0); }, 0);
+/** What spec.js's balance counts (massIn): substances.js grams of each. */
+const weighed = (c) => Object.entries(c || {}).reduce((g, [k, v]) => g + S.grams(k, v), 0);
 
 function ledger(session) {
   const { spec, switches } = toGenerated(session, LIB);
@@ -160,7 +160,7 @@ function ledger(session) {
       ...flows.filter((f) => f.into === box).map((f) => ({ on: 'pour-in', t0: f.start, t1: f.rec.t1, u: f.k })),
       ...plays.filter((a) => a.obj === box).map((a) => ({ on: a.clip, t0: a.t0, t1: a.t1, u: (t) => clamp((t - a.t0) / (a.t1 - a.t0)) })),
     ],
-    moments: (box) => moves.filter((m) => m.to.split('.')[0] === box).map((m) => m.t1),
+    moments: (box) => [...acts.flatMap((a) => [a.t0, a.t1]), ...moves.filter((m) => m.to.split('.')[0] === box).map((m) => m.t1)],   // spec.js: a switch changes at an act's edge
     held: (box, t) => spec.props.filter((d) => holds(box, d.id, t)).map((d) => heldObj(d.id)),
     cond: (box, name, t) => (Object.values({ lit: 'lit', heat: 'heat' }).includes(name) ? switchAt(name, t) : undefined),
   });
@@ -171,7 +171,7 @@ function ledger(session) {
       const start = a.t0 + 0.4 * ACT, end = a.t0 + 0.8 * ACT;
       let moved;
       if (from) {   // spec.js addFlow: the mix the source holds as the flow starts, scaled to mL of its liquid
-        const c = at(start + 1e-6).get(from), L = S.liquidML(c), k = a.mL === 'all' ? 1 : L > 0 ? a.mL / L : 0;
+        const c = at(start + 1e-6).get(from), L = S.liquidML(c), k = a.mL === 'all' ? 1 : L > 0 ? Math.min(1, a.mL / L) : 0;   // spec.js addFlow
         moved = Object.fromEntries(Object.entries(c).filter(([, v]) => v > 0).map(([s, v]) => [s, v * k]));
       } else moved = { [a.substance || 'water']: a.mL };
       const f = { from, into, moves: moved, start, end, rec: a, k: (t) => clamp((t - start) / (end - start)) };

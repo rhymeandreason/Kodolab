@@ -130,8 +130,13 @@ export function replay(spec, text, lib) {
     } else if (a.verb === 'scoop' && isBox(a.from)) {
       flow(a, a.from, isBox(a.into) ? a.into : null, scoopOf(at(a.t0, a.from), +a.g || 0));
     } else if (a.verb === 'lapse') {
-      const list = a.obj ? [a.obj] : boxes, rec = { over: [a.t0, a.t1], memo: null };
-      Object.defineProperty(rec, 'left', { get: () => rec.memo ?? (rec.memo = Math.max(0, ...list.map((b) => rx.untilDone(b, a.t0).left))) });
+      const list = a.obj ? [a.obj] : boxes, rec = { over: [a.t0, a.t1], memo: null, busy: false };
+      Object.defineProperty(rec, 'left', { get: () => {
+        if (rec.memo != null) return rec.memo;
+        if (rec.busy) throw new Error(`the lapse ${a.id} needs its own length to size itself`);
+        rec.busy = true;
+        try { return (rec.memo = Math.max(0, ...list.map((b) => rx.untilDone(b, a.t0).left))); } finally { rec.busy = false; }
+      } });
       Object.defineProperty(rec, 'secs', { get: () => (a.secs != null ? a.secs : rec.left) });
       lapses.push(rec);
       waits.push({ a, where, list, L: rec });
