@@ -161,6 +161,40 @@ One prop is a clip or a reaction; between props is a verb. A `play` verb wraps a
 
 **Skipped on purpose**: rigid-body physics (poses are scripted and scrubbable), animation state machines and blend trees (clips and reactions cover a lab), a full entity-component-system rewrite (behaviours get the benefit), LOD and networking. Events stay setters of progress.
 
+## 9. Coverage: a chemistry engine, not a recipe list
+
+Students will ask for variations nobody planned: boil the yeast first, salt instead of sugar, five temperatures, double the enzyme. A recipe list (each lab's reactions written by name) does nothing for a combination not on it. A chemistry engine does: substances carry properties, a few rules act on the properties, and combinations nobody authored still behave. Osmosis is already built this way (water potential from any solute and molarity, so `nacl-0.3M` works unwritten); mash, lysis and precipitate are still recipes.
+
+**Rules act on properties.** The properties Bio 101 needs: concentration of any solute, pH, temperature, light, enzyme (active or denatured), living cells, indicator chemistry (a colour as a function of pH, starch, reducing sugar, protein, CO₂), phase and density, and a clock that runs to days with a holder's temperature. A substance is a bundle of these; a reagent is a tagged liquid.
+
+**Build by inventory, not by lab.** `demos/lab/Inventory.md` maps every planned lab (102 rows: 65 core labs to build, 12 built, 25 family rows standing for 116 smaller labs) to the verbs, rules, substances, properties, props and panels it needs, sorted by frequency. The labs become test cases for the library, not the unit of work. What it found:
+
+* **Verbs**: 18 exist (with `align`, `read`, `record`, `scoop`); about 9 more cover the core labs. The largest is one `run` verb for devices (heat, incubate, centrifuge, run a gel, thermocycle, light, vortex), in 30 of 65. `pipette` and `drops` are written in `verbs.js` but not in the spec's `VERBS`, and sit in 16 and 22 labs: the cheapest line in the plan. `view` (the microscope) is in 23 and missing; every microscope scene today is bespoke.
+* **Rules**: the 6 existing rules are all named cases. 26 property rules, in 8 engines, cover the core labs. The biggest: a rate law (enzyme, denaturation, metabolism, gas, temperature, pH, light; 26 labs), a readout (indicator, pH, absorbance; 17), population (growth, plating, sampling, selection; 21). One indicator rule replaces 12 recipes (Lugol, Benedict's, biuret, Sudan, DPIP, bromothymol blue, litmus, methylene blue, crystal violet, X-gal, cabbage, glucose strip); one enzyme rule covers catalase, amylase, rennet, bromelain, lactase and protease.
+* **Properties**: the days clock is the most needed (25 labs), then living cells (19) and concentration (18). Lugol, Benedict's, biuret, the stains and peroxide exist as bottle props with no substance behind them.
+* **Props** mostly exist (267 keyed); the older wishlists call several missing that now exist.
+* **Hard**: 7 core labs need a body, a stage or a signal model rather than bench chemistry (field sampling, owl pellet, exercise CO₂, heart rate and reaction time, senses, Loewi, SpikerBox).
+
+**Tier 1, the chemistry strand: 13 labs from 7 verbs and 12 rules.**
+
+| Tier | Build | Unlocks |
+| --- | --- | --- |
+| 1a readout | `pipette`, `drops` promoted; `mix` and `heat` as `run`; rules temperature, denaturation, enzyme, indicator, pH, absorbance; concentration for any solute; food samples, colour card | Food tests, amylase and starch, spectrophotometry, buffers and pH, potato cores |
+| 1b gas and light | `view`, `fit`, `light`; rules gas, metabolism, light; balloon, gas reader, sugar jars | Pond water, catalase by temperature/pH/amount, respiration in peas, Gram stain |
+| 1c transport | rule diffusion; dialysis bag, Elodea | Elodea plasmolysis, dialysis and amylase |
+| 1d kitchen set | rules solubility, mineral; gelatin cup, agar cubes, mineral samples | Pineapple in gelatin, agar-cube diffusion |
+
+Tier 1a's rules need no new props, only substances. Tiers 2 to 5 (growth and plates, living things and separation, recognition and genetics, the hard ones) reuse its engines; `Inventory.md` §7 has them. Before building a vague row (composting, MEGA-plate, Hershey-Chase and the family rows have one wishlist line each), firm up its outline.
+
+**Two benches find what breaks before a lab does.**
+
+1. **Substance bench**: pour, mix, heat, light and wait on any substances, with a live readout of contents, layers, colour, pH, temperature and which rules run. A script fuzzes it with random combinations and asserts invariants (mass conserved, no NaN, colours valid, rules monotone). Later it can be the student's free bench, the sandbox template.
+2. **Verb contact sheet**: each verb run against five or six representative props, frames at each stage, one grid image. Verbs are where looks break (Gemini's scoop and ruler), because a pose depends on two props' shapes; the human scans the sheet in minutes.
+
+**Measure coverage with student requests.** About 50 requests in a student's voice, half of them variations on planned labs, run through `gen-lab.js` on Gemini and scored: validates, runs, rules fired, fell back to plain water. Each fallback is a library gap, ranked by count. This is the standing eval, rerun after each batch of library work, as `tests/gen-*` is for components.
+
+**An honest fallback.** A request the library cannot model still gets its lab, with the missing reagent as a labelled bottle of water; the page should then say no reaction is modelled, for the teacher, rather than show a lab that silently does nothing.
+
 ## Order
 
 1. ~~Extract the bilayer patch and the 5XNL helper as props.~~ Done: `lab/props/bilayer.js`, `proteins/photosystems/read-bake.js`.
@@ -177,10 +211,14 @@ One prop is a clip or a reaction; between props is a verb. A `play` verb wraps a
 
 7. ~~`strawberry/simple-spec.js`: the same lab with no clock numbers, beside the reference.~~ Done: `strawberry/simple.html`, zero clock numbers; `simple-captions.html` runs it on generated captions only.
 
-8. **The generation eval.** Done: `docs/LabSpec.md`, generated by `tools/lab-reference.js` from the library's self-descriptions (about 15k tokens); `tools/gen-lab.js` (one call, validate, one retry, a cost line; `--from-file` installs a reply written elsewhere); strawberry as a JSON fixture. Gemini Flash wrote a catalase lab in 18.5 s for $0.027 that ran, but nothing reacted: no scoop, no catalase rule. In progress: the measuring verbs (§8), then osmosis in potato cores generated by Sonnet and by Gemini from the same reference, a lab nobody hand-tuned. Its kit is built: potato, cores, `bore`, `cut`, the balance weighing its load, solutions by molarity, the osmosis rule.
+8. **The generation eval.** Done: `docs/LabSpec.md`, generated by `tools/lab-reference.js` from the library's self-descriptions (about 15k tokens); `tools/gen-lab.js` (one call, validate, one retry, a cost line; `--from-file` installs a reply written elsewhere); strawberry as a JSON fixture. Gemini Flash wrote a catalase lab in 18.5 s for $0.027 that ran, but nothing reacted. The osmosis kit is merged (potato, cores, `bore`, `cut`, the balance weighing its load, solutions by molarity, the osmosis rule). The measuring verbs, a data table panel, a catalase rule and powders are on a branch for review, with the catalase lab rewritten on them. Next: osmosis in potato cores written by Sonnet and by Gemini from the same reference, a lab nobody hand-tuned.
 
-9. **Teaching words in generated captions**: a per-act `how` (gently, slowly) and a per-step `note`, words a model writes well; a cold prop and a buffer's ingredients as data.
+9. **Tier 1** (§9): promote `pipette` and `drops`, a days clock on `lapse`, then property rules (indicator and enzyme first) and the `run` verb, 1a to 1d.
 
-10. **The `lab` template** (§6) in `SHELLS`, with phase presets (AdvancedLabs), then dpip and ecoli on the spec, levels bound to prop state instead of the 0..6 clock.
+10. **The benches and the request eval** (§9): substance bench with fuzzing, verb contact sheet, about 50 student requests scored on Gemini.
 
-11. Later: the student editor as an override layer; modules alongside the bake work (§7); "component" to "scene" before `Components.md` grows.
+11. **Teaching words in generated captions**: a per-act `how` (gently, slowly) and a per-step `note`, words a model writes well; a cold prop and a buffer's ingredients as data.
+
+12. **The `lab` template** (§6) in `SHELLS`, with phase presets (AdvancedLabs), then dpip and ecoli on the spec, levels bound to prop state instead of the 0..6 clock.
+
+13. Later: tiers 2 to 5; the student editor as an override layer; modules alongside the bake work (§7); "component" to "scene" before `Components.md` grows.
