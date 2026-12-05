@@ -14,7 +14,8 @@
  *                                       page errors. Needs the dev server, Playwright and network
  *
  *  As a module (tools/gen-lab.js): structural(spec, text) → problems (the
- *  replay's included), inventions(spec) → the substances and rules it declared,
+ *  replay's included), inventions(spec) → the substances and rules it declared
+ *  and what it substituted,
  *  run(name, { port }) → { errors, step, steps }. A problem is
  *  { level: 'error' | 'warn', where, msg }; only errors fail.
  *

@@ -219,18 +219,28 @@ function textNumbers(spec, T, lib, RULES, { lapses, at, boxes, end }, warn) {
     for (const m of String(p?.name || '').matchAll(/(\d+(?:\.\d+)?)\s*mL/g)) mls.add(+m[1]);
   }
   for (const b of boxes) for (let t = 0; t <= end; t += ACT) mls.add(round(liquidML(at(t, b))));
+  // a mass followed by "of" or a substance's name is an amount of reagent (2.5 g of salt, a 3 g
+  // salt solution), not a reading; so is one a scoop or an add carries
+  const words = new Set(['salt', 'sugar', 'solution', 'solute', 'powder']);
+  for (const s of [...Object.entries(lib.substances || {}).flatMap(([k, v]) => [k, v.name]), ...Object.entries(lib.solutes || {}).flatMap(([k, v]) => [k, v]), ...(Array.isArray(spec.substances) ? spec.substances.flatMap((d) => [d?.id, d?.name]) : [])])
+    for (const w of String(s || '').toLowerCase().split(/[^a-z]+/)) if (w.length > 2) words.add(w);
+  const reagent = new RegExp(`^\\s*(?:of\\b|(?:${[...words].join('|')})\\b)`, 'i');
+  const adds = /\b(scoop|scooped|add|adds|added|adding|dissolve|dissolved|dissolving|tip|stir in|mix in)\b(?:(?![.;:!?](?:\s|$)|[()]).)*$/i;
+  const amount = (s, m) => reagent.test(s.slice(m.index + m[0].length)) || adds.test(s.slice(0, m.index));
   const seen = new Set();
   const once = (where, msg) => { if (!seen.has(msg)) { seen.add(msg); warn(where, msg); } };
   for (const [where, s] of strings(T)) {
     const said = [];   // resolutions this string states, checked once
     for (const m of s.matchAll(new RegExp(`(?:to|nearest|precision of|resolution of)\\s+(?:the\\s+nearest\\s+)?${NUM}\\s*g\\b`, 'gi'))) {
+      if (amount(s, m)) continue;
       said.push(+m[1]);
       if (res.length && !res.some((r) => near(+m[1], r))) once(where, `says "${m[0]}", but the balance reads to ${res[0]} g: leave the resolution out; the display shows it`);
     }
     for (const m of s.matchAll(new RegExp(`(?<![\\d.])${NUM}\\s*g\\b(?!\\/)`, 'g'))) {
       const v = +m[1];
-      if (grams.some((g) => near(v, g)) || res.some((r) => near(v, r)) || said.includes(v)) continue;
-      if (balances.length) once(where, `types a mass (${m[0]}) the balance measures: say what to weigh and let the reading show the grams`);
+      if (v === 0 || grams.some((g) => near(v, g)) || res.some((r) => near(v, r)) || said.includes(v)) continue;   // 0 g is a control, carried by nothing
+      if (amount(s, m)) once(where, `says ${m[0]}, which no scoop in the spec carries: write the amount the scoops move`);
+      else if (balances.length) once(where, `types a mass (${m[0]}) the balance measures: say what to weigh and let the reading show the grams`);
       else once(where, `says ${m[0]}, which no scoop in the spec carries`);
     }
     for (const m of s.matchAll(new RegExp(`(?<![\\d.])${NUM}[\\s-]*(seconds?|secs?|minutes?|mins?|hours?|hrs?|h|s)\\b`, 'gi'))) {

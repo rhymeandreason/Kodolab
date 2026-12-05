@@ -706,5 +706,20 @@
     }
    ]
   }
+ ],
+ "substitutes": [
+  {
+   "asked": "apple corer",
+   "used": "cork borer",
+   "why": "no apple corer in the library; a cork borer cuts the same cylinder"
+  },
+  {
+   "asked": "peel the potato",
+   "why": "no peeler or paring knife in the library"
+  },
+  {
+   "asked": "graph salt against percent change",
+   "why": "no graph panel yet; the table holds the numbers"
+  }
  ]
 }

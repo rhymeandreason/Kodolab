@@ -493,7 +493,7 @@ ok(Object.keys(B.BEHAVIOURS).every((k) => typeof B[k] === 'function'), 'every de
     if (!inlined.has(u)) inlined.set(u, url(readFileSync(new URL(u), 'utf8').replace(/(from\s+)'(\.{1,2}\/[^']+)'/g, (m, f, r) => f + JSON.stringify(modURL(r, u)))));
     return inlined.get(u);
   };
-  const { check } = await import(modURL('./gen/schema.js'));
+  const { check, inventions } = await import(modURL('./gen/schema.js'));
   const { replay } = await import(modURL('./gen/replay.js'));
   const lib = JSON.parse(src('./gen/library.json'));
   const base = () => ({ spec: JSON.parse(src('./gen/osmosis-sonnet/spec.json')), text: JSON.parse(src('./gen/osmosis-sonnet/text.json')) });
@@ -541,6 +541,15 @@ ok(Object.keys(B.BEHAVIOURS).every((k) => typeof B[k] === 'function'), 'every de
     ok(says(ps, 'warn', /types a mass \(1\.8 g\)/), 'validator: a typed mass the balance owns');
     ok(says(ps, 'warn', /says 45 minutes/), 'validator: a typed wait the spec does not have');
     ok(says(ps, 'warn', /says 25 mL/), 'validator: a typed volume nothing in the spec moves');
+  }
+  {
+    const { spec, text } = base();
+    text.steps.weigh.detail = 'The control gets 0 g of salt, and this core goes to the 4 g salt solution. Each core weighs about 1.8 g.';
+    const ps = run(spec, text);
+    ok(!ps.some((p) => /\(0 g\)/.test(p.msg)), 'validator: 0 g, a control amount, is no typed mass');
+    ok(!ps.some((p) => /"to 4 g"|types a mass \(4 g\)/.test(p.msg)), 'validator: an amount of salt is neither a resolution nor a reading');
+    ok(says(ps, 'warn', /says 4 g, which no scoop/), 'validator: an amount of salt no scoop carries');
+    ok(says(ps, 'warn', /types a mass \(1\.8 g\)/), 'validator: a typed reading beside amounts is still caught');
   }
   {
     const { spec, text } = base();
@@ -601,6 +610,18 @@ ok(Object.keys(B.BEHAVIOURS).every((k) => typeof B[k] === 'function'), 'every de
     ok(says(ps, 'error', /no preset 'sparkles'/), 'validator: an effect preset that does not exist');
     ok(says(ps, 'warn', /sets 'lit' yet, so this rule never runs/), 'validator: a rule waiting for light nothing gives');
     ok(says(ps, 'error', /'osmosis' is a library rule/), 'validator: a declared rule may not replace a library one');
+  }
+  {
+    const { spec, text } = base();
+    spec.substitutes = [{ asked: 'apple corer', used: 'cork borer', why: 'the library has no corer' }, { asked: 'peel the potato' }];
+    ok(!run(spec, text).length, 'validator: substitutes, one swapped and one left out, pass clean');
+    spec.substitutes = [{ asked: 'apple corer', used: 'balance', note: 'x' }, { used: 'scalpel' }, 'corer'];
+    const ps = check(spec, text, lib);
+    ok(says(ps, 'error', /unknown field 'note'; a substitute has asked, used, why/), 'validator: a substitute\'s unknown field');
+    ok(says(ps, 'error', /request's words for what it asked for/), 'validator: a substitute names what was asked');
+    ok(says(ps, 'error', /^must be an object/), 'validator: a substitute is an object');
+    ok(says(ps, 'warn', /'balance' is an id; write what a student reads/), 'validator: a substitute in words, not a prop id');
+    ok(inventions({ substitutes: [{ asked: 'apple corer', used: 'cork borer' }, { asked: 'peel' }, {}] }).substitutes.length === 2, 'inventions: substitutes, logged with the lab');
   }
   {
     const spec = JSON.parse(src('./gen/salt-fizz/spec.json')), text = JSON.parse(src('./gen/salt-fizz/text.json'));

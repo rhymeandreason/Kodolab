@@ -5,7 +5,7 @@
  *
  *   toSpec(json)                       the generated spec → runLab's spec
  *   check(spec, text, lib)             [{ level: 'error' | 'warn', where, msg }]
- *   inventions(spec)                   { substances, rules }: the ids a spec declared, student-defined
+ *   inventions(spec)                   { substances, rules, substitutes }: what a spec declared or swapped
  *   FIELDS, DENIED, POINT, TEXT        what the reference prints
  *
  * The generated shape differs from a hand-written spec in four ways, each a seam for stored labs:
@@ -25,6 +25,7 @@ export const FIELDS = {
   table: 'optional { rows, columns }: the data table shown beside the bench, filled by record acts as the procedure reaches them. rows: prop ids, in order (default: the order records name them). columns: [{ id, label, unit, from, calc }]. label: its words ("@table.key" reads text.table.key; default text.table.<id>); unit: "g", "cm", "%"; the unit of what fills it (a ruler reads cm, a balance g). A derived column has from: [a, b], two column ids, and calc: "percent" ((b - a) / a x 100), "difference" (b - a) or "ratio" (b / a): it is computed, never recorded',
   substances: 'optional [{ id, name, phase, color, density, pH, has, blend, tint }]: substances the list below lacks, declared for this lab, usable in contents and rules like a listed one. id: lowercase letters, digits and -, not a listed key. phase: "liquid", "solid" (pieces) or "powder" (scooped, in g; density is its bulk density). color: "#hex". density: g/mL. pH: optional. has: properties the reaction rules read (listed below). blend: liquids sharing one mix into a layer (default "aqueous"; give another, with its density, for a liquid that floats or sinks as its own layer). tint: how strongly a liquid colours its layer, 0 clear to 1 (0.5). Shown as student-defined: nothing checks it',
   rules: 'optional [{ id, when, if, secs, makes, keeps, shows }]: reactions the rules below lack, declared for this lab, run like a listed rule in any container that meets them. when: [substance or property, ...], all present in one container. if: optional conditions (listed below). secs: real seconds it takes (60). makes: the substance the used inputs turn into, volume for volume, or { substance: share } to split them. keeps: when entries it does not use up (an enzyme, a catalyst). shows: effect presets (listed below). Shown as student-defined: nothing checks its science',
+  substitutes: 'optional [{ asked, used, why }]: one for everything the request names that this lab does not model as asked: a tool, step or substance swapped for the nearest listed one, or left out. asked: the request\'s words ("apple corer", "peel the potato"). used: what the lab does instead, in words a student reads ("cork borer"); leave it out for something left out. why: optional, a few words. The page lists them, so the student sees what changed',
 };
 export const CALCS = ['percent', 'difference', 'ratio'];
 
@@ -445,14 +446,15 @@ export function check(spec, text, lib) {
   }
 }
 
-/* ---------- declared substances and rules ---------- */
+/* ---------- declared substances, rules and substitutes ---------- */
 
 const SUB_ID = /^[a-z][a-z0-9-]*$/;
 const SUB_KEYS = ['id', 'name', 'phase', 'color', 'density', 'pH', 'has', 'blend', 'tint'];
 const RULE_KEYS = ['id', 'when', 'if', 'secs', 'makes', 'keeps', 'shows'];
+const SWAP_KEYS = ['asked', 'used', 'why'];
 const ROOM_C = 22;   // substances.js ROOM_C: a generated bench's temperature
 
-/** spec.substances and spec.rules checked; → lib with the declared substances in it, so contents,
+/** spec.substances, spec.rules and spec.substitutes checked; → lib with the declared substances in it, so contents,
  *  pours and rules can name them. lib.shows, lib.conditions, lib.properties: rules.js SHOWS and IF
  *  and substances.js PROPERTIES, as tools/lab-reference.js wrote them. */
 function declarations(spec, lib, err, warn) {
@@ -525,13 +527,25 @@ function declarations(spec, lib, err, warn) {
     }
     if (r.makes == null && !(Array.isArray(r.shows) && r.shows.length)) warn(where, 'makes nothing and shows nothing: it changes nothing a student sees');
   });
+  const Ss = spec.substitutes;
+  if (Ss != null && !Array.isArray(Ss)) err('spec.substitutes', 'is [{ asked, used, why }]');
+  const named = (lib.props && Object.fromEntries(Object.entries(lib.props).map(([k, p]) => [k, p.name]))) || {};
+  (Array.isArray(Ss) ? Ss : []).forEach((x, i) => {
+    const where = `substitutes[${i}]`;
+    if (!isObj(x)) return err(where, 'must be an object');
+    for (const k of Object.keys(x)) if (!SWAP_KEYS.includes(k)) err(where, `unknown field '${k}'; a substitute has ${SWAP_KEYS.join(', ')}`);
+    if (typeof x.asked !== 'string' || !x.asked.trim()) err(`${where}.asked`, 'is the request\'s words for what it asked for');
+    for (const k of ['used', 'why']) if (x[k] != null && typeof x[k] !== 'string') err(`${where}.${k}`, 'is words');
+    if (typeof x.used === 'string' && (named[x.used] || (spec.props || []).some((d) => d && d.id === x.used))) warn(`${where}.used`, `'${x.used}' is an id; write what a student reads${named[x.used] ? ` ("${String(named[x.used]).toLowerCase()}")` : ''}`);
+  });
   return out;
 }
 
-/** What a generated spec invented, for the page's student-defined note and the generation log. */
+/** What a generated spec invented or swapped, for the page's notes and the generation log. */
 export function inventions(spec) {
   const ids = (xs) => (Array.isArray(xs) ? xs.filter(isObj).map((x) => x.id).filter(Boolean) : []);
-  return { substances: ids(spec && spec.substances), rules: ids(spec && spec.rules) };
+  const swaps = Array.isArray(spec && spec.substitutes) ? spec.substitutes.filter((x) => isObj(x) && typeof x.asked === 'string' && x.asked) : [];
+  return { substances: ids(spec && spec.substances), rules: ids(spec && spec.rules), substitutes: swaps.map(({ asked, used, why }) => ({ asked, ...(used ? { used } : {}), ...(why ? { why } : {}) })) };
 }
 
 /* Names that say water, and the words a vessel's name is made of besides what it holds. */
