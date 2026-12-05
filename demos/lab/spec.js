@@ -65,7 +65,8 @@
  *                                    step k clicks, the clip's presses n times k; lapse: a
  *                                    time-lapse on obj, as long as the rules running in it still
  *                                    need, in real time, played over a few seconds, or secs: real
- *                                    seconds the protocol gives it, an amount, not a timing). `to`, `home`,
+ *                                    seconds the protocol gives it, an amount, not a timing, or days:
+ *                                    the same in days; a wait of days plays a little longer). `to`, `home`,
  *                                    `at`, `over`, `floor` are points, `axis` a vector, `ease` and
  *                                    `*Ease` names, the rest pass as they are. One prop through
  *                                    several acts picks up where the last left it, as in chain(),
@@ -162,9 +163,12 @@
  *
  * LAYOUT: a spec with `layout` (a generated one: schema.js toSpec) has its bench props placed by
  * layout.js: places that are clear kept, the rest in reading order; layout.at ({ id: [x, z] }) is a
- * student's own and wins. B.layout is where each went. One that waits (a lapse) and has no timer
- * or stopwatch gets a timer; either shows the card's lapse clock (measure.js timerReading), and a
- * step that only waits on the whole bench (a lapse with no obj) is clicked on it.
+ * student's own and wins. B.layout is where each went. One that waits gets the clock each lapse
+ * needs (layout.js withClocks, by days.js clockFor): under a day a timer, which shows the card's
+ * lapse clock (measure.js timerReading); to TEAR_OFF_MAX_DAYS a tear-off day calendar, beyond it a
+ * month calendar, each showing the lab's date, its start plus B.real(t) (a `dates` prop's days). A
+ * step that only waits on the whole bench (a lapse with no obj) is clicked on its clock, and Watch
+ * frames a wait of days with its calendar.
  *
  * TIME: the clock's unit is a second unless overrides say otherwise. Rules run in real seconds,
  * B.real(t): each step's runs and clicks say how many seconds a stretch of clock plays over, and a
@@ -232,7 +236,8 @@ import { substance, liquidML, layerColor, scoopOf } from './substances.js';
 import { alignPose, fillTable, round, lapseSecs, timerReading, derivedDp } from './measure.js';
 import { reactor } from './rules.js';
 import { defaultCaptions } from './captions.js';
-import { layout, land, benchItems, withTimer, TIMERS, BENCH } from './layout.js';
+import { layout, land, benchItems, withClocks, clockId, TIMERS, BENCH } from './layout.js';
+import { DAY, clockFor, waitSecs, lapseReal } from './days.js';
 import { realClock, putBack } from './ledger.js';
 
 const { clamp, lerp, ph, win, Ease, anim, newSession, disposeTree, toast, isInstant, fmt, T,
@@ -242,7 +247,7 @@ const { clamp, lerp, ph, win, Ease, anim, newSession, disposeTree, toast, isInst
 // verbs whose options are all points, vectors and numbers; drops and pipette nest theirs
 const VERBS = { pour: LAB.pour, move: LAB.move, spin: LAB.spin, transfer: LAB.transfer, attach: LAB.attach, release: LAB.release, discard: LAB.discard, lid: LAB.lid, stir: LAB.stir, dip: LAB.dip, play: LAB.play, bore: LAB.bore, cut: LAB.cut,
   align: LAB.align, scoop: LAB.scoop, read: LAB.read, record: LAB.record,
-  lapse: (obj, { dur } = {}) => LAB.lapse(0, dur ?? undefined) };   // how much real time it stands for is the rules' call (below)
+  lapse: (obj, { dur, secs, days } = {}) => LAB.lapse(0, dur ?? lapseReal(waitSecs({ secs, days }) ?? 0)) };   // how much real time it stands for is the rules' call (below)
 const ROLES = { pour: ['obj', 'into'], move: ['obj', 'to'], transfer: ['from', 'into'], attach: ['obj', 'to'], bore: ['obj', 'into'], cut: ['obj', 'into'], align: ['obj', 'to'], scoop: ['obj', 'from', 'into'] };   // a verb's positional arguments; the rest take obj alone
 const ON_TWO = ['release', 'bore', 'cut', 'scoop'];   // verbs built on the whole bench as the acts before them leave it at their start
 const PROP_OPTS = ['core'];                   // option keys that name a prop
@@ -372,7 +377,7 @@ const AFTER = 1e-6;   // just past a flow's start, where its first drop has move
 /** Build the bench a spec describes under root. pose(t) whenever t changes; tick(t, time) every
  *  frame (it poses first if t moved). */
 export function buildBench(spec, mat, root, local = {}) {
-  spec = withTimer(spec);
+  spec = withClocks(spec);
   const props = {};
   const objOf = (id) => { const p = props[id]; if (!p) throw new Error(`spec: no prop '${id}'`); return p; };
   const space = (p) => p.inner || p.group;
@@ -883,6 +888,7 @@ export function buildBench(spec, mat, root, local = {}) {
       let t0 = a.span ? a.span[0] : a.with ? ref(a.with).t0 : (a.start != null ? s0 + a.start : a.after ? ref(a.after).t1 : prev ? prev.t1 : s0) + (a.delay || 0);
       const roles = ROLES[verb] || ['obj'];
       if (verb !== 'record') for (const r of [...roles, 'to', ...PROP_OPTS]) { const id = idOf(rest[r]); if (id && props[id]) ids.add(id); }
+      if (verb === 'lapse' && clockFor(waitSecs(rest) ?? 0) !== 'timer') { const c = clockId(spec, rest); if (c && props[c]) ids.add(c); }   // a wait of days frames its calendar
       /* A transfer out of a vessel this step fills runs as it fills, unless the act times itself:
          from a quarter of the way into the fill (the filter wets first) to past its end. */
       const fill = verb === 'transfer' && !TIMING.some((k) => a[k] != null) && rest.from
@@ -1042,7 +1048,7 @@ export function buildBench(spec, mat, root, local = {}) {
             return (L.memo = best);
           } finally { busy = false; }
         };
-        Object.defineProperty(L, 'secs', { get: () => (rest.secs != null ? rest.secs : done().left) });
+        Object.defineProperty(L, 'secs', { get: () => waitSecs(rest) ?? done().left });
         Object.defineProperty(L, 'since', { get: () => done().since });
         lapses.push(L);
         lapsed ??= L;   // the card's clock: the step's first lapse, the one that stands for the wait
@@ -1180,6 +1186,7 @@ export function buildBench(spec, mat, root, local = {}) {
         const set = o.rule.state(k, ctx)[role] || {};
         for (const [key, v] of Object.entries(set)) if (key in st) st[key] = v;
       }
+      if (p.caps.includes('dates')) st.days = (st.days || 0) + real(t) / DAY;   // a calendar shows the lab's date
       if (winds.has(p)) st.wound = winds.get(p).reduce((m, r) => Math.max(m, ease(r.u(t))), 0);
       if (scale) st.load = loadOn(p, t, out);
       out.set(p, st);
@@ -1260,11 +1267,12 @@ export function buildBench(spec, mat, root, local = {}) {
   const framed = v2.filter((p) => p.frame);
 
   let posedAt = NaN;
-  /* The bench's timer or stopwatch reads the card's clock: the last lapse begun by t, running
-     across it, holding its last reading until the next, 0 before any. Replayed from t, never kept. */
+  /* The bench's timer or stopwatch reads the card's clock: the last lapse under a day begun by t,
+     running across it, holding its last reading until the next, 0 before any. Replayed from t, never
+     kept. A longer lapse is a calendar's (stateAt). */
   const clocks = lapseOf.filter(Boolean);
   const timers = spec.props.filter((d) => TIMERS.includes(d.prop)).map((d) => props[d.id]);
-  const timerAt = (t) => timerReading(clocks, t);
+  const timerAt = (t) => timerReading(clocks.filter((L) => clockFor(L.secs) === 'timer'), t);
   const showTimers = (t) => {
     if (!timers.length) return;
     const { secs, running } = timerAt(t);
@@ -1430,7 +1438,7 @@ function dataPanel(table) {
 
 /** Mount a whole lab from its spec: stage, bench, steps, Watch camera, zoom levels, intro. */
 export function runLab(spec, { local = {}, captions = new URLSearchParams(location.search).get('captions') } = {}) {
-  spec = withTimer(spec);
+  spec = withClocks(spec);
   const $ = (s) => document.querySelector(s);
   const views = Object.fromEntries(Object.entries(spec.views).map(([k, v]) => [k, { t: vec(v.t), p: vec(v.p) }]));
   const data = spec.table ? dataPanel(spec.table) : null;
@@ -1442,12 +1450,15 @@ export function runLab(spec, { local = {}, captions = new URLSearchParams(locati
   // clickable: what the spec lists, else every prop the text names
   const targetDefs = spec.targets || spec.props.filter((d) => T.objects && T.objects[d.id]).map((d) => ({ key: d.id }));
   const targetKeys = new Set(targetDefs.map((d) => d.key));
-  /* A step that only waits on the whole bench (a lapse with no obj) is clicked on the bench timer:
-     the spec's timer or stopwatch, else the one withTimer added. */
+  /* A step that only waits on the whole bench (a lapse with no obj) is clicked on the clock that
+     shows the wait: the spec's timer, stopwatch or calendar, else the one withClocks added. */
   const subjectOf = (a) => (a.verb === 'transfer' ? a.from : a.obj);
-  const clock = spec.props.find((d) => TIMERS.includes(d.prop))?.id;
   const waitsOnly = (d) => !(d.acts || []).map(subjectOf).some((id) => targetKeys.has(id)) && (d.acts || []).some((a) => a.verb === 'lapse' && a.obj == null);
-  if (!spec.targets && clock && !targetKeys.has(clock) && spec.steps.some(waitsOnly)) { targetDefs.push({ key: clock }); targetKeys.add(clock); }
+  const clockOf = (d) => { const a = (d.acts || []).find((x) => x.verb === 'lapse'); return a ? clockId(spec, a) : null; };
+  for (const d of spec.steps) {
+    const c = !spec.targets && waitsOnly(d) && clockOf(d);
+    if (c && !targetKeys.has(c)) { targetDefs.push({ key: c }); targetKeys.add(c); }
+  }
 
   let S = { t: 0, clicks: {} };
   let root = null, B = null, lesson, ix, follow;
@@ -1512,7 +1523,9 @@ export function runLab(spec, { local = {}, captions = new URLSearchParams(locati
   const special = [...((spec.watch && spec.watch.special) || [])];
   const lapseHold = (i) => {
     const L = B.lapseOf[i], name = `lapse:${i}`;
-    stage.views[name] = viewOf(name, () => B.frameOf(i, (L.since, L.ids.length ? L.ids : B.touched[i]), [L.over[1]]));
+    // a wait of days frames its calendar with what it waits on
+    const cal = (ids) => { const c = clockFor(L.secs) !== 'timer' && clockId(spec, { verb: 'lapse', secs: L.secs }); return c && B.props[c] && !ids.includes(c) ? [...ids, c] : ids; };
+    stage.views[name] = viewOf(name, () => B.frameOf(i, (L.since, cal(L.ids.length ? L.ids : B.touched[i])), [L.over[1]]));
     if (!special.includes(name)) special.push(name);
     return [{ to: L.over[0], dur: L.over[0] - B.spans[i][0] }, { focus: name, dur: 1.6 }, { to: B.spans[i][1], dur: B.spans[i][1] - L.over[0] }];
   };
@@ -1569,7 +1582,7 @@ export function runLab(spec, { local = {}, captions = new URLSearchParams(locati
     const C = tx.captions || {};
     const beat = beatOf_(d);
     const first = (d.acts || []).map(subjectOf).find((id) => targetKeys.has(id));
-    const s = { id: d.id, beat, title: tx.title, short: tx.short, action: asAction(tx.action), hint: asNamed(tx.hint), detail: asNamed(tx.detail), targets: d.targets || (first ? [first] : waitsOnly(d) && clock ? [clock] : []) };
+    const s = { id: d.id, beat, title: tx.title, short: tx.short, action: asAction(tx.action), hint: asNamed(tx.hint), detail: asNamed(tx.detail), targets: d.targets || (first ? [first] : waitsOnly(d) && clockOf(d) ? [clockOf(d)] : []) };
     if (d.view) s.view = d.view; else Object.defineProperty(s, 'view', { get: () => derivedView(i), enumerable: true });
     /* A caption, in order: a t-keyed list, act and stage keys, the step's one caption, and where
        none is written (or its key has no text) the default generated from the acts (captions.js). */
@@ -1618,9 +1631,11 @@ export function runLab(spec, { local = {}, captions = new URLSearchParams(locati
         if (S.t < c0) return null;
         const sec = lapseSecs(L, S.t);
         const h = Math.floor(sec / 3600), mm = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
-        const vars = { m: Math.floor(sec / 60), ss: String(sec % 60).padStart(2, '0'), h, mm };
+        const d = Math.floor(sec / DAY), dh = Math.floor((sec % DAY) / 3600);
+        const vars = { m: Math.floor(sec / 60), ss: String(sec % 60).padStart(2, '0'), h, mm, d, dh };
         // no clock text written (a generated lab): the elapsed time on its own
         if (tx.clock) return fmt(tx.clock, vars);
+        if (L.since + L.secs >= DAY) return `${d} ${d === 1 ? 'day' : 'days'}${dh ? ` ${dh} h` : ''}`;   // a wait of days by the hour
         if (L.since + L.secs < 600) return `${vars.m}:${vars.ss}`;   // a short wait by the second; a soak by the minute
         return sec >= 3600 ? `${h} h ${mm} min` : `${vars.m} min`;
       };

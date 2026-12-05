@@ -3,7 +3,8 @@
  * check-lab.mjs runs them on footprints from lab/gen/library.json. Hand-tuned labs place their own
  * props, so spec.js runs layout() only for a spec with `layout` (schema.js toSpec sets it).
  *
- *   withTimer(spec)                    the spec, with a timer added if it waits and has none
+ *   withClocks(spec)                   the spec, with the clocks its lapses need added (days.js clockFor)
+ *   clockId(spec, act)                 the prop that shows a lapse act's time: its timer or calendar
  *   benchItems(spec, { footprint, holds })   → the props standing on the bench, as layout() takes them
  *   layout(items, { bounds, gap })     → { id: [x, z] } every item's origin on the bench
  *   land(sample, host, { want, occupants, clear })   → { pos, yaw, tilt, rect } in host space
@@ -11,16 +12,31 @@
  *
  * A footprint is a rect [x0, z0, x1, z1] in cm. A box is [x0, y0, z0, x1, y1, z1] in the prop's
  * own space, as built (its rest pose). */
+import { clockFor, waitSecs } from './days.js';
 
 export const TIMERS = ['timer', 'stopwatch'];
-/** A generated spec that waits (a lapse act) and has no timer gets the catalog's, placed by the
- *  layout in front of what the first lapse waits on. */
-export function withTimer(spec) {
-  if (!spec.layout || spec.props.some((d) => TIMERS.includes(d.prop))) return spec;
-  if (!(spec.steps || []).some((s) => (s.acts || []).some((a) => a.verb === 'lapse'))) return spec;
-  let id = 'timer';
-  while (spec.props.some((d) => d.id === id)) id = '_' + id;
-  return { ...spec, props: [...spec.props, { id, prop: 'timer' }] };
+export const CALENDARS = ['calendarDay', 'calendarMonth'];
+const lapses = (spec) => (spec.steps || []).flatMap((s) => s.acts || []).filter((a) => a.verb === 'lapse');
+const kindOf = (a) => clockFor(waitSecs({ ...(a.args || {}), ...a }) ?? 0);   // a wait the rules size runs minutes
+const isKind = (d, kind) => (kind === 'timer' ? TIMERS.includes(d.prop) : d.prop === kind);
+/** A generated spec that waits gets the clock each of its lapses needs and it lacks: a timer under a
+ *  day, a tear-off calendar to TEAR_OFF_MAX_DAYS, a month calendar beyond. The layout stands each
+ *  by what its first lapse waits on. */
+export function withClocks(spec) {
+  if (!spec.layout) return spec;
+  const add = [];
+  for (const kind of new Set(lapses(spec).map(kindOf))) {
+    if (spec.props.some((d) => isKind(d, kind))) continue;
+    let id = kind;
+    while (spec.props.some((d) => d.id === id)) id = '_' + id;
+    add.push({ id, prop: kind });
+  }
+  return add.length ? { ...spec, props: [...spec.props, ...add] } : spec;
+}
+/** The clock prop showing a lapse act: of its kind, else any timer or calendar. */
+export function clockId(spec, a) {
+  const kind = kindOf(a);
+  return (spec.props.find((d) => isKind(d, kind)) || spec.props.find((d) => TIMERS.includes(d.prop) || CALENDARS.includes(d.prop)))?.id;
 }
 
 const idOf = (ref) => (typeof ref === 'string' ? ref : ref && typeof ref.at === 'string' ? ref.at : null)?.split('.')[0];
@@ -28,7 +44,8 @@ const idOf = (ref) => (typeof ref === 'string' ? ref : ref && typeof ref.at === 
  *  origin, riders included, or null for one that is not on the bench; holds(d): a container. Props
  *  placed on or in another, the bench, and cores before their bore are left out. Rank is the first
  *  act naming a prop or anything resting on it; like containers group by catalog key, in order of
- *  molarity (water 0); a timer stands in front of the container its first lapse waits on. riders:
+ *  molarity (water 0); a timer stands in front of the container its first lapse waits on, a calendar
+ *  behind the container its first lapse of that length waits on, or the bench's middle. riders:
  *  ids of props standing in this one by coordinates, to move with it. */
 export function benchItems(spec, { footprint, holds }) {
   const acts = (spec.steps || []).flatMap((s) => s.acts || []).map((a) => ({ verb: a.verb, ...(a.args || {}), ...a }));
@@ -43,9 +60,13 @@ export function benchItems(spec, { footprint, holds }) {
   for (const d of free) if (holds(d)) kinds[d.prop] = (kinds[d.prop] || 0) + 1;
   const molar = (c) => { const k = Object.keys(c || {})[0]; if (!k) return null; if (k === 'water') return 0; const m = k.match(/-(\d*\.?\d+)M$/); return m ? +m[1] : null; };
   const user = (spec.layout && spec.layout.at) || {};
-  const lapse = acts.find((a) => a.verb === 'lapse');
-  let near = lapse && (lapse.obj || spec.props.find(holds)?.id);
-  for (let d = spec.props.find((x) => x.id === near); d && hostId(d); d = spec.props.find((x) => x.id === near)) near = hostId(d);
+  const nearOf = (d) => {
+    const own = acts.find((a) => a.verb === 'lapse' && isKind(d, kindOf(a))), lapse = own || acts.find((a) => a.verb === 'lapse');
+    if (CALENDARS.includes(d.prop) && own && !own.obj) return null;   // a wait on the whole bench: behind the middle of it
+    let near = lapse && (lapse.obj || spec.props.find(holds)?.id);
+    for (let h = spec.props.find((x) => x.id === near); h && hostId(h); h = spec.props.find((x) => x.id === near)) near = hostId(h);
+    return near;
+  };
   const all = free.map((d, i) => ({ d, i, fp: footprint(d) })).filter((x) => x.fp);
   /* A prop placed by bare coordinates up off the bench, over another's footprint (tubes at a rack's
      holes), stands in that one: it goes where its host goes, and is no collision of its own. */
@@ -56,7 +77,7 @@ export function benchItems(spec, { footprint, holds }) {
     id: d.id, fp, at: user[d.id] || (Array.isArray(d.at) ? [d.at[0], d.at[2]] : null), fixed: !!user[d.id],
     rank: Math.min(rank[d.id] ?? Infinity, ...all.filter((x) => hostOf.get(x)?.d === d).map((x) => rank[x.d.id] ?? Infinity)),
     group: kinds[d.prop] > 1 ? d.prop : null, order: molar(d.contents) ?? 100 + i,
-    near: TIMERS.includes(d.prop) && !d.at ? near : null,
+    near: (TIMERS.includes(d.prop) || CALENDARS.includes(d.prop)) && !d.at ? nearOf(d) : null, behind: CALENDARS.includes(d.prop),
     riders: all.filter((x) => hostOf.get(x)?.d === d).map((x) => x.d.id),
   }));
 }
@@ -81,7 +102,8 @@ export function overlaps(rects, margin = 0) {
  *  the index of the first act that uses it (Infinity: none); group: like containers share one (six
  *  beakers of a series) and keep together, in `order` (their molarity); fixed: a student's own
  *  placement, kept as it is; near: an item's id it stands just in front of (a timer by the container
- *  it times), placed after the rest.
+ *  it times), or just behind with behind (a calendar, too tall to stand in front; with no near, behind
+ *  the middle of the bench), placed after the rest.
  *  The spec's places stay where they are sane (on the bench, clear of every prop placed before).
  *  With none given, the bench is laid out in reading order: by first use, left to right, in rows
  *  from the front, a group of like containers kept in one run. A prop with no place, or whose place
@@ -99,14 +121,21 @@ export function layout(items, { bounds = BENCH, gap = 2.5 } = {}) {
   const put = (it, x, z) => { pos[it.id] = [x, z]; placed.push(at(it, x, z)); };
 
   for (const it of items) if (it.fixed && it.at) put(it, ...it.at);
-  if (!items.some((it) => it.at && !it.fixed)) rows(order.filter((it) => !pos[it.id] && !it.near), bounds, gap, put);
+  const late = (x) => x.near || x.behind;
+  if (!items.some((it) => it.at && !it.fixed)) rows(order.filter((it) => !pos[it.id] && !late(it)), bounds, gap, put);
   for (const it of order) if (!pos[it.id] && it.at && free(at(it, ...it.at))) put(it, ...it.at);
-  let prev = null;
-  for (const it of [...order.filter((x) => !x.near), ...order.filter((x) => x.near)]) {
+  let prev = null, row = null;
+  for (const it of [...order.filter((x) => !late(x)), ...order.filter(late)]) {
+    if (late(it) && !row) row = placed.length ? [Math.min(...placed.map((r) => r[0])), Math.min(...placed.map((r) => r[1])), Math.max(...placed.map((r) => r[2]))] : [0, 0, 0];
     if (pos[it.id]) { prev = it; continue; }
     let want = it.at;
     const by = it.near && pos[it.near] && items.find((x) => x.id === it.near);
-    if (!want && by) { const r = at(by, ...pos[by.id]); want = [(r[0] + r[2]) / 2 - (it.fp[0] + it.fp[2]) / 2, r[3] + gap - it.fp[1]]; }   // just in front of it
+    if (!want && by) {
+      const r = at(by, ...pos[by.id]);
+      const x = (r[0] + r[2]) / 2 - (it.fp[0] + it.fp[2]) / 2;
+      want = it.behind ? [x, r[1] - gap - it.fp[3]] : [x, r[3] + gap - it.fp[1]];   // just behind it, or in front
+    }
+    if (!want && it.behind) want = [(row[0] + row[2]) / 2 - (it.fp[0] + it.fp[2]) / 2, row[1] - gap - it.fp[3]];   // behind the middle of the row
     if (!want && prev) { const r = at(prev, ...pos[prev.id]); want = [r[2] + gap - it.fp[0], pos[prev.id][1]]; }
     want ??= [bounds[0] - it.fp[0] + gap, 0];
     put(it, ...nearest(it, want, free));

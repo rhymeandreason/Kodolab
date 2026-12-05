@@ -354,10 +354,10 @@ ok(Object.keys(B.BEHAVIOURS).every((k) => typeof B[k] === 'function'), 'every de
 /* layout: lab/layout.js on the generated labs, prop boxes from lab/gen/library.json (what
    tools/lab-reference.js measured), as spec.js runs it on a generated spec */
 {
-  const Y = await import(url(src('./layout.js')));
+  const Y = await import(url(src('./layout.js').replace("'./days.js'", JSON.stringify(url(src('./days.js'))))));
   const lib = JSON.parse(src('./gen/library.json')).props;
   for (const name of ['osmosis-gemini', 'osmosis-sonnet']) {
-    const spec = Y.withTimer({ ...JSON.parse(src(`./gen/${name}/spec.json`)), layout: { at: {} } });
+    const spec = Y.withClocks({ ...JSON.parse(src(`./gen/${name}/spec.json`)), layout: { at: {} } });
     ok(spec.props.some((d) => d.prop === 'timer'), `layout ${name}: a lab that waits gets a timer`);
     const items = Y.benchItems(spec, { footprint: (d) => { const b = lib[d.prop]?.box; return b ? [b[0], b[2], b[3], b[5]] : null; }, holds: (d) => !!lib[d.prop]?.container });
     const pos = Y.layout(items), rects = items.map((it) => [pos[it.id][0] + it.fp[0], pos[it.id][1] + it.fp[1], pos[it.id][0] + it.fp[2], pos[it.id][1] + it.fp[3]]);
@@ -404,6 +404,48 @@ ok(Object.keys(B.BEHAVIOURS).every((k) => typeof B[k] === 'function'), 'every de
   ok(mid.running && mid.secs === M.lapseSecs(A, 12) && mid.secs === 1800, `timer: mid-lapse it runs and reads the card's clock (${mid.secs} s)`);
   ok(!M.timerReading([A, Bl], 17).running && M.timerReading([A, Bl], 17).secs === 3600, 'timer: holds the last reading between lapses');
   near(M.timerReading([A, Bl], 21).secs, M.lapseSecs(Bl, 21), 'timer: the next lapse takes over, from its own since');
+}
+
+/* the days clock (lab/days.js): real dates, which clock shows a lapse, and a calendar's page as a
+   pose of the lab's real clock, the same scrubbed back as forward */
+{
+  const D = await import(url(src('./days.js')));
+  const Y = await import(url(src('./layout.js').replace("'./days.js'", JSON.stringify(url(src('./days.js'))))));
+  const G = await import(url(src('./ledger.js')));
+  const ymd = (x) => `${x.y}-${x.m + 1}-${x.d}`;
+  ok(D.dateAt('2026-09-21', 0).wd === 1, 'days: 21 Sep 2026 is a Monday');
+  ok(D.dateAt('2026-01-01', 0).wd === 4 && D.dateAt('2026-12-31', 1).wd === 5 && ymd(D.dateAt('2026-12-31', 1)) === '2027-1-1', 'days: 1 Jan 2026 a Thursday, the year rolls to Friday 1 Jan 2027');
+  ok(ymd(D.dateAt('2024-02-28', 1)) === '2024-2-29' && ymd(D.dateAt('2024-02-28', 2)) === '2024-3-1' && ymd(D.dateAt('2023-02-28', 1)) === '2023-3-1', 'days: a leap year has 29 Feb, another does not');
+  ok(D.monthDays(2000, 1) === 29 && D.monthDays(1900, 1) === 28 && D.monthDays(2026, 8) === 30 && D.monthDays(2026, 9) === 31, 'days: month lengths, centuries included');
+  ok(D.monthGrid(2026, 8)[0].join() === '0,0,1,2,3,4,5' && D.monthGrid(2026, 9)[0].join() === '0,0,0,0,1,2,3', 'days: Sep 2026 starts on a Tuesday, Oct on a Thursday, Sunday first');
+  ok(ymd(D.dateAt('2026-03-07', 1)) === '2026-3-8' && ymd(D.dateAt('2026-10-31', 1)) === '2026-11-1', 'days: no daylight-saving change skips or repeats a day');
+  ok(D.TEAR_OFF_MAX_DAYS === 5 && D.clockFor(3600) === 'timer' && D.clockFor(D.DAY - 1) === 'timer' && D.clockFor(null) === 'timer', 'days: under a day the timer shows a lapse');
+  ok(D.clockFor(D.DAY) === 'calendarDay' && D.clockFor(5 * D.DAY) === 'calendarDay' && D.clockFor(5 * D.DAY + 1) === 'calendarMonth' && D.clockFor(14 * D.DAY) === 'calendarMonth', 'days: 1 to 5 days the tear-off calendar, beyond it the month');
+  ok(D.waitSecs({ days: 3 }) === 3 * D.DAY && D.waitSecs({ secs: 10, days: 3 }) === 10 && D.waitSecs({}) === null, 'days: a lapse\'s days are seconds, secs first');
+  ok(D.lapseReal(0) === 6 && D.lapseReal(1800) === 6 && D.lapseReal(14 * D.DAY) > 6, 'days: a lapse under a day plays its usual 6 s; one of many days longer');
+  const demo = Y.withClocks({ ...JSON.parse(src('./gen/days-demo/spec.json')), layout: { at: {} } });
+  const kinds = demo.props.map((d) => d.prop);
+  ok(kinds.includes('calendarDay') && kinds.includes('calendarMonth') && !kinds.includes('timer'), `days: days-demo gets both calendars and no timer (${kinds.join(', ')})`);
+  ok(Y.clockId(demo, { verb: 'lapse', args: { days: 3 } }) === 'calendarDay' && Y.clockId(demo, { verb: 'lapse', days: 14 }) === 'calendarMonth', 'days: each lapse is shown by the calendar of its length');
+  const P2 = D.dayPage('2026-09-21', 2), P3 = D.dayPage('2026-09-21', 2.99);
+  ok(P2.page.d === 23 && P2.tear === 0 && P3.page.d === 23 && P3.next.d === 24 && P3.tear > 0.9, 'days: the day pad shows day n, its page coming off as the day ends');
+  const M9 = D.monthPage('2026-09-21', 9.75), M10 = D.monthPage('2026-09-21', 10), M17 = D.monthPage('2026-09-21', 17), M6 = D.monthPage('2026-09-21', 6);
+  ok(M6.m === 8 && M6.crossed.length === 6 && M6.crossed.every((q) => q.k === 1) && M6.crossed[0].d === 21 && M6.today === 27 && M6.start === 21, 'days: after 6 days, 21 to 26 Sep are crossed and 27 is today');
+  ok(M9.m === 8 && M9.crossed.length === 10 && M9.tear > 0 && M9.next.m === 9, 'days: the last of September crossed, its page tears to October');
+  ok(M10.m === 9 && M10.crossed.length === 0 && M10.tear === 0 && M17.crossed.map((q) => q.d).join() === '1,2,3,4,5,6,7' && M17.today === 8 && M17.start === 0, 'days: October from a clean page, crossing on');
+  // a lab's clock: a 3 day lapse then a 14 day one; the calendars read real(t)
+  const real = G.realClock((t) => t, [{ over: [10, 16], secs: 3 * D.DAY }, { over: [20, 32], secs: 14 * D.DAY }]);
+  const at = (t) => JSON.stringify([D.dayPage(D.START, real(t) / D.DAY), D.monthPage(D.START, real(t) / D.DAY)]);
+  const ts = Array.from({ length: 120 }, (_, i) => i * 0.33);
+  const fwd = new Map(ts.map((t) => [t, at(t)]));
+  ok([...ts].reverse().every((t) => at(t) === fwd.get(t)), 'days: a calendar at t is the same scrubbed back as forward');
+  ok(D.dayPage(D.START, real(16) / D.DAY).page.d === 24 && D.monthPage(D.START, real(40) / D.DAY).today === 8, 'days: 3 days then 14 from 21 Sep: the pad on the 24th, the month on 8 Oct');
+  // the dated behaviour: the page drawn from the state handed to it, never kept
+  const seen = [];
+  const cal = B.prop({}, [B.dated({ start: D.START, until: (st) => Math.floor(st.days) + 1, lead: D.TEAR, apply: (st) => seen.push(JSON.stringify(D.dayPage(st.start, st.days))) })]);
+  const xs = [0, 0.5, 0.9, 1, 1.7, 2.95, 3], f2 = xs.map((x) => (cal.set({ days: x }), seen.at(-1)));
+  ok([...xs].reverse().every((x, i) => (cal.set({ days: x }), seen.at(-1)) === f2[xs.length - 1 - i]), 'days: the dated behaviour draws the same page at the same days either way');
+  ok(cal.caps.includes('dates') && cal.clips.tear && Math.abs(cal.clips.tear.at(1, { days: 2.2 }).days - 3) < 1e-9 && Math.abs(cal.clips.tear.at(0, { days: 2.2 }).days - 2.4) < 1e-9, 'days: tear runs on to the next page, starting where the peel does');
 }
 
 /* the bench's pure bookkeeping (lab/ledger.js): one real clock, and the balance's put-backs */

@@ -17,6 +17,7 @@
 import { reactor, RULES } from '../rules.js';
 import { substance, scoopOf, liquidML } from '../substances.js';
 import { realClock, putBack } from '../ledger.js';
+import { waitSecs } from '../days.js';
 
 const ACT = 2;   // clock seconds an act takes here
 const idOf = (ref) => (typeof ref === 'string' ? ref : ref && typeof ref.at === 'string' ? ref.at : null)?.split('.')[0];
@@ -129,7 +130,7 @@ export function replay(spec, text, lib) {
     } else if (a.verb === 'lapse') {
       const list = a.obj ? [a.obj] : boxes, rec = { over: [a.t0, a.t1], memo: null };
       Object.defineProperty(rec, 'left', { get: () => rec.memo ?? (rec.memo = Math.max(0, ...list.map((b) => rx.untilDone(b, a.t0).left))) });
-      Object.defineProperty(rec, 'secs', { get: () => (a.secs != null ? a.secs : rec.left) });
+      Object.defineProperty(rec, 'secs', { get: () => waitSecs(a) ?? rec.left });
       lapses.push(rec);
       waits.push({ a, where, list, L: rec });
     } else if (a.verb === 'bore' && P[a.into]) {
@@ -159,7 +160,7 @@ export function replay(spec, text, lib) {
   /* waits that stand for nothing, and rules nothing shows */
   const occ = rx.occurrences();
   for (const { a, where, list, L } of waits) {
-    if (a.secs != null) continue;
+    if (waitSecs(a) != null) continue;
     if (!(L.left > 0)) err(where, `this lapse stands for 0 s: ${a.obj ? `nothing is reacting in ${name(a.obj)}` : 'nothing on the bench is reacting'} when it starts, so the wait shows no change. Give secs, the real seconds the protocol waits (1800 = 30 min), or wait where a rule runs`);
   }
   if (waits.length && !occ.length) warn('spec.steps', 'the lab waits, but no reaction rule runs anywhere on this bench: nothing changes while it waits. Check each rule\'s needs against the containers\' contents');
@@ -183,7 +184,7 @@ export function replay(spec, text, lib) {
 /* ---------- numbers typed in the text ---------- */
 
 const NUM = '(\\d+(?:\\.\\d+)?)';
-const UNITS = { s: 1, sec: 1, secs: 1, second: 1, seconds: 1, min: 60, mins: 60, minute: 60, minutes: 60, h: 3600, hr: 3600, hrs: 3600, hour: 3600, hours: 3600 };
+const UNITS = { s: 1, sec: 1, secs: 1, second: 1, seconds: 1, min: 60, mins: 60, minute: 60, minutes: 60, h: 3600, hr: 3600, hrs: 3600, hour: 3600, hours: 3600, day: 86400, days: 86400 };
 /** Every string in the text, with where it is. */
 function strings(T, path = 'text', out = []) {
   if (typeof T === 'string') out.push([path, T.replace(/<[^>]*>/g, '')]);
@@ -224,7 +225,7 @@ function textNumbers(spec, T, lib, { lapses, at, boxes, end }, warn) {
       if (balances.length) once(where, `types a mass (${m[0]}) the balance measures: say what to weigh and let the reading show the grams`);
       else once(where, `says ${m[0]}, which no scoop in the spec carries`);
     }
-    for (const m of s.matchAll(new RegExp(`(?<![\\d.])${NUM}[\\s-]*(seconds?|secs?|minutes?|mins?|hours?|hrs?|h|s)\\b`, 'gi'))) {
+    for (const m of s.matchAll(new RegExp(`(?<![\\d.])${NUM}[\\s-]*(seconds?|secs?|minutes?|mins?|hours?|hrs?|days?|h|s)\\b`, 'gi'))) {
       const v = +m[1] * UNITS[m[2].toLowerCase()];
       if (!secs.length || secs.some((x) => near(v, x))) continue;
       const own = lapses.filter((L) => L.secs > 0).map((L) => `${L.id} stands for ${round(L.secs, 0)} s`).join(', ');
