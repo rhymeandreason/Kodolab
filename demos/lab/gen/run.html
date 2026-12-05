@@ -26,18 +26,15 @@
     runLab(toSpec(spec));
     // what the lab declared for itself: shown as student-defined, since nothing in the library checks it
     const made = inventions(spec), names = [...(spec.substances || []).filter((d) => made.substances.includes(d.id)).map((d) => d.name || d.id), ...made.rules];
-    const pill = (icon, label, words, title) => {
+    if (names.length) {
       const note = document.createElement('div');
       note.className = 'lab-invented';
-      note.title = title;
-      note.innerHTML = `<i class="ph ${icon}"></i> ${label}: `;
-      note.append(words);
+      note.title = 'Declared by this lab, not checked by the library';
+      note.innerHTML = '<i class="ph ph-pencil-simple-line"></i> Student-defined: ';
+      note.append(names.join(', '));
       document.body.append(note);
-    };
-    if (names.length) pill('ph-pencil-simple-line', 'Student-defined', names.join(', '), 'Declared by this lab, not checked by the library');
-    // what the request asked for that the lab does differently, or not at all
-    const swaps = made.substitutes, swap = (x) => (x.used ? `${x.used} for ${x.asked}` : `${x.asked} left out`);
-    if (swaps.length) pill('ph-swap', 'Changed from the request', swaps.map(swap).join(', '), swaps.map((x) => swap(x) + (x.why ? `: ${x.why}` : '')).join('\n'));
+    }
+    // spec.substitutes is for the lab's author: the builder shows it beside the app, never in it
   </script>
 </body>
 </html>
