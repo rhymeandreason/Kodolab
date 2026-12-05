@@ -87,7 +87,7 @@ function result(c, i) {
  * front of the cup being run. */
 const CUP_X = [-4, 5, 14, 23, 32, 43], CUP_Z = 0;
 const POS = {
-  hot: V3(-40, 0, -15), jar: V3(-22, 0, -17), scoop: V3(-13, 0.38, -10), rod: V3(-8, 0.24, -24),
+  hot: V3(-40, 0, -15), jar: V3(-22, 0, -17), scoop: V3(-13, 0, -10), rod: V3(-8, 0.24, -24),
   bottle: V3(18, 0, -17),
 };
 const TRAY = { z: 14, w: 38, d: 14, home: -26, work: 4 };   // work: the tray x that lines up with the cup

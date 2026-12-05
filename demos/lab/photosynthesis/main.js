@@ -25,7 +25,7 @@ const TT = T.toasts;
 // Layout (units: cm, bench top at y = 0)
 // =========================================================================
 const POS = {
-  jar: V3(-52, 0, -15), lid: V3(-44.5, 0, -21), scoop: V3(-47, 0.38, -7),
+  jar: V3(-52, 0, -15), lid: V3(-44.5, 0, -21), scoop: V3(-47, 0, -7),
   beakerA: V3(-36, 0, -4), beakerB: V3(-24, 0, -4),
   soapBottle: V3(-60, 0, -3), soapBeaker: V3(-51, 0, 4),
   pipette: V3(-61, 0.64, 11), rodA: V3(-31, 0.24, 3.5), rodB: V3(-19, 0.24, 3.5),
@@ -181,18 +181,21 @@ async function actSoda() {
   const sp = scoop.group;
   const rp = sp.position.clone(), rq = sp.quaternion.clone();
   const jx = POS.jar.x, jz = POS.jar.z;
-  await moveTo(sp, { pos: V3(jx, 12, jz), quat: Q(0, 0, 0.85), dur: 0.8, arc: 2 });
-  await moveTo(sp, { pos: V3(jx, 4.95, jz), dur: 0.45 });
+  // the poses below place the bowl's rim, not the scoop's resting origin under it
+  const at = (x, y, z, q) => V3(x, y, z).sub(V3(0, scoop.lift, 0).applyQuaternion(q));
+  const qDig = Q(0, 0, 0.85), qCarry = Q(0, 0, 0.35), qTip = Q(0, 0, 1.2);
+  await moveTo(sp, { pos: at(jx, 12, jz, qDig), quat: qDig, dur: 0.8, arc: 2 });
+  await moveTo(sp, { pos: at(jx, 4.95, jz, qDig), dur: 0.45 });
   await Promise.all([
     anim(0.3, (e) => scoop.setFill((0.05 + e) ** 3)),
     anim(0.3, (e) => { jar.dome.position.y = 4.6 - 0.12 * e; }),
   ]);
-  await moveTo(sp, { pos: V3(jx, 12, jz), dur: 0.45 });
+  await moveTo(sp, { pos: at(jx, 12, jz, qDig), dur: 0.45 });
   const bp = beakerA.group.position;
-  await moveTo(sp, { pos: V3(bp.x - 0.4, 12.5, bp.z), quat: Q(0, 0, 0.35), dur: 0.9, arc: 2 });
+  await moveTo(sp, { pos: at(bp.x - 0.4, 12.5, bp.z, qCarry), quat: qCarry, dur: 0.9, arc: 2 });
   const fall = powderFall(mat, root, worldOf(sp, scoop.anchors.tip), beakerA.liquid.surfaceY());
   anim(0.45, (e) => scoop.setFill((1 - e) ** 3));
-  await moveTo(sp, { quat: Q(0, 0, 1.2), dur: 0.35 });
+  await moveTo(sp, { pos: at(bp.x - 0.4, 12.5, bp.z, qTip), quat: qTip, dur: 0.35 });
   await fall;
   scoop.setFill(0);
   await Promise.all([anim(0.6, (e) => beakerA.liquid.setCloud(e)), moveTo(sp, { pos: rp, quat: rq, dur: 1.1, arc: 3 })]);

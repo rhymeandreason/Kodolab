@@ -231,14 +231,15 @@ export function makeSerologicalPipette(mat, { ml = 10, band = toLinear('#f08a24'
   return api;
 }
 
-/** Steel scoop lying along +x; the bowl is at the origin. heap = powder in the bowl; powder is a material or a picked hex for it (white by default).
+/** Steel scoop lying along +x, resting on y = 0; the bowl is at x = 0. heap = powder in the bowl; powder is a material or a picked hex for it (white by default).
  *  size: mL it holds heaped (1, or a sampling scoop's 5, 15, 30): the bowl scales by its cube root, the
  *  blade and handle more slowly, so a 15 mL scoop is a 4.3 cm bowl on a 21 cm scoop.
  *  setFill(0..1, color?) heaps the bowl: 1 is a full heaped scoop, smaller heaps by volume. */
 export function makeScoop(mat, { powder = mat.powder, size = 1 } = {}) {
   const k = Math.cbrt(size), reach = 1 + 0.12 * (k - 1), thick = 1 + 0.25 * (k - 1);
-  const g = new THREE.Group();
-  const x0 = 0.25 * k, bladeL = 9.5 * reach;
+  const g = new THREE.Group(), body = new THREE.Group();
+  // the blade starts at the bowl's rim, and the body sits on the bowl or handle, whichever hangs lower
+  const x0 = (-0.1 + 0.6 * 1.45 - 0.04) * k, bladeL = 9.5 * reach, lift = Math.max(0.6 * 0.45 * k, 0.36 * thick);
   const blade = mesh(new THREE.BoxGeometry(bladeL, 0.07 * thick, 0.75 * Math.sqrt(k)), mat.chrome);
   blade.position.x = x0 + bladeL / 2;
   const spoon = mesh(new THREE.SphereGeometry(0.6 * k, 24, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), mat.make.standard({ color: 0xe3e7ec, metalness: 1, roughness: 0.2, side: THREE.DoubleSide }));
@@ -250,10 +251,10 @@ export function makeScoop(mat, { powder = mat.powder, size = 1 } = {}) {
   const H = [1.3 * k, 0.55 * k, 0.8 * k];
   heap.scale.set(...H); heap.position.set(-0.1 * k, 0.02 * k, 0); heap.visible = false;
   heap.userData.noHL = true;
-  g.add(blade, spoon, handle, heap);
-  const tip = V3(-0.1 * k, 0.25 * k, 0);
+  body.add(blade, spoon, handle, heap); body.position.y = lift; g.add(body);
+  const tip = V3(-0.1 * k, 0.25 * k + lift, 0);
   const out = {
-    group: g, heap, fill: 0, capacity: size,   // mL heaped: the bowl (1.7 x 1 cm at 1 mL) and the mound on it
+    group: g, heap, fill: 0, capacity: size, lift,   // lift: the bowl rim above the rest surface; capacity: mL heaped, the bowl (1.7 x 1 cm at 1 mL) and the mound on it
     anchors: { tip },
     setFill(f, c) {
       out.fill = clamp(f, 0, 1);
