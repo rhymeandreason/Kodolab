@@ -232,22 +232,28 @@ export function makeSerologicalPipette(mat, { ml = 10, band = toLinear('#f08a24'
 }
 
 /** Steel scoop lying along +x; the bowl is at the origin. heap = powder in the bowl; powder is a material or a picked hex for it (white by default).
+ *  size: mL it holds heaped (1, or a sampling scoop's 5, 15, 30): the bowl scales by its cube root, the
+ *  blade and handle more slowly, so a 15 mL scoop is a 4.3 cm bowl on a 21 cm scoop.
  *  setFill(0..1, color?) heaps the bowl: 1 is a full heaped scoop, smaller heaps by volume. */
-export function makeScoop(mat, { powder = mat.powder } = {}) {
+export function makeScoop(mat, { powder = mat.powder, size = 1 } = {}) {
+  const k = Math.cbrt(size), reach = 1 + 0.12 * (k - 1), thick = 1 + 0.25 * (k - 1);
   const g = new THREE.Group();
-  const blade = mesh(new THREE.BoxGeometry(9.5, 0.07, 0.75), mat.chrome);
-  blade.position.x = 5.0;
-  const spoon = mesh(new THREE.SphereGeometry(0.6, 24, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), mat.make.standard({ color: 0xe3e7ec, metalness: 1, roughness: 0.2, side: THREE.DoubleSide }));
-  spoon.scale.set(1.45, 0.45, 0.85); spoon.position.x = -0.1;
-  const handle = mesh(new THREE.CylinderGeometry(0.32, 0.36, 6, 16), mat.charcoal);
-  handle.rotation.z = Math.PI / 2; handle.position.x = 12.6;
+  const x0 = 0.25 * k, bladeL = 9.5 * reach;
+  const blade = mesh(new THREE.BoxGeometry(bladeL, 0.07 * thick, 0.75 * Math.sqrt(k)), mat.chrome);
+  blade.position.x = x0 + bladeL / 2;
+  const spoon = mesh(new THREE.SphereGeometry(0.6 * k, 24, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), mat.make.standard({ color: 0xe3e7ec, metalness: 1, roughness: 0.2, side: THREE.DoubleSide }));
+  spoon.scale.set(1.45, 0.45, 0.85); spoon.position.x = -0.1 * k;
+  const handleL = 6 * reach;
+  const handle = mesh(new THREE.CylinderGeometry(0.32 * thick, 0.36 * thick, handleL, 16), mat.charcoal);
+  handle.rotation.z = Math.PI / 2; handle.position.x = x0 + bladeL - 0.15 + handleL / 2;
   const heap = mesh(new THREE.SphereGeometry(0.5, 14, 10), typeof powder === 'string' ? powderMaterial(mat, powder) : powder);
-  heap.scale.set(1.3, 0.55, 0.8); heap.position.set(-0.1, 0.02, 0); heap.visible = false;
+  const H = [1.3 * k, 0.55 * k, 0.8 * k];
+  heap.scale.set(...H); heap.position.set(-0.1 * k, 0.02 * k, 0); heap.visible = false;
   heap.userData.noHL = true;
   g.add(blade, spoon, handle, heap);
-  const tip = V3(-0.1, 0.25, 0);
+  const tip = V3(-0.1 * k, 0.25 * k, 0);
   const out = {
-    group: g, heap, fill: 0, capacity: 1,   // mL heaped: a 1.7 x 1 cm bowl and the mound on it
+    group: g, heap, fill: 0, capacity: size,   // mL heaped: the bowl (1.7 x 1 cm at 1 mL) and the mound on it
     anchors: { tip },
     setFill(f, c) {
       out.fill = clamp(f, 0, 1);
@@ -256,7 +262,7 @@ export function makeScoop(mat, { powder = mat.powder } = {}) {
         heap.material.color.set(c);
       }
       heap.visible = out.fill > 0.01;
-      heap.scale.set(1.3, 0.55, 0.8).multiplyScalar(Math.cbrt(out.fill) || 0.001);
+      heap.scale.set(...H).multiplyScalar(Math.cbrt(out.fill) || 0.001);
     },
   };
   return out;
