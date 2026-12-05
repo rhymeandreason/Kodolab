@@ -168,12 +168,10 @@ An osmosis run uses about 17k tokens in and 4.4k out, so the model has room to d
 
 ## Order
 
-1. **Build what the student-written eval found missing.** Both potato requests ran on Gemini (`lab/gen/potato-simple-gemini`, `potato-student-gemini`); Sonnet waits on an Anthropic key. Both validated and replayed first time. The model picked the cork borer unprompted and the dissolve rule gave the right molarity. **It substituted silently rather than declare anything**, so the page never tells the student what changed. Worst first:
+1. **Build what the student-written eval found missing.** Both potato requests ran on Gemini (`lab/gen/potato-simple-gemini`, `potato-student-gemini`); Sonnet waits on an Anthropic key. Both validated and replayed first time. The model picked the cork borer unprompted and the dissolve rule gave the right molarity. It substituted silently; substitutions are now data (`spec.substitutes`), which the builder shows beside the app. Left, worst first:
    * a graph panel: step 8 was dropped without a word, and the table has no salt column to graph against;
-   * the apple corer became `corkborer`: build it, or have the page name a substitution;
+   * the apple corer became `corkborer`: build it;
    * peeling was written into the scalpel step's text with no act behind it (a peeler or paring knife);
-   * salt is never weighed: one scoop per amount, past what a heaped scoop holds (weighing a powder on the balance);
-   * the validator's "types a mass" fires on "0 g" and on grams of salt in object descriptions;
    * layout: the borer in front of the balance display, the scalpel through a cup wall, the towel under the beakers, the student overview framed too wide.
 2. **The request eval, baseline** (§9): about 50 student requests on Gemini (`requests/catalase-temperature.md` is the pattern) before Tier 1, so fallback counts rank its work, including which props move to v2 first; rerun after each batch. Edit requests belong in it too (`gen-lab.js --edit`): the first, "I don't want to have to click the scoop every time", merged three scoop steps into one and left the rest of the lab unchanged (`potato-student-edit-scoop`).
 3. **Tier 1** (§9): promote `pipette` and `drops` (gap 9), a days clock on `lapse`, a lamp and a hotplate that set `lit` and `heated` (dpip and any declared `if: light | heat` rule wait on them), then property rules (indicator and enzyme first) and the `run` verb, 1a to 1d. With the property rules: conditions watched continuously (gap 5), nothing overflowing at run time (gap 6), and seeds keyed by act id (AdvancedLabs §1 seam 2; only osmosis's per-core variation is seeded stably today). The rest of Audit A, B and K closes here (temperature, readable instruments, what is not modelled).
