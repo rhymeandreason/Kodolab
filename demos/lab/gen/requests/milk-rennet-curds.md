@@ -1,0 +1,1 @@
+Rennet and temperature. 10 mL whole milk in each of 4 tubes at 5, 20, 40 and 70 °C in water baths. Add 5 drops of rennet to each, start the timer, and tilt the tube every 30 s. Record the time to curdle (when it stops flowing). Also do one with milk boiled first.

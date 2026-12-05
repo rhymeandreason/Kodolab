@@ -1,0 +1,1 @@
+add 0.1 M HCl one drop at a time to 25 mL water, 25 mL phosphate buffer, and 25 mL water with a crushed Tums in it. measure pH with the pH meter every 5 drops up to 30 drops. which one holds its pH best

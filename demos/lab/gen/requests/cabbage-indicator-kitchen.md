@@ -1,0 +1,1 @@
+red cabbage indicator at home. chop up half a red cabbage, pour boiling water over it from the kettle, let it sit 10 min and strain it. then add 2 tablespoons of the purple juice to cups of lemon juice, vinegar, water, baking soda water and dish soap and line them up by colour

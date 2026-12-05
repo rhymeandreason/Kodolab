@@ -1,0 +1,1 @@
+water testing project. I have tap water, bottled water, pond water and rain water. test each one with the strips for pH, nitrate and hardness and compare to the colour chart. also check dissolved oxygen in the pond water

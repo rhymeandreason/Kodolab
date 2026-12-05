@@ -1,0 +1,1 @@
+paper chromatography of spinach. draw a pencil line 2 cm from the bottom of the strip, roll a coin over a leaf on the line a bunch of times, then hang it in a tube with a little solvent below the line. when the solvent is almost at the top take it out, mark the front and calculate Rf for each band

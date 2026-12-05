@@ -1,0 +1,1 @@
+Meselson-Stahl. Grow E. coli in 15N medium for many generations, then move to 14N. Take samples at 0, 1 and 2 generations, lyse, mix with CsCl and spin in the ultracentrifuge for 20 h. Show where the DNA bands sit in each tube and which model of replication fits.

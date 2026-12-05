@@ -1,0 +1,1 @@
+amylase and starch at 5 temperatures: ice water, room temp, 37 (body temp), 60, and boiling. put the amylase and the starch in separate tubes in each bath for 5 min first so they're the same temp, then mix them, wait 5 min and test each with iodine

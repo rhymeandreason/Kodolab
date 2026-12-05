@@ -1,0 +1,1 @@
+Standard curve with blue food colouring. Make 5 dilutions: 1 mL dye with 0, 1, 2, 4 and 8 mL water. Read each in a cuvette at 630 nm. Then read a mystery tube and use the graph to find its concentration.

@@ -1,0 +1,1 @@
+potato osmosis but with sugar instead of salt. I want 5 concentrations, 0, 0.2, 0.4, 0.6 and 0.8 M sucrose, with 3 cores in each one. then graph percent change vs concentration and find where the line crosses zero (thats the potato's concentration right?)

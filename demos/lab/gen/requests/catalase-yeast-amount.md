@@ -1,0 +1,1 @@
+Catalase vs enzyme amount. 4 test tubes, 5 mL 3% H2O2 each. Weigh out 0.1, 0.25, 0.5 and 1.0 g dry yeast and add one to each tube. Measure foam height in mm at 1 min. Table and graph of yeast mass vs foam height.

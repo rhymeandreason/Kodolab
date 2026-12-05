@@ -1,0 +1,1 @@
+owl pellet dissection. soak the pellet, pull it apart with forceps and a probe, sort the bones into skulls, jaws, ribs, legs, etc. use the bone chart to figure out what the owl ate and how many animals were in it

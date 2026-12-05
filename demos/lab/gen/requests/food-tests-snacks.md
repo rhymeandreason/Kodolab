@@ -1,0 +1,1 @@
+benedicts test on stuff from my lunch: apple juice, milk, a crushed cracker, diet coke and water. 2 mL of each in a test tube with 2 mL benedicts, then in a hot water bath for 3 min. which ones turn orange?

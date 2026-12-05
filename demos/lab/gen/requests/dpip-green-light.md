@@ -1,0 +1,1 @@
+for the DPIP lab can we add a cuvette under a green filter and one under a red filter? keep the normal ones too (light, dark, boiled chloroplasts). read them all at 605 nm every 5 minutes for 20 minutes

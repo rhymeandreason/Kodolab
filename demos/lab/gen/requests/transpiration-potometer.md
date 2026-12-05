@@ -1,0 +1,1 @@
+Potometer lab. Cut a plant stem underwater and fit it into the tubing so there are no air bubbles. Read the bubble on the pipette every 2 min for 20 min under 4 conditions: room, fan, lamp, plastic bag over the leaves. Then measure the leaf area and calculate water loss per cm2.

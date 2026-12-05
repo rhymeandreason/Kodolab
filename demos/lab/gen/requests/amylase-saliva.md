@@ -1,0 +1,1 @@
+Amylase timing. 5 mL of 1% starch in a test tube, add 1 mL of 1% amylase (or diluted saliva) and mix. Every 30 seconds take one drop and put it on a drop of iodine in the spot plate. Record the time when the drop stops turning blue-black.

@@ -1,0 +1,1 @@
+cheek cells and onion cells side by side. scrape the inside of your cheek with a toothpick, smear it on a slide with a drop of methylene blue. peel a thin layer of onion skin for the other slide with a drop of iodine. look at both at 400x and draw what's different

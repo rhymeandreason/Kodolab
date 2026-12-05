@@ -1,0 +1,1 @@
+Simulated ELISA to find who was exposed. Coat wells with antigen, add each patient's serum sample (5 patients plus a positive and a negative control), wash 3 times, add the enzyme-linked secondary antibody, wash, add substrate. Blue wells are positive. Read the plate at 450 nm.

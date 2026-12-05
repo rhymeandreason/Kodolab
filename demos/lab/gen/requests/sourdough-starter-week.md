@@ -1,0 +1,1 @@
+sourdough starter over a week. in a jar mix 1/2 cup flour and 1/4 cup water, put a rubber band at the level. every day throw out half and feed it 1/2 cup flour and 1/4 cup water. mark how high it rises each day and smell it. I only have measuring cups and a kitchen scale

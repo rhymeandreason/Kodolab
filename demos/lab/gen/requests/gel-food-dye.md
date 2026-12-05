@@ -1,0 +1,1 @@
+gel electrophoresis with food colouring instead of DNA so we can see it move. load red, blue, green and yellow into 4 wells of a 1% agarose gel, 10 uL each, run at 100 V for 20 min and measure how far each colour went

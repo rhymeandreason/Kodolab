@@ -1,0 +1,1 @@
+elodea leaf under the microscope in pond water first. then put a few drops of 5% salt water on one side of the coverslip and pull it through with a paper towel on the other side. watch what happens to the cells, then do the same with distilled water and see if they come back

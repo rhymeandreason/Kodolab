@@ -1,0 +1,1 @@
+cell fractionation. blend some liver in cold sucrose buffer, filter it, then centrifuge at low speed to get nuclei in the pellet, take the supernatant and spin faster for mitochondria, then faster again. test each pellet for catalase with peroxide

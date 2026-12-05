@@ -1,0 +1,1 @@
+pineapple jello lab but add kiwi, canned pineapple, and fresh pineapple that we microwave first. put one chunk on top of each jello cup and a cup with nothing, fridge overnight, then see which ones went runny

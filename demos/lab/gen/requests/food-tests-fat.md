@@ -1,0 +1,1 @@
+fat test two ways. rub a little peanut butter, butter, a potato chip, an apple slice and a drop of water on a brown paper bag, wait 10 min and hold it up to the light. then also do sudan III in test tubes with cooking oil and with water
