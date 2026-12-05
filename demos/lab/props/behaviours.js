@@ -78,6 +78,11 @@ export const BEHAVIOURS = {
     clips: { tare: 'zeroes the display on what rests on it now' },
     does: 'a balance: what is set on its pan (or in a weigh boat on it) is weighed, and the display shows load less tare; a read act reads it',
   },
+  dated: {
+    state: { start: 'the first day, "YYYY-MM-DD"', days: 'days elapsed since it; in a spec lab the lab\'s real clock sets it' },
+    caps: ['dates'], clips: { tear: 'on to the next page torn off' },
+    does: 'a calendar: shows the date days after start, and tears its pages off as they pass',
+  },
 };
 
 const getter = (api, key, get) => Object.defineProperty(api, key, { get, enumerable: true, configurable: true });
@@ -291,4 +296,15 @@ export function weighs({ apply }) {
     },
     react: (s) => apply((s.load || 0) - (s.tare || 0), s),
   };
+}
+
+/** A calendar. until(state): the days value at which the next page has come off; lead: how many
+ *  days before that the tear clip starts (Infinity: from where it stands, crossing what is left).
+ *  apply(state) draws the page. */
+export function dated({ start, until, lead = Infinity, apply }) {
+  const tear = {
+    dur: 1.4, stages: { tear: [0, 1] },
+    at: (u, s0) => { const b = until(s0), a = Math.max(s0.days || 0, b - lead); return { days: lerp(a, b, u) }; },
+  };
+  return { name: 'dated', state: { start, days: 0 }, keys: ['start', 'days'], caps: ['dates'], clips: { tear }, react: (s) => apply(s) };
 }

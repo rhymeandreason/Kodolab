@@ -36,6 +36,7 @@ import { makeTripleBeamBalance } from '../lab.js';
 import { makeReagent, makeFoodTest, REAGENTS } from '../lab.js';
 import { makeDissectionTray, makeTPin, makeCorkBorer, makeCorkBorerSet, makeDepressionSlide, makeLensPaper, makeImmersionOil, makeSlideBox, makeCultureTube, makeGerminationTray, makeStainingRack, makeLabNotebook } from '../lab.js';
 import { makeSpringScale, makeKitchenScale, makeStopwatch, makeCaliper, makeHandLens, makePipettePump, makeTransferPipette, makeLitmusVial, makeLitmusStrip } from '../lab.js';
+import { makeDayCalendar, makeMonthCalendar } from '../lab.js';
 import { makeCrucible, makeClayTriangle, makeEvaporatingDish, makeBuchnerFunnel, makeFilterFlask, makeVacuumHose, makeGlassTubing, makeRoundFlask, makeCorkRing, makeSeparatoryFunnel, makeStopper, makeBoilingChips } from '../lab.js';
 // a separatory funnel hung by its cone in a support ring of radius r (wire 0.3: it bears on the wire's inner top)
 // each reagent's starting mL: the volume at three quarters of its liquid's height
@@ -1299,4 +1300,12 @@ export const PROPS = [
     desc: 'The top-loading balance with a draft ring round the pan.',
     make: (mat) => makeBalance(mat, { shield: true }),
     controls: [slider('Reading', 0, 20, 0.01, 2.43, 'g', (p, v) => p.show(v > 0 ? v : null))] },
+  { key: 'calendarDay', group: 'Equipment', name: 'Tear-off day calendar', file: 'calendar.js', call: 'makeDayCalendar(mat)',
+    desc: 'Desk block calendar, 9.5 × 11 cm pages in a blue stand leaning back 18°: red month band, big day number (Sundays red), weekday. start: the first day, YYYY-MM-DD. v2 (dated): state start, days elapsed; a page peels off as each day ends; clip tear. In a spec lab it shows the lab\'s date: a generated lab with a lapse of 1 to 5 days gets one. anchors face.',
+    make: (mat) => makeDayCalendar(mat),
+    controls: [slider('Days', 0, 10, 0.01, 0, '', (p, v) => p.setDays(v))] },
+  { key: 'calendarMonth', group: 'Equipment', name: 'Month desk calendar', file: 'calendar.js', call: 'makeMonthCalendar(mat)',
+    desc: 'Tent desk calendar, 21 × 16 cm, kraft board on a wire-O binding: blue month band, weekdays Sunday first, the grid, the start day circled. v2 (dated): state start, days elapsed; each finished day gets a red X, and the page tears off when its month is done; clip tear. In a spec lab it shows the lab\'s date: a generated lab with a lapse over 5 days gets one. anchors face.',
+    make: (mat) => makeMonthCalendar(mat),
+    controls: [slider('Days', 0, 45, 0.01, 6, '', (p, v) => p.setDays(v))] },
 ];
