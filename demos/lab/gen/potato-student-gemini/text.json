@@ -37,31 +37,37 @@
   "salt1": {
    "title": "Add Salt to Cup 2",
    "short": "Salt 2.5 g",
-   "action": "add 2.5 g of salt",
-   "hint": "Click the <b>scoop</b> to measure 2.5 g of salt into cup 2.",
-   "detail": "Cup 1 remains 0 g (pure water). Transfer 2.5 g of salt into cup 2.",
+   "action": "weigh 2.5 g of salt",
+   "hint": "Click the <b>scoop</b> to weigh 2.5 g of salt into cup 2.",
+   "detail": "Cup 1 remains 0 g (pure water). Weigh 2.5 g of salt in a boat on the balance and tip it into cup 2.",
    "captions": {
-    "s1": "Scoop 2.5 g of salt into the second cup"
+    "s1": "Tare a weigh boat on the balance",
+    "s1.scoop": "Scoop 2.5 g of salt into the boat",
+    "s1.pour": "Tip the weighed salt into the second cup"
    }
   },
   "salt2": {
    "title": "Add Salt to Cup 3",
    "short": "Salt 5 g",
-   "action": "add 5.0 g of salt",
-   "hint": "Click the <b>scoop</b> to add 5.0 g of salt to cup 3.",
-   "detail": "Add 5.0 g of salt into the third cup to double the concentration.",
+   "action": "weigh 5.0 g of salt",
+   "hint": "Click the <b>scoop</b> to weigh 5.0 g of salt into cup 3.",
+   "detail": "Weigh 5.0 g of salt and tip it into the third cup to double the concentration.",
    "captions": {
-    "s2": "Scoop 5.0 g of salt into the third cup"
+    "s2": "Tare a weigh boat on the balance",
+    "s2.scoop": "Scoop 5.0 g of salt into the boat",
+    "s2.pour": "Tip the weighed salt into the third cup"
    }
   },
   "salt3": {
    "title": "Add Salt to Cup 4",
    "short": "Salt 10 g",
-   "action": "add 10.0 g of salt",
-   "hint": "Click the <b>scoop</b> to add 10.0 g of salt to cup 4.",
-   "detail": "Add 10.0 g of salt to cup 4 to produce the highest concentration.",
+   "action": "weigh 10.0 g of salt",
+   "hint": "Click the <b>scoop</b> to weigh 10.0 g of salt into cup 4.",
+   "detail": "Weigh 10.0 g of salt and tip it into cup 4 for the highest concentration.",
    "captions": {
-    "s3": "Scoop 10.0 g of salt into the fourth cup"
+    "s3": "Tare a weigh boat on the balance",
+    "s3.scoop": "Scoop 10.0 g of salt into the boat",
+    "s3.pour": "Tip the weighed salt into the fourth cup"
    }
   },
   "stirSolutions": {

@@ -98,9 +98,11 @@ export function defaultCaptions({ spec, B, T = {}, catalog = [], now = () => 0 }
   const the = (id, o) => { const n = nameOf(id, o); return /\d$/.test(n) ? n : `the ${n}`; };
 
   /* Acts in spec order, matched to the bench's records by the act each was built from: the bench
-     inserts acts of its own (a balance's put-back), which have no caption. */
-  const recOf = new Map(B.recs.map((x) => [x.act, x]));
-  const steps = spec.steps.map((s) => (s.acts || []).map((a) => recOf.get(a)).filter(Boolean));
+     inserts acts of its own (a balance's put-back), which have no caption. A weigh, or a scoop in
+     several trips, is told by the acts written for it (part.act). */
+  const recOf = new Map(B.recs.map((x) => [x.act, x])), partsOf = new Map();
+  for (const x of B.recs) if (x.act.part) partsOf.set(x.act.part.act, [...(partsOf.get(x.act.part.act) || []), x]);
+  const steps = spec.steps.map((s) => (s.acts || []).flatMap((a) => (recOf.has(a) ? [recOf.get(a)] : partsOf.get(a) || [])));
   const end = B.spans[B.spans.length - 1][1];
 
   /* Where a prop is at t, in the world (the bench is posed there and put back). */

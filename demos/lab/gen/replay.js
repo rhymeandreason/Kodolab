@@ -4,20 +4,22 @@
  * gen-lab.js's one retry) instead of the student. tools/check-lab-spec.js runs it after schema.js
  * check() finds no errors.
  *
- *   replay(spec, text, lib)   → [{ level, where, msg }]
+ *   replay(spec, text, lib, { inspect })   → [{ level, where, msg }]; inspect({ at, acts, end }), if
+ *                             given, sees the replayed bench: at(t, id) a container's contents
  *
  * What it catches: a lapse that stands for 0 s (no rule running where it waits, no secs); a rule
  * running where nothing shows it (catalase foam in a beaker); more bores than a tissue has sites; a
  * cut that cannot shorten its core; a read of an empty pan; a record whose row is not what the last
  * read measured; numbers typed in the text the runtime owns or that disagree with the spec (a
  * balance's resolution, a mass, a wait, a volume); text about temperature, which no rule reads; and a
- * rule the spec declared that never runs. Declared substances and rules run as spec.js runs them.
+ * rule the spec declared that never runs. Declared substances and rules run as spec.js runs them, and
+ * weigh acts and scoops past one heaped load are written out as spec.js writes them (ledger.js expand).
  *
  * The clock is not the page's: every act lasts 2 s here, since only order and real time matter to
  * these checks, and positions are not modelled (a move's host is the prop its point names). */
 import { reactor, rulesFor } from '../rules.js';
 import { scoopOf, liquidML, declare } from '../substances.js';
-import { realClock, putBack } from '../ledger.js';
+import { realClock, putBack, withWeighing, expand } from '../ledger.js';
 
 const ACT = 2;   // clock seconds an act takes here
 const idOf = (ref) => (typeof ref === 'string' ? ref : ref && typeof ref.at === 'string' ? ref.at : null)?.split('.')[0];
@@ -25,8 +27,9 @@ const isObj = (x) => x && typeof x === 'object' && !Array.isArray(x);
 const clamp = (x) => Math.min(1, Math.max(0, x));
 const round = (x, dp = 1) => Math.round(x * 10 ** dp) / 10 ** dp;
 
-export function replay(spec, text, lib) {
+export function replay(spec, text, lib, { inspect = null } = {}) {
   const out = [];
+  spec = withWeighing(spec, (d) => { const p = lib.props[d.prop]; return !p ? null : p.caps.includes('scoops') ? 'scoop' : p.caps.includes('weighs') ? 'balance' : /weigh boat/i.test(p.name) ? 'boat' : null; });
   const err = (where, msg) => out.push({ level: 'error', where, msg });
   const warn = (where, msg) => out.push({ level: 'warn', where, msg });
   const T = isObj(text) ? text : {};
@@ -47,11 +50,17 @@ export function replay(spec, text, lib) {
   const home = new Map();
   for (const d of spec.props || []) if (d.at != null) home.set(d.id, d.at);
   const clear = putBack({ weighs, holdsSample: (id) => isBox(id) || !!info(id)?.anchors.includes('floor'), home });
+  const powderOf = (id) => Object.keys(P[id]?.d.contents || {}).find((k) => lib.substances[k]?.powder) || info(id)?.powder;
+  const expandActs = expand({
+    heaped: (tool, jar) => { const cap = info(tool)?.capacity, k = powderOf(jar); return cap && k ? cap * (lib.substances[k].density || 1) : 0; },
+    home: (id) => home.get(id) ?? [0, 0, 0],   // positions are not modelled: the bench
+    key: 'id',
+  });
   const acts = [], byId = {};
   let clock = 0;
   for (const s of spec.steps || []) {
     let prev = null;
-    for (const a of clear((s.acts || []).map((x) => ({ ...(x.args || {}), verb: x.verb, id: x.id })))) {
+    for (const a of clear(expandActs((s.acts || []).map((x) => ({ ...(x.args || {}), verb: x.verb, id: x.id }))))) {
       const w = a.with && byId[a.with];
       const t0 = w ? w.t0 : prev ? prev.t1 : clock, r = { ...a, step: s.id, t0, t1: w ? w.t1 : t0 + ACT, inserted: a.id == null };
       acts.push(r);
@@ -185,6 +194,7 @@ export function replay(spec, text, lib) {
   }
 
   for (const r of Array.isArray(spec.rules) ? spec.rules : []) if (rules[r?.id] && !occ.some((o) => o.key === r.id)) warn(`rules (${r.id})`, `never runs: no container holds ${(r.when || []).join(' and ')} at once${r.if ? ' with its conditions met' : ''}`);
+  inspect?.({ at, acts, end: clock });
   textNumbers(spec, T, lib, rules, { lapses: waits.map(({ a, L }) => ({ id: a.id, secs: L.secs })), at, boxes, end: clock }, warn);
   return out;
 }
@@ -208,7 +218,7 @@ function textNumbers(spec, T, lib, RULES, { lapses, at, boxes, end }, warn) {
   const acts = (spec.steps || []).flatMap((s) => (s.acts || []).map((a) => ({ verb: a.verb, id: a.id, ...(a.args || {}) })));
   const balances = (spec.props || []).filter((d) => lib.props[d.prop]?.caps.includes('weighs'));
   const res = balances.map((d) => 10 ** -(lib.props[d.prop].reads?.dp ?? 1));
-  const grams = acts.filter((a) => a.verb === 'scoop' && typeof a.g === 'number').map((a) => a.g);
+  const grams = acts.filter((a) => (a.verb === 'scoop' || a.verb === 'weigh') && typeof a.g === 'number').map((a) => a.g);
   const secs = [...lapses.map((L) => L.secs).filter((s) => s > 0), ...Object.values(RULES).map((r) => r.secs).filter(Boolean)];
   const mls = new Set();
   for (const a of acts) if (typeof a.mL === 'number') mls.add(a.mL);

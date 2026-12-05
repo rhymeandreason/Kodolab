@@ -57,7 +57,14 @@
  *                                    measures (default the first), the ruler's end pose worked out from that
  *                                    prop's pose and state at the act's end; scoop: obj a scoop, from: a
  *                                    container holding a powder, into: a container, g: grams, moved in the
- *                                    contents ledger as the bowl rolls over; read: obj an instrument with
+ *                                    contents ledger as the bowl rolls over, in as many trips as one heaped
+ *                                    load needs (capacity x the powder's bulk density), the last part full;
+ *                                    weigh: from a powder jar, g grams, into a container, by obj (a
+ *                                    scoop), boat and on (a balance), each the bench's own if not given
+ *                                    and a weigh boat added if it has none: written out as boat onto the
+ *                                    pan, tare, scoops into it, read, pour it in, boat home and tare again
+ *                                    (ledger.js expand), its name and stages (WEIGH_STAGES) answering for
+ *                                    those acts; read: obj an instrument with
  *                                    reads, or a ruler an align laid down, a beat Watch frames close, its
  *                                    value taken at the act's end (B.reading); record: obj the row, column:
  *                                    the table's, the last reading before it; play: clip, a
@@ -91,7 +98,8 @@
  *                                    starts where the one before it stops: its last run `to` or
  *                                    click, or, with neither, where its acts end
  *       amounts                      mL on pour and transfer: real mL (or 'all', what the source
- *                                    holds when the act starts: every substance, pieces too).
+ *                                    holds when the act starts: every substance, pieces too; a
+ *                                    powder alone tips out past its angle of repose).
  *                                    into/from: a prop, or 'id.layer' on a v1 prop; none is off
  *                                    the bench. A flow carries the mix its source held as it
  *                                    started; a filter keeps back what it holds and passes on to
@@ -240,7 +248,7 @@ import { reactor, rulesFor } from './rules.js';
 import { ruleEffects } from './rule-fx.js';
 import { defaultCaptions, catalogName } from './captions.js';
 import { layout, land, benchItems, withTimer, TIMERS, BENCH } from './layout.js';
-import { realClock, putBack } from './ledger.js';
+import { realClock, putBack, withWeighing, expand } from './ledger.js';
 
 const { clamp, lerp, ph, win, Ease, anim, newSession, disposeTree, toast, isInstant, fmt, T,
   createStage, createMaterials, createInteraction, createLesson, createFollowCam, cueAt, createZoom,
@@ -250,7 +258,7 @@ const { clamp, lerp, ph, win, Ease, anim, newSession, disposeTree, toast, isInst
 const VERBS = { pour: LAB.pour, move: LAB.move, spin: LAB.spin, transfer: LAB.transfer, attach: LAB.attach, release: LAB.release, discard: LAB.discard, lid: LAB.lid, stir: LAB.stir, dip: LAB.dip, play: LAB.play, bore: LAB.bore, cut: LAB.cut,
   align: LAB.align, scoop: LAB.scoop, read: LAB.read, record: LAB.record,
   lapse: (obj, { dur } = {}) => LAB.lapse(0, dur ?? undefined) };   // how much real time it stands for is the rules' call (below)
-const ROLES = { pour: ['obj', 'into'], move: ['obj', 'to'], transfer: ['from', 'into'], attach: ['obj', 'to'], bore: ['obj', 'into'], cut: ['obj', 'into'], align: ['obj', 'to'], scoop: ['obj', 'from', 'into'] };   // a verb's positional arguments; the rest take obj alone
+const ROLES = { weigh: ['from', 'into'], pour: ['obj', 'into'], move: ['obj', 'to'], transfer: ['from', 'into'], attach: ['obj', 'to'], bore: ['obj', 'into'], cut: ['obj', 'into'], align: ['obj', 'to'], scoop: ['obj', 'from', 'into'] };   // a verb's positional arguments; the rest take obj alone
 const ON_TWO = ['release', 'bore', 'cut', 'scoop'];   // verbs built on the whole bench as the acts before them leave it at their start
 const PROP_OPTS = ['core'];                   // option keys that name a prop
 const LOOSE = ['transfer', 'lapse', 'record'];
@@ -265,7 +273,11 @@ const POSES = ['to', 'home'];                 // option keys read as a point, tu
 const POINTS = ['at', 'over', 'floor'];       // option keys read as points
 const VECTORS = ['axis', 'swingAxis', 'clear'];
 /** How this file reads an act, for the generated reference (tools/lab-reference.js). */
-export const VOCAB = { verbs: Object.keys(VERBS), defaults: { pour: { open: true } }, roles: ROLES, loose: LOOSE, liquidRoles: LIQUID_ROLES, timing: TIMING, poses: POSES, points: POINTS, vectors: VECTORS };
+export const VOCAB = { verbs: [...Object.keys(VERBS), 'weigh'], defaults: { pour: { open: true } }, roles: ROLES, loose: LOOSE, liquidRoles: LIQUID_ROLES, timing: TIMING, poses: POSES, points: POINTS, vectors: VECTORS };
+
+/** What a prop is to a weigh act (lab/ledger.js withWeighing), by its catalog maker. */
+const WEIGHING = { Scoop: 'scoop', WeighBoat: 'boat', Balance: 'balance' };
+const weighKind = (d) => WEIGHING[(CATALOG.find((p) => p.key === d.prop)?.call.match(/^make(\w+)\(/) || [])[1]] || null;
 
 /* ---------- values ---------- */
 
@@ -397,7 +409,7 @@ export function buildBench(spec, mat, root, local = {}) {
 }
 
 function bench(spec, mat, root, local = {}) {
-  spec = withTimer(spec);
+  spec = withWeighing(withTimer(spec), weighKind);
   declare(spec.substances);   // a generated spec's own substances, before anything holds them
   const props = {};
   const objOf = (id) => { const p = props[id]; if (!p) throw new Error(`spec: no prop '${id}'`); return p; };
@@ -793,6 +805,16 @@ function bench(spec, mat, root, local = {}) {
     holdsSample: (id) => isBox(props[id]) || !!props[id]?.anchors?.floor,
     home: homeOf,
   });
+  /* A weigh written out as the acts it stands for, and a scoop past one heaped load as several trips
+     (lab/ledger.js expand, which lab/gen/replay.js runs too). */
+  const expandActs = expand({
+    heaped: (tool, jar) => {
+      const sc = props[tool], src = props[jar];
+      const [key] = sc?.capacity && isBox(src) ? Object.keys(scoopOf(contentsAt(clock).get(src), 1)) : [];
+      return key ? sc.capacity * substance(key).density : 0;
+    },
+    home: (id) => homeOf.get(id) ?? (() => { const b = bornBox.get(props[id]); return [(b.min.x + b.max.x) / 2, 0, (b.min.z + b.max.z) / 2]; })(),
+  });
   /* Landing (layout.js land): a sample carried into or onto something rests by the centre of its
      own base, inside a container's wall or on a surface, clear of what already rests there. A bare
      anchor of a prop that holds things ('b0.floor', 'b0', 'balance.pan', 'tile.top') lands in
@@ -937,7 +959,7 @@ function bench(spec, mat, root, local = {}) {
       seen.set(key, n + 1);
       return Math.max(0.3, 0.5 ** n);
     };
-    const acts = stepActs[si] = clearPans(s.acts || []);
+    const acts = stepActs[si] = clearPans(expandActs(s.acts || []));
     for (const [ai, a] of acts.entries()) {
       const { name, verb, ...rest } = a;
       const pace = paceOf(a);
@@ -1082,7 +1104,16 @@ function bench(spec, mat, root, local = {}) {
         setAt(t0);   // what the verb reads as it builds (pour's tilt)
         if (rest.mL === 'all') {
           const src = pos[0];
-          if (isBox(src)) { opts.mL = liquidML(contentsAt(t0).get(src)); all = true; } else {
+          if (isBox(src)) {
+            const c = contentsAt(t0).get(src), dry = Object.entries(c).filter(([k, v]) => v > 0 && substance(k).powder).sort((x, y) => y[1] - x[1]);
+            opts.mL = liquidML(c); all = true;
+            /* a powder alone (a weigh boat's) slides off past its angle of repose, a thin stream of its colour */
+            if (!(opts.mL > 0) && dry.length) {
+              opts.mL = dry.reduce((m, [, v]) => m + v, 0);
+              opts.tilt ??= 1.2;
+              rest.stream ??= { color: substance(dry[0][0]).color };
+            }
+          } else {
             const vol = volumes(t0), l = src?.liquid;
             if (!l || !vol.has(l)) throw new Error(`spec: mL 'all' needs a source the ledger holds`);
             opts.mL = vol.get(l);
@@ -1225,6 +1256,22 @@ function bench(spec, mat, root, local = {}) {
       if (a.times) timed = { rec, n: a.times };
       recs.push(rec);
       if (name) byName[name] = mine[name] = rec;
+      if (a.part) {   // an act a weigh or a scoop's trips wrote: its name answers for them all, its stages are theirs
+        const P = a.part;
+        let c = mine[P.of];
+        if (!c) {
+          c = byName[P.of] = mine[P.of] = { verb: P.verb, act: P.act, t0: rec.t0, t1: rec.t1, parts: [] };
+          c.u = (t) => clamp((t - c.t0) / (c.t1 - c.t0));
+          c.edge = (stage) => {
+            const own = c.parts.filter((r) => r.act.part.stage === stage);
+            if (own.length) return [own[0].t0, own[own.length - 1].t1];
+            const r = c.parts.find((x) => x.v.stages[stage]);
+            return r ? r.edge(stage) : [c.t0, c.t0];
+          };
+        }
+        c.parts.push(rec);
+        c.t1 = Math.max(c.t1, rec.t1);
+      }
       prev = rec;
       end = Math.max(end, t1);
     }
@@ -1652,7 +1699,7 @@ function dataPanel(table, spec) {
 
 /** Mount a whole lab from its spec: stage, bench, steps, Watch camera, zoom levels, intro. */
 export function runLab(spec, { local = {}, captions = new URLSearchParams(location.search).get('captions') } = {}) {
-  spec = withTimer(spec);
+  spec = withWeighing(withTimer(spec), weighKind);
   const $ = (s) => document.querySelector(s);
   const views = Object.fromEntries(Object.entries(spec.views).map(([k, v]) => [k, { t: vec(v.t), p: vec(v.p) }]));
   const data = spec.table ? dataPanel(spec.table, spec) : null;
@@ -1666,7 +1713,7 @@ export function runLab(spec, { local = {}, captions = new URLSearchParams(locati
   const targetKeys = new Set(targetDefs.map((d) => d.key));
   /* A step that only waits on the whole bench (a lapse with no obj) is clicked on the bench timer:
      the spec's timer or stopwatch, else the one withTimer added. */
-  const subjectOf = (a) => (a.verb === 'transfer' ? a.from : a.obj);
+  const subjectOf = (a) => (a.verb === 'transfer' ? a.from : a.verb === 'weigh' ? a.obj ?? a.from : a.obj);
   const clock = spec.props.find((d) => TIMERS.includes(d.prop))?.id;
   const waitsOnly = (d) => !(d.acts || []).map(subjectOf).some((id) => targetKeys.has(id)) && (d.acts || []).some((a) => a.verb === 'lapse' && a.obj == null);
   if (!spec.targets && clock && !targetKeys.has(clock) && spec.steps.some(waitsOnly)) { targetDefs.push({ key: clock }); targetKeys.add(clock); }

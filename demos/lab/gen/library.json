@@ -502,7 +502,80 @@
     0.51
    ],
    "opts": [
-    "powder"
+    "powder",
+    "size"
+   ]
+  },
+  "scoop5": {
+   "name": "Scoop 5 mL",
+   "caps": [
+    "scoops"
+   ],
+   "anchors": [
+    "tip"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 5,
+   "box": [
+    -1.66,
+    -0.46,
+    -0.87,
+    17.1,
+    0.5,
+    0.87
+   ],
+   "opts": [
+    "powder",
+    "size"
+   ]
+  },
+  "scoop15": {
+   "name": "Scoop 15 mL",
+   "caps": [
+    "scoops"
+   ],
+   "anchors": [
+    "tip"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 15,
+   "box": [
+    -2.39,
+    -0.67,
+    -1.26,
+    18.69,
+    0.73,
+    1.26
+   ],
+   "opts": [
+    "powder",
+    "size"
+   ]
+  },
+  "scoop30": {
+   "name": "Scoop 30 mL",
+   "caps": [
+    "scoops"
+   ],
+   "anchors": [
+    "tip"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": 30,
+   "box": [
+    -3.01,
+    -0.84,
+    -1.58,
+    20.05,
+    0.92,
+    1.58
+   ],
+   "opts": [
+    "powder",
+    "size"
    ]
   },
   "squeeze": {
@@ -7805,6 +7878,33 @@
    },
    "stages": [
     "lapse"
+   ]
+  },
+  "weigh": {
+   "roles": {
+    "from": {
+     "is": "the jar of powder (catalog: powder)"
+    },
+    "into": {
+     "is": "the container the powder goes into",
+     "needs": [
+      "liquid"
+     ]
+    }
+   },
+   "opts": {
+    "g": "grams of powder (required)",
+    "obj": "the scoop (default the one on the bench); pick a size whose heaped load is near the grams",
+    "boat": "the weigh boat (default the one on the bench; one is added if there is none)",
+    "on": "the balance (default the one on the bench)"
+   },
+   "stages": [
+    "boat",
+    "tare",
+    "scoop",
+    "read",
+    "pour",
+    "back"
    ]
   }
  },

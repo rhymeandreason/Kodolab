@@ -329,7 +329,7 @@ export function check(spec, text, lib) {
     if (s.acts.some((a) => a.args && a.args.times) && !ts.hintMore) warn(`text.steps.${s.id}`, 'a step with times wants hintMore ({n}/{total})');
     // what a student clicks: the first act's prop that text.objects names (spec.js runLab), else,
     // for a step that waits on the whole bench (a lapse with no obj), the bench timer
-    const subjects = s.acts.map((a) => a && a.args && (a.verb === 'transfer' ? a.args.from : a.args.obj)).filter(Boolean);
+    const subjects = s.acts.map((a) => a && a.args && (a.verb === 'transfer' ? a.args.from : a.verb === 'weigh' ? a.args.obj ?? a.args.from : a.args.obj)).filter(Boolean);
     const objs = isObj(T.objects) ? T.objects : {};
     const benchWait = s.acts.some((a) => a && a.verb === 'lapse' && !(isObj(a.args) && a.args.obj != null));
     if (!subjects.some((id) => objs[id]) && !benchWait) err(`steps (${s.id})`, subjects.length ? `nothing to click: name its first act's prop '${subjects[0]}' in text.objects` : 'nothing to click: its acts name no prop; a step that only waits is a lapse with no obj (clicked on the bench timer)');
@@ -389,7 +389,7 @@ export function check(spec, text, lib) {
 
   return out;
 
-  /** align, read, record and scoop: what each needs of the props it names, in act order. */
+  /** align, read, record, scoop and weigh: what each needs of the props it names, in act order. */
   function measuring(verb, args, aw) {
     const info = (id) => (P[id] && P[id].info) || null;
     const with_ = (key) => Object.entries(lib.props).filter(([, p]) => p[key]).map(([k]) => k).slice(0, 8).join(', ');
@@ -414,17 +414,40 @@ export function check(spec, text, lib) {
       else if (lastRead && lastRead.unit && typeof cols.get(args.column).unit === 'string' && cols.get(args.column).unit.trim() && cols.get(args.column).unit.trim() !== lastRead.unit) err(`${aw}.args.column`, `column '${args.column}' is ${cols.get(args.column).unit.trim()}; ${P[lastRead.id] && P[lastRead.id].info && P[lastRead.id].info.caps.includes('scale') ? 'the ruler' : `'${lastRead.id}'`} reads ${lastRead.unit}: give the column unit "${lastRead.unit}"`);
       if (table && Array.isArray(table.rows) && args.obj != null && !table.rows.includes(args.obj)) err(`${aw}.args.obj`, `'${args.obj}' is not one of table.rows`);
       if (!reads) err(aw, 'record before any read: read the instrument (or the aligned ruler) first');
-    } else if (verb === 'scoop') {
-      if (!(typeof args.g === 'number' && args.g > 0)) err(aw, 'scoop needs g: grams of powder');
+    } else if (verb === 'scoop' || verb === 'weigh') {
+      if (!(typeof args.g === 'number' && args.g > 0)) err(aw, `${verb} needs g: grams of powder`);
       const p = P[args.from];
-      if (p) {
-        const own = Object.keys(p.d.contents || {}).find((k) => substanceIn(lib, k) && substanceIn(lib, k).powder);
-        const sub = own || (p.info && p.info.powder);
-        if (!sub) err(`${aw}.args.from`, `'${args.from}' (${p.d.prop}) holds no powder; jars that do: ${with_('powder')}`);
-        else if (typeof args.g === 'number' && P[args.obj] && info(args.obj) && info(args.obj).capacity && args.g / (lib.substances[sub].density || 1) > info(args.obj).capacity * 1.05) warn(`${aw}.args.g`, `${args.g} g of ${sub} is more than one heaped scoop (about ${round(info(args.obj).capacity * (lib.substances[sub].density || 1))} g); it is carried as one`);
+      const sub = p && (Object.keys(p.d.contents || {}).find((k) => substanceIn(lib, k) && substanceIn(lib, k).powder) || (p.info && p.info.powder));
+      if (p && !sub) err(`${aw}.args.from`, `'${args.from}' (${p.d.prop}) holds no powder; jars that do: ${with_('powder')}`);
+      const balances = Object.keys(P).filter((id) => P[id].info && P[id].info.caps.includes('weighs'));
+      let tool = args.obj;
+      if (verb === 'weigh') {
+        const own = (k, cap, what) => {
+          if (args[k] == null) return null;
+          if (!P[args[k]]) { err(`${aw}.args.${k}`, `'${args[k]}' is not a declared prop id`); return null; }
+          if (!cap(P[args[k]].info || { caps: [] })) err(`${aw}.args.${k}`, `'${args[k]}' (${P[args[k]].d.prop}) is not ${what}`);
+          return args[k];
+        };
+        own('obj', (i) => i.caps.includes('scoops'), 'a scoop');
+        own('boat', (i) => i.container && i.caps.includes('pours'), 'a weigh boat (a container that pours)');
+        own('on', (i) => i.caps.includes('weighs'), 'a balance');
+        tool = args.obj ?? Object.keys(P).find((id) => P[id].info && P[id].info.caps.includes('scoops'));
+        if (tool == null) err(aw, `weigh needs a scoop on the bench: add one (${scoopKeys().join(', ')})`);
+        if (args.on == null && !balances.length) err(aw, 'weigh needs a balance on the bench: add one (balance)');
+      } else if (balances.length && ledger.get(args.into) > 1e-6) warn(aw, `scoops ${args.g} g straight into '${args.into}' with a balance on the bench: weigh it (verb weigh), so the balance shows the grams`);
+      const cap = info(tool) && info(tool).capacity, dens = sub && lib.substances[sub] ? lib.substances[sub].density || 1 : null;
+      if (typeof args.g === 'number' && cap && dens) {
+        const n = trips(args.g, cap * dens);
+        if (n > MAX_TRIPS) {
+          const fit = scoopKeys().find((k) => trips(args.g, lib.props[k].capacity * dens) === 1) || scoopKeys().slice(-1)[0];
+          warn(`${aw}.args.g`, `${args.g} g of ${sub} is ${n} trips of '${tool}' (${round(cap * dens)} g a heaped scoop): use a bigger scoop (${fit}, ${lib.props[fit].capacity} mL)`);
+        }
       }
     }
   }
+
+  /** The catalog's scoops, smallest first. */
+  function scoopKeys() { return Object.keys(lib.props).filter((k) => lib.props[k].caps.includes('scoops') && lib.props[k].capacity).sort((a, b) => lib.props[a].capacity - lib.props[b].capacity); }
 
   /** A prop put into a round container: a warning when it is wider at its narrowest than the
    *  container is inside, or too long to lean in it without standing out of the top. */
@@ -554,6 +577,9 @@ const VESSEL = /\b(beaker|cup|tube|test|flask|bottle|jar|container|vessel|dish|g
 
 const vec3 = (v) => Array.isArray(v) && v.length === 3 && v.every((x) => typeof x === 'number' && Number.isFinite(x));
 const round = (x) => Math.round(x * 10) / 10;
+/* Trips a scoop of g grams takes at load grams a heaped scoop (lab/ledger.js trips, restated: this file imports nothing). */
+const trips = (g, load) => (load > 0 && g > 0 ? Math.max(1, Math.ceil(g / load - 1e-9)) : 1);
+const MAX_TRIPS = 6;
 function sumML(c) { return Object.values(c || {}).reduce((a, v) => a + (typeof v === 'number' ? v : 0), 0); }
 
 /** ", did you mean 'x'?" for the closest key by edit distance, or ''. */

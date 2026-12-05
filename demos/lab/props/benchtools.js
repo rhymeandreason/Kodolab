@@ -9,6 +9,8 @@ import { ingredient as ingredientOf } from './ingredients.js';
 import { live, paint } from './shapes.js';
 import { axial, hash3 } from './handtools.js';
 import { prop, container } from './behaviours.js';
+import { makeLiquid } from '../core/liquid.js';
+import { substance } from '../substances.js';
 
 const IN_R = 4.4, IN_TOP = 4.7, FLOOR = 0.9, DEPTH = IN_TOP - FLOOR;
 /** Inner radius of the mortar's bowl at height y. */
@@ -178,9 +180,20 @@ export function makeWeighBoat(mat, { size = 'medium', color = toLinear('#e88ea4'
       heap.scale.setScalar(Math.max(0.001, S.heap * Math.cbrt(clamp(k))));
     },
   };
-  // a heap most of the floor wide is about a third of what the boat holds brim-full
-  const fromContents = (st) => { const mL = Object.values(st.contents || {}).reduce((a, v) => a + Math.max(0, v), 0); if (mL > 0 || out.heapK > 0) out.setHeap(clamp(mL / (S.capacity / 3))); };
-  return prop(out, [container({ capacity: S.capacity })], { react: fromContents, keys: ['contents'] });
+  /* a liquid on a round wall of the diamond's area at each height, so the ledger can pour from the
+     boat; powder never draws it, only the heap */
+  const eq = 2 / Math.sqrt(Math.PI);
+  const liquid = makeLiquid(mat, g, { wall: [[S.bot * eq, Y0 + 0.02], [S.top * eq, S.H]], inset: 0.05, color: 0xdfe8ee });
+  /* a heap most of the floor wide is about a third of what the boat holds brim-full, in the colour of
+     the powder it holds most of */
+  const tint = new THREE.Color();
+  const fromContents = (st) => {
+    const dry = Object.entries(st.contents || {}).filter(([k, v]) => v > 0 && substance(k).powder).sort((a, b) => b[1] - a[1]);
+    const mL = Object.values(st.contents || {}).reduce((a, v) => a + Math.max(0, v), 0);
+    if (dry.length) { const c = substance(dry[0][0]).color; heap.material.color.copy(typeof c === 'string' ? tint.set(toLinear(c)) : tint.set(c)); }
+    if (mL > 0 || out.heapK > 0) out.setHeap(clamp(mL / (S.capacity / 3)));
+  };
+  return prop(out, [container({ capacity: S.capacity, liquid })], { react: fromContents, keys: ['contents'] });
 }
 
 /** Glass Pasteur pipette, 150 mm (or length 230), with a 2 mL rubber bulb ('red' or 'black').

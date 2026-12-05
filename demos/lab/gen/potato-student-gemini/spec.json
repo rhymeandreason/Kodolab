@@ -105,7 +105,7 @@
   },
   {
    "id": "scoop",
-   "prop": "scoop",
+   "prop": "scoop15",
    "at": [
     34,
     0,
@@ -255,7 +255,7 @@
    "acts": [
     {
      "id": "s1",
-     "verb": "scoop",
+     "verb": "weigh",
      "args": {
       "obj": "scoop",
       "from": "saltjar",
@@ -270,7 +270,7 @@
    "acts": [
     {
      "id": "s2",
-     "verb": "scoop",
+     "verb": "weigh",
      "args": {
       "obj": "scoop",
       "from": "saltjar",
@@ -285,7 +285,7 @@
    "acts": [
     {
      "id": "s3",
-     "verb": "scoop",
+     "verb": "weigh",
      "args": {
       "obj": "scoop",
       "from": "saltjar",

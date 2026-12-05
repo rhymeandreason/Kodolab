@@ -12,7 +12,18 @@
  *       home (where it last stood off a balance; else beside the balance). An unread sample stays,
  *       so several weighed together add up. A vessel set on the pan stays, tared with it. weighs(id),
  *       holdsSample(id): a balance; a container or anything with a floor. home: Map id → point,
- *       seeded with where each prop starts. The closure keeps the bench's state across steps. */
+ *       seeded with where each prop starts. The closure keeps the bench's state across steps.
+ *   withWeighing(spec, kind)   → the spec with each weigh act's scoop, boat and balance named (the
+ *       first of each kind on the bench where the act names none), and a weigh boat added after the
+ *       balance if the bench has none. kind(propDef) → 'scoop' | 'boat' | 'balance' | null.
+ *   expand({ heaped, home, key })   → expand(acts): a step's acts with each weigh written out as the
+ *       acts it stands for (WEIGH_STAGES: the boat onto the pan, tare, scoops into it, read, pour it
+ *       into the target, the boat home and the balance zeroed again), and a scoop of more grams than
+ *       one heaped load as several trips, the last part full. heaped(scoop, jar): grams one heaped
+ *       load carries (capacity x the powder's bulk density), 0 if unknown; home(id): the point the
+ *       boat goes back to; key: the field an act's name is in ('name' in spec.js, 'id' in replay.js).
+ *       Each act written carries part: { of, verb, stage, act }, act the one it stands for; an act
+ *       left alone is returned as it was. */
 
 const idOf = (ref) => (typeof ref === 'string' ? ref : ref && typeof ref.at === 'string' ? ref.at : null)?.split('.')[0];
 
@@ -50,4 +61,66 @@ export function putBack({ weighs, holdsSample, home = new Map() }) {
     list.push({ id: a.obj, read: false });
     return [...back.map((s) => ({ verb: 'move', obj: s.id, to: home.get(s.id) ?? { at: bal, add: [-9, 0, 4] } })), a];
   });
+}
+
+export const WEIGH_STAGES = ['boat', 'tare', 'scoop', 'read', 'pour', 'back'];
+/** Trips a scoop of g grams takes at load grams a heaped scoop. */
+export const trips = (g, load) => (load > 0 && g > 0 ? Math.max(1, Math.ceil(g / load - 1e-9)) : 1);
+
+const argsOf = (a) => a.args || a;
+export function withWeighing(spec, kind) {
+  const weighs = (spec.steps || []).flatMap((s) => s.acts || []).filter((a) => a.verb === 'weigh');
+  if (!weighs.length) return spec;
+  const first = (k) => spec.props.find((d) => kind(d) === k)?.id;
+  let props = spec.props, boat = first('boat');
+  if (!boat && weighs.some((a) => argsOf(a).boat == null)) {
+    boat = 'weighboat';
+    while (props.some((d) => d.id === boat)) boat = '_' + boat;
+    const at = props.findIndex((d) => kind(d) === 'balance');
+    props = [...props.slice(0, at + 1), { id: boat, prop: 'weighboat' }, ...props.slice(at + 1)];
+  }
+  const fill = { obj: first('scoop'), boat, on: first('balance') };
+  const named = (a) => {
+    if (a.verb !== 'weigh') return a;
+    const x = argsOf(a), more = Object.fromEntries(Object.entries(fill).filter(([k, v]) => x[k] == null && v != null));
+    if (!Object.keys(more).length) return a;
+    return a.args ? { ...a, args: { ...x, ...more } } : { ...a, ...more };
+  };
+  return { ...spec, props, steps: spec.steps.map((s) => ({ ...s, acts: (s.acts || []).map(named) })) };
+}
+
+const TIMED = ['span', 'start', 'after', 'delay', 'with'];   // what the first act written keeps of the one it stands for
+export function expand({ heaped, home, key = 'name' }) {
+  return (acts) => acts.flatMap((a) => {
+    if (a.verb === 'weigh') return weigh(a);
+    if (a.verb !== 'scoop' || typeof a.obj !== 'string') return [a];
+    const n = trips(a.g, heaped(a.obj, a.from));
+    return n > 1 ? scoops(a, a.into, n, { of: a[key], verb: 'scoop', stage: 'scoop', act: a }, true) : [a];
+  });
+  /** n trips of a's grams into `into`, every one heaped but the last. */
+  function scoops(a, into, n, part, keep) {
+    const load = n > 1 ? heaped(a.obj, a.from) : 0, out = [];
+    for (let i = 0; i < n; i++) {
+      const g = i < n - 1 ? load : a.g - load * (n - 1);
+      const own = keep ? Object.fromEntries(Object.entries(a).filter(([k]) => !TIMED.includes(k) || i === 0)) : { verb: 'scoop', obj: a.obj, from: a.from };
+      out.push({ ...own, [key]: `${part.of}~${part.stage}${i + 1}`, into, g, part });
+    }
+    return out;
+  }
+  function weigh(a) {
+    const nm = a[key], bal = a.on, boat = a.boat;
+    const part = (stage) => ({ of: nm, verb: 'weigh', stage, act: a });
+    const at = (stage, k, b) => ({ [key]: `${nm}~${stage}${k || ''}`, ...b, part: part(stage) });
+    const timed = Object.fromEntries(TIMED.filter((k) => a[k] != null).map((k) => [k, a[k]]));
+    const n = trips(a.g, heaped(a.obj, a.from));
+    return [
+      { ...timed, ...at('boat', 0, { verb: 'move', obj: boat, to: `${bal}.pan` }) },
+      at('tare', 0, { verb: 'play', obj: bal, clip: 'tare' }),
+      ...scoops(a, boat, n, part('scoop'), false),
+      at('read', 0, { verb: 'read', obj: bal }),
+      at('pour', 0, { verb: 'pour', obj: boat, into: a.into, mL: 'all' }),
+      at('back', 1, { verb: 'move', obj: boat, to: home(boat) }),
+      at('back', 2, { verb: 'play', obj: bal, clip: 'tare' }),
+    ];
+  }
 }

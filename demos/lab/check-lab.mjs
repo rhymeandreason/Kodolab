@@ -480,6 +480,23 @@ ok(Object.keys(B.BEHAVIOURS).every((k) => typeof B[k] === 'function'), 'every de
   ok(group.length === 4, 'put-back: samples moved on before any read stay, weighed together');
   const next = mk()([mv('a'), mv('b'), rd, mv('c')]);
   ok(next.length === 6 && next[3].obj === 'a' && next[4].obj === 'b' && next[5].obj === 'c', 'put-back: once read, the whole group goes back before the next sample');
+  // scoop trips and weigh, written out
+  const X = G.expand({ heaped: (tool) => ({ sc: 1.2, big: 18 }[tool] || 0), home: () => [5, 0, 5] });
+  const tripsOf = X([{ name: 's', verb: 'scoop', obj: 'sc', from: 'jar', into: 'cup', g: 10, after: 'x' }]);
+  ok(tripsOf.length === 9 && tripsOf.slice(0, 8).every((a) => a.g === 1.2 && a.verb === 'scoop' && a.into === 'cup'), 'scoop trips: 10 g at 1.2 g a heaped scoop is 9 trips, all heaped but the last');
+  near(tripsOf[8].g, 0.4, 'scoop trips: the last carries what is left', 1e-9);
+  ok(tripsOf[0].after === 'x' && tripsOf.slice(1).every((a) => a.after == null) && tripsOf.every((a) => a.part.of === 's'), 'scoop trips: only the first keeps its timing; each answers to the act it stands for');
+  const lone = { name: 'o', verb: 'scoop', obj: 'sc', from: 'jar', into: 'cup', g: 1 };
+  ok(X([lone])[0] === lone && G.trips(1.2, 1.2) === 1 && G.trips(1.21, 1.2) === 2, 'scoop trips: one heaped load or less is the act as written');
+  const W = X([{ name: 'w', verb: 'weigh', obj: 'sc', boat: 'boat', on: 'bal', from: 'jar', into: 'cup', g: 2.5 }]);
+  ok(W.map((a) => a.verb).join() === 'move,play,scoop,scoop,scoop,read,pour,move,play', `weigh: boat on, tare, scoops, read, pour, boat home, tare (${W.map((a) => a.verb).join()})`);
+  ok(W[0].obj === 'boat' && W[0].to === 'bal.pan' && W[1].clip === 'tare' && W.slice(2, 5).every((a) => a.into === 'boat' && a.from === 'jar') && W[6].obj === 'boat' && W[6].into === 'cup' && W[6].mL === 'all' && W[7].to[0] === 5, 'weigh: the scoops fill the boat on the pan, the boat pours it all into the target and goes home');
+  near(W.filter((a) => a.verb === 'scoop').reduce((g, a) => g + a.g, 0), 2.5, 'weigh: the trips carry the grams asked for', 1e-9);
+  ok(W.every((a) => a.part.of === 'w' && G.WEIGH_STAGES.includes(a.part.stage)), 'weigh: every act it writes names its stage');
+  ok(X([{ name: 'w', verb: 'weigh', obj: 'big', boat: 'boat', on: 'bal', from: 'jar', into: 'cup', g: 10 }]).filter((a) => a.verb === 'scoop').length === 1, 'weigh: a scoop that holds the grams goes once');
+  const kind = (d) => ({ balance: 'balance', scoop15: 'scoop', weighboat: 'boat' }[d.prop] || null);
+  const ws = G.withWeighing({ props: [{ id: 'bal', prop: 'balance' }, { id: 'jar', prop: 'saltjar' }, { id: 'sc', prop: 'scoop15' }], steps: [{ acts: [{ id: 'w', verb: 'weigh', args: { from: 'jar', into: 'cup', g: 2 } }] }] }, kind);
+  ok(ws.props[1].prop === 'weighboat' && JSON.stringify(ws.steps[0].acts[0].args) === JSON.stringify({ from: 'jar', into: 'cup', g: 2, obj: 'sc', boat: 'weighboat', on: 'bal' }), 'weigh: the bench\'s scoop, boat and balance named, and a boat added beside the balance');
   const M = await import(url(src('./measure.js')));
   ok(M.derivedDp('difference', [2, 2], 0.04) === 2 && M.derivedDp('percent', [2, 2], 3.3) === 1 && M.derivedDp('ratio', [2, 2], 1.05) === 2 && M.derivedDp('ratio', [2, 2], 0.987) === 3, 'derived columns: a difference keeps its inputs\' dp, a ratio three figures, a percent one place');
 }
@@ -571,8 +588,9 @@ ok(Object.keys(B.BEHAVIOURS).every((k) => typeof B[k] === 'function'), 'every de
   }
   {
     const spec = JSON.parse(src('./gen/salt-fizz/spec.json')), text = JSON.parse(src('./gen/salt-fizz/text.json'));
-    const ps = run(spec, text);
-    ok(!ps.length, `validator: salt-fizz (declared substances and a rule, salt dissolving) replays clean (${ps.map((p) => p.msg).join('; ')})`);
+    const ps = run(spec, text), rest = ps.filter((p) => !/weigh it/.test(p.msg));
+    ok(!rest.length, `validator: salt-fizz (declared substances and a rule, salt dissolving) replays clean (${rest.map((p) => p.msg).join('; ')})`);
+    ok(says(ps, 'warn', /scoops 1 g straight into 'vin' with a balance on the bench: weigh it/), 'validator: a scoop straight into a liquid, with a balance on the bench, is told to weigh it');
   }
   {
     const { spec, text } = base();
@@ -622,6 +640,29 @@ ok(Object.keys(B.BEHAVIOURS).every((k) => typeof B[k] === 'function'), 'every de
     ok(says(ps, 'error', /^must be an object/), 'validator: a substitute is an object');
     ok(says(ps, 'warn', /'balance' is an id; write what a student reads/), 'validator: a substitute in words, not a prop id');
     ok(inventions({ substitutes: [{ asked: 'apple corer', used: 'cork borer' }, { asked: 'peel' }, {}] }).substitutes.length === 2, 'inventions: substitutes, logged with the lab');
+  }
+  {
+    /* weigh on potato-student-gemini: the cup gets the grams weighed, as a solution of the molarity they make */
+    const spec = JSON.parse(src('./gen/potato-student-gemini/spec.json')), text = JSON.parse(src('./gen/potato-student-gemini/text.json'));
+    const ps = check(spec, text, lib);
+    let bench = null;
+    if (!ps.some((p) => p.level === 'error')) ps.push(...replay(spec, text, lib, { inspect: (b) => (bench = b) }));
+    ok(!ps.some((p) => p.level === 'error') && bench, `weigh: potato-student-gemini replays with no errors (${ps.filter((p) => p.level === 'error').map((p) => p.msg).join('; ')})`);
+    if (bench) {
+      const weighs = spec.steps.flatMap((s) => s.acts).filter((a) => a.verb === 'weigh');
+      for (const { args: { into, g } } of weighs) {
+        const c = bench.at(bench.end, into), [key, mL] = Object.entries(c).find(([k, v]) => k.startsWith('nacl-') && v > 0) || [];
+        const M = key ? +key.match(/-(\d*\.?\d+)M$/)[1] : 0;
+        ok(key && !(c.salt > 1e-9), `weigh: ${g} g of salt in ${into} has all dissolved (${key})`);
+        near(M, g / 58.44 / (mL / 1000), `weigh: ${into}'s molarity is g / 58.44 / its volume`, 5e-4 * M + 1e-4);
+      }
+      ok(bench.acts.filter((a) => a.verb === 'scoop').length === weighs.length, 'weigh: a 15 mL scoop weighs each amount of salt in one trip');
+    }
+    spec.props.find((d) => d.id === 'scoop').prop = 'scoop';
+    spec.steps.find((s) => s.id === 'salt3').acts[0].args.g = 20;
+    ok(says(check(spec, text, lib), 'warn', /20 g of salt is 17 trips of 'scoop' \(1\.2 g a heaped scoop\): use a bigger scoop \(scoop30, 30 mL\)/), 'validator: a weigh past six trips names a bigger scoop');
+    spec.props = spec.props.filter((d) => d.id !== 'balance');
+    ok(says(check(spec, text, lib), 'error', /weigh needs a balance on the bench/), 'validator: a weigh with no balance');
   }
   {
     const spec = JSON.parse(src('./gen/salt-fizz/spec.json')), text = JSON.parse(src('./gen/salt-fizz/text.json'));

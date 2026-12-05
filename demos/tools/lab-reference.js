@@ -62,6 +62,7 @@ async function harvest(port) {
       const { SUBSTANCES, SOLUTES, PROPERTIES } = await import('./substances.js');
       const { RULES, SHOWS, IF } = await import('./rules.js');
       const LABM = await import('./lab.js');
+      const { WEIGH_STAGES } = await import('./ledger.js');
       const mat = window.VIEWER.mat;
       const CAPS = ['pours', 'liquid', 'volume', 'bulb', 'opens', 'pipette', 'clips', 'scale', 'scoops'];
       const props = {}, skipped = [], built = {};
@@ -103,6 +104,7 @@ async function harvest(port) {
         stir: () => V.stir(built.rod || any, { at: o }), dip: () => V.dip(any, { at: o }), discard: () => V.discard(any, { over: o, floor: o }),
         lapse: () => V.lapse(0), play: () => null,
         align: () => V.align(built.ruler, { to: null, carry: new THREE.Group() }), scoop: () => V.scoop(built.scoop, built.yeastjar, any, { carry: new THREE.Group() }), read: () => V.read(any), record: () => V.record(any),
+        weigh: () => ({ stages: Object.fromEntries(WEIGH_STAGES.map((x) => [x, 0])) }),
       };
       const verbs = {};
       for (const name of VOCAB.verbs) {
@@ -213,8 +215,8 @@ function render(H, schema) {
   add('- **One caption per step at least**, in `text.steps.<id>.captions`, keyed by the act it starts with: `"actId"` from the act\'s start, `"actId.stage"` from a stage of its verb (the stages are listed below). Captions are instructions in words a student would follow at the bench, with technique words (gently, slowly, down the side); `{ "text", "note" }` adds a smaller second line.');
   add('- **Layout is optional.** Leave `at` out and the page lays the bench out in the order the procedure uses it, like containers in a row by their contents; a rough `at` is kept where it is clear and moved only if it collides. Samples moved into or onto something land inside it on their own. The student moves things later.');
   add('- **Every step\'s first act names the prop the student clicks**, and that prop needs an entry in `text.objects`. A step that only waits (a `lapse` with no obj) is clicked on the bench timer.');
-  add('- **Measure, never type a measured number.** `align` a ruler to a prop the catalog marks `measures:` and `read` the ruler; or `read` an instrument marked `reads`. `record` writes the last reading into `spec.table`, and a derived column (percent change) computes itself. Readings follow the rules: a core that took up water weighs more.');
-  add('- **Only what is listed exists**: catalog keys, verbs, anchors, clips, and the substances and rules below. When the request needs a substance or a reaction the library lacks, declare it (`spec.substances`, `spec.rules`, "Declaring what the library lacks" below): it runs like a listed one and the page marks it student-defined. A substance no rule uses is coloured liquid and nothing more. A prop the catalog lacks: pick the nearest one whose name or label says what it holds.', '');
+  add('- **Measure, never type a measured number.** `align` a ruler to a prop the catalog marks `measures:` and `read` the ruler; or `read` an instrument marked `reads`. `record` writes the last reading into `spec.table`, and a derived column (percent change) computes itself. Readings follow the rules: a core that took up water weighs more. To add a powder by mass when a balance is on the bench, `weigh` it.');
+  add('- **Only what is listed exists**: catalog keys, verbs, anchors, clips, and the substances and rules below. When the request needs a substance or a reaction the library lacks, declare it (`spec.substances`, `spec.rules`, "Declaring what the library lacks" below): it runs like a listed one and the page marks it student-defined. A substance no rule uses is coloured liquid and nothing more. A prop the catalog lacks: pick the nearest one whose name or label says what it holds, and record the swap in `spec.substitutes`.', '');
 
   add('## spec', '');
   for (const [k, v] of Object.entries(FIELDS)) add(`- \`${k}\`: ${v}`);
@@ -292,7 +294,7 @@ function render(H, schema) {
       if (p.measures) tags.push(`measures: ${Object.entries(p.measures).map(([m, is]) => `${m} (${is})`).join('; ')}`);
       if (p.reads) tags.push(`reads ${p.reads.unit}`);
       if (p.sites) tags.push(`sites: ${p.sites.length} (cores it gives)`);
-      for (const c of ['scale', 'scoops']) if (p.caps.includes(c)) tags.push(c);
+      for (const c of ['scale', 'scoops']) if (p.caps.includes(c)) tags.push(c === 'scoops' && p.capacity ? `scoops ${p.capacity} mL heaped` : c);
       if (p.powder) tags.push(`powder: ${p.powder}`);
       if (p.anchors.length) tags.push('@' + p.anchors.join(','));
       add(`- \`${k}\`: ${p.name}.${p.variant ? '' : pad(firstSentence(p.desc))}${pad(tags.join(' '))}`);
