@@ -240,8 +240,13 @@ export function makeScoop(mat, { powder = mat.powder, size = 1 } = {}) {
   const g = new THREE.Group(), body = new THREE.Group();
   // the blade starts at the bowl's rim, and the body sits on the bowl or handle, whichever hangs lower
   const x0 = (-0.1 + 0.6 * 1.45 - 0.04) * k, bladeL = 9.5 * reach, lift = Math.max(0.6 * 0.45 * k, 0.36 * thick);
-  const blade = mesh(new THREE.BoxGeometry(bladeL, 0.07 * thick, 0.75 * Math.sqrt(k)), mat.chrome);
-  blade.position.x = x0 + bladeL / 2;
+  // a flat strip tapering from a narrow neck at the bowl to the grip's own width
+  const t = 0.07 * thick, w0 = 0.3 * k, w1 = 0.6 * thick;
+  const strip = new THREE.Shape([new THREE.Vector2(0, -w0 / 2), new THREE.Vector2(bladeL, -w1 / 2), new THREE.Vector2(bladeL, w1 / 2), new THREE.Vector2(0, w0 / 2)]);
+  const bladeGeo = new THREE.ExtrudeGeometry(strip, { depth: t, bevelEnabled: false });
+  bladeGeo.rotateX(Math.PI / 2); bladeGeo.translate(0, t / 2, 0);
+  const blade = mesh(bladeGeo, mat.chrome);
+  blade.position.x = x0;
   const spoon = mesh(new THREE.SphereGeometry(0.6 * k, 24, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), mat.make.standard({ color: 0xe3e7ec, metalness: 1, roughness: 0.2, side: THREE.DoubleSide }));
   spoon.scale.set(1.45, 0.45, 0.85); spoon.position.x = -0.1 * k;
   const handleL = 6 * reach;
