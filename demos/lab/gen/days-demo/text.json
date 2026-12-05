@@ -1,0 +1,28 @@
+{
+ "title": "Seeds Over Days",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "How long does a seed take to <em>wake up</em>?",
+  "body": "A dry seed is alive but dormant. Water starts it growing again. Soak the beans, watch the days pass, then let the seedlings grow in the tray."
+ },
+ "phases": {
+  "sprout": { "title": "Soak and sprout", "desc": "Water wakes the seeds." },
+  "grow": { "title": "Grow", "desc": "Seedlings in the tray." }
+ },
+ "steps": {
+  "soak": { "title": "Soak the beans", "short": "Soak", "action": "add water", "hint": "Click the <b>wash bottle</b> to fill the cup.", "detail": "Cover the dry beans with water.", "captions": { "pour_water": "Water soaks into the seed coat." } },
+  "sprout": { "title": "Wait while they sprout", "short": "Sprout", "action": "let the days pass", "hint": "Click the <b>cup</b> to let the days pass.", "detail": "The beans soak for 3 days. Watch the calendar.", "captions": { "sprout_wait": "Each day a page comes off. The seeds swell and a root pushes out." } },
+  "uncover": { "title": "Lift the dome", "short": "Dome", "action": "lift the dome", "hint": "Click the <b>germination tray</b> to lift its dome.", "detail": "Seedlings need air and light once they are up.", "captions": { "lift_dome": "The dome comes off the tray." } },
+  "grow": { "title": "Let them grow", "short": "Grow", "action": "let the days pass", "hint": "Click the <b>calendar</b> to let the days pass.", "detail": "The seedlings grow for 14 days. Each day is crossed off.", "captions": { "grow_wait": "Days are crossed off, and the month tears away when it ends." } }
+ },
+ "objects": {
+  "wash": { "name": "Wash bottle", "short": "Water", "desc": "Tap water for soaking." },
+  "soak_cup": { "name": "Soaking cup", "short": "Cup", "desc": "Dry beans, covered with water." },
+  "tray": { "name": "Germination tray", "short": "Tray", "desc": "Cells of potting mix under a humidity dome." }
+ },
+ "why": [
+  { "lab": "Water lets the seed's enzymes work again, so stored starch feeds the embryo." },
+  { "lab": "Once leaves open, the seedling makes its own sugar from light." }
+ ],
+ "complete": { "hint": "<b>Done.</b> The seeds woke, sprouted and grew.", "caption": "Seeds grown.", "toast": "Experiment finished" }
+}
