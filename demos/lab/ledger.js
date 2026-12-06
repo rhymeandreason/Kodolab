@@ -12,7 +12,11 @@
  *       home (where it last stood off a balance; else beside the balance). An unread sample stays,
  *       so several weighed together add up. A vessel set on the pan stays, tared with it. weighs(id),
  *       holdsSample(id): a balance; a container or anything with a floor. home: Map id → point,
- *       seeded with where each prop starts. The closure keeps the bench's state across steps. */
+ *       seeded with where each prop starts. The closure keeps the bench's state across steps.
+ *   dropsOf({ n, mL }, drop)   → { n, mL }: a drops act's count and volume from either, drop mL each.
+ *   MIXING, unmixed(mixed, L0, add, k)   mixed, from the instant a mix act picks its container up (above
+ *       0, so a rule waiting for mixing starts with it); and what is left of it as liquid arrives: of
+ *       L0 mL already there, mixed, add mL arriving, k of it so far, unmixed. */
 
 const idOf = (ref) => (typeof ref === 'string' ? ref : ref && typeof ref.at === 'string' ? ref.at : null)?.split('.')[0];
 
@@ -51,3 +55,12 @@ export function putBack({ weighs, holdsSample, home = new Map() }) {
     return [...back.map((s) => ({ verb: 'move', obj: s.id, to: home.get(s.id) ?? { at: bal, add: [-9, 0, 4] } })), a];
   });
 }
+
+export const DROP_ML = 0.05;   // a drop from a tool that does not say its own: about 20 to the mL
+export const dropsOf = ({ n = null, mL = null }, drop = DROP_ML) => {
+  const count = n ?? (mL != null ? Math.max(1, Math.round(mL / drop)) : null);
+  return { n: count, mL: mL ?? (count != null ? count * drop : null) };
+};
+
+export const MIXING = 1e-3;
+export const unmixed = (mixed, L0, add, k) => (mixed > 0 && k > 0 ? mixed * (L0 / (L0 + add * k)) : mixed);
