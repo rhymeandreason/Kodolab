@@ -613,12 +613,14 @@
    "caps": [
     "liquid",
     "volume",
-    "clips"
+    "clips",
+    "labels"
    ],
    "anchors": [
     "top",
     "floor",
-    "mouth"
+    "mouth",
+    "label"
    ],
    "clips": {},
    "container": true,
@@ -638,7 +640,9 @@
    "radius": 1.15,
    "state": [
     "froth",
-    "contents"
+    "contents",
+    "label",
+    "ink"
    ]
   },
   "tube10": {
@@ -646,12 +650,14 @@
    "caps": [
     "liquid",
     "volume",
-    "clips"
+    "clips",
+    "labels"
    ],
    "anchors": [
     "top",
     "floor",
-    "mouth"
+    "mouth",
+    "label"
    ],
    "clips": {},
    "container": true,
@@ -671,7 +677,9 @@
    "radius": 0.43,
    "state": [
     "froth",
-    "contents"
+    "contents",
+    "label",
+    "ink"
    ]
   },
   "tube25": {
@@ -679,12 +687,14 @@
    "caps": [
     "liquid",
     "volume",
-    "clips"
+    "clips",
+    "labels"
    ],
    "anchors": [
     "top",
     "floor",
-    "mouth"
+    "mouth",
+    "label"
    ],
    "clips": {},
    "container": true,
@@ -704,7 +714,9 @@
    "radius": 1.12,
    "state": [
     "froth",
-    "contents"
+    "contents",
+    "label",
+    "ink"
    ]
   },
   "rack": {
@@ -1045,7 +1057,9 @@
     1.67,
     8.2,
     1.69
-   ]
+   ],
+   "drop": 0.05,
+   "dropper": true
   },
   "dropperbottle125": {
    "name": "Dropper bottle 125 mL",
@@ -1071,7 +1085,9 @@
     2.6,
     11.73,
     2.62
-   ]
+   ],
+   "drop": 0.05,
+   "dropper": true
   },
   "benedicts": {
    "name": "Benedict's reagent",
@@ -1181,7 +1197,9 @@
     2.05,
     9.78,
     2.07
-   ]
+   ],
+   "drop": 0.05,
+   "dropper": true
   },
   "methyleneblue": {
    "name": "Methylene blue",
@@ -1207,7 +1225,9 @@
     1.67,
     8.2,
     1.69
-   ]
+   ],
+   "drop": 0.05,
+   "dropper": true
   },
   "crystalviolet": {
    "name": "Crystal violet",
@@ -1233,7 +1253,9 @@
     1.67,
     8.2,
     1.69
-   ]
+   ],
+   "drop": 0.05,
+   "dropper": true
   },
   "safranin": {
    "name": "Safranin",
@@ -1259,7 +1281,9 @@
     1.67,
     8.2,
     1.69
-   ]
+   ],
+   "drop": 0.05,
+   "dropper": true
   },
   "peroxide": {
    "name": "Hydrogen peroxide 3%",
@@ -1611,12 +1635,14 @@
     "liquid",
     "volume",
     "opens",
-    "clips"
+    "clips",
+    "labels"
    ],
    "anchors": [
     "top",
     "floor",
-    "mouth"
+    "mouth",
+    "label"
    ],
    "clips": {
     "open": {
@@ -1642,7 +1668,9 @@
    ],
    "state": [
     "contents",
-    "open"
+    "open",
+    "label",
+    "ink"
    ]
   },
   "agarplate": {
@@ -2301,7 +2329,26 @@
     2.62,
     22.45,
     1.16
-   ]
+   ],
+   "size": "P20",
+   "ranges": {
+    "P10": [
+     0.5,
+     10
+    ],
+    "P20": [
+     2,
+     20
+    ],
+    "P200": [
+     20,
+     200
+    ],
+    "P1000": [
+     100,
+     1000
+    ]
+   }
   },
   "tipbox": {
    "name": "Pipette tip box",
@@ -3643,7 +3690,8 @@
   "marker": {
    "name": "Marker",
    "caps": [
-    "opens"
+    "opens",
+    "marks"
    ],
    "anchors": [
     "tip",
@@ -3664,7 +3712,8 @@
   "markerRed": {
    "name": "Marker, red",
    "caps": [
-    "opens"
+    "opens",
+    "marks"
    ],
    "anchors": [
     "tip",
@@ -4106,7 +4155,9 @@
   },
   "parafilm": {
    "name": "Sealing film",
-   "caps": [],
+   "caps": [
+    "film"
+   ],
    "anchors": [
     "cutter",
     "top"
@@ -4121,7 +4172,8 @@
     5.65,
     9.52,
     5.42
-   ]
+   ],
+   "film": "parafilm"
   },
   "foil": {
    "name": "Aluminium foil",
@@ -4145,7 +4197,9 @@
   },
   "tape": {
    "name": "Labelling tape",
-   "caps": [],
+   "caps": [
+    "film"
+   ],
    "anchors": [
     "end",
     "top"
@@ -4160,7 +4214,8 @@
     5.52,
     2,
     5
-   ]
+   ],
+   "film": "tape"
   },
   "phstrips": {
    "name": "pH strips and chart",
@@ -5111,7 +5166,9 @@
   },
   "stopper": {
    "name": "Rubber stopper",
-   "caps": [],
+   "caps": [
+    "stopper"
+   ],
    "anchors": [
     "top",
     "tip"
@@ -5126,11 +5183,52 @@
     1.59,
     2.52,
     1.59
-   ]
+   ],
+   "number": 6,
+   "seats": {
+    "0": [
+     0.65,
+     0.85
+    ],
+    "1": [
+     0.7,
+     0.95
+    ],
+    "2": [
+     0.8,
+     1
+    ],
+    "3": [
+     0.9,
+     1.2
+    ],
+    "4": [
+     1,
+     1.3
+    ],
+    "5": [
+     1.15,
+     1.35
+    ],
+    "6": [
+     1.3,
+     1.6
+    ],
+    "7": [
+     1.5,
+     1.85
+    ],
+    "8": [
+     1.65,
+     2.05
+    ]
+   }
   },
   "stopper0": {
    "name": "Rubber stoppers, #0 to #8",
-   "caps": [],
+   "caps": [
+    "stopper"
+   ],
    "anchors": [
     "top",
     "tip"
@@ -5145,7 +5243,46 @@
     1.59,
     2.52,
     1.59
-   ]
+   ],
+   "number": 6,
+   "seats": {
+    "0": [
+     0.65,
+     0.85
+    ],
+    "1": [
+     0.7,
+     0.95
+    ],
+    "2": [
+     0.8,
+     1
+    ],
+    "3": [
+     0.9,
+     1.2
+    ],
+    "4": [
+     1,
+     1.3
+    ],
+    "5": [
+     1.15,
+     1.35
+    ],
+    "6": [
+     1.3,
+     1.6
+    ],
+    "7": [
+     1.5,
+     1.85
+    ],
+    "8": [
+     1.65,
+     2.05
+    ]
+   }
   },
   "boilingchips": {
    "name": "Boiling chips",
@@ -6530,6 +6667,135 @@
    },
    "stages": [
     "record"
+   ]
+  },
+  "pipette": {
+   "roles": {
+    "obj": {
+     "is": "the micropipette",
+     "needs": [
+      "pipette"
+     ]
+    },
+    "from": {
+     "is": "the container drawn from",
+     "needs": [
+      "liquid"
+     ]
+    },
+    "into": {
+     "is": "the container dispensed into",
+     "needs": [
+      "liquid"
+     ]
+    }
+   },
+   "opts": {
+    "uL": "µL moved (or mL); the dial is set to it",
+    "mL": "mL moved, instead of uL",
+    "tips": "a tip box prop id: a fresh tip for this transfer (stage tip)",
+    "bin": "a waste bin prop id the used tip is ejected into (stage eject)"
+   },
+   "stages": [
+    "tip",
+    "draw",
+    "dispense",
+    "eject",
+    "rest"
+   ]
+  },
+  "drops": {
+   "roles": {
+    "obj": {
+     "is": "the dropper: a dropper bottle or transfer pipette",
+     "needs": [
+      "bulb"
+     ]
+    },
+    "into": {
+     "is": "the container the drops fall into",
+     "needs": [
+      "liquid"
+     ]
+    }
+   },
+   "opts": {
+    "n": "how many drops",
+    "mL": "mL dropped, instead of n",
+    "from": "a container a transfer pipette draws from first (a dropper bottle drops its own)",
+    "substance": "what a dropper bottle holds (default water)"
+   },
+   "stages": [
+    "draw",
+    "move",
+    "drops",
+    "rest"
+   ]
+  },
+  "mix": {
+   "roles": {
+    "obj": {
+     "is": "the container",
+     "needs": [
+      "liquid"
+     ]
+    }
+   },
+   "opts": {
+    "how": "shake, invert, swirl or flick (shake)",
+    "n": "strokes: shakes, inversions, circles or flicks"
+   },
+   "stages": [
+    "lift",
+    "mix",
+    "set"
+   ]
+  },
+  "fit": {
+   "roles": {
+    "obj": {
+     "is": "the fitting: a stopper, parafilm or tape",
+     "needs": [
+      "stopper | film"
+     ]
+    },
+    "into": {
+     "is": "the container closed",
+     "needs": [
+      "liquid"
+     ]
+    }
+   },
+   "opts": {
+    "off": "true: take it off"
+   },
+   "stages": [
+    "approach",
+    "press"
+   ]
+  },
+  "label": {
+   "roles": {
+    "obj": {
+     "is": "the marker",
+     "needs": [
+      "marks"
+     ]
+    },
+    "on": {
+     "is": "the prop written on",
+     "needs": [
+      "labels"
+     ]
+    }
+   },
+   "opts": {
+    "text": "what is written, up to 12 characters (required)"
+   },
+   "stages": [
+    "approach",
+    "write",
+    "return"
    ]
   },
   "lapse": {
