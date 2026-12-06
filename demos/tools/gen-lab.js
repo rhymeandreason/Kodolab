@@ -129,7 +129,7 @@ function install(r, meta) {
       served = o.served;
       return shape(o.json);
     };
-    const req = EDIT ? editTurn(EDIT, request) : `Request from a teacher: ${request}`;
+    const req = EDIT ? editTurn(EDIT, request) : `Request: ${request}`;
     reply = await ask(req);
     problems = await check.structural(reply.spec, reply.text);
     if (errorsOf(problems).length) {
