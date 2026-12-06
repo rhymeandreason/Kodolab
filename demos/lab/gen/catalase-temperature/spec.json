@@ -1,0 +1,377 @@
+{
+ "theme": "sky",
+ "props": [
+  {
+   "id": "ice",
+   "prop": "icebath"
+  },
+  {
+   "id": "warm",
+   "prop": "waterbath"
+  },
+  {
+   "id": "boil",
+   "prop": "waterbath"
+  },
+  {
+   "id": "rack",
+   "prop": "rack"
+  },
+  {
+   "id": "tIce",
+   "prop": "tube",
+   "contents": {
+    "peroxide": 5,
+    "water": 5
+   },
+   "at": "ice.floor"
+  },
+  {
+   "id": "tRoom",
+   "prop": "tube",
+   "contents": {
+    "peroxide": 5,
+    "water": 5
+   },
+   "seat": "rack.hole0"
+  },
+  {
+   "id": "tWarm",
+   "prop": "tube",
+   "contents": {
+    "peroxide": 5,
+    "water": 5
+   },
+   "at": "warm.floor"
+  },
+  {
+   "id": "tBoil",
+   "prop": "tube",
+   "contents": {
+    "water": 5
+   },
+   "at": "boil.floor"
+  },
+  {
+   "id": "h2o2",
+   "prop": "peroxide",
+   "contents": {
+    "peroxide": 200
+   }
+  },
+  {
+   "id": "yeast",
+   "prop": "yeastjar"
+  },
+  {
+   "id": "scoop",
+   "prop": "scoop"
+  },
+  {
+   "id": "ruler",
+   "prop": "ruler"
+  }
+ ],
+ "table": {
+  "rows": [
+   "tIce",
+   "tRoom",
+   "tWarm",
+   "tBoil"
+  ],
+  "columns": [
+   {
+    "id": "temp",
+    "unit": "°C",
+    "of": "temp",
+    "in": "row"
+   },
+   {
+    "id": "foam",
+    "unit": "cm"
+   }
+  ]
+ },
+ "graph": {
+  "kind": "scatter",
+  "x": "temp",
+  "y": "foam"
+ },
+ "steps": [
+  {
+   "id": "heat",
+   "acts": [
+    {
+     "id": "runWarm",
+     "verb": "run",
+     "args": {
+      "obj": "warm",
+      "to": 37
+     }
+    },
+    {
+     "id": "runBoil",
+     "verb": "run",
+     "args": {
+      "obj": "boil",
+      "to": 100
+     }
+    }
+   ]
+  },
+  {
+   "id": "boilYeast",
+   "acts": [
+    {
+     "id": "scBoil",
+     "verb": "scoop",
+     "args": {
+      "obj": "scoop",
+      "from": "yeast",
+      "into": "tBoil",
+      "g": 0.5
+     }
+    }
+   ]
+  },
+  {
+   "id": "settle",
+   "acts": [
+    {
+     "id": "soak",
+     "verb": "lapse",
+     "args": {
+      "secs": 600
+     }
+    }
+   ]
+  },
+  {
+   "id": "cool",
+   "acts": [
+    {
+     "id": "mvBoil",
+     "verb": "move",
+     "args": {
+      "obj": "tBoil",
+      "to": "rack.hole1"
+     }
+    },
+    {
+     "id": "coolWait",
+     "verb": "lapse",
+     "args": {
+      "secs": 1800
+     }
+    }
+   ]
+  },
+  {
+   "id": "runIce",
+   "acts": [
+    {
+     "id": "scIce",
+     "verb": "scoop",
+     "args": {
+      "obj": "scoop",
+      "from": "yeast",
+      "into": "tIce",
+      "g": 0.5
+     }
+    },
+    {
+     "id": "laIce",
+     "verb": "lapse",
+     "args": {
+      "obj": "tIce",
+      "secs": 30
+     }
+    },
+    {
+     "id": "alIce",
+     "verb": "align",
+     "args": {
+      "obj": "ruler",
+      "to": "tIce",
+      "what": "foam"
+     }
+    },
+    {
+     "id": "rdIce",
+     "verb": "read",
+     "args": {
+      "obj": "ruler"
+     }
+    },
+    {
+     "id": "recIce",
+     "verb": "record",
+     "args": {
+      "obj": "tIce",
+      "column": "foam"
+     }
+    }
+   ]
+  },
+  {
+   "id": "runRoom",
+   "acts": [
+    {
+     "id": "scRoom",
+     "verb": "scoop",
+     "args": {
+      "obj": "scoop",
+      "from": "yeast",
+      "into": "tRoom",
+      "g": 0.5
+     }
+    },
+    {
+     "id": "laRoom",
+     "verb": "lapse",
+     "args": {
+      "obj": "tRoom",
+      "secs": 30
+     }
+    },
+    {
+     "id": "alRoom",
+     "verb": "align",
+     "args": {
+      "obj": "ruler",
+      "to": "tRoom",
+      "what": "foam"
+     }
+    },
+    {
+     "id": "rdRoom",
+     "verb": "read",
+     "args": {
+      "obj": "ruler"
+     }
+    },
+    {
+     "id": "recRoom",
+     "verb": "record",
+     "args": {
+      "obj": "tRoom",
+      "column": "foam"
+     }
+    }
+   ]
+  },
+  {
+   "id": "runWarm2",
+   "acts": [
+    {
+     "id": "scWarm",
+     "verb": "scoop",
+     "args": {
+      "obj": "scoop",
+      "from": "yeast",
+      "into": "tWarm",
+      "g": 0.5
+     }
+    },
+    {
+     "id": "laWarm",
+     "verb": "lapse",
+     "args": {
+      "obj": "tWarm",
+      "secs": 30
+     }
+    },
+    {
+     "id": "alWarm",
+     "verb": "align",
+     "args": {
+      "obj": "ruler",
+      "to": "tWarm",
+      "what": "foam"
+     }
+    },
+    {
+     "id": "rdWarm",
+     "verb": "read",
+     "args": {
+      "obj": "ruler"
+     }
+    },
+    {
+     "id": "recWarm",
+     "verb": "record",
+     "args": {
+      "obj": "tWarm",
+      "column": "foam"
+     }
+    }
+   ]
+  },
+  {
+   "id": "runBoiled",
+   "acts": [
+    {
+     "id": "poBoil",
+     "verb": "pour",
+     "args": {
+      "obj": "h2o2",
+      "into": "tBoil",
+      "mL": 5
+     }
+    },
+    {
+     "id": "laBoil",
+     "verb": "lapse",
+     "args": {
+      "obj": "tBoil",
+      "secs": 30
+     }
+    },
+    {
+     "id": "alBoil",
+     "verb": "align",
+     "args": {
+      "obj": "ruler",
+      "to": "tBoil",
+      "what": "foam"
+     }
+    },
+    {
+     "id": "rdBoil",
+     "verb": "read",
+     "args": {
+      "obj": "ruler"
+     }
+    },
+    {
+     "id": "recBoil",
+     "verb": "record",
+     "args": {
+      "obj": "tBoil",
+      "column": "foam"
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "setup",
+   "steps": [
+    "heat",
+    "boilYeast",
+    "settle",
+    "cool"
+   ]
+  },
+  {
+   "key": "test",
+   "steps": [
+    "runIce",
+    "runRoom",
+    "runWarm2",
+    "runBoiled"
+   ]
+  }
+ ]
+}

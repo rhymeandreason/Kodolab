@@ -19,7 +19,8 @@
  *    flow-mass     the flows alone conserve mass: what is in the containers
  *                  plus what went to waste is what came from stock
  *    rule-mass     a rule conserves mass, except one turning a prop into
- *                  contents (mash). No rule declares a gas lost yet
+ *                  contents (mash), less the gas a rule says escapes (catalase's
+ *                  oxygen: rules.js escapes)
  *    weigh-units   spec.js weighs contents as amount x density, which for a
  *                  substance counted in µg is not grams
  *    colour        every layer's colour is a 24-bit integer, opacity in 0..1
@@ -228,7 +229,8 @@ function failures(session, { prefix = true } = {}) {
           else if (v < -EPS) fail("negative", `${box} holds ${v.toExponential(2)} ${s.unit || 'mL'} of ${k} at t=${t}`);
         }
         inBoxes += grams(b);
-        const dm = grams(c) - grams(b);
+        const gas = L.rx.occurrences().filter((o) => o.box === box && o.rule.escapes && o.on <= t).reduce((g, o) => { const u = Math.min(t, o.stop + 1e-6); return g + o.rule.escapes(o.input(u), o.k(u)); }, 0);
+        const dm = grams(c) - grams(b) + gas;
         const mashing = L.rx.occurrences().some((o) => o.box === box && o.rule.on && o.held.some((p) => p.becomes) && o.on <= t);
         if (!mashing && Math.abs(dm) > 1e-3) {
           const who = L.rx.occurrences().filter((o) => o.box === box && o.on <= t).map((o) => o.key).join(', ');

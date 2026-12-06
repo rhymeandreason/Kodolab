@@ -26,14 +26,19 @@
  *   density     g/mL: what stacks under what
  *   blend       liquids that mix into one layer share a blend group
  *   filterable  passes a paper filter (liquids and solutes do; solids do not)
- *   has         properties a rule reads: 'detergent', 'salt', 'electron-transport'
+ *   has         properties a rule reads: 'detergent', 'salt', 'electron-transport'; an enzyme kind
+ *               here is that enzyme with its kind's parameters
+ *   enzyme      { kind, strength, Topt, Tm, pHopt, active }: the enzyme it carries (lab/enzymes.js
+ *               ENZYMES, OWN): strength per gram relative to the kind's reference source, active its
+ *               starting active fraction (canned juice: 0); the rest overrides the kind's own
  *   look        a particle preset (props/particles.js PRESETS) for a solid
  *   powder      a dry solid a scoop carries (verbs.js scoop); its density is its bulk density, so
  *               a scoop's grams and a balance's reading agree with the mL the ledger holds
  *   dna, lyses  µg of DNA a mL of it holds, and what it becomes once lysis has released it
  *   molar       { solute: mol/L } a solution carries (SOLUTES), read by osmolarity()
  *   dissolves   a powder that goes into solution in water: the SOLUTES key it becomes (rules.js dissolve)
- *   pH, declared   a declared substance's pH (nothing reads it yet) and its mark: student-defined, unchecked
+ *   pH, declared   a declared substance's pH (lab/enzymes.js pHOf reads it, until a pH rule) and its
+ *                  mark: student-defined, unchecked
  *   recipe, over   a prepped reagent's ingredients [{ of, mL | g }], and any solute past its solubility
  *                  that did not go in [{ solute, g }] */
 
@@ -71,12 +76,26 @@ export const SUBSTANCES = {
   /* Powders, as a scoop carries them: density is bulk density (loose-poured, g/mL), so grams and
      the ledger's mL convert through it. Active dry yeast 0.8 (granules), table salt 1.2, cornstarch
      0.55, granulated sucrose 0.85, baking soda 1.0: food-engineering bulk density tables. Not
-     dissolved: what lands in a liquid stays a solid in the ledger. Yeast cells carry catalase. */
-  yeast: { name: 'dry yeast', phase: 'solid', powder: true, color: '#c9a25a', density: 0.8, filterable: false, has: ['catalase'] },
+     dissolved: what lands in a liquid stays a solid in the ledger. Yeast cells carry catalase: dry
+     yeast is the catalase rule's reference source (strength 1). */
+  yeast: { name: 'dry yeast', phase: 'solid', powder: true, color: '#c9a25a', density: 0.8, filterable: false, enzyme: { kind: 'catalase' } },
   salt: { name: 'table salt', phase: 'solid', powder: true, color: '#f2f0ec', density: 1.2, filterable: false, dissolves: 'nacl' },
   starch: { name: 'cornstarch', phase: 'solid', powder: true, color: '#f6f3ea', density: 0.55, filterable: false },
   sucrose: { name: 'sucrose crystals', phase: 'solid', powder: true, color: '#f7f5ef', density: 0.85, filterable: false, dissolves: 'sucrose' },
   'baking-soda': { name: 'baking soda', phase: 'solid', powder: true, color: '#f4f4f0', density: 1.0, filterable: false },
+
+  /* Enzyme sources (lab/enzymes.js has each kind's parameters and what its reaction still lacks).
+     Saliva, about 1.004 g/mL, carries salivary amylase. The supply-house amylase is fungal
+     (Aspergillus oryzae), 1% w/v in water, with its own optimum. Pineapple juice, about 1.05 g/mL
+     (12-14 °Brix), carries bromelain; canned juice has been heated in the can, so its bromelain starts
+     denatured. Liquid rennet is calf chymosin in brine, about 1.1 g/mL; lactase drops are K. lactis
+     beta-galactosidase in glycerol, about 1.15 g/mL. */
+  saliva: { name: 'saliva', phase: 'liquid', color: '#eef0ec', opacity: 0.6, density: 1.004, blend: 'aqueous', filterable: true, enzyme: { kind: 'amylase' } },
+  'amylase-solution': { name: 'amylase solution 1%', phase: 'liquid', color: 0xe4e8dc, density: 1.0, blend: 'aqueous', filterable: true, enzyme: { kind: 'amylase', Topt: 50, Tm: 62, pHopt: 5.5 } },
+  'pineapple-juice': { name: 'fresh pineapple juice', phase: 'liquid', color: '#f0cc5a', tint: 0.4, opacity: 0.85, density: 1.05, blend: 'aqueous', filterable: true, enzyme: { kind: 'protease' } },
+  'pineapple-juice-canned': { name: 'canned pineapple juice', phase: 'liquid', color: '#eec85a', tint: 0.4, opacity: 0.85, density: 1.05, blend: 'aqueous', filterable: true, enzyme: { kind: 'protease', active: 0 } },
+  rennet: { name: 'liquid rennet', phase: 'liquid', color: '#e6d6b0', tint: 0.2, density: 1.1, blend: 'aqueous', filterable: true, enzyme: { kind: 'chymosin' } },
+  'lactase-drops': { name: 'lactase drops', phase: 'liquid', color: '#efe3bf', tint: 0.2, density: 1.15, blend: 'aqueous', filterable: true, enzyme: { kind: 'lactase' } },
 };
 
 /** mL of a powder in g grams, through its bulk density. */
@@ -137,13 +156,17 @@ export const substance = (key) => {
 export const PROPERTIES = {
   detergent: 'dissolves lipid membranes (lysis, with salt)',
   salt: 'Na⁺ in solution (lysis buffer; DNA precipitation)',
-  catalase: 'the enzyme that splits hydrogen peroxide (catalase foam)',
+  catalase: 'the enzyme that splits hydrogen peroxide (catalase foam), or enzyme: { kind: catalase } for a source with its own strength or optimum',
+  amylase: 'the enzyme that digests starch (data only: no library rule shows it yet)',
+  chymosin: 'rennet\'s enzyme, which clots milk (data only: no library rule shows it yet)',
+  protease: 'an enzyme that digests protein, as bromelain digests gelatin (data only: no library rule shows it yet)',
+  lactase: 'the enzyme that splits lactose (data only: no library rule shows it yet)',
   'electron-transport': 'thylakoids that pass electrons when lit (DPIP)',
 };
 export const PHASES = ['liquid', 'solid', 'powder'];
 
 /* A generated spec's own substances (schema.js checks them): { id, name, phase: liquid | solid |
-   powder, color, density, pH, has, blend, tint }, or { id, name, recipe } (mixed, below). One bench at a time, so declare() replaces the
+   powder, color, density, pH, has, enzyme, blend, tint }, or { id, name, recipe } (mixed, below). One bench at a time, so declare() replaces the
    last bench's. A declared liquid is aqueous unless it names another blend group, and tints its
    layer by `tint` (0 clear … 1 strong, default 0.5); a powder is a scoopable solid whose density is
    its bulk density. Marked declared: a claim the library did not check. Declared in order, so a
@@ -159,7 +182,8 @@ export function declare(list = []) {
       name: d.name || d.id, phase: liquid ? 'liquid' : 'solid', ...(d.phase === 'powder' ? { powder: true } : {}),
       color: d.color || '#e8e8e8', ...(tint ? { tint, opacity: 0.6 + 0.3 * tint } : {}), density: d.density > 0 ? d.density : 1,
       ...(liquid ? { blend: d.blend || 'aqueous' } : {}), filterable: liquid,
-      ...(Array.isArray(d.has) && d.has.length ? { has: d.has.slice() } : {}), ...(d.pH != null ? { pH: d.pH } : {}), declared: true,
+      ...(Array.isArray(d.has) && d.has.length ? { has: d.has.slice() } : {}), ...(d.pH != null ? { pH: d.pH } : {}),
+      ...(d.enzyme && typeof d.enzyme.kind === 'string' ? { enzyme: { ...d.enzyme } } : {}), declared: true,
     });
   }
   return [...DECLARED.keys()];
@@ -181,6 +205,8 @@ const clamp01 = (x) => Math.min(1, Math.max(0, +x || 0));
    - Liquids add by volume, as osmolarity() treats a mix: molarities, h2o2 and mass are summed and
      divided by the total volume, so density is mass over volume.
    - has: every ingredient's and every dissolved solute's. blend: the most plentiful liquid's.
+   - enzyme: the first enzyme-carrying ingredient's, its strength diluted by mass into the reagent
+     (lab/enzymes.js reads strength per gram); a second kind is dropped.
    - Colour: clear ingredients mix by volume, as layerColor mixes clear liquids; tinted ones combine
      into one colour and tint by Beer-Lambert, so the reagent colours a mix as its ingredients would.
    - pH is not derived. A mix's pH is no volume average (pH is logarithmic, and a pH buffer's is
@@ -225,6 +251,8 @@ export function mixed(name, recipe) {
   const molar = {};
   for (const p of parts) for (const [k, M] of Object.entries(p.s.molar || {})) molar[k] = (molar[k] || 0) + (p.mL * M) / L;
   const has = [...new Set(parts.flatMap((p) => p.s.has || []))], h2o2 = sum((s) => s.h2o2 || 0);
+  const carriers = parts.filter((p) => p.s.enzyme), kindOf = carriers[0]?.s.enzyme.kind;
+  const enzyme = kindOf ? { ...carriers[0].s.enzyme, strength: carriers.filter((p) => p.s.enzyme.kind === kindOf).reduce((a, p) => a + p.mL * p.s.density * (p.s.enzyme.strength ?? 1), 0) / (L * sum((s) => s.density)) } : null;
   const tinted = parts.filter((p) => p.s.tint).sort((a, b) => b.s.tint - a.s.tint);
   let color, tint = 0;
   if (!tinted.length) {
@@ -240,7 +268,7 @@ export function mixed(name, recipe) {
   const sub = {
     name, phase: 'liquid', color, ...(tint ? { tint, opacity: tinted[0].s.opacity ?? 0.5 } : {}), density: sum((s) => s.density),
     blend: parts.slice().sort((a, b) => b.mL - a.mL)[0].s.blend || 'aqueous', filterable: true,
-    ...(Object.keys(molar).length ? { molar } : {}), ...(h2o2 ? { h2o2 } : {}), ...(has.length ? { has } : {}),
+    ...(Object.keys(molar).length ? { molar } : {}), ...(h2o2 ? { h2o2 } : {}), ...(has.length ? { has } : {}), ...(enzyme ? { enzyme } : {}),
     recipe: recipe.map((r) => ({ ...r })), ...(over.length ? { over } : {}), ...(declared ? { declared: true } : {}),
   };
   return { sub, problems };
@@ -316,7 +344,7 @@ export function amountOf(contents, of, unit) {
   return unit === 'mL' ? v : grams(of, v) * k;
 }
 
-export const has = (contents, prop) => amounts(contents).some(([k]) => (substance(k).has || []).includes(prop));
+export const has = (contents, prop) => amounts(contents).some(([k]) => { const s = substance(k); return (s.has || []).includes(prop) || s.enzyme?.kind === prop; });
 
 /** Liquid layers, densest first. A solute stays with the layer of its blend (aqueous, unless it says). */
 export function layers(contents) {

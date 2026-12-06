@@ -24,7 +24,7 @@ export const FIELDS = {
   complete: 'optional { icon }: a Phosphor icon name (ph-flask) for the last toast',
   table: 'optional { rows, columns }: the data table shown beside the bench, filled by record acts as the procedure reaches them. rows: prop ids, in order (default: the order records name them). columns: [{ id, label, unit, from, calc, of, in }]. label: its words ("@table.key" reads text.table.key; default text.table.<id>); unit: "g", "cm", "%"; the unit of what fills it (a ruler reads cm, a balance g). A derived column has from: [a, b], two column ids, and calc: "percent" ((b - a) / a x 100), "difference" (b - a) or "ratio" (b / a): it is computed, never recorded. A setup column has of and in, and reads the bench, never recorded: what each row was given, the independent variable a graph puts on x. of: a substance or solute ("salt" or "nacl", "sucrose", "water"), or "temp", the container\'s temperature (unit "°C"); unit: what it reads, "g", "mg", "M" or "mM" for a solute (dissolved and undissolved for g, dissolved per litre for M), "mL", "g" or "mg" for anything else. in: "row", the row\'s prop is the container (rows are cups); "holder", the container the row\'s prop was put in (rows are cores, each soaked in a cup), read while it sits there',
   graph: 'optional { kind, x, y, color, fit }: a graph under the data table, filled as the table is. kind: "scatter" (default), "line" or "bar". x, y: column ids, axis words and units from the columns (x the setup column, y the result: salt against percent change). color: optional column id that splits the points into series. fit: "linear" draws the least-squares line (scatter or line). Needs spec.table',
-  substances: 'optional [{ id, name, phase, color, density, pH, has, blend, tint } | { id, name, recipe }]: substances the list below lacks, declared for this lab, usable in contents and rules like a listed one. id: lowercase letters, digits and -, not a listed key. phase: "liquid", "solid" (pieces) or "powder" (scooped, in g; density is its bulk density). color: "#hex". density: g/mL. pH: optional. has: properties the reaction rules read (listed below). blend: liquids sharing one mix into a layer (default "aqueous"; give another, with its density, for a liquid that floats or sinks as its own layer). tint: how strongly a liquid colours its layer, 0 clear to 1 (0.5). Shown as student-defined: nothing checks it. A reagent made up before the lab (a buffer, a salt solution, a student\'s own mix) is declared by its recipe instead, and nothing else: recipe: [{ of, mL | g }], each a listed (or earlier declared) liquid in mL, or a powder that dissolves or a solute in g. Its density, colour, properties (has) and molarity follow from the ingredients, the powders as if dissolved in its water on the bench, up to their solubility (table salt about 36 g per 100 mL); pH is not derived. It starts in a container labelled with its name. A recipe of listed substances is checked by the library, so it is not student-defined; one holding a declared substance is',
+  substances: 'optional [{ id, name, phase, color, density, pH, has, enzyme, blend, tint } | { id, name, recipe }]: substances the list below lacks, declared for this lab, usable in contents and rules like a listed one. id: lowercase letters, digits and -, not a listed key. phase: "liquid", "solid" (pieces) or "powder" (scooped, in g; density is its bulk density). color: "#hex". density: g/mL. pH: optional; an enzyme reads it (none: as at its optimum). has: properties the reaction rules read (listed below). enzyme: optional { kind, strength, Topt, Tm, pHopt, active }, the enzyme it carries (kinds listed below), so a student\'s potato juice is a catalase source: kind is required; strength, its activity per gram against the kind\'s reference source (1); Topt, Tm and pHopt (°C, °C, pH) only where this source differs from the kind; active 0 for one already denatured (canned, cooked). blend: liquids sharing one mix into a layer (default "aqueous"; give another, with its density, for a liquid that floats or sinks as its own layer). tint: how strongly a liquid colours its layer, 0 clear to 1 (0.5). Shown as student-defined: nothing checks it. A reagent made up before the lab (a buffer, a salt solution, a student\'s own mix) is declared by its recipe instead, and nothing else: recipe: [{ of, mL | g }], each a listed (or earlier declared) liquid in mL, or a powder that dissolves or a solute in g. Its density, colour, properties (has) and molarity follow from the ingredients, the powders as if dissolved in its water on the bench, up to their solubility (table salt about 36 g per 100 mL); pH is not derived. It starts in a container labelled with its name. A recipe of listed substances is checked by the library, so it is not student-defined; one holding a declared substance is',
   rules: 'optional [{ id, when, if, secs, makes, keeps, shows }]: reactions the rules below lack, declared for this lab, run like a listed rule in any container that meets them. when: [substance or property, ...], all present in one container. if: optional conditions (listed below). secs: real seconds it takes (60). makes: the substance the used inputs turn into, volume for volume, or { substance: share } to split them. keeps: when entries it does not use up (an enzyme, a catalyst). shows: effect presets (listed below). Shown as student-defined: nothing checks its science',
   substitutes: 'optional [{ asked, used, why }]: one for everything the request names that this lab does not model as asked: a tool, step or substance swapped for the nearest listed one, or left out. asked: the request\'s words ("apple corer", "peel the potato"). used: what the lab does instead, in words a student reads ("cork borer"); leave it out for something left out. why: optional, a few words. The page lists them, so the student sees what changed',
 };
@@ -528,15 +528,16 @@ export function check(spec, text, lib) {
 /* ---------- declared substances, rules and substitutes ---------- */
 
 const SUB_ID = /^[a-z][a-z0-9-]*$/;
-const SUB_KEYS = ['id', 'name', 'phase', 'color', 'density', 'pH', 'has', 'blend', 'tint', 'recipe'];
+const SUB_KEYS = ['id', 'name', 'phase', 'color', 'density', 'pH', 'has', 'enzyme', 'blend', 'tint', 'recipe'];
+const ENZYME_KEYS = { strength: [0, 100], Topt: [0, 100], Tm: [0, 120], pHopt: [0, 14], active: [0, 1] };   // lab/enzymes.js OWN
 const STATED = SUB_KEYS.filter((k) => !['id', 'name', 'recipe'].includes(k));   // what a recipe derives instead
 const RULE_KEYS = ['id', 'when', 'if', 'secs', 'makes', 'keeps', 'shows'];
 const SWAP_KEYS = ['asked', 'used', 'why'];
 const ROOM_C = 22;   // substances.js ROOM_C: a generated bench's temperature
 
 /** spec.substances, spec.rules and spec.substitutes checked; → lib with the declared substances in it, so contents,
- *  pours and rules can name them. lib.shows, lib.conditions, lib.properties: rules.js SHOWS and IF
- *  and substances.js PROPERTIES, as tools/lab-reference.js wrote them. */
+ *  pours and rules can name them. lib.shows, lib.conditions, lib.properties, lib.enzymes: rules.js SHOWS
+ *  and IF, substances.js PROPERTIES and enzymes.js ENZYMES, as tools/lab-reference.js wrote them. */
 function declarations(spec, lib, err, warn) {
   const subs = { ...lib.substances };
   const props = lib.properties || {}, shows = lib.shows || {}, conds = lib.conditions || {};
@@ -564,8 +565,20 @@ function declarations(spec, lib, err, warn) {
       if (!Array.isArray(d.has) || d.has.some((x) => typeof x !== 'string')) err(`${where}.has`, 'is [property, ...]');
       else for (const x of d.has) if (!props[x]) warn(`${where}.has`, `no rule reads '${x}'; the properties rules read: ${Object.keys(props).join(', ')}. Declare a rule that names it in when`);
     }
-    subs[d.id] = { name: d.name, phase: d.phase === 'liquid' ? 'liquid' : 'solid', ...(d.phase === 'powder' ? { powder: true, density: d.density } : {}), ...(Array.isArray(d.has) ? { has: d.has } : {}), declared: true };
+    if (d.enzyme != null) enzyme(d.enzyme, `${where}.enzyme`);
+    subs[d.id] = { name: d.name, phase: d.phase === 'liquid' ? 'liquid' : 'solid', ...(d.phase === 'powder' ? { powder: true, density: d.density } : {}), ...(Array.isArray(d.has) ? { has: d.has } : {}), ...(isObj(d.enzyme) ? { enzyme: d.enzyme } : {}), declared: true };
   });
+  function enzyme(e, where) {
+    const kinds = lib.enzymes || {};
+    if (!isObj(e)) return err(where, `is { kind, strength, Topt, Tm, pHopt, active }; kinds: ${Object.keys(kinds).join(', ')}`);
+    for (const k of Object.keys(e)) if (k !== 'kind' && !ENZYME_KEYS[k]) err(where, `unknown field '${k}'; an enzyme has kind, ${Object.keys(ENZYME_KEYS).join(', ')}`);
+    if (!kinds[e.kind]) return err(`${where}.kind`, `no enzyme kind '${e.kind}'${typeof e.kind === 'string' ? near(e.kind, Object.keys(kinds)) : ''}; kinds: ${Object.keys(kinds).join(', ')}`);
+    for (const [k, [lo, hi]] of Object.entries(ENZYME_KEYS)) if (e[k] != null && !(typeof e[k] === 'number' && e[k] >= lo && e[k] <= hi)) err(`${where}.${k}`, `is a number ${lo} to ${hi}`);
+    const Topt = e.Topt ?? kinds[e.kind].Topt, Tm = e.Tm ?? kinds[e.kind].Tm;
+    if (typeof Topt === 'number' && typeof Tm === 'number' && Tm <= Topt) err(where, `Tm (${Tm} °C, where ten minutes cost half its activity) must be above Topt (${Topt} °C, where it is fastest)`);
+    const named = Array.isArray(spec.rules) && spec.rules.some((r) => isObj(r) && Array.isArray(r.when) && r.when.includes(e.kind));
+    if (!kinds[e.kind].rule && !named) warn(`${where}.kind`, `no library rule acts on ${e.kind} yet (${kinds[e.kind].needs}): name it in a declared rule's when, or expect nothing to happen`);
+  }
   /* A recipe: library or earlier-declared liquids in mL, powders that dissolve (or solutes) in g.
      substances.js mixed() derives the rest; the bench replay reports what is past solubility. */
   function recipe(d, where) {
@@ -592,7 +605,7 @@ function declarations(spec, lib, err, warn) {
     subs[d.id] = { name: d.name, phase: 'liquid', recipe: d.recipe, ...(declared ? { declared: true } : {}) };
   }
   const out = { ...lib, substances: subs };
-  const declaredProps = new Set(Object.values(subs).flatMap((s) => s.has || []));
+  const declaredProps = new Set(Object.values(subs).flatMap((s) => [...(s.has || []), ...(s.enzyme?.kind ? [s.enzyme.kind] : [])]));
   const isProp = (w) => !!props[w] || declaredProps.has(w);
   if (Rs != null && !Array.isArray(Rs)) err('spec.rules', 'is [{ id, when, makes, shows, ... }]');
   const ruleIds = new Set();

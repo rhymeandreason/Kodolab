@@ -8331,9 +8331,9 @@
    "phase": "solid",
    "powder": true,
    "density": 0.8,
-   "has": [
-    "catalase"
-   ]
+   "enzyme": {
+    "kind": "catalase"
+   }
   },
   "salt": {
    "name": "table salt",
@@ -8360,6 +8360,52 @@
    "phase": "solid",
    "powder": true,
    "density": 1
+  },
+  "saliva": {
+   "name": "saliva",
+   "phase": "liquid",
+   "enzyme": {
+    "kind": "amylase"
+   }
+  },
+  "amylase-solution": {
+   "name": "amylase solution 1%",
+   "phase": "liquid",
+   "enzyme": {
+    "kind": "amylase",
+    "Topt": 50,
+    "Tm": 62,
+    "pHopt": 5.5
+   }
+  },
+  "pineapple-juice": {
+   "name": "fresh pineapple juice",
+   "phase": "liquid",
+   "enzyme": {
+    "kind": "protease"
+   }
+  },
+  "pineapple-juice-canned": {
+   "name": "canned pineapple juice",
+   "phase": "liquid",
+   "enzyme": {
+    "kind": "protease",
+    "active": 0
+   }
+  },
+  "rennet": {
+   "name": "liquid rennet",
+   "phase": "liquid",
+   "enzyme": {
+    "kind": "chymosin"
+   }
+  },
+  "lactase-drops": {
+   "name": "lactase drops",
+   "phase": "liquid",
+   "enzyme": {
+    "kind": "lactase"
+   }
   },
   "extraction-buffer": {
    "name": "extraction buffer",
@@ -8413,7 +8459,62 @@
  "properties": {
   "detergent": "dissolves lipid membranes (lysis, with salt)",
   "salt": "Na⁺ in solution (lysis buffer; DNA precipitation)",
-  "catalase": "the enzyme that splits hydrogen peroxide (catalase foam)",
+  "catalase": "the enzyme that splits hydrogen peroxide (catalase foam), or enzyme: { kind: catalase } for a source with its own strength or optimum",
+  "amylase": "the enzyme that digests starch (data only: no library rule shows it yet)",
+  "chymosin": "rennet's enzyme, which clots milk (data only: no library rule shows it yet)",
+  "protease": "an enzyme that digests protein, as bromelain digests gelatin (data only: no library rule shows it yet)",
+  "lactase": "the enzyme that splits lactose (data only: no library rule shows it yet)",
   "electron-transport": "thylakoids that pass electrons when lit (DPIP)"
+ },
+ "enzymes": {
+  "catalase": {
+   "name": "catalase",
+   "Topt": 37,
+   "Tm": 55,
+   "pHopt": 7,
+   "substrate": "hydrogen peroxide",
+   "product": "water and oxygen",
+   "rule": "catalase"
+  },
+  "amylase": {
+   "name": "amylase",
+   "Topt": 37,
+   "Tm": 60,
+   "pHopt": 6.8,
+   "substrate": "starch",
+   "product": "maltose",
+   "rule": null,
+   "needs": "a starch solution, and the indicator rule (iodine) to show the starch going"
+  },
+  "chymosin": {
+   "name": "chymosin (rennet)",
+   "Topt": 41,
+   "Tm": 55,
+   "pHopt": 6,
+   "substrate": "kappa-casein in milk",
+   "product": "para-casein curd",
+   "rule": null,
+   "needs": "milk, and a curd state on a container"
+  },
+  "protease": {
+   "name": "protease",
+   "Topt": 55,
+   "Tm": 65,
+   "pHopt": 7,
+   "substrate": "protein (gelatin, egg white)",
+   "product": "peptides: gelatin that will not set",
+   "rule": null,
+   "needs": "gelatin, and a set or liquid state on a container"
+  },
+  "lactase": {
+   "name": "lactase",
+   "Topt": 37,
+   "Tm": 50,
+   "pHopt": 6.8,
+   "substrate": "lactose in milk",
+   "product": "glucose and galactose",
+   "rule": null,
+   "needs": "milk, and a glucose test strip that reads it"
+  }
  }
 }

@@ -1,0 +1,181 @@
+{
+ "title": "Catalase and temperature",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "How does temperature change an <em>enzyme</em>?",
+  "body": "Yeast catalase splits hydrogen peroxide into water and oxygen, and the oxygen stands as foam. Run it in ice, at room temperature, at body temperature, and with yeast that was boiled and cooled, and measure the foam each makes in the same time."
+ },
+ "phases": {
+  "setup": {
+   "title": "Set up",
+   "desc": "Bring each tube to its temperature; boil one batch of yeast"
+  },
+  "test": {
+   "title": "Test and measure",
+   "desc": "Add yeast, wait, measure the foam"
+  }
+ },
+ "steps": {
+  "heat": {
+   "title": "Set the baths",
+   "short": "Baths",
+   "action": "set the baths",
+   "hint": "Click the <b>warm bath</b> to set it to body temperature, then the <b>boiling bath</b> to boiling.",
+   "detail": "One water bath goes to body temperature, the other to boiling. The ice bath holds near freezing.",
+   "captions": {
+    "runWarm": "The first bath to body temperature",
+    "runBoil": "The second to boiling"
+   }
+  },
+  "boilYeast": {
+   "title": "Boil some yeast",
+   "short": "Boil",
+   "action": "add yeast to the boiling tube",
+   "hint": "Click the <b>scoop</b> to add yeast to the tube in the boiling bath.",
+   "detail": "Scoop 0.5 g of dry yeast into the water in the tube standing in the boiling bath.",
+   "captions": {
+    "scBoil": "Yeast into the tube in the boiling bath"
+   }
+  },
+  "settle": {
+   "title": "Let them settle",
+   "short": "Wait",
+   "action": "let the tubes settle",
+   "hint": "Click the <b>timer</b> to wait 10 minutes.",
+   "detail": "Wait 10 minutes: each tube of peroxide reaches its bath's temperature, and the yeast boils.",
+   "captions": {
+    "soak": "Each tube settles to its bath"
+   }
+  },
+  "cool": {
+   "title": "Cool the boiled yeast",
+   "short": "Cool",
+   "action": "take out the boiled yeast",
+   "hint": "Click the <b>fourth tube</b> to set it in the rack to cool.",
+   "detail": "Lift the boiled yeast out and let it cool to room temperature for 30 minutes.",
+   "captions": {
+    "mvBoil": "Into the rack to cool",
+    "coolWait": "It cools back to room temperature"
+   }
+  },
+  "runIce": {
+   "title": "Yeast in the cold tube",
+   "short": "Ice",
+   "action": "add yeast to the cold tube",
+   "hint": "Click the <b>scoop</b> to add yeast to the tube in ice.",
+   "detail": "Scoop 0.5 g of yeast into the cold peroxide, wait 30 seconds, and measure the foam.",
+   "captions": {
+    "scIce": "Yeast into the cold peroxide",
+    "alIce": "Ruler against the foam",
+    "recIce": "Record it"
+   }
+  },
+  "runRoom": {
+   "title": "Yeast at room temperature",
+   "short": "Room",
+   "action": "add yeast to the room tube",
+   "hint": "Click the <b>scoop</b> to add yeast to the tube in the rack.",
+   "detail": "The same at room temperature: 0.5 g of yeast, 30 seconds, then the foam.",
+   "captions": {
+    "scRoom": "Yeast into the room-temperature peroxide",
+    "alRoom": "Ruler against the foam",
+    "recRoom": "Record it"
+   }
+  },
+  "runWarm2": {
+   "title": "Yeast at body temperature",
+   "short": "Warm",
+   "action": "add yeast to the warm tube",
+   "hint": "Click the <b>scoop</b> to add yeast to the tube in the warm bath.",
+   "detail": "The same at body temperature.",
+   "captions": {
+    "scWarm": "Yeast into the warm peroxide",
+    "alWarm": "Ruler against the foam",
+    "recWarm": "Record it"
+   }
+  },
+  "runBoiled": {
+   "title": "The boiled yeast",
+   "short": "Boiled",
+   "action": "add peroxide to the boiled yeast",
+   "hint": "Click the <b>peroxide</b> to pour it onto the boiled yeast.",
+   "detail": "Pour 5 mL of peroxide onto the cooled, boiled yeast, wait 30 seconds, and measure.",
+   "captions": {
+    "poBoil": "Peroxide onto the boiled yeast",
+    "alBoil": "Ruler against the tube",
+    "recBoil": "Record it"
+   }
+  }
+ },
+ "objects": {
+  "ice": {
+   "name": "Ice bath",
+   "desc": "Ice water, near freezing"
+  },
+  "warm": {
+   "name": "Warm bath",
+   "short": "Warm",
+   "desc": "A water bath, set to body temperature"
+  },
+  "boil": {
+   "name": "Boiling bath",
+   "short": "Boiling",
+   "desc": "A water bath, set to boiling"
+  },
+  "tIce": {
+   "name": "Cold tube",
+   "short": "Cold",
+   "desc": "Peroxide in the ice bath"
+  },
+  "tRoom": {
+   "name": "Room tube",
+   "short": "Room",
+   "desc": "Peroxide in the rack, at room temperature"
+  },
+  "tWarm": {
+   "name": "Warm tube",
+   "short": "Warm",
+   "desc": "Peroxide in the warm bath"
+  },
+  "tBoil": {
+   "name": "Fourth tube",
+   "short": "Boiled",
+   "desc": "Water for the yeast to boil in, then cool"
+  },
+  "h2o2": {
+   "name": "Hydrogen peroxide 3%",
+   "short": "Peroxide",
+   "desc": "The substrate catalase splits"
+  },
+  "yeast": {
+   "name": "Dry yeast",
+   "desc": "Yeast cells, full of catalase"
+  },
+  "scoop": {
+   "name": "Scoop",
+   "desc": "Moves yeast from the jar"
+  },
+  "ruler": {
+   "name": "Ruler",
+   "desc": "Measures the foam from the liquid's surface"
+  }
+ },
+ "why": [
+  {
+   "lab": "A bath holds what stands in it at its setting. Boiling unfolds catalase's chain for good: cooled, it does not refold into a working enzyme."
+  },
+  {
+   "lab": "Cold slows the enzyme, warmth speeds it toward its optimum near body temperature, and boiled yeast makes no foam at all: heat denatured its catalase."
+  }
+ ],
+ "table": {
+  "title": "Foam after the same wait",
+  "temp": "Temperature",
+  "foam": "Foam"
+ },
+ "complete": {
+  "hint": "<b>Done.</b> Compare the foam against temperature.",
+  "caption": "Faster with warmth, none once boiled",
+  "toast": "Lab complete"
+ }
+}

@@ -207,7 +207,9 @@
  * prop's open and squash, follow from the same replay. Suspended solids with a look are drawn as
  * particles across the containers they pass through. A v1 prop's liquid is summed the old way (the
  * mL ledger) and set after bind; nothing else should set those levels. B.rules(t) lists the rules
- * under way: where, from when, how far. A rule marked `each` takes each held prop over its own stay.
+ * under way: where, from when, how far, and for an enzyme rule the enzyme's temperature, rate factor
+ * and active fraction there (lab/enzymes.js, which reads each container's temperature history from
+ * lab/thermal.js). A rule marked `each` takes each held prop over its own stay.
  *
  * WEIGHING: a prop whose state has `load` (a balance) is set, at every pose, to the mass of what rests
  * on it at t: every prop whose support (where its last move or release, or its placing, left it;
@@ -795,6 +797,7 @@ function bench(spec, mat, root, local = {}) {
     rules: rulesFor(spec),
     boxes: [...init.keys()], base: baseAt, flows: flows2, real, clockAt,
     version: benchV,
+    temp: (box, t) => TH.tempAt(box, t), breaks: () => recs.flatMap((r) => [r.t0, r.t1]),
     triggers: (box) => [
       ...flows2.filter((f) => f.into === box).map((f) => ({ on: 'pour-in', t0: f.start, t1: f.rec.t1, u: f.rec.u })),   // until the pour is set down
       ...(events.get(box) || []).filter((e) => e.clip).map((e) => ({ on: e.clip, t0: e.rec.t0, t1: e.rec.t1, u: e.rec.u })),
@@ -1499,7 +1502,7 @@ function bench(spec, mat, root, local = {}) {
       if (isBox(p)) st.contents = C.get(p);
       for (const o of occs) {   // what each rule under way sets: on its container, what it holds, what shows it
         if (t < o.on || !o.rule.state) continue;
-        const ctx = { box: out.get(o.box) || st };
+        const ctx = { box: out.get(o.box) || st, input: () => o.input(t) };
         let role = o.box === p ? 'box' : null, k = o.k(t);
         if (!role && o.rule.each) {
           const secs = stay(o, p, t);
@@ -1768,7 +1771,7 @@ function bench(spec, mat, root, local = {}) {
     reading: readingOf, readFrame, table: tableAt,
     contents: (t) => Object.fromEntries([...contentsAt(t)].map(([p, c]) => [Object.keys(props).find((k) => props[k] === p), c])),
     // each rule under way: where, from when (clock), and how far through at t (or when poured out)
-    rules: (t) => occs.map((o) => ({ rule: o.key, box: Object.keys(props).find((k) => props[k] === o.box), on: o.on, k: o.k(Math.min(t, o.stop)) })),
+    rules: (t) => occs.map((o) => ({ rule: o.key, box: Object.keys(props).find((k) => props[k] === o.box), on: o.on, k: o.k(Math.min(t, o.stop)), ...(o.enzyme ? { enzyme: o.enzyme(Math.min(t, o.stop)) } : {}) })),
     manifest: () => LAB.manifest(props),
     layout: placed, timerAt,
     state: (t) => Object.fromEntries([...stateAt(t, contentsAt(t))].map(([p, st]) => [idOfProp(p), st])),

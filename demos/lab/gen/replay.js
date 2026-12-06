@@ -5,16 +5,18 @@
  * check() finds no errors.
  *
  *   replay(spec, text, lib, { inspect })   → [{ level, where, msg }]; inspect({ at, acts, end, setup, rx,
- *                             boxes, init, isBox, temp, light }), if given, sees the replayed bench: at(t, id) a
+ *                             boxes, init, isBox, temp, light, state }), if given, sees the replayed bench: at(t, id) a
  *                             container's contents, setup(t) the table's setup columns (of) as
  *                             { row: { column: value } }, rx the rules reactor (lab/gen/score.js reads it),
- *                             temp(id, t) and light(id, t) lab/thermal.js's
+ *                             temp(id, t) and light(id, t) lab/thermal.js's, state(id, t) what a continuous
+ *                             rule sets on a container (froth)
  *
  * What it catches: a lapse that stands for 0 s (no rule running where it waits, no secs); a rule
  * running where nothing shows it (catalase foam in a beaker); more bores than a tissue has sites; a
  * cut that cannot shorten its core; a read of an empty pan; a record whose row is not what the last
  * read measured; numbers typed in the text the runtime owns or that disagree with the spec (a
- * balance's resolution, a mass, a wait, a volume); text about temperature where no rule reads it; a
+ * balance's resolution, a mass, a wait, a volume); text about temperature where no rule reads it (an
+ * enzyme rule at work reads it, lab/enzymes.js); a
  * heat source something stands on, or a lamp a light rule needs, never switched on; and a
  * rule the spec declared that never runs; a setup column a row cannot fill, or reading the same in
  * every row; a recipe with more powder than its water dissolves. Declared substances and rules run as spec.js runs them, and
@@ -172,6 +174,7 @@ export function replay(spec, text, lib, { inspect = null } = {}) {
   const rx = reactor({
     rules, boxes, base, flows, real, clockAt,
     version: () => `${flows.length}:${lapses.length}`,
+    temp: (box, t) => TH.tempAt(box, t), breaks: () => acts.flatMap((a) => [a.t0, a.t1]),
     triggers: (box) => [
       ...flows.filter((f) => f.into === box).map((f) => ({ on: 'pour-in', t0: f.start, t1: f.end, u: f.k })),
       ...plays.filter((a) => a.obj === box).map((a) => ({ on: a.clip, t0: a.t0, t1: a.t1, u: (t) => clamp((t - a.t0) / (a.t1 - a.t0)) })),
@@ -279,8 +282,8 @@ export function replay(spec, text, lib, { inspect = null } = {}) {
     const used = heatsOf(id) ? Object.keys(P).some((q) => q !== id && ((moves.get(q) || []).some((m) => m.on === id) || placedOn(P[q].d) === id)) : Object.values(rules).some((r) => r.conditions && ('lit' in r.conditions || 'light' in r.conditions));
     if (used && ![0, ...acts.map((a) => a.t1)].some((t) => ownAt(id, t).on >= 0.5)) warn(`props (${id})`, `${name(id)} is never switched on, so it ${heatsOf(id) ? 'heats' : 'lights'} nothing: run it${heatsOf(id) ? ' (to: the °C)' : ''} before the step that needs it`);
   }
-  inspect?.({ at, acts, end: clock, setup, rx, boxes, init, isBox, temp: TH.tempAt, light: lightOf });
-  textNumbers(spec, T, lib, rules, { lapses: waits.map(({ a, L }) => ({ id: a.id, secs: L.secs })), at, boxes, end: clock }, warn);
+  inspect?.({ at, acts, end: clock, setup, rx, boxes, init, isBox, temp: TH.tempAt, light: lightOf, state: (id, t) => { const o = occ.find((x) => x.box === id && x.rule.state && !x.rule.on); return o ? o.rule.state(o.k(t), { box: { contents: at(t, id) }, input: () => o.input(t) }).box || {} : {}; } });
+  textNumbers(spec, T, lib, rules, { lapses: waits.map(({ a, L }) => ({ id: a.id, secs: L.secs })), at, boxes, end: clock, enzymic: occ.some((o) => o.rule.enzyme) }, warn);
   return out;
 }
 
@@ -299,7 +302,7 @@ const near = (a, b) => Math.abs(a - b) <= Math.max(1e-6, 0.02 * Math.abs(b));
 
 /** Warnings for numbers with units in the text that the runtime owns, or that match nothing in the
  *  spec: the student reads the bench's own numbers, so typed ones go stale or contradict it. */
-function textNumbers(spec, T, lib, RULES, { lapses, at, boxes, end }, warn) {
+function textNumbers(spec, T, lib, RULES, { lapses, at, boxes, end, enzymic }, warn) {
   const acts = (spec.steps || []).flatMap((s) => (s.acts || []).map((a) => ({ verb: a.verb, id: a.id, ...(a.args || {}) })));
   const balances = (spec.props || []).filter((d) => lib.props[d.prop]?.caps.includes('weighs'));
   const res = balances.map((d) => 10 ** -(lib.props[d.prop].reads?.dp ?? 1));
@@ -349,8 +352,8 @@ function textNumbers(spec, T, lib, RULES, { lapses, at, boxes, end }, warn) {
       if (![...mls].some((x) => near(v, x))) once(where, `says ${m[0]}, but no pour, contents or vessel in the spec is ${m[1]} mL: write the amount the acts move`);
     }
   }
-  // temperature is set on a bench with a heat source, but only a rule that tests it makes a difference
-  if (!Object.values(RULES).some((r) => Object.keys(r.conditions || {}).some((k) => /temp|heated/i.test(k)))) {
+  // temperature is set on a bench with a heat source, but only a rule that tests it, or an enzyme at work, makes a difference
+  if (!enzymic && !Object.values(RULES).some((r) => Object.keys(r.conditions || {}).some((k) => /temp|heated/i.test(k)))) {
     const hot = strings(T).find(([, s]) => /°\s*C|\bboil|\bon ice\b|\bice bath\b|\bdegrees\b/i.test(s));
     if (hot) warn(hot[0], 'mentions temperature, but no reaction on this bench depends on it: a heat source warms or cools what stands in it and a thermometer reads it, yet every rule runs as at room temperature, so do not caption a difference in what happens');
   }

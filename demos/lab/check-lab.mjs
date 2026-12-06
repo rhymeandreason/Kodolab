@@ -3,7 +3,8 @@
  * asserted with no browser. Every reaction rule ships with its assertions here, run through
  * rules.js reactor() on a toy bench, the same code spec.js runs; so does measuring (lab/measure.js:
  * align's pose, the table's derived columns), an instrument's reading and a scoop's grams, and heat and
- * light (lab/thermal.js): a container's temperature and a lamp's light, and the rules that test them.
+ * light (lab/thermal.js): a container's temperature and a lamp's light, and the rules that test them;
+ * and enzymes (lab/enzymes.js): the rate law's shape, denaturation read from temperature history.
  *
  *   node lab/check-lab.mjs          exit 1 on any failure */
 import { readFileSync } from 'node:fs';
@@ -14,7 +15,9 @@ const subsURL = url(src('./substances.js'));
 const S = await import(subsURL);
 const thermURL = url(src('./thermal.js').replace("'./substances.js'", JSON.stringify(subsURL)));
 const H = await import(thermURL);
-const R = await import(url(src('./rules.js').replace("'./substances.js'", JSON.stringify(subsURL)).replace("'./thermal.js'", JSON.stringify(thermURL))));
+const enzURL = url(src('./enzymes.js').replace("'./substances.js'", JSON.stringify(subsURL)));
+const Z = await import(enzURL);
+const R = await import(url(src('./rules.js').replace("'./substances.js'", JSON.stringify(subsURL)).replace("'./thermal.js'", JSON.stringify(thermURL)).replace("'./enzymes.js'", JSON.stringify(enzURL))));
 const B = await import(url(src('./props/behaviours.js').replace("'../substances.js'", JSON.stringify(subsURL)).replace("'../thermal.js'", JSON.stringify(thermURL))));
 
 let fails = 0, n = 0;
@@ -255,7 +258,7 @@ ok(!bench({ init: { tube: { dpip: 5, water: 1 } }, cond: { lit: true } }).occ('d
   near(froth(mix(1), 1e5), froth(mix(0.25), 1e5), 'catalase: in the end the foam is the peroxide\'s, whatever the yeast', 1e-9);
   near(froth(mix(0.5), 1e5), CATALASE.trap * (10 * 0.88 / 2) * CATALASE.gas, 'catalase: 2 H2O2 → O2, 24.2 mL a mmol, trap of it as foam', 1e-6);
   ok(froth({ peroxide: 10 }, 60) === 0 && froth({ water: 10, yeast: 0.6 }, 60) === 0, 'catalase: needs both peroxide and yeast');
-  const { occ } = bench({ init: { tube: {} }, flows: [{ into: 'tube', moves: { peroxide: 10 }, start: 0 }, { into: 'tube', moves: { yeast: 0.625 }, start: 1 }] });
+  const { occ } = bench({ init: { tube: {} }, flows: [{ into: 'tube', moves: { peroxide: 10 }, start: 0 }, { into: 'tube', moves: { yeast: 0.625 }, start: 1, end: 1 + 1e-6 }] });
   const o = occ('catalase', 'tube');
   ok(o && Math.abs(o.on - 1) < 1e-3, 'catalase: under way when the yeast lands in the peroxide');
   near(R.RULES.catalase.state(o.k(1 + T(60)), { box: { contents: mix(0.5) } }).box.froth, froth(mix(0.5), 60), 'catalase: the state it sets is the froth at its real seconds', 1e-4);
@@ -308,7 +311,7 @@ ok(!bench({ init: { tube: { dpip: 5, water: 1 } }, cond: { lit: true } }).occ('d
   near(at(o.on + T(15), 'cup').acetate, 15.5, 'declared rule: over its own real seconds', 1e-6);
   const kept = R.rulesFor({ rules: [{ id: 'eat', when: ['peroxide', 'catalase'], keeps: ['catalase'], makes: { water: 1 } }] });
   const k2 = bench({ rules: kept, init: { tube: { peroxide: 10, 'potato-mash': 2 } } }).at(1000, 'tube');
-  ok(k2['potato-mash'] === 2 && Math.abs(k2.water - 10) < 1e-9, 'declared rule: a property in when (catalase, from a declared substance) is kept, and keeps spares a substance');
+  ok(k2['potato-mash'] === 2 && !(k2.peroxide > 1e-9) && k2.water > 9.8, 'declared rule: a property in when (catalase, from a declared substance) is kept, and keeps spares a substance');
   ok(!!bench({ rules: R.rulesFor({}), init: { tube: { peroxide: 10, 'potato-mash': 2 } } }).occ('catalase', 'tube'), 'declared substance: its has feeds a library rule (catalase foams on declared potato mash)');
   const lit = R.rulesFor({ rules: [{ id: 'glowy', when: ['vinegar'], if: { light: true }, shows: ['glow'] }, { id: 'warm', when: ['vinegar'], if: { temp: { min: 30 } }, makes: 'acetate' }, { id: 'room', when: ['vinegar'], if: { temp: { min: 15, max: 30 } }, makes: 'acetate' }] });
   const dark = bench({ rules: lit, init: { cup: { vinegar: 5 } } });
@@ -672,6 +675,109 @@ ok(Object.keys(B.BEHAVIOURS).every((k) => typeof B[k] === 'function'), 'every de
   ok(!run(toy({ setpoint: 25 }), () => false)('warmrise'), 'declared: a 25 °C bath never reaches 30 °C');
 }
 
+/* enzymes: lab/enzymes.js, the rate law and denaturation, through the reactor with a container's
+   temperature from lab/thermal.js. A toy bench: tubes stand in a bath at the °C env() gives over a
+   clock window, else room air; REAL s a clock unit */
+{
+  const C = Z.paramsOf({ kind: 'catalase' }), f = (T) => Z.tempFactor(C, T);
+  near(f(S.ROOM_C), 1, 'enzyme f(T): 1 at room temperature, where the rate constants are fitted');
+  ok(f(0) < f(S.ROOM_C) && f(S.ROOM_C) < f(30) && f(30) < f(C.Topt), `enzyme f(T): rises from ice to the optimum (${[0, 22, 30, 37].map((T) => f(T).toFixed(2)).join(', ')})`);
+  let best = 0;
+  for (let T = 0; T <= 100; T += 0.1) if (f(T) > f(best)) best = T;
+  ok(Math.abs(best - C.Topt) < 0.15, `enzyme f(T): peaks at Topt (${best.toFixed(1)} °C)`);
+  ok(Math.abs(f(20) / f(10) - Z.Q10) < 0.15, `enzyme f(T): below the optimum, Q10 about 2 (${(f(20) / f(10)).toFixed(2)})`);
+  ok(f(C.Topt + 15) < 0.2 * f(C.Topt), `enzyme f(T): falls sharply past the optimum (${(f(C.Topt + 15) / f(C.Topt)).toFixed(2)} of peak 15 °C above)`);
+  near(Z.pHFactor(C, null), 1, 'enzyme f(pH): unknown pH reads as optimal');
+  near(Z.pHFactor(C, C.pHopt), 1, 'enzyme f(pH): 1 at the optimum');
+  ok(Z.pHFactor(C, 3) < 0.5 && Math.abs(Z.pHFactor(C, C.pHopt - 2) - Z.pHFactor(C, C.pHopt + 2)) < 1e-9, 'enzyme f(pH): a bell, falling either side of the optimum');
+  near(Math.exp(-Z.denatureRate(C, C.Tm) * Z.T50_SECS), 0.5, 'denaturation: ten minutes at Tm cost half the activity', 1e-9);
+  ok(Z.denatureRate(C, S.ROOM_C) * 86400 < 1e-3, 'denaturation: a day at room temperature costs nothing visible');
+  ok(Math.exp(-Z.denatureRate(C, 100) * 1) < 1e-6, 'denaturation: a second at 100 °C kills it');
+  ok(Z.denatureRate(C, C.Tm + 10) / Z.denatureRate(C, C.Tm) > 10, 'denaturation: steep in temperature');
+  for (const [k, E] of Object.entries(Z.ENZYMES)) ok(E.Tm > E.Topt && E.pHspan > 0 && E.substrate && E.product && (E.rule ? !!R.RULES[E.rule] : !!E.needs), `enzyme ${k}: Tm past Topt, a substrate and product, and its rule or what it still needs`);
+  ok(Z.enzymeOf('yeast').kind === 'catalase' && S.has({ yeast: 1 }, 'catalase'), 'enzyme: yeast carries catalase as data, and still has the property');
+  ok(Z.enzymeOf('pineapple-juice').kind === 'protease' && Z.paramsOf(Z.enzymeOf('pineapple-juice-canned')).active === 0 && Z.paramsOf(Z.enzymeOf('amylase-solution')).Topt === 50, 'enzyme: sources carry their kind; canned juice starts denatured; fungal amylase its own optimum');
+
+  /* the bench: inits, flows, and where each box stands: env(box, t) → { target } or null */
+  const ebench = ({ init, flows = [], env = () => null, breaks = [], vol = 10 }) => {
+    const boxes = Object.keys(init);
+    const fl = flows.map((f) => ({ end: f.start + 1e-6, ...f, k: lin(f.start, f.end ?? f.start + 1e-6) }));
+    const base = (t) => {
+      const M = new Map(boxes.map((b) => [b, { ...init[b] }]));
+      for (const f of fl) for (const [s, v] of Object.entries(f.moves)) {
+        if (f.from) M.get(f.from)[s] = (M.get(f.from)[s] || 0) - v * f.k(t);
+        if (f.into) M.get(f.into)[s] = (M.get(f.into)[s] || 0) + v * f.k(t);
+      }
+      return M;
+    };
+    const TH = H.thermal({
+      env: (box, t) => { const e = env(box, t); return e != null ? { target: e, coupling: 'bath' } : null; },
+      volume: (box, t) => S.liquidML(base(t).get(box)) || vol, inflows: (box) => fl.filter((f) => f.into === box).map((f) => ({ ...f, mL: S.liquidML(f.moves) })),
+      edges: () => breaks, real: (t) => t * REAL, clockAt: (r) => r / REAL,
+    });
+    const rx = R.reactor({ boxes, base, flows: fl, temp: TH.tempAt, breaks: () => breaks, real: (t) => t * REAL, clockAt: (r) => r / REAL, edges: () => breaks,
+      triggers: (box) => fl.filter((f) => f.into === box).map((f) => ({ on: 'pour-in', t0: f.start, t1: f.end, u: f.k })) });
+    const occ = (box) => rx.occurrences().find((o) => o.key === 'catalase' && o.box === box) || null;
+    const froth = (box, t) => { const o = occ(box); return o ? R.RULES.catalase.state(o.k(t), { box: {}, input: () => o.input(t) }).box.froth : 0; };
+    return { rx, TH, occ, froth, at: (t, box) => rx.contentsAt(t).get(box) };
+  };
+  const yeast = S.powderML('yeast', 0.5);
+  // room temperature: the rule as it was, the closed form at f = 1 (before the enzyme rule: froth(contents, secs))
+  {
+    const { froth, occ } = ebench({ init: { tube: { peroxide: 10 } }, flows: [{ into: 'tube', moves: { yeast }, start: 1 }], breaks: [1] });
+    const old = (secs) => R.CATALASE.trap * (10 * 0.88 / 2) * R.CATALASE.gas * -Math.expm1(-R.CATALASE.rate * (0.5 / 10) * secs);
+    ok(occ('tube') && [10, 30, 60, 180].every((s) => Math.abs(froth('tube', 1 + T(s)) - old(s)) < 1e-3 * old(s)), `enzyme rule: at room temperature the foam is the old rule's, within 0.1% (${[10, 30, 60, 180].map((s) => `${froth('tube', 1 + T(s)).toFixed(3)}/${old(s).toFixed(3)}`).join(', ')})`);
+  }
+  // one tube per bath, the peroxide already at the bath's temperature, yeast scooped in at clock 100
+  const rateAt = (target) => {
+    const B = ebench({ init: { tube: { peroxide: 10 } }, flows: [{ into: 'tube', moves: { yeast }, start: 100 }], env: () => target, breaks: [100] });
+    return { foam: B.froth('tube', 100 + T(30)), temp: B.TH.tempAt('tube', 100), B };
+  };
+  const cold = rateAt(0), room = rateAt(null), warm = rateAt(37), hot = rateAt(70);
+  ok(cold.foam < room.foam && room.foam < warm.foam, `enzyme rule: foam at 30 s rises from ice to room to body temperature (${[cold, room, warm].map((x) => x.foam.toFixed(2)).join(', ')} mL)`);
+  near(warm.foam, R.froth({ peroxide: 10, yeast }, 30, Z.tempFactor(C, warm.temp)), 'enzyme rule: in a steady bath, the closed form at that temperature\'s factor', 0.02);
+  ok(hot.foam < 0.05 * warm.foam, `enzyme rule: in a 70 °C bath the enzyme is denatured as fast as it works (${hot.foam.toFixed(3)} mL)`);
+  // boiled, then cooled: yeast in water in a boiling bath from 1 to 50, on the bench to cool until 400, then peroxide
+  {
+    const B = ebench({ init: { tube: { water: 5, yeast } }, flows: [{ into: 'tube', moves: { peroxide: 5 }, start: 400 }], env: (b, t) => (t > 1 && t < 50 ? 100 : null), breaks: [1, 50, 400] });
+    const a = (t) => B.rx.enzyme.active('tube', 'yeast', t);
+    ok(a(0.5) > 0.999 && a(50) < 1e-6, `denaturation: boiling kills the yeast's catalase (${a(50).toExponential(1)} left)`);
+    ok(B.TH.tempAt('tube', 400) < 30 && a(400) < 1e-6 && a(600) <= a(400), `denaturation: cooled back to ${B.TH.tempAt('tube', 400).toFixed(1)} °C it stays dead: irreversible`);
+    ok(B.occ('tube') && B.froth('tube', 400 + T(120)) < 1e-6, 'boiled control: boiled then cooled yeast gives no foam with peroxide');
+    near(a(30), B.rx.enzyme.active('tube', 'yeast', 30), 'denaturation: read from history, the same on every pose (scrub)', 0);
+    const fwd = [5, 45, 300, 420].map(a), back = ebench({ init: { tube: { water: 5, yeast } }, flows: [{ into: 'tube', moves: { peroxide: 5 }, start: 400 }], env: (b, t) => (t > 1 && t < 50 ? 100 : null), breaks: [1, 50, 400] });
+    ok([420, 300, 45, 5].map((t) => back.rx.enzyme.active('tube', 'yeast', t)).reverse().every((v, i) => v === fwd[i]), 'denaturation: scrubbing back gives the same active fraction (nothing carried between poses)');
+  }
+  // boiled yeast poured into cold peroxide: its active fraction travels with it
+  {
+    const B = ebench({ init: { pan: { water: 5, yeast }, tube: { peroxide: 10 } }, flows: [{ from: 'pan', into: 'tube', moves: { water: 5, yeast }, start: 200, end: 201 }], env: (b, t) => (b === 'pan' && t > 1 && t < 50 ? 100 : null), breaks: [1, 50, 200, 201] });
+    ok(B.occ('tube') && B.froth('tube', 201 + T(60)) < 1e-6 && B.rx.enzyme.active('tube', 'yeast', 202) < 1e-6, 'denaturation: boiled yeast poured into peroxide carries its dead enzyme');
+    const F = ebench({ init: { pan: { water: 5, yeast }, tube: { peroxide: 10 } }, flows: [{ from: 'pan', into: 'tube', moves: { water: 5, yeast }, start: 200, end: 201 }], breaks: [200, 201] });
+    ok(F.froth('tube', 201 + T(60)) > 1, 'denaturation: the same pour unboiled foams');
+  }
+  // the peroxide is used: water, less the oxygen that leaves
+  {
+    const B = ebench({ init: { tube: { peroxide: 10 } }, flows: [{ into: 'tube', moves: { yeast }, start: 1 }], breaks: [1] });
+    const end = B.at(1 + T(3600), 'tube'), o = B.occ('tube'), g = (c) => Object.entries(c).reduce((a, [k, v]) => a + (v > 0 ? S.grams(k, v) : 0), 0);
+    ok(!(end.peroxide > 1e-4) && end.water > 9.8, `catalase: the peroxide is used up, turned to water (${end.water.toFixed(3)} mL)`);
+    near(g(end) + R.RULES.catalase.escapes(o.input(1 + T(3600)), 1), g({ peroxide: 10, yeast }), 'catalase: mass conserved once the oxygen that left is counted', 1e-9);
+    near(B.froth('tube', 1 + T(3600)), R.CATALASE.trap * (10 * 0.88 / 2) * R.CATALASE.gas, 'catalase: the foam still counts all the peroxide, used or not', 1e-6);
+  }
+  // a declared catalase source: potato juice, weaker per gram than dry yeast
+  {
+    S.declare([{ id: 'potato-juice', name: 'potato juice', phase: 'liquid', color: '#e9e0c0', density: 1.03, enzyme: { kind: 'catalase', strength: 0.1 } }, { id: 'liver', name: 'liver', phase: 'solid', color: '#7a2a2a', density: 1.05, has: ['catalase'] }, { id: 'vinegar', name: 'vinegar', phase: 'liquid', color: '#f4f1e6', density: 1.01, pH: 2.4 }]);
+    const pj = ebench({ init: { tube: { peroxide: 10 } }, flows: [{ into: 'tube', moves: { 'potato-juice': 0.5 / 1.03 }, start: 1 }], breaks: [1] });
+    const y = ebench({ init: { tube: { peroxide: 10 } }, flows: [{ into: 'tube', moves: { yeast }, start: 1 }], breaks: [1] });
+    ok(pj.occ('tube') && pj.froth('tube', 1 + T(30)) > 0 && pj.froth('tube', 1 + T(30)) < y.froth('tube', 1 + T(30)), 'declared enzyme: a student\'s potato juice is a catalase source, at its own strength');
+    ok(Z.enzymeOf('liver').kind === 'catalase', 'declared enzyme: has catalase still names the kind');
+    const acid = ebench({ init: { tube: { peroxide: 5, vinegar: 5 } }, flows: [{ into: 'tube', moves: { yeast }, start: 1 }], breaks: [1] }), neut = ebench({ init: { tube: { peroxide: 5, water: 5 } }, flows: [{ into: 'tube', moves: { yeast }, start: 1 }], breaks: [1] });
+    ok(acid.froth('tube', 1 + T(30)) < neut.froth('tube', 1 + T(30)), 'enzyme f(pH): a container whose liquid states a low pH (declared vinegar) slows catalase');
+    const rec = S.mixed('pineapple gel', [{ of: 'pineapple-juice', mL: 20 }, { of: 'water', mL: 80 }]).sub;
+    ok(rec.enzyme && rec.enzyme.kind === 'protease' && rec.enzyme.strength > 0.15 && rec.enzyme.strength < 0.25, `recipe: carries its ingredient's enzyme, diluted (${rec.enzyme && rec.enzyme.strength.toFixed(3)})`);
+    S.declare([]);
+  }
+}
+
 /* the generated-lab validator: schema.js check() and the bench replayed in node (gen/replay.js),
    each new message on a spec broken for it, from osmosis-sonnet */
 {
@@ -723,6 +829,23 @@ ok(Object.keys(B.BEHAVIOURS).every((k) => typeof B[k] === 'function'), 'every de
     { const { J, dpip } = lit('lamp.spot'); ok(dpip && J.light('cuv', J.end) > 0.25, `light replay: under a lamp switched on, DPIP is reduced (light ${J.light('cuv', J.end).toFixed(2)})`); }
     { const { dpip } = lit('lamp.spot', false); ok(!dpip, 'light replay: with the lamp off, DPIP stays blue'); }
     { const { J, dpip } = lit({ at: 'lamp.spot', add: [45, 0, 0] }); ok(!dpip && J.light('cuv', J.end) < 0.25, 'light replay: 45 cm to the side of the beam, DPIP stays blue'); }
+  }
+  /* the enzyme rule in replay: lab/gen/catalase-temperature, yeast on peroxide in ice, at room
+     temperature, at body temperature, and boiled then cooled; foam 30 s after each meets */
+  {
+    const spec = JSON.parse(src('./gen/catalase-temperature/spec.json')), text = JSON.parse(src('./gen/catalase-temperature/text.json'));
+    let I = null;
+    const ps = [...check(spec, text, lib), ...replay(spec, text, lib, { inspect: (x) => { I = x; } })];
+    ok(!ps.length, `enzyme replay: the catalase-temperature fixture checks clean (${ps.map((p) => p.msg).join('; ')})`);
+    const recAt = (id) => I.acts.find((a) => a.id === id).t0, foam = (box, rec) => I.state(box, recAt(rec)).froth || 0;
+    const F = { ice: foam('tIce', 'recIce'), room: foam('tRoom', 'recRoom'), warm: foam('tWarm', 'recWarm'), boiled: foam('tBoil', 'recBoil') };
+    const T0 = { ice: I.temp('tIce', recAt('recIce')), room: I.temp('tRoom', recAt('recRoom')), warm: I.temp('tWarm', recAt('recWarm')), boiled: I.temp('tBoil', recAt('recBoil')) };
+    const say = Object.keys(F).map((k) => `${k} ${T0[k].toFixed(1)} °C ${F[k].toFixed(2)} mL`).join(', ');
+    ok(F.ice > 0 && F.ice < F.room && F.room < F.warm && F.boiled < 1e-6, `enzyme replay: foam low in ice, higher at room, highest at body temperature, none boiled (${say})`);
+    ok(T0.boiled < 30 && I.temp('tBoil', recAt('poBoil')) < 30, 'enzyme replay: the boiled yeast had cooled before the peroxide went in');
+    ok(I.rx.enzyme.active('tBoil', 'yeast', recAt('poBoil')) < 1e-6 && I.rx.enzyme.active('tWarm', 'yeast', recAt('recWarm')) > 0.99, 'enzyme replay: boiled yeast is denatured, 37 °C yeast is not');
+    const set = I.setup(I.end);
+    ok(set.tIce.temp < 2 && Math.abs(set.tRoom.temp - S.ROOM_C) < 0.1 && Math.abs(set.tWarm.temp - 37) < 0.5, 'enzyme replay: the setup column of temp reads each tube\'s °C');
   }
   { const { spec, text } = base(); const ps = run(spec, text); ok(!ps.some((p) => p.level === 'error'), `validator: osmosis-sonnet replays clean (${ps.filter((p) => p.level === 'error').map((p) => p.msg).join('; ')})`); }
   {

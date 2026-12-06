@@ -9,8 +9,8 @@
  *   declaredRules(list) · SHOWS · IF    a generated spec's own rules as table entries, the effect
  *                                       presets they may show, the conditions they may name
  *   lysed(contents, k) · precipitates(contents) · mashed(curve, u) · foam(secs, agitations) ·
- *   equilibrium(tissue, psi, vary) · soaked(tissue, psi, secs, { diameter, vary }) · froth(contents, secs) ·
- *   dissolution(contents, k)
+ *   equilibrium(tissue, psi, vary) · soaked(tissue, psi, secs, { diameter, vary }) · froth(contents, secs, f) ·
+ *   frothOf(contents, k) · decomposed(contents, k) · escaped(contents, k) · dissolution(contents, k)
  *                                       the pure pieces the entries are made of, exported for checks
  *
  * A RULE
@@ -27,12 +27,17 @@
  *   secs                     a continuous rule's length in real seconds (spec.js's real(t))
  *   progress(time)           0..1 at time = { secs: real s since onset, at: real s now, u: progress
  *                            of the first trigger since onset, events: [[r0, r1]] trigger windows in
- *                            real s }. Default: secs / this.secs, or u for a triggered rule
+ *                            real s, dose(kind): the enzyme dose since onset (lab/enzymes.js) }.
+ *                            Default: secs / this.secs, or u for a triggered rule
+ *   enzyme                   the kind (lab/enzymes.js ENZYMES) whose activity drives it: its pace follows
+ *                            the container's temperature, pH and the enzyme's active fraction
+ *   escapes(contents, k)     grams that leave as gas by progress k, from contents before it
  *   product(contents, k, held)   the change to contents at progress k, from contents before it.
  *                            Once something it consumes is poured out, it stops where it was
  *   state(k, ctx)            prop state it sets: { box: {...}, held: {...}, of: {...} }, the
  *                            container, the props it holds, a prop showing it (spec `of`); only keys
- *                            the prop already has. ctx: { box } the container's state; for a held
+ *                            the prop already has. ctx: { box } the container's state, input() its
+ *                            contents before this rule acts (where the host gives it); for a held
  *                            prop also prop (the prop), id (its spec id), self (its state as the acts
  *                            leave it, before this rule) and, with `each`, secs
  *   each                     true: held props are taken one at a time, each from the moment it went
@@ -48,6 +53,7 @@
  *                            (tools/lab-reference.js) prints them for the model writing a spec */
 import { SOLUTES, substance, solutionKey, molarityOf, layers, has, liquidML, waterPotential, TISSUES, ROOM_C } from './substances.js';
 import { HEATED_C } from './thermal.js';
+import { enzymeHistory, enzymeOf, paramsOf, ENZYMES, Q10 } from './enzymes.js';
 
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const smooth = (k) => { k = clamp(k); return k < 0.5 ? 4 * k * k * k : 1 - (2 - 2 * k) ** 3 / 2; };   // core/math.js's Ease.inOut
@@ -112,25 +118,46 @@ export function foam(secs, agitations) {
   return smooth(f);
 }
 
-/* ---------- catalase: peroxide on yeast ---------- */
+/* ---------- catalase: peroxide on an enzyme source ---------- */
 
 /* 2 H2O2 → 2 H2O + O2: each mL of peroxide gives off half its H2O2 as O2, at 24.2 mL per mmol
    (RT/P at 22 °C, 1 atm), about 10.7 mL of gas per mL of 3% peroxide. First order in the peroxide,
-   at a rate proportional to the yeast per mL of liquid: `rate` (mL/g/s) puts 0.5 g of dry yeast in
-   10 mL at a 30 s time constant, an order-of-magnitude fit to a class tube frothing up within a
-   minute, not a measured kcat. `trap`: the share of the oxygen that stays as foam with no detergent;
-   the rest escapes. The foam is modelled as standing, not draining. */
+   at a rate proportional to the active enzyme per mL of liquid (lab/enzymes.js: grams of source x
+   strength x f(T) f(pH) x active fraction): `rate` (mL/g/s at room temperature) puts 0.5 g of dry
+   yeast in 10 mL at a 30 s time constant, an order-of-magnitude fit to a class tube frothing up
+   within a minute, not a measured kcat. `trap`: the share of the oxygen that stays as foam with no
+   detergent; the rest escapes. The foam is modelled as standing, not draining. */
 export const CATALASE = { rate: 0.67, trap: 0.25, gas: 24.2, secs: 180 };
+const O2_MG = 16;   // mg of O2 given off per mmol of H2O2 (32 g/mol, two H2O2 to one O2)
 
-/** mL of foam on a container's liquid `secs` real seconds after peroxide met yeast. */
-export function froth(contents, secs) {
-  const c = contents || {}, L = liquidML(c);
-  const g = Object.entries(c).reduce((a, [k, v]) => a + (v > 0 && (substance(k).has || []).includes('catalase') ? v * substance(k).density : 0), 0);
-  const mol = Object.entries(c).reduce((a, [k, v]) => a + (v > 0 ? v * (substance(k).h2o2 || 0) : 0), 0);   // mmol of H2O2
-  if (!(L > 0 && g > 0 && mol > 0 && secs > 0)) return 0;
-  const done = -Math.expm1(-CATALASE.rate * (g / L) * secs);
-  return CATALASE.trap * (mol / 2) * CATALASE.gas * done;
+const h2o2In = (c) => Object.entries(c || {}).reduce((a, [k, v]) => a + (v > 0 ? v * (substance(k).h2o2 || 0) : 0), 0);   // mmol
+/** Grams of catalase source per container, by strength and starting active fraction. */
+const catalaseIn = (c) => Object.entries(c || {}).reduce((a, [k, v]) => {
+  const P = v > 0 && paramsOf(enzymeOf(k));
+  return P && P.kind === 'catalase' ? a + v * substance(k).density * P.strength * P.active : a;
+}, 0);
+/** mL of foam once a share k of the peroxide in contents has split. */
+export const frothOf = (contents, k) => CATALASE.trap * (h2o2In(contents) / 2) * CATALASE.gas * clamp(k);
+/** mL of foam `secs` real seconds after peroxide met the enzyme, at a steady temperature whose
+ *  factor (lab/enzymes.js tempFactor) is f: the rule's closed form at constant conditions. */
+export function froth(contents, secs, f = 1) {
+  const L = liquidML(contents), g = catalaseIn(contents);
+  if (!(L > 0 && g > 0 && secs > 0)) return 0;
+  return frothOf(contents, -Math.expm1(-CATALASE.rate * f * (g / L) * secs));
 }
+/** At progress k: that share of each liquid carrying H2O2 is water, less the oxygen's mass, which
+ *  leaves as gas (escaped). A recipe's other ingredients go with its peroxide. */
+export function decomposed(contents, k) {
+  const out = {}, w = substance('water').density;
+  for (const [s, v] of Object.entries(contents || {})) {
+    const d = v > 0 && substance(s);
+    if (!d || !d.h2o2 || d.phase !== 'liquid') continue;
+    addTo(out, { [s]: -v, water: (v * (d.density - (d.h2o2 * O2_MG) / 1000)) / w }, k);
+  }
+  return out;
+}
+/** Grams of oxygen that leave as a share k of the peroxide in contents splits. */
+export const escaped = (contents, k) => (h2o2In(contents) * O2_MG * clamp(k)) / 1000;
 
 /* ---------- osmosis: tissue in a solution ---------- */
 
@@ -267,11 +294,15 @@ export const RULES = {
     why: 'detergent lowers surface tension, so agitation traps air as bubbles; a head takes a moment to build, and with nothing stirring it the bubbles drain and pop within seconds',
   },
   catalase: {
-    needs: 'hydrogen peroxide and a catalase source (dry yeast, scooped in) in one container', makes: 'oxygen foam standing on the liquid (froth, mL) on a container that shows it',
-    inputs: (c) => liquidML(c) > 0 && has(c, 'catalase') && Object.entries(c).some(([k, v]) => v > 0 && substance(k).h2o2),
+    needs: 'hydrogen peroxide and a catalase source (dry yeast scooped in, or a declared substance with enzyme catalase) in one container; its pace follows the container\'s temperature', makes: 'oxygen foam standing on the liquid (froth, mL) on a container that shows it, as the peroxide turns to water',
+    enzyme: 'catalase',
+    inputs: (c) => liquidML(c) > 0 && has(c, 'catalase') && h2o2In(c) > 0,
     secs: CATALASE.secs,
-    state: (k, { box }) => ({ box: { froth: froth(box.contents, k * CATALASE.secs) } }),
-    why: 'catalase, one of the fastest enzymes known, splits hydrogen peroxide into water and oxygen; the oxygen bubbles up through the yeast and stands as foam. More yeast means more enzyme and a faster rise; more peroxide means more gas in the end',
+    progress: (time) => -Math.expm1(-CATALASE.rate * time.dose('catalase')),
+    product: decomposed,
+    escapes: escaped,
+    state: (k, { box, input }) => ({ box: { froth: frothOf(input ? input() : box.contents, k) } }),
+    why: `catalase, one of the fastest enzymes known, splits hydrogen peroxide into water and oxygen; the oxygen bubbles up through the yeast and stands as foam. More yeast means more enzyme and a faster rise; more peroxide means more gas in the end. Cold slows it, about ${Q10} times for every 10 °C cooler; it is fastest near ${ENZYMES.catalase.Topt} °C; heat past about ${ENZYMES.catalase.Tm} °C unfolds it for good, so boiled yeast gives no foam even once it has cooled`,
   },
   osmosis: {
     needs: 'a tissue prop (a potato core) resting in a container of liquid (water, or a solution such as sucrose-0.4M)', makes: 'the tissue gains or loses mass toward the solution\'s water potential, firm and swollen or limp and shrunk',
@@ -377,11 +408,14 @@ export const rulesFor = (spec) => (spec && Array.isArray(spec.rules) && spec.rul
  *                          for rules with conditions
  *    held(box, t)          the props it holds at t
  *    cond(box, name, t)    a condition's value
+ *    temp(box, t), breaks()   its °C (lab/thermal.js; room temperature without), and clock times
+ *                          anything may change: what enzyme rules read (lab/enzymes.js enzymeHistory)
  *    real(t), clockAt(r)   clock to real seconds and back
  *    version()             changes whenever flows, clips or moves are added, so onsets are kept between
- *  → { contentsAt(t), occurrences(), made(o), untilDone(box, t) }. An occurrence is one rule under
- *  way in one box: { key, rule, box, on, held, k(t) }. */
-export function reactor({ rules = RULES, boxes, base, flows, triggers = () => [], moments = () => [], edges = () => [], held = () => [], cond = () => undefined, real = (t) => t, clockAt = (r) => r, version = () => 0 }) {
+ *  → { contentsAt(t), occurrences(), made(o), untilDone(box, t), enzyme }. An occurrence is one rule
+ *  under way in one box: { key, rule, box, on, held, k(t), input(t), enzyme(t) }: input its contents
+ *  before the rule acts, enzyme an enzyme rule's { temp, factor, active } there (lab/enzymes.js). */
+export function reactor({ rules = RULES, boxes, base, flows, triggers = () => [], moments = () => [], edges = () => [], held = () => [], cond = () => undefined, temp = () => ROOM_C, breaks = () => [], real = (t) => t, clockAt = (r) => r, version = () => 0 }) {
   const list = Object.entries(rules).map(([key, rule], i) => ({ key, rule, i }));
   const index = Object.fromEntries(list.map(({ key, i }) => [key, i]));
   for (const { key, rule, i } of list) {
@@ -389,6 +423,7 @@ export function reactor({ rules = RULES, boxes, base, flows, triggers = () => []
     if (!rule.on && !(rule.secs > 0) && !rule.progress) throw new Error(`rules: continuous '${key}' needs secs`);
   }
   const progressOf = (rule, time) => (rule.progress ? rule.progress(time) : rule.on ? time.u : clamp(time.secs / rule.secs));
+  const E = enzymeHistory({ boxes, flows, base, temp, breaks, real, version });
 
   /** Contents with the first n rules applied, at t. */
   const upTo = (n, t, memo) => {
@@ -462,8 +497,11 @@ export function reactor({ rules = RULES, boxes, base, flows, triggers = () => []
       secs: real(t) - real(on), at: real(t),
       u: o.events.length ? o.events[0].u(t) : 0,
       events: o.events.filter((e) => e.t0 < t).map((e) => [real(e.t0), real(Math.min(e.t1, t))]),
+      dose: (kind) => Math.max(0, E.dose(box, kind, t) - E.dose(box, kind, on)),
     });
     o.k = (t) => (t < on ? 0 : progressOf(rule, o.time(t)));
+    o.input = (t) => upTo(i, t, new Map()).get(box) || {};
+    if (rule.enzyme) o.enzyme = (t) => E.at(box, rule.enzyme, t);
     if (rule.product) {   // it stops at the first outflow carrying something it consumes
       const used = Object.entries(rule.product(upTo(i, on, new Map()).get(box) || {}, 1, o.held)).filter(([, v]) => v < 0).map(([s]) => s);
       for (const f of flows) if (f.from === box && f.start >= on && used.some((s) => f.moves[s] > 0)) o.stop = Math.min(o.stop, f.start);
@@ -472,6 +510,7 @@ export function reactor({ rules = RULES, boxes, base, flows, triggers = () => []
   }
 
   return {
+    enzyme: E,
     contentsAt: (t) => upTo(list.length, t, new Map()),
     occurrences: () => list.flatMap(({ i }) => boxes.map((b) => occOf(i, b)).filter(Boolean)),
     /** What an occurrence makes, at full progress from the contents it started on. */

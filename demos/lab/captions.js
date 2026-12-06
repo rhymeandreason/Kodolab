@@ -12,7 +12,10 @@
  *
  * RULE_CAPTIONS is keyed by rules.js's rule names; each takes the moments of its progress it has
  * something to say about: begins, visible (at its own threshold), done. One with `byProgress` is
- * tracked by its own progress in each container (B.rules) rather than by what it makes there.
+ * tracked by its own progress in each container (B.rules) rather than by what it makes there. An
+ * enzyme rule's words also say how temperature set its pace (B.rules' enzyme: cold, warm, past its
+ * optimum, partly or wholly denatured), each pace said once, and `inert` speaks at its onset where
+ * heat has already killed the enzyme, since then its progress never moves.
  * A move that changes what a balance reads adds the reading, from the balance's state, unless a read
  * act on that balance follows it. Readings, records and scooped grams come from the bench (B.reading,
  * B.contents), never from the act's own numbers. No THREE here. */
@@ -47,7 +50,8 @@ export const RULE_CAPTIONS = {
   },
   catalase: {
     byProgress: true,
-    begins: ({ source }) => `Bubbles rise as the catalase in the ${source} splits the peroxide.`,
+    inert: ({ source }) => `No bubbles: heat denatured the catalase in the ${source}, and cooling does not bring it back.`,
+    begins: ({ source, pace }) => `Bubbles rise as the catalase in the ${source} splits the peroxide${pace === 'hurt' ? ', slowly: heat has denatured some of the enzyme' : PACE[pace]?.says || ''}.`,
     visibleAt: 0.3,
     visible: ({ box }) => `Oxygen foam climbs the ${box}.`,
     done: () => 'The foam has stopped rising.',
@@ -61,6 +65,14 @@ export const RULE_CAPTIONS = {
   },
 };
 const AT = { begins: 0.02, visible: 0.3, done: 0.98 };
+/* An enzyme's pace where it starts, from B.rules' { temp, factor, active } (lab/enzymes.js), and what
+   the begins caption adds for it. */
+export const PACE = {
+  cold: { is: (e) => e.factor < 0.6 && e.temp < 15, says: ', slowly: cold slows the enzyme' },
+  hot: { is: (e) => e.factor < 0.6 && e.temp > 40, says: ', slowly: past its optimum the enzyme loses its shape' },
+  warm: { is: (e) => e.factor > 1.4, says: ', fast: warmth speeds the enzyme toward its optimum' },
+};
+export const paceOf = (e) => (!e ? '' : e.active < 0.05 ? 'dead' : e.active < 0.6 ? 'hurt' : Object.keys(PACE).find((k) => PACE[k].is(e)) || '');
 /** What an aligned ruler's reading says, by the measure it was laid along. */
 export const READ_CAPTIONS = {
   length: ({ of, v, drawn }) => `${of} is ${v} long.${drawn ? ` Its swelling is drawn ${drawn.k}× so it shows: its end sits at ${drawn.v}.` : ''}`,
@@ -321,14 +333,15 @@ export function defaultCaptions({ spec, B, T = {}, catalog = [], now = () => 0 }
   const heldIn = (box) => [...new Set(B.recs.filter((x) => x.verb === 'move' && idOf(x.act.to) === box && P[x.act.obj]?.tissue).map((x) => x.act.obj))];
   for (const o of B.rules ? B.rules(end) : []) {
     if (!RULE_CAPTIONS[o.rule]?.byProgress) continue;
-    const box = o.box;
+    const box = o.box, mine = (t) => B.rules(t).find((x) => x.rule === o.rule && x.box === box);
+    const pace = 'enzyme' in o ? paceOf(mine(Math.min(end, o.on + 1e-3))?.enzyme) : '';
     tracks.push({
-      rule: o.rule, g: (t) => (B.rules(t).find((x) => x.rule === o.rule && x.box === box)?.k ?? 0),
+      rule: o.rule, g: (t) => (mine(t)?.k ?? 0), on: o.on, variant: pace, inert: pace === 'dead',
       vars: () => {
         const c = contentsAt(box, end), held = heldIn(box), T_ = held.length ? P[held[0]].tissue : TISSUES.potato;
-        const source = Object.keys(c).find((k) => c[k] > 0 && (substance(k).has || []).includes('catalase'));
+        const source = Object.keys(c).find((k) => c[k] > 0 && ((substance(k).has || []).includes('catalase') || substance(k).enzyme?.kind === 'catalase'));
         return {
-          source: source ? subName(source) : 'enzyme source', box: nameOf(box, { short: true }),
+          pace, source: source ? subName(source) : 'enzyme source', box: nameOf(box, { short: true }),
           tissue: T_.name, samples: held.length ? `${kind(held[0])}s` : 'samples',
           solution: mainLiquid(c) || 'the solution', dir: waterPotential(c) > T_.psiS + T_.psiP ? 'gain' : 'lose',
         };
@@ -352,11 +365,11 @@ export function defaultCaptions({ spec, B, T = {}, catalog = [], now = () => 0 }
   for (const tr of tracks) {
     const R = RULE_CAPTIONS[tr.rule];
     if (!R) continue;
-    for (const moment of ['begins', 'visible', 'done']) {
-      const key = `${tr.rule}:${moment}`;
-      if (!R[moment] || fired.has(key)) continue;
+    for (const moment of ['inert', 'begins', 'visible', 'done']) {
+      const key = `${tr.rule}:${moment}${tr.variant ? `:${tr.variant}` : ''}`;
+      if (!R[moment] || fired.has(key) || (moment === 'inert') !== !!tr.inert) continue;
       const thr = moment === 'visible' ? R.visibleAt ?? AT.visible : AT[moment];
-      const t = tr.g ? crossingT(tr.g, thr) : crossing(tr.f, thr);
+      const t = moment === 'inert' ? tr.on : tr.g ? crossingT(tr.g, thr) : crossing(tr.f, thr);
       if (t == null) continue;
       const i = B.spans.findIndex(([a, b]) => t >= a && t < b);
       if (i < 0) continue;
