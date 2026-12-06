@@ -1,1 +1,0 @@
-Which sugar can yeast use? Set up 4 bottles with 100 mL of warm water and 7 g of yeast each. Add 10 g glucose, 10 g sucrose, 10 g lactose, or nothing. Put a balloon over each neck and measure the circumference every 10 min for 40 min.

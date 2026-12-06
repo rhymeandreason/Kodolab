@@ -1,1 +1,0 @@
-Bradford assay. Make BSA standards at 0, 0.25, 0.5, 0.75 and 1.0 mg/mL. 20 uL of each standard and of the unknown into 1 mL Bradford reagent. Wait 5 min, read absorbance at 595 nm, plot the standard curve and find the unknown's concentration.

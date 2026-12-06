@@ -1,1 +1,0 @@
-Biuret test for protein. Test egg white, milk, gelatin dissolved in warm water, and a glucose solution. 2 mL of each in a test tube, add 10 drops of biuret reagent, swirl, record the colour. Purple means protein.

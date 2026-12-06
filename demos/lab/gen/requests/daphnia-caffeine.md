@@ -1,1 +1,0 @@
-Daphnia heart rate with caffeine. Put a daphnia in a drop of pond water on a depression slide with a few cotton fibres to hold it. Count heart beats for 15 s under the microscope, 3 times. Then replace the water with 0.1%, 0.5% and 1% caffeine and count again after 2 min each.

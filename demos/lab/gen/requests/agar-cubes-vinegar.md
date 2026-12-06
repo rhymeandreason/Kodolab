@@ -1,1 +1,0 @@
-agar cube diffusion with phenolphthalein agar (it's pink). cut 1 cm, 2 cm and 3 cm cubes, soak them in vinegar for 10 min, then cut each in half and measure how far in the clear part went. work out surface area to volume ratio for each cube

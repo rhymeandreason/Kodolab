@@ -1,1 +1,0 @@
-Respirometry. Vial 1: 25 germinating peas. Vial 2: 25 dry peas plus glass beads to the same volume. Vial 3: 25 boiled peas. Absorbent cotton soaked in 15% KOH under a plug of dry cotton in each. Run one set in a 10 °C bath and one at 25 °C. Read the pipette every 5 min for 20 min.

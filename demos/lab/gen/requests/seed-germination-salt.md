@@ -1,1 +1,0 @@
-Radish seeds and salt. 5 petri dishes with paper towel, 10 seeds each. Wet each towel with 5 mL of 0, 0.5, 1, 2 or 4% salt water. Lid on, keep in the dark. Count how many sprouted each day for 5 days and measure root length on day 5.

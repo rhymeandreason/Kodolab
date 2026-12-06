@@ -1,1 +1,0 @@
-I want to swab my phone, the bathroom door handle, my hands before washing and after washing, and do one plate with nothing on it. rub each swab on an agar plate, tape them shut and put them in the incubator at 30 degrees for 2 days then count the colonies

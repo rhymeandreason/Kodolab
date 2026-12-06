@@ -1,1 +1,0 @@
-the yeast balloon lab where you stretch a balloon over a water bottle. I want to do sugar, salt, and nothing. 1 packet of yeast and 1 cup of warm water in each bottle, then 2 tablespoons of sugar or salt. after 30 minutes measure around each balloon with a string and a ruler

@@ -1,1 +1,0 @@
-Serial dilution: 1 mL of yeast culture into 9 mL of saline, mix, then repeat 5 more times so you get 10^-1 to 10^-6. Plate 0.1 mL from the last three tubes, incubate 2 days, count colonies and work out how many cells per mL were in the original culture.

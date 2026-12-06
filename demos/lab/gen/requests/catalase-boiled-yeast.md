@@ -1,1 +1,0 @@
-for the yeast and peroxide foam lab, can I boil some of the yeast first and compare it to normal yeast? like mix yeast in water, boil it for 5 min, let it cool, then pour it into peroxide next to a tube with regular yeast. measure how high the foam gets in both

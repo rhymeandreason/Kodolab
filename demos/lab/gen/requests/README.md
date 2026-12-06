@@ -1,71 +1,67 @@
 # Request eval set
 
-Student and teacher requests for generated bench labs, one per file, the file's text sent as the turn by `tools/gen-lab.js` (edit requests with `--edit` against the fixture named after `edit-`). Run on Gemini and score each: validates, runs, which rules fired, which reagents fell back to plain water, which substitutes it declared. Every fallback and every missing verb is a library gap; counted across the set they rank the work in `docs/Architecture.md` §9 (Tier 1) and which props move to v2 first. Rerun after each batch of library work. Buckets: *variation* (a planned or built lab changed the way nobody authored), *core* (an `Inventory.md` row stated fresh), *stretch* (beyond the library on purpose: devices, days, organisms, bodies, things it cannot model, so the honest fallback and `substitutes` get exercised), *edit*. The "Exercises" column names `Inventory.md`'s rule and verb keys (`*` missing, `~` code only) and `library.json`'s substances; library verbs today are pour, move, spin, transfer, attach, release, discard, lid, stir, dip, play, bore, cut, align, scoop, read, record, lapse, and rules dissolve, mash, lysis, precipitate, lather, catalase, osmosis, dpip.
+One student's experiment design per file, the file's text sent as the turn by `tools/gen-lab.js` (edit requests with `--edit` against the fixture after `edit-`). Most follow the assignment's form (question, Hypothesis, Materials, Procedure, Variables, Why I think this will happen); a few are a one-liner, a pasted worksheet or a protocol sheet, and some carry a student's mistake on purpose (no control, an impossible amount, kitchen substitutes, slightly wrong reasoning). Run on Gemini and score each: validates, runs, which rules fired, which reagents fell back to plain water, which substitutes it declared. Every fallback and missing verb is a library gap; counted across the set they rank the work in `docs/Architecture.md` §9 (Tier 1) and which props move to v2 first. Rerun after each batch of library work. Buckets: *variation* (a planned or built lab changed the way nobody authored), *core* (an `Inventory.md` row stated fresh), *stretch* (beyond the library on purpose: devices, days, organisms, bodies), *edit*. "Exercises" uses `Inventory.md`'s keys (`*` missing, `~` code only) and `library.json`'s names: verbs pour, move, spin, transfer, attach, release, discard, lid, stir, dip, play, bore, cut, align, scoop, read, record, lapse, weigh; rules dissolve, mash, lysis, precipitate, lather, catalase, osmosis, dpip. **SL** marks the ten from `docs/StudentLabs.md`, kept verbatim.
 
-| File | Targets (Inventory row) | Bucket | Exercises |
-| --- | --- | --- | --- |
-| catalase-temperature.md | Catalase: temperature, pH, amount | variation | denat*, therm*; heat* (run); catalase rule has no temperature factor; icebath, hotplate exist |
-| catalase-boiled-yeast.md | Catalase: temperature, pH, amount | variation | denat* (catalase rule has no active fraction, so boiled yeast still foams); heat* on a yeast suspension; kettle or hotplate+beaker as the bath |
-| catalase-yeast-amount.md | Catalase: temperature, pH, amount | variation | catalase rule should fire and scale with g/mL (positive control); yeast weighed on the balance, not scooped (Order 1); graph panel missing; align/read foam in mm |
-| catalase-liver-potato.md | Catalase: temperature, pH, amount | variation | only `yeast` has `catalase`: declared substances with `has: ['catalase']` should fire the catalase rule; food samples (liver, apple, carrot) missing; cut only trims cores (general slice) |
-| catalase-ph.md | Catalase: temperature, pH, amount | variation | pH*, enz* pH optimum; vinegar declared (as salt-fizz); baking-soda has no pH; phstrips exist, ind* missing |
-| enzymes-temperature-vague.md | Catalase: temperature / Amylase and starch | variation | vague: model must pick enzyme, conditions, measure; enz*, denat*, therm*; heat* |
-| potato-sucrose-five.md | Potato cores | variation | osmosis with `sucrose-<M>M` (should work; isotonic near 0.31 M from TISSUES.potato); 15 cores, repeats compress (Audit I); graph panel missing |
-| potato-sweet-potato.md | Potato cores | variation | TISSUES has only potato; no sweet potato prop or declarable tissue; percent salt to `nacl-<M>M` via dissolve; must declare a substitute |
-| potato-replicates.md | Potato cores | variation | `nacl-0.5M` by name; table calc has percent/difference/ratio, no mean across rows; 6 tubes in rack |
-| potato-boiled.md | Potato cores | variation | denat* on tissue: osmosis has no dead or cooked state (membranes lost); heat* (run) on cores |
-| potato-salt-too-much.md | Potato cores | variation | dissolve caps at solubility (50 g in 100 mL saturates near 36 g); salt weighed vs scooped (Order 1); typed-mass check on "0 g" |
-| strawberry-banana.md | Strawberry DNA | variation | mash needs a prop that becomes contents (strawberry only); food sample missing; declared pulp must carry DNA; coffee filter vs filterpaper/cheesecloth; cold alcohol (no temperature) |
-| strawberry-no-salt.md | Strawberry DNA | variation | `buffer` is fixed detergent+salt; detergent-only liquid declared with `has: ['detergent']`; lysis needs both, precipitate needs salt: property rules vs recipe |
-| elodea-salt.md | Elodea plasmolysis | variation | view* missing; Elodea prop missing; drops~ code only; osmosis on cells (plasmolysis) missing; wicking under a coverslip |
-| dialysis-glucose-strip.md | Dialysis tubing | variation | diff* (iodine in, glucose out, starch stays); ind* starch-iodine; Lugol no substance; dialysis bag, string, glucose strip missing; fit* (tie); osmosis on a bag, not tissue |
-| food-tests-snacks.md | Food tests | variation | ind* reducing sugar (Benedict's needs heat); benedicts bottle, no substance; heat* in waterbath; food samples missing; diet coke negative, milk positive (lactose) |
-| food-tests-fat.md | Food tests | variation | Sudan bottle and substance missing; paper-bag translucency no rule; oil layers (phase and density exist); food samples |
-| biuret-protein.md | Food tests | variation | ind* protein tag; biuret bottle, no substance; drops~; missing negative control (no water tube): does the model add one |
-| amylase-saliva.md | Amylase and starch | variation | enz* (amylase on starch); ind* Lugol-starch; `starch` has no starch tag; spotplate exists; drops~ code only; repeated sampling over lapse |
-| amylase-temperature.md | Amylase and starch | variation | enz* temperature optimum, denat* at 100 °C; therm* pre-equilibration; five baths (icebath, waterbath setpoint, hotplate) |
-| yeast-balloon-salt.md | Yeast fermentation, guided | variation | metab* (salt instead of sugar); gas*, fit* (balloon on neck); balloon, drink bottle, string missing; kitchen units (packet, cup, tablespoon); dissolve makes sucrose and nacl solutions |
-| peas-respiration-boiled.md | Respiration in germinating peas | variation | metab* with temperature, denat* (boiled); gas* with KOH trapper; respirometer (gas reader) missing; KOH substance missing; glass beads volume control |
-| leaf-disks-lamp-distance.md | Leaf disks | variation | lightf* (distance); light* (run) missing; metab*, gas* (disks float); punch, syringe, leafdisk, lamp exist; graph panel |
-| dpip-green-light.md | DPIP photosynthesis | variation | dpip rule needs `lit`, which nothing sets until the Tier 1 lamp; light colour not modelled (lightf*); chloroplasts-boiled exists; abs* at 605 nm; foil for dark |
-| agar-cubes-vinegar.md | Agar-cube diffusion | variation | diff*, ind* pH (phenolphthalein); agar cubes missing; cut a general slice; vinegar declared; SA:V not a table calc |
-| pineapple-kiwi-gelatin.md | Pineapple in gelatin | variation | enz* protease, denat* (canned, microwaved), solub* gel state; gelatin cup, knife, food samples missing; fridge overnight (days clock) |
-| spectro-food-dye.md | Spectrophotometry | variation | abs*; concentration of any solute carried through pours; foodcolour, spectro, cuvette exist; pipette~; graph and read-off |
-| buffers-antacid.md | Buffers and pH | variation | pH*; drops~; HCl, phosphate buffer, carbonate missing (`buffer` is the strawberry extraction buffer: a name clash); phmeter exists; mortar to crush |
-| gel-food-dye.md | Gel electrophoresis | variation | gelrun* (run) and gel* missing; gelbox, agarosegel, powersupply, micropipette exist; pipette~ in uL; green dye splits in two |
-| potato-simple.md | Potato cores | core | osmosis, dissolve; bore, cut, scoop, read, record; salt never weighed (Order 1) |
-| potato-student.md | Potato cores | core | apple corer substitute; peeling; graph (step 8); salt weighed; kitchen-style materials list |
-| food-tests-unknowns.md | Food tests | core | ind* (starch, reducing sugar, protein); Lugol, Benedict, biuret bottles without substances; heat*; drops~; colour card missing; unknowns as declared substances |
-| yeast-fermentation-sugars.md | Yeast fermentation, guided | core | metab* by sugar (lactose unusable by yeast); gas*, fit*; balloon, drink bottle, sugar jars missing; glucose and lactose powders not substances |
-| gram-stain-protocol.md | Gram stain | core | ind* wall type; bacterial cultures missing; heat* fix; drops~; view* at 1000x with oil; crystalviolet, lugol, safranin, washethanol, stainingrack exist |
-| cheek-onion-cells.md | Cheek and onion skin cells | core | dissect* (peel); view*; ind* stains; methyleneblue, lugol, toothpick, onion, slide exist |
-| pond-water-slides.md | Pond water, prepared slides | core | view* at three objectives; pond water and specimens missing (live animal generator); pipette~ |
-| antibiotic-disks.md | Antibiotic disks | core | inoculate*/spread*; incubate* 24 h (days clock); plate*, grow*, diff*, sel*; antibiotic disks missing (paperdisk, lawnplate exist); align/read zone |
-| serial-dilution-plate-count.md | Serial dilution and plate count | core | sample*, plate*, grow*; pipette~; mix* (vortex); spread*; 2-day incubate*; tally counter missing |
-| streak-plate.md | Streak plate | core | streak* gesture; heat* (flame loop: denat*); incubate*; plate*, grow*; loop, bunsen, streakplate exist |
-| seed-germination-salt.md | Seed germination | core | resp* dose-response; days clock (5 days); seeds, seedlings missing; daily record per dish; dark (no light) |
-| transpiration-potometer.md | Transpiration | core | fit* (stem into tubing); potometer (gas reader) missing; lightf*, gas*; fan and bag conditions not modelled; leaf area |
-| pigments-chromatography.md | Plant pigments (built) | core | chrom* missing in the library (bespoke in the built lab); coin, chromaStrip, chromaTube exist; align/read Rf |
-| bradford-protein-assay.md | Spectrophotometry | core | abs*, ind* protein; BSA standards (concentration of any solute); pipette~ in uL; Bradford reagent missing; standard curve |
-| water-quality-strips.md | Water quality, soil testing | core | ind*, pH*; test strips, DO kit, colour card missing; phstrips exist; water samples declared |
-| pcr-thermocycler.md | PCR | stretch | thermocycle* program, centrifuge* (minifuge), gelrun*; copy*, bind*, denat*; thermalcycler, pcrtube, micropipette exist; reagents missing |
-| cell-fractionation-centrifuge.md | Cell fractionation | stretch | centrifuge* at rising rpm; cent* (pellet, supernatant); tube with layers missing; blender exists; liver as catalase source |
-| swab-plates-incubator.md | Household: microbes at home | stretch | inoculate* (swab); incubate* 2 days at 30 °C; plate*, grow*; days clock; tape seal; swab, agarplate, incubator exist |
-| sourdough-starter-week.md | Household: microbes at home | stretch | days clock (7 days, daily feeding); grow*, metab*, gas* rise; kitchen units (cup) and kitchenscale; flour missing; smell not modelled |
-| cabbage-indicator-kitchen.md | Household: indicators and surfaces | stretch | ind* pH curve on a declared extract; pH*; kettle, blender exist; strain; household liquids declared (lemon juice, soap) |
-| milk-rennet-curds.md | Household: kitchen enzymes | stretch | enz* temperature, denat* (boiled milk), solub* curd; four bath temperatures; milk and rennet missing; tilt test |
-| elephant-toothpaste.md | Catalase (Household: kitchen enzymes) | stretch | catalase rule with 6% peroxide (only 3% exists) and detergent foam (rule's trap assumes none); lather; foam past the bottle's capacity (gap 6); warming not modelled |
-| daphnia-caffeine.md | Daphnia heart rate | stretch | live animals missing; view*; resp* dose-response; depressionslide exists; cotton missing; tally counter |
-| exercise-heart-rate.md | Heart rate, lung capacity, reaction time | stretch | body* (hard row): nothing on a bench; honest fallback; record and graph only |
-| elisa-plate.md | ELISA | stretch | bind*, ind*, abs*; wash steps; pipette~; wellplate96 exists; antibodies and sera missing |
-| owl-pellet.md | Owl pellet | stretch | dissect*, sort*; owl kit missing (hard row); bone chart |
-| meselson-stahl.md | Meselson-Stahl | stretch | tracer*, copy*, cent*; ultracentrifuge, tube with layers missing; days clock for generations; CsCl missing |
-| teeth-in-soda.md | Household: acids and minerals | stretch | mineral*, pH*; 3-day lapse (days clock); egg exists (egg lab bespoke); soda, juice declared |
-| edit-catalase-yeast-boiled.md | catalase-yeast | edit | add a control; denat*, heat*; rest of lab unchanged |
-| edit-catalase-yeast-three-amounts.md | catalase-yeast | edit | one tube to three; catalase rule scales by amount; table rows added |
-| edit-osmosis-gemini-salt.md | osmosis-gemini | edit | reagent swap: percent salt to `nacl-<M>M` or dissolve; osmosis still fires |
-| edit-osmosis-gemini-weigh-all.md | osmosis-gemini | edit | fewer clicks: merge weigh acts; repeats compress (Audit I); still one reading per core |
-| edit-strawberry-kiwi.md | strawberry | edit | mash tied to the strawberry prop; food sample missing; substitute declared |
-| edit-potato-student-gemini-graph.md | potato-student-gemini | edit | graph panel missing (Order 1); table needs a salt column |
-| edit-salt-fizz-lemon.md | salt-fizz | edit | new declared substance (citric acid) and rule beside the existing fizz rule |
-| edit-potato-simple-gemini-overnight.md | potato-simple-gemini | edit | 24 h lapse (days clock); osmosis at equilibrium; time display beyond minutes |
+| File | Student | Inventory row | Bucket | Exercises |
+| --- | --- | --- | --- | --- |
+| catalase-temperature.md | (fixture) | Catalase: temperature, pH, amount | variation | denat*, therm*, heat*; catalase rule has no temperature factor; icebath, hotplate exist |
+| daniela-catalase-foods.md | Daniela | Catalase: temperature, pH, amount | variation | only `yeast` has `catalase`: declared liver, potato, apple, carrot with `has: ['catalase']`; food samples missing; cut only trims cores; peroxide-only control |
+| kenji-catalase-ph.md | Kenji | Catalase: temperature, pH, amount | variation | pH*, enz* pH optimum; vinegar declared; `baking-soda` has no pH; phstrips exist, ind* missing; scoop in teaspoons |
+| brody-enzymes-temperature.md | Brody | Catalase / Amylase and starch | variation | one line, no design: model must pick enzyme, conditions, measure; enz*, denat*, heat* |
+| amara-potato-sucrose.md | Amara | Potato cores | variation | osmosis with `sucrose-<M>M` (isotonic near 0.31 M from TISSUES.potato); 15 cores, repeats compress (Audit I); mean across rows; graph panel missing |
+| luis-potato-boiled.md | Luis | Potato cores | variation | denat* on tissue: osmosis has no dead or cooked state; heat* on cores in a pot on a hotplate |
+| hannah-potato-salt.md | Hannah | Potato cores | variation | impossible amount: dissolve caps at solubility (50 g in 100 mL saturates near 36 g); kitchen scale; apple corer substitute; no control named |
+| potato-simple.md | (fixture) | Potato cores | core | osmosis, dissolve; bore, cut, scoop, read, record; salt never weighed |
+| potato-student.md | (fixture) | Potato cores | core | apple corer substitute; peeling; graph (step 8); weigh; kitchen materials list |
+| maya-strawberry-freezing.md | Maya **SL** | Household: plants and water (tissue ψ) | stretch | freezing and ice damage to membranes not modelled; fridge exists, no freezer; overnight lapse (days clock); syrup by percent via dissolve sucrose; strawberry prop is whole, not halves; juice leak weighed on a towel |
+| destiny-banana-dna.md | Destiny | Strawberry DNA | variation | mash needs a prop that becomes contents (strawberry only); declared pulp must carry DNA; coffee filter vs filterpaper; freezer-cold alcohol (no temperature); kitchen buffer recipe vs fixed `buffer` |
+| omar-strawberry-no-salt.md | Omar | Strawberry DNA | variation | `buffer` is fixed detergent+salt; detergent-only liquid declared with `has: ['detergent']`; lysis needs both, precipitate needs salt |
+| mei-elodea-salt.md | Mei | Elodea plasmolysis | variation | view* missing; Elodea prop missing; drops~; osmosis on cells (plasmolysis, recovery) missing; wicking under a coverslip |
+| rafael-dialysis-tubing.md | Rafael | Dialysis tubing | variation | diff* (iodine in, glucose out, starch stays); ind* starch-iodine; Lugol bottle, no substance; dialysis bag, string, glucose strip missing; fit* (tie); osmosis on a bag |
+| jasmine-lunch-sugar.md | Jasmine | Food tests | variation | ind* reducing sugar (Benedict's needs heat); benedicts bottle, no substance; heat* in waterbath; food samples missing; student expects milk negative (lactose is reducing) and starch positive |
+| noah-macromolecule-unknowns.md | Noah | Food tests | core | pasted worksheet; ind* starch, reducing sugar, protein; Lugol, Benedict, biuret bottles without substances; heat*; drops~; colour card missing; unknowns as declared substances |
+| fatima-amylase-saliva.md | Fatima | Amylase and starch | variation | enz* amylase on starch; ind* Lugol-starch; `starch` has no starch tag; spotplate exists; drops~; repeated sampling over lapse |
+| diego-yeast-sugars.md | Diego | Yeast fermentation, guided | core | metab* by sugar (lactose unusable by yeast); gas*, fit* balloon on neck; balloon, drink bottle missing; glucose and lactose powders not substances; string and ruler circumference |
+| lily-mouthwash-yeast.md | Lily **SL** | Yeast fermentation, guided | variation | metab* inhibited by a declared antiseptic; gas* foam in an open cup; mouthwash declared; kitchen units (cup, teaspoon); 3 repeats |
+| grace-pea-respiration.md | Grace | Respiration in germinating peas | variation | metab* with temperature, denat* (boiled); gas* with KOH; respirometer (gas reader) missing; KOH substance missing; glass beads volume control; two baths |
+| andre-leaf-disks-lamp.md | Andre | Leaf disks | variation | lightf* by distance; light* missing; metab*, gas* (disks float); punch, syringe, leafdisk, lamp exist; one lamp so runs are sequential; no control |
+| yuki-dpip-light-colour.md | Yuki | DPIP photosynthesis | variation | short, no Variables; dpip rule needs `lit`, nothing sets it until the Tier 1 lamp; light colour not modelled (lightf*); chloroplasts-boiled exists; abs* at 605 nm |
+| samuel-agar-cubes.md | Samuel | Agar-cube diffusion | variation | diff*, ind* pH (phenolphthalein); agar cubes missing; cut a general slice; vinegar declared; SA:V not a table calc; no control |
+| leilani-pineapple-gelatin.md | Leilani | Pineapple in gelatin | variation | enz* protease, denat* (canned, microwaved), solub* gel state; gelatin cup, knife, food samples missing; fridge overnight (days clock); microwave missing |
+| arjun-bradford-assay.md | Arjun | Spectrophotometry | core | abs*, ind* protein; BSA standards (concentration of any solute); pipette~ in uL; Bradford reagent missing; standard curve |
+| chloe-buffers-antacid.md | Chloe | Buffers and pH | variation | pH*; drops~; HCl, phosphate buffer, carbonate missing (`buffer` is the strawberry extraction buffer: name clash); phmeter, mortar exist |
+| malik-gel-food-dye.md | Malik | Gel electrophoresis | variation | gelrun* and gel* missing; gelbox, agarosegel, powersupply, micropipette exist; pipette~ in uL; green splits in two |
+| ingrid-gram-stain.md | Ingrid | Gram stain | core | pasted protocol; ind* wall type; cultures missing; heat* fix; drops~; view* at 1000x with oil; crystalviolet, lugol, safranin, washethanol, stainingrack, immersionoil exist |
+| tomas-cheek-onion-cells.md | Tomas | Cheek and onion skin cells | core | dissect* (peel); view*; ind* stains; methyleneblue, lugol, toothpick, onion, slide exist |
+| zoe-pond-water.md | Zoe | Pond water, prepared slides | core | view* at three objectives; pond water and specimens missing (live animal generator); depressionslide exists |
+| kwame-antibiotic-disks.md | Kwame | Antibiotic disks | core | inoculate*, spread*; incubate* 24 h (days clock); plate*, grow*, diff*, sel*; antibiotic disks missing (paperdisk, lawnplate exist); align/read zone |
+| elena-serial-dilution.md | Elena | Serial dilution and plate count | core | sample*, plate*, grow*; pipette~; mix* (vortex); spread*; 2-day incubate*; tally counter missing |
+| jordan-streak-plate.md | Jordan | Streak plate | core | short, lower case, no form; streak* gesture; heat* flame loop (denat*); incubate*; loop, bunsen, streakplate exist |
+| carlos-aspirin-seeds.md | Carlos **SL** | Seed germination | core | resp* dose-response; aspirin declared (crushed tablet, mg per 250 mL); 7-day clock, daily re-wet; seeds missing, germinationtray exists |
+| tyler-bean-seed-coat.md | Tyler **SL** | Seed germination | core | imbibition (osmosis~ on a seed, no tissue entry); beans missing; sandpaper and nail file missing; hourly weighing over 6 h; percent gain calc and graph |
+| nadia-potometer.md | Nadia | Transpiration | core | fit* stem into tubing underwater; potometer (gas reader) missing; lightf*, gas*; fan and bag missing; leaf area on grid paper |
+| sofia-celery-fan.md | Sofia **SL** | Household: plants and water | core | diff* dye up xylem; fan, celery missing; bag over leaves; foodcolour exists; cut into 1 cm slices (general slice); 3 h lapse |
+| ravi-spinach-pigments.md | Ravi | Plant pigments (built) | core | chrom* missing in the library (bespoke in the built lab); coin, chromaStrip, chromaTube exist; align/read Rf |
+| isabel-water-quality.md | Isabel | Water quality, soil testing | core | ind*, pH*; nitrate and hardness strips, DO kit, colour card missing; phstrips exist; water samples declared |
+| aisha-lactase-milk.md | Aisha **SL** | Household: kitchen enzymes (lactase) | core | enz* lactase on lactose; ind* glucose strip (strip-dip variant of drops~); milk, lactase drops, glucose strip missing; repeated sampling over lapse |
+| priya-egg-white-acid.md | Priya **SL** | Household: kitchen enzymes; Historic: Anfinsen (denat) | core | denat* by acid and alcohol, no heat; pH*; egg white, lemon juice, rubbing alcohol declared; cloudiness rating over 30 min; isopropanol exists at 91%, not 70% |
+| marcus-milk-acids.md | Marcus **SL** | Household: kitchen enzymes (cheese) | core | casein curdling by pH* (solub*); heat* to 60 °C; cream of tartar declared; filter and weigh curds; no control (no milk-only cup) |
+| jake-banana-ripening.md | Jake **SL** | Household: kitchen enzymes (ripening) | stretch | ethylene signalling not modelled; 7-day clock; avocado, banana, paper bag missing; softness rating and photos only |
+| ethan-brine-shrimp-salt.md | Ethan **SL** | Household: small animals (brine shrimp) | stretch | live animals missing; grow* hatch rate vs salt (osmosis~ on embryos); 48 h clock; lamp; sample 5 mL and count under a hand lens |
+| minh-pcr.md | Minh | PCR | stretch | pasted protocol; thermocycle* program, centrifuge* (minifuge), gelrun*; copy*, bind*, denat*; thermalcycler, pcrtube, micropipette exist; reagents missing |
+| olivia-cell-fractionation.md | Olivia | Cell fractionation | stretch | centrifuge* at rising g (swingfuge exists); cent* pellet and supernatant; tube with layers missing; blender, cheesecloth exist; catalase in a declared fraction |
+| tariq-swab-plates.md | Tariq | Household: microbes at home | stretch | inoculate* (swab); incubate* 2 days at 30 °C; plate*, grow*; days clock; tape seal; swab, agarplate, incubator exist |
+| camila-cabbage-indicator.md | Camila | Household: indicators and surfaces | stretch | ind* pH curve on a declared extract; pH*; kettle exists; strain; household liquids declared |
+| dylan-elephant-toothpaste.md | Dylan | Catalase (Household: kitchen enzymes) | stretch | catalase rule with 6% peroxide (only 3% exists); detergent foam (lather); foam past the bottle's capacity (gap 6); warming not modelled; no control |
+| anya-daphnia-caffeine.md | Anya | Daphnia heart rate | stretch | live animals missing; view*; resp* dose-response; depressionslide exists; cotton missing; wicking; tally counter |
+| jamal-exercise-heart-rate.md | Jamal | Heart rate, lung capacity, reaction time | stretch | body* (hard row): nothing on a bench; honest fallback; record and graph only |
+| wei-meselson-stahl.md | Wei | Meselson-Stahl | stretch | tracer*, copy*, cent*; ultracentrifuge, tube with layers, CsCl missing; days clock for generations |
+| nia-eggshell-soda.md | Nia | Household: acids and minerals | stretch | mineral*, pH*; 3-day lapse; egg exists (egg lab bespoke); soda, juice declared; vinegar egg gains mass by osmosis once the shell is gone, against her hypothesis |
+| edit-catalase-yeast-ben-boiled.md | Ben | catalase-yeast | edit | add a boiled-yeast control; denat*, heat*; rest unchanged |
+| edit-catalase-yeast-rosa-three-amounts.md | Rosa | catalase-yeast | edit | one tube to three; catalase rule scales by amount; table rows added |
+| edit-osmosis-gemini-felix-salt.md | Felix | osmosis-gemini | edit | reagent swap: percent salt to `nacl-<M>M` via dissolve; osmosis still fires |
+| edit-osmosis-gemini-aaliyah-weigh-all.md | Aaliyah | osmosis-gemini | edit | fewer clicks: merge weigh acts; repeats compress (Audit I); still one reading per core |
+| edit-strawberry-paolo-kiwi.md | Paolo | strawberry | edit | mash tied to the strawberry prop; food sample missing; substitute declared |
+| edit-potato-student-gemini-esther-graph.md | Esther | potato-student-gemini | edit | graph panel missing (Order 1); table needs a salt column |
+| edit-salt-fizz-luca-lemon.md | Luca | salt-fizz | edit | new declared substance (citric acid) and rule beside the fizz rule |
+| edit-potato-simple-gemini-imani-overnight.md | Imani | potato-simple-gemini | edit | 24 h lapse (days clock); osmosis at equilibrium; time display beyond minutes |

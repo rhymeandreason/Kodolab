@@ -1,1 +1,0 @@
-can we do the DNA extraction with a banana instead of strawberries? mash half a banana in a ziploc bag with the soap and salt water, filter it through a coffee filter into a cup, then pour cold rubbing alcohol down the side

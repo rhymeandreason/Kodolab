@@ -1,1 +1,0 @@
-Antibiotic sensitivity. Spread 100 uL of E. coli on 2 agar plates. Place disks of penicillin, tetracycline, ampicillin and a blank disk soaked in water. Incubate at 37 °C for 24 h, then measure the zone of inhibition around each disk in mm.

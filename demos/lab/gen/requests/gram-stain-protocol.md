@@ -1,1 +1,0 @@
-Gram stain, E. coli and S. epidermidis. Smear, air dry, heat fix. Crystal violet 1 min, rinse. Gram's iodine 1 min, rinse. Decolorize with 95% ethanol about 10 s, rinse. Safranin 1 min, rinse, blot. View under oil at 1000x and record cell shape and colour.

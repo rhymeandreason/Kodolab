@@ -1,1 +1,0 @@
-heart rate before and after exercise. take my pulse for 15 seconds sitting, then do jumping jacks for 1 minute and take it again right away, then every minute until it goes back down. compare me and 3 friends and make a graph

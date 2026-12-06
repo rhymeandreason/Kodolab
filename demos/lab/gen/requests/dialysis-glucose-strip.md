@@ -1,1 +1,0 @@
-Dialysis tubing lab. Fill a 15 cm piece of tubing with 15 mL of 15% glucose and 1% starch solution and tie both ends with string. Weigh it. Put it in a beaker of 200 mL water with 20 drops of Lugol's iodine. After 30 min record the bag colour, the beaker colour, dip a glucose test strip in the beaker water, and weigh the bag again.

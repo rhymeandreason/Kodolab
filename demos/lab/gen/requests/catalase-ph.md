@@ -1,1 +1,0 @@
-Does pH change how fast catalase works? I want to put 5 mL of vinegar in one tube, 5 mL of baking soda water in another, and 5 mL of plain water in a third, check each with pH paper, then add 5 mL of peroxide and a scoop of yeast to each and compare the foam.

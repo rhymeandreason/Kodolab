@@ -1,1 +1,0 @@
-instead of yeast can we test different foods to see which one has the most catalase? raw chicken liver, raw potato, apple and carrot. cut a 1 cm cube of each, drop it in 10 ml of hydrogen peroxide and measure the foam after 2 minutes. I'm guessing liver wins

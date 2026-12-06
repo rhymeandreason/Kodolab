@@ -1,1 +1,0 @@
-can we do elephant toothpaste? 100 mL of 6% hydrogen peroxide in a 500 mL bottle with a big squirt of dish soap and food colouring, then mix a packet of yeast with 3 tablespoons of warm water and pour it in. measure how high the foam goes and if the bottle gets warm

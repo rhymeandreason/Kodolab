@@ -1,1 +1,0 @@
-we're doing the egg shell / tooth in soda thing. put one egg in coke, one in diet coke, one in orange juice, one in water, and one in vinegar. weigh them first, leave them for 3 days, then weigh again and look at the shell
