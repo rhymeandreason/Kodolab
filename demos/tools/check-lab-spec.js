@@ -8,6 +8,10 @@
  *
  *  Run:  node tools/check-lab-spec.js <name>                lab/gen/<name>/spec.json + text.json
  *        node tools/check-lab-spec.js <reply.json>          a model's { title, spec, text }
+ *        node tools/check-lab-spec.js <name> --score [--run]
+ *                                       recompute the lab's score (lab/gen/score.js) into its
+ *                                       meta.json, no model call; its warnings are checked afresh,
+ *                                       meta.problems stays what generation left
  *        node tools/check-lab-spec.js <name> --run [--port 8817]
  *                                       also load lab/gen/run.html?lab=<name> headless, jump
  *                                       to the end (as snapshot.js replay does) and report
@@ -15,7 +19,8 @@
  *
  *  As a module (tools/gen-lab.js): structural(spec, text) → problems (the
  *  replay's included), inventions(spec) → the substances and rules it declared
- *  and what it substituted,
+ *  and what it substituted, score(spec, text, opts) → lab/gen/score.js score(),
+ *  rescore(name, { run, port }) → the score written into lab/gen/<name>/meta.json,
  *  run(name, { port }) → { errors, step, steps }. A problem is
  *  { level: 'error' | 'warn', where, msg }; only errors fail.
  *
@@ -39,11 +44,12 @@ function moduleURL(file) {
   inlined.set(file, url);
   return url;
 }
-let schema = null, bench = null;
+let schema = null, bench = null, scoring = null;
 async function load() {
   if (!schema) schema = await import(moduleURL(path.join(GEN, 'schema.js')));
   if (!bench) bench = await import(moduleURL(path.join(GEN, 'replay.js')));
-  return { ...schema, ...bench };
+  if (!scoring) scoring = await import(moduleURL(path.join(GEN, 'score.js')));
+  return { ...schema, ...bench, ...scoring };
 }
 const library = () => JSON.parse(fs.readFileSync(path.join(GEN, 'library.json'), 'utf8'));
 
@@ -96,13 +102,32 @@ function read(arg) {
 /** What a spec declared for itself (schema.js inventions): student-defined, logged with the lab. */
 async function inventions(spec) { return (await load()).inventions(spec); }
 
-module.exports = { structural, run, fmt, read, inventions };
+/** The eval's score of a lab (lab/gen/score.js). */
+async function score(spec, text, opts) { return (await load()).score(spec, text, library(), opts); }
+
+/** An installed lab's score, recomputed and written into its meta.json; a lab with none gets one. */
+async function rescore(name, { run: page = false, port = 8817 } = {}) {
+  const { spec, text } = read(name), file = path.join(GEN, name, 'meta.json');
+  const meta = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
+  const problems = await structural(spec, text);
+  const s = await score(spec, text, { problems, retried: meta.retried, usage: meta.usage, ms: meta.ms, model: meta.model, page: page ? await run(name, { port }) : null });
+  if (!page && meta.score?.runs?.page) s.runs.page = meta.score.runs.page;   // the last page run stands until --run repeats it
+  fs.writeFileSync(file, JSON.stringify({ ...meta, score: s }, null, 1) + '\n');
+  return s;
+}
+
+module.exports = { structural, run, fmt, read, inventions, score, rescore };
 
 if (require.main === module) (async () => {
   const args = process.argv.slice(2);
   const port = Number(args[args.indexOf('--port') + 1]) || 8817;
   const target = args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--port');
   if (!target) { console.error('usage: check-lab-spec.js <name | reply.json> [--run] [--port N]'); process.exit(2); }
+  if (args.includes('--score')) {
+    const s = await rescore(target, { run: args.includes('--run'), port });
+    console.log(JSON.stringify(s));
+    process.exit(s.validates ? 0 : 1);
+  }
   const { name, spec, text } = read(target);
   const problems = await structural(spec, text);
   for (const p of problems) console.log(fmt(p));

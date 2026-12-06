@@ -1,0 +1,293 @@
+{
+ "theme": "teal",
+ "substances": [
+  {
+   "id": "aspirin-powder",
+   "name": "acetylsalicylic acid powder",
+   "phase": "powder",
+   "color": "#ffffff",
+   "density": 0.8
+  },
+  {
+   "id": "aspirin-low",
+   "name": "low-dose aspirin solution",
+   "phase": "liquid",
+   "color": "#f8fafc",
+   "density": 1,
+   "blend": "aqueous",
+   "tint": 0.1
+  },
+  {
+   "id": "aspirin-high",
+   "name": "high-dose aspirin solution",
+   "phase": "liquid",
+   "color": "#f1f5f9",
+   "density": 1,
+   "blend": "aqueous",
+   "tint": 0.2
+  }
+ ],
+ "substitutes": [
+  {
+   "asked": "3 zip-top bags or shallow dishes",
+   "used": "zip-top bags (bag)",
+   "why": "Zip-top bags support liquid contents and pouring directly into them"
+  },
+  {
+   "asked": "cups for solutions",
+   "used": "beakers (beaker)",
+   "why": "Beakers have spouts and can pour into target containers"
+  },
+  {
+   "asked": "radish seeds",
+   "used": "pea seeds (pea)",
+   "why": "Pea seeds represent germination model seeds in the catalog"
+  },
+  {
+   "asked": "spoon and bowl for crushing",
+   "used": "powder jar (jar) and scoop (scoop)",
+   "why": "Pre-crushed powdered reagent scooped with a calibrated lab scoop"
+  }
+ ],
+ "props": [
+  {
+   "id": "jarAspirin",
+   "prop": "jar",
+   "at": [
+    -28,
+    0,
+    10
+   ],
+   "contents": {
+    "aspirin-powder": 100
+   }
+  },
+  {
+   "id": "labScoop",
+   "prop": "scoop",
+   "at": [
+    -20,
+    0,
+    12
+   ]
+  },
+  {
+   "id": "beakerWater",
+   "prop": "beaker",
+   "at": [
+    -10,
+    0,
+    -5
+   ],
+   "contents": {
+    "water": 250
+   }
+  },
+  {
+   "id": "beakerLow",
+   "prop": "beaker",
+   "at": [
+    5,
+    0,
+    -5
+   ],
+   "contents": {
+    "aspirin-low": 250
+   }
+  },
+  {
+   "id": "beakerHigh",
+   "prop": "beaker",
+   "at": [
+    20,
+    0,
+    -5
+   ],
+   "contents": {
+    "aspirin-high": 250
+   }
+  },
+  {
+   "id": "bagControl",
+   "prop": "bag",
+   "at": [
+    -15,
+    0,
+    10
+   ]
+  },
+  {
+   "id": "bagLow",
+   "prop": "bag",
+   "at": [
+    0,
+    0,
+    10
+   ]
+  },
+  {
+   "id": "bagHigh",
+   "prop": "bag",
+   "at": [
+    15,
+    0,
+    10
+   ]
+  },
+  {
+   "id": "seedControl",
+   "prop": "pea",
+   "at": [
+    -15,
+    0,
+    18
+   ]
+  },
+  {
+   "id": "seedLow",
+   "prop": "pea",
+   "at": [
+    0,
+    0,
+    18
+   ]
+  },
+  {
+   "id": "seedHigh",
+   "prop": "pea",
+   "at": [
+    15,
+    0,
+    18
+   ]
+  },
+  {
+   "id": "calendar",
+   "prop": "calendarDay",
+   "at": [
+    28,
+    0,
+    -10
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "id": "moistenControl",
+   "acts": [
+    {
+     "id": "pourWaterAct",
+     "verb": "pour",
+     "args": {
+      "obj": "beakerWater",
+      "into": "bagControl",
+      "mL": 20
+     }
+    }
+   ]
+  },
+  {
+   "id": "moistenLow",
+   "acts": [
+    {
+     "id": "pourLowAct",
+     "verb": "pour",
+     "args": {
+      "obj": "beakerLow",
+      "into": "bagLow",
+      "mL": 20
+     }
+    }
+   ]
+  },
+  {
+   "id": "moistenHigh",
+   "acts": [
+    {
+     "id": "pourHighAct",
+     "verb": "pour",
+     "args": {
+      "obj": "beakerHigh",
+      "into": "bagHigh",
+      "mL": 20
+     }
+    }
+   ]
+  },
+  {
+   "id": "placeSeedsControl",
+   "acts": [
+    {
+     "id": "moveSeedControlAct",
+     "verb": "move",
+     "args": {
+      "obj": "seedControl",
+      "to": "bagControl.floor"
+     }
+    }
+   ]
+  },
+  {
+   "id": "placeSeedsLow",
+   "acts": [
+    {
+     "id": "moveSeedLowAct",
+     "verb": "move",
+     "args": {
+      "obj": "seedLow",
+      "to": "bagLow.floor"
+     }
+    }
+   ]
+  },
+  {
+   "id": "placeSeedsHigh",
+   "acts": [
+    {
+     "id": "moveSeedHighAct",
+     "verb": "move",
+     "args": {
+      "obj": "seedHigh",
+      "to": "bagHigh.floor"
+     }
+    }
+   ]
+  },
+  {
+   "id": "incubateSeeds",
+   "acts": [
+    {
+     "id": "waitGermination",
+     "verb": "lapse",
+     "args": {
+      "days": 7
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "prep",
+   "steps": [
+    "moistenControl",
+    "moistenLow",
+    "moistenHigh"
+   ]
+  },
+  {
+   "key": "planting",
+   "steps": [
+    "placeSeedsControl",
+    "placeSeedsLow",
+    "placeSeedsHigh"
+   ]
+  },
+  {
+   "key": "observation",
+   "steps": [
+    "incubateSeeds"
+   ]
+  }
+ ]
+}

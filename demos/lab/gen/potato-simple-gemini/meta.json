@@ -42,5 +42,68 @@
  "invented": {
   "substances": [],
   "rules": []
+ },
+ "score": {
+  "validates": true,
+  "errors": 0,
+  "retried": false,
+  "warnings": {
+   "scoops N g straight into <id> with a balance on the bench": 2
+  },
+  "runs": {
+   "replay": true
+  },
+  "rules": {
+   "fired": [
+    {
+     "rule": "dissolve",
+     "declared": false,
+     "in": [
+      "beaker1",
+      "beaker2"
+     ],
+     "k": 1
+    },
+    {
+     "rule": "osmosis",
+     "declared": false,
+     "in": [
+      "beaker0",
+      "beaker1",
+      "beaker2"
+     ],
+     "k": 0.59
+    }
+   ],
+   "library": [
+    "dissolve",
+    "osmosis"
+   ],
+   "declared": [],
+   "idle": []
+  },
+  "inert": [],
+  "water": [],
+  "invented": {
+   "substances": [],
+   "recipes": [],
+   "rules": [],
+   "substitutes": []
+  },
+  "verbs": {
+   "bore": 3,
+   "cut": 3,
+   "pour": 3,
+   "scoop": 2,
+   "stir": 2,
+   "move": 12,
+   "read": 6,
+   "record": 6,
+   "lapse": 1
+  },
+  "acts": 38,
+  "usd": 0.0427,
+  "ms": 35466,
+  "model": "gemini-3.8-flash"
  }
 }

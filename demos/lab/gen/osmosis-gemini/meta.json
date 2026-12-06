@@ -12,5 +12,58 @@
  },
  "retried": false,
  "first": null,
- "problems": []
+ "problems": [],
+ "score": {
+  "validates": true,
+  "errors": 0,
+  "retried": false,
+  "warnings": {
+   "it follows \"…\" on the tooltip": 11,
+   "names <b>…</b>, a prop id": 1,
+   "says \"…\", but the balance reads to N g": 1
+  },
+  "runs": {
+   "replay": true
+  },
+  "rules": {
+   "fired": [
+    {
+     "rule": "osmosis",
+     "declared": false,
+     "in": [
+      "tube0",
+      "tube1",
+      "tube2"
+     ],
+     "k": 0.84
+    }
+   ],
+   "library": [
+    "osmosis"
+   ],
+   "declared": [],
+   "idle": []
+  },
+  "inert": [],
+  "water": [],
+  "invented": {
+   "substances": [],
+   "recipes": [],
+   "rules": [],
+   "substitutes": []
+  },
+  "verbs": {
+   "bore": 3,
+   "align": 1,
+   "cut": 3,
+   "move": 15,
+   "read": 6,
+   "record": 6,
+   "lapse": 1
+  },
+  "acts": 35,
+  "usd": 0.0392,
+  "ms": 32416,
+  "model": "gemini-3.8-flash"
+ }
 }

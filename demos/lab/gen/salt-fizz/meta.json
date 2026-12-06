@@ -1,0 +1,77 @@
+{
+ "score": {
+  "validates": true,
+  "errors": 0,
+  "retried": false,
+  "warnings": {
+   "scoops N g straight into <id> with a balance on the bench": 2
+  },
+  "runs": {
+   "replay": true
+  },
+  "rules": {
+   "fired": [
+    {
+     "rule": "dissolve",
+     "declared": false,
+     "in": [
+      "salty"
+     ],
+     "k": 1
+    },
+    {
+     "rule": "osmosis",
+     "declared": false,
+     "in": [
+      "plain",
+      "salty"
+     ],
+     "k": 1
+    },
+    {
+     "rule": "fizz",
+     "declared": true,
+     "in": [
+      "vin"
+     ],
+     "k": 1
+    }
+   ],
+   "library": [
+    "dissolve",
+    "osmosis"
+   ],
+   "declared": [
+    "fizz"
+   ],
+   "idle": []
+  },
+  "inert": [],
+  "water": [],
+  "invented": {
+   "substances": [
+    "vinegar",
+    "acetate"
+   ],
+   "recipes": [],
+   "rules": [
+    "fizz"
+   ],
+   "substitutes": []
+  },
+  "verbs": {
+   "bore": 2,
+   "cut": 2,
+   "move": 8,
+   "read": 4,
+   "record": 4,
+   "scoop": 2,
+   "stir": 1,
+   "lapse": 3
+  },
+  "acts": 26,
+  "usd": null,
+  "ms": null,
+  "model": null
+ }
+}

@@ -12,5 +12,53 @@
  },
  "retried": false,
  "problems": [],
- "note": "edited by hand after generation: scoop, align, read and record replace the dip-and-move; a regression fixture for the measuring verbs"
+ "note": "edited by hand after generation: scoop, align, read and record replace the dip-and-move; a regression fixture for the measuring verbs",
+ "score": {
+  "validates": true,
+  "errors": 0,
+  "retried": false,
+  "warnings": {
+   "it follows \"…\" on the tooltip": 4
+  },
+  "runs": {
+   "replay": true
+  },
+  "rules": {
+   "fired": [
+    {
+     "rule": "catalase",
+     "declared": false,
+     "in": [
+      "rxn_tube"
+     ],
+     "k": 1
+    }
+   ],
+   "library": [
+    "catalase"
+   ],
+   "declared": [],
+   "idle": []
+  },
+  "inert": [],
+  "water": [],
+  "invented": {
+   "substances": [],
+   "recipes": [],
+   "rules": [],
+   "substitutes": []
+  },
+  "verbs": {
+   "pour": 1,
+   "scoop": 1,
+   "lapse": 1,
+   "align": 1,
+   "read": 1,
+   "record": 1
+  },
+  "acts": 6,
+  "usd": 0.027,
+  "ms": 18535,
+  "model": "gemini-3.8-flash"
+ }
 }

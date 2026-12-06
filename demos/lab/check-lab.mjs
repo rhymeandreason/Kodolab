@@ -757,6 +757,24 @@ ok(Object.keys(B.BEHAVIOURS).every((k) => typeof B[k] === 'function'), 'every de
     spec.rules.push({ id: 'never', when: ['vinegar', 'salt'], makes: 'acetate' });
     ok(says(run(spec, text), 'warn', /never runs: no container holds vinegar and salt/), 'validator: a declared rule that never runs on this bench');
   }
+  /* the request eval's score (gen/score.js): rules that ran, substances no rule read, water fallbacks */
+  {
+    const { score, warnClass } = await import(modURL('./gen/score.js'));
+    const spec = JSON.parse(src('./gen/salt-fizz/spec.json')), text = JSON.parse(src('./gen/salt-fizz/text.json'));
+    let s = score(spec, text, lib);
+    ok(s.runs.replay && s.validates === true, 'score: salt-fizz replays');
+    ok(['dissolve', 'osmosis'].every((r) => s.rules.library.includes(r)) && s.rules.declared.join() === 'fizz', `score: salt-fizz fires dissolve, osmosis and its declared fizz (${s.rules.library}; ${s.rules.declared})`);
+    ok(!s.inert.length && !s.water.length, `score: salt-fizz has nothing inert (${s.inert.map((x) => x.substance)})`);
+    spec.substances.push({ id: 'dye', name: 'food dye', phase: 'liquid', color: '#3050d0', density: 1 });
+    spec.props.push({ id: 'dyecup', prop: 'beaker50', contents: { dye: 20 } }, { id: 'iod', prop: 'lugol' });
+    spec.rules.push({ id: 'never', when: ['vinegar', 'salt'], makes: 'acetate' });
+    spec.steps.at(-1).acts.push({ id: 'pd', verb: 'pour', args: { obj: 'iod', into: 'dyecup', mL: 5 } });
+    s = score(spec, text, lib);
+    ok(s.inert.length === 1 && s.inert[0].substance === 'dye' && s.inert[0].declared && s.inert[0].in.join() === 'dyecup', `score: a declared dye no rule reads is inert (${JSON.stringify(s.inert)})`);
+    ok(s.water.length === 1 && s.water[0].prop === 'iod' && /lugol/i.test(s.water[0].name) && !s.water[0].said, `score: Lugol's poured with no substance is plain water (${JSON.stringify(s.water)})`);
+    ok(s.rules.idle.join() === 'never' && s.verbs.pour === 1 && s.verbs.scoop === 2, `score: an idle declared rule, acts by verb (${s.rules.idle}; ${JSON.stringify(s.verbs)})`);
+    ok(warnClass({ msg: "says \"to 3 g\", but the balance reads to 0.01 g: leave it out" }) === 'says "…", but the balance reads to N g' && warnClass({ msg: "names <b>cup2</b>, a prop id" }) === warnClass({ msg: "names <b>tubeA</b>, a prop id" }), 'score: a warning class drops numbers, quotes and ids');
+  }
 }
 
 console.log(fails ? `${fails} of ${n} failed` : `all ${n} passed`);

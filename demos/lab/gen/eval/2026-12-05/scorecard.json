@@ -1,0 +1,421 @@
+{
+ "run": "2026-12-05",
+ "at": "2026-12-06T00:31:56.230Z",
+ "totals": {
+  "requests": 3,
+  "failed": 0,
+  "usd": 0.1448,
+  "secs": 111,
+  "validates": 67,
+  "replays": 100,
+  "page": 67,
+  "anyRule": 67,
+  "libraryRule": 33,
+  "retried": 67
+ },
+ "gaps": {
+  "inert": [
+   {
+    "key": "aspirin-high",
+    "n": 1,
+    "labs": [
+     "carlos-aspirin-seeds"
+    ],
+    "declared": true
+   },
+   {
+    "key": "aspirin-low",
+    "n": 1,
+    "labs": [
+     "carlos-aspirin-seeds"
+    ],
+    "declared": true
+   },
+   {
+    "key": "aspirin-powder",
+    "n": 1,
+    "labs": [
+     "carlos-aspirin-seeds"
+    ],
+    "declared": true
+   }
+  ],
+  "water": [],
+  "substitutes": [
+   {
+    "key": "3 zip-top bags or shallow dishes",
+    "n": 1,
+    "labs": [
+     "carlos-aspirin-seeds"
+    ],
+    "used": "zip-top bags (bag)"
+   },
+   {
+    "key": "cups for solutions",
+    "n": 1,
+    "labs": [
+     "carlos-aspirin-seeds"
+    ],
+    "used": "beakers (beaker)"
+   },
+   {
+    "key": "dropper bottle of amylase",
+    "n": 1,
+    "labs": [
+     "fatima-amylase-saliva"
+    ],
+    "used": "50 mL beaker"
+   },
+   {
+    "key": "dropper bottle of water",
+    "n": 1,
+    "labs": [
+     "fatima-amylase-saliva"
+    ],
+    "used": "50 mL beaker"
+   },
+   {
+    "key": "radish seeds",
+    "n": 1,
+    "labs": [
+     "carlos-aspirin-seeds"
+    ],
+    "used": "pea seeds (pea)"
+   },
+   {
+    "key": "spoon and bowl for crushing",
+    "n": 1,
+    "labs": [
+     "carlos-aspirin-seeds"
+    ],
+    "used": "powder jar (jar) and scoop (scoop)"
+   },
+   {
+    "key": "spot plate",
+    "n": 1,
+    "labs": [
+     "fatima-amylase-saliva"
+    ],
+    "used": "microcentrifuge tubes in a rack"
+   }
+  ],
+  "warnings": [
+   {
+    "key": "names <b>…</b>, a prop id",
+    "n": 2,
+    "labs": [
+     "carlos-aspirin-seeds",
+     "edit-osmosis-gemini-felix-salt"
+    ],
+    "total": 7
+   },
+   {
+    "key": "says \"…\", but the balance reads to N g",
+    "n": 1,
+    "labs": [
+     "edit-osmosis-gemini-felix-salt"
+    ],
+    "total": 1
+   },
+   {
+    "key": "the lab waits, but no reaction rule runs anywhere on this bench",
+    "n": 1,
+    "labs": [
+     "carlos-aspirin-seeds"
+    ],
+    "total": 1
+   }
+  ],
+  "substances": [
+   {
+    "key": "amylase-sol",
+    "n": 1,
+    "labs": [
+     "fatima-amylase-saliva"
+    ]
+   },
+   {
+    "key": "aspirin-high",
+    "n": 1,
+    "labs": [
+     "carlos-aspirin-seeds"
+    ]
+   },
+   {
+    "key": "aspirin-low",
+    "n": 1,
+    "labs": [
+     "carlos-aspirin-seeds"
+    ]
+   },
+   {
+    "key": "aspirin-powder",
+    "n": 1,
+    "labs": [
+     "carlos-aspirin-seeds"
+    ]
+   },
+   {
+    "key": "digested-mix",
+    "n": 1,
+    "labs": [
+     "fatima-amylase-saliva"
+    ]
+   },
+   {
+    "key": "iodine-sol",
+    "n": 1,
+    "labs": [
+     "fatima-amylase-saliva"
+    ]
+   },
+   {
+    "key": "starch-iodine",
+    "n": 1,
+    "labs": [
+     "fatima-amylase-saliva"
+    ]
+   },
+   {
+    "key": "starch-sol",
+    "n": 1,
+    "labs": [
+     "fatima-amylase-saliva"
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "key": "digest",
+    "n": 1,
+    "labs": [
+     "fatima-amylase-saliva"
+    ]
+   },
+   {
+    "key": "iodine-negative",
+    "n": 1,
+    "labs": [
+     "fatima-amylase-saliva"
+    ]
+   },
+   {
+    "key": "iodine-positive",
+    "n": 1,
+    "labs": [
+     "fatima-amylase-saliva"
+    ]
+   }
+  ],
+  "fired": [
+   {
+    "key": "osmosis",
+    "n": 1,
+    "labs": [
+     "edit-osmosis-gemini-felix-salt"
+    ]
+   }
+  ]
+ },
+ "rows": [
+  {
+   "request": "carlos-aspirin-seeds",
+   "lab": "eval/2026-12-05/carlos-aspirin-seeds",
+   "bucket": "core",
+   "row": "Seed germination",
+   "failed": null,
+   "validates": true,
+   "errors": 0,
+   "retried": true,
+   "replay": true,
+   "threw": null,
+   "page": true,
+   "rules": [],
+   "idle": [],
+   "inert": [
+    {
+     "substance": "aspirin-powder",
+     "declared": true,
+     "in": [
+      "jarAspirin"
+     ]
+    },
+    {
+     "substance": "aspirin-low",
+     "declared": true,
+     "in": [
+      "beakerLow",
+      "bagLow"
+     ]
+    },
+    {
+     "substance": "aspirin-high",
+     "declared": true,
+     "in": [
+      "beakerHigh",
+      "bagHigh"
+     ]
+    }
+   ],
+   "water": [],
+   "substitutes": [
+    {
+     "asked": "3 zip-top bags or shallow dishes",
+     "used": "zip-top bags (bag)",
+     "why": "Zip-top bags support liquid contents and pouring directly into them"
+    },
+    {
+     "asked": "cups for solutions",
+     "used": "beakers (beaker)",
+     "why": "Beakers have spouts and can pour into target containers"
+    },
+    {
+     "asked": "radish seeds",
+     "used": "pea seeds (pea)",
+     "why": "Pea seeds represent germination model seeds in the catalog"
+    },
+    {
+     "asked": "spoon and bowl for crushing",
+     "used": "powder jar (jar) and scoop (scoop)",
+     "why": "Pre-crushed powdered reagent scooped with a calibrated lab scoop"
+    }
+   ],
+   "invented": {
+    "substances": [
+     "aspirin-powder",
+     "aspirin-low",
+     "aspirin-high"
+    ],
+    "rules": []
+   },
+   "warnings": {
+    "names <b>…</b>, a prop id": 6,
+    "the lab waits, but no reaction rule runs anywhere on this bench": 1
+   },
+   "verbs": {
+    "pour": 3,
+    "move": 3,
+    "lapse": 1
+   },
+   "usd": 0.0511,
+   "ms": 35302,
+   "outcomes": null
+  },
+  {
+   "request": "edit-osmosis-gemini-felix-salt",
+   "lab": "eval/2026-12-05/edit-osmosis-gemini-felix-salt",
+   "bucket": "edit",
+   "row": "osmosis-gemini",
+   "failed": null,
+   "validates": true,
+   "errors": 0,
+   "retried": false,
+   "replay": true,
+   "threw": null,
+   "page": true,
+   "rules": [
+    {
+     "rule": "osmosis",
+     "declared": false,
+     "k": 0.84
+    }
+   ],
+   "idle": [],
+   "inert": [],
+   "water": [],
+   "substitutes": [],
+   "invented": {
+    "substances": [],
+    "rules": []
+   },
+   "warnings": {
+    "names <b>…</b>, a prop id": 1,
+    "says \"…\", but the balance reads to N g": 1
+   },
+   "verbs": {
+    "bore": 3,
+    "align": 1,
+    "cut": 3,
+    "move": 15,
+    "read": 6,
+    "record": 6,
+    "lapse": 1
+   },
+   "usd": 0.0433,
+   "ms": 20494,
+   "outcomes": null
+  },
+  {
+   "request": "fatima-amylase-saliva",
+   "lab": "eval/2026-12-05/fatima-amylase-saliva",
+   "bucket": "variation",
+   "row": "Amylase and starch",
+   "failed": null,
+   "validates": false,
+   "errors": 5,
+   "retried": true,
+   "replay": true,
+   "threw": null,
+   "page": false,
+   "rules": [
+    {
+     "rule": "digest",
+     "declared": true,
+     "k": 1
+    },
+    {
+     "rule": "iodine-positive",
+     "declared": true,
+     "k": 1
+    },
+    {
+     "rule": "iodine-negative",
+     "declared": true,
+     "k": 1
+    }
+   ],
+   "idle": [],
+   "inert": [],
+   "water": [],
+   "substitutes": [
+    {
+     "asked": "spot plate",
+     "used": "microcentrifuge tubes in a rack",
+     "why": "spotplate cannot hold liquid or reactions in this simulation engine"
+    },
+    {
+     "asked": "dropper bottle of amylase",
+     "used": "50 mL beaker",
+     "why": "dropperbottle cannot hold initialized liquid contents"
+    },
+    {
+     "asked": "dropper bottle of water",
+     "used": "50 mL beaker",
+     "why": "dropperbottle cannot hold initialized liquid contents"
+    }
+   ],
+   "invented": {
+    "substances": [
+     "starch-sol",
+     "amylase-sol",
+     "iodine-sol",
+     "starch-iodine",
+     "digested-mix"
+    ],
+    "rules": [
+     "digest",
+     "iodine-positive",
+     "iodine-negative"
+    ]
+   },
+   "warnings": {},
+   "verbs": {
+    "pour": 11,
+    "lapse": 1
+   },
+   "usd": 0.0504,
+   "ms": 55087,
+   "outcomes": null
+  }
+ ]
+}

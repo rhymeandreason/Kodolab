@@ -1,0 +1,380 @@
+{
+ "theme": "teal",
+ "substances": [
+  {
+   "id": "starch-sol",
+   "name": "1% starch solution",
+   "phase": "liquid",
+   "color": "#f0f4f8",
+   "density": 1,
+   "tint": 0.15
+  },
+  {
+   "id": "amylase-sol",
+   "name": "1% amylase solution",
+   "phase": "liquid",
+   "color": "#fafafa",
+   "density": 1,
+   "tint": 0.05
+  },
+  {
+   "id": "iodine-sol",
+   "name": "Lugol's iodine solution",
+   "phase": "liquid",
+   "color": "#b85d19",
+   "density": 1.01,
+   "tint": 0.7
+  },
+  {
+   "id": "starch-iodine",
+   "name": "starch-iodine complex",
+   "phase": "liquid",
+   "color": "#121b38",
+   "density": 1.01,
+   "tint": 0.95
+  },
+  {
+   "id": "digested-mix",
+   "name": "digested starch mix (maltose)",
+   "phase": "liquid",
+   "color": "#f4f1ea",
+   "density": 1,
+   "tint": 0.1
+  }
+ ],
+ "rules": [
+  {
+   "id": "digest",
+   "when": [
+    "starch-sol",
+    "amylase-sol"
+   ],
+   "secs": 90,
+   "makes": "digested-mix",
+   "keeps": [
+    "amylase-sol"
+   ]
+  },
+  {
+   "id": "iodine-positive",
+   "when": [
+    "starch-sol",
+    "iodine-sol"
+   ],
+   "secs": 2,
+   "makes": "starch-iodine",
+   "shows": [
+    "colour"
+   ]
+  },
+  {
+   "id": "iodine-negative",
+   "when": [
+    "digested-mix",
+    "iodine-sol"
+   ],
+   "secs": 2,
+   "makes": "iodine-sol",
+   "shows": [
+    "colour"
+   ]
+  }
+ ],
+ "substitutes": [
+  {
+   "asked": "spot plate",
+   "used": "microcentrifuge tubes in a rack",
+   "why": "spotplate cannot hold liquid or reactions in this simulation engine"
+  },
+  {
+   "asked": "dropper bottle of amylase",
+   "used": "50 mL beaker",
+   "why": "dropperbottle cannot hold initialized liquid contents"
+  },
+  {
+   "asked": "dropper bottle of water",
+   "used": "50 mL beaker",
+   "why": "dropperbottle cannot hold initialized liquid contents"
+  }
+ ],
+ "props": [
+  {
+   "id": "rack",
+   "prop": "rack",
+   "at": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "starchBeaker",
+   "prop": "beaker50",
+   "at": [
+    -24,
+    0,
+    -8
+   ],
+   "contents": {
+    "starch-sol": 30
+   }
+  },
+  {
+   "id": "amylaseBeaker",
+   "prop": "beaker50",
+   "at": [
+    -14,
+    0,
+    -8
+   ],
+   "contents": {
+    "amylase-sol": 20
+   }
+  },
+  {
+   "id": "waterBeaker",
+   "prop": "beaker50",
+   "at": [
+    -4,
+    0,
+    -8
+   ],
+   "contents": {
+    "water": 20
+   }
+  },
+  {
+   "id": "iodineBottle",
+   "prop": "reagentbottle",
+   "at": [
+    18,
+    0,
+    -8
+   ],
+   "contents": {
+    "iodine-sol": 40
+   }
+  },
+  {
+   "id": "tubeReaction",
+   "prop": "tube",
+   "at": [
+    -10,
+    0,
+    10
+   ]
+  },
+  {
+   "id": "well0",
+   "prop": "microtube",
+   "at": [
+    -8,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "well1",
+   "prop": "microtube",
+   "at": [
+    -2,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "well2",
+   "prop": "microtube",
+   "at": [
+    4,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "controlTube",
+   "prop": "tube",
+   "at": [
+    10,
+    0,
+    10
+   ]
+  },
+  {
+   "id": "controlWell",
+   "prop": "microtube",
+   "at": [
+    10,
+    0,
+    0
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "id": "primeIodine",
+   "acts": [
+    {
+     "id": "pourIodine0",
+     "verb": "pour",
+     "args": {
+      "obj": "iodineBottle",
+      "into": "well0",
+      "mL": 0.5
+     }
+    },
+    {
+     "id": "pourIodine1",
+     "verb": "pour",
+     "args": {
+      "obj": "iodineBottle",
+      "into": "well1",
+      "mL": 0.5
+     }
+    },
+    {
+     "id": "pourIodine2",
+     "verb": "pour",
+     "args": {
+      "obj": "iodineBottle",
+      "into": "well2",
+      "mL": 0.5
+     }
+    },
+    {
+     "id": "pourIodineCtrl",
+     "verb": "pour",
+     "args": {
+      "obj": "iodineBottle",
+      "into": "controlWell",
+      "mL": 0.5
+     }
+    }
+   ]
+  },
+  {
+   "id": "prepStarch",
+   "acts": [
+    {
+     "id": "pourStarchRxn",
+     "verb": "pour",
+     "args": {
+      "obj": "starchBeaker",
+      "into": "tubeReaction",
+      "mL": 5
+     }
+    }
+   ]
+  },
+  {
+   "id": "startAmylase",
+   "acts": [
+    {
+     "id": "addAmylase",
+     "verb": "pour",
+     "args": {
+      "obj": "amylaseBeaker",
+      "into": "tubeReaction",
+      "mL": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "sampleInitial",
+   "acts": [
+    {
+     "id": "takeSample0",
+     "verb": "pour",
+     "args": {
+      "obj": "tubeReaction",
+      "into": "well0",
+      "mL": 0.2
+     }
+    }
+   ]
+  },
+  {
+   "id": "waitDigestion",
+   "acts": [
+    {
+     "id": "digestionWait",
+     "verb": "lapse",
+     "args": {
+      "obj": "tubeReaction"
+     }
+    }
+   ]
+  },
+  {
+   "id": "sampleFinal",
+   "acts": [
+    {
+     "id": "takeSample2",
+     "verb": "pour",
+     "args": {
+      "obj": "tubeReaction",
+      "into": "well2",
+      "mL": 0.2
+     }
+    }
+   ]
+  },
+  {
+   "id": "runControl",
+   "acts": [
+    {
+     "id": "fillCtrlStarch",
+     "verb": "pour",
+     "args": {
+      "obj": "starchBeaker",
+      "into": "controlTube",
+      "mL": 5
+     }
+    },
+    {
+     "id": "fillCtrlWater",
+     "verb": "pour",
+     "args": {
+      "obj": "waterBeaker",
+      "into": "controlTube",
+      "mL": 1
+     }
+    },
+    {
+     "id": "sampleCtrl",
+     "verb": "pour",
+     "args": {
+      "obj": "controlTube",
+      "into": "controlWell",
+      "mL": 0.2
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "setup",
+   "steps": [
+    "primeIodine",
+    "prepStarch"
+   ]
+  },
+  {
+   "key": "reaction",
+   "steps": [
+    "startAmylase",
+    "sampleInitial",
+    "waitDigestion",
+    "sampleFinal"
+   ]
+  },
+  {
+   "key": "control",
+   "steps": [
+    "runControl"
+   ]
+  }
+ ]
+}

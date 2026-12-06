@@ -1,0 +1,162 @@
+{
+ "title": "Starch Digestion by Amylase",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "How fast does amylase <em>break down</em> starch?",
+  "body": "Follow starch digestion by monitoring iodine indicator color changes over time. Compare active enzyme breakdown directly against an uncatalyzed water control."
+ },
+ "phases": {
+  "setup": {
+   "title": "Reagent Setup",
+   "desc": "Prepare indicator wells and reaction tubes"
+  },
+  "reaction": {
+   "title": "Enzymatic Digestion",
+   "desc": "Add amylase and test for starch across time"
+  },
+  "control": {
+   "title": "Negative Control",
+   "desc": "Test starch with water in place of enzyme"
+  }
+ },
+ "steps": {
+  "primeIodine": {
+   "title": "Distribute Iodine Indicator",
+   "short": "Indicator",
+   "action": "pour iodine into testing tubes",
+   "hint": "Click the <b>iodine bottle</b> to fill each indicator tube.",
+   "detail": "Dispense 0.5 mL of Lugol's iodine into each test well.",
+   "captions": {
+    "pourIodine0": "Dispense 0.5 mL of Lugol's iodine into each indicator tube"
+   }
+  },
+  "prepStarch": {
+   "title": "Measure Starch Solution",
+   "short": "Starch",
+   "action": "pour starch into reaction tube",
+   "hint": "Click the <b>starch beaker</b> to add starch solution to the reaction tube.",
+   "detail": "Pour 5 mL of 1% starch solution into the reaction tube.",
+   "captions": {
+    "pourStarchRxn": "Add 5 mL of 1% starch solution to the reaction tube"
+   }
+  },
+  "startAmylase": {
+   "title": "Add Amylase Enzyme",
+   "short": "Amylase",
+   "action": "pour amylase into reaction tube",
+   "hint": "Click the <b>amylase beaker</b> to start the digestion reaction.",
+   "detail": "Add 1 mL of 1% amylase solution into the starch tube to initiate digestion.",
+   "captions": {
+    "addAmylase": "Pour 1 mL of amylase solution into the reaction tube"
+   }
+  },
+  "sampleInitial": {
+   "title": "Test Time Zero (t = 0)",
+   "short": "Test t=0",
+   "action": "sample mixture into the first tube",
+   "hint": "Click the <b>reaction tube</b> to transfer an immediate sample to well 0.",
+   "detail": "Transfer a drop (0.2 mL) immediately into the first iodine tube to check initial starch presence.",
+   "captions": {
+    "takeSample0": "Transfer a 0.2 mL sample to the first iodine tube; observe dark blue-black complex"
+   }
+  },
+  "waitDigestion": {
+   "title": "Allow Digestion",
+   "short": "Wait",
+   "action": "incubate mixture",
+   "hint": "Click the <b>bench timer</b> to wait while amylase hydrolyzes the starch.",
+   "detail": "Allow amylase to cleave alpha-1,4-glycosidic bonds in the starch chains.",
+   "captions": {
+    "digestionWait": "Wait as amylase digests starch chains into maltose and smaller oligosaccharides"
+   }
+  },
+  "sampleFinal": {
+   "title": "Test Digested Mixture",
+   "short": "Test t=end",
+   "action": "sample digested mixture into final tube",
+   "hint": "Click the <b>reaction tube</b> to test the mixture after incubation.",
+   "detail": "Transfer a 0.2 mL sample to the next iodine tube to see if starch remains.",
+   "captions": {
+    "takeSample2": "Transfer a 0.2 mL sample to the iodine tube; note that iodine remains yellow-brown"
+   }
+  },
+  "runControl": {
+   "title": "Run Water Control",
+   "short": "Control",
+   "action": "prepare and test control mixture",
+   "hint": "Click the <b>starch beaker</b> to assemble the uncatalyzed water control.",
+   "detail": "Mix 5 mL starch with 1 mL water and sample into iodine to verify starch stability without enzyme.",
+   "captions": {
+    "fillCtrlStarch": "Prepare the control tube with 5 mL starch and 1 mL water, then sample into iodine"
+   }
+  }
+ },
+ "objects": {
+  "iodineBottle": {
+   "name": "Lugol's Iodine",
+   "short": "Iodine",
+   "desc": "Iodine reagent that forms a dark blue-black helical complex with intact starch."
+  },
+  "starchBeaker": {
+   "name": "1% Starch Solution",
+   "short": "Starch",
+   "desc": "Polysaccharide substrate for amylase digestion."
+  },
+  "amylaseBeaker": {
+   "name": "1% Amylase Solution",
+   "short": "Amylase",
+   "desc": "Digestive enzyme that hydrolyzes internal alpha-1,4 glycosidic bonds in starch."
+  },
+  "waterBeaker": {
+   "name": "Distilled Water",
+   "short": "Water",
+   "desc": "Negative control liquid lacking enzymatic activity."
+  },
+  "tubeReaction": {
+   "name": "Reaction Tube",
+   "short": "Reaction",
+   "desc": "Test tube containing the starch and amylase mixture."
+  },
+  "controlTube": {
+   "name": "Control Tube",
+   "short": "Control",
+   "desc": "Test tube containing starch and distilled water."
+  },
+  "well0": {
+   "name": "Well 0 (t = 0)",
+   "short": "Well 0",
+   "desc": "First indicator tube tested immediately after mixing."
+  },
+  "well1": {
+   "name": "Well 1 (t = 45s)",
+   "short": "Well 1",
+   "desc": "Indicator tube for intermediate digestion stage."
+  },
+  "well2": {
+   "name": "Well 2 (Complete)",
+   "short": "Well 2",
+   "desc": "Indicator tube tested after complete enzymatic digestion."
+  },
+  "controlWell": {
+   "name": "Control Well",
+   "short": "Ctrl Well",
+   "desc": "Indicator tube tested with the water-starch control mixture."
+  }
+ },
+ "why": [
+  {
+   "lab": "Lugol's iodine (triiodide) slips into the helical coils of amylose to produce an intense blue-black colour."
+  },
+  {
+   "lab": "Amylase breaks long amylose and amylopectin polymers into short maltose units, destroying the helical structure required for the blue-black complex."
+  },
+  {
+   "lab": "Without amylase, starch remains intact in water and continues to turn iodine dark blue-black, proving spontaneous breakdown does not account for the result."
+  }
+ ],
+ "complete": {
+  "hint": "<b>Done.</b> Amylase digestion of starch is complete.",
+  "caption": "Starch was fully digested by amylase, while remaining intact in the control.",
+  "toast": "Experiment finished successfully!"
+ }
+}

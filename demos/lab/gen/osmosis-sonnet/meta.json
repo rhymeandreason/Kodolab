@@ -6,5 +6,56 @@
  "usage": null,
  "retried": false,
  "first": null,
- "problems": []
+ "problems": [],
+ "score": {
+  "validates": true,
+  "errors": 0,
+  "retried": false,
+  "warnings": {},
+  "runs": {
+   "replay": true
+  },
+  "rules": {
+   "fired": [
+    {
+     "rule": "osmosis",
+     "declared": false,
+     "in": [
+      "b0",
+      "b1",
+      "b2",
+      "b3",
+      "b4",
+      "b5"
+     ],
+     "k": 1
+    }
+   ],
+   "library": [
+    "osmosis"
+   ],
+   "declared": [],
+   "idle": []
+  },
+  "inert": [],
+  "water": [],
+  "invented": {
+   "substances": [],
+   "recipes": [],
+   "rules": [],
+   "substitutes": []
+  },
+  "verbs": {
+   "bore": 6,
+   "cut": 6,
+   "move": 36,
+   "read": 12,
+   "record": 12,
+   "lapse": 6
+  },
+  "acts": 78,
+  "usd": null,
+  "ms": 9,
+  "model": "file"
+ }
 }

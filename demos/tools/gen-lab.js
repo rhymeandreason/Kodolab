@@ -16,9 +16,9 @@
  *  tools/check-lab-spec.js (structure against lab/gen/library.json) and, on
  *  any error, asked for once more with the problems quoted. Then it is
  *  installed as lab/gen/<slug>/spec.json, text.json and meta.json (the
- *  request, the model, the bill, the substances and rules it invented and what it substituted),
- *  whatever is left wrong, and the exit code
- *  says whether errors remain.
+ *  request, the model, the bill, the substances and rules it invented and what it substituted,
+ *  and the eval's score from lab/gen/score.js), whatever is left wrong, and the exit code
+ *  says whether errors remain. A name may hold slashes (eval/<run>/<request>: tools/eval-labs.js).
  *
  *  --from-file installs a reply written elsewhere (an agent writing the JSON
  *  by hand) through the same checks and the same install, so a hand-written
@@ -62,7 +62,7 @@ const RUN      = flag('--run', false);
 const PORT     = Number(flag('--port', true) || 8817);
 const THINK    = flag('--think', false) ? 'default' : 'low';   // the model's own thinking, or low (the default: one turn under a minute)
 const [request] = args;
-if (!NAME || !/^[a-z0-9][a-z0-9-]*$/.test(NAME) || (!request && !FROM)) {
+if (!NAME || !/^[a-z0-9][a-z0-9-]*(\/[a-z0-9][a-z0-9-]*)*$/.test(NAME) || (!request && !FROM)) {
   console.error('usage: gen-lab.js "request" --name <slug> [--provider gemini|anthropic] [--model m] [--run --port N]\n       gen-lab.js --from-file <reply.json> --name <slug> [--run --port N]');
   process.exit(2);
 }
@@ -142,15 +142,17 @@ function install(r, meta) {
   const ms = Date.now() - t0;
   const errs = errorsOf(problems);
   const u = usage || {};
-  const invented = reply.spec ? await check.inventions(reply.spec) : { substances: [], rules: [], substitutes: [] };   // student-defined or swapped: what the library should learn next
-  const out = install(reply, { request: request || null, edit: EDIT || undefined, from: FROM || null, model: served, ms, usage, retried, first, problems, invented });
-  let run;
-  if (RUN) { const r = await check.run(NAME, { port: PORT }); run = { errors: r.errors, step: `${r.step} of ${r.steps}`, rules: r.rules, warnings: r.warnings }; }
+  const invented = reply.spec ? await check.inventions(reply.spec) : { substances: [], recipes: [], rules: [], substitutes: [] };   // student-defined, prepped or swapped: what the library should learn next
+  const meta = { request: request || null, edit: EDIT || undefined, from: FROM || null, model: served, ms, usage, retried, first, problems, invented };
+  const out = install(reply, meta);
+  let run, page = null;
+  if (RUN) { page = await check.run(NAME, { port: PORT }); run = { errors: page.errors, step: `${page.step} of ${page.steps}`, rules: page.rules, warnings: page.warnings }; }
+  install(reply, { ...meta, score: await check.score(reply.spec, reply.text, { problems, retried, usage, ms, model: served, page }) });
   for (const x of problems) console.error(check.fmt(x));
   console.log(JSON.stringify({
     model: served, ms, input: u.input || 0, cached: u.cached || 0, written: u.written || 0, output: u.output || 0,
     usd: u.usd == null ? undefined : Number(u.usd.toFixed(4)), retried: retried || undefined,
-    errors: errs.length, warnings: problems.length - errs.length, invented: invented.substances.length + invented.rules.length + invented.substitutes.length ? invented : undefined, run, title: reply.title, out,
+    errors: errs.length, warnings: problems.length - errs.length, invented: invented.substances.length + invented.recipes.length + invented.rules.length + invented.substitutes.length ? invented : undefined, run, title: reply.title, out,
     page: `/demos/lab/gen/run.html?lab=${NAME}`,
   }));
   if (errs.length || (run && run.errors.length)) process.exit(1);

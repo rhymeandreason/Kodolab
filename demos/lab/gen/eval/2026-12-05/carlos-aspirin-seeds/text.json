@@ -1,0 +1,162 @@
+{
+ "title": "Aspirin and Seed Germination",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "Does aspirin affect seed <em>germination</em>?",
+  "body": "Test whether varying concentrations of acetylsalicylic acid alter the rate at which seeds break dormancy. You will treat seeds with plain water, low-dose, and high-dose solutions to observe germination progress."
+ },
+ "phases": {
+  "prep": {
+   "title": "Moistening Germination Chambers",
+   "desc": "Add treatment solutions to each zip-top bag."
+  },
+  "planting": {
+   "title": "Placing Seeds",
+   "desc": "Transfer seeds into each treatment chamber."
+  },
+  "observation": {
+   "title": "Incubation and Germination",
+   "desc": "Monitor seeds over seven days."
+  }
+ },
+ "steps": {
+  "moistenControl": {
+   "title": "Add Water to Control Bag",
+   "short": "Water",
+   "action": "pour 20 mL water into the control bag",
+   "hint": "Click the <b>beakerWater</b> to moisten the control bag.",
+   "detail": "Pour 20 mL of plain distilled water into the control zip-top bag.",
+   "captions": {
+    "pourWaterAct": "Gently pour 20 mL of plain water into the control bag."
+   }
+  },
+  "moistenLow": {
+   "title": "Add Low-Dose Aspirin",
+   "short": "Low-Dose",
+   "action": "pour 20 mL low-dose solution into bag",
+   "hint": "Click the <b>beakerLow</b> to moisten the low-dose treatment bag.",
+   "detail": "Pour 20 mL of low-dose aspirin solution into the second zip-top bag.",
+   "captions": {
+    "pourLowAct": "Slowly pour 20 mL of low-dose aspirin solution into the second bag."
+   }
+  },
+  "moistenHigh": {
+   "title": "Add High-Dose Aspirin",
+   "short": "High-Dose",
+   "action": "pour 20 mL high-dose solution into bag",
+   "hint": "Click the <b>beakerHigh</b> to moisten the high-dose treatment bag.",
+   "detail": "Pour 20 mL of high-dose aspirin solution into the third zip-top bag.",
+   "captions": {
+    "pourHighAct": "Pour 20 mL of high-dose aspirin solution into the third bag."
+   }
+  },
+  "placeSeedsControl": {
+   "title": "Place Control Seeds",
+   "short": "Seeds (Control)",
+   "action": "transfer seeds to control bag",
+   "hint": "Click the <b>seedControl</b> to place it into the control bag.",
+   "detail": "Place the seeds inside the moist control chamber.",
+   "captions": {
+    "moveSeedControlAct": "Transfer the seeds into the control bag."
+   }
+  },
+  "placeSeedsLow": {
+   "title": "Place Low-Dose Seeds",
+   "short": "Seeds (Low)",
+   "action": "transfer seeds to low-dose bag",
+   "hint": "Click the <b>seedLow</b> to place it into the low-dose bag.",
+   "detail": "Place the seeds inside the low-dose aspirin chamber.",
+   "captions": {
+    "moveSeedLowAct": "Transfer the seeds into the low-dose bag."
+   }
+  },
+  "placeSeedsHigh": {
+   "title": "Place High-Dose Seeds",
+   "short": "Seeds (High)",
+   "action": "transfer seeds to high-dose bag",
+   "hint": "Click the <b>seedHigh</b> to place it into the high-dose bag.",
+   "detail": "Place the seeds inside the high-dose aspirin chamber.",
+   "captions": {
+    "moveSeedHighAct": "Transfer the seeds into the high-dose bag."
+   }
+  },
+  "incubateSeeds": {
+   "title": "Incubate for 7 Days",
+   "short": "Incubate",
+   "action": "observe germination across 7 days",
+   "hint": "Click the <b>calendar</b> to advance the 7-day incubation period.",
+   "detail": "Keep all chambers in a warm area and monitor germination daily over a 7-day period.",
+   "captions": {
+    "waitGermination": "Incubate chambers in warm, indirect light for 7 days."
+   }
+  }
+ },
+ "objects": {
+  "beakerWater": {
+   "name": "Water Beaker",
+   "short": "Water",
+   "desc": "Beaker containing plain distilled water."
+  },
+  "beakerLow": {
+   "name": "Low-Dose Aspirin Beaker",
+   "short": "Low Aspirin",
+   "desc": "Beaker containing 250 mL of low-dose aspirin solution."
+  },
+  "beakerHigh": {
+   "name": "High-Dose Aspirin Beaker",
+   "short": "High Aspirin",
+   "desc": "Beaker containing 250 mL of high-dose aspirin solution."
+  },
+  "bagControl": {
+   "name": "Control Bag",
+   "short": "Control",
+   "desc": "Zip-top bag serving as the moist germination chamber for control seeds."
+  },
+  "bagLow": {
+   "name": "Low-Dose Bag",
+   "short": "Low Bag",
+   "desc": "Zip-top bag serving as the moist germination chamber for low-dose aspirin."
+  },
+  "bagHigh": {
+   "name": "High-Dose Bag",
+   "short": "High Bag",
+   "desc": "Zip-top bag serving as the moist germination chamber for high-dose aspirin."
+  },
+  "seedControl": {
+   "name": "Control Seed",
+   "short": "Control Seed",
+   "desc": "Seed destined for the plain water control condition."
+  },
+  "seedLow": {
+   "name": "Low-Dose Seed",
+   "short": "Low Seed",
+   "desc": "Seed destined for the low-dose aspirin condition."
+  },
+  "seedHigh": {
+   "name": "High-Dose Seed",
+   "short": "High Seed",
+   "desc": "Seed destined for the high-dose aspirin condition."
+  },
+  "calendar": {
+   "name": "Day Calendar",
+   "short": "Calendar",
+   "desc": "Desk calendar tracking elapsed days of incubation."
+  }
+ },
+ "why": [
+  {
+   "lab": "Each chamber must receive a consistent volume of liquid to maintain identical moisture conditions without flooding."
+  },
+  {
+   "lab": "Placing seeds directly in contact with the damp inner surface ensures uniform uptake of the dissolved treatment."
+  },
+  {
+   "lab": "Salicylic acid and its derivatives act as plant signaling molecules that modulate stress responses, which can delay or alter germination rates."
+  }
+ ],
+ "complete": {
+  "hint": "<b>Done.</b> Germination counts across all treatment groups have been observed.",
+  "caption": "Incubation complete: analyze germination rates across treatments.",
+  "toast": "Experiment finished"
+ }
+}

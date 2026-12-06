@@ -1,0 +1,656 @@
+{
+ "run": "fixtures",
+ "at": "2026-12-06T00:31:55.918Z",
+ "totals": {
+  "requests": 9,
+  "failed": 0,
+  "usd": 0.2003,
+  "secs": 158,
+  "validates": 100,
+  "replays": 100,
+  "page": null,
+  "anyRule": 89,
+  "libraryRule": 89,
+  "retried": 0
+ },
+ "gaps": {
+  "inert": [
+   {
+    "key": "baking-soda",
+    "n": 1,
+    "labs": [
+     "strawberry"
+    ],
+    "declared": false
+   }
+  ],
+  "water": [],
+  "substitutes": [
+   {
+    "key": "apple corer",
+    "n": 1,
+    "labs": [
+     "potato-student-gemini"
+    ],
+    "used": "cork borer"
+   },
+   {
+    "key": "peel the potato",
+    "n": 1,
+    "labs": [
+     "potato-student-gemini"
+    ],
+    "used": "(left out)"
+   }
+  ],
+  "warnings": [
+   {
+    "key": "scoops N g straight into <id> with a balance on the bench",
+    "n": 3,
+    "labs": [
+     "potato-simple-gemini",
+     "potato-student-edit-scoop",
+     "salt-fizz"
+    ],
+    "total": 7
+   },
+   {
+    "key": "it follows \"…\" on the tooltip",
+    "n": 2,
+    "labs": [
+     "catalase-yeast",
+     "osmosis-gemini"
+    ],
+    "total": 15
+   },
+   {
+    "key": "a bare jar holds baking-soda",
+    "n": 1,
+    "labs": [
+     "strawberry"
+    ],
+    "total": 1
+   },
+   {
+    "key": "mentions temperature, but temperature changes nothing on this bench yet",
+    "n": 1,
+    "labs": [
+     "strawberry"
+    ],
+    "total": 1
+   },
+   {
+    "key": "N g of salt is N trips of <id>",
+    "n": 1,
+    "labs": [
+     "potato-student-edit-scoop"
+    ],
+    "total": 1
+   },
+   {
+    "key": "names <b>…</b>, a prop id",
+    "n": 1,
+    "labs": [
+     "osmosis-gemini"
+    ],
+    "total": 1
+   },
+   {
+    "key": "says \"…\", but the balance reads to N g",
+    "n": 1,
+    "labs": [
+     "osmosis-gemini"
+    ],
+    "total": 1
+   },
+   {
+    "key": "says N minutes, but mixWait stands for N s, wait stands for N s",
+    "n": 1,
+    "labs": [
+     "strawberry"
+    ],
+    "total": 1
+   },
+   {
+    "key": "the lab waits, but no reaction rule runs anywhere on this bench",
+    "n": 1,
+    "labs": [
+     "days-demo"
+    ],
+    "total": 1
+   }
+  ],
+  "substances": [
+   {
+    "key": "acetate",
+    "n": 1,
+    "labs": [
+     "salt-fizz"
+    ]
+   },
+   {
+    "key": "vinegar",
+    "n": 1,
+    "labs": [
+     "salt-fizz"
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "key": "fizz",
+    "n": 1,
+    "labs": [
+     "salt-fizz"
+    ]
+   }
+  ],
+  "fired": [
+   {
+    "key": "osmosis",
+    "n": 6,
+    "labs": [
+     "osmosis-gemini",
+     "osmosis-sonnet",
+     "potato-simple-gemini",
+     "potato-student-edit-scoop",
+     "potato-student-gemini",
+     "salt-fizz"
+    ]
+   },
+   {
+    "key": "dissolve",
+    "n": 4,
+    "labs": [
+     "potato-simple-gemini",
+     "potato-student-edit-scoop",
+     "potato-student-gemini",
+     "salt-fizz"
+    ]
+   },
+   {
+    "key": "catalase",
+    "n": 1,
+    "labs": [
+     "catalase-yeast"
+    ]
+   },
+   {
+    "key": "lather",
+    "n": 1,
+    "labs": [
+     "strawberry"
+    ]
+   },
+   {
+    "key": "lysis",
+    "n": 1,
+    "labs": [
+     "strawberry"
+    ]
+   },
+   {
+    "key": "mash",
+    "n": 1,
+    "labs": [
+     "strawberry"
+    ]
+   },
+   {
+    "key": "precipitate",
+    "n": 1,
+    "labs": [
+     "strawberry"
+    ]
+   }
+  ]
+ },
+ "rows": [
+  {
+   "request": "catalase-yeast",
+   "lab": "catalase-yeast",
+   "bucket": "-",
+   "row": "-",
+   "failed": null,
+   "validates": true,
+   "errors": 0,
+   "retried": false,
+   "replay": true,
+   "threw": null,
+   "page": null,
+   "rules": [
+    {
+     "rule": "catalase",
+     "declared": false,
+     "k": 1
+    }
+   ],
+   "idle": [],
+   "inert": [],
+   "water": [],
+   "substitutes": [],
+   "invented": {
+    "substances": [],
+    "rules": []
+   },
+   "warnings": {
+    "it follows \"…\" on the tooltip": 4
+   },
+   "verbs": {
+    "pour": 1,
+    "scoop": 1,
+    "lapse": 1,
+    "align": 1,
+    "read": 1,
+    "record": 1
+   },
+   "usd": 0.027,
+   "ms": 18535,
+   "outcomes": null
+  },
+  {
+   "request": "days-demo",
+   "lab": "days-demo",
+   "bucket": "-",
+   "row": "-",
+   "failed": null,
+   "validates": true,
+   "errors": 0,
+   "retried": false,
+   "replay": true,
+   "threw": null,
+   "page": null,
+   "rules": [],
+   "idle": [],
+   "inert": [],
+   "water": [],
+   "substitutes": [],
+   "invented": {
+    "substances": [],
+    "rules": []
+   },
+   "warnings": {
+    "the lab waits, but no reaction rule runs anywhere on this bench": 1
+   },
+   "verbs": {
+    "pour": 1,
+    "lapse": 2,
+    "lid": 1
+   },
+   "usd": null,
+   "ms": 0,
+   "outcomes": null
+  },
+  {
+   "request": "osmosis-gemini",
+   "lab": "osmosis-gemini",
+   "bucket": "-",
+   "row": "-",
+   "failed": null,
+   "validates": true,
+   "errors": 0,
+   "retried": false,
+   "replay": true,
+   "threw": null,
+   "page": null,
+   "rules": [
+    {
+     "rule": "osmosis",
+     "declared": false,
+     "k": 0.84
+    }
+   ],
+   "idle": [],
+   "inert": [],
+   "water": [],
+   "substitutes": [],
+   "invented": {
+    "substances": [],
+    "rules": []
+   },
+   "warnings": {
+    "it follows \"…\" on the tooltip": 11,
+    "names <b>…</b>, a prop id": 1,
+    "says \"…\", but the balance reads to N g": 1
+   },
+   "verbs": {
+    "bore": 3,
+    "align": 1,
+    "cut": 3,
+    "move": 15,
+    "read": 6,
+    "record": 6,
+    "lapse": 1
+   },
+   "usd": 0.0392,
+   "ms": 32416,
+   "outcomes": null
+  },
+  {
+   "request": "osmosis-sonnet",
+   "lab": "osmosis-sonnet",
+   "bucket": "-",
+   "row": "-",
+   "failed": null,
+   "validates": true,
+   "errors": 0,
+   "retried": false,
+   "replay": true,
+   "threw": null,
+   "page": null,
+   "rules": [
+    {
+     "rule": "osmosis",
+     "declared": false,
+     "k": 1
+    }
+   ],
+   "idle": [],
+   "inert": [],
+   "water": [],
+   "substitutes": [],
+   "invented": {
+    "substances": [],
+    "rules": []
+   },
+   "warnings": {},
+   "verbs": {
+    "bore": 6,
+    "cut": 6,
+    "move": 36,
+    "read": 12,
+    "record": 12,
+    "lapse": 6
+   },
+   "usd": null,
+   "ms": 9,
+   "outcomes": null
+  },
+  {
+   "request": "potato-simple-gemini",
+   "lab": "potato-simple-gemini",
+   "bucket": "core",
+   "row": "Potato cores",
+   "failed": null,
+   "validates": true,
+   "errors": 0,
+   "retried": false,
+   "replay": true,
+   "threw": null,
+   "page": null,
+   "rules": [
+    {
+     "rule": "dissolve",
+     "declared": false,
+     "k": 1
+    },
+    {
+     "rule": "osmosis",
+     "declared": false,
+     "k": 0.59
+    }
+   ],
+   "idle": [],
+   "inert": [],
+   "water": [],
+   "substitutes": [],
+   "invented": {
+    "substances": [],
+    "rules": []
+   },
+   "warnings": {
+    "scoops N g straight into <id> with a balance on the bench": 2
+   },
+   "verbs": {
+    "bore": 3,
+    "cut": 3,
+    "pour": 3,
+    "scoop": 2,
+    "stir": 2,
+    "move": 12,
+    "read": 6,
+    "record": 6,
+    "lapse": 1
+   },
+   "usd": 0.0427,
+   "ms": 35466,
+   "outcomes": null
+  },
+  {
+   "request": "potato-student-edit-scoop",
+   "lab": "potato-student-edit-scoop",
+   "bucket": "core",
+   "row": "Potato cores",
+   "failed": null,
+   "validates": true,
+   "errors": 0,
+   "retried": false,
+   "replay": true,
+   "threw": null,
+   "page": null,
+   "rules": [
+    {
+     "rule": "dissolve",
+     "declared": false,
+     "k": 1
+    },
+    {
+     "rule": "osmosis",
+     "declared": false,
+     "k": 0.74
+    }
+   ],
+   "idle": [],
+   "inert": [],
+   "water": [],
+   "substitutes": [],
+   "invented": {
+    "substances": [],
+    "rules": []
+   },
+   "warnings": {
+    "scoops N g straight into <id> with a balance on the bench": 3,
+    "N g of salt is N trips of <id>": 1
+   },
+   "verbs": {
+    "pour": 4,
+    "scoop": 3,
+    "stir": 3,
+    "bore": 4,
+    "cut": 4,
+    "move": 18,
+    "read": 8,
+    "record": 8,
+    "lapse": 1
+   },
+   "usd": 0.0485,
+   "ms": 36042,
+   "outcomes": null
+  },
+  {
+   "request": "potato-student-gemini",
+   "lab": "potato-student-gemini",
+   "bucket": "core",
+   "row": "Potato cores",
+   "failed": null,
+   "validates": true,
+   "errors": 0,
+   "retried": false,
+   "replay": true,
+   "threw": null,
+   "page": null,
+   "rules": [
+    {
+     "rule": "dissolve",
+     "declared": false,
+     "k": 1
+    },
+    {
+     "rule": "osmosis",
+     "declared": false,
+     "k": 0.74
+    }
+   ],
+   "idle": [],
+   "inert": [],
+   "water": [],
+   "substitutes": [
+    {
+     "asked": "apple corer",
+     "used": "cork borer",
+     "why": "no apple corer in the library; a cork borer cuts the same cylinder"
+    },
+    {
+     "asked": "peel the potato",
+     "why": "no peeler or paring knife in the library"
+    }
+   ],
+   "invented": {
+    "substances": [],
+    "rules": []
+   },
+   "warnings": {},
+   "verbs": {
+    "pour": 4,
+    "weigh": 3,
+    "stir": 3,
+    "bore": 4,
+    "cut": 4,
+    "move": 18,
+    "read": 8,
+    "record": 8,
+    "lapse": 1
+   },
+   "usd": 0.0429,
+   "ms": 35587,
+   "outcomes": null
+  },
+  {
+   "request": "salt-fizz",
+   "lab": "salt-fizz",
+   "bucket": "-",
+   "row": "-",
+   "failed": null,
+   "validates": true,
+   "errors": 0,
+   "retried": false,
+   "replay": true,
+   "threw": null,
+   "page": null,
+   "rules": [
+    {
+     "rule": "dissolve",
+     "declared": false,
+     "k": 1
+    },
+    {
+     "rule": "osmosis",
+     "declared": false,
+     "k": 1
+    },
+    {
+     "rule": "fizz",
+     "declared": true,
+     "k": 1
+    }
+   ],
+   "idle": [],
+   "inert": [],
+   "water": [],
+   "substitutes": [],
+   "invented": {
+    "substances": [
+     "vinegar",
+     "acetate"
+    ],
+    "rules": [
+     "fizz"
+    ]
+   },
+   "warnings": {
+    "scoops N g straight into <id> with a balance on the bench": 2
+   },
+   "verbs": {
+    "bore": 2,
+    "cut": 2,
+    "move": 8,
+    "read": 4,
+    "record": 4,
+    "scoop": 2,
+    "stir": 1,
+    "lapse": 3
+   },
+   "usd": null,
+   "ms": null,
+   "outcomes": null
+  },
+  {
+   "request": "strawberry",
+   "lab": "strawberry",
+   "bucket": "-",
+   "row": "-",
+   "failed": null,
+   "validates": true,
+   "errors": 0,
+   "retried": false,
+   "replay": true,
+   "threw": null,
+   "page": null,
+   "rules": [
+    {
+     "rule": "mash",
+     "declared": false,
+     "k": 1
+    },
+    {
+     "rule": "lysis",
+     "declared": false,
+     "k": 1
+    },
+    {
+     "rule": "precipitate",
+     "declared": false,
+     "k": 1
+    },
+    {
+     "rule": "lather",
+     "declared": false,
+     "k": 1
+    }
+   ],
+   "idle": [],
+   "inert": [
+    {
+     "substance": "baking-soda",
+     "declared": false,
+     "in": [
+      "salt"
+     ]
+    }
+   ],
+   "water": [],
+   "substitutes": [],
+   "invented": {
+    "substances": [],
+    "rules": []
+   },
+   "warnings": {
+    "a bare jar holds baking-soda": 1,
+    "says N minutes, but mixWait stands for N s, wait stands for N s": 1,
+    "mentions temperature, but temperature changes nothing on this bench yet": 1
+   },
+   "verbs": {
+    "move": 6,
+    "play": 3,
+    "pour": 3,
+    "lapse": 2,
+    "transfer": 1,
+    "attach": 1,
+    "spin": 1
+   },
+   "usd": null,
+   "ms": null,
+   "outcomes": null
+  }
+ ]
+}

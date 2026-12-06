@@ -1,0 +1,214 @@
+{
+ "title": "Osmosis in Potato Cores",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "Determining tissue osmolarity via <em>osmosis</em>",
+  "body": "Measure mass changes in potato cylinders soaked in varying concentrations of salt water. Identify the isotonic concentration where no net water movement occurs."
+ },
+ "phases": {
+  "prepare": {
+   "title": "Sample Preparation",
+   "desc": "Extract and trim uniform tissue cores."
+  },
+  "initial_weigh": {
+   "title": "Initial Mass",
+   "desc": "Record baseline masses for all samples."
+  },
+  "soak": {
+   "title": "Incubation",
+   "desc": "Incubate cores across the NaCl gradient."
+  },
+  "final_weigh": {
+   "title": "Final Mass",
+   "desc": "Blot surface moisture and record post-incubation masses."
+  }
+ },
+ "steps": {
+  "boreCores": {
+   "title": "Bore Potato Cores",
+   "short": "Bore",
+   "action": "cut tissue cores",
+   "hint": "Click the <b>borer</b> to extract three potato cores.",
+   "detail": "Use a cork borer to cut three distinct cylindrical tissue cores from the russet potato tuber onto the cutting tile.",
+   "captions": {
+    "bore0": "Press the cork borer firmly into the tuber to extract uniform tissue cylinders."
+   }
+  },
+  "alignRuler": {
+   "title": "Align Ruler",
+   "short": "Align",
+   "action": "position the ruler",
+   "hint": "Click the <b>ruler</b> to align it against the cores.",
+   "detail": "Lay the metric ruler flush against the freshly bored cores on the cutting board.",
+   "captions": {
+    "placeRuler": "Align the metric ruler alongside the tissue cores to prepare for uniform trimming."
+   }
+  },
+  "trimCores": {
+   "title": "Trim Cores to 4 cm",
+   "short": "Trim",
+   "action": "trim cores to length",
+   "hint": "Click the <b>scalpel</b> to cut each core to equal length.",
+   "detail": "Use the scalpel to trim each potato cylinder precisely to 4.0 cm in length, discarding outer skin.",
+   "captions": {
+    "cut0": "Slice each potato core squarely at 4.0 cm, removing any rind."
+   }
+  },
+  "weighCore0": {
+   "title": "Weigh Core 1 (0% Salt)",
+   "short": "Weigh",
+   "action": "weigh the first core",
+   "hint": "Click <b>core0</b> to record its initial mass on the balance.",
+   "detail": "Place the first core onto the balance pan, log the baseline mass into the table, and return it to the tile.",
+   "captions": {
+    "place0": "Transfer the first core to the balance pan and log its initial mass."
+   }
+  },
+  "weighCore1": {
+   "title": "Weigh Core 2 (1% Salt)",
+   "short": "Weigh",
+   "action": "weigh the second core",
+   "hint": "Click <b>core1</b> to record its initial mass on the balance.",
+   "detail": "Place the second core onto the balance pan, record its baseline mass, and return it to the tile.",
+   "captions": {
+    "place1": "Transfer the second core to the balance and log its initial mass."
+   }
+  },
+  "weighCore2": {
+   "title": "Weigh Core 3 (3% Salt)",
+   "short": "Weigh",
+   "action": "weigh the third core",
+   "hint": "Click <b>core2</b> to record its initial mass on the balance.",
+   "detail": "Place the third core onto the balance pan, log its mass into the data table, and set it down.",
+   "captions": {
+    "place2": "Transfer the third core to the balance and record its baseline mass."
+   }
+  },
+  "startSoak": {
+   "title": "Submerge Cores in Saline",
+   "short": "Submerge",
+   "action": "submerge cores in saline",
+   "hint": "Click <b>core0</b> to place all cylinders into their test tubes.",
+   "detail": "Transfer each core into its corresponding salt solution: 0% (distilled water), 1% NaCl (~0.17 M), and 3% NaCl (~0.51 M).",
+   "captions": {
+    "submerge0": "Immerse each potato core fully into its designated salt concentration."
+   }
+  },
+  "incubation": {
+   "title": "Incubate Samples",
+   "short": "Incubate",
+   "action": "incubate the samples",
+   "hint": "Click <b>tube1</b> to allow osmotic exchange to proceed.",
+   "detail": "Allow the cylinders to incubate for 60 minutes as water moves across the cell membranes according to water potential gradients.",
+   "captions": {
+    "soakLapse": "Allow 60 minutes for net osmosis to reach equilibrium across cell membranes."
+   }
+  },
+  "blotAndWeigh0": {
+   "title": "Blot and Reweigh Core 1 (0% Salt)",
+   "short": "Reweigh",
+   "action": "blot and reweigh core 1",
+   "hint": "Click <b>core0</b> to blot surface fluid and record final mass.",
+   "detail": "Remove the core from the 0% salt tube, gently blot off external liquid on a paper towel, and record its final mass.",
+   "captions": {
+    "blot0": "Blot excess surface moisture gently on paper towel before weighing."
+   }
+  },
+  "blotAndWeigh1": {
+   "title": "Blot and Reweigh Core 2 (1% Salt)",
+   "short": "Reweigh",
+   "action": "blot and reweigh core 2",
+   "hint": "Click <b>core1</b> to blot and reweigh.",
+   "detail": "Remove the core from 1% salt, blot off adhering fluid, and record its final mass.",
+   "captions": {
+    "blot1": "Blot the 1% NaCl sample carefully and measure its post-incubation mass."
+   }
+  },
+  "blotAndWeigh2": {
+   "title": "Blot and Reweigh Core 3 (3% Salt)",
+   "short": "Reweigh",
+   "action": "blot and reweigh core 3",
+   "hint": "Click <b>core2</b> to blot and reweigh.",
+   "detail": "Remove the core from 3% salt, blot external droplets, and record its final mass.",
+   "captions": {
+    "blot2": "Blot the 3% NaCl sample and weigh it to determine percent mass change."
+   }
+  }
+ },
+ "objects": {
+  "borer": {
+   "name": "Cork borer",
+   "short": "Borer",
+   "desc": "Sharp brass borer for cutting cylindrical tissue samples."
+  },
+  "potato": {
+   "name": "Russet potato",
+   "short": "Potato",
+   "desc": "Plant tuber tissue source."
+  },
+  "scalpel": {
+   "name": "Scalpel",
+   "short": "Scalpel",
+   "desc": "Surgical blade for precise cutting and trimming."
+  },
+  "ruler": {
+   "name": "Metric ruler",
+   "short": "Ruler",
+   "desc": "Clear 30 cm ruler for standardizing core lengths."
+  },
+  "balance": {
+   "name": "Top-loading balance",
+   "short": "Balance",
+   "desc": "Digital scale measuring sample mass to 0.1 g."
+  },
+  "core0": {
+   "name": "Potato core (0% Salt)",
+   "short": "Core 0",
+   "desc": "Tissue cylinder incubated in 0% NaCl (distilled water)."
+  },
+  "core1": {
+   "name": "Potato core (1% Salt)",
+   "short": "Core 1",
+   "desc": "Tissue cylinder incubated in 1% NaCl (~0.17 M)."
+  },
+  "core2": {
+   "name": "Potato core (3% Salt)",
+   "short": "Core 2",
+   "desc": "Tissue cylinder incubated in 3% NaCl (~0.51 M)."
+  },
+  "tube0": {
+   "name": "Test tube (0% Salt)",
+   "short": "0% NaCl",
+   "desc": "Tube holding distilled water (0% NaCl)."
+  },
+  "tube1": {
+   "name": "Test tube (1% Salt)",
+   "short": "1% NaCl",
+   "desc": "Tube holding 1% NaCl solution (~0.17 M)."
+  },
+  "tube2": {
+   "name": "Test tube (3% Salt)",
+   "short": "3% NaCl",
+   "desc": "Tube holding 3% NaCl solution (~0.51 M)."
+  }
+ },
+ "why": [
+  {
+   "lab": "Standardizing sample length and diameter ensures equivalent surface-area-to-volume ratios across treatments."
+  },
+  {
+   "lab": "Precise baseline masses allow accurate calculation of relative percent mass change regardless of slight core variations."
+  },
+  {
+   "lab": "Water molecules cross semipermeable cell membranes down their water potential gradient toward higher solute concentrations."
+  },
+  {
+   "lab": "Plotting percent mass change against salt concentration identifies the tissue's isotonic point where net water flux equals zero."
+  }
+ ],
+ "complete": {
+  "hint": "<b>Done.</b> Examine the table to determine the potato tissue's internal osmolarity in terms of salt concentration.",
+  "caption": "Experiment complete. Determine tissue osmolarity from the zero-crossing on your percent change graph.",
+  "toast": "Osmosis measurements complete!"
+ }
+}

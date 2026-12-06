@@ -37,5 +37,78 @@
  "invented": {
   "substances": [],
   "rules": []
+ },
+ "score": {
+  "validates": true,
+  "errors": 0,
+  "retried": false,
+  "warnings": {},
+  "runs": {
+   "replay": true
+  },
+  "rules": {
+   "fired": [
+    {
+     "rule": "dissolve",
+     "declared": false,
+     "in": [
+      "cup1",
+      "cup2",
+      "cup3"
+     ],
+     "k": 1
+    },
+    {
+     "rule": "osmosis",
+     "declared": false,
+     "in": [
+      "cup0",
+      "cup1",
+      "cup2",
+      "cup3"
+     ],
+     "k": 0.74
+    }
+   ],
+   "library": [
+    "dissolve",
+    "osmosis"
+   ],
+   "declared": [],
+   "idle": []
+  },
+  "inert": [],
+  "water": [],
+  "invented": {
+   "substances": [],
+   "recipes": [],
+   "rules": [],
+   "substitutes": [
+    {
+     "asked": "apple corer",
+     "used": "cork borer",
+     "why": "no apple corer in the library; a cork borer cuts the same cylinder"
+    },
+    {
+     "asked": "peel the potato",
+     "why": "no peeler or paring knife in the library"
+    }
+   ]
+  },
+  "verbs": {
+   "pour": 4,
+   "weigh": 3,
+   "stir": 3,
+   "bore": 4,
+   "cut": 4,
+   "move": 18,
+   "read": 8,
+   "record": 8,
+   "lapse": 1
+  },
+  "acts": 53,
+  "usd": 0.0429,
+  "ms": 35587,
+  "model": "gemini-3.8-flash"
  }
 }
