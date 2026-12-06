@@ -836,11 +836,19 @@ const startIn = (g, space) => {
   return { own, space, local0, away, h0: away ? toPose(space.matrixWorld.clone().invert().multiply(g.matrixWorld)) : local0 };
 };
 /** A carried verb's end of pose: back in its own parent where it began at u = 0 (and at u = 1 with
- *  home), else at u = 1 into `into`, its world pose kept. */
-const settleIn = (g, { own, local0, away }, { home = false, into = null, onPose = null } = {}) => (u, st, t) => {
-  if (away && (u <= 0 || (u >= 1 && home))) { if (g.parent !== own) own.add(g); g.position.copy(local0.pos); g.quaternion.copy(local0.quat); }
-  else if (into && u >= 1 && g.parent !== into) into.attach(g);
-  onPose?.(u, st, t);
+ *  home), else at u = 1 into `into` at `end` (its last pose in space), so it rides into from then on.
+ *  The local pose is fixed when the verb is built, so it holds however into is posed meanwhile. */
+const settleIn = (g, { own, space, local0, away }, { home = false, into = null, end = null, onPose = null } = {}) => {
+  let inInto = null;
+  if (into && end) {
+    into.updateWorldMatrix(true, false); space.updateWorldMatrix(true, false);
+    inInto = toPose(into.matrixWorld.clone().invert().multiply(space.matrixWorld).multiply(new THREE.Matrix4().compose(end.pos, end.quat, V(1, 1, 1))));
+  }
+  return (u, st, t) => {
+    if (away && (u <= 0 || (u >= 1 && home))) { if (g.parent !== own) own.add(g); g.position.copy(local0.pos); g.quaternion.copy(local0.quat); }
+    else if (inInto && u >= 1) { if (g.parent !== into) into.add(g); g.position.copy(inInto.pos); g.quaternion.copy(inInto.quat); }
+    onPose?.(u, st, t);
+  };
 };
 const placeAt = (g) => (p) => { g.position.copy(p.pos); g.quaternion.copy(p.quat); };
 const resetIn = (g, S, more = () => {}) => () => { if (g.parent !== S.space) S.space.add(g); placeAt(g)(S.h0); more(); };
@@ -916,7 +924,7 @@ export function fit(obj, { seat = null, off = false, to = null, into = null, arc
     { stage: 'approach', dur: 0.35, apply: (e) => place(lerpPose(lifted(3), lifted(0.6), e)) },
     { stage: 'press', dur: 0.45, apply: (e) => place(lifted(0.6 * (1 - e), 0.5 * Math.sin(Math.PI * e))) },
   ];
-  const v = makeVerb('fit', segs, resetIn(g, S), settleIn(g, S, { into, onPose }));
+  const v = makeVerb('fit', segs, resetIn(g, S), settleIn(g, S, { into, end: off ? to : seat, onPose }));
   return Object.assign(v, { obj: g, closes: v.stages[off ? 'remove' : 'press'] });
 }
 
