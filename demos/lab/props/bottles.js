@@ -210,6 +210,7 @@ const DROPPER = { 30: [1.67, 4.2, 4.5, 0.66], 60: [2.05, 5.4, 5.8, 0.66], 125: [
  *  with root.attach(b.dropper)); anchors.tip is the pipe's tip in dropper space, anchors.neck its
  *  seat. setSqueeze(0..1) squeezes the bulb, setFill(0..1) fills the pipe. color = the label bands;
  *  tint = the glass, tintOpacity how much it hides. reagent: a REAGENTS key ('lugol', 'methyleneblue', ...).
+ *  dropML: mL per drop (verbs.js drops).
  *  anchors.top is the bottle's mouth and floor its inner floor, in bottle space. */
 export function makeDropperBottle(mat, opts = {}) { opts = withReagent(opts); return dropperBottle(mat, { ...opts, ...named(opts, ['note']) }); }
 function dropperBottle(mat, { ml = 30, title = '1 M HCl', line = 'HYDROCHLORIC ACID', note, color = '#e8a23a', liquidColor = 0xe6f2ff, liquidOpacity = 0.4, tint = '#eef6ff', tintOpacity = 0.28, bulb: bulbColor = '#24272e', reagent = null } = {}) {
@@ -244,6 +245,7 @@ function dropperBottle(mat, { ml = 30, title = '1 M HCl', line = 'HYDROCHLORIC A
   g.add(dropper);
   return {
     group: g, dropper, bulb, liquid, ml: DROPPER[ml] ? ml : 30, reagent, capacity: DROPPER[ml] ? ml : 30, height: NECK,
+    dropML: 0.05,   // mL a squeeze lets fall: a glass dropper's drop, about 20 to the mL
     anchors: { tip: V3(0, -PIPE, 0), neck: V3(0, NECK, 0), top: V3(0, NECK, 0), floor: V3(0, 0.18, 0) },
     setSqueeze(a) { bulb.scale.set(1 + 0.15 * a, 1.6 - 0.45 * a, 1 + 0.15 * a); },
     setFill(f) { fluid.visible = f > 0.01; fluid.scale.y = Math.max(0.001, f * (PIPE - 0.6)); },

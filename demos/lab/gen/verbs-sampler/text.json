@@ -1,0 +1,125 @@
+{
+ "title": "Five hand verbs",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "Can a bench lab <em>handle</em> a tube?",
+  "body": "Label a tube of mashed strawberry, add extraction buffer by micropipette and by dropper, stopper it and invert it. The soap in the buffer only starts on the cells once the tube is mixed."
+ },
+ "phases": {
+  "mark": {
+   "title": "Mark",
+   "desc": "Code the tube"
+  },
+  "add": {
+   "title": "Add buffer",
+   "desc": "Pipette, then drops"
+  },
+  "mix": {
+   "title": "Mix",
+   "desc": "Stopper and invert"
+  }
+ },
+ "steps": {
+  "write": {
+   "title": "Label the tube",
+   "short": "Label",
+   "action": "label the tube",
+   "hint": "Click the <b>marker</b> to write the sample code on the tube's tape.",
+   "detail": "Write a code, not the contents, so whoever reads the result does not know which sample is which.",
+   "captions": {
+    "code": "Write the sample code on the tape."
+   }
+  },
+  "addBuf": {
+   "title": "Pipette the buffer",
+   "short": "Pipette",
+   "action": "pipette buffer into the tube",
+   "hint": "Click the <b>micropipette</b> to add buffer to the tube.",
+   "detail": "Fresh tip, press to the first stop, draw from the beaker, then press to the second stop in the tube to blow out the last of it.",
+   "captions": {
+    "pipBuf": "Take a fresh tip and set the dial.",
+    "pipBuf.draw": "First stop, then let the plunger up slowly in the buffer.",
+    "pipBuf.dispense": "Second stop: blow out the last drop.",
+    "pipBuf.eject": "Eject the used tip into the bin."
+   }
+  },
+  "dropBuf": {
+   "title": "Add drops",
+   "short": "Drops",
+   "action": "add drops of buffer",
+   "hint": "Click the <b>dropper bottle</b> to drip more buffer in.",
+   "detail": "Count the drops as they fall.",
+   "captions": {
+    "drip": "Squeeze one drop at a time over the tube."
+   }
+  },
+  "cork": {
+   "title": "Stopper the tube",
+   "short": "Stopper",
+   "action": "stopper the tube",
+   "hint": "Click the <b>stopper</b> to close the tube.",
+   "detail": "Press the stopper in with a twist, so nothing leaks when the tube is turned over.",
+   "captions": {
+    "plug": "Twist the stopper in firmly."
+   }
+  },
+  "mixIt": {
+   "title": "Invert to mix",
+   "short": "Mix",
+   "action": "invert the tube",
+   "hint": "Click the <b>tube</b> to invert it gently.",
+   "detail": "Turn it over and back, gently: shaking would shear the DNA and froth the soap.",
+   "captions": {
+    "invert": "Invert gently, over and back.",
+    "lyse": {
+     "text": "The soap opens the cells as it mixes in.",
+     "note": "Gentle mixing keeps the long DNA strands whole."
+    }
+   }
+  }
+ },
+ "objects": {
+  "mk": {
+   "name": "Marker",
+   "desc": "Permanent marker for the tube's tape"
+  },
+  "t1": {
+   "name": "Test tube",
+   "short": "tube",
+   "desc": "Mashed strawberry"
+  },
+  "buf": {
+   "name": "Buffer beaker",
+   "short": "buffer",
+   "desc": "Soap and salt in water"
+  },
+  "pip": {
+   "name": "Micropipette",
+   "desc": "A P1000, set to its full volume"
+  },
+  "drp": {
+   "name": "Dropper bottle",
+   "desc": "More extraction buffer"
+  },
+  "stp": {
+   "name": "Stopper",
+   "desc": "A #4 rubber stopper, the size of the tube's neck"
+  }
+ },
+ "why": [
+  {
+   "lab": "A coded label keeps a blind design blind: the reader of the result never sees what went in."
+  },
+  {
+   "lab": "A micropipette moves an exact volume: the first stop draws it, the second blows the film out of the tip."
+  },
+  {
+   "lab": "Detergent dissolves the cell and nuclear membranes only where it reaches them, so it waits on the mixing. Inverting mixes without shearing the DNA."
+  }
+ ],
+ "complete": {
+  "hint": "<b>Done.</b> The cells are lysed and the DNA is in solution.",
+  "caption": "The DNA is now dissolved in the buffer.",
+  "toast": "Lysed"
+ }
+}

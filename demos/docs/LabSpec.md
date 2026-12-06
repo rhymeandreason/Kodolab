@@ -95,10 +95,15 @@ An act is `{ "id", "verb", "args" }`. `id` is unique across the lab (letters, di
 - **scoop**: dips a scoop into a jar of powder, lifts a heaped load, carries it level over the target, tips it in, taps and goes home (scoops in a row go from one target to the next and home once); the powder moves from the jar's contents to the target's. More grams than one heaped load (the scoop's mL x the powder's bulk density) take several trips on their own. With a balance on the bench, weigh instead. Roles: `obj` the scoop (needs scoops); `from` the jar of powder (catalog: powder); `into` the container it goes into (needs liquid). Options: `g`: grams of powder (required): protocols give powders by mass, and a balance reads the same grams. Stages: approach, dig, lift, carry, tip, tap, return.
 - **read**: the camera looks close at an instrument's display (a balance) or at an aligned ruler's mark for a beat; the reading is the display's own value at that moment, or what the ruler shows of the measured prop's state (a core's length, a foam's height). Roles: `obj` the instrument (catalog: reads), or a ruler an earlier align laid down. Stages: read.
 - **record**: writes the last reading into the lab's table, in the row for obj and the column given; a derived column fills itself once its inputs are in. Roles: `obj` the row: a prop id, the thing the value belongs to. Options: `column`: a column id of spec.table, not a derived one (required). Stages: record.
+- **pipette**: a micropipette transfer: a fresh tip from the tip box if given, the plunger to the first stop and released in the source to draw the set volume, then to the second stop in the target to blow it all out, the tip ejected into the bin if given, and back where it was. The set volume must be within the pipette's range (a P20 sets 2 to 20 µL; opts { size: "P200" } or "P1000" for more). The source must hold that much, and neither container may be stoppered. Roles: `obj` the micropipette (needs pipette); `from` the container drawn from (needs liquid); `into` the container dispensed into (needs liquid). Options: `uL`: µL moved (or mL); the dial is set to it; `mL`: mL moved, instead of uL; `tips`: a tip box prop id: a fresh tip for this transfer (stage tip); `bin`: a waste bin prop id the used tip is ejected into (stage eject). Stages: tip, draw, dispense, eject, rest.
+- **drops**: drops from a squeeze bulb: a dropper bottle's dropper lifted out and squeezed over the target; a transfer pipette first draws from `from`. A drop is the tool's own volume (about 0.05 mL). More than 12 drops play as 12 squeezes, the amount still all of them. The target may not be stoppered. Roles: `obj` the dropper: a dropper bottle or transfer pipette (needs bulb); `into` the container the drops fall into (needs liquid). Options: `n`: how many drops; `mL`: mL dropped, instead of n; `from`: a container a transfer pipette draws from first (a dropper bottle drops its own); `substance`: what a dropper bottle holds (default water). Stages: draw, move, drops, rest.
+- **mix**: picks a container up and mixes it, then sets it back: shake (vigorous, foams detergent), invert (turned over and back, gentle: the way DNA and cells are mixed), swirl (the base circled) or flick (tapped at the base). Shake and invert need it closed: a fit stopper or film, or a shut cap. A rule that needs mixing (lysis) waits for it in a container a mix act works; liquid added after unmixes it in proportion. Roles: `obj` the container (needs liquid). Options: `how` ['shake']: shake, invert, swirl or flick (shake); `n`: strokes: shakes, inversions, circles or flicks. Stages: lift, mix, set.
+- **fit**: closes a container's mouth: a rubber stopper is carried over and pressed into its neck, and rides it after (so a mix carries it); parafilm or tape is stretched over the mouth. off: true takes it off again. The stopper must be the size of the neck: a test tube takes a #3 or #4 (opts { number: 4 }). Roles: `obj` the fitting: a stopper, parafilm or tape (needs stopper | film); `into` the container closed (needs liquid). Options: `off` [false]: true: take it off. Stages: approach, press.
+- **label**: a marker uncapped, carried to the prop's label and written on, capped and set back; the text shows on the prop's tape. For a blind design, write a code, not what is inside. Roles: `obj` the marker (needs marks); `on` the prop written on (needs labels). Options: `text`: what is written, up to 12 characters (required). Stages: approach, write, return.
 - **lapse**: waiting: as long, in real time, as the rules still need (a minute of lysis, five of precipitation), played in a few seconds. On one container, or with no obj on the whole bench: one wait while several containers sit at once. Name the step for what happens during it (the cores soak), not the act of waiting. A clock shows it (yours, else one the page adds beside the container): under a day a timer, running during the wait and holding it after; 1 to 5 days a tear-off day calendar, a page off each day; longer a month calendar, each day crossed off and the month torn off at its end. Roles: `obj` the container the rules run in; leave it out to wait for the whole bench (needs liquid). Options: `with`: an earlier act's id: runs alongside it (keep mixing while the minute passes); `secs`: real seconds of the procedure (a 30 minute soak is 1800), when the protocol sets the time rather than the rule; `days`: the same in days, for a wait of days (seeds germinating for 3 days is 3). Stages: lapse.
 - **weigh**: to add a powder by mass when a balance is on the bench, weigh it: a weigh boat onto the balance, tare, scoop the grams into the boat (as many trips as they need), read the balance, pour the boat into the target, the boat back and the balance zeroed. One click for all of it. Roles: `from` the jar of powder (catalog: powder); `into` the container the powder goes into (needs liquid). Options: `g`: grams of powder (required); `obj`: the scoop (default the one on the bench); pick a size whose heaped load is near the grams; `boat`: the weigh boat (default the one on the bench; one is added if there is none); `on`: the balance (default the one on the bench). Stages: boat, tare, scoop, read, pour, back.
 
-Capabilities a role may need: `pours` (a spout or neck), `liquid` (holds liquid), `volume` (measured in mL), `opens` (a cap or lid), `clips` (has clips). The catalog lists each prop's.
+Capabilities a role may need: `pours` (a spout or neck), `liquid` (holds liquid), `volume` (measured in mL), `opens` (a cap or lid), `clips` (has clips), `pipette` (a micropipette), `bulb` (squeezed: a dropper), `marks` (a marker), `labels` (takes a label), `stopper` or `film` (closes a mouth). The catalog lists each prop's.
 
 ## Behaviours
 
@@ -114,6 +119,7 @@ What a v2 prop is made of, and what each brings.
 - **becomes**: a prop that turns into contents (a berry into pulp and juice) when a rule transforms it. State: whole (1 … 0 as it turns into contents), mashed (0 … 1), pressed (its container's squash, while whole).
 - **forms**: what a rule forms in a container (DNA at an alcohol boundary), shown as its own prop. State: formed (0 … 1, how much has come out of solution), wound (0 … 1, wound on a spinning tool it is attached to).
 - **osmotic**: plant tissue that takes up or loses water in a solution it sits in (rules.js osmosis), toward the solution's water potential, and keeps what it reached when lifted out. State: mass (g, what a balance reads), water (tissue water relative to fresh (1): more is swollen and firm, less limp).
+- **labelled**: takes a label: a marker writes on it (label act), shown on its tape; label is where the pen goes. State: label (text written on it, in marker (short: a sample code)), ink (the marker's ink, a hex).
 - **weighs**: a balance: what is set on its pan (or in a weigh boat on it) is weighed, and the display shows load less tare; a read act reads it. State: load (g resting on it, summed from the mass state (and contents) of every prop on it, set by the bench (read only)), tare (g zeroed by the tare clip). Clips: tare (zeroes the display on what rests on it now).
 - **heats**: a heat source (water bath, ice bath, hot plate, incubator), operated by run: a container standing in or on it, anywhere down its supports, approaches the setpoint while it is on, faster the less liquid it holds, and drifts back to room temperature off it; liquid boils at 100 °C. State: on (0 off, 1 on), setpoint (°C it holds what stands in it at while on). Clips: on ({ C }: switches it on, at C °C if given), off (switches it off).
 - **lights**: a lamp, switched by run: a container in its beam gets light, 1 at 20 cm on the axis and falling as the inverse square of distance; it is lit at 0.25 or more. spot: where the beam's axis is 20 cm from the lamp, on the bench. State: on (0 off, 1 on). Clips: on (switches it on), off (switches it off).
@@ -157,9 +163,9 @@ They run by themselves in any container whose contents meet their needs. Seconds
 
 - **dissolve**: needs a powder that dissolves (table salt, sucrose crystals) scooped into water; makes a clear solution at the molarity its grams and the water make (salt is nacl-<M>M, sucrose sucrose-<M>M), which the osmosis rule reads like a poured one; over 1 min. Water molecules pull ions or sugar molecules off the crystal surface and surround them; stirred, a few grams of table salt or sugar are gone in about a minute. Molarity is moles (grams over the molar mass: 58.44 g/mol for NaCl, 342.3 for sucrose) per litre of the solution made.
 - **mash**: needs a prop that becomes contents (a strawberry) in the container, then the container squished (play squish); makes the prop's contents (pulp and juice); when the container gets squish. Squeezing tears the fruit's flesh apart: juice runs once it splits, and what is left is pulp, cells broken loose but with their membranes, and the DNA inside them, still whole.
-- **lysis**: needs detergent and salt (extraction-buffer, or a recipe with dish-soap and salt) with pulp that holds DNA; makes dissolved DNA, and the pulp lysed; over 1 min. Detergent dissolves the lipid membranes of the cells and their nuclei, freeing the DNA into the buffer; mixing for about a minute is the protocol.
+- **lysis**: needs detergent and salt (extraction-buffer, or a recipe with dish-soap and salt) with pulp that holds DNA; in a container a mix act works, it waits until it is mixed; makes dissolved DNA, and the pulp lysed; over 1 min. Detergent dissolves the lipid membranes of the cells and their nuclei, freeing the DNA into the buffer; mixing for about a minute is the protocol.
 - **precipitate**: needs a salty aqueous layer holding dissolved DNA, with alcohol layered on top (poured gently, not mixed); makes DNA fibres where the layers meet, shown by a prop whose of names the container; over 5 min, after lysis finishes. Na⁺ shields the phosphate backbone's negative charges; alcohol lowers the solvent's dielectric constant, so the shielded strands aggregate where alcohol meets the filtrate. Strands show within a minute; most has gathered in about five.
-- **lather**: needs detergent, then liquid poured in or the container squished; makes foam on a container that shows it, which drains when agitation stops (shown by `bag`); when the container gets pour-in or squish. Detergent lowers surface tension, so agitation traps air as bubbles; a head takes a moment to build, and with nothing stirring it the bubbles drain and pop within seconds.
+- **lather**: needs detergent, then liquid poured in, the container squished or shaken; makes foam on a container that shows it, which drains when agitation stops (shown by `bag`); when the container gets pour-in or squish or shake. Detergent lowers surface tension, so agitation traps air as bubbles; a head takes a moment to build, and with nothing stirring it the bubbles drain and pop within seconds.
 - **catalase**: needs hydrogen peroxide and a catalase source (dry yeast scooped in, or a declared substance with enzyme catalase) in one container; its pace follows the container's temperature; makes oxygen foam standing on the liquid (froth, mL) on a container that shows it, as the peroxide turns to water (shown by `tube`, `tube10`, `tube25`); over 3 min. Catalase, one of the fastest enzymes known, splits hydrogen peroxide into water and oxygen; the oxygen bubbles up through the yeast and stands as foam. More yeast means more enzyme and a faster rise; more peroxide means more gas in the end. Cold slows it, about 2 times for every 10 °C cooler; it is fastest near 37 °C; heat past about 55 °C unfolds it for good, so boiled yeast gives no foam even once it has cooled.
 - **osmosis**: needs a tissue prop (a potato core) resting in a container of liquid (water, or a solution such as sucrose-0.4M); makes the tissue gains or loses mass toward the solution's water potential, firm and swollen or limp and shrunk; over 140 min. Water crosses the cell membranes toward the lower water potential: into the cells from a dilute solution, until the stretched walls push back, and out to a concentrated one, until the membranes pull away from the walls (plasmolysis). Where the solution matches the cells, the mass does not change. A 1 cm core makes most of its change in the first hour or two.
 - **dpip**: needs DPIP solution and a chloroplast suspension in one container, lit; makes reduced (colourless) DPIP; over 20 min. Light excites photosystem II, which splits water and passes electrons down the transport chain; DPIP takes them in place of NADP⁺ (the Hill reaction) and turns from blue to colourless as it is reduced. Boiled chloroplasts' photosystems are denatured and pass no electrons, and in the dark nothing excites them, so DPIP stays blue.
@@ -218,9 +224,9 @@ Every prop, `key`: name. What it is. Tags: `[holds N mL]` a container whose `con
 - `dish60`: Petri dish 60 mm. @floor,top
 - `dish150`: Petri dish 150 mm. @floor,top
 - `rod`: Stirring rod. Glass stirring rod, 18 cm. @tip,end
-- `tube`: Test tube. Glass test tube. [holds 51 mL] measures: liquid (the height of the liquid, from the inside of its floor); foam (the height of the foam, from the surface of the liquid) @top,floor,mouth
-- `tube10`: Test tube 10 x 75. [holds 4.1 mL] measures: liquid (the height of the liquid, from the inside of its floor); foam (the height of the foam, from the surface of the liquid) @top,floor,mouth
-- `tube25`: Test tube 25 x 200. [holds 76 mL] measures: liquid (the height of the liquid, from the inside of its floor); foam (the height of the foam, from the surface of the liquid) @top,floor,mouth
+- `tube`: Test tube. Glass test tube. [holds 51 mL] measures: liquid (the height of the liquid, from the inside of its floor); foam (the height of the foam, from the surface of the liquid) labels @top,floor,mouth,label
+- `tube10`: Test tube 10 x 75. [holds 4.1 mL] measures: liquid (the height of the liquid, from the inside of its floor); foam (the height of the foam, from the surface of the liquid) labels @top,floor,mouth,label
+- `tube25`: Test tube 25 x 200. [holds 76 mL] measures: liquid (the height of the liquid, from the inside of its floor); foam (the height of the foam, from the surface of the liquid) labels @top,floor,mouth,label
 - `rack`: Tube rack. Two-tier rack with posts. @hole0,hole1,hole2
 - `funnel`: Funnel + coffee filter. Glass funnel with a pleated coffee filter. [holds 36 mL] @stem,cone,top,floor,mouth
 - `cheesecloth`: Funnel + cheesecloth. [holds 36 mL] @stem,cone,top,floor,mouth
@@ -264,8 +270,8 @@ Every prop, `key`: name. What it is. Tags: `[holds N mL]` a container whose `con
 - `tray`: Tray. Shallow sky-blue plastic tray for syringes and small tools. @top,floor
 - `bag`: Zip-top bag. Lies flat with its zip on the -z edge. [holds 261 mL] pours clips: squish, seal, unseal @spout,top,floor,center,mouth
 - `ivbag`: IV fluid bag. Lies flat, printed face up: a colour band, the fluid and its volume. [74 mL] @port,top,floor,center
-- `microtube`: Microcentrifuge tube. 1.5 mL snap-cap tube, 5.2 cm tall, from Ecoli. [holds 1.5 mL] opens clips: open, close @top,floor,mouth
-- `micropipette`: Micropipette. Adjustable micropipette, P10 · P20 · P200 · P1000, 19 cm without a tip. @tip,nose,top,hook
+- `microtube`: Microcentrifuge tube. 1.5 mL snap-cap tube, 5.2 cm tall, from Ecoli. [holds 1.5 mL] opens clips: open, close labels @top,floor,mouth,label
+- `micropipette`: Micropipette. Adjustable micropipette, P10 · P20 · P200 · P1000, 19 cm without a tip. pipette sets 2 to 20 µL (opts size: P10 0.5-10, P20 2-20, P200 20-200, P1000 100-1000) @tip,nose,top,hook
 - `tipbox`: Pipette tip box. Box of 96 tips, lid hinged open. @top
 - `pipettestand`: Pipette stand. One micropipette hangs on its upright by the finger hook. @hang
 - `pipetterack`: Pipette rack. Linear rack: pipettes hang on the bar by their hooks. @hang
@@ -298,14 +304,14 @@ Every prop, `key`: name. What it is. Tags: `[holds N mL]` a container whose `con
 - `reagentbottle`: Reagent bottle. Narrow-neck bottle with a printed label and a cap (isopropyl alcohol by default). [holds 60 mL] pours opens clips: open, close @neck,top,floor,mouth
 - `reagentbottle100`: Reagent bottle 100 mL. [holds 100 mL] pours opens clips: open, close @neck,top,floor,mouth
 - `reagentbottle1000`: Reagent bottle 1000 mL. [holds 1000 mL] pours opens clips: open, close @neck,top,floor,mouth
-- `dropperbottle`: Dropper bottle. Glass dropper bottle, ml 30 (default, from OnionRoot) / 60 / 125. [30 mL] pours @tip,neck,top,floor
-- `dropperbottle125`: Dropper bottle 125 mL. [125 mL] pours @tip,neck,top,floor
+- `dropperbottle`: Dropper bottle. Glass dropper bottle, ml 30 (default, from OnionRoot) / 60 / 125. [30 mL] pours drop 0.05 mL @tip,neck,top,floor
+- `dropperbottle125`: Dropper bottle 125 mL. [125 mL] pours drop 0.05 mL @tip,neck,top,floor
 - `benedicts`: Benedict's reagent. [holds 250 mL] pours opens clips: open, close @neck,top,floor,mouth
 - `biuret`: Biuret reagent. [holds 250 mL] pours opens clips: open, close @neck,top,floor,mouth
-- `lugol`: Lugol's iodine. [60 mL] pours @tip,neck,top,floor
-- `methyleneblue`: Methylene blue. [30 mL] pours @tip,neck,top,floor
-- `crystalviolet`: Crystal violet. [30 mL] pours @tip,neck,top,floor
-- `safranin`: Safranin. [30 mL] pours @tip,neck,top,floor
+- `lugol`: Lugol's iodine. [60 mL] pours drop 0.05 mL @tip,neck,top,floor
+- `methyleneblue`: Methylene blue. [30 mL] pours drop 0.05 mL @tip,neck,top,floor
+- `crystalviolet`: Crystal violet. [30 mL] pours drop 0.05 mL @tip,neck,top,floor
+- `safranin`: Safranin. [30 mL] pours drop 0.05 mL @tip,neck,top,floor
 - `peroxide`: Hydrogen peroxide 3%. [holds 500 mL] pours opens clips: open, close @neck,top,floor,mouth
 - `foodcolour`: Food colouring. [37 mL] @tip,top,floor
 - `nozzlebottle`: Nozzle dropper bottle. Squeeze bottle with a pointed nozzle, from BloodType: antisera and blood samples. [37 mL] @tip,top,floor
@@ -382,17 +388,17 @@ Every prop, `key`: name. What it is. Tags: `[holds N mL]` a container whose `con
 - `glovebox`: Glove box. Box of 100 nitrile exam gloves, 24 × 12.5 × 6.6 cm, two gloves out of the top. @top
 - `glove`: Nitrile glove. One nitrile glove lying flat, 22 cm cuff to fingertip, thumb toward -z. @cuff,tip
 - `goggles`: Safety goggles. Indirect-vent splash goggles, 17.5 cm wide: clear wrap lens, soft frame with vent caps, elastic strap looped behind. @lens
-- `parafilm`: Sealing film. Paraffin sealing film, 10 cm roll in its open-front carton, the film over a serrated cutter. @cutter,top
+- `parafilm`: Sealing film. Paraffin sealing film, 10 cm roll in its open-front carton, the film over a serrated cutter. film @cutter,top
 - `foil`: Aluminium foil. Box of foil, 32 cm, lid open over the roll with its serrated edge. opens @top
-- `tape`: Labelling tape. @end,top
+- `tape`: Labelling tape. film @end,top
 - `phstrips`: pH strips and chart. Vial of pH 1 to 14 indicator strips with its colour chart card in universal-indicator colours (PH_COLORS). opens @top,chart
 - `phstrip`: pH strip. One indicator strip, 0.6 × 8 cm, pad at +x. @tip,end
 - `claytriangle`: Pipe-clay triangle. Three 4.6 cm fired-clay tubes on steel wire, the ends twisted into legs that rest on a 10 cm support ring (ring option = the ring radius). @seat,center
 - `vacuumhose`: Vacuum tubing. Thick-walled rubber vacuum tubing (1/4 in bore, 5/8 in OD) along a curve from `from` to `to`, leaving each end along fromDir / toDir and sagging… @tip,end
 - `rubbertubing`: Rubber tubing, thin wall. @tip,end
 - `corkring`: Cork ring. Pressed cork ring, 3 cm high: 80 mm OD (50 to 250 mL flasks), 110 or 140. @top,center
-- `stopper`: Rubber stopper. Tapered red rubber stopper, number 0 to 8 at real diameters (STOPPER_SIZES, mm; #6 is 32 / 26 x 25), 0, 1 or 2 holes for 6 mm tubing. @top,tip
-- `stopper0`: Rubber stoppers, #0 to #8. @top,tip
+- `stopper`: Rubber stopper. Tapered red rubber stopper, number 0 to 8 at real diameters (STOPPER_SIZES, mm; #6 is 32 / 26 x 25), 0, 1 or 2 holes for 6 mm tubing. stopper #6 (opts number: 0 to 8, by neck) @top,tip
+- `stopper0`: Rubber stoppers, #0 to #8. stopper #6 (opts number: 0 to 8, by neck) @top,tip
 - `boilingchips`: Boiling chips. Boiling chips, 2 to 4 mm, instanced: kind 'ceramic' (porous grey alumina, dark pores, white flecks) or 'carbide' (black silicon carbide). @center
 - `boilingchipssic`: Boiling chips, silicon carbide. @center
 - `dissectiontray`: Dissecting tray. Dissecting pan, 32 × 22 cm at the rim, 4.4 cm deep: moulded plastic, flared walls, rolled rim, black wax bed 1.2 cm thick poured to the walls. @floor,top,rim
@@ -418,8 +424,8 @@ Every prop, `key`: name. What it is. Tags: `[holds N mL]` a container whose `con
 - `stirbar`: Stir bar. PTFE magnetic stir bar, 25 × 8 mm, octagonal with a pivot ring, lying along x. @center,end
 - `stirbarLarge`: Stir bar, large. @center,end
 - `retriever`: Stir bar retriever. PTFE rod, 30 cm, magnet in the thick end. @tip,end
-- `marker`: Marker. Fine-point permanent marker, lying flat, clip up. opens @tip,end
-- `markerRed`: Marker, red. opens @tip,end
+- `marker`: Marker. Fine-point permanent marker, lying flat, clip up. opens marks @tip,end
+- `markerRed`: Marker, red. opens marks @tip,end
 - `weighboat`: Weigh boat. Anti-static polystyrene weigh boat, 89 mm diamond (small is 41 mm). [holds 100 mL] pours @floor,top,spout,mouth
 - `weighboatSmall`: Weigh boat, small. [holds 7 mL] pours @floor,top,spout,mouth
 - `pasteur`: Pasteur pipette. @tip,end
@@ -553,7 +559,7 @@ The props whose state the acts drive: their behaviours, state and clips. A clip'
 - `cup`, `jar`, `saltjar`, `yeastjar`, `weighboat`, `weighboatSmall`: container. State: contents.
 - `lamp`, `ledlamp`, `ledbar`, `clamplamp`: lights. State: on. Clips: on (stages switch); off (stages switch).
 - `timer`: . State: .
-- `tube`, `tube10`, `tube25`: container. State: froth, contents.
+- `tube`, `tube10`, `tube25`: container, labelled. State: froth, contents, label, ink.
 - `funnel`, `cheesecloth`: container, filters. State: contents.
 - `bag`: inflates, container, pourable, squeezable, sealable. State: foam, puff, contents, squash, sealed, air. Clips: squish {"n":"presses, 0.8 s each (1)","strength":"0..1 (1)","vent":"share of a sealed bag's trapped air pressed out (0.65)"}; seal; unseal.
 - `reagentbottle`, `reagentbottle100`, `reagentbottle1000`, `benedicts`, `biuret`, `peroxide`: container, pourable, openable. State: contents, open. Clips: open; close.
@@ -561,7 +567,7 @@ The props whose state the acts drive: their behaviours, state and clips. A clip'
 - `strawberry`: becomes. State: whole, mashed, pressed.
 - `balance`, `balanceFine`: weighs. State: load, tare. Clips: tare.
 - `dna`: forms. State: formed, wound.
-- `microtube`: container, openable. State: contents, open. Clips: open; close.
+- `microtube`: container, openable, labelled. State: contents, open, label, ink. Clips: open; close.
 - `waterbath`, `hotplate`, `incubator`: heats. State: on, setpoint. Clips: on (stages switch); off (stages switch).
 - `thermometer`, `thermometer-digital`: senses. State: temp.
 - `washbottle`, `washethanol`, `wash250`, `wash1000`: container, pourable, squeezable, openable. State: contents, squash, open. Clips: squish {"n":"presses, 0.8 s each (1)","strength":"0..1 (1)","vent":"share of a sealed bag's trapped air pressed out (0.65)"}; open; close.

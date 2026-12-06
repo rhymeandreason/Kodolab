@@ -64,8 +64,10 @@ async function harvest(port) {
       const { ENZYMES } = await import('./enzymes.js');
       const LABM = await import('./lab.js');
       const { WEIGH_STAGES } = await import('./ledger.js');
+      const { PIPETTE_RANGES } = await import('./props/micropipette.js');
+      const { STOPPER_SIZES } = await import('./props/separation.js');
       const mat = window.VIEWER.mat;
-      const CAPS = ['pours', 'liquid', 'volume', 'bulb', 'opens', 'pipette', 'clips', 'scale', 'scoops'];
+      const CAPS = ['pours', 'liquid', 'volume', 'bulb', 'opens', 'pipette', 'clips', 'scale', 'scoops', 'marks', 'labels', 'stopper', 'film'];
       const props = {}, skipped = [], built = {};
       for (const it of PROPS) {
         let p;
@@ -94,6 +96,9 @@ async function harvest(port) {
           // what lab/gen/replay.js needs to run the rules and the bores in node
           ...(p.sites && p.clips?.bore ? { sites: p.sites.map((x) => x.depth) } : {}), ...(p.tissue ? { tissue: true } : {}), ...(p.becomes ? { becomes: p.becomes } : {}),
           ...(() => { const k = Object.keys((p.state && p.state.contents) || {}).find((x) => SUBSTANCES[x] && SUBSTANCES[x].powder); return k ? { powder: k } : {}; })(),
+          // what the hand verbs check with no browser: a micropipette's range per size, a dropper's drop, a stopper's taper per number, a film's kind
+          ...(V.can(p, 'pipette') && p.size ? { size: p.size, ranges: PIPETTE_RANGES } : {}), ...(typeof p.dropML === 'number' ? { drop: p.dropML } : {}), ...(p.dropper ? { dropper: true } : {}),
+          ...(V.can(p, 'stopper') ? { number: p.number, seats: Object.fromEntries(Object.entries(STOPPER_SIZES).map(([n, [t, b]]) => [n, [b / 20, t / 20]])) } : {}), ...(V.can(p, 'film') ? { film: p.sealer.kind } : {}),
           ...(d ? { behaviours: d.behaviours, state: Object.keys(d.state), clips: Object.fromEntries(Object.entries(d.clips).map(([k, c]) => [k, { stages: Object.keys(c.stages || {}), ...(c.opts ? { opts: c.opts } : {}) }])) } : { clips: {} }),
         };
       }
@@ -108,6 +113,9 @@ async function harvest(port) {
         lapse: () => V.lapse(0), play: () => null, run: () => V.run(built.waterbath, { to: 37 }),
         align: () => V.align(built.ruler, { to: null, carry: new THREE.Group() }), scoop: () => V.scoop(built.scoop, built.yeastjar, any, { carry: new THREE.Group() }), read: () => V.read(any), record: () => V.record(any),
         weigh: () => ({ stages: Object.fromEntries(WEIGH_STAGES.map((x) => [x, 0])) }),
+        pipette: () => V.pipette(built.micropipette, { tip: { at: o }, from: { above: o, into: o }, to: { above: o, into: o }, eject: { parent: new THREE.Group(), over: o, floor: o } }),   // with tips and bin: every stage
+        drops: () => V.drops(built.dropperbottle, { move: built.dropperbottle.dropper, draw: { above: o, into: o }, at: { at: o, toY: 0 } }),
+        mix: () => V.mix(any), fit: () => V.fit(built.stopper, { seat: { pos: o, quat: new THREE.Quaternion() } }), label: () => V.label(built.marker, { at: o }),
       };
       const verbs = {};
       for (const name of VOCAB.verbs) {
@@ -241,7 +249,7 @@ function render(H, schema) {
     const opts = Object.entries(v.opts || {}).map(([o, m]) => `\`${o}\`${lit(defs[o]) ? ` [${defs[o]}]` : ''}: ${m}`).join('; ');
     add(`- **${name}**: ${v.does}. Roles: ${roles}.${opts ? ` Options: ${opts}.` : ''}${v.stages ? ` Stages: ${v.stages.join(', ')}.` : ''}`);
   }
-  add('', 'Capabilities a role may need: `pours` (a spout or neck), `liquid` (holds liquid), `volume` (measured in mL), `opens` (a cap or lid), `clips` (has clips). The catalog lists each prop\'s.', '');
+  add('', 'Capabilities a role may need: `pours` (a spout or neck), `liquid` (holds liquid), `volume` (measured in mL), `opens` (a cap or lid), `clips` (has clips), `pipette` (a micropipette), `bulb` (squeezed: a dropper), `marks` (a marker), `labels` (takes a label), `stopper` or `film` (closes a mouth). The catalog lists each prop\'s.', '');
 
   add('## Behaviours', '', 'What a v2 prop is made of, and what each brings.', '');
   for (const [k, b] of Object.entries(H.behaviours)) {
@@ -264,7 +272,7 @@ function render(H, schema) {
   for (const [k, r] of Object.entries(H.rules)) {
     const when = r.on ? `when the container gets ${r.on.join(' or ')}` : r.secs ? `over ${r.secs >= 60 ? `${r.secs / 60} min` : `${r.secs} s`}` : '';
     const conds = (r.conditions || []).filter((c) => !(r.needs || '').includes(c));   // needs usually says them in words
-    const unset = (r.conditions || []).filter((c) => !Object.values(H.props).some((p) => (p.state || []).includes(c) || p.caps.includes(BENCH_SET[c])));   // no prop's state, nor a device the bench reads (lab/thermal.js), can meet it
+    const unset = (r.conditions || []).filter((c) => !Object.values(H.props).some((p) => (p.state || []).includes(c) || p.caps.includes(BENCH_SET[c])) && !Object.values(H.verbs).some((v) => (v.sets || []).includes(c)));   // no prop's state, device the bench reads (lab/thermal.js) or verb can meet it
     const shown = r.shows && r.shows.length ? Object.entries(H.props).filter(([, p]) => r.shows.every((x) => (p.state || []).includes(x))).map(([key]) => `\`${key}\``) : [];
     add(`- **${k}**: needs ${r.needs || '(undescribed)'}${conds.length ? ` and ${conds.join(', ')}` : ''}; makes ${r.makes || '(undescribed)'}${shown.length ? ` (shown by ${shown.join(', ')})` : ''}; ${when}${r.waits ? `, after ${r.waits} finishes` : ''}.${unset.length ? ` Not available in a generated lab: nothing on the bench sets ${unset.join(', ')}.` : ''} ${r.why ? r.why[0].toUpperCase() + r.why.slice(1) + '.' : ''}`);
   }
@@ -305,7 +313,10 @@ function render(H, schema) {
       if (p.heats) tags.push(p.heats.fixed ? `heats: holds ${p.heats.setpoint} °C` : `heats: ${p.heats.min} to ${p.heats.max} °C, ${p.heats.setpoint} °C ${p.heats.on ? 'and on' : 'and off'} unless set`);
       if (p.beam) tags.push('lights');
       if (p.sites) tags.push(`sites: ${p.sites.length} (cores it gives)`);
-      for (const c of ['scale', 'scoops']) if (p.caps.includes(c)) tags.push(c === 'scoops' && p.capacity ? `scoops ${p.capacity} mL heaped` : c);
+      for (const c of ['scale', 'scoops', 'pipette', 'marks', 'labels', 'stopper', 'film']) if (p.caps.includes(c)) tags.push(c === 'scoops' && p.capacity ? `scoops ${p.capacity} mL heaped` : c);
+      if (p.ranges && p.size) tags.push(`sets ${p.ranges[p.size].join(' to ')} µL (opts size: ${Object.entries(p.ranges).map(([s, r]) => `${s} ${r.join('-')}`).join(', ')})`);
+      if (p.drop) tags.push(`drop ${p.drop} mL`);
+      if (p.seats) tags.push(`#${p.number} (opts number: ${Object.keys(p.seats)[0]} to ${Object.keys(p.seats).pop()}, by neck)`);
       if (p.powder) tags.push(`powder: ${p.powder}`);
       if (p.anchors.length) tags.push('@' + p.anchors.join(','));
       add(`- \`${k}\`: ${p.name}.${p.variant ? '' : pad(firstSentence(p.desc))}${pad(tags.join(' '))}`);
@@ -331,6 +342,7 @@ function library(H) {
   return {
     props: Object.fromEntries(Object.entries(H.props).map(([k, p]) => [k, { name: p.name, caps: p.caps, anchors: p.anchors, clips: p.clips, container: p.container, capacity: p.capacity, ...(p.measures ? { measures: p.measures } : {}), ...(p.reads ? { reads: p.reads } : {}), ...(p.heats ? { heats: p.heats } : {}), ...(p.beam ? { beam: p.beam } : {}), ...(p.powder ? { powder: p.powder } : {}), box: p.box, ...(p.radius != null ? { radius: p.radius } : {}),
       ...(p.state ? { state: p.state } : {}), ...(p.sites ? { sites: p.sites } : {}), ...(p.tissue ? { tissue: true } : {}), ...(p.becomes ? { becomes: p.becomes } : {}),
+      ...Object.fromEntries(['size', 'ranges', 'drop', 'dropper', 'number', 'seats', 'film'].filter((f) => p[f] != null).map((f) => [f, p[f]])),
       ...(optsOf(p.makerSrc) ? { opts: optsOf(p.makerSrc) } : {}) }])),
     verbs: Object.fromEntries(Object.entries(H.verbs).map(([k, v]) => [k, { roles: v.roles, opts: v.opts, stages: v.stages }])),
     substances: Object.fromEntries(Object.entries(H.substances).map(([k, s]) => [k, { name: s.name, phase: s.phase, ...(s.powder ? { powder: true, density: s.density } : {}), ...(s.has ? { has: s.has } : {}), ...(s.enzyme ? { enzyme: s.enzyme } : {}), ...(s.dissolves ? { dissolves: s.dissolves } : {}) }])),

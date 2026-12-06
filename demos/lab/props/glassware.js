@@ -42,7 +42,7 @@ import { tapeLabel, markerTape } from '../core/labels.js';
 import { mesh, wrapLabel, lathe } from '../core/geometry.js';
 import { makeLiquid } from '../core/liquid.js';
 import { toLinear } from '../materials.js';
-import { prop, container, pourable, openable, filters } from './behaviours.js';
+import { prop, container, pourable, openable, filters, labelled } from './behaviours.js';
 import { liquidML } from '../substances.js';
 
 /** A ring of mat.glassEdge: the denser lip or foot of a vessel, at radius r and height y. */
@@ -220,13 +220,14 @@ export function makeTestTube(mat, { od, len, r, h, label } = {}) {
   const glass = mesh(lathe(outer, 48), mat.glass, { cast: false });
   glass.renderOrder = 3;
   g.add(glass, edgeRing(mat, r + 0.04 * k, h + 0.08 * k, 0.08 * k));
-  if (label) {   // masking tape round the neck, clear of the rim bead, written facing +z
-    const lh = Math.min(1.7, h * 0.14), y1 = h - 0.45 - 0.16 * k;
-    g.add(wrapLabel({
-      rTop: r + 0.02, rBot: r + 0.02, y0: y1 - lh, y1, arc: Math.PI * 2, order: 6, w: 1024,
-      draw: (c, w, hh) => markerTape(c, w, hh, label),
-    }));
-  }
+  // masking tape round the neck, clear of the rim bead, written facing +z
+  const lh = Math.min(1.7, h * 0.14), y1 = h - 0.45 - 0.16 * k;
+  const tape = (text, ink) => wrapLabel({
+    rTop: r + 0.02, rBot: r + 0.02, y0: y1 - lh, y1, arc: Math.PI * 2, order: 6, w: 1024,
+    draw: (c, w, hh) => markerTape(c, w, hh, text, ink ? { ink } : {}),
+  });
+  const tape0 = label ? tape(label) : null;
+  if (tape0) g.add(tape0);
   const ri = r - wall, in0 = r - ri, inH = h - 0.2 - in0;
   const inner = tubeInner(r, wall, h);
   const api = {
@@ -267,7 +268,10 @@ export function makeTestTube(mat, { od, len, r, h, label } = {}) {
     },
   };
   // contents stack by density, one layer per blend group (filtrate under alcohol), deep enough to read red
-  return prop(api, [container({ capacity: api.capacity, layer: (opacity) => api.addLayer(0xffffff, opacity), depth: 2.6 })], { state: { froth: 0 }, keys: ['contents', 'froth'], react: froth });
+  return prop(api, [
+    container({ capacity: api.capacity, layer: (opacity) => api.addLayer(0xffffff, opacity), depth: 2.6 }),
+    labelled({ draw: tape, at: V3(0, y1 - lh / 2, r + 0.02), group: g, text: label || '', mesh: tape0 }),
+  ], { state: { froth: 0 }, keys: ['contents', 'froth'], react: froth });
 }
 const FOAM = toLinear('#fbf6ea');
 /** Packed bubbles, ringed, tiling round a tube's foam. */
@@ -509,12 +513,12 @@ export function makeMicroTube(mat, { color = toLinear('#6366f1'), label, liquidC
   const hinge = mesh(new THREE.BoxGeometry(0.6, 0.15, 0.3), capMat); hinge.position.set(0, 0, -0.05);
   pivot.add(cap, plug, tab, hinge);
   g.add(pivot);
-  if (label) {
-    g.add(wrapLabel({
-      rTop: 0.99, rBot: 0.99, y0: 2.6, y1: 4.1, arc: 2.0, center: 0, w: 256, h: 192, order: 6,
-      draw: (c, w, h) => tapeLabel(c, w, h, label, null, '#' + new THREE.Color(color).convertLinearToSRGB().getHexString()),
-    }));
-  }
+  const tape = (text) => wrapLabel({
+    rTop: 0.99, rBot: 0.99, y0: 2.6, y1: 4.1, arc: 2.0, center: 0, w: 256, h: 192, order: 6,
+    draw: (c, w, h) => tapeLabel(c, w, h, text, null, '#' + new THREE.Color(color).convertLinearToSRGB().getHexString()),
+  });
+  const tape0 = label ? tape(label) : null;
+  if (tape0) g.add(tape0);
   const api = {
     group: g, liquid, capPivot: pivot, capacity: 1.5, height: 1.035 * K,
     anchors: { top: V3(0, 1.0 * K, 0), floor: V3(0, 0.035 * K, 0) },
@@ -523,6 +527,7 @@ export function makeMicroTube(mat, { color = toLinear('#6366f1'), label, liquidC
   return prop(api, [
     container({ capacity: 1.5, liquid, clear: liquidColor }),
     openable({ style: 'hinge', apply: (k) => { pivot.rotation.x = -1.95 * k; } }),
+    labelled({ draw: tape, at: V3(0, 3.35, 0.99), group: g, text: label || '', mesh: tape0 }),
   ]).setOpen(0);
 }
 

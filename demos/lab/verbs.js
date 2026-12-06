@@ -16,8 +16,9 @@
  * Verbs: pour · pipette (micropipette) · drops (anything squeezed) · move · spin · transfer · attach · release · discard · lid ·
  * stir · dip · lapse (a time-lapse) · play (a prop's own clip) · run (a device operated with settings) · bore (a cork borer through a specimen, the core pushed
  * out) · cut (a blade trims a piece to length) · align (a ruler laid against what it measures) · scoop (powder from a
- * jar into a vessel) · read and record (no motion: a beat on a display, a value written down), and chain() for one
- * prop through several. makeVerb writes a lab's own.
+ * jar into a vessel) · read and record (no motion: a beat on a display, a value written down) · mix (shake, invert,
+ * swirl, flick a container) · fit (a stopper into a neck, film over a mouth) · label (a marker writes on a prop), and
+ * chain() for one prop through several. makeVerb writes a lab's own.
  *
  * A verb that poses a second prop besides its own (bore carries the core it cuts) gives it in v.sides
  * ([{ obj, pose(u), stages, dur }]), so a runner that keeps one chain of acts per prop poses each
@@ -37,6 +38,10 @@
  *   clips    clips[name] (a v2 prop)               play
  *   scale    scale: { zero, axis, face }           align (a ruler)
  *   scoops   heap, setFill, capacity               scoop
+ *   marks    ink, anchors.tip                      label: a marker
+ *   labels   state.label, anchors.label            label: takes writing (props/behaviours.js labelled)
+ *   stopper  seatY(r), number                      fit: a rubber stopper, seated in a neck of inner radius r
+ *   film     sealer: { kind, color, opacity }      fit: stretched over a mouth (parafilm, tape)
  * Amounts are real units (mL; a pipette's own set volume). A pour's tilt comes from the source's
  * liquid level: the angle at which the surface reaches the spout, so it tips further as it empties. */
 import * as THREE from 'three';
@@ -58,6 +63,10 @@ const CAPS = {
   clips: (p) => !!(p.clips && p.set),
   scale: (p) => !!(p.scale && p.scale.axis),
   scoops: (p) => !!p.heap && typeof p.setFill === 'function' && p.capacity > 0,
+  marks: (p) => typeof p.ink === 'string' && !!p.anchors?.tip,
+  labels: (p) => !!(p.state && 'label' in p.state && p.anchors?.label),
+  stopper: (p) => typeof p.seatY === 'function' && typeof p.number === 'number',
+  film: (p) => !!(p.sealer && p.sealer.kind),
 };
 export const can = (prop, cap) => !!prop && CAPS[cap](prop);
 function need(verb, prop, caps, role) {
@@ -898,6 +907,133 @@ export function lapse(secs, real = 6, { ease = Ease.linear, onTick = null, onPos
     (u, st, t) => { onTick?.(k0, k0 * secs); onPose?.(u, st, t); });
 }
 
+/* ---------- mix, fit, label: a hand on one container ---------- */
+
+/** Where a carried verb starts: its pose in space, and whether it leaves its own parent for it. */
+const startIn = (g, space) => {
+  const own = g.parent, local0 = poseOf(g), away = space !== own;
+  if (away) { g.updateWorldMatrix(true, false); space.updateWorldMatrix(true, false); }
+  return { own, space, local0, away, h0: away ? toPose(space.matrixWorld.clone().invert().multiply(g.matrixWorld)) : local0 };
+};
+/** A carried verb's end of pose: back in its own parent where it began at u = 0 (and at u = 1 with
+ *  home), else at u = 1 into `into` at `end` (its last pose in space), so it rides into from then on.
+ *  The local pose is fixed when the verb is built, so it holds however into is posed meanwhile. */
+const settleIn = (g, { own, space, local0, away }, { home = false, into = null, end = null, onPose = null } = {}) => {
+  let inInto = null;
+  if (into && end) {
+    into.updateWorldMatrix(true, false); space.updateWorldMatrix(true, false);
+    inInto = toPose(into.matrixWorld.clone().invert().multiply(space.matrixWorld).multiply(new THREE.Matrix4().compose(end.pos, end.quat, V(1, 1, 1))));
+  }
+  return (u, st, t) => {
+    if (away && (u <= 0 || (u >= 1 && home))) { if (g.parent !== own) own.add(g); g.position.copy(local0.pos); g.quaternion.copy(local0.quat); }
+    else if (inInto && u >= 1) { if (g.parent !== into) into.add(g); g.position.copy(inInto.pos); g.quaternion.copy(inInto.quat); }
+    onPose?.(u, st, t);
+  };
+};
+const placeAt = (g) => (p) => { g.position.copy(p.pos); g.quaternion.copy(p.quat); };
+const resetIn = (g, S, more = () => {}) => () => { if (g.parent !== S.space) S.space.add(g); placeAt(g)(S.h0); more(); };
+
+/* Each way of mixing: seconds a stroke takes, and the strokes by default. */
+const MIX = { shake: { stroke: 0.22, n: 8 }, invert: { stroke: 1.0, n: 5 }, swirl: { stroke: 0.6, n: 4 }, flick: { stroke: 0.35, n: 3 } };
+export const MIX_HOW = Object.keys(MIX);
+
+/** Mix a container in the hand: lifted `lift` cm, worked n strokes, set back where it was. how:
+ *  'shake' side to side; 'invert' turned over about its middle and back; 'swirl' its base circling,
+ *  tipped a little; 'flick' tapped at the base so it rocks. Turns are about `center` (local; default
+ *  halfway between anchors.floor and top). Positions in carry's space, as move's. v.agitate: [u0, u1],
+ *  the stretch the contents are worked, for a runner that tracks how mixed they are. */
+export function mix(obj, { how = 'shake', n = null, lift = 4, center = null, carry = null, onPose = null } = {}) {
+  const M = MIX[how];
+  if (!M) throw new Error(`mix: how is ${MIX_HOW.join(', ')}, not '${how}'`);
+  need('mix', obj, ['liquid'], 'container');
+  n ??= M.n;
+  const g = obj3(obj), S = startIn(g, carry || g.parent), { h0 } = S, place = placeAt(g);
+  const A = obj.anchors || {}, c = center || (A.floor && A.top ? A.floor.clone().lerp(A.top, 0.5) : V(0, 0, 0));
+  const up = { pos: h0.pos.clone().add(V(0, lift, 0)), quat: h0.quat.clone() };
+  const about = (q) => {   // turned by q about its own centre, from the lifted pose
+    const qq = q.clone().multiply(up.quat), cw = c.clone().applyQuaternion(up.quat).add(up.pos);
+    return { pos: cw.sub(c.clone().applyQuaternion(qq)), quat: qq };
+  };
+  const qa = new THREE.Quaternion(), Z = V(0, 0, 1), X = V(1, 0, 0);
+  const env = (k) => smooth(clamp(k * n)) * smooth(clamp((1 - k) * n));   // in and out of the first and last stroke
+  const phase = (k) => Math.min(k * n, n - 1e-9) % 1;
+  const stroke = {
+    shake: (k) => { const s = Math.sin(k * n * Math.PI * 2), p = about(qa.setFromAxisAngle(Z, 0.12 * s)); p.pos.x += 1.1 * s; return p; },
+    invert: (k) => { const ph = phase(k); return about(qa.setFromAxisAngle(Z, Math.PI * (ph < 0.5 ? smooth(ph * 2) : 1 - smooth(ph * 2 - 1)))); },
+    swirl: (k) => {
+      const a = k * n * Math.PI * 2, e = env(k), p = about(qa.setFromEuler(new THREE.Euler(0.14 * e * Math.sin(a), 0, -0.14 * e * Math.cos(a))));
+      p.pos.x += 0.7 * e * (Math.cos(a) - 1); p.pos.z += 0.7 * e * Math.sin(a);
+      return p;
+    },
+    flick: (k) => { const ph = phase(k); return about(qa.setFromAxisAngle(X, 0.35 * Math.exp(-6 * ph) * Math.sin(ph * Math.PI * 6))); },
+  }[how];
+  const segs = [
+    { stage: 'lift', dur: 0.5, apply: (e) => place(lerpPose(h0, up, e)) },
+    { stage: 'mix', dur: M.stroke * n, ease: Ease.linear, apply: (e, k) => place(stroke(k)) },
+    { stage: 'set', dur: 0.5, apply: (e) => place(lerpPose(up, h0, e)) },
+  ];
+  const v = makeVerb('mix', segs, resetIn(g, S), settleIn(g, S, { home: true, onPose }));
+  return Object.assign(v, { obj: g, agitate: v.stages.mix });
+}
+
+/** Fit a fitting onto a container's mouth. A stopper (seatY) is carried over it, lowered in and
+ *  pressed home with a twist, and rides the container from u = 1 (into: the container's group); off:
+ *  true twists it out and carries it to `to` ({ pos, quat }), where it rides `into`. seat: its seated
+ *  pose; positions in carry's space, as move's. A film (parafilm, tape) stays where it is, its tail
+ *  drawn out and back if it has one: covering the mouth is the container's to show. Stages approach,
+ *  press (off: remove, return). v.closes: [u0, u1], the stretch the mouth closes over (opens, off). */
+export function fit(obj, { seat = null, off = false, to = null, into = null, arc = 3, carry = null, onPose = null } = {}) {
+  if (can(obj, 'film')) {
+    const tail = typeof obj.setTail === 'function' ? (k) => obj.setTail(k) : () => {};
+    const segs = off
+      ? [{ stage: 'remove', dur: 0.8, apply: () => {} }, { stage: 'return', dur: 0.3, apply: () => {} }]
+      : [{ stage: 'approach', dur: 0.7, apply: (e) => tail(0.2 + 0.8 * e) }, { stage: 'press', dur: 0.8, apply: (e) => tail(1 - 0.8 * e) }];
+    const v = makeVerb('fit', segs, () => tail(0.2), onPose);
+    return Object.assign(v, { obj: obj3(obj), closes: v.stages[off ? 'remove' : 'press'] });
+  }
+  need('fit', obj, ['stopper'], 'fitting');
+  const g = obj3(obj), S = startIn(g, carry || g.parent), { h0 } = S, place = placeAt(g);
+  const sat = off ? h0 : seat, qa = new THREE.Quaternion();
+  const lifted = (dy, a = 0) => ({ pos: sat.pos.clone().add(V(0, dy, 0)), quat: sat.quat.clone().multiply(qa.setFromAxisAngle(UP, a)) });
+  const segs = off ? [
+    { stage: 'remove', dur: 0.5, apply: (e) => place(lifted(0.6 * e, 0.5 * Math.sin(Math.PI * e))) },
+    { stage: 'remove', dur: 0.35, apply: (e) => place(lerpPose(lifted(0.6), lifted(3), e)) },
+    { stage: 'return', dur: 0.9, apply: (e) => place(lerpPose(lifted(3), to, e, arc)) },
+  ] : [
+    { stage: 'approach', dur: 0.9, apply: (e) => place(lerpPose(h0, lifted(3), e, arc)) },
+    { stage: 'approach', dur: 0.35, apply: (e) => place(lerpPose(lifted(3), lifted(0.6), e)) },
+    { stage: 'press', dur: 0.45, apply: (e) => place(lifted(0.6 * (1 - e), 0.5 * Math.sin(Math.PI * e))) },
+  ];
+  const v = makeVerb('fit', segs, resetIn(g, S), settleIn(g, S, { into, end: off ? to : seat, onPose }));
+  return Object.assign(v, { obj: g, closes: v.stages[off ? 'remove' : 'press'] });
+}
+
+/** A marker writes on a prop: uncapped (the cap posted on its end), carried to the label, written
+ *  across in short strokes w cm long, capped and set back. at: the pen's point on the label; normal:
+ *  the way the label faces (both in carry's space, as move's positions). v.writes: [u0, u1], the
+ *  stretch the text appears over. */
+export function label(tool, { at, normal = V(0, 0, 1), w = 1.2, arc = 3, carry = null, onPose = null } = {}) {
+  need('label', tool, ['marks'], 'tool');
+  const g = obj3(tool), S = startIn(g, carry || g.parent), { h0 } = S, place = placeAt(g);
+  const n = normal.clone().normalize(), side = UP.clone().cross(n);
+  if (side.lengthSq() < 1e-6) side.set(1, 0, 0); else side.normalize();
+  const q = new THREE.Quaternion().setFromUnitVectors(V(0, 0, -1), n.clone().multiplyScalar(0.75).addScaledVector(UP, 0.6).addScaledVector(side, 0.25).normalize());
+  const tip = tool.anchors.tip;
+  const byTip = (p) => ({ pos: p.clone().sub(tip.clone().applyQuaternion(q)), quat: q });
+  const start = at.clone().addScaledVector(side, -w / 2);
+  const pen = (k, off = 0) => byTip(start.clone().addScaledVector(side, w * k).addScaledVector(UP, 0.12 * Math.sin(k * Math.PI * 6)).addScaledVector(n, off));
+  const open0 = tool.open ?? 0, cap = (k) => tool.setOpen?.(k, true);
+  const segs = [
+    { stage: 'approach', dur: 0.9, apply: (e) => { cap(e > 0.15 ? 1 : open0); place(lerpPose(h0, pen(0, 1.5), e, arc)); } },
+    { stage: 'approach', dur: 0.3, apply: (e) => place(lerpPose(pen(0, 1.5), pen(0), e)) },
+    { stage: 'write', dur: 1.4, ease: Ease.linear, apply: (e, k) => place(pen(k)) },
+    { stage: 'return', dur: 0.3, apply: (e) => place(lerpPose(pen(1), pen(1, 1.5), e)) },
+    { stage: 'return', dur: 0.9, apply: (e) => { place(lerpPose(pen(1, 1.5), h0, e, arc)); cap(e > 0.85 ? open0 : 1); } },
+  ];
+  const v = makeVerb('label', segs, resetIn(g, S, () => cap(open0)), settleIn(g, S, { home: true, onPose }));
+  return Object.assign(v, { obj: g, writes: v.stages.write });
+}
+
 /* ---------- drops: a squeeze bulb (dropper, transfer pipette, nozzle bottle) ---------- */
 
 /** Drops from a squeezed tip onto one or more points, optionally drawing first. Capability: a
@@ -921,7 +1057,8 @@ export function lapse(secs, real = 6, { ease = Ease.linear, onTick = null, onPos
  *             `above`) · arc (3) · pulse: { squeeze, gap } s
  * The drops and their ripples run on the verb's clock, so they overlap the next squeeze and still
  * pose from u alone. Positions are in move's parent space, or lift.parent's; neither should carry a
- * transform: an object moved here should sit in the bench root, or a parent with no transform. */
+ * transform: an object moved here should sit in the bench root, or a parent with no transform.
+ * v.landed(u): the share of the drops landed by u, 0..1, for a runner that moves contents. */
 export function drops(tool, { move = tool.group, tip = tool.anchors.tip, lift = null, quat = null, draw = null, at, above = 0,
   charge = 1, idle = null, fill = null, squeeze = null, ripple = 2.2, material, onDrops = null, rest = null, arc = 3, land = 0.3,
   pulse = { squeeze: 0.14, gap: 0.2 }, fall = 0.38, hop = null, onPoint = null } = {}) {
@@ -1007,7 +1144,9 @@ export function drops(tool, { move = tool.group, tip = tool.anchors.tip, lift = 
     // back in its own parent at the very end, so the scene graph is as it began
     if (lift && u >= 1 && move.parent !== own) own.attach(move);
   };
-  return Object.assign(makeVerb('drops', segs, reset, after), { obj: move, dispose() { [...dropsM, ...rings].forEach((x) => { x.parent?.remove(x); }); rings.forEach((g) => g.material.dispose()); } });
+  const v = makeVerb('drops', segs, reset, after);
+  const landed = (u) => (rel.length ? rel.reduce((a, d) => a + clamp((clamp(u) * v.dur - d.t - fall) / land), 0) / rel.length : 0);
+  return Object.assign(v, { obj: move, landed, dispose() { [...dropsM, ...rings].forEach((x) => { x.parent?.remove(x); }); rings.forEach((g) => g.material.dispose()); } });
 }
 const DROP = new THREE.SphereGeometry(0.17, 14, 10);
 const GRAIN = new THREE.IcosahedronGeometry(0.07, 0);
@@ -1017,16 +1156,25 @@ const RING = new THREE.RingGeometry(0.9, 1, 48);
 
 /* ---------- pipette ---------- */
 
-/** One micropipette transfer: fresh tip, draw the set volume, dispense, eject, hang it back.
+/** One micropipette transfer: fresh tip, draw the set volume, dispense, eject, hang it back. The
+ * plunger goes to the first stop (0.75) to draw and on to the second (1) to blow the last out.
  *   tip:      { at (the tip's point, world), onSeat(seated) }                    optional
  *   from:     { above, into, color, onDraw(e) }      world points for the pipette's point
  *   to:       { above, into, onDispense(e) }
  *   eject:    { parent, over, floor, within }       the tip drops into a bin and stays  optional
  *   rest:     world point to return to (default: where it started)  · restArc (2)
- * Positions are in the pipette's parent space, which should have no transform. */
-export function pipette(pip, { tip = null, from, to, eject = null, rest = null, restArc = 2, onPose = null } = {}) {
+ *   volume:   µL the dial is set to for this transfer (default: as it is)
+ * v.drawn, v.blown: [u0, u1], the stretches the liquid enters the tip and leaves it.
+ * Positions are in the pipette's parent space, which should have no transform, or in carry's (an
+ * Object3D): the pipette leaves its parent for carry once u > 0 and is back in it, where it began,
+ * at u = 0 and, with no rest, at u = 1. */
+export function pipette(pip, { tip = null, from, to, eject = null, rest = null, restArc = 2, volume = null, carry = null, onPose = null } = {}) {
   need('pipette', pip, ['pipette'], 'tool');
-  const g = pip.group, h0 = poseOf(g), had = pip.hasTip, fill0 = pip.fill || 0, q = h0.quat;
+  const g = pip.group, own = g.parent, local0 = poseOf(g), space = carry || own, away = space !== own;
+  if (away) { g.updateWorldMatrix(true, false); space.updateWorldMatrix(true, false); }
+  const h0 = away ? toPose(space.matrixWorld.clone().invert().multiply(g.matrixWorld)) : local0;
+  if (volume != null) pip.setVolume(volume);
+  const had = pip.hasTip, fill0 = pip.fill || 0, q = h0.quat;
   const P = (pos) => ({ pos: pos.clone(), quat: q });
   const at = (pos) => g.position.copy(pos);
   const segs = [];
@@ -1044,10 +1192,13 @@ export function pipette(pip, { tip = null, from, to, eject = null, rest = null, 
   step('draw', 0.2, (e) => pip.setPlunger(0.75 * e));
   go('draw', from.into, 0.3);
   step('draw', 0.4, (e) => { pip.setPlunger(0.75 * (1 - e)); pip.setFill(e, from.color); from.onDraw?.(e); });
+  const drawing = segs[segs.length - 1];
   go('draw', from.above, 0.3);
   go('dispense', to.above, 0.8, 2); go('dispense', to.into, 0.3);
   step('dispense', 0.6, (e) => { pip.setPlunger(0.75 * e); pip.setFill(1 - e); to.onDispense?.(e); });
+  const pressing = segs[segs.length - 1];
   step('dispense', 0.15, (e) => pip.setPlunger(0.75 + 0.25 * e));
+  const blowing = segs[segs.length - 1];
   go('dispense', to.above, 0.3);
   // the plunger comes back up as the pipette leaves, not before
   segs.push({ stage: 'dispense', dur: 0.2, with: true, delay: 0.3, apply: (e) => pip.setPlunger(1 - e) });
@@ -1068,12 +1219,20 @@ export function pipette(pip, { tip = null, from, to, eject = null, rest = null, 
   if (rest !== false) go('rest', rest || h0.pos, 0.7, restArc);
 
   const reset = () => {
+    if (g.parent !== space) space.add(g);
+    if (volume != null) pip.setVolume(volume);
     at(h0.pos); g.quaternion.copy(q);
     pip.setTip(had); pip.setPlunger(0); pip.setEject?.(0); pip.setFill(fill0);
     from.onDraw?.(0); to.onDispense?.(0); tip?.onSeat?.(false);
     if (loose) loose.visible = false;
   };
-  return Object.assign(makeVerb('pipette', segs, reset, onPose), { obj: g, dispose() { if (loose && !loose.visible) loose.parent?.remove(loose); } });
+  const settle = (u, st, t) => {
+    if (away && (u <= 0 || (u >= 1 && rest == null))) { if (g.parent !== own) own.add(g); g.position.copy(local0.pos); g.quaternion.copy(local0.quat); }
+    onPose?.(u, st, t);
+  };
+  const v = makeVerb('pipette', segs, reset, settle);
+  // the stretches the liquid enters the tip and leaves it, for a runner that moves contents
+  return Object.assign(v, { obj: g, drawn: [drawing.t0 / v.dur, drawing.t1 / v.dur], blown: [pressing.t0 / v.dur, blowing.t1 / v.dur], dispose() { if (loose && !loose.visible) loose.parent?.remove(loose); } });
 }
 
 /* Where a dropped object lands: its scatter and tip-over drawn once (core/random.js), so the
@@ -1102,8 +1261,9 @@ export function dropPlan(floor, { spread = 0.9, tip = [1.1, 1.5], within, len = 
  * tools/check-lab-spec.js checks acts against it. roles: the props an act names (spec.js's role
  * keys) and what each must be able to do (CAPS); opts: the options a spec may set. Defaults are
  * read from each function's own signature, so they are not restated here. Seconds (dur, durs,
- * lead, trail, flow, hold) are the library's and absent on purpose. weigh has no function here: a
- * spec writes it out as move, play, scoop, read and pour (lab/ledger.js expand). */
+ * lead, trail, flow, hold) are the library's and absent on purpose. sets: container state the verb
+ * sets, which a rule's condition may read. weigh has no function here: a spec writes it out as
+ * move, play, scoop, read and pour (lab/ledger.js expand). */
 export const VERB_INFO = {
   pour: {
     does: 'lifts the source, opens it if it has a cap, tips it over the target\'s mouth clear of the rim, pours, and sets it back where it was. Pours from one source in a row go straight from one target to the next and back once',
@@ -1135,6 +1295,34 @@ export const VERB_INFO = {
    align: { does: 'carries a ruler to a prop and lays it against it, its zero mark on the prop\'s own zero (a core\'s end face, a tube\'s floor, the liquid\'s surface) along what it measures. It stays there until moved', roles: { obj: { is: 'the ruler', needs: ['scale'] }, to: { is: 'the prop measured: one the catalog marks measures' } }, opts: { what: 'which of its measures, when it has more than one (default the first)' } },
   read: { does: 'the camera looks close at an instrument\'s display (a balance) or at an aligned ruler\'s mark for a beat; the reading is the display\'s own value at that moment, or what the ruler shows of the measured prop\'s state (a core\'s length, a foam\'s height)', roles: { obj: { is: 'the instrument (catalog: reads), or a ruler an earlier align laid down' } }, opts: {} },
   record: { does: 'writes the last reading into the lab\'s table, in the row for obj and the column given; a derived column fills itself once its inputs are in', roles: { obj: { is: 'the row: a prop id, the thing the value belongs to' } }, opts: { column: 'a column id of spec.table, not a derived one (required)' } },
+  pipette: {
+    does: 'a micropipette transfer: a fresh tip from the tip box if given, the plunger to the first stop and released in the source to draw the set volume, then to the second stop in the target to blow it all out, the tip ejected into the bin if given, and back where it was. The set volume must be within the pipette\'s range (a P20 sets 2 to 20 µL; opts { size: "P200" } or "P1000" for more). The source must hold that much, and neither container may be stoppered',
+    roles: { obj: { is: 'the micropipette', needs: ['pipette'] }, from: { is: 'the container drawn from', needs: ['liquid'] }, into: { is: 'the container dispensed into', needs: ['liquid'] } },
+    opts: { uL: 'µL moved (or mL); the dial is set to it', mL: 'mL moved, instead of uL', tips: 'a tip box prop id: a fresh tip for this transfer (stage tip)', bin: 'a waste bin prop id the used tip is ejected into (stage eject)' },
+  },
+  drops: {
+    does: 'drops from a squeeze bulb: a dropper bottle\'s dropper lifted out and squeezed over the target; a transfer pipette first draws from `from`. A drop is the tool\'s own volume (about 0.05 mL). More than 12 drops play as 12 squeezes, the amount still all of them. The target may not be stoppered',
+    roles: { obj: { is: 'the dropper: a dropper bottle or transfer pipette', needs: ['bulb'] }, into: { is: 'the container the drops fall into', needs: ['liquid'] } },
+    opts: { n: 'how many drops', mL: 'mL dropped, instead of n', from: 'a container a transfer pipette draws from first (a dropper bottle drops its own)', substance: 'what a dropper bottle holds (default water)' },
+  },
+  mix: {
+    does: 'picks a container up and mixes it, then sets it back: shake (vigorous, foams detergent), invert (turned over and back, gentle: the way DNA and cells are mixed), swirl (the base circled) or flick (tapped at the base). Shake and invert need it closed: a fit stopper or film, or a shut cap. A rule that needs mixing (lysis) waits for it in a container a mix act works; liquid added after unmixes it in proportion',
+    roles: { obj: { is: 'the container', needs: ['liquid'] } },
+    opts: { how: 'shake, invert, swirl or flick (shake)', n: 'strokes: shakes, inversions, circles or flicks' },
+    sets: ['mixed'],
+  },
+  fit: {
+    does: 'closes a container\'s mouth: a rubber stopper is carried over and pressed into its neck, and rides it after (so a mix carries it); parafilm or tape is stretched over the mouth. off: true takes it off again. The stopper must be the size of the neck: a test tube takes a #3 or #4 (opts { number: 4 })',
+    roles: { obj: { is: 'the fitting: a stopper, parafilm or tape', needs: ['stopper | film'] }, into: { is: 'the container closed', needs: ['liquid'] } },
+    opts: { off: 'true: take it off' },
+    sets: ['closed'],
+  },
+  label: {
+    does: 'a marker uncapped, carried to the prop\'s label and written on, capped and set back; the text shows on the prop\'s tape. For a blind design, write a code, not what is inside',
+    roles: { obj: { is: 'the marker', needs: ['marks'] }, on: { is: 'the prop written on', needs: ['labels'] } },
+    opts: { text: 'what is written, up to 12 characters (required)' },
+    sets: ['label'],
+  },
   scoop: { does: 'dips a scoop into a jar of powder, lifts a heaped load, carries it level over the target, tips it in, taps and goes home (scoops in a row go from one target to the next and home once); the powder moves from the jar\'s contents to the target\'s. More grams than one heaped load (the scoop\'s mL x the powder\'s bulk density) take several trips on their own. With a balance on the bench, weigh instead', roles: { obj: { is: 'the scoop', needs: ['scoops'] }, from: { is: 'the jar of powder (catalog: powder)' }, into: { is: 'the container it goes into', needs: ['liquid'] } }, opts: { g: 'grams of powder (required): protocols give powders by mass, and a balance reads the same grams' } },
   weigh: { does: 'to add a powder by mass when a balance is on the bench, weigh it: a weigh boat onto the balance, tare, scoop the grams into the boat (as many trips as they need), read the balance, pour the boat into the target, the boat back and the balance zeroed. One click for all of it', roles: { from: { is: 'the jar of powder (catalog: powder)' }, into: { is: 'the container the powder goes into', needs: ['liquid'] } }, opts: { g: 'grams of powder (required)', obj: 'the scoop (default the one on the bench); pick a size whose heaped load is near the grams', boat: 'the weigh boat (default the one on the bench; one is added if there is none)', on: 'the balance (default the one on the bench)' } },
 };

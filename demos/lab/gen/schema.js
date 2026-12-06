@@ -252,6 +252,7 @@ export function check(spec, text, lib) {
   const cutTo = new Map();   // prop id → cm a cut has trimmed it to, in act order
   for (const { d } of Object.values(P)) if (d.in != null && P[d.in]) fits(d.id, d.in, `props (${d.id}).in`);
   const ledger = new Map();   // container id → mL, as the acts leave it, in order
+  const closed = new Map(), opened = new Set();   // container id → what closes it (fit), and capped ones a lid act opened
   for (const [id, { d, info }] of Object.entries(P)) if (info && info.container) ledger.set(id, sumML(d.contents));
   if (!Array.isArray(spec.steps) || !spec.steps.length) err('spec.steps', 'must be a non-empty array');
   const TS = isObj(T.steps) ? T.steps : {};
@@ -293,7 +294,10 @@ export function check(spec, text, lib) {
         const id = typeof v === 'string' ? v.split('.')[0] : null;
         const p = id && P[id];
         if (!p) { err(`${aw}.args.${r}`, `'${v}' is not a declared prop id`); continue; }
-        for (const cap of V.roles[r].needs || []) if (p.info && !p.info.caps.includes(cap)) err(`${aw}.args.${r}`, `'${id}' (${p.d.prop}) cannot be ${V.roles[r].is}: it has no '${cap}'${capHint(cap)}`);
+        for (const need of V.roles[r].needs || []) {   // 'a | b': either will do
+          const any = need.split('|').map((c) => c.trim());
+          if (p.info && !any.some((c) => p.info.caps.includes(c))) err(`${aw}.args.${r}`, `'${id}' (${p.d.prop}) cannot be ${V.roles[r].is}: it has no '${any.join("' or '")}'${any.map(capHint).join('')}`);
+        }
       }
       for (const k of ['at', 'over', 'floor', 'home']) if (args[k] != null && k in V.opts) checkPoint(`${aw}.args.${k}`, args[k]);
       if (a.verb === 'cut' && typeof args.length === 'number' && P[args.into]) cutTo.set(args.into, args.length);
@@ -317,6 +321,7 @@ export function check(spec, text, lib) {
       }
       for (const k of ['times', 'n', 'turns']) if (args[k] != null && !(Number.isInteger(args[k]) && args[k] > 0)) err(`${aw}.args.${k}`, 'is a whole number');
       measuring(a.verb, args, aw);
+      hands(a.verb, args, aw);
       if (a.verb === 'lapse' && P[args.obj] && !(P[args.obj].info && P[args.obj].info.container)) err(aw, `lapse is on a container; '${args.obj}' is not one`);
       if (a.verb === 'scoop' && P[args.into] && !(P[args.into].info && P[args.into].info.container)) err(`${aw}.args.into`, `scoop tips into a container that keeps a ledger; '${args.into}' (${P[args.into].d.prop}) does not: use a beaker, cup or tube`);
       if (a.verb === 'pour' || a.verb === 'transfer') {
@@ -443,6 +448,71 @@ export function check(spec, text, lib) {
   if (!isObj(T.complete) || !T.complete.hint) warn('text.complete', 'missing { hint, caption, toast }');
 
   return out;
+
+  /** The hand verbs, in act order: a pipette's volume against its range, drops' count, how a mix
+   *  goes, what a fit closes and a label says; containers closed and opened as the acts leave them,
+   *  and the mL ledger the pipettes and droppers move. */
+  function hands(verb, args, aw) {
+    const info = (id) => (P[id] && P[id].info) || null;
+    const isBox = (id) => !!(info(id) && info(id).container);
+    const stoppered = (role) => { const id = args[role]; if (id != null && closed.has(id)) err(`${aw}.args.${role}`, `'${id}' is closed (${closed.get(id)}) then: fit it off first`); };
+    const take = (src, mL) => {   // the ledger, as pour's
+      const has = src != null && ledger.has(src) ? ledger.get(src) : null;
+      if (has != null && has + 1e-9 < mL) err(aw, `takes ${round3(mL)} mL from '${src}', which holds ${round3(has)} mL then`);
+      if (has != null) ledger.set(src, Math.max(0, has - mL));
+    };
+    const give = (into, mL) => { if (into != null && ledger.has(into)) ledger.set(into, ledger.get(into) + mL); };
+    if (verb === 'pipette') {
+      const uL = typeof args.uL === 'number' ? args.uL : typeof args.mL === 'number' ? args.mL * 1000 : null;
+      if (!(uL > 0)) return err(aw, 'pipette needs uL: the µL it moves (or mL)');
+      const i = info(args.obj), size = optsOf(P[args.obj] && P[args.obj].d).size ?? (i && i.size), range = i && i.ranges && i.ranges[size];
+      if (range && (uL < range[0] - 1e-9 || uL > range[1] + 1e-9)) {
+        const fits = Object.entries(i.ranges).filter(([, [lo, hi]]) => uL >= lo && uL <= hi).map(([k]) => k);
+        err(`${aw}.args.uL`, `a ${size} sets ${range[0]} to ${range[1]} µL, not ${uL}${fits.length ? `: give the micropipette opts { size: "${fits[fits.length - 1]}" }` : ''}`);
+      }
+      stoppered('from'); stoppered('into');
+      take(args.from, uL / 1000); give(args.into, uL / 1000);
+    } else if (verb === 'drops') {
+      const i = info(args.obj), drop = (i && i.drop) || 0.05;
+      const n = typeof args.n === 'number' ? args.n : typeof args.mL === 'number' ? Math.max(1, Math.round(args.mL / drop)) : null;
+      if (!(n > 0)) return err(aw, 'drops needs n (how many drops) or mL');
+      const mL = typeof args.mL === 'number' ? args.mL : n * drop;
+      const src = args.from != null ? args.from : isBox(args.obj) ? args.obj : null;
+      if (args.from != null && !P[args.from]) err(`${aw}.args.from`, `'${args.from}' is not a declared prop id`);
+      if (src == null && i && !i.dropper) err(aw, `'${args.obj}' (${P[args.obj].d.prop}) draws before it drops: give from, the container it draws from`);
+      if (args.substance != null && !substanceIn(lib, args.substance)) err(`${aw}.args.substance`, `no substance '${args.substance}'`);
+      if (args.from != null && i && i.capacity && mL > i.capacity * 1.001) err(aw, `draws ${round3(mL)} mL, more than '${args.obj}' holds (${i.capacity} mL)`);
+      stoppered('from'); stoppered('into');
+      take(src, mL); give(args.into, mL);
+    } else if (verb === 'mix') {
+      const how = args.how ?? 'shake';
+      if (!MIX_HOW.includes(how)) return err(`${aw}.args.how`, `is ${MIX_HOW.join(', ')}`);
+      if (P[args.obj] && !isBox(args.obj)) err(aw, `mix is on a container; '${args.obj}' is not one`);
+      const capped = (info(args.obj) && (info(args.obj).state || []).includes('open')) && !opened.has(args.obj);
+      if ((how === 'shake' || how === 'invert') && !closed.has(args.obj) && !capped) err(aw, `${how} needs '${args.obj}' closed: fit a stopper, parafilm or tape first (or swirl it open)`);
+    } else if (verb === 'fit') {
+      const f = info(args.obj), box = info(args.into);
+      if (!f || !box) return;
+      const kind = f.film || (f.caps.includes('stopper') ? 'stopper' : null);
+      if (!box.container) return err(`${aw}.args.into`, `'${args.into}' is not a container`);
+      if ((box.state || []).includes('open')) return err(`${aw}.args.into`, `'${args.into}' (${P[args.into].d.prop}) has its own cap: open or close it with lid`);
+      if (args.off) {
+        if (closed.get(args.into) !== kind) err(aw, `fit off: '${args.into}' has no ${kind} on it then`);
+        closed.delete(args.into);
+        return;
+      }
+      if (closed.has(args.into)) err(aw, `'${args.into}' is closed already (${closed.get(args.into)})`);
+      if (kind === 'stopper' && f.seats && box.radius) {
+        const n = optsOf(P[args.obj].d).number ?? f.number, s = f.seats[n], ok = Object.entries(f.seats).filter(([, [lo, hi]]) => lo < box.radius && box.radius < hi).map(([k]) => k);
+        if (s && !(s[0] < box.radius && box.radius < s[1])) err(`props (${args.obj})`, `stopper #${n} does not fit '${args.into}' (a ${Math.round(box.radius * 20)} mm neck)${ok.length ? `: give it opts { number: ${ok[ok.length - 1]} }` : ''}`);
+      }
+      closed.set(args.into, kind);
+    } else if (verb === 'label') {
+      if (!(typeof args.text === 'string' && args.text.trim() && args.text.trim().length <= 12)) err(`${aw}.args.text`, 'label needs text: 1 to 12 characters (a code for a blind design)');
+    } else if (verb === 'lid' && args.obj != null) {
+      if (args.open === false) opened.delete(args.obj); else opened.add(args.obj);
+    }
+  }
 
   /** align, read, record, scoop and weigh: what each needs of the props it names, in act order. */
   function measuring(verb, args, aw) {
@@ -684,6 +754,11 @@ const round = (x) => Math.round(x * 10) / 10;
 /* Trips a scoop of g grams takes at load grams a heaped scoop (lab/ledger.js trips, restated: this file imports nothing). */
 const trips = (g, load) => (load > 0 && g > 0 ? Math.max(1, Math.ceil(g / load - 1e-9)) : 1);
 const MAX_TRIPS = 6;
+const round3 = (x) => Math.round(x * 1000) / 1000;
+/** A prop entry's opts merged (an object, or a list of them; '@text' entries skipped). */
+const optsOf = (d) => Object.assign({}, ...[].concat((d && d.opts) || []).filter(isObj));
+/** How a mix act may go: verbs.js MIX_HOW (check-lab.mjs holds them equal). */
+export const MIX_HOW = ['shake', 'invert', 'swirl', 'flick'];
 function sumML(c) { return Object.values(c || {}).reduce((a, v) => a + (typeof v === 'number' ? v : 0), 0); }
 
 /** ", did you mean 'x'?" for the closest key by edit distance, or ''. */

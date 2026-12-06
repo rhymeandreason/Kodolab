@@ -5,11 +5,12 @@
  * check() finds no errors.
  *
  *   replay(spec, text, lib, { inspect })   → [{ level, where, msg }]; inspect({ at, acts, end, setup, rx,
- *                             boxes, init, isBox, temp, light, state }), if given, sees the replayed bench: at(t, id) a
+ *                             boxes, init, isBox, temp, light, state, mixedAt }), if given, sees the replayed bench: at(t, id) a
  *                             container's contents, setup(t) the table's setup columns (of) as
  *                             { row: { column: value } }, rx the rules reactor (lab/gen/score.js reads it),
  *                             temp(id, t) and light(id, t) lab/thermal.js's, state(id, t) what a continuous
- *                             rule sets on a container (froth)
+ *                             rule sets on a container (froth), mixedAt(id, t) a container's mixed state.
+ *                             The result's .bench (not enumerable): { at, mixedAt, acts, end, occurrences() }
  *
  * What it catches: a lapse that stands for 0 s (no rule running where it waits, no secs); a rule
  * running where nothing shows it (catalase foam in a beaker); more bores than a tissue has sites; a
@@ -19,8 +20,11 @@
  * enzyme rule at work reads it, lab/enzymes.js); a
  * heat source something stands on, or a lamp a light rule needs, never switched on; and a
  * rule the spec declared that never runs; a setup column a row cannot fill, or reading the same in
- * every row; a recipe with more powder than its water dissolves. Declared substances and rules run as spec.js runs them, and
+ * every row; a recipe with more powder than its water dissolves; lysis in a container nothing mixes.
+ * Declared substances and rules run as spec.js runs them, and
  * weigh acts and scoops past one heaped load are written out as spec.js writes them (ledger.js expand).
+ * Pipettes and droppers move liquid in the ledger, and a mix act sets the container's mixed state a
+ * rule may wait for, as spec.js's do.
  *
  * The clock is not the page's: every act lasts 2 s here, since only order and real time matter to
  * these checks. Positions are modelled only for light, roughly: a prop where layout.js puts it, on
@@ -29,7 +33,7 @@
 import { reactor, rulesFor } from '../rules.js';
 import { scoopOf, liquidML, declare, amountOf, substance, SOLUTES } from '../substances.js';
 import { holderAt } from '../measure.js';
-import { realClock, putBack, withWeighing, expand } from '../ledger.js';
+import { realClock, putBack, withWeighing, expand, DROP_ML, dropsOf, MIXING, unmixed } from '../ledger.js';
 import { waitSecs } from '../days.js';
 import { thermal, setting, stateAt, lightAt, isLit, beamWorld, HEAT_CLIPS, LIGHT_CLIPS, runOf, BOIL_C, HEATED_C, ROOM_C } from '../thermal.js';
 import { benchItems, layout, withClocks } from '../layout.js';
@@ -171,17 +175,33 @@ export function replay(spec, text, lib, { inspect = null } = {}) {
   };
   const condOf = { temp: (box, t) => TH.tempAt(box, t), heated: (box, t) => TH.tempAt(box, t) >= HEATED_C, light: lightOf, lit: (box, t) => isLit(lightOf(box, t)) };
   const benchHas = (k) => (k === 'temp' || k === 'heated' ? sources.length > 0 : lamps.length > 0);
+  const mixes = acts.filter((a) => a.verb === 'mix' && isBox(a.obj));
+  const lin = (a, t0, t1) => (t) => clamp((t - t0) / (t1 - t0));
+  /* mixed, as spec.js sets it: unset where no mix act works the container; from 0, under way as a mix
+     picks it up and worked to 1 across its strokes (the middle of its act here), and unmixed in
+     proportion by liquid arriving */
+  const mixedAt = (box, t) => {
+    if (!mixes.some((a) => a.obj === box)) return undefined;
+    const evs = [
+      ...mixes.filter((a) => a.obj === box).map((a) => ({ t0: a.t0, at: (tt, m) => Math.max(m, MIXING + (1 - MIXING) * lin(a, a.t0 + 0.25 * ACT, a.t0 + 0.75 * ACT)(tt)) })),
+      ...flows.filter((f) => f.into === box).map((f) => ({ t0: f.start, at: (tt, m) => unmixed(m, liquidML(base(f.start).get(box) || {}), liquidML(f.moves), f.k(tt)) })),
+    ].sort((x, y) => x.t0 - y.t0);
+    let m = 0;
+    for (const e of evs) if (t >= e.t0) m = e.at(t, m);
+    return m;
+  };
   const rx = reactor({
     rules, boxes, base, flows, real, clockAt,
     version: () => `${flows.length}:${lapses.length}`,
     temp: (box, t) => TH.tempAt(box, t), breaks: () => acts.flatMap((a) => [a.t0, a.t1]),
     triggers: (box) => [
       ...flows.filter((f) => f.into === box).map((f) => ({ on: 'pour-in', t0: f.start, t1: f.end, u: f.k })),
-      ...plays.filter((a) => a.obj === box).map((a) => ({ on: a.clip, t0: a.t0, t1: a.t1, u: (t) => clamp((t - a.t0) / (a.t1 - a.t0)) })),
+      ...plays.filter((a) => a.obj === box).map((a) => ({ on: a.clip, t0: a.t0, t1: a.t1, u: lin(a, a.t0, a.t1) })),
+      ...mixes.filter((a) => a.obj === box && (a.how ?? 'shake') === 'shake').map((a) => ({ on: 'shake', t0: a.t0, t1: a.t1, u: lin(a, a.t0 + 0.25 * ACT, a.t0 + 0.75 * ACT) })),
     ],
-    moments: (box) => [...moves.values()].flat().filter((m) => m.on === box).map((m) => m.t1),
+    moments: (box) => [...[...moves.values()].flat().filter((m) => m.on === box).map((m) => m.t1), ...mixes.filter((a) => a.obj === box).map((a) => a.t0)],
     held: (box, t) => Object.keys(P).filter((id) => holds(box, id, t)).map((id) => heldObj.get(id)),
-    cond: (box, name, t) => (condOf[name] && benchHas(name) ? condOf[name](box, t) : undefined),
+    cond: (box, name, t) => (name === 'mixed' ? mixedAt(box, t) : condOf[name] && benchHas(name) ? condOf[name](box, t) : undefined),
     edges: (box, rule, lim) => [
       ...acts.flatMap((a) => [a.t0, a.t1]),
       ...Object.entries(rule.conditions || {}).flatMap(([name, test]) => (sources.length && (name === 'temp' || name === 'heated') && test.range ? [test.range.min, test.range.max].filter(Number.isFinite).flatMap((c) => TH.crossings(box, c, lim)) : [])),
@@ -209,6 +229,15 @@ export function replay(spec, text, lib, { inspect = null } = {}) {
         moved = Object.fromEntries(Object.entries(c).filter(([, v]) => v > 0).map(([s, v]) => [s, v * k]));
       } else moved = { [a.substance || 'water']: +a.mL || 0 };
       flow(a, src, dst, moved);
+    } else if (a.verb === 'pipette' || a.verb === 'drops') {
+      const tool = info(a.obj) || {}, src = a.verb === 'pipette' ? a.from : a.from ?? (isBox(a.obj) ? a.obj : null);
+      const mL = a.verb === 'pipette' ? (typeof a.uL === 'number' ? a.uL / 1000 : +a.mL || 0) : dropsOf(a, tool.drop || DROP_ML).mL || 0;
+      const from = isBox(src) ? src : null, into = isBox(a.into) ? a.into : null;
+      if (!from && !into) continue;
+      let moved;
+      if (from) { const c = at(a.t0 + 0.4 * ACT + 1e-6, from), L = liquidML(c), k = L > 0 ? mL / L : 0; moved = Object.fromEntries(Object.entries(c).filter(([, v]) => v > 0).map(([s, v]) => [s, v * k])); }
+      else moved = { [a.substance || 'water']: mL };
+      flow(a, from, into, moved);
     } else if (a.verb === 'scoop' && isBox(a.from)) {
       flow(a, a.from, isBox(a.into) ? a.into : null, scoopOf(at(a.t0, a.from), +a.g || 0));
     } else if (a.verb === 'lapse') {
@@ -252,6 +281,10 @@ export function replay(spec, text, lib, { inspect = null } = {}) {
     if (waitSecs(a) != null) continue;
     if (!(L.left > 0)) err(where, `this lapse stands for 0 s: ${a.obj ? `nothing is reacting in ${name(a.obj)}` : 'nothing on the bench is reacting'} when it starts, so the wait shows no change. Give secs, the real seconds the protocol waits (1800 = 30 min), or wait where a rule runs`);
   }
+  for (const o of occ) {   // lysis: the protocol mixes for about a minute
+    if (o.key !== 'lysis' || mixes.some((a) => a.obj === o.box) || plays.some((a) => a.obj === o.box && a.clip === 'squish')) continue;
+    warn(`props (${o.box})`, `lysis runs in ${name(o.box)}, which nothing mixes: the protocol mixes for about a minute, so add a mix act on it (invert, once it is closed) and a lapse after`);
+  }
   if (waits.length && !occ.length) warn('spec.steps', 'the lab waits, but no reaction rule runs anywhere on this bench: nothing changes while it waits. Check each rule\'s needs against the containers\' contents');
   const states = (id) => info(id)?.state || [];
   for (const o of occ) {
@@ -282,9 +315,10 @@ export function replay(spec, text, lib, { inspect = null } = {}) {
     const used = heatsOf(id) ? Object.keys(P).some((q) => q !== id && ((moves.get(q) || []).some((m) => m.on === id) || placedOn(P[q].d) === id)) : Object.values(rules).some((r) => r.conditions && ('lit' in r.conditions || 'light' in r.conditions));
     if (used && ![0, ...acts.map((a) => a.t1)].some((t) => ownAt(id, t).on >= 0.5)) warn(`props (${id})`, `${name(id)} is never switched on, so it ${heatsOf(id) ? 'heats' : 'lights'} nothing: run it${heatsOf(id) ? ' (to: the °C)' : ''} before the step that needs it`);
   }
-  inspect?.({ at, acts, end: clock, setup, rx, boxes, init, isBox, temp: TH.tempAt, light: lightOf, state: (id, t) => { const o = occ.find((x) => x.box === id && x.rule.state && !x.rule.on); return o ? o.rule.state(o.k(t), { box: { contents: at(t, id) }, input: () => o.input(t) }).box || {} : {}; } });
+  inspect?.({ at, acts, end: clock, setup, rx, boxes, init, isBox, mixedAt, temp: TH.tempAt, light: lightOf, state: (id, t) => { const o = occ.find((x) => x.box === id && x.rule.state && !x.rule.on); return o ? o.rule.state(o.k(t), { box: { contents: at(t, id) }, input: () => o.input(t) }).box || {} : {}; } });
   textNumbers(spec, T, lib, rules, { lapses: waits.map(({ a, L }) => ({ id: a.id, secs: L.secs })), at, boxes, end: clock, enzymic: occ.some((o) => o.rule.enzyme) }, warn);
-  return out;
+  // the replayed bench, for check-lab.mjs: contents and mixed at a clock time, the acts and the rules under way
+  return Object.defineProperty(out, 'bench', { value: { at, boxes, acts, end: clock, mixedAt, occurrences: () => rx.occurrences() } });
 }
 
 /* ---------- numbers typed in the text ---------- */
@@ -310,6 +344,8 @@ function textNumbers(spec, T, lib, RULES, { lapses, at, boxes, end, enzymic }, w
   const secs = [...lapses.map((L) => L.secs).filter((s) => s > 0), ...Object.values(RULES).map((r) => r.secs).filter(Boolean)];
   const mls = new Set();
   for (const a of acts) if (typeof a.mL === 'number') mls.add(a.mL);
+  for (const a of acts) if (a.verb === 'pipette' && typeof a.uL === 'number') mls.add(a.uL / 1000);
+  for (const a of acts) if (a.verb === 'drops' && typeof a.n === 'number') mls.add(round(a.n * (lib.props[(spec.props || []).find((d) => d.id === a.obj)?.prop]?.drop || DROP_ML), 3));
   for (const d of spec.props || []) {
     for (const v of Object.values(d.contents || {})) if (typeof v === 'number') mls.add(v);
     const p = lib.props[d.prop];

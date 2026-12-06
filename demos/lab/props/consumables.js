@@ -291,6 +291,7 @@ export function makeParafilmRoll(mat, { color = '#dc6a5c' } = {}) {
   g.add(run, tail);
   const api = {
     group: g, anchors: { cutter: V3(0, FH + 0.3, D / 2 + 0.05), top: V3(0, H, 0) },
+    sealer: { kind: 'parafilm', color: '#e9ebe4', opacity: 0.6 },   // what verbs.js fit stretches over a mouth
     setTail(k) { tail.scale.y = 0.4 + 2.5 * clamp(k); },
   };
   api.setTail(0.2);
@@ -334,7 +335,7 @@ export function makeFoilRoll(mat) {
 }
 
 /** Roll of lab labelling tape lying flat: 1.9 cm wide on a 7.6 cm core. color: a hex.
- *  anchors.end = the loose end, anchors.top = the hole's centre on top. */
+ *  anchors.end = the loose end, anchors.top = the hole's centre on top. sealer: what fit lays over a mouth. */
 export function makeTapeRoll(mat, { color = '#ef8fb0', width = 1.9 } = {}) {
   const RI = 3.8, RO = 5.0, Y = 0.015, g = new THREE.Group();
   const tm = mat.make.standard({ color: toLinear(color), roughness: 0.6 });
@@ -354,7 +355,7 @@ export function makeTapeRoll(mat, { color = '#ef8fb0', width = 1.9 } = {}) {
   // loose end: a short tab lifting off the roll
   const tab = mesh(sheet(8, 1, (u, v, p) => { const a = 0.25 * u; p.set(RO + 0.02 + u * u * 0.5, Y + v * width, -u * 2.2 - a); }), mat.make.standard({ color: toLinear(color), roughness: 0.6, side: THREE.DoubleSide }));
   g.add(tab);
-  return { group: g, anchors: { end: V3(RO + 0.5, Y + width / 2, -2.4), top: V3(0, Y + width, 0) } };
+  return { group: g, anchors: { end: V3(RO + 0.5, Y + width / 2, -2.4), top: V3(0, Y + width, 0) }, sealer: { kind: 'tape', color, opacity: 0.95 } };
 }
 
 /** Universal indicator: hex per pH 0..14, the colours printed on a standard chart. */

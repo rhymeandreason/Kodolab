@@ -30,6 +30,7 @@ const lower = (s) => (/^[A-Z][a-z]/.test(s) ? s[0].toLowerCase() + s.slice(1) : 
 /** 'isopropyl alcohol 91%' reads '91% isopropyl alcohol'. */
 const subName = (k) => substance(k).name.replace(/^(.*) (\d+(?:\.\d+)?%)$/, '$2 $1');
 const mL = (v) => `${v >= 10 ? Math.round(v) : Math.round(v * 10) / 10} mL`;
+const liquidIn = (c) => Object.entries(c).reduce((s, [k, v]) => s + (v > 0 && substance(k).phase === 'liquid' ? v : 0), 0);
 /** Clock seconds a cue needs on screen: roughly reading speed, on a spec whose clock runs in seconds. */
 const hold = (text) => clamp(1 + 0.25 * text.split(/\s+/).length, 1.8, 3.5);
 const GLANCE = 1.5;   // the least an aside, or the cue it cuts short, stays up
@@ -245,6 +246,35 @@ export function defaultCaptions({ spec, B, T = {}, catalog = [], now = () => 0 }
         const [k, mL] = Object.entries(c1).map(([s, v]) => [s, v - (c0[s] || 0)]).filter(([s, v]) => v > 1e-9 && substance(s).powder).sort((x, y) => y[1] - x[1])[0] || [];
         const g = k ? mL * substance(k).density : 0;
         say(rec.t0, k ? `Add ${g >= 10 ? Math.round(g) : Math.round(g * 100) / 100} g of ${subName(k)} to the ${nameOf(into)}.` : `Scoop from the ${nameOf(from)} into the ${nameOf(into)}.`);
+        break;
+      }
+      case 'pipette': case 'drops': {
+        const into = idOf(a.into), from = idOf(a.from) || (isBox(a.obj) ? a.obj : null);
+        const what = from ? mainLiquid(contentsAt(from, rec.t0)) : a.substance ? subName(a.substance) : null;
+        const of = what ? ` of ${what}` : '';
+        if (a.verb === 'pipette') {
+          const got = liquidIn(contentsAt(into, rec.t1)) - liquidIn(contentsAt(into, rec.t0)), uL = (got > 1e-9 ? got : (a.uL ?? a.mL * 1000) / 1000) * 1000;
+          say(rec.t0, `Pipette ${uL >= 100 ? Math.round(uL) : Math.round(uL * 10) / 10} µL${of} from the ${nameOf(from)} into the ${nameOf(into)}.`);
+        } else {
+          const n = a.n ?? Math.max(1, Math.round(a.mL / (P[a.obj]?.dropML ?? 0.05)));
+          say(rec.t0, `Add ${n} drop${n === 1 ? '' : 's'}${of} to the ${nameOf(into)}.`);
+        }
+        break;
+      }
+      case 'mix': {
+        const how = a.how ?? 'shake', n = a.n ? ` ${a.n} times` : '';
+        say(rec.t0, { shake: `Shake the ${nameOf(a.obj)}${n} to mix.`, invert: `Invert the ${nameOf(a.obj)} gently${n} to mix.`, swirl: `Swirl the ${nameOf(a.obj)}${n}.`, flick: `Flick the ${nameOf(a.obj)}${n} to mix.` }[how] || `Mix the ${nameOf(a.obj)}.`);
+        break;
+      }
+      case 'fit': {
+        const box = nameOf(idOf(a.into)), kind = P[a.obj]?.sealer?.kind;
+        if (!kind) say(rec.t0, a.off ? `Take the ${nameOf(a.obj)} out of the ${box}.` : `Push the ${nameOf(a.obj)} into the ${box}.`);
+        else say(rec.t0, a.off ? `Peel the ${kind === 'tape' ? 'tape' : 'film'} off the ${box}.` : kind === 'tape' ? `Tape over the mouth of the ${box}.` : `Stretch film over the mouth of the ${box}.`);
+        break;
+      }
+      case 'label': {
+        const text = (B.state ? B.state(rec.t1)?.[a.on]?.label : null) || a.text;
+        say(rec.t0, `Label the ${nameOf(a.on)} "${text}".`);
         break;
       }
       case 'discard': say(rec.t0, `Throw away the ${nameOf(a.obj)}.`); break;

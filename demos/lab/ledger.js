@@ -23,7 +23,11 @@
  *       load carries (capacity x the powder's bulk density), 0 if unknown; home(id): the point the
  *       boat goes back to; key: the field an act's name is in ('name' in spec.js, 'id' in replay.js).
  *       Each act written carries part: { of, verb, stage, act }, act the one it stands for; an act
- *       left alone is returned as it was. */
+ *       left alone is returned as it was.
+ *   dropsOf({ n, mL }, drop)   → { n, mL }: a drops act's count and volume from either, drop mL each.
+ *   MIXING, unmixed(mixed, L0, add, k)   mixed, from the instant a mix act picks its container up (above
+ *       0, so a rule waiting for mixing starts with it); and what is left of it as liquid arrives: of
+ *       L0 mL already there, mixed, add mL arriving, k of it so far, unmixed. */
 
 const idOf = (ref) => (typeof ref === 'string' ? ref : ref && typeof ref.at === 'string' ? ref.at : null)?.split('.')[0];
 
@@ -124,3 +128,11 @@ export function expand({ heaped, home, key = 'name' }) {
     ];
   }
 }
+export const DROP_ML = 0.05;   // a drop from a tool that does not say its own: about 20 to the mL
+export const dropsOf = ({ n = null, mL = null }, drop = DROP_ML) => {
+  const count = n ?? (mL != null ? Math.max(1, Math.round(mL / drop)) : null);
+  return { n: count, mL: mL ?? (count != null ? count * drop : null) };
+};
+
+export const MIXING = 1e-3;
+export const unmixed = (mixed, L0, add, k) => (mixed > 0 && k > 0 ? mixed * (L0 / (L0 + add * k)) : mixed);

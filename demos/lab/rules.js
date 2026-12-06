@@ -269,8 +269,10 @@ export const RULES = {
     why: 'squeezing tears the fruit\'s flesh apart: juice runs once it splits, and what is left is pulp, cells broken loose but with their membranes, and the DNA inside them, still whole',
   },
   lysis: {
-    needs: 'detergent and salt (extraction-buffer, or a recipe with dish-soap and salt) with pulp that holds DNA', makes: 'dissolved DNA, and the pulp lysed',
+    needs: 'detergent and salt (extraction-buffer, or a recipe with dish-soap and salt) with pulp that holds DNA; in a container a mix act works, it waits until it is mixed', makes: 'dissolved DNA, and the pulp lysed',
     inputs: (c) => has(c, 'detergent') && has(c, 'salt') && dnaIn(c) > 0,
+    // a container no mix act works leaves mixed unset: its labs mix some other way (strawberry's bag is kneaded)
+    conditions: { mixed: (v) => v == null || v > 0 },
     secs: 60,
     product: lysed,
     why: 'detergent dissolves the lipid membranes of the cells and their nuclei, freeing the DNA into the buffer; mixing for about a minute is the protocol',
@@ -285,8 +287,8 @@ export const RULES = {
     why: "Na⁺ shields the phosphate backbone's negative charges; alcohol lowers the solvent's dielectric constant, so the shielded strands aggregate where alcohol meets the filtrate. Strands show within a minute; most has gathered in about five",
   },
   lather: {
-    needs: 'detergent, then liquid poured in or the container squished', makes: 'foam on a container that shows it, which drains when agitation stops',
-    on: ['pour-in', 'squish'],
+    needs: 'detergent, then liquid poured in, the container squished or shaken', makes: 'foam on a container that shows it, which drains when agitation stops',
+    on: ['pour-in', 'squish', 'shake'],
     inputs: (c) => has(c, 'detergent'),
     progress: (time) => foam(time.at, time.events),
     state: (f) => ({ box: { foam: f } }),
