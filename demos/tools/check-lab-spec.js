@@ -34,34 +34,13 @@ const path = require('path');
 const DEMOS = path.join(__dirname, '..');
 const GEN = path.join(DEMOS, 'lab', 'gen');
 
-/** An ES module and the relative imports under it, as data: URLs (these .js files are modules that
- *  node would read as CommonJS by path). */
-const inlined = new Map();
-function moduleURL(file) {
-  if (inlined.has(file)) return inlined.get(file);
-  const src = fs.readFileSync(file, 'utf8').replace(/(from\s+)'(\.{1,2}\/[^']+)'/g, (m, f, rel) => f + JSON.stringify(moduleURL(path.resolve(path.dirname(file), rel))));
-  const url = 'data:text/javascript,' + encodeURIComponent(src);
-  inlined.set(file, url);
-  return url;
-}
-let schema = null, bench = null, scoring = null;
-async function load() {
-  if (!schema) schema = await import(moduleURL(path.join(GEN, 'schema.js')));
-  if (!bench) bench = await import(moduleURL(path.join(GEN, 'replay.js')));
-  if (!scoring) scoring = await import(moduleURL(path.join(GEN, 'score.js')));
-  return { ...schema, ...bench, ...scoring };
-}
-const library = () => JSON.parse(fs.readFileSync(path.join(GEN, 'library.json'), 'utf8'));
+/* The structure and the replay are api/_lab-builder.js's check, the one the builder runs. */
+const labs = require(path.join(DEMOS, '..', 'api', '_lab-builder.js'));
+const load = labs.lib, library = labs.library;
 
 /** Problems with a generated spec and its text: structure first, then, with none that fail, the
  *  bench replayed. */
-async function structural(spec, text) {
-  const { check, replay } = await load();
-  const lib = library(), out = check(spec, text, lib);
-  if (out.some((p) => p.level === 'error')) return out;
-  try { out.push(...replay(spec, text, lib)); } catch (e) { out.push({ level: 'warn', where: 'replay', msg: `the bench could not be replayed (${e.message}); its behaviour is unchecked` }); }
-  return out;
-}
+const structural = labs.check;
 
 /** The page: load it, jump to the end, collect page errors. */
 async function run(name, { port = 8817 } = {}) {
@@ -87,7 +66,7 @@ async function run(name, { port = 8817 } = {}) {
   } finally { await browser.close(); }
 }
 
-const fmt = (p) => `${p.level === 'error' ? 'ERROR' : 'warn '} ${p.where}: ${p.msg}`;
+const fmt = labs.fmt;
 
 /** A lab name or a reply file → { name, spec, text }. */
 function read(arg) {
@@ -100,7 +79,7 @@ function read(arg) {
 }
 
 /** What a spec declared for itself (schema.js inventions): student-defined, logged with the lab. */
-async function inventions(spec) { return (await load()).inventions(spec); }
+const inventions = labs.inventions;
 
 /** The eval's score of a lab (lab/gen/score.js). */
 async function score(spec, text, opts) { return (await load()).score(spec, text, library(), opts); }

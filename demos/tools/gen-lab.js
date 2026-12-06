@@ -9,16 +9,14 @@
  *    add --run [--port 8817] to load the installed lab headless after (check-lab-spec.js run)
  *    --think gives the model its own thinking; the default is low, for one turn under a minute
  *
- *  The eval for LabSpec.md, as gen-app.js is for Components.md: one call,
- *  the reference as the cached system prompt and the request as the turn,
- *  and the reply is one JSON object { title, spec, text } that the fixed
- *  page lab/gen/run.html?lab=<slug> runs. The reply is checked by
- *  tools/check-lab-spec.js (structure against lab/gen/library.json) and, on
- *  any error, asked for once more with the problems quoted. Then it is
- *  installed as lab/gen/<slug>/spec.json, text.json and meta.json (the
- *  request, the model, the bill, the substances and rules it invented and what it substituted,
- *  and the eval's score from lab/gen/score.js), whatever is left wrong, and the exit code
- *  says whether errors remain. A name may hold slashes (eval/<run>/<request>: tools/eval-labs.js).
+ *  The eval for LabSpec.md, as gen-app.js is for Components.md, and a thin
+ *  transport over api/_lab-builder.js, which the builder endpoint shares: the
+ *  prompt, the check, the one retry and the edit turn all live there. This file
+ *  reads argv and installs the reply as lab/gen/<slug>/spec.json, text.json and
+ *  meta.json (the request, the model, the bill, the substances and rules it
+ *  invented and what it substituted, and the eval's score from lab/gen/score.js),
+ *  whatever is left wrong, for lab/gen/run.html?lab=<slug>; the exit code says
+ *  whether errors remain. A name may hold slashes (eval/<run>/<request>: tools/eval-labs.js).
  *
  *  --from-file installs a reply written elsewhere (an agent writing the JSON
  *  by hand) through the same checks and the same install, so a hand-written
@@ -68,40 +66,13 @@ if (!NAME || !/^[a-z0-9][a-z0-9-]*(\/[a-z0-9][a-z0-9-]*)*$/.test(NAME) || (!requ
 }
 
 const check = require('./check-lab-spec.js');
-const REF = path.join(DEMOS, 'docs', 'LabSpec.md');
+const labs = require(path.join(ROOT, 'api', '_lab-builder.js'));
 
-/* Byte-stable across runs, so the provider caches it. */
-const SYSTEM = [
-  'You write 3D bench labs for a college introductory biology class. A teacher describes a lab; you reply with one JSON object { "title", "spec", "text" } exactly as the reference below describes, and nothing else.',
-  'Use only the props, verbs, substances, anchors and clips the reference lists. Write the procedure a student would follow at a real bench, with real amounts, and no timing.',
-  '',
-  fs.readFileSync(REF, 'utf8'),
-].join('\n');
-
-/* No response schema: spec and text are maps keyed by the lab's own ids, which a schema cannot
-   say without forcing them empty (Gemini emitted {} for every one and thought for 160 s), so the
-   model answers in JSON mode and check-lab-spec.js checks what a schema would and more. */
-const SCHEMA = null;
-
-function priced(p, usage, m) {
-  const c = (p.priceOf && m ? p.priceOf(m) : p.PRICE) || {};
-  return { ...usage, usd: ((usage.input || 0) * (c.input || 0) + (usage.output || 0) * (c.output || 0) + (usage.cached || 0) * (c.cached || 0) + (usage.written || 0) * (c.write || 0)) / 1e6 };
-}
-const sum = (a, b) => (a ? Object.fromEntries(Object.keys(b).map((k) => [k, (a[k] || 0) + (b[k] || 0)])) : b);
-const errorsOf = (problems) => problems.filter((p) => p.level === 'error');
-
-/** A reply's spec and text, with the title carried into the text if the model left it out. */
-function shape(json) {
-  const spec = json && json.spec, text = (json && json.text) || {};
-  if (json && json.title && !text.title) text.title = json.title;
-  return { title: (json && json.title) || text.title || NAME, spec, text };
-}
-
-/** An edit's turn: the installed lab as one { title, spec, text } object, then what the student asks. */
-function editTurn(slug, ask) {
+/** The installed lab as one { title, spec, text } object, for an edit's turn. */
+function installed(slug) {
   const dir = path.join(DEMOS, 'lab', 'gen', slug), read = (f) => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
-  const text = read('text.json'), lab = { title: text.title, spec: read('spec.json'), text };
-  return `This is the lab as it stands:\n${JSON.stringify(lab)}\n\nThe student asks for this change: ${ask}\n\nReply with the whole revised lab.`;
+  const text = read('text.json');
+  return { title: text.title, spec: read('spec.json'), text };
 }
 
 function install(r, meta) {
@@ -114,35 +85,21 @@ function install(r, meta) {
 }
 
 (async () => {
-  let reply, problems, usage = null, served = 'file', retried = false, first = null;
-  const t0 = Date.now();
+  let reply, problems, usage = null, served = 'file', retried = false, first = null, ms;
   if (FROM) {
-    reply = shape(JSON.parse(fs.readFileSync(FROM, 'utf8')));
-    problems = await check.structural(reply.spec, reply.text);
+    const t0 = Date.now();
+    reply = labs.shape(JSON.parse(fs.readFileSync(FROM, 'utf8')), NAME);
+    problems = await labs.check(reply.spec, reply.text);
+    ms = Date.now() - t0;
   } else {
-    if (model) process.env[(provider || process.env.AI_PROVIDER || 'gemini') === 'anthropic' ? 'ANTHROPIC_MODEL' : 'GEMINI_MODEL'] = model;
-    const p = require(path.join(ROOT, 'api/_providers/index.js')).pick(provider, true);
-    const m = model || p.model;
-    const ask = async (content) => {
-      const o = await p.ask({ system: SYSTEM, schema: SCHEMA, max: 16000, thinking: THINK, model: m, messages: [{ role: 'user', content }] });
-      usage = sum(usage, priced(p, o.usage, m));
-      served = o.served;
-      return shape(o.json);
-    };
-    const req = EDIT ? editTurn(EDIT, request) : `Request: ${request}`;
-    reply = await ask(req);
-    problems = await check.structural(reply.spec, reply.text);
-    if (errorsOf(problems).length) {
-      retried = true;
-      first = problems;
-      reply = await ask(`${req}\n\nA previous attempt had these problems:\n${errorsOf(first).map((x) => `- ${x.where}: ${x.msg}`).join('\n')}\n\nWrite the whole lab again without them.`);
-      problems = await check.structural(reply.spec, reply.text);
-    }
+    const r = await labs.turn({ request, lab: EDIT ? installed(EDIT) : null, provider, model, bench: true, think: THINK, fallbackTitle: NAME });
+    reply = { title: r.title, spec: r.spec, text: r.text };
+    ({ problems, usage, retried, first, ms } = r);
+    served = r.model;
   }
-  const ms = Date.now() - t0;
-  const errs = errorsOf(problems);
+  const errs = labs.errorsOf(problems);
   const u = usage || {};
-  const invented = reply.spec ? await check.inventions(reply.spec) : { substances: [], recipes: [], rules: [], substitutes: [] };   // student-defined, prepped or swapped: what the library should learn next
+  const invented = await labs.inventions(reply.spec);   // student-defined, prepped or swapped: what the library should learn next
   const meta = { request: request || null, edit: EDIT || undefined, from: FROM || null, model: served, ms, usage, retried, first, problems, invented };
   const out = install(reply, meta);
   let run, page = null;
