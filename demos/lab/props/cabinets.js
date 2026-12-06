@@ -313,7 +313,8 @@ function perfTex(w, d) {
  *  capacity              mL the tank holds to the rim
  *  update(time)          ripples the water, rocks the float, drifts caustics and steam; without
  *                        calls it runs on its own clock
- *  slots[i]              tube holes in the float (local); anchors top, floor, screen */
+ *  slots[i]              tube holes in the float (local); anchors top, floor (the float's top, or the
+ *                        false bottom with float: false, where a beaker stands submerged), screen */
 export function makeWaterBath(mat, { setpoint = '25.0', label = '', color = toLinear('#4fb6cf'), floatColor = toLinear('#fecdd3'), float = true, lid = true, open = 1, on = true } = {}) {
   const g = new THREE.Group(), W = 15, D = 10.4, H = 5.5, FOOT = 0.45, TW = 12.4, TD = 8.4, TR = 0.9, FL = 0.5, WY = 4.75;
   const add = (geo, m, x, y, z, o) => { const b = mesh(geo, m, o); b.position.set(x, y, z); g.add(b); return b; };
@@ -413,7 +414,7 @@ export function makeWaterBath(mat, { setpoint = '25.0', label = '', color = toLi
     capacity: (TW * TD - (4 - Math.PI) * TR * TR) * (H - FL),
     radius: TD / 2,   // the tank's half-depth, as round: what stands in it lands inside the walls
     slots: [V3(-2.3, 0.74 * 6.5 + 0.2, FZ), V3(2.3, 0.74 * 6.5 + 0.2, FZ)],
-    anchors: { top: V3(0, H, 0), floor: V3(0, 0.74 * 6.5 + 0.2, FZ), bottom: V3(0, PB, 0), screen: face.at(scr.mesh.position.clone().setZ(0.3)) },
+    anchors: { top: V3(0, H, 0), floor: float ? V3(0, 0.74 * 6.5 + 0.2, FZ) : V3(0, PB, 0), bottom: V3(0, PB, 0), screen: face.at(scr.mesh.position.clone().setZ(0.3)) },
     setOpen(k) { this.open = clamp(k); pivot.rotation.x = -1.92 * this.open; return this; },
     setTemp(t) { this.temp = t; last = ''; return this.setActive(this.active, this._blink); },
     setSetpoint(t) { const s = Number(t).toFixed(1); if (s === spText) return this; spText = s; last = ''; return this.setActive(this.active, this._blink); },

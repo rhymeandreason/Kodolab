@@ -526,9 +526,13 @@ function bench(spec, mat, root, local = {}) {
   /* A generated lab's test tube with no size is the smallest stock tube (glassware.js tubeFor) for
      the most liquid it could hold: what it starts with plus every measured pour and transfer in. */
   const inflow = (id) => spec.steps.flatMap((s) => s.acts || []).reduce((v, a) => v + ((a.verb === 'pour' || a.verb === 'transfer') && idOf(a.into) === id && typeof a.mL === 'number' ? a.mL : 0), 0);
+  const inBath = (id) => [...spec.props.filter((q) => idOf(q.at) === id).map((q) => q.id),
+    ...spec.steps.flatMap((st) => st.acts || []).filter((a) => ['to', 'at', 'into'].some((k) => idOf(a[k] ?? a.args?.[k]) === id)).map((a) => idOf(a.obj ?? a.args?.obj))].filter(Boolean);
   for (const d of spec.props) {
     const make = makerOf(d.prop, local);
     const opts = resolveOpts(d.opts || {});
+    /* a water bath's foam float holds tubes: anything else set in the bath stands on its false bottom, floatless */
+    if (spec.layout && d.prop === 'waterbath' && opts.float == null && inBath(d.id).some((id) => !/tube/i.test(spec.props.find((q) => q.id === id)?.prop || ''))) opts.float = false;
     if (spec.layout && d.prop === 'tube' && !local.tube && ['od', 'r', 'h'].every((k) => opts[k] == null)) Object.assign(opts, tubeFor(liquidML(d.contents || {}) + inflow(d.id)));
     const own = opts.label != null || (spec.layout && ['title', 'line', 'sub'].some((k) => opts[k] != null));
     if (!own) { const l = labelFor(d); if (l !== undefined) opts.label = l; }
