@@ -189,7 +189,7 @@ const INKS = { black: '#202226', red: '#d22a2a', blue: '#2453c8', green: '#1d9a4
 /** Fine-point permanent marker, 13.6 cm capped, lying flat with the clip up. Origin at the felt tip,
  *  barrel along -z. ink: 'black' | 'red' | 'blue' | 'green' or a hex; it colours the tip, cap and end. open: starts uncapped.
  *  setOpen(k, post): k < 0.5 covers the tip; open with post true pushes the cap onto the back end,
- *  open without lays it beside the marker; open reads 0 or 1. anchors.tip, end. */
+ *  open without lays it beside the marker; open reads 0 or 1. ink: the hex it writes in (verbs.js label). anchors.tip, end. */
 export function makeMarker(mat, { ink = 'black', open = 0 } = {}) {
   const g = new THREE.Group(), R = 0.55, CR = 0.63, y = CR + 0.015;
   const inkC = toLinear(INKS[ink] || ink);
@@ -214,7 +214,7 @@ export function makeMarker(mat, { ink = 'black', open = 0 } = {}) {
   capG.add(clip, clipRoot, clipBead);
   g.add(capG);
   const out = {
-    group: g, cap: capG, open: 0, posted: false,
+    group: g, cap: capG, open: 0, posted: false, ink: INKS[ink] || ink,
     anchors: { tip: V3(0, y, 0), end: V3(0, y, -12.55) },
     setOpen(k, post = false) {
       const on = k < 0.5;

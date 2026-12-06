@@ -16,6 +16,8 @@ const SIZES = {
   P1000: { max: 1000, min: 100, tip: { L: 7.6, R: 0.6, p: 0.09, tint: '#7cb8e8' }, color: '#4fb3d9', digits: (v) => [v, 4, 0] },
 };
 export const PIPETTE_SIZES = Object.keys(SIZES);
+/** Each size's settable range, µL: { P20: [2, 20], ... }. */
+export const PIPETTE_RANGES = Object.fromEntries(Object.entries(SIZES).map(([k, s]) => [k, [s.min, s.max]]));
 
 /* The body, from the reference photo (side view), shortened to 19 cm without a tip so it sits with the other props. Origin of these numbers
  * is the bottom of the body; +z is the side with the counter, -x the finger hook, +x the
@@ -88,7 +90,7 @@ function sideText(text, w, h, { color = '#7b8794', weight = 600 } = {}) {
 }
 
 /** Micropipette. Origin at the tip's point, plunger up; 19 cm without a tip. size picks
- *  P10 · P20 · P200 · P1000 (button colour, counter, tip); volume is the set volume in µL.
+ *  P10 · P20 · P200 · P1000 (button colour, counter, tip); volume is the set volume in µL, min to max.
  *  setPlunger(k): 0.75 is the first stop (the set volume), 1 the second (blow-out).
  *  setEject(k) presses the ejector, which slides the sleeve down onto the tip's rim.
  *  setTip(on) shows the tip; setFill(f, color) fills it with f of the set volume, to the height
@@ -177,7 +179,7 @@ export function makeMicropipette(mat, { size = 'P20', volume, color, body = toLi
 
   const P0 = V3(0, 0, 0);
   const api = {
-    group: g, tip, tipLen: T.L, plunger, hasTip: true, fill: 0, size, max: S.max, volume: 0,
+    group: g, tip, tipLen: T.L, plunger, hasTip: true, fill: 0, size, min: S.min, max: S.max, volume: 0,
     anchors: { tip: P0, nose: V3(0, N0, 0), top: V3(0, yT + 2.35, 0), hook: HOOK_SEAT.clone().setY(yB + HOOK_SEAT.y) },
     setVolume(v) { this.volume = clamp(v, S.min, S.max); paint(this.volume); if (this.fill) this.setFill(this.fill); },
     setPlunger(k) { plunger.position.y = -TRAVEL * clamp(k); },

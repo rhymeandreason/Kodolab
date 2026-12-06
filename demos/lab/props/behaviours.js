@@ -73,6 +73,10 @@ export const BEHAVIOURS = {
     fields: ['tissue'],
     does: 'plant tissue that takes up or loses water in a solution it sits in (rules.js osmosis), toward the solution\'s water potential, and keeps what it reached when lifted out',
   },
+  labelled: {
+    state: { label: 'text written on it, in marker (short: a sample code)', ink: 'the marker\'s ink, a hex' }, caps: ['labels'], anchors: ['label'],
+    does: 'takes a label: a marker writes on it (label act), shown on its tape; label is where the pen goes',
+  },
   weighs: {
     state: { load: 'g resting on it, summed from the mass state (and contents) of every prop on it, set by the bench (read only)', tare: 'g zeroed by the tare clip' },
     clips: { tare: 'zeroes the display on what rests on it now' },
@@ -276,6 +280,24 @@ export function osmotic({ tissue = 'potato', mass = 0, apply = null } = {}) {
     name: 'osmotic', state: { mass, water: 1 }, keys: ['mass', 'water'],
     attach(api) { api.tissue = TISSUES[tissue]; },
     react: (s) => apply?.(s),
+  };
+}
+
+/** Takes writing (verbs.js label). draw(text, ink) builds the label's mesh, local to `group`, or null
+ *  for no label; at: where the pen writes, local (anchors.label). A label the maker drew already is
+ *  handed over as `mesh` with its `text`, so a prop built with one shows it unchanged until written on. */
+export function labelled({ draw, at, group, text = '', mesh = null }) {
+  let shown = `${text}|`, m = mesh;
+  return {
+    name: 'labelled', state: { label: text, ink: '' }, keys: ['label', 'ink'], caps: ['labels'], anchors: { label: at },
+    react(s) {
+      const key = `${s.label || ''}|${s.ink || ''}`;
+      if (key === shown) return;
+      shown = key;
+      if (m) { group.remove(m); m.geometry.dispose(); m.material.map?.dispose(); m.material.dispose(); }
+      m = s.label ? draw(s.label, s.ink || null) : null;
+      if (m) group.add(m);
+    },
   };
 }
 

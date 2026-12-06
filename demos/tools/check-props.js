@@ -56,6 +56,13 @@ const manifest = process.argv.includes('--manifest');
         if (!(num(f) && Math.abs(f - 0.5) < 1e-6)) E(`setFill(0.5) read back ${f}`);
       }
       if (p.setTip && p.setTip.length > 1) E('setTip takes more than on/off: a stain is setStain(color, k)');
+      // the hand verbs' names (verbs.js pipette, drops, fit, label)
+      if (p.setPlunger && 'max' in p && !(num(p.min) && num(p.max) && p.min < p.max && p.volume >= p.min && p.volume <= p.max)) E(`a micropipette's min/max/volume are µL, min < volume < max: ${p.min}/${p.volume}/${p.max}`);
+      if ('dropML' in p && !(num(p.dropML) && p.dropML > 0 && p.dropML < 1)) E(`dropML is ${p.dropML}, not mL per drop`);
+      if ('ink' in p && !(typeof p.ink === 'string' && /^#[0-9a-f]{6}$/i.test(p.ink))) E(`ink is ${p.ink}, not a '#hex'`);
+      if ('sealer' in p && !(p.sealer && typeof p.sealer.kind === 'string' && typeof p.sealer.color === 'string' && num(p.sealer.opacity))) E('sealer is not { kind, color, opacity }');
+      if (p.state && 'label' in p.state && !(typeof p.state.label === 'string' && A.label && A.label.isVector3)) E('a labelled prop needs state.label text and anchors.label');
+      if (p.seatY && 'number' in p && !(num(p.number) && p.seatY(0) === null)) E('a stopper\'s number is a number, and seatY(r) is null where it does not fit');
       if (p.liquid && p.liquid.levelAt) {
         if (!(p.liquid.volumeAt(p.liquid.max) > 0)) E('liquid has no wall or box: setVolume cannot work');
         if (!A.top || !A.floor) W(`a liquid container without anchors.top and anchors.floor${A.mouth || A.top ? '' : ', nor a mouth for a pour to aim at'}`);
