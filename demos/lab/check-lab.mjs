@@ -4,6 +4,9 @@
  * rules.js reactor() on a toy bench, the same code spec.js runs; so does measuring (lab/measure.js:
  * align's pose, the table's derived columns), an instrument's reading and a scoop's grams.
  *
+ * The hand verbs (pipette, drops, mix, fit, label) are checked through the validator and the replay
+ * on lab/gen/verbs-sampler: the µL ledger, mixed as it is scrubbed, and each refusal.
+ *
  *   node lab/check-lab.mjs          exit 1 on any failure */
 import { readFileSync } from 'node:fs';
 
@@ -104,6 +107,11 @@ const lysisBag = (more = {}) => bench({ init: { bag: { pulp: 12, juice: 64 } }, 
   near(at(o.on, 'bag').dna || 0, 0, 'lysis: nothing at the moment they meet');
 }
 ok(!bench({ init: { bag: { pulp: 12, juice: 64 } } }).occ('lysis', 'bag'), 'lysis: no detergent, no lysis');
+{   // mixing: unset (no mix act works the container) lets it run; 0 holds it back; under way starts it
+  ok(!lysisBag({ cond: { mixed: 0 } }).occ('lysis', 'bag'), 'lysis: waits in a container a mix act works, while unmixed');
+  const o = lysisBag({ cond: { mixed: (t) => (t >= 3 ? 1e-3 : 0) }, moments: [3] }).occ('lysis', 'bag');
+  ok(o && Math.abs(o.on - 3) < 1e-9, 'lysis: starts the moment the mixing does');
+}
 ok(!bench({ init: { bag: { juice: 64 } }, flows: [{ into: 'bag', moves: { buffer: 162 }, start: 0 }] }).occ('lysis', 'bag'), 'lysis: no cells, nothing to free');
 {   // poured out at clock 2 (20 real s): what had lysed leaves with it, and nothing goes negative
   const { at } = lysisBag({ init: { bag: { pulp: 12, juice: 64 }, cup: {} }, flows: [{ into: 'bag', moves: { buffer: 162 }, start: 0, end: 1e-3 }] });
@@ -435,11 +443,17 @@ ok(Object.keys(B.BEHAVIOURS).every((k) => typeof B[k] === 'function'), 'every de
     if (!inlined.has(u)) inlined.set(u, url(readFileSync(new URL(u), 'utf8').replace(/(from\s+)'(\.{1,2}\/[^']+)'/g, (m, f, r) => f + JSON.stringify(modURL(r, u)))));
     return inlined.get(u);
   };
-  const { check } = await import(modURL('./gen/schema.js'));
+  const { check, MIX_HOW } = await import(modURL('./gen/schema.js'));
+  const LG = await import(modURL('./ledger.js'));
   const { replay } = await import(modURL('./gen/replay.js'));
   const lib = JSON.parse(src('./gen/library.json'));
   const base = () => ({ spec: JSON.parse(src('./gen/osmosis-sonnet/spec.json')), text: JSON.parse(src('./gen/osmosis-sonnet/text.json')) });
-  const run = (spec, text) => { const p = check(spec, text, lib); return p.some((x) => x.level === 'error') ? p : [...p, ...replay(spec, text, lib)]; };
+  const run = (spec, text) => {
+    const p = check(spec, text, lib);
+    if (p.some((x) => x.level === 'error')) return p;
+    const r = replay(spec, text, lib);
+    return Object.defineProperty([...p, ...r], 'bench', { value: r.bench });
+  };
   const says = (ps, level, re) => ps.some((p) => p.level === level && re.test(p.msg));
   { const { spec, text } = base(); const ps = run(spec, text); ok(!ps.some((p) => p.level === 'error'), `validator: osmosis-sonnet replays clean (${ps.filter((p) => p.level === 'error').map((p) => p.msg).join('; ')})`); }
   {
@@ -502,6 +516,66 @@ ok(Object.keys(B.BEHAVIOURS).every((k) => typeof B[k] === 'function'), 'every de
     spec.props.push({ id: 'pj', prop: 'jar' });
     ok(says(run(spec, text), 'warn', /a bare jar holds/), 'validator: a bare jar warns of its baking soda');
   }
+
+  /* the hand verbs (pipette, drops, mix, fit, label) on verbs-sampler, the fixture that runs all five */
+  const sampler = () => ({ spec: JSON.parse(src('./gen/verbs-sampler/spec.json')), text: JSON.parse(src('./gen/verbs-sampler/text.json')) });
+  const actOf = (spec, id) => spec.steps.flatMap((s) => s.acts).find((a) => a.id === id);
+  {
+    const { spec, text } = sampler(), ps = run(spec, text);
+    ok(!ps.length, `hands: verbs-sampler replays with no problems (${ps.map((p) => p.msg).join('; ')})`);
+    const B = ps.bench, liq = (t, id) => S.liquidML(B.at(t, id)), all = (t) => B.boxes.reduce((s, id) => s + liq(t, id), 0);
+    const A = (id) => B.acts.find((a) => a.id === id);
+    near(liq(0, 'buf') - liq(B.end, 'buf'), 1, 'hands: the pipette takes 1000 µL from the beaker, to the µL', 1e-9);
+    near(liq(B.end, 't1') - liq(0, 't1'), 1.5, 'hands: the tube gains the pipette\'s 1 mL and ten 0.05 mL drops', 1e-9);
+    near(all(B.end) - all(0), 0.5, 'hands: the ledger conserves what the pipette moves; only the dropper bottle\'s drops come from off the bench', 1e-9);
+    near((B.at(B.end, 't1').buffer || 0), 1.5, 'hands: what arrives is the source\'s substance, buffer');
+    ok(B.mixedAt('t1', A('plug').t0) === 0 && B.mixedAt('buf', B.end) === undefined, 'hands: a container a mix act works starts unmixed; one none works has no mixed state');
+    ok(B.mixedAt('t1', A('invert').t0) > 0 && B.mixedAt('t1', A('invert').t0) < 0.01, 'hands: mixed is under way the instant the mix picks the tube up');
+    near(B.mixedAt('t1', A('invert').t1), 1, 'hands: and fully mixed when the strokes end');
+    ok(B.mixedAt('t1', A('invert').t0 - 1e-6) === 0, 'hands: scrubbed back before the mix, it is unmixed again');
+    const ly = B.occurrences().find((o) => o.key === 'lysis' && o.box === 't1');
+    ok(ly && Math.abs(ly.on - A('invert').t0) < 1e-6, `hands: lysis waits for the mixing, not the buffer's arrival (on ${ly && ly.on}, mix at ${A('invert').t0})`);
+  }
+  {   // buffer pipetted in after the mix unmixes the tube in proportion
+    const { spec, text } = sampler();
+    spec.steps.push({ id: 'more', acts: [{ id: 'unplug', verb: 'fit', args: { obj: 'stp', into: 't1', off: true } }, { id: 'pipMore', verb: 'pipette', args: { obj: 'pip', from: 'buf', into: 't1', uL: 1000 } }] });
+    spec.phases[2].steps.push('more');
+    text.steps.more = { title: 'More', hint: 'Click the <b>stopper</b>', detail: 'More buffer.', captions: { unplug: 'Unstopper.' } };
+    const ps = run(spec, text), B = ps.bench, a = B.acts.find((x) => x.id === 'pipMore');
+    ok(!ps.some((p) => p.level === 'error'), `hands: fit off, then pipette again (${ps.filter((p) => p.level === 'error').map((p) => p.msg).join('; ')})`);
+    const L0 = S.liquidML(B.at(a.t0, 't1'));
+    near(B.mixedAt('t1', B.end), L0 / (L0 + 1), 'hands: 1 mL arriving in a mixed tube leaves it mixed by the share already there', 1e-9);
+    near(LG.unmixed(1, 5, 1, 1), 5 / 6, 'hands: unmixed(), 5 mL mixed and 1 mL in');
+  }
+  near(LG.dropsOf({ n: 10 }, 0.05).mL, 0.5, 'hands: ten 0.05 mL drops are 0.5 mL');
+  ok(LG.dropsOf({ mL: 0.5 }, 0.05).n === 10 && LG.dropsOf({ mL: 0.01 }, 0.05).n === 1, 'hands: mL as drops, rounded, at least one');
+  {   // refusals, each the message the model gets back
+    const bad = (edit, re, msg) => { const { spec, text } = sampler(); edit(spec, text); ok(says(run(spec, text), 'error', re), `hands refuses: ${msg}`); };
+    bad((s) => { actOf(s, 'pipBuf').args.uL = 5000; }, /P1000 sets 100 to 1000 µL, not 5000/, 'a volume past the pipette\'s range');
+    bad((s) => { s.props.find((d) => d.id === 'pip').opts = { size: 'P20' }; actOf(s, 'pipBuf').args.uL = 50; }, /P20 sets 2 to 20 µL, not 50: give the micropipette opts \{ size: "P200" \}/, 'a P20 asked for 50 µL, pointed at the P200');
+    bad((s) => { s.props.find((d) => d.id === 'buf').contents = { buffer: 0.5 }; }, /takes 1 mL from 'buf', which holds 0.5 mL/, 'a draw from a source that holds less');
+    bad((s) => { actOf(s, 'pipBuf').args.uL = undefined; delete actOf(s, 'pipBuf').args.uL; }, /pipette needs uL/, 'a pipette with no volume');
+    bad((s, t) => { s.props.push({ id: 'tp', prop: 'transferpipette' }); actOf(s, 'drip').args.obj = 'tp'; t.objects.tp = { name: 'Pipette' }; }, /draws before it drops: give from/, 'a transfer pipette with nothing to draw from');
+    bad((s) => { delete actOf(s, 'drip').args.n; }, /drops needs n/, 'drops with no count or volume');
+    bad((s) => { s.steps.splice(3, 1); s.phases[2].steps = ['mixIt']; }, /invert needs 't1' closed/, 'an invert of an open tube');
+    bad((s) => { actOf(s, 'invert').args.how = 'stir'; }, /is shake, invert, swirl, flick/, 'a mix that is not one of the four');
+    bad((s) => { s.props.find((d) => d.id === 'stp').opts = { number: 6 }; }, /stopper #6 does not fit 't1' \(a 23 mm neck\): give it opts \{ number: 4 \}/, 'a #6 stopper in a test tube, pointed at the #4');
+    bad((s) => { actOf(s, 'plug').args.off = true; }, /fit off: 't1' has no stopper on it/, 'taking off a stopper that is not there');
+    bad((s) => { s.steps.push(s.steps.splice(1, 1)[0]); s.phases[1].steps = ['dropBuf']; s.phases[2].steps.push('addBuf'); }, /'t1' is closed \(stopper\) then: fit it off first/, 'a pipette into a stoppered tube');
+    bad((s, t) => { s.props.push({ id: 'mt', prop: 'microtube' }); actOf(s, 'plug').args.into = 'mt'; }, /has its own cap/, 'a stopper into a capped microtube');
+    bad((s) => { actOf(s, 'code').args.text = 'SAMPLE-ONE-A1'; }, /label needs text: 1 to 12 characters/, 'a label too long for the tape');
+    bad((s) => { actOf(s, 'code').args.on = 'buf'; }, /'buf' \(beaker50\) cannot be the prop written on: it has no 'labels'/, 'a label on a prop with no tape');
+  }
+  {   // swirling needs no closure, and lysis with nothing mixing it warns
+    const { spec, text } = sampler();
+    actOf(spec, 'invert').args.how = 'swirl'; spec.steps.splice(3, 1); spec.phases[2].steps = ['mixIt'];
+    ok(!run(spec, text).some((p) => p.level === 'error'), 'hands: a swirl needs no stopper');
+    const t2 = sampler();
+    t2.spec.steps[4].acts = [{ id: 'lyse', verb: 'lapse', args: { obj: 't1', secs: 60 } }];
+    t2.text.steps.mixIt.captions = { lyse: 'Wait.' };
+    ok(says(run(t2.spec, t2.text), 'warn', /lysis runs in 't1'.*which nothing mixes/), 'hands: lysis where no mix act works the tube warns');
+  }
+  ok(MIX_HOW.join() === [...src('./verbs.js').match(/const MIX = \{([^}]*\}){4}/)[0].matchAll(/(\w+): \{ stroke/g)].map((m) => m[1]).join(), 'hands: schema.js MIX_HOW is verbs.js MIX\'s keys');
 }
 
 console.log(fails ? `${fails} of ${n} failed` : `all ${n} passed`);

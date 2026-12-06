@@ -1,0 +1,159 @@
+{
+ "theme": "rose",
+ "props": [
+  {
+   "id": "mk",
+   "prop": "marker"
+  },
+  {
+   "id": "t1",
+   "prop": "tube",
+   "contents": {
+    "pulp": 1,
+    "juice": 4
+   }
+  },
+  {
+   "id": "buf",
+   "prop": "beaker50",
+   "contents": {
+    "buffer": 30
+   }
+  },
+  {
+   "id": "pip",
+   "prop": "micropipette",
+   "opts": {
+    "size": "P1000"
+   }
+  },
+  {
+   "id": "tips",
+   "prop": "tipbox"
+  },
+  {
+   "id": "bin",
+   "prop": "wastebin"
+  },
+  {
+   "id": "drp",
+   "prop": "dropperbottle",
+   "opts": {
+    "title": "BUFFER",
+    "line": "EXTRACTION BUFFER"
+   }
+  },
+  {
+   "id": "stp",
+   "prop": "stopper",
+   "opts": {
+    "number": 4,
+    "holes": 0
+   }
+  }
+ ],
+ "steps": [
+  {
+   "id": "write",
+   "acts": [
+    {
+     "id": "code",
+     "verb": "label",
+     "args": {
+      "obj": "mk",
+      "on": "t1",
+      "text": "S1"
+     }
+    }
+   ]
+  },
+  {
+   "id": "addBuf",
+   "acts": [
+    {
+     "id": "pipBuf",
+     "verb": "pipette",
+     "args": {
+      "obj": "pip",
+      "from": "buf",
+      "into": "t1",
+      "uL": 1000,
+      "tips": "tips",
+      "bin": "bin"
+     }
+    }
+   ]
+  },
+  {
+   "id": "dropBuf",
+   "acts": [
+    {
+     "id": "drip",
+     "verb": "drops",
+     "args": {
+      "obj": "drp",
+      "into": "t1",
+      "n": 10,
+      "substance": "buffer"
+     }
+    }
+   ]
+  },
+  {
+   "id": "cork",
+   "acts": [
+    {
+     "id": "plug",
+     "verb": "fit",
+     "args": {
+      "obj": "stp",
+      "into": "t1"
+     }
+    }
+   ]
+  },
+  {
+   "id": "mixIt",
+   "acts": [
+    {
+     "id": "invert",
+     "verb": "mix",
+     "args": {
+      "obj": "t1",
+      "how": "invert"
+     }
+    },
+    {
+     "id": "lyse",
+     "verb": "lapse",
+     "args": {
+      "obj": "t1",
+      "with": "invert"
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "mark",
+   "steps": [
+    "write"
+   ]
+  },
+  {
+   "key": "add",
+   "steps": [
+    "addBuf",
+    "dropBuf"
+   ]
+  },
+  {
+   "key": "mix",
+   "steps": [
+    "cork",
+    "mixIt"
+   ]
+  }
+ ]
+}
