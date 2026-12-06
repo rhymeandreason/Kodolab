@@ -20,7 +20,7 @@ export default {
     { id: 'berry', prop: 'strawberry', opts: { seed: 5 }, at: { at: 'plate', add: [0, 2.05, 0] }, orient: [0, 0.5, PI / 2], pivot: 'center' },
     { id: 'calyx', prop: 'calyx', opts: { seed: 6 }, seat: 'berry.top' },
     { id: 'bag', prop: 'bag', at: [-12, 0, 1], ry: 0.12 },
-    { id: 'beaker', prop: 'beaker', opts: [{ r: 3.2, h: 8.6, capacity: 250 }, '@props.beaker'], at: [-26, 0, 7], contents: { buffer: 172 } },
+    { id: 'beaker', prop: 'beaker', opts: [{ r: 3.2, h: 8.6, capacity: 250 }, '@props.beaker'], at: [-26, 0, 7], contents: { 'extraction-buffer': 172 } },
     { id: 'soap', prop: 'squeeze', at: [-31.5, 0, -1], ry: 0.4, scale: 0.62 },
     { id: 'salt', prop: 'jar', opts: { ingredient: 'salt' }, at: [-31, 0, 15], ry: 0.3, scale: 0.62 },
     { id: 'rack', prop: 'rack', at: [11, 0, 1] },

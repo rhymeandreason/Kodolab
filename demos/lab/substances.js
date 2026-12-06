@@ -14,6 +14,7 @@
  *   osmolarity(contents) · waterPotential(contents, °C)   osmol/L of the liquid, and its ψ in MPa
  *   TISSUES.potato                            a plant tissue's water relations, for rules.js's osmosis
  *   declare(list) · declared(key)             a generated spec's own substances, for this bench; whether one is
+ *   mixed(name, recipe)                       a reagent prepped before the lab, its properties from its ingredients
  *   PROPERTIES                                every `has` a rule reads, and what it means
  *
  * Fields
@@ -32,12 +33,15 @@
  *   dna, lyses  µg of DNA a mL of it holds, and what it becomes once lysis has released it
  *   molar       { solute: mol/L } a solution carries (SOLUTES), read by osmolarity()
  *   dissolves   a powder that goes into solution in water: the SOLUTES key it becomes (rules.js dissolve)
- *   pH, declared   a declared substance's pH (nothing reads it yet) and its mark: student-defined, unchecked */
+ *   pH, declared   a declared substance's pH (nothing reads it yet) and its mark: student-defined, unchecked
+ *   recipe, over   a prepped reagent's ingredients [{ of, mL | g }], and any solute past its solubility
+ *                  that did not go in [{ solute, g }] */
 
 export const SUBSTANCES = {
   water: { name: 'water', phase: 'liquid', color: 0xcfe3f5, density: 1.0, blend: 'aqueous', filterable: true },
-  // dish soap and table salt in water: the soap dissolves membranes, the salt's Na⁺ shields DNA's phosphates
-  buffer: { name: 'extraction buffer', phase: 'liquid', color: 0xbfe2f5, density: 1.03, blend: 'aqueous', filterable: true, has: ['detergent', 'salt'] },
+  /* Blue dish soap, about 1.03 g/mL (dish detergents run 1.02-1.06). Untinted, so a buffer made
+     with it stays clear; its raw colour gives the extraction buffer the pale blue it was drawn in. */
+  'dish-soap': { name: 'dish soap', phase: 'liquid', color: 0x2ed9f5, density: 1.03, blend: 'aqueous', filterable: true, has: ['detergent'] },
   juice: { name: 'strawberry juice', phase: 'liquid', color: '#c8284a', tint: 1, opacity: 0.9, density: 1.04, blend: 'aqueous', filterable: true },
   // dna: µg per mL, an order of magnitude for the ledger, not a measured yield
   pulp: { name: 'strawberry pulp', phase: 'solid', color: '#c9304d', density: 1.05, filterable: false, look: 'pulp', dna: 30, lyses: 'debris' },
@@ -107,6 +111,8 @@ export const SOLUTES = {
  *  dissolve repeat, enough that the rounding moves a balance reading by well under a milligram. */
 export const solutionKey = (solute, M) => { const r = +(+M).toPrecision(6); return `${solute}-${r < 1e-6 ? 0 : r}M`; };
 const SOLUTION = /^([a-z]+)-(\d*\.?\d+)M$/;
+/** mol/L of n mol of solute in g grams of its solution: V = g / (0.998 + a M) mL solved for M. */
+export const molarityOf = (solute, n, g) => (998 * n) / (g - 1000 * n * SOLUTES[solute].density);
 const solutions = new Map();
 function solution(key) {
   const m = SOLUTION.exec(key);
@@ -137,15 +143,17 @@ export const PROPERTIES = {
 export const PHASES = ['liquid', 'solid', 'powder'];
 
 /* A generated spec's own substances (schema.js checks them): { id, name, phase: liquid | solid |
-   powder, color, density, pH, has, blend, tint }. One bench at a time, so declare() replaces the
+   powder, color, density, pH, has, blend, tint }, or { id, name, recipe } (mixed, below). One bench at a time, so declare() replaces the
    last bench's. A declared liquid is aqueous unless it names another blend group, and tints its
    layer by `tint` (0 clear … 1 strong, default 0.5); a powder is a scoopable solid whose density is
-   its bulk density. Marked declared: a claim the library did not check. */
+   its bulk density. Marked declared: a claim the library did not check. Declared in order, so a
+   recipe may use a substance declared before it. */
 const DECLARED = new Map();
 export function declare(list = []) {
   DECLARED.clear();
   for (const d of list || []) {
     if (!d || !d.id || SUBSTANCES[d.id]) continue;
+    if (Array.isArray(d.recipe)) { const m = mixed(d.name || d.id, d.recipe); if (m.sub) DECLARED.set(d.id, m.sub); continue; }
     const liquid = d.phase === 'liquid', tint = liquid ? clamp01(d.tint ?? 0.5) : 0;
     DECLARED.set(d.id, {
       name: d.name || d.id, phase: liquid ? 'liquid' : 'solid', ...(d.phase === 'powder' ? { powder: true } : {}),
@@ -158,6 +166,85 @@ export function declare(list = []) {
 }
 export const declared = (key) => DECLARED.has(key);
 const clamp01 = (x) => Math.min(1, Math.max(0, +x || 0));
+
+/* ---------- recipes: reagents prepped before the lab ---------- */
+
+/* A reagent made up before the lab (the extraction buffer, a salt solution) is its recipe, and its
+   properties follow from what went in, so a student's buffer with no salt lyses nothing.
+   recipe: [{ of, mL | g }]: a liquid substance in mL; a powder that dissolves, or a SOLUTES key
+   (the pure solute), in g.
+   - Powders dissolve into the recipe's water as rules.js dissolve does on the bench: each solute
+     takes a share of the water by its moles, joins any solution of itself among the ingredients,
+     and makes molarityOf()'s mol per litre of solution, up to its solubility (sat). What would not
+     dissolve is left out and listed in `over`. So grams in a recipe give the molarity and
+     osmolarity the same grams scooped into the same liquids would.
+   - Liquids add by volume, as osmolarity() treats a mix: molarities, h2o2 and mass are summed and
+     divided by the total volume, so density is mass over volume.
+   - has: every ingredient's and every dissolved solute's. blend: the most plentiful liquid's.
+   - Colour: clear ingredients mix by volume, as layerColor mixes clear liquids; tinted ones combine
+     into one colour and tint by Beer-Lambert, so the reagent colours a mix as its ingredients would.
+   - pH is not derived. A mix's pH is no volume average (pH is logarithmic, and a pH buffer's is
+     set by a weak acid and its conjugate base, Henderson-Hasselbalch), and nothing here models
+     acids, bases or pKa yet, so a pH buffer cannot be a recipe until the pH rule brings them.
+   - declared: when any ingredient is; a recipe of library substances is the library's own claim.
+   → { sub, problems }: sub null when no liquid is left to make it of. */
+export function mixed(name, recipe) {
+  const problems = [], over = [], liquids = [], want = new Map();   // [[key, mL]]; solute → mol
+  let declared = false;
+  for (const r of recipe || []) {
+    const key = r && r.of, s = typeof key === 'string' ? SUBSTANCES[key] || DECLARED.get(key) || solution(key) : null;
+    const sol = s ? s.dissolves : SOLUTES[key] ? key : null;
+    if (s?.declared) declared = true;
+    if (s && s.phase === 'liquid' && r.mL > 0) liquids.push([key, r.mL]);
+    else if (sol && r.g > 0) want.set(sol, (want.get(sol) || 0) + r.g / SOLUTES[sol].mw);
+    else problems.push(`${key}: ${!s && !sol ? 'no such substance or solute' : 'a liquid in mL, or a powder that dissolves in g'}`);
+  }
+  const water = want.size ? liquids.reduce((a, [k, v]) => a + (k === 'water' ? v : 0), 0) : 0;
+  const nAll = [...want.values()].reduce((a, n) => a + n, 0), joined = new Set(), parts = [];   // [{ s, mL }]
+  for (const [sol, nP] of want) {
+    const S = SOLUTES[sol], W = (water * nP) / nAll;
+    let n = 0, g = W, kg = W / 1000;
+    for (const [k, v] of liquids) {
+      const m = SOLUTION.exec(k);
+      if (!m || m[1] !== sol) continue;
+      const ni = (v * +m[2]) / 1000, gi = v * solution(k).density;
+      n += ni; g += gi; kg += (gi - ni * S.mw) / 1000;
+      joined.add(k);
+    }
+    const nAdd = Math.min(nP, Math.max(0, S.sat * kg - n));
+    if (nP - nAdd > 1e-9) over.push({ solute: sol, g: (nP - nAdd) * S.mw });
+    n += nAdd; g += nAdd * S.mw;
+    if (!(n > 0)) continue;
+    const M = molarityOf(sol, n, g), mL = (1000 * n) / M;
+    parts.push({ mL, s: { color: SUBSTANCES.water.color, density: g / mL, blend: 'aqueous', molar: { [sol]: M }, ...(S.has ? { has: S.has } : {}) } });
+  }
+  for (const [k, v] of liquids) if (!joined.has(k) && !(k === 'water' && water)) parts.push({ mL: v, s: substance(k) });
+  const L = parts.reduce((a, p) => a + p.mL, 0);
+  if (!(L > 0)) return { sub: null, problems: [...problems, 'a recipe needs a liquid to make it of'] };
+  const sum = (f) => parts.reduce((a, p) => a + p.mL * f(p.s), 0) / L;
+  const molar = {};
+  for (const p of parts) for (const [k, M] of Object.entries(p.s.molar || {})) molar[k] = (molar[k] || 0) + (p.mL * M) / L;
+  const has = [...new Set(parts.flatMap((p) => p.s.has || []))], h2o2 = sum((s) => s.h2o2 || 0);
+  const tinted = parts.filter((p) => p.s.tint).sort((a, b) => b.s.tint - a.s.tint);
+  let color, tint = 0;
+  if (!tinted.length) {
+    const mix = [0, 0, 0];
+    for (const p of parts) linear(p.s.color).forEach((c, i) => { mix[i] += (c * p.mL) / L; });
+    color = toHex(mix);
+  } else {
+    // Π cᵢ^(fᵢ tᵢ) = c^t, with t = Σ fᵢ tᵢ: one colour and tint absorbing as the ingredients do
+    const ln = [0, 0, 0];
+    for (const p of tinted) { const e = (p.mL / L) * p.s.tint; tint += e; linear(p.s.color).forEach((c, i) => { ln[i] += e * Math.log(Math.max(c, 1e-4)); }); }
+    color = toHex(ln.map((x) => Math.exp(x / tint)));
+  }
+  const sub = {
+    name, phase: 'liquid', color, ...(tint ? { tint, opacity: tinted[0].s.opacity ?? 0.5 } : {}), density: sum((s) => s.density),
+    blend: parts.slice().sort((a, b) => b.mL - a.mL)[0].s.blend || 'aqueous', filterable: true,
+    ...(Object.keys(molar).length ? { molar } : {}), ...(h2o2 ? { h2o2 } : {}), ...(has.length ? { has } : {}),
+    recipe: recipe.map((r) => ({ ...r })), ...(over.length ? { over } : {}), ...(declared ? { declared: true } : {}),
+  };
+  return { sub, problems };
+}
 
 /* ---------- water potential ---------- */
 
@@ -290,3 +377,14 @@ export function layerOpacity(subs) {
 
 /** What crosses a filter: everything filterable. */
 export const passes = (key) => !!substance(key).filterable;
+
+/* Reagents the library preps by recipe (mixed). The extraction buffer is the usual classroom
+   strawberry-DNA mix: about 10% dish soap and a quarter teaspoon (1.5 g) of table salt in 100 mL. */
+const PRESETS = {
+  'extraction-buffer': { name: 'extraction buffer', recipe: [{ of: 'water', mL: 90 }, { of: 'dish-soap', mL: 10 }, { of: 'salt', g: 1.5 }] },
+};
+for (const [k, p] of Object.entries(PRESETS)) {
+  const { sub, problems } = mixed(p.name, p.recipe);
+  if (!sub || problems.length || sub.over) throw new Error(`substances: preset '${k}' does not mix: ${problems.join('; ') || 'over solubility'}`);
+  SUBSTANCES[k] = sub;
+}

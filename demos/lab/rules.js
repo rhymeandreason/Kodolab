@@ -45,7 +45,7 @@
  *   why                      the science
  *   needs, makes             what it takes and what it gives, in words: the generated reference
  *                            (tools/lab-reference.js) prints them for the model writing a spec */
-import { SOLUTES, substance, solutionKey, layers, has, liquidML, waterPotential, TISSUES, ROOM_C } from './substances.js';
+import { SOLUTES, substance, solutionKey, molarityOf, layers, has, liquidML, waterPotential, TISSUES, ROOM_C } from './substances.js';
 
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const smooth = (k) => { k = clamp(k); return k < 0.5 ? 4 * k * k * k : 1 - (2 - 2 * k) ** 3 / 2; };   // core/math.js's Ease.inOut
@@ -208,8 +208,7 @@ export function dissolution(contents, k, test = false) {
     n += nAdd; g += nAdd * S.mw;
     const drop = () => { if (W > 0) addTo(out, { water: -W }); for (const [h, v] of had) addTo(out, { [h]: -v }); for (const [p, v] of w.powders) addTo(out, { [p]: -v * k * share }); };
     if (n < 1e-9 || g < 1e-6) { drop(); continue; }   // all of what it made has been poured off: nothing left to name
-    // M = n / V with V = g / (0.998 + a M) mL, solved for M
-    const key = solutionKey(solute, (998 * n) / (g - 1000 * n * S.density));
+    const key = solutionKey(solute, molarityOf(solute, n, g));
     if (!(solutionOf(key).M > 0)) continue;   // too little yet to name
     drop();
     addTo(out, { [key]: (1000 * n) / solutionOf(key).M });   // mL at the key's own (rounded) molarity, so it holds n mol
@@ -241,7 +240,7 @@ export const RULES = {
     why: 'squeezing tears the fruit\'s flesh apart: juice runs once it splits, and what is left is pulp, cells broken loose but with their membranes, and the DNA inside them, still whole',
   },
   lysis: {
-    needs: 'detergent and salt (buffer) with pulp that holds DNA', makes: 'dissolved DNA, and the pulp lysed',
+    needs: 'detergent and salt (extraction-buffer, or a recipe with dish-soap and salt) with pulp that holds DNA', makes: 'dissolved DNA, and the pulp lysed',
     inputs: (c) => has(c, 'detergent') && has(c, 'salt') && dnaIn(c) > 0,
     secs: 60,
     product: lysed,

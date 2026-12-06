@@ -4,7 +4,7 @@
  * Strawberry lab. A v2 prop (props/behaviours.js): container, pourable, squeezable,
  * sealable, inflates. Its look follows its state:
  *
- *   bag.set({ contents: { juice: 64, buffer: 162 }, air: 0, squash: 0, foam: 0.5 });
+ *   bag.set({ contents: { juice: 64, 'extraction-buffer': 162 }, air: 0, squash: 0, foam: 0.5 });
  *   bag.clips.squish · seal · unseal       // played by verbs.js play(), replayed by spec.js
  *
  * contents puff it (inflates) and colour it (substances.js, at depth 1.4); a squish presses

@@ -7984,12 +7984,11 @@
    "name": "water",
    "phase": "liquid"
   },
-  "buffer": {
-   "name": "extraction buffer",
+  "dish-soap": {
+   "name": "dish soap",
    "phase": "liquid",
    "has": [
-    "detergent",
-    "salt"
+    "detergent"
    ]
   },
   "juice": {
@@ -8073,6 +8072,14 @@
    "phase": "solid",
    "powder": true,
    "density": 1
+  },
+  "extraction-buffer": {
+   "name": "extraction buffer",
+   "phase": "liquid",
+   "has": [
+    "salt",
+    "detergent"
+   ]
   }
  },
  "solutes": {

@@ -342,10 +342,10 @@ const show = (s) => [`    boxes: ${s.boxes.map((b) => `${b.id}=${b.prop}`).join(
 /* Sessions run on every pass before the random ones: the minimal failures found so far, so a fix
    shows here first. */
 const CASES = [
-  { boxes: [{ id: 'b0', prop: 'beaker' }, { id: 'b1', prop: 'beaker' }], acts: [{ do: 'add', into: 'b1', substance: 'buffer', amount: 10 }, { do: 'pour', from: 'b1', into: 'b0', mL: 25 }] },
+  { boxes: [{ id: 'b0', prop: 'beaker' }, { id: 'b1', prop: 'beaker' }], acts: [{ do: 'add', into: 'b1', substance: 'extraction-buffer', amount: 10 }, { do: 'pour', from: 'b1', into: 'b0', mL: 25 }] },
   { boxes: [{ id: 'b0', prop: 'beaker' }], acts: [{ do: 'add', into: 'b0', substance: 'chloroplasts', amount: 10 }, { do: 'add', into: 'b0', substance: 'dpip', amount: 10 }, { do: 'light', on: true }, { do: 'wait', secs: 1800 }] },
-  { boxes: [{ id: 'b0', prop: 'beaker' }, { id: 'b1', prop: 'beaker' }], acts: [{ do: 'add', into: 'b0', substance: 'buffer', amount: 30 }, { do: 'add', into: 'b1', substance: 'pulp', amount: 5 }, { do: 'add', into: 'b1', substance: 'isopropanol', amount: 20 }, { do: 'pour', from: 'b0', into: 'b1', mL: 12 }, { do: 'wait' }] },
-  { boxes: [{ id: 'b0', prop: 'beaker' }, { id: 'b1', prop: 'beaker' }], acts: [{ do: 'add', into: 'b0', substance: 'buffer', amount: 30 }, { do: 'add', into: 'b1', substance: 'pulp', amount: 5 }, { do: 'add', into: 'b1', substance: 'isopropanol', amount: 20 }, { do: 'pour', from: 'b0', into: 'b1', mL: 12 }, { do: 'wait' }, { do: 'pour', from: 'b0', into: 'b1', mL: 5 }] },
+  { boxes: [{ id: 'b0', prop: 'beaker' }, { id: 'b1', prop: 'beaker' }], acts: [{ do: 'add', into: 'b0', substance: 'extraction-buffer', amount: 30 }, { do: 'add', into: 'b1', substance: 'pulp', amount: 5 }, { do: 'add', into: 'b1', substance: 'isopropanol', amount: 20 }, { do: 'pour', from: 'b0', into: 'b1', mL: 12 }, { do: 'wait' }] },
+  { boxes: [{ id: 'b0', prop: 'beaker' }, { id: 'b1', prop: 'beaker' }], acts: [{ do: 'add', into: 'b0', substance: 'extraction-buffer', amount: 30 }, { do: 'add', into: 'b1', substance: 'pulp', amount: 5 }, { do: 'add', into: 'b1', substance: 'isopropanol', amount: 20 }, { do: 'pour', from: 'b0', into: 'b1', mL: 12 }, { do: 'wait' }, { do: 'pour', from: 'b0', into: 'b1', mL: 5 }] },
   { boxes: [{ id: 'b0', prop: 'cup' }], acts: [{ do: 'add', into: 'b0', substance: 'dna-fibres', amount: 30 }] },
   { boxes: [{ id: 'b0', prop: 'beaker' }], acts: [{ do: 'light', on: true }, { do: 'add', into: 'b0', substance: 'chloroplasts', amount: 10 }, { do: 'add', into: 'b0', substance: 'dpip', amount: 10 }, { do: 'wait', secs: 1800 }] },
 ];

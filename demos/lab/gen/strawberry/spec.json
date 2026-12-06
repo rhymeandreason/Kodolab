@@ -15,6 +15,26 @@
   }
  },
  "start": "overview",
+ "substances": [
+  {
+   "id": "kitchen-buffer",
+   "name": "extraction buffer",
+   "recipe": [
+    {
+     "of": "water",
+     "mL": 90
+    },
+    {
+     "of": "dish-soap",
+     "mL": 10
+    },
+    {
+     "of": "salt",
+     "g": 1.5
+    }
+   ]
+  }
+ ],
  "props": [
   {
    "id": "bench",
@@ -154,7 +174,7 @@
     7
    ],
    "contents": {
-    "buffer": 172
+    "kitchen-buffer": 172
    }
   },
   {

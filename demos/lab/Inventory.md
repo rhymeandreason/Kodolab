@@ -17,7 +17,7 @@ St: built, wave 1 to 3 (the launch list, `LabsWishlist.md` §2), later (off the 
 | Lab | St | Verbs (`*` new, `~` code only) | Substances | Properties | Rules (`*` new) | Props missing |
 |---|---|---|---|---|---|---|
 | Leaf disks | built | play, pour, move, light*, lapse, record | bicarbonate solution, leaf disks | light, conc, cells, gas | metab*, gas*, lightf* | - |
-| Strawberry DNA | built | play, pour, move, stir, spin, attach, lapse, discard | buffer, juice, pulp, DNA | conc, density | mash, lysis, precipitate~, lather | - |
+| Strawberry DNA | built | play, pour, move, stir, spin, attach, lapse, discard | extraction-buffer, juice, pulp, DNA | conc, density | mash, lysis, precipitate~, lather | - |
 | E. coli transformation | built | pipette~, heat*, incubate*, inoculate*, spread*, light*, lid, dip, mix*, lapse | E. coli, plasmid, CaCl2, LB | temp, cells, space, light | plate*, grow*, bind*, lightf* | - |
 | Onion root mitosis | built | cut, move, drops~, view*, align | stain, root tips | analyte | ind* | - |
 | Gel electrophoresis | built | pipette~, move, gelrun*, light*, align, read, record | DNA samples, restriction digest, ladder | mobility, binding, space | gel*, bind* | - |

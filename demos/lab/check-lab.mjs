@@ -27,17 +27,17 @@ for (const [k, s] of Object.entries(S.SUBSTANCES)) {
   if (s.lyses) ok(!!S.SUBSTANCES[s.lyses], `${k}: lyses into ${s.lyses}`);
   if (s.phase === 'solid') ok(!s.filterable, `${k}: a paper filter holds solids`);
 }
-const tube = { juice: 6, buffer: 14, dna: 5, isopropanol: 17 };
+const tube = { juice: 6, 'extraction-buffer': 14, dna: 5, isopropanol: 17 };
 const L = S.layers(tube);
 ok(L.length === 2 && L[0].blend === 'aqueous' && L[1].blend === 'alcohol', 'isopropanol floats on the aqueous filtrate');
 ok(L[0].subs.dna === 5, 'a solute rides in its blend\'s layer');
-near(S.liquidML({ juice: 64, buffer: 162, pulp: 12, dna: 300 }), 226, 'a level counts liquids, not solids or solutes');
+near(S.liquidML({ juice: 64, 'extraction-buffer': 162, pulp: 12, dna: 300 }), 226, 'a level counts liquids, not solids or solutes');
 const J = S.linear(S.SUBSTANCES.juice.color), hexJ = S.toHex(J);
 ok(S.layerColor({ juice: 10 }) === hexJ, 'pure juice at depth 1 is its own colour');
-const dil = S.linear(S.layerColor({ juice: 64, buffer: 162 })), deep = S.linear(S.layerColor({ juice: 64, buffer: 162 }, { depth: 2 }));
+const dil = S.linear(S.layerColor({ juice: 64, 'extraction-buffer': 162 })), deep = S.linear(S.layerColor({ juice: 64, 'extraction-buffer': 162 }, { depth: 2 }));
 ok(dil.every((c, i) => c >= J[i] - 1e-3), 'diluting juice in clear buffer lightens it');
 ok(deep.every((c, i) => c <= dil[i] + 1e-3), 'a deeper vessel reads darker');
-ok(S.layerColor({ buffer: 10 }, { clear: 0x123456 }) === 0x123456, 'a clear liquid shows the vessel\'s clear colour');
+ok(S.layerColor({ 'extraction-buffer': 10 }, { clear: 0x123456 }) === 0x123456, 'a clear liquid shows the vessel\'s clear colour');
 ok(!S.passes('pulp') && S.passes('juice') && S.passes('dna'), 'a filter holds pulp, passes juice and dissolved DNA');
 
 /* rules, run through the reactor spec.js uses, on a toy bench: string ids for containers, flows
@@ -92,7 +92,7 @@ ok(!bench({ init: { bag: {} }, triggers: { bag: [['squish', 2, 3]] } }).occ('mas
 near(bench({ init: { bag: {} }, held: { bag: [[berry, 1]] } }).at(5, 'bag').pulp || 0, 0, 'mash: a berry never squeezed stays whole');
 
 /* rule: lysis. Buffer poured on pulp at t 0..1: the minute runs in real seconds from the first drop */
-const lysisBag = (more = {}) => bench({ init: { bag: { pulp: 12, juice: 64 } }, flows: [{ into: 'bag', moves: { buffer: 162 }, start: 0 }], ...more });
+const lysisBag = (more = {}) => bench({ init: { bag: { pulp: 12, juice: 64 } }, flows: [{ into: 'bag', moves: { 'extraction-buffer': 162 }, start: 0 }], ...more });
 {
   const { at, occ } = lysisBag();
   const o = occ('lysis', 'bag'), secs = R.RULES.lysis.secs;
@@ -104,11 +104,11 @@ const lysisBag = (more = {}) => bench({ init: { bag: { pulp: 12, juice: 64 } }, 
   near(at(o.on, 'bag').dna || 0, 0, 'lysis: nothing at the moment they meet');
 }
 ok(!bench({ init: { bag: { pulp: 12, juice: 64 } } }).occ('lysis', 'bag'), 'lysis: no detergent, no lysis');
-ok(!bench({ init: { bag: { juice: 64 } }, flows: [{ into: 'bag', moves: { buffer: 162 }, start: 0 }] }).occ('lysis', 'bag'), 'lysis: no cells, nothing to free');
+ok(!bench({ init: { bag: { juice: 64 } }, flows: [{ into: 'bag', moves: { 'extraction-buffer': 162 }, start: 0 }] }).occ('lysis', 'bag'), 'lysis: no cells, nothing to free');
 {   // poured out at clock 2 (20 real s): what had lysed leaves with it, and nothing goes negative
-  const { at } = lysisBag({ init: { bag: { pulp: 12, juice: 64 }, cup: {} }, flows: [{ into: 'bag', moves: { buffer: 162 }, start: 0, end: 1e-3 }] });
+  const { at } = lysisBag({ init: { bag: { pulp: 12, juice: 64 }, cup: {} }, flows: [{ into: 'bag', moves: { 'extraction-buffer': 162 }, start: 0, end: 1e-3 }] });
   const mid = at(2 + 1e-6, 'bag');   // a flow takes its mix just past its start, as spec.js's do
-  const B2 = bench({ init: { bag: { pulp: 12, juice: 64 }, cup: {} }, flows: [{ into: 'bag', moves: { buffer: 162 }, start: 0, end: 1e-3 }, { from: 'bag', into: 'cup', moves: mid, start: 2, end: 2.5 }] });
+  const B2 = bench({ init: { bag: { pulp: 12, juice: 64 }, cup: {} }, flows: [{ into: 'bag', moves: { 'extraction-buffer': 162 }, start: 0, end: 1e-3 }, { from: 'bag', into: 'cup', moves: mid, start: 2, end: 2.5 }] });
   const after = B2.at(20, 'bag'), cup = B2.at(20, 'cup');
   ok(Object.values(after).every((v) => Math.abs(v) < 1e-3), 'lysis: a bag poured out holds nothing after (to the instant its mix is taken) ' + JSON.stringify(after));
   ok(B2.at(2.5, 'cup').debris >= mid.debris - 1e-6, 'lysis: the cup gets what had lysed when it was poured');
@@ -116,7 +116,7 @@ ok(!bench({ init: { bag: { juice: 64 } }, flows: [{ into: 'bag', moves: { buffer
 }
 
 /* rule: precipitate. Alcohol layered on salty DNA at clock 1 */
-const tube0 = { juice: 6, buffer: 14, dna: 5 };
+const tube0 = { juice: 6, 'extraction-buffer': 14, dna: 5 };
 {
   const { at, occ } = bench({ init: { tube: tube0 }, flows: [{ into: 'tube', moves: { isopropanol: 17 }, start: 1, end: 1.5 }] });
   const o = occ('precipitate', 'tube'), secs = R.RULES.precipitate.secs;
@@ -129,9 +129,9 @@ const tube0 = { juice: 6, buffer: 14, dna: 5 };
 ok(R.precipitates({ ...tube0, isopropanol: 17 }), 'precipitate: DNA and salt under alcohol');
 ok(!bench({ init: { tube: tube0 } }).occ('precipitate', 'tube'), 'precipitate: no alcohol, nothing comes out');
 ok(!R.precipitates({ juice: 20, dna: 5, isopropanol: 17 }), 'precipitate: no salt to shield the backbone');
-ok(!R.precipitates({ juice: 6, buffer: 14, isopropanol: 17 }), 'precipitate: no dissolved DNA');
+ok(!R.precipitates({ juice: 6, 'extraction-buffer': 14, isopropanol: 17 }), 'precipitate: no dissolved DNA');
 {   // pulp, buffer and alcohol together: precipitation waits for lysis to finish
-  const { occ } = bench({ init: { tube: { pulp: 1, juice: 6, buffer: 14, isopropanol: 17 } } });
+  const { occ } = bench({ init: { tube: { pulp: 1, juice: 6, 'extraction-buffer': 14, isopropanol: 17 } } });
   const l = occ('lysis', 'tube'), p = occ('precipitate', 'tube');
   ok(l && p && Math.abs(p.on - (l.on + T(R.RULES.lysis.secs))) < 1e-6, 'precipitate: waits for lysis in the same tube');
 }
@@ -145,7 +145,7 @@ near(R.foam(lag + rise + linger * 0.9, [[0, lag + rise]]), 1, 'lather: it linger
 near(R.foam(lag + rise + linger + collapse + 0.1, [[0, lag + rise]]), 0, 'lather: then collapses');
 near(R.foam(lag + rise + 3, [[0, lag + rise], [lag + rise + 0.2, lag + rise + 3]]), 1, 'lather: more agitation keeps it up');
 {
-  const { occ } = bench({ init: { bag: {} }, flows: [{ into: 'bag', moves: { buffer: 162 }, start: 0, end: 1 }], triggers: { bag: [['squish', 5, 6]] } });
+  const { occ } = bench({ init: { bag: {} }, flows: [{ into: 'bag', moves: { 'extraction-buffer': 162 }, start: 0, end: 1 }], triggers: { bag: [['squish', 5, 6]] } });
   const o = occ('lather', 'bag'), f = (t) => R.RULES.lather.state(o.k(t)).box.foam;
   ok(f(1) > 0.9, 'lather: pouring the buffer in builds a head (10 real s)');
   near(f(4), 0, 'lather: gone half a minute after');
@@ -315,6 +315,37 @@ ok(!bench({ init: { tube: { dpip: 5, water: 1 } }, cond: { lit: true } }).occ('d
   near(foamy.state(1, { box: { contents: { vinegar: 10 } } }).box.froth, 5, 'declared rule: foam stands on the liquid, set as froth');
   S.declare([]);
   ok(!S.declared('vinegar'), 'declare: the next bench starts clean');
+}
+
+/* recipes: a reagent prepped before the lab, its properties from its ingredients (substances.js mixed) */
+{
+  const EB = S.SUBSTANCES['extraction-buffer'];
+  ok(!EB.declared && EB.has.includes('detergent') && EB.has.includes('salt'), 'recipe: the extraction buffer has its soap\'s detergent and its salt\'s Na⁺, as the library\'s own claim');
+  const benchC = { water: 90, 'dish-soap': 10, salt: S.powderML('salt', 1.5) };
+  for (const [k, v] of Object.entries(R.dissolution(benchC, 1))) benchC[k] = (benchC[k] || 0) + v;
+  near(S.amountOf({ 'extraction-buffer': 50 }, 'nacl', 'M'), S.amountOf(benchC, 'nacl', 'M'), 'recipe: its NaCl molarity is what the same grams dissolved on the bench make', 1e-5);
+  near(S.osmolarity({ 'extraction-buffer': 50 }), S.osmolarity(benchC), 'recipe: and so is its osmolarity', 1e-5);
+  S.declare([
+    { id: 'soap-water', name: 'soapy water', recipe: [{ of: 'water', mL: 90 }, { of: 'dish-soap', mL: 10 }] },
+    { id: 'my-buffer', name: 'my buffer', recipe: [{ of: 'water', mL: 90 }, { of: 'dish-soap', mL: 10 }, { of: 'nacl', g: 2 }] },
+    { id: 'goo', name: 'goo', phase: 'liquid', color: '#88cc44', density: 1.1, has: ['detergent'] },
+    { id: 'goo-buffer', name: 'goo buffer', recipe: [{ of: 'goo', mL: 10 }, { of: 'water', mL: 90 }, { of: 'salt', g: 1 }] },
+    { id: 'green-buffer', name: 'green buffer', recipe: [{ of: 'extraction-buffer', mL: 50 }, { of: 'chloroplasts', mL: 50 }] },
+    { id: 'brine', name: 'brine', recipe: [{ of: 'water', mL: 10 }, { of: 'salt', g: 10 }] },
+    { id: 'pink', name: 'pink water', recipe: [{ of: 'juice', mL: 10 }, { of: 'water', mL: 90 }] },
+  ]);
+  const lyses = (k) => !!bench({ init: { bag: { pulp: 12, juice: 64, [k]: 162 } } }).occ('lysis', 'bag');
+  ok(!lyses('soap-water') && lyses('my-buffer'), 'recipe: soap and water with no salt lyses nothing; with salt (as the solute, in g) it does');
+  ok(S.substance('green-buffer').has.sort().join() === 'detergent,electron-transport,salt', `recipe: has is the union of its ingredients' (${S.substance('green-buffer').has})`);
+  near(S.amountOf({ 'green-buffer': 10 }, 'nacl', 'M'), EB.molar.nacl / 2, 'recipe: a solution among its liquids is diluted by the rest', 1e-9);
+  ok(!S.substance('my-buffer').declared && S.substance('goo-buffer').declared && S.substance('goo-buffer').has.includes('detergent'), 'recipe: student-defined only when an ingredient is');
+  const over = S.substance('brine').over || [];
+  near(over[0]?.g ?? 0, 10 - 6.16 * 58.44 * 0.01, 'recipe: past solubility (360 g/kg), the rest is left out and listed', 1e-6);
+  ok(S.substance('brine').molar.nacl > 5 && S.substance('brine').molar.nacl < 6, `recipe: and what went in is saturated brine, about 5.4 M (${S.substance('brine').molar.nacl} M)`);
+  const a = S.linear(S.layerColor({ pink: 100 })), b = S.linear(S.layerColor({ juice: 10, water: 90 }));
+  ok(a.every((c, i) => Math.abs(c - b[i]) < 2 / 255), 'recipe: a tinted ingredient colours the reagent as it colours the same mix');
+  ok(S.mixed('x', [{ of: 'starch', g: 2 }, { of: 'water', mL: 10 }]).problems.length === 1 && !S.mixed('x', [{ of: 'salt', g: 2 }]).sub, 'recipe: a powder that does not dissolve is refused; no liquid, no reagent');
+  S.declare([]);
 }
 
 /* measuring: lab/measure.js, as spec.js runs it */
@@ -703,6 +734,29 @@ ok(Object.keys(B.BEHAVIOURS).every((k) => typeof B[k] === 'function'), 'every de
     ok(says(ps, 'error', /^must be an object/), 'validator: a substitute is an object');
     ok(says(ps, 'warn', /'balance' is an id; write what a student reads/), 'validator: a substitute in words, not a prop id');
     ok(inventions({ substitutes: [{ asked: 'apple corer', used: 'cork borer' }, { asked: 'peel' }, {}] }).substitutes.length === 2, 'inventions: substitutes, logged with the lab');
+  }
+  {
+    const { spec, text } = base();
+    const buf = { id: 'kb', name: 'kitchen buffer', recipe: [{ of: 'water', mL: 90 }, { of: 'dish-soap', mL: 10 }, { of: 'salt', g: 1.5 }] };
+    spec.substances = [buf];
+    spec.props.push({ id: 'kbb', prop: 'reagentbottle', contents: { kb: 40 } });
+    ok(!run(spec, text).some((p) => p.level === 'error'), 'validator: a recipe of listed substances passes, usable in contents');
+    spec.substances = [
+      buf, { id: 'goo', name: 'goo', phase: 'liquid', color: '#88cc44', density: 1.1, has: ['detergent'] },
+      { id: 'r1', name: 'r1', color: '#ffffff', recipe: [{ of: 'unobtainium', mL: 5 }, { of: 'water', mL: 0 }, { of: 'starch', g: 2 }, { of: 'salt', mL: 3 }] },
+      { id: 'r2', name: 'r2', recipe: [{ of: 'salt', g: 2 }] }, { id: 'r3', name: 'r3', recipe: [{ of: 'goo', mL: 5 }, { of: 'kb', mL: 5 }] },
+    ];
+    const ps = check(spec, text, lib);
+    ok(says(ps, 'error', /'unobtainium' is no substance or solute/), 'validator: a recipe\'s unknown ingredient');
+    ok(says(ps, 'error', /is how much water goes in, in mL: a positive number/), 'validator: a recipe\'s non-positive amount');
+    ok(says(ps, 'error', /takes its color from its ingredients: give a recipe or stated properties, not both/), 'validator: a recipe with stated properties too');
+    ok(says(ps, 'error', /'starch' is a powder that does not dissolve/) && says(ps, 'error', /'salt' is measured in g/), 'validator: a recipe\'s powder that does not dissolve, and one in mL');
+    ok(ps.some((p) => p.level === 'error' && /\(r2\)/.test(p.where) && /needs a liquid/.test(p.msg)), 'validator: a recipe with no liquid');
+    const inv = inventions(spec);
+    ok(inv.substances.join() === 'goo,r3' && inv.recipes.map((r) => r.id).join() === 'kb,r1,r2,r3' && inv.recipes[0].recipe.length === 3, `inventions: recipes logged with their ingredients; student-defined only with a declared ingredient (${inv.substances})`);
+    spec.substances = [{ id: 'brine', name: 'brine', recipe: [{ of: 'water', mL: 20 }, { of: 'salt', g: 10 }] }];
+    spec.props[spec.props.length - 1].contents = { brine: 20 };
+    ok(says(run(spec, text), 'error', /10 g of NaCl is more than the recipe's water dissolves \(7\.2 g/), 'validator: a recipe past its solubility');
   }
   {
     /* weigh on potato-student-gemini: the cup gets the grams weighed, as a solution of the molarity they make */
