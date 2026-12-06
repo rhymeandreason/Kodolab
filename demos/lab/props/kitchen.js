@@ -10,6 +10,7 @@ import { makeLiquid } from '../core/liquid.js';
 import { seeded } from '../core/random.js';
 import { toLinear } from '../materials.js';
 import { geoCache, texCache, sheet, remapUV, curve, AY } from './shapes.js';
+import { prop, heats } from './behaviours.js';
 import { wallML } from './glassware.js';
 
 /** Sage china plate, 9 cm across. anchors.floor = the eating surface. */
@@ -32,6 +33,7 @@ export function makeBowl(mat, { color = toLinear('#5b8fd9') } = {}) {
 }
 
 /** Light blue glass bowl of ice water with cubes, for keeping a bottle cold. Origin at the centre of the base.
+ *  v2 (heats, fixed at 0 °C): on a spec bench what stands in it cools toward 0 °C.
  *  glassOpts: wideGlass options for the bowl, merged over the light blue tint. */
 export function makeIceBath(mat, { cubes = 10, seed = 11, glassOpts = {} } = {}) {
   const r = seeded(seed);
@@ -78,10 +80,11 @@ export function makeIceBath(mat, { cubes = 10, seed = 11, glassOpts = {} } = {})
     cube.renderOrder = 3;
     g.add(cube);
   }
-  return {
+  return prop({
     group: g, height: 3.97, capacity: Math.round(wallML(inner.map((p) => [p.x, p.y]).reverse())),
+    radius: inner[0].x, profile: inner.map((p) => [p.x, p.y]).reverse().slice(1),   // the inner wall, floor up: what stands in it sits on it
     anchors: { floor: V3(0, floorY, 0), top: V3(0, 3.97, 0) },
-  };
+  }, [heats({ setpoint: 0, on: 1, min: 0, max: 0, fixed: true })]);   // ice water holds 0 °C while it has ice
 }
 
 /** Torn spinach pieces: four shapes in one atlas, each with a midrib and veins; transparent outside. */

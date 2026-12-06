@@ -28,8 +28,8 @@ Each gap below belongs to one. The principle is what the library holds once the 
 ## Open gaps
 
 ### A. Instruments
-- **Catalase ignores temperature** (rules.js `catalase`); nothing on the bench carries temperature. "Catalase at 0, 20, 40, 60 °C" shows identical foam. *The enzyme rule in Tier 1 reads temperature; until then the validator warns (it does).* (seen)
-- **Most instruments cannot be read.** Thermometer, pH meter, spectrophotometer, stopwatch, kitchen scale and triple beam look readable but have no `reads`; a model will read them, fail, then type the number into text. *Give each a reading from state, or mark them display-only in the reference.* (seen)
+- **Catalase ignores temperature** (rules.js `catalase`). Containers now carry it (lab/thermal.js: heat sources, `run`, thermometers read it), but no library rule reads it, so "catalase at 0, 20, 40, 60 °C" shows identical foam. *The enzyme rule in Tier 1 reads temperature; until then the validator warns (it does).* (seen)
+- **Most instruments cannot be read.** pH meter, spectrophotometer, stopwatch, kitchen scale and triple beam look readable but have no `reads`; a model will read them, fail, then type the number into text. *Give each a reading from state, or mark them display-only in the reference.* (seen)
 
 ### B. Magnitudes
 - **Card clock tops out at hours** (the card's `clock` in spec.js). Days-long labs (24 in `Inventory.md`) read "52 h 00 min". *Days above 48 h, as the lapse caption does.* (seen)
@@ -47,9 +47,7 @@ Each gap below belongs to one. The principle is what the library holds once the 
 - Nothing says what is not modelled (temperature, pH, colour indicators), so the model writes captions that claim colour changes the bench never shows.
 - `cut` does not say what length a core starts at or that it only shortens (partly noted now: "about 3 to 5 cm").
 - Coordinates and spacing guidance give no prop sizes.
-- dpip is marked unavailable: lamps have no state its rule can read. *A lamp prop with `lit` state.*
 - Maker options are checked only for makers that destructure them: the 36 that pass the rest on (`...o`: reagentbottle, jar) take any key unwarned.
-- Declared rules may name `if: { light | heat }`, but nothing on a generated bench sets `lit` or `heated`: such a rule never runs (the validator warns). Same root as dpip.
 
 ### O. Verb poses (`tools/verb-sheet.js`)
 Generated benches get the fixes (`spec.layout`); hand-built labs keep their own poses.

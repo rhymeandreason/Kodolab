@@ -88,6 +88,8 @@ async function harvest(port) {
           container: !!(p.state && p.state.contents), capacity,
           ...(p.measures ? { measures: Object.fromEntries(Object.entries(p.measures).map(([k, m]) => [k, m.is])) } : {}),
           ...(p.reads ? { reads: { is: p.reads.is, unit: p.reads.unit, dp: p.reads.dp ?? 1 } } : {}),
+          // a heat source's range and a lamp's beam, for lab/thermal.js in node (gen/replay.js)
+          ...(caps.includes('heats') ? { heats: { ...p.heats } } : {}), ...(caps.includes('lights') ? { beam: JSON.parse(JSON.stringify(p.beam)) } : {}),
           // what lab/gen/replay.js needs to run the rules and the bores in node
           ...(p.sites && p.clips?.bore ? { sites: p.sites.map((x) => x.depth) } : {}), ...(p.tissue ? { tissue: true } : {}), ...(p.becomes ? { becomes: p.becomes } : {}),
           ...(() => { const k = Object.keys((p.state && p.state.contents) || {}).find((x) => SUBSTANCES[x] && SUBSTANCES[x].powder); return k ? { powder: k } : {}; })(),
@@ -102,7 +104,7 @@ async function harvest(port) {
         move: () => V.move(any, o), spin: () => V.spin(any), transfer: () => V.transfer(find('volume'), find('volume'), { mL: 1, levels: false }),
         attach: () => V.attach(any, built.skewer || any), release: () => V.release(any), lid: () => V.lid(find('opens')),
         stir: () => V.stir(built.rod || any, { at: o }), dip: () => V.dip(any, { at: o }), discard: () => V.discard(any, { over: o, floor: o }),
-        lapse: () => V.lapse(0), play: () => null,
+        lapse: () => V.lapse(0), play: () => null, run: () => V.run(built.waterbath, { to: 37 }),
         align: () => V.align(built.ruler, { to: null, carry: new THREE.Group() }), scoop: () => V.scoop(built.scoop, built.yeastjar, any, { carry: new THREE.Group() }), read: () => V.read(any), record: () => V.record(any),
         weigh: () => ({ stages: Object.fromEntries(WEIGH_STAGES.map((x) => [x, 0])) }),
       };
@@ -255,11 +257,12 @@ function render(H, schema) {
   add(`- \`<solute>-<molarity>M\`: a clear aqueous solution at any concentration, e.g. \`sucrose-0.4M\`; solutes ${Object.keys(H.solutes).map((k) => `\`${k}\``).join(', ')}. \`water\` is distilled water.`);
   add('');
 
+  const BENCH_SET = { lit: 'lights', light: 'lights', temp: 'heats', heated: 'heats' };
   add('## Reaction rules', '', 'They run by themselves in any container whose contents meet their needs. Seconds are real time; a `lapse` act covers them.', '');
   for (const [k, r] of Object.entries(H.rules)) {
     const when = r.on ? `when the container gets ${r.on.join(' or ')}` : r.secs ? `over ${r.secs >= 60 ? `${r.secs / 60} min` : `${r.secs} s`}` : '';
     const conds = (r.conditions || []).filter((c) => !(r.needs || '').includes(c));   // needs usually says them in words
-    const unset = (r.conditions || []).filter((c) => !Object.values(H.props).some((p) => (p.state || []).includes(c)));   // no prop's state can meet it
+    const unset = (r.conditions || []).filter((c) => !Object.values(H.props).some((p) => (p.state || []).includes(c) || p.caps.includes(BENCH_SET[c])));   // no prop's state, nor a device the bench reads (lab/thermal.js), can meet it
     const shown = r.shows && r.shows.length ? Object.entries(H.props).filter(([, p]) => r.shows.every((x) => (p.state || []).includes(x))).map(([key]) => `\`${key}\``) : [];
     add(`- **${k}**: needs ${r.needs || '(undescribed)'}${conds.length ? ` and ${conds.join(', ')}` : ''}; makes ${r.makes || '(undescribed)'}${shown.length ? ` (shown by ${shown.join(', ')})` : ''}; ${when}${r.waits ? `, after ${r.waits} finishes` : ''}.${unset.length ? ` Not available in a generated lab: nothing on the bench sets ${unset.join(', ')}.` : ''} ${r.why ? r.why[0].toUpperCase() + r.why.slice(1) + '.' : ''}`);
   }
@@ -273,7 +276,7 @@ function render(H, schema) {
     rules: [{ id: 'fizz', when: ['vinegar', 'baking-soda'], secs: 30, makes: 'acetate', shows: ['bubbles', 'gas'] }],
   }), '```', '');
   add(`Properties a substance may have (\`has\`), each read by a rule: ${Object.entries(H.properties).map(([k, v]) => `\`${k}\`: ${v}`).join('; ')}.`, '');
-  add(`Conditions a rule may name (\`if\`): ${Object.entries(H.conditions).map(([k, c]) => `\`${k}\` ${c.is}`).join('; ')}. Nothing on a generated bench is lit or heated yet, so a rule that needs light or heat waits forever.`, '');
+  add(`Conditions a rule may name (\`if\`): ${Object.entries(H.conditions).map(([k, c]) => `\`${k}\` ${c.is}`).join('; ')}. A container is lit or warmed only by a device the procedure runs (\`run\`): a lamp switched on over it, a heat source it stands in or on.`, '');
   add('Effect presets a rule may show (`shows`):');
   for (const [k, v] of Object.entries(H.shows)) add(`- \`${k}\`: ${v}`);
   add('');
@@ -293,6 +296,8 @@ function render(H, schema) {
       if (Object.keys(p.clips).length) tags.push(`clips: ${Object.keys(p.clips).join(', ')}`);
       if (p.measures) tags.push(`measures: ${Object.entries(p.measures).map(([m, is]) => `${m} (${is})`).join('; ')}`);
       if (p.reads) tags.push(`reads ${p.reads.unit}`);
+      if (p.heats) tags.push(p.heats.fixed ? `heats: holds ${p.heats.setpoint} °C` : `heats: ${p.heats.min} to ${p.heats.max} °C, ${p.heats.setpoint} °C ${p.heats.on ? 'and on' : 'and off'} unless set`);
+      if (p.beam) tags.push('lights');
       if (p.sites) tags.push(`sites: ${p.sites.length} (cores it gives)`);
       for (const c of ['scale', 'scoops']) if (p.caps.includes(c)) tags.push(c === 'scoops' && p.capacity ? `scoops ${p.capacity} mL heaped` : c);
       if (p.powder) tags.push(`powder: ${p.powder}`);
@@ -318,7 +323,7 @@ function render(H, schema) {
 /** The slice of the harvest the validator reads. */
 function library(H) {
   return {
-    props: Object.fromEntries(Object.entries(H.props).map(([k, p]) => [k, { name: p.name, caps: p.caps, anchors: p.anchors, clips: p.clips, container: p.container, capacity: p.capacity, ...(p.measures ? { measures: p.measures } : {}), ...(p.reads ? { reads: p.reads } : {}), ...(p.powder ? { powder: p.powder } : {}), box: p.box, ...(p.radius != null ? { radius: p.radius } : {}),
+    props: Object.fromEntries(Object.entries(H.props).map(([k, p]) => [k, { name: p.name, caps: p.caps, anchors: p.anchors, clips: p.clips, container: p.container, capacity: p.capacity, ...(p.measures ? { measures: p.measures } : {}), ...(p.reads ? { reads: p.reads } : {}), ...(p.heats ? { heats: p.heats } : {}), ...(p.beam ? { beam: p.beam } : {}), ...(p.powder ? { powder: p.powder } : {}), box: p.box, ...(p.radius != null ? { radius: p.radius } : {}),
       ...(p.state ? { state: p.state } : {}), ...(p.sites ? { sites: p.sites } : {}), ...(p.tissue ? { tissue: true } : {}), ...(p.becomes ? { becomes: p.becomes } : {}),
       ...(optsOf(p.makerSrc) ? { opts: optsOf(p.makerSrc) } : {}) }])),
     verbs: Object.fromEntries(Object.entries(H.verbs).map(([k, v]) => [k, { roles: v.roles, opts: v.opts, stages: v.stages }])),

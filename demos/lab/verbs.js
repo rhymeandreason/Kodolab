@@ -14,7 +14,7 @@
  * current progress, never events, so lab state follows a scrub backwards as well as forwards.
  *
  * Verbs: pour · pipette (micropipette) · drops (anything squeezed) · move · spin · transfer · attach · release · discard · lid ·
- * stir · dip · lapse (a time-lapse) · play (a prop's own clip) · bore (a cork borer through a specimen, the core pushed
+ * stir · dip · lapse (a time-lapse) · play (a prop's own clip) · run (a device operated with settings) · bore (a cork borer through a specimen, the core pushed
  * out) · cut (a blade trims a piece to length) · align (a ruler laid against what it measures) · scoop (powder from a
  * jar into a vessel) · read and record (no motion: a beat on a display, a value written down), and chain() for one
  * prop through several. makeVerb writes a lab's own.
@@ -43,6 +43,7 @@ import * as THREE from 'three';
 import { clamp, lerp, smooth, Ease } from './core/math.js';
 import { anim } from './core/tween.js';
 import { rand } from './core/random.js';
+import { runOf } from './thermal.js';
 
 const UP = new THREE.Vector3(0, 1, 0);
 const _v = new THREE.Vector3();
@@ -620,6 +621,14 @@ export function play(prop, { clip, dur = null, onPose = null, ...opts } = {}) {
 }
 const durOf = (clip, opts = {}) => (typeof clip.dur === 'function' ? clip.dur(opts) : clip.dur);
 
+/** Operate a device with settings: run(bath, { to: 37 }), run(lamp, { on: false }). The device's
+ *  capability (heats, lights; thermal.js RUN) says which of its clips that is, played as play() does. */
+export function run(prop, { to = null, on = null, onPose = null } = {}) {
+  const r = runOf(prop.caps, { to, on });
+  if (!r) throw new Error(`run: '${prop.group?.userData?.prop ?? 'prop'}' is no device (heats, lights)`);
+  return play(prop, { clip: r.clip, ...(r.opts || {}), onPose });
+}
+
 /* ---------- bore and cut: tools that take a piece out of a specimen ---------- */
 
 const _s1 = new THREE.Vector3(1, 1, 1);
@@ -1119,6 +1128,7 @@ export const VERB_INFO = {
   stir: { does: 'lowers a rod into a vessel, circles, lifts it out. Stirs in a row go from one vessel to the next and home once', roles: { obj: { is: 'the rod (origin at its tip)' } }, opts: { at: 'the point it circles round (e.g. "beaker.floor")', turns: 'circles', r: 'cm radius of the circle' } },
   dip: { does: 'lowers a tool to a point, a beat there, and back up: a loop into a colony, forceps onto a disk', roles: { obj: { is: 'the tool (origin at its tip)' } }, opts: { at: 'the point it dips to', wiggle: 'cm side to side while down' } },
   play: { does: 'one of a prop\'s own clips (the catalog lists them). Mashing a bag is play squish', roles: { obj: { is: 'the prop', needs: ['clips'] } }, opts: { clip: 'the clip\'s name (required)', n: 'presses, for a clip that takes n', times: 'the step takes this many clicks; the clip plays n x times presses' } },
+  run: { does: 'operates a device with settings: a heat source (catalog: heats) is set to a temperature and switched on, a lamp (catalog: lights) switched on or off. What stands in or on a heat source then warms or cools toward it; a container in a lamp\'s beam is lit', roles: { obj: { is: 'the device', needs: ['clips'] } }, opts: { to: '°C a heat source is set to, in its range (else its own setpoint)', on: 'false switches it off; true (default) on' } },
   lapse: { does: 'waiting: as long, in real time, as the rules still need (a minute of lysis, five of precipitation), played in a few seconds. On one container, or with no obj on the whole bench: one wait while several containers sit at once. Name the step for what happens during it (the cores soak), not the act of waiting. A clock shows it (yours, else one the page adds beside the container): under a day a timer, running during the wait and holding it after; 1 to 5 days a tear-off day calendar, a page off each day; longer a month calendar, each day crossed off and the month torn off at its end', roles: { obj: { is: 'the container the rules run in; leave it out to wait for the whole bench', needs: ['liquid'] } }, opts: { with: 'an earlier act\'s id: runs alongside it (keep mixing while the minute passes)', secs: 'real seconds of the procedure (a 30 minute soak is 1800), when the protocol sets the time rather than the rule', days: 'the same in days, for a wait of days (seeds germinating for 3 days is 3)' } },
   bore: { does: 'pushes a cork borer down into a tissue with a twist, draws it out leaving a hole, carries it level and slides the core out at a point. A tissue gives as many cores as the bore sites its catalog line lists: more need another one', roles: { obj: { is: 'the cork borer' }, into: { is: 'the tissue bored (a potato)' } }, opts: { core: 'the id of a core prop (potatocore, declared with no place) that comes out', to: 'the point the core is set down at (e.g. "tile.top")', at: 'which bore site, default the next free one', depth: 'cm bored, default the site\'s own' } },
   cut: { does: 'brings a scalpel down square across a core and trims it to length; its mass scales with it. A cut only shortens: a core is as long as it was bored (the site\'s depth, about 3 to 5 cm)', roles: { obj: { is: 'the scalpel' }, into: { is: 'the core trimmed' } }, opts: { length: 'cm the core is cut to, less than its bored length' } },

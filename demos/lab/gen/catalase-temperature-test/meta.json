@@ -1,0 +1,66 @@
+{
+ "request": null,
+ "from": "written by hand (an agent), installed with gen-lab.js --from-file",
+ "model": "file",
+ "ms": 93,
+ "usage": null,
+ "retried": false,
+ "first": null,
+ "problems": [],
+ "invented": {
+  "substances": [],
+  "recipes": [],
+  "rules": [
+   "rises"
+  ],
+  "substitutes": []
+ },
+ "score": {
+  "validates": true,
+  "errors": 0,
+  "retried": false,
+  "warnings": {},
+  "runs": {
+   "replay": true
+  },
+  "rules": {
+   "fired": [
+    {
+     "rule": "rises",
+     "declared": true,
+     "in": [
+      "warm"
+     ],
+     "k": 1
+    }
+   ],
+   "library": [],
+   "declared": [
+    "rises"
+   ],
+   "idle": []
+  },
+  "inert": [],
+  "water": [],
+  "invented": {
+   "substances": [],
+   "recipes": [],
+   "rules": [
+    "rises"
+   ],
+   "substitutes": []
+  },
+  "verbs": {
+   "run": 1,
+   "scoop": 2,
+   "lapse": 1,
+   "move": 2,
+   "read": 2,
+   "record": 2
+  },
+  "acts": 10,
+  "usd": null,
+  "ms": 93,
+  "model": "file"
+ }
+}

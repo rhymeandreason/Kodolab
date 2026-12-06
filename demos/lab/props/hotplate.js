@@ -11,6 +11,7 @@ import { mesh, rbox } from '../core/geometry.js';
 import { toLinear } from '../materials.js';
 import { live, paint } from './shapes.js';
 import { MONO, screen, printedPanel, sideSlab, slopeFrame, feet, led } from './instruments.js';
+import { prop, heats } from './behaviours.js';
 
 const ROOM = 25, HOT_TOP = 50;
 
@@ -41,8 +42,10 @@ function glowTex() {
  *  setTemp(°C)      the plate temperature directly; setSetpoint(°C) the target, to `max` (500); the knob turns to it
  *  HOT TOP stays lit above 50 °C even with the heat off; the zone glows dull red only past ~400 °C.
  *  setpoint: default room temperature, a plate switched off.
- *  anchors.plate    centre of the plate's top; anchors.knob, screen, power */
-export function makeHotPlate(mat, { color = toLinear('#e2735f'), setpoint = ROOM, max = 500 } = {}) {
+ *  anchors.plate    centre of the plate's top (top too, so what is set there rests on it); knob, screen, power
+ *  on               switched on as a spec bench starts (default off): v2 (heats), what stands on it
+ *                   approaches the setpoint and boils past 100 °C */
+export function makeHotPlate(mat, { color = toLinear('#e2735f'), setpoint = ROOM, max = 500, on = false } = {}) {
   const g = new THREE.Group(), W = 20, FOOT = 0.4, TOP = 2.85, PZ = -1, PS = 15.6, PT = 0.5;
   g.add(mesh(sideSlab([[-11, FOOT + 0.3], [11, FOOT + 0.3], [11, 1.1], [7.6, TOP], [-11, TOP]], W, 1.0), mat.make.solid(color, 0.4)));
   feet(mat, g, W / 2 - 2.5, 8.5, FOOT, 0.9);
@@ -112,7 +115,7 @@ export function makeHotPlate(mat, { color = toLinear('#e2735f'), setpoint = ROOM
   let last = '';
   const api = {
     group: g, plate, heat: 0, temp: ROOM, setpoint,
-    anchors: { plate: V3(0, top, PZ), screen: face.at(scr.mesh.position.clone().setZ(0.3)), knob: face.at(pxAt(KX, fp.ch / 2).setZ(1.3)), power: face.at(pxAt(960, fp.ch / 2).setZ(0.4)) },
+    anchors: { plate: V3(0, top, PZ), top: V3(0, top, PZ), screen: face.at(scr.mesh.position.clone().setZ(0.3)), knob: face.at(pxAt(KX, fp.ch / 2).setZ(1.3)), power: face.at(pxAt(960, fp.ch / 2).setZ(0.4)) },
     setHeat(k) { return this.setTemp(ROOM + clamp(k) * (this.setpoint - ROOM)); },
     setSetpoint(t) { this.setpoint = clamp(t, ROOM, max); turn(this.setpoint); return this.setTemp(this.temp); },
     setTemp(t) {
@@ -141,5 +144,6 @@ export function makeHotPlate(mat, { color = toLinear('#e2735f'), setpoint = ROOM
     },
   };
   turn(api.setpoint); api.setTemp(ROOM);
-  return api;
+  const apply = (s) => { if (s.setpoint !== api.setpoint) api.setSetpoint(s.setpoint); api.setHeat(s.on >= 0.5 ? 1 : 0); };
+  return prop(api, [heats({ setpoint, on, min: ROOM, max, coupling: 'air', apply })]);
 }

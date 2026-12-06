@@ -602,15 +602,48 @@
   },
   "lamp": {
    "name": "Desk lamp",
-   "caps": [],
+   "caps": [
+    "clips",
+    "lights"
+   ],
    "anchors": [
     "head",
     "spot",
     "switch"
    ],
-   "clips": {},
+   "clips": {
+    "on": {
+     "stages": [
+      "switch"
+     ]
+    },
+    "off": {
+     "stages": [
+      "switch"
+     ]
+    }
+   },
    "container": false,
    "capacity": null,
+   "beam": {
+    "head": [
+     0,
+     27.6,
+     24
+    ],
+    "aim": [
+     0,
+     -1,
+     0
+    ],
+    "angle": 0.72,
+    "penumbra": 0.65,
+    "spot": [
+     0,
+     0,
+     24
+    ]
+   },
    "box": [
     -16,
     0,
@@ -619,22 +652,60 @@
     33.9,
     40
    ],
+   "state": [
+    "on"
+   ],
    "opts": [
     "color",
-    "glow"
+    "glow",
+    "on"
    ]
   },
   "ledlamp": {
    "name": "LED task lamp",
-   "caps": [],
+   "caps": [
+    "clips",
+    "lights"
+   ],
    "anchors": [
     "head",
     "beam",
-    "switch"
+    "switch",
+    "spot"
    ],
-   "clips": {},
+   "clips": {
+    "on": {
+     "stages": [
+      "switch"
+     ]
+    },
+    "off": {
+     "stages": [
+      "switch"
+     ]
+    }
+   },
    "container": false,
    "capacity": null,
+   "beam": {
+    "head": [
+     8.2,
+     12,
+     0
+    ],
+    "aim": [
+     1,
+     0,
+     0
+    ],
+    "angle": 0.75,
+    "penumbra": 0.6,
+    "spot": [
+     28.2,
+     0,
+     0
+    ]
+   },
    "box": [
     -17.09,
     0,
@@ -643,24 +714,62 @@
     25.75,
     9.5
    ],
+   "state": [
+    "on"
+   ],
    "opts": [
     "head",
     "height",
     "color",
-    "glow"
+    "glow",
+    "on"
    ]
   },
   "ledbar": {
    "name": "LED task lamp, bar head",
-   "caps": [],
+   "caps": [
+    "clips",
+    "lights"
+   ],
    "anchors": [
     "head",
     "beam",
-    "switch"
+    "switch",
+    "spot"
    ],
-   "clips": {},
+   "clips": {
+    "on": {
+     "stages": [
+      "switch"
+     ]
+    },
+    "off": {
+     "stages": [
+      "switch"
+     ]
+    }
+   },
    "container": false,
    "capacity": null,
+   "beam": {
+    "head": [
+     8.2,
+     12,
+     0
+    ],
+    "aim": [
+     1,
+     0,
+     0
+    ],
+    "angle": 0.95,
+    "penumbra": 0.8,
+    "spot": [
+     28.2,
+     0,
+     0
+    ]
+   },
    "box": [
     -17.09,
     0,
@@ -669,24 +778,62 @@
     25.75,
     33
    ],
+   "state": [
+    "on"
+   ],
    "opts": [
     "head",
     "height",
     "color",
-    "glow"
+    "glow",
+    "on"
    ]
   },
   "clamplamp": {
    "name": "LED clamp lamp",
-   "caps": [],
+   "caps": [
+    "clips",
+    "lights"
+   ],
    "anchors": [
     "head",
     "beam",
-    "switch"
+    "switch",
+    "spot"
    ],
-   "clips": {},
+   "clips": {
+    "on": {
+     "stages": [
+      "switch"
+     ]
+    },
+    "off": {
+     "stages": [
+      "switch"
+     ]
+    }
+   },
    "container": false,
    "capacity": null,
+   "beam": {
+    "head": [
+     8,
+     12,
+     0
+    ],
+    "aim": [
+     1,
+     0,
+     0
+    ],
+    "angle": 0.62,
+    "penumbra": 0.7,
+    "spot": [
+     28,
+     0,
+     0
+    ]
+   },
    "box": [
     -17.11,
     -1,
@@ -695,10 +842,14 @@
     40.62,
     16.22
    ],
+   "state": [
+    "on"
+   ],
    "opts": [
     "height",
     "color",
-    "glow"
+    "glow",
+    "on"
    ]
   },
   "analyzer": {
@@ -1615,7 +1766,10 @@
   },
   "icebath": {
    "name": "Ice bath",
-   "caps": [],
+   "caps": [
+    "clips",
+    "heats"
+   ],
    "anchors": [
     "floor",
     "top"
@@ -1623,6 +1777,14 @@
    "clips": {},
    "container": false,
    "capacity": 299,
+   "heats": {
+    "setpoint": 0,
+    "on": 1,
+    "min": 0,
+    "max": 0,
+    "coupling": "bath",
+    "fixed": true
+   },
    "box": [
     -6,
     0,
@@ -1630,6 +1792,10 @@
     6,
     3.97,
     6
+   ],
+   "state": [
+    "on",
+    "setpoint"
    ],
    "opts": [
     "cubes",
@@ -2244,7 +2410,9 @@
   "waterbath": {
    "name": "Water bath",
    "caps": [
-    "opens"
+    "opens",
+    "clips",
+    "heats"
    ],
    "anchors": [
     "top",
@@ -2252,9 +2420,28 @@
     "bottom",
     "screen"
    ],
-   "clips": {},
+   "clips": {
+    "on": {
+     "stages": [
+      "switch"
+     ]
+    },
+    "off": {
+     "stages": [
+      "switch"
+     ]
+    }
+   },
    "container": false,
    "capacity": 517.3234502470387,
+   "heats": {
+    "setpoint": 25,
+    "on": 1,
+    "min": 20,
+    "max": 100,
+    "coupling": "bath",
+    "fixed": false
+   },
    "box": [
     -7.5,
     -1,
@@ -2263,6 +2450,10 @@
     15.14,
     8.9
    ],
+   "state": [
+    "on",
+    "setpoint"
+   ],
    "opts": [
     "setpoint",
     "label",
@@ -2270,7 +2461,8 @@
     "floatColor",
     "float",
     "lid",
-    "open"
+    "open",
+    "on"
    ]
   },
   "microfuge": {
@@ -2363,16 +2555,39 @@
   },
   "hotplate": {
    "name": "Hot plate",
-   "caps": [],
+   "caps": [
+    "clips",
+    "heats"
+   ],
    "anchors": [
     "plate",
+    "top",
     "screen",
     "knob",
     "power"
    ],
-   "clips": {},
+   "clips": {
+    "on": {
+     "stages": [
+      "switch"
+     ]
+    },
+    "off": {
+     "stages": [
+      "switch"
+     ]
+    }
+   },
    "container": false,
    "capacity": null,
+   "heats": {
+    "setpoint": 25,
+    "on": 0,
+    "min": 25,
+    "max": 500,
+    "coupling": "air",
+    "fixed": false
+   },
    "box": [
     -10,
     0.02,
@@ -2381,10 +2596,15 @@
     3.79,
     11.3
    ],
+   "state": [
+    "on",
+    "setpoint"
+   ],
    "opts": [
     "color",
     "setpoint",
-    "max"
+    "max",
+    "on"
    ]
   },
   "uvlamp": {
@@ -4876,15 +5096,24 @@
   },
   "thermometer": {
    "name": "Thermometer",
-   "caps": [],
+   "caps": [
+    "clips",
+    "senses"
+   ],
    "anchors": [
     "tip",
     "bulb",
-    "top"
+    "top",
+    "column"
    ],
    "clips": {},
    "container": false,
    "capacity": null,
+   "reads": {
+    "is": "°C at its tip: the liquid it stands in, else the room",
+    "unit": "°C",
+    "dp": 0
+   },
    "box": [
     -0.37,
     0,
@@ -4892,6 +5121,9 @@
     0.37,
     30.95,
     0.37
+   ],
+   "state": [
+    "temp"
    ],
    "opts": [
     "variant",
@@ -4901,7 +5133,10 @@
   },
   "thermometer-digital": {
    "name": "Digital thermometer",
-   "caps": [],
+   "caps": [
+    "clips",
+    "senses"
+   ],
    "anchors": [
     "tip",
     "bulb",
@@ -4911,6 +5146,11 @@
    "clips": {},
    "container": false,
    "capacity": null,
+   "reads": {
+    "is": "°C at its tip: the liquid it stands in, else the room",
+    "unit": "°C",
+    "dp": 1
+   },
    "box": [
     -1.73,
     0,
@@ -4918,6 +5158,9 @@
     1.73,
     22.04,
     0.94
+   ],
+   "state": [
+    "temp"
    ],
    "opts": [
     "variant",
@@ -5695,16 +5938,38 @@
   "incubator": {
    "name": "Incubator",
    "caps": [
-    "opens"
+    "opens",
+    "clips",
+    "heats"
    ],
    "anchors": [
     "handle",
     "chamber",
-    "screen"
+    "screen",
+    "floor"
    ],
-   "clips": {},
+   "clips": {
+    "on": {
+     "stages": [
+      "switch"
+     ]
+    },
+    "off": {
+     "stages": [
+      "switch"
+     ]
+    }
+   },
    "container": false,
    "capacity": null,
+   "heats": {
+    "setpoint": 37,
+    "on": 1,
+    "min": 25,
+    "max": 70,
+    "coupling": "air",
+    "fixed": false
+   },
    "box": [
     -22.5,
     0.02,
@@ -5713,9 +5978,15 @@
     50,
     24.5
    ],
+   "state": [
+    "on",
+    "setpoint"
+   ],
    "opts": [
     "color",
-    "accent"
+    "accent",
+    "setpoint",
+    "on"
    ]
   },
   "thermalcycler": {
@@ -7827,6 +8098,23 @@
    },
    "stages": null
   },
+  "run": {
+   "roles": {
+    "obj": {
+     "is": "the device",
+     "needs": [
+      "clips"
+     ]
+    }
+   },
+   "opts": {
+    "to": "°C a heat source is set to, in its range (else its own setpoint)",
+    "on": "false switches it off; true (default) on"
+   },
+   "stages": [
+    "switch"
+   ]
+  },
   "bore": {
    "roles": {
     "obj": {
@@ -8111,15 +8399,15 @@
  "conditions": {
   "light": {
    "state": "lit",
-   "is": "true: runs only while lit"
+   "is": "true: runs only while lit, in a switched-on lamp's beam (lab/thermal.js)"
   },
   "heat": {
    "state": "heated",
-   "is": "true: runs only while heated"
+   "is": "true: runs only while the container is at 60 °C or more (a hot water bath, a hot plate); for a milder warmth give temp"
   },
   "temp": {
    "state": "temp",
-   "is": "{ min, max } °C: runs only in that range (room temperature, 22 °C, unless something sets one)"
+   "is": "{ min, max } °C: runs only while the container's temperature is in that range (room temperature, 22 °C, unless it stands in or on a heat source)"
   }
  },
  "properties": {

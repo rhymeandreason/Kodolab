@@ -6,6 +6,7 @@ import { makeCanvas, canvasTex, FONT } from '../core/canvas.js';
 import { mesh, rbox, lathe, roundedRectShape } from '../core/geometry.js';
 import { toLinear } from '../materials.js';
 import { makeRingStand } from './stand.js';
+import { prop, lights } from './behaviours.js';
 
 /** Light shaft: soft at the edges (alpha falls off where you look along the cone's
  *  wall, i.e. its silhouette) and fading out away from the lamp. Unlit effect, so its own
@@ -33,8 +34,8 @@ function beamMaterial(glow) {
 }
 
 /** Desk lamp with a working spotlight and a warm yellow glow. setOn(0..1) fades it. The head is at local (0, 27.6, 24).
- *  color = body and shade; glow = the light's colour. */
-export function makeLamp(mat, { color = toLinear('#2f8f8a'), glow = 0xffc93c } = {}) {
+ *  color = body and shade; glow = the light's colour; on: on as a spec bench starts. v2 (lights). */
+export function makeLamp(mat, { color = toLinear('#2f8f8a'), glow = 0xffc93c, on = false } = {}) {
   const g = new THREE.Group();
   const body = mat.make.solid(color, 0.4);
   const base = mesh(new THREE.CylinderGeometry(5.2, 5.8, 1.4, 48), body);
@@ -83,7 +84,7 @@ export function makeLamp(mat, { color = toLinear('#2f8f8a'), glow = 0xffc93c } =
   cone.userData.noHL = true;
   cone.raycast = () => {};
   g.add(base, baseRing, sw, pole, j1, arm, j2, neck, shadeOuter, shadeInner, shadeTop, lip, bulb, cone);
-  return {
+  const api = {
     group: g, lever, on: false,
     anchors: { head: V3(0, 27.6, 24), spot: V3(0, 0, 24), switch: V3(2.8, 1.9, 2.6) },
     setOn(e) {
@@ -95,13 +96,14 @@ export function makeLamp(mat, { color = toLinear('#2f8f8a'), glow = 0xffc93c } =
     },
     setLever(e) { lever.rotation.x = lerp(-0.35, 0.35, e); },
   };
+  return prop(api, [lights({ beam: { head: [0, 27.6, 24], aim: [0, -1, 0], angle: spot.angle, penumbra: spot.penumbra }, on, apply: (s) => { api.setOn(s.on); api.setLever(s.on); } })]);
 }
 
 /** Clamp lamp: LED flood bulb in an aluminium dome reflector, on a ring stand, shining along +x.
  *  The rod rises at x = -9 from a 25 × 15 cm base; the reflector face is at x = 8.
  *  height = reflector centre above the bench; color = the stand's paint; glow = the LED's colour (≈5000 K).
- *  setOn(0..1) fades it; setLever(0..1) rocks the inline cord switch. */
-export function makeClampLamp(mat, { height = 12, color = toLinear('#3b4652'), glow = toLinear('#f1f4fa') } = {}) {
+ *  setOn(0..1) fades it; setLever(0..1) rocks the inline cord switch. on: on as a spec bench starts. v2 (lights). */
+export function makeClampLamp(mat, { height = 12, color = toLinear('#3b4652'), glow = toLinear('#f1f4fa'), on = false } = {}) {
   const g = new THREE.Group();
   const h = Math.max(9, height);
   const alu = mat.make.standard({ color: toLinear('#c9cfd6'), roughness: 0.38, metalness: 0.85 });
@@ -208,7 +210,7 @@ export function makeClampLamp(mat, { height = 12, color = toLinear('#3b4652'), g
 
   g.add(stand.group, clamp, arm, knuckle, wing, stem, socket, strain, domeOut, domeIn, lip, domeBack,
     housing, fins, lens, cone, cord, tail, sw);
-  return {
+  const api = {
     group: g, lever, on: false,
     anchors: { head: V3(faceX, h, 0), beam: V3(1, 0, 0), switch: V3(swPos.x, swPos.y + 0.75, swPos.z) },
     setOn(e) {
@@ -220,6 +222,7 @@ export function makeClampLamp(mat, { height = 12, color = toLinear('#3b4652'), g
     },
     setLever(e) { lever.rotation.x = lerp(-0.18, 0.18, e); },
   };
+  return prop(api, [lights({ beam: { head: [faceX, h, 0], aim: [1, 0, 0], angle: spot.angle, penumbra: spot.penumbra }, on, apply: (s) => { api.setOn(s.on); api.setLever(s.on); } })]);
 }
 
 /** LED task lamp: a flat head whose diffuser shows LED dots, on a two-segment spring arm over a round
@@ -227,8 +230,9 @@ export function makeClampLamp(mat, { height = 12, color = toLinear('#3b4652'), g
  *  head = 'disc' (14 cm across, dots in concentric rings) or 'bar' (48 cm along z, two rows of dots,
  *  to shine across a row of tubes set parallel to it).
  *  height = panel centre above the bench; color = the plastic; glow = the LEDs' colour (cool white).
- *  setOn(0..1) fades it; setLever(0..1) presses the button on the base. */
-export function makeLedLamp(mat, { head: kind = 'disc', height = 12, color = toLinear('#f1f2f0'), glow = toLinear('#eef3fb') } = {}) {
+ *  setOn(0..1) fades it; setLever(0..1) presses the button on the base. on: on as a spec bench starts.
+ *  v2 (lights): the bar's two spots are taken as one at its middle. */
+export function makeLedLamp(mat, { head: kind = 'disc', height = 12, color = toLinear('#f1f2f0'), glow = toLinear('#eef3fb'), on = false } = {}) {
   const g = new THREE.Group();
   const disc = kind !== 'bar';
   const h = Math.max(disc ? 9.5 : 9, height);   // a lower disc hits the base
@@ -334,7 +338,7 @@ export function makeLedLamp(mat, { head: kind = 'disc', height = 12, color = toL
   beam.raycast = () => {};
 
   g.add(base, fork, lever, cord, shell, diffuser, dots, knuckle, caps, lower, upper, joint(pivot), joint(elbow), beam);
-  return {
+  const api = {
     group: g, lever, on: false,
     anchors: { head: V3(panelX, h, 0), beam: V3(1, 0, 0), switch: V3(btnPos.x, btnPos.y + 0.25, 0) },
     setOn(e) {
@@ -346,6 +350,7 @@ export function makeLedLamp(mat, { head: kind = 'disc', height = 12, color = toL
     },
     setLever(e) { lever.position.y = btnPos.y - 0.18 * e; },
   };
+  return prop(api, [lights({ beam: { head: [panelX, h, 0], aim: [1, 0, 0], angle: spots[0].angle, penumbra: spots[0].penumbra }, on, apply: (s) => { api.setOn(s.on); api.setLever(s.on); } })]);
 }
 
 /** Digital lab timer (orange case). draw(seconds, running) updates the screen. */

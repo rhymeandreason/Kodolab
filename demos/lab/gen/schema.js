@@ -18,11 +18,11 @@ export const FIELDS = {
   theme: 'optional accent: green, teal, sky, blue, indigo, violet, rose or orange',
   views: 'optional cameras { key: { t: [x,y,z] target, p: [x,y,z] position } }, cm. Default: one overview of the whole bench',
   start: 'optional view key the page opens on',
-  props: '[{ id, prop, opts, at, ry, rot, scale, in, seat, contents, of }], built in order. id: your name for it (letters, digits, _), what acts, text.objects and points use. prop: a catalog key. opts: the maker\'s options (text it prints: "@props.key" reads text.props.key). at: optional, a point, where it stands: rough is fine, and a prop with none goes where the lab reads, left to right by first use, like containers in a row by their contents; the page keeps your places that are clear and moves only what collides. ry: degrees about the vertical; rot: [x, y, z] degrees. scale: a factor. in: an earlier prop id it sits inside, at a local [x, y, z] (none: the origin of the host). seat: "id.anchor", resting on an earlier prop\'s anchor. contents: { substance: amount } a container starts with (mL; µg for a solute). of: a container whose rule product this prop shows (DNA precipitate of the tube). The bench is added if you leave it out',
+  props: '[{ id, prop, opts, at, ry, rot, scale, in, seat, contents, of }], built in order. id: your name for it (letters, digits, _), what acts, text.objects and points use. prop: a catalog key. opts: the maker\'s options (text it prints: "@props.key" reads text.props.key); a heat source [heats] takes setpoint (°C, in its range) and on (true or false), what it starts at, and a lamp [lights] takes on. at: optional, a point, where it stands: rough is fine, and a prop with none goes where the lab reads, left to right by first use, like containers in a row by their contents; the page keeps your places that are clear and moves only what collides. ry: degrees about the vertical; rot: [x, y, z] degrees. scale: a factor. in: an earlier prop id it sits inside, at a local [x, y, z] (none: the origin of the host). seat: "id.anchor", resting on an earlier prop\'s anchor. contents: { substance: amount } a container starts with (mL; µg for a solute). of: a container whose rule product this prop shows (DNA precipitate of the tube). The bench is added if you leave it out',
   steps: '[{ id, acts, view, why }] in order. id: the key of its words in text.steps. acts: what happens, in order, each { id, verb, args }. view: a view key, else the camera frames what the acts touch. why: false for no note',
   phases: '[{ key, steps: [step ids] }]: the procedure list\'s groups, in order; every step in exactly one. Words in text.phases',
   complete: 'optional { icon }: a Phosphor icon name (ph-flask) for the last toast',
-  table: 'optional { rows, columns }: the data table shown beside the bench, filled by record acts as the procedure reaches them. rows: prop ids, in order (default: the order records name them). columns: [{ id, label, unit, from, calc, of, in }]. label: its words ("@table.key" reads text.table.key; default text.table.<id>); unit: "g", "cm", "%"; the unit of what fills it (a ruler reads cm, a balance g). A derived column has from: [a, b], two column ids, and calc: "percent" ((b - a) / a x 100), "difference" (b - a) or "ratio" (b / a): it is computed, never recorded. A setup column has of and in, and reads the bench, never recorded: what each row was given, the independent variable a graph puts on x. of: a substance or solute ("salt" or "nacl", "sucrose", "water"); unit: what it reads, "g", "mg", "M" or "mM" for a solute (dissolved and undissolved for g, dissolved per litre for M), "mL", "g" or "mg" for anything else. in: "row", the row\'s prop is the container (rows are cups); "holder", the container the row\'s prop was put in (rows are cores, each soaked in a cup), read while it sits there',
+  table: 'optional { rows, columns }: the data table shown beside the bench, filled by record acts as the procedure reaches them. rows: prop ids, in order (default: the order records name them). columns: [{ id, label, unit, from, calc, of, in }]. label: its words ("@table.key" reads text.table.key; default text.table.<id>); unit: "g", "cm", "%"; the unit of what fills it (a ruler reads cm, a balance g). A derived column has from: [a, b], two column ids, and calc: "percent" ((b - a) / a x 100), "difference" (b - a) or "ratio" (b / a): it is computed, never recorded. A setup column has of and in, and reads the bench, never recorded: what each row was given, the independent variable a graph puts on x. of: a substance or solute ("salt" or "nacl", "sucrose", "water"), or "temp", the container\'s temperature (unit "°C"); unit: what it reads, "g", "mg", "M" or "mM" for a solute (dissolved and undissolved for g, dissolved per litre for M), "mL", "g" or "mg" for anything else. in: "row", the row\'s prop is the container (rows are cups); "holder", the container the row\'s prop was put in (rows are cores, each soaked in a cup), read while it sits there',
   graph: 'optional { kind, x, y, color, fit }: a graph under the data table, filled as the table is. kind: "scatter" (default), "line" or "bar". x, y: column ids, axis words and units from the columns (x the setup column, y the result: salt against percent change). color: optional column id that splits the points into series. fit: "linear" draws the least-squares line (scatter or line). Needs spec.table',
   substances: 'optional [{ id, name, phase, color, density, pH, has, blend, tint } | { id, name, recipe }]: substances the list below lacks, declared for this lab, usable in contents and rules like a listed one. id: lowercase letters, digits and -, not a listed key. phase: "liquid", "solid" (pieces) or "powder" (scooped, in g; density is its bulk density). color: "#hex". density: g/mL. pH: optional. has: properties the reaction rules read (listed below). blend: liquids sharing one mix into a layer (default "aqueous"; give another, with its density, for a liquid that floats or sinks as its own layer). tint: how strongly a liquid colours its layer, 0 clear to 1 (0.5). Shown as student-defined: nothing checks it. A reagent made up before the lab (a buffer, a salt solution, a student\'s own mix) is declared by its recipe instead, and nothing else: recipe: [{ of, mL | g }], each a listed (or earlier declared) liquid in mL, or a powder that dissolves or a solute in g. Its density, colour, properties (has) and molarity follow from the ingredients, the powders as if dissolved in its water on the bench, up to their solubility (table salt about 36 g per 100 mL); pH is not derived. It starts in a container labelled with its name. A recipe of listed substances is checked by the library, so it is not student-defined; one holding a declared substance is',
   rules: 'optional [{ id, when, if, secs, makes, keeps, shows }]: reactions the rules below lack, declared for this lab, run like a listed rule in any container that meets them. when: [substance or property, ...], all present in one container. if: optional conditions (listed below). secs: real seconds it takes (60). makes: the substance the used inputs turn into, volume for volume, or { substance: share } to split them. keeps: when entries it does not use up (an enzyme, a catalyst). shows: effect presets (listed below). Shown as student-defined: nothing checks its science',
@@ -30,7 +30,7 @@ export const FIELDS = {
 };
 export const CALCS = ['percent', 'difference', 'ratio'];
 export const GRAPH_KINDS = ['scatter', 'line', 'bar'];
-const SETUP_UNITS = { solute: ['g', 'mg', 'M', 'mM'], other: ['mL', 'g', 'mg'] };   // substances.js AMOUNT_UNITS
+const SETUP_UNITS = { solute: ['g', 'mg', 'M', 'mM'], other: ['mL', 'g', 'mg'], temp: ['°C'] };   // substances.js AMOUNT_UNITS; temp is lab/thermal.js's
 
 /* Keys a generated spec may not hold, and why: the clock is derived (Watch, captions, lapses),
    and anything that needs code is a hand-built lab's. */
@@ -152,6 +152,10 @@ export function check(spec, text, lib) {
         }
       }
     }
+    if (info && info.heats && isObj(d.opts) && d.opts.setpoint != null) {
+      if (info.heats.fixed) warn(`${where}.opts.setpoint`, `${d.prop} holds ${info.heats.setpoint} °C and cannot be set; leave setpoint out`);
+      else setpointIn(`${where}.opts.setpoint`, { d, info }, d.opts.setpoint);
+    }
     if (d.contents != null) {
       if (!isObj(d.contents)) err(where, 'contents is { substance: amount }');
       else {
@@ -170,6 +174,13 @@ export function check(spec, text, lib) {
   });
   for (const { d } of Object.values(P)) if (d.of != null && !(P[d.of] && P[d.of].info && P[d.of].info.container)) err(`props (${d.id}).of`, `'${d.of}' is not a container prop`);
 
+  /** A °C a heat source is set to: a number in its range. */
+  function setpointIn(where, p, v) {
+    const h = p.info.heats, C = typeof v === 'string' ? parseFloat(v) : v;
+    if (typeof C !== 'number' || !Number.isFinite(C)) return err(where, 'is a temperature in °C, a number');
+    if (h.fixed) return err(where, `${p.d.prop} holds ${h.setpoint} °C and cannot be set`);
+    if (C < h.min || C > h.max) err(where, `${C} °C is outside what ${p.d.prop} can hold (${h.min} to ${h.max} °C)${C < h.min ? `: for colder, stand it in an ice bath (${lib.props.icebath?.heats?.setpoint ?? 0} °C)` : ''}`);
+  }
   function checkAnchorRef(where, ref, declaredOnly) {
     if (typeof ref !== 'string') return err(where, 'is "id.anchor"');
     const [id, anchor, more] = ref.split('.');
@@ -225,9 +236,9 @@ export function check(spec, text, lib) {
   function setupColumn(where, c) {
     if (c.calc != null || c.from != null) err(where, 'a column is derived (from, calc) or setup (of, in), not both');
     const solute = typeof c.of === 'string' && (lib.solutes?.[c.of] || lib.substances[c.of]?.dissolves);
-    if (typeof c.of !== 'string' || !(solute || substanceIn(lib, c.of))) err(`${where}.of`, `'${c.of}' is no substance or solute; solutes: ${Object.keys(lib.solutes || {}).join(', ')}, or a substance below`);
+    if (typeof c.of !== 'string' || !(c.of === 'temp' || solute || substanceIn(lib, c.of))) err(`${where}.of`, `'${c.of}' is no substance or solute; solutes: ${Object.keys(lib.solutes || {}).join(', ')}, a substance below, or "temp"`);
     else {
-      const units = SETUP_UNITS[solute ? 'solute' : 'other'];
+      const units = SETUP_UNITS[c.of === 'temp' ? 'temp' : solute ? 'solute' : 'other'];
       if (!units.includes(c.unit)) err(`${where}.unit`, `a setup column of ${c.of} reads ${units.join(', ')}; give one as unit`);
     }
     if (!['row', 'holder'].includes(c.in)) err(`${where}.in`, 'is "row" (the row\'s prop is the container) or "holder" (the container the row\'s prop was put in)');
@@ -295,6 +306,14 @@ export function check(spec, text, lib) {
         const p = P[args.obj];
         if (!args.clip) err(aw, 'play needs clip');
         else if (p && p.info && !(args.clip in p.info.clips)) err(`${aw}.args.clip`, `'${p.d.prop}' has no clip '${args.clip}'; it has ${Object.keys(p.info.clips).join(', ') || 'none'}`);
+      }
+      if (a.verb === 'run') {
+        const p = P[args.obj], caps = (p && p.info && p.info.caps) || [];
+        if (p && p.info && !caps.includes('heats') && !caps.includes('lights')) err(`${aw}.args.obj`, `'${args.obj}' (${p.d.prop}) is no device run can operate: a heat source (heats) or a lamp (lights)`);
+        if (args.on != null && typeof args.on !== 'boolean') err(`${aw}.args.on`, 'is true or false');
+        if (args.to != null && !caps.includes('heats')) err(`${aw}.args.to`, 'to is the °C a heat source is set to');
+        else if (args.to != null && args.on === false) err(`${aw}.args.to`, 'a device switched off has no setting: leave to out');
+        else if (args.to != null) setpointIn(`${aw}.args.to`, p, args.to);
       }
       for (const k of ['times', 'n', 'turns']) if (args[k] != null && !(Number.isInteger(args[k]) && args[k] > 0)) err(`${aw}.args.${k}`, 'is a whole number');
       measuring(a.verb, args, aw);
@@ -497,7 +516,7 @@ export function check(spec, text, lib) {
     const across = 2 * h.info.radius * (h.d.scale || 1), tall = h.info.box[4] * (h.d.scale || 1);
     const name = (x) => `'${x}' (${P[x].d.prop})`;
     if (dims[0] > across * 1.02) warn(where, `${name(id)} is ${round(dims[0])} cm across at its narrowest; ${name(host)} is ${round(across)} cm across inside, so it cannot go in: pick a wider container`);
-    else if (dims[2] > Math.hypot(tall, across) * 1.05) warn(where, `${name(id)} is ${round(dims[2])} cm long; ${name(host)} is ${round(across)} cm across and ${round(tall)} cm tall, so it stands out of the top: pick a larger container, or cut it shorter`);
+    else if (dims[2] > Math.hypot(tall, across) * 1.05 && !p.info.caps.includes('senses')) warn(where, `${name(id)} is ${round(dims[2])} cm long; ${name(host)} is ${round(across)} cm across and ${round(tall)} cm tall, so it stands out of the top: pick a larger container, or cut it shorter`);
   }
 
   function capHint(cap) {
@@ -593,7 +612,7 @@ function declarations(spec, lib, err, warn) {
         if (!conds[k]) { err(`${where}.if.${k}`, `conditions: ${Object.keys(conds).join(', ')}`); continue; }
         if (k === 'temp') {
           if (!isObj(v) || ['min', 'max'].some((m) => v[m] != null && typeof v[m] !== 'number')) err(`${where}.if.temp`, 'is { min, max } in °C');
-          else if ((v.min ?? -Infinity) > ROOM_C || (v.max ?? Infinity) < ROOM_C) warn(`${where}.if.temp`, `the bench is at room temperature (${ROOM_C} °C), outside this range, and nothing on it heats or cools: this rule never runs`);
+          else if (((v.min ?? -Infinity) > ROOM_C || (v.max ?? Infinity) < ROOM_C) && !(spec.props || []).some((d) => isObj(d) && lib.props[d.prop]?.heats)) warn(`${where}.if.temp`, `the bench is at room temperature (${ROOM_C} °C), outside this range, and nothing on it heats or cools: this rule never runs. Add a heat source (catalog: heats) and stand the container in or on it`);
         } else if (v !== true) err(`${where}.if.${k}`, 'is true');
         else if (!Object.values(lib.props).some((p) => (p.state || []).includes(conds[k].state))) warn(`${where}.if.${k}`, `no prop on a generated bench sets '${conds[k].state}' yet, so this rule never runs: leave if out, or expect nothing to happen`);
       }

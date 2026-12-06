@@ -2,7 +2,8 @@
 /* check-lab.mjs: lab/substances.js, lab/rules.js and the behaviours in lab/props/behaviours.js,
  * asserted with no browser. Every reaction rule ships with its assertions here, run through
  * rules.js reactor() on a toy bench, the same code spec.js runs; so does measuring (lab/measure.js:
- * align's pose, the table's derived columns), an instrument's reading and a scoop's grams.
+ * align's pose, the table's derived columns), an instrument's reading and a scoop's grams, and heat and
+ * light (lab/thermal.js): a container's temperature and a lamp's light, and the rules that test them.
  *
  *   node lab/check-lab.mjs          exit 1 on any failure */
 import { readFileSync } from 'node:fs';
@@ -11,8 +12,10 @@ const src = (f) => readFileSync(new URL(f, import.meta.url), 'utf8');
 const url = (code) => 'data:text/javascript,' + encodeURIComponent(code);
 const subsURL = url(src('./substances.js'));
 const S = await import(subsURL);
-const R = await import(url(src('./rules.js').replace("'./substances.js'", JSON.stringify(subsURL))));
-const B = await import(url(src('./props/behaviours.js').replace("'../substances.js'", JSON.stringify(subsURL))));
+const thermURL = url(src('./thermal.js').replace("'./substances.js'", JSON.stringify(subsURL)));
+const H = await import(thermURL);
+const R = await import(url(src('./rules.js').replace("'./substances.js'", JSON.stringify(subsURL)).replace("'./thermal.js'", JSON.stringify(thermURL))));
+const B = await import(url(src('./props/behaviours.js').replace("'../substances.js'", JSON.stringify(subsURL)).replace("'../thermal.js'", JSON.stringify(thermURL))));
 
 let fails = 0, n = 0;
 const ok = (cond, msg) => { n++; if (!cond) { fails++; console.log('  FAIL ' + msg); } };
@@ -595,6 +598,80 @@ ok(Object.keys(B.BEHAVIOURS).every((k) => typeof B[k] === 'function'), 'every de
   ok(M.derivedDp('difference', [2, 2], 0.04) === 2 && M.derivedDp('percent', [2, 2], 3.3) === 1 && M.derivedDp('ratio', [2, 2], 1.05) === 2 && M.derivedDp('ratio', [2, 2], 0.987) === 3, 'derived columns: a difference keeps its inputs\' dp, a ratio three figures, a percent one place');
 }
 
+/* heat and light: lab/thermal.js, as spec.js and gen/replay.js run it. A toy bench: a 10 mL tube
+   placed in a 37 °C water bath at clock 1 and lifted out at 50; REAL s a clock unit */
+{
+  const tau10 = H.tauOf(10, 'bath');
+  near(tau10, H.COUPLING.bath * Math.cbrt(10), 'thermal: tau goes as the cube root of the volume');
+  ok(H.tauOf(250, 'air') > H.tauOf(10, 'air') && H.tauOf(10, 'bath') < H.tauOf(10, 'air'), 'thermal: more liquid, or air round it, is slower');
+  const toy = ({ inBath = [1, 50], on = () => 1, flows = [], vol = () => 10, setpoint = 37 } = {}) => H.thermal({
+    env: (box, t) => (box === 'tube' && t > inBath[0] && t < inBath[1] ? H.setting({ coupling: 'bath' }, { on: on(t), setpoint }) : null),
+    volume: (box, t) => vol(box, t), inflows: (box) => flows.filter((f) => f.into === box), edges: () => [...inBath, 70],
+    real: (t) => t * REAL, clockAt: (r) => r / REAL,
+  });
+  const TT = toy();
+  near(TT.tempAt('tube', 0.5), S.ROOM_C, 'thermal: room temperature before it goes in');
+  near(TT.tempAt('tube', 1 + T(tau10)), 37 + (S.ROOM_C - 37) * Math.exp(-1), 'thermal: one tau in, 63% of the way to the setpoint', 1e-9);
+  near(TT.tempAt('tube', 1 + T(3 * tau10)), 37 + (S.ROOM_C - 37) * Math.exp(-3), 'thermal: three tau in, 95%', 1e-9);
+  const out = TT.tempAt('tube', 50), later = TT.tempAt('tube', 50 + T(H.tauOf(10, 'air')));
+  near(later, S.ROOM_C + (out - S.ROOM_C) * Math.exp(-1), 'thermal: off the source it relaxes to room temperature, through air', 1e-9);
+  const fwd = [0.5, 5, 20, 49, 55, 80].map((t) => TT.tempAt('tube', t)), back = toy();
+  ok([80, 55, 49, 20, 5, 0.5].map((t) => back.tempAt('tube', t)).reverse().every((v, i) => Math.abs(v - fwd[i]) < 1e-12), 'thermal: scrubbing back gives the same temperature (no state carried between poses)');
+  near(toy({ on: () => 0 }).tempAt('tube', 40), S.ROOM_C, 'thermal: a source switched off warms nothing');
+  ok(toy({ setpoint: 300, vol: () => 250 }).tempAt('tube', 49) === H.BOIL_C, 'thermal: liquid caps at boiling');
+  const c = TT.crossings('tube', 30);
+  ok(c.length === 2 && Math.abs(TT.tempAt('tube', c[0]) - 30) < 1e-3 && TT.tempAt('tube', c[0]) >= 30 && TT.tempAt('tube', c[1]) <= 30 + 1e-3, 'thermal: crossings find the moment it passes 30 °C, warming in and cooling out');
+  // mixing: 10 mL at 37 °C poured into 30 mL at room temperature, at clock 60..61
+  const vols = { tube: (t) => (t < 61 ? 10 : 0), cup: (t) => (t < 61 ? 30 : 40) };
+  const M = toy({ inBath: [1, 59], vol: (b, t) => vols[b](t), flows: [{ from: 'tube', into: 'cup', start: 60, end: 61, mL: 10 }] });
+  const hot = M.tempAt('tube', 60);
+  near(M.tempAt('cup', 61), H.mixed(30, M.tempAt('cup', 61 - 1e-9), 10, hot), 'thermal: liquid poured in mixes by volume', 1e-6);
+  ok(M.tempAt('cup', 61) > S.ROOM_C + 2 && M.tempAt('cup', 61) < hot, 'thermal: the mix lands between the two');
+  near(H.mixed(0, 5, 10, 37), 37, 'thermal: into an empty vessel, the liquid keeps its own temperature');
+  // clips and run
+  const hs = { coupling: 'bath' };
+  near(H.setting(hs, H.stateAt({ on: 0, setpoint: 25 }, [{ clip: H.HEAT_CLIPS.on, t0: 2, t1: 3, opts: H.runOf(['heats'], { to: 60 }).opts }], 4)).target, 60, 'thermal: run { to } switches a source on at that °C');
+  ok(H.setting(hs, H.stateAt({ on: 1, setpoint: 37 }, [{ clip: H.HEAT_CLIPS[H.runOf(['heats'], { on: false }).clip], t0: 2, t1: 3 }], 4)) === null, 'thermal: run { on: false } switches it off');
+  ok(H.stateAt({ on: 1, setpoint: 37 }, [{ clip: H.HEAT_CLIPS.off, t0: 2, t1: 3 }], 2.2).on === 1, 'thermal: a clip switches at its middle, not before');
+  ok(H.runOf(['lights'], {}).clip === 'on' && H.runOf(['container'], {}) === null, 'thermal: run reads the device\'s capability');
+  // light: a desk lamp's beam, down from 27.6 cm
+  const lamp = { head: [0, 27.6, 0], aim: [0, -1, 0], angle: 0.72, penumbra: 0.65, on: 1 };
+  near(H.lightAt(lamp, [0, 27.6 - H.LIGHT_REF, 0]), 1, 'light: 1 at the reference distance on the axis');
+  near(H.lightAt(lamp, [0, 27.6 - 2 * H.LIGHT_REF, 0]), 0.25, 'light: inverse square: a quarter at twice the distance');
+  ok(H.isLit(H.lightAt(lamp, [0, 4, 0])) && !H.isLit(H.lightAt(lamp, [40, 4, 0])) && !H.isLit(H.lightAt({ ...lamp, on: 0 }, [0, 4, 0])), 'light: lit under the lamp, not 40 cm to the side, not with it off');
+  const far = H.lightAt({ ...lamp, head: [0, 0, 0], aim: [1, 0, 0] }, [45, 0, 0]);
+  ok(far > 0 && !H.isLit(far), 'light: down the beam past 40 cm it shines but does not light');
+  const W = H.beamWorld({ head: [0, 27.6, 24], aim: [0, -1, 0], angle: 0.72 }, [10, 0, 0], Math.PI / 2);
+  ok(Math.abs(W.head[0] - 34) < 1e-9 && Math.abs(W.head[2]) < 1e-9, 'light: a turned lamp\'s head turns with it');
+  // behaviours
+  const hp = B.prop({ group: null }, [B.heats({ setpoint: 25, on: 0, min: 25, max: 500, coupling: 'air' })]);
+  ok(hp.caps.includes('heats') && hp.heats.max === 500 && 'on' in hp.clips && hp.state.on === 0, 'heats: state, range and clips');
+  ok(Object.keys(B.prop({ group: null }, [B.heats({ setpoint: 0, on: 1, fixed: true })]).clips).length === 0, 'heats: an ice bath has nothing to switch');
+  const th = B.prop({ group: null }, [B.senses({ dp: 1 })]);
+  near(th.reads.value({ temp: 36.94 }), 36.9, 'senses: a thermometer reads its temp to its places');
+  // declared rules with if: temp, heat and light, through the reactor, conditions read from thermal
+  const rules = R.declaredRules([
+    { id: 'warmrise', when: ['yeast'], keeps: ['yeast'], if: { temp: { min: 30 } }, shows: ['bubbles'], secs: 60 },
+    { id: 'cooked', when: ['yeast'], keeps: ['yeast'], if: { heat: true }, shows: ['bubbles'], secs: 60 },
+    { id: 'glow', when: ['yeast'], keeps: ['yeast'], if: { light: true }, shows: ['glow'], secs: 60 },
+  ]);
+  ok(rules.warmrise.conditions.temp.range.min === 30 && rules.cooked.conditions.heated.range.min === H.HEATED_C, 'declared: a temp or heat test carries the °C it turns at');
+  const run = (TH, lit) => {
+    const rx = R.reactor({ rules, boxes: ['tube'], base: () => new Map([['tube', { yeast: 1, water: 10 }]]), flows: [],
+      edges: (box, rule) => [1, 5, 50, ...Object.entries(rule.conditions || {}).flatMap(([, t]) => (t.range ? [t.range.min, t.range.max].filter(Number.isFinite).flatMap((x) => TH.crossings(box, x)) : []))],
+      cond: (box, name, t) => (name === 'temp' ? TH.tempAt(box, t) : name === 'heated' ? TH.tempAt(box, t) >= H.HEATED_C : name === 'lit' ? lit(t) : undefined),
+      real: (t) => t * REAL, clockAt: (r) => r / REAL });
+    return (key) => rx.occurrences().find((o) => o.key === key) || null;
+  };
+  const occ = run(TT, (t) => t >= 5);
+  const o = occ('warmrise');
+  ok(o && Math.abs(TT.tempAt('tube', o.on) - 30) < 1e-3, `declared: if temp min 30 fires as the tube warms past 30 °C (${o && TT.tempAt('tube', o.on)})`);
+  ok(!occ('cooked'), 'declared: if heat waits for a hot container: 37 °C is not heated');
+  ok(occ('glow') && occ('glow').on === 5, 'declared: if light fires when the lamp lights it');
+  ok(run(toy({ setpoint: 80 }), () => false)('cooked'), 'declared: if heat fires in an 80 °C bath');
+  ok(!run(toy({ setpoint: 25 }), () => false)('warmrise'), 'declared: a 25 °C bath never reaches 30 °C');
+}
+
 /* the generated-lab validator: schema.js check() and the bench replayed in node (gen/replay.js),
    each new message on a spec broken for it, from osmosis-sonnet */
 {
@@ -610,6 +687,43 @@ ok(Object.keys(B.BEHAVIOURS).every((k) => typeof B[k] === 'function'), 'every de
   const base = () => ({ spec: JSON.parse(src('./gen/osmosis-sonnet/spec.json')), text: JSON.parse(src('./gen/osmosis-sonnet/text.json')) });
   const run = (spec, text) => { const p = check(spec, text, lib); return p.some((x) => x.level === 'error') ? p : [...p, ...replay(spec, text, lib)]; };
   const says = (ps, level, re) => ps.some((p) => p.level === level && re.test(p.msg));
+  /* heat and light in replay: lab/gen/catalase-temperature-test, yeast in ice and in a 37 °C bath */
+  {
+    const tbase = () => ({ spec: JSON.parse(src('./gen/catalase-temperature-test/spec.json')), text: JSON.parse(src('./gen/catalase-temperature-test/text.json')) });
+    const { spec, text } = tbase();
+    let I = null;
+    const ps = [...check(spec, text, lib), ...replay(spec, text, lib, { inspect: (x) => { I = x; } })];
+    ok(!ps.length, `heat replay: the temperature fixture checks clean (${ps.map((p) => p.msg).join('; ')})`);
+    const end = I.end, occ = I.rx.occurrences();
+    ok(I.temp('cold', end) < 2 && I.temp('warm', end) > 36 && I.temp('warm', end) < 37, `heat replay: ice cools one beaker toward 0 °C and the bath warms the other toward 37 (${I.temp('cold', end).toFixed(1)}, ${I.temp('warm', end).toFixed(1)})`);
+    ok(occ.some((o) => o.key === 'rises' && o.box === 'warm') && !occ.some((o) => o.key === 'rises' && o.box === 'cold'), 'heat replay: the declared if: { temp: { min: 30 } } rule runs in the warm beaker only');
+    const o = occ.find((x) => x.key === 'rises');
+    ok(Math.abs(I.temp('warm', o.on) - 30) < 0.05, 'heat replay: it starts as the beaker passes 30 °C');
+    const runAt = I.acts.find((a) => a.id === 'runBath');
+    ok(I.temp('warm', 0) === S.ROOM_C && I.temp('warm', runAt.t1) > S.ROOM_C && I.temp('warm', runAt.t1) < 23, 'heat replay: it starts at room temperature and warms only with time');
+    const tcol = (s) => { s.table.columns.push({ id: 'set', label: 'Bath', unit: '°C', of: 'temp', in: 'row' }); return s; };
+    { const t2 = tbase(); tcol(t2.spec); t2.text.table.set = 'Bath'; let J; replay(t2.spec, t2.text, lib, { inspect: (x) => { J = x; } }); const v = J.setup(J.end); ok(Math.abs(v.warm.set - J.temp('warm', J.end)) < 1e-9 && v.cold.set < 2, 'heat replay: a setup column of temp reads each row\'s °C'); ok(!check(t2.spec, t2.text, lib).some((p) => p.level === 'error'), 'validator: of temp, unit °C, is a setup column'); }
+    { const t2 = tbase(); t2.spec.steps[0].acts[0].args.to = 150; ok(says(check(t2.spec, t2.text, lib), 'error', /150 °C is outside what waterbath can hold \(20 to 100/), 'validator: a setpoint out of the source\'s range'); }
+    { const t2 = tbase(); t2.spec.steps[0].acts[0].args.to = 4; ok(says(check(t2.spec, t2.text, lib), 'error', /for colder, stand it in an ice bath/), 'validator: a bath set below room temperature points to ice'); }
+    { const t2 = tbase(); t2.spec.steps[0].acts[0].args.obj = 'cold'; ok(says(check(t2.spec, t2.text, lib), 'error', /no device run can operate/), 'validator: run on a beaker'); }
+    { const t2 = tbase(); t2.spec.props[0].opts = { setpoint: 5 }; ok(says(check(t2.spec, t2.text, lib), 'warn', /holds 0 °C and cannot be set/), 'validator: an ice bath has no setpoint'); }
+    { const t2 = tbase(); t2.spec.props[1] = { id: 'bath', prop: 'hotplate' }; t2.spec.props[3].at = 'bath.top'; t2.spec.steps[0].acts[0].args = { obj: 'bath', on: false }; ok(says(replay(t2.spec, t2.text, lib), 'warn', /never switched on/), 'validator: a hot plate something stands on, never switched on'); }
+    { const t2 = tbase(); t2.spec.props[1] = { id: 'bath', prop: 'hotplate' }; t2.spec.props[3].at = 'bath.top'; t2.spec.steps[0].acts[0].args.to = 300; let J; replay(t2.spec, t2.text, lib, { inspect: (x) => { J = x; } }); ok(J.temp('warm', J.end) === 100, 'heat replay: a beaker on a 300 °C hot plate boils and holds at 100 °C'); }
+    // light: DPIP and chloroplasts under a desk lamp, run on, and the same beaker off to the side
+    const lit = (spot, on = true) => {
+      const t2 = tbase();
+      t2.spec.props.push({ id: 'lamp', prop: 'lamp' }, { id: 'cuv', prop: 'beaker50', contents: { dpip: 10, chloroplasts: 2 } });
+      t2.spec.steps.push({ id: 'light', acts: [{ id: 'cuvIn', verb: 'move', args: { obj: 'cuv', to: spot } }, { id: 'lampOn', verb: 'run', args: { obj: 'lamp', on } }, { id: 'glow', verb: 'lapse', args: { obj: 'cuv' } }] });
+      t2.spec.phases[1].steps.push('light');
+      Object.assign(t2.text.steps, { light: { title: 'Light', hint: 'Click the <b>cuvette</b>', detail: 'Under the lamp', captions: { cuvIn: 'Under the lamp' } } });
+      t2.text.objects.cuv = { name: 'Cuvette' }; t2.text.objects.lamp = { name: 'Lamp' };
+      let J; const ps = replay(t2.spec, t2.text, lib, { inspect: (x) => { J = x; } });
+      return { J, ps, dpip: J.rx.occurrences().find((o) => o.key === 'dpip') };
+    };
+    { const { J, dpip } = lit('lamp.spot'); ok(dpip && J.light('cuv', J.end) > 0.25, `light replay: under a lamp switched on, DPIP is reduced (light ${J.light('cuv', J.end).toFixed(2)})`); }
+    { const { dpip } = lit('lamp.spot', false); ok(!dpip, 'light replay: with the lamp off, DPIP stays blue'); }
+    { const { J, dpip } = lit({ at: 'lamp.spot', add: [45, 0, 0] }); ok(!dpip && J.light('cuv', J.end) < 0.25, 'light replay: 45 cm to the side of the beam, DPIP stays blue'); }
+  }
   { const { spec, text } = base(); const ps = run(spec, text); ok(!ps.some((p) => p.level === 'error'), `validator: osmosis-sonnet replays clean (${ps.filter((p) => p.level === 'error').map((p) => p.msg).join('; ')})`); }
   {
     const { spec, text } = base();

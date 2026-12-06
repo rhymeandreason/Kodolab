@@ -11,6 +11,7 @@ import { V2, V3, lerp, clamp } from '../core/math.js';
 import { mesh, lathe, rbox, wrapLabel } from '../core/geometry.js';
 import { makeCanvas, canvasTex, FONT } from '../core/canvas.js';
 import { toLinear } from '../materials.js';
+import { prop, senses } from './behaviours.js';
 
 const Y0 = 0.015;
 
@@ -127,7 +128,8 @@ const SPIRIT = toLinear('#c8202a');
 /** variant 'glass': red-spirit thermometer, 30 cm, -10 to 110 °C at 1 °C, an enamel stripe behind the
  *  capillary and a 76 mm immersion line. setTemp(°C) runs the column to that line of the printed scale
  *  (both read yAt). variant 'digital': a pocket probe thermometer, 12 cm stainless probe and an LCD case
- *  in color; setTemp(°C) shows the reading. anchors.tip, bulb (the sensing point), top. */
+ *  in color; setTemp(°C) shows the reading. anchors.tip, bulb (the sensing point), top; the glass one's
+ *  column is at 37 °C on its scale. v2 (senses): on a spec bench it reads what its tip stands in. */
 export function makeThermometer(mat, { variant = 'glass', temp = 22, color = toLinear('#f0c75a') } = {}) {
   return variant === 'digital' ? digital(mat, temp, color) : glassThermometer(mat, temp);
 }
@@ -172,14 +174,14 @@ function glassThermometer(mat, temp) {
   g.add(glass, bulb, column, capillary, stripe, loop, scale);
   const api = {
     group: g, temp, yAt, column,
-    anchors: { tip: V3(0, 0, 0), bulb: V3(0, 0.9, 0), top: V3(0, TOP, 0) },
+    anchors: { tip: V3(0, 0, 0), bulb: V3(0, 0.9, 0), top: V3(0, TOP, 0), column: V3(0, yAt(37), 0) },
     setTemp(T) {
       api.temp = T;
       column.scale.y = Math.max(0.01, yAt(clamp(T, LO - 2, HI + 2)) - COL0);
     },
   };
   api.setTemp(temp);
-  return api;
+  return prop(api, [senses({ dp: 0, at: 'column', apply: (T) => api.setTemp(T) })]);
 }
 
 function digital(mat, temp, color) {
@@ -229,5 +231,5 @@ function digital(mat, temp, color) {
     },
   };
   api.setTemp(temp);
-  return api;
+  return prop(api, [senses({ dp: 1, at: 'screen', apply: (T) => api.setTemp(T) })]);
 }

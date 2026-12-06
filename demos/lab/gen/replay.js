@@ -5,26 +5,32 @@
  * check() finds no errors.
  *
  *   replay(spec, text, lib, { inspect })   → [{ level, where, msg }]; inspect({ at, acts, end, setup, rx,
- *                             boxes, init, isBox }), if given, sees the replayed bench: at(t, id) a
+ *                             boxes, init, isBox, temp, light }), if given, sees the replayed bench: at(t, id) a
  *                             container's contents, setup(t) the table's setup columns (of) as
- *                             { row: { column: value } }, rx the rules reactor (lab/gen/score.js reads it)
+ *                             { row: { column: value } }, rx the rules reactor (lab/gen/score.js reads it),
+ *                             temp(id, t) and light(id, t) lab/thermal.js's
  *
  * What it catches: a lapse that stands for 0 s (no rule running where it waits, no secs); a rule
  * running where nothing shows it (catalase foam in a beaker); more bores than a tissue has sites; a
  * cut that cannot shorten its core; a read of an empty pan; a record whose row is not what the last
  * read measured; numbers typed in the text the runtime owns or that disagree with the spec (a
- * balance's resolution, a mass, a wait, a volume); text about temperature, which no rule reads; and a
+ * balance's resolution, a mass, a wait, a volume); text about temperature where no rule reads it; a
+ * heat source something stands on, or a lamp a light rule needs, never switched on; and a
  * rule the spec declared that never runs; a setup column a row cannot fill, or reading the same in
  * every row; a recipe with more powder than its water dissolves. Declared substances and rules run as spec.js runs them, and
  * weigh acts and scoops past one heaped load are written out as spec.js writes them (ledger.js expand).
  *
  * The clock is not the page's: every act lasts 2 s here, since only order and real time matter to
- * these checks, and positions are not modelled (a move's host is the prop its point names). */
+ * these checks. Positions are modelled only for light, roughly: a prop where layout.js puts it, on
+ * what it was moved onto, or at the point it was moved to, so a container near a beam's edge may be
+ * lit on one and not the other. A move's host is the prop its point names. */
 import { reactor, rulesFor } from '../rules.js';
 import { scoopOf, liquidML, declare, amountOf, substance, SOLUTES } from '../substances.js';
 import { holderAt } from '../measure.js';
 import { realClock, putBack, withWeighing, expand } from '../ledger.js';
 import { waitSecs } from '../days.js';
+import { thermal, setting, stateAt, lightAt, isLit, beamWorld, HEAT_CLIPS, LIGHT_CLIPS, runOf, BOIL_C, HEATED_C, ROOM_C } from '../thermal.js';
+import { benchItems, layout, withClocks } from '../layout.js';
 
 const ACT = 2;   // clock seconds an act takes here
 const idOf = (ref) => (typeof ref === 'string' ? ref : ref && typeof ref.at === 'string' ? ref.at : null)?.split('.')[0];
@@ -86,7 +92,7 @@ export function replay(spec, text, lib, { inspect = null } = {}) {
   const placedOn = (d) => { const h = d.in || (d.seat ? d.seat.split('.')[0] : idOf(d.at)); return h && P[h] && h !== d.id ? h : null; };
   const moves = new Map(Object.keys(P).map((id) => [id, []]));   // id → [{ t1, on }]
   for (const a of acts) {
-    if (a.verb === 'move' && P[a.obj]) moves.get(a.obj).push({ t0: a.t0, t1: a.t1, on: holdsThings(idOf(a.to)) && idOf(a.to) !== a.obj ? idOf(a.to) : null });
+    if (a.verb === 'move' && P[a.obj]) moves.get(a.obj).push({ t0: a.t0, t1: a.t1, on: holdsThings(idOf(a.to)) && idOf(a.to) !== a.obj ? idOf(a.to) : null, to: a.to });
     if (a.verb === 'bore' && P[a.core]) moves.get(a.core).push({ t0: a.t0, t1: a.t1, on: holdsThings(idOf(a.to)) ? idOf(a.to) : null });
   }
   const supportAt = (id, t) => { const m = (moves.get(id) || []).filter((x) => x.t1 <= t).pop(); return m ? m.on : P[id] ? placedOn(P[id].d) : null; };
@@ -115,6 +121,54 @@ export function replay(spec, text, lib, { inspect = null } = {}) {
   const real = realClock((t) => t, lapses);
   const clockAt = (r) => { if (r <= 0) return 0; let lo = 0, hi = 1; while (real(hi) < r && hi < 1e9) hi *= 2; for (let k = 0; k < 60; k++) { const m = (lo + hi) / 2; if (real(m) < r) lo = m; else hi = m; } return hi; };
   const plays = acts.filter((a) => a.verb === 'play' && isBox(a.obj) && a.clip);
+  /* heat and light, as spec.js runs them (lab/thermal.js). Positions are rough here: each prop where
+     the layout puts it, or on what it was moved onto, or at the point it was moved to */
+  const heatsOf = (id) => info(id)?.heats || null, beamOf = (id) => info(id)?.beam || null;
+  const optsOf = (id) => (isObj(P[id]?.d.opts) ? P[id].d.opts : {});
+  const clipsOf = (id) => (heatsOf(id) ? HEAT_CLIPS : beamOf(id) ? LIGHT_CLIPS : null);
+  const bornOf = (id) => { const h = heatsOf(id), o = optsOf(id); return h ? { on: o.on != null ? (o.on ? 1 : 0) : h.on, setpoint: Number.isFinite(parseFloat(o.setpoint)) ? parseFloat(o.setpoint) : h.setpoint } : { on: o.on ? 1 : 0 }; };
+  const clipOf = (id, a) => (a.verb === 'run' ? runOf(info(id).caps, a) : a.verb === 'play' ? { clip: a.clip } : null);
+  const ownAt = (id, t) => stateAt(bornOf(id), acts.filter((a) => a.obj === id && clipsOf(id)?.[clipOf(id, a)?.clip]).map((a) => { const r = clipOf(id, a); return { clip: clipsOf(id)[r.clip], t0: a.t0, t1: a.t1, opts: r.opts || {} }; }), t);
+  const sources = Object.keys(P).filter(heatsOf), lamps = Object.keys(P).filter(beamOf);
+  const TH = thermal({
+    env: (box, t) => { for (let s = supportAt(box, t), n = 0; s && n < 32; s = supportAt(s, t), n++) if (heatsOf(s)) return setting(heatsOf(s), ownAt(s, t)); return null; },
+    volume: (box, t) => liquidML(base(t).get(box) || {}),
+    inflows: (box) => flows.filter((f) => f.into === box).map((f) => ({ from: f.from, start: f.start, end: f.end, mL: liquidML(f.moves) })),
+    edges: () => acts.flatMap((a) => [a.t0, a.t1]),
+    own: (id, t) => { if (!heatsOf(id)) return null; const st = setting(heatsOf(id), ownAt(id, t)); return st ? Math.min(BOIL_C, st.target) : ROOM_C; },
+    real: (t) => real(t), clockAt: (r) => clockAt(r), version: () => `${flows.length}:${lapses.length}`,
+  });
+  const laid = lamps.length ? (() => {
+    const sp = withClocks({ ...spec, layout: { at: {}, ...(isObj(spec.layout) ? spec.layout : {}) } });
+    const items = benchItems(sp, { footprint: (d) => { const b = (d.prop === 'bench' ? null : lib.props[d.prop])?.box; return b ? [b[0], b[2], b[3], b[5]] : null; }, holds: (d) => !!lib.props[d.prop]?.container });
+    return layout(items);
+  })() : {};
+  const boxOf = (id) => info(id)?.box || [0, 0, 0, 0, 0, 0];
+  const RAD = Math.PI / 180;
+  const posAt = (id, t, n = 0) => {   // a prop's origin at rest at t, bench space
+    if (n > 16 || !P[id]) return [0, 0, 0];
+    const d = P[id].d, m = (moves.get(id) || []).filter((x) => x.t1 <= t).pop();
+    const on = m ? m.on : placedOn(d);
+    if (on) { const h = posAt(on, t, n + 1); return [h[0], h[1] + (isBox(on) ? 0.5 : boxOf(on)[4]), h[2]]; }
+    if (m) return pointAt(m.to, t, n + 1);
+    if (laid[id]) return [laid[id][0], 0, laid[id][1]];
+    return Array.isArray(d.at) ? d.at.slice() : [0, 0, 0];
+  };
+  const pointAt = (ref, t, n) => {
+    if (Array.isArray(ref)) return ref.slice();
+    const r = typeof ref === 'string' ? ref : isObj(ref) && typeof ref.at === 'string' ? ref.at : null;
+    if (!r) return [0, 0, 0];
+    const [id, anchor] = r.split('.'), o = posAt(id, t, n + 1), b = beamOf(id), add = isObj(ref) && Array.isArray(ref.add) ? ref.add : [0, 0, 0];
+    const local = b && anchor === 'spot' ? beamWorld({ ...b, head: b.spot }, o, (P[id].d.ry || 0) * RAD).head : o;
+    return [local[0] + add[0], local[1] + add[1], local[2] + add[2]];
+  };
+  const lightOf = (box, t) => {
+    const at0 = acts.filter((a) => a.t1 <= t).reduce((m, a) => Math.max(m, a.t1), 0), o = posAt(box, at0), b = boxOf(box);
+    const c = [o[0] + (b[0] + b[3]) / 2, o[1] + (b[1] + b[4]) / 2, o[2] + (b[2] + b[5]) / 2];
+    return lamps.reduce((a, L) => a + lightAt({ ...beamWorld(beamOf(L), posAt(L, at0), (P[L].d.ry || 0) * RAD), on: ownAt(L, t).on }, c), 0);
+  };
+  const condOf = { temp: (box, t) => TH.tempAt(box, t), heated: (box, t) => TH.tempAt(box, t) >= HEATED_C, light: lightOf, lit: (box, t) => isLit(lightOf(box, t)) };
+  const benchHas = (k) => (k === 'temp' || k === 'heated' ? sources.length > 0 : lamps.length > 0);
   const rx = reactor({
     rules, boxes, base, flows, real, clockAt,
     version: () => `${flows.length}:${lapses.length}`,
@@ -124,7 +178,11 @@ export function replay(spec, text, lib, { inspect = null } = {}) {
     ],
     moments: (box) => [...moves.values()].flat().filter((m) => m.on === box).map((m) => m.t1),
     held: (box, t) => Object.keys(P).filter((id) => holds(box, id, t)).map((id) => heldObj.get(id)),
-    cond: () => undefined,
+    cond: (box, name, t) => (condOf[name] && benchHas(name) ? condOf[name](box, t) : undefined),
+    edges: (box, rule, lim) => [
+      ...acts.flatMap((a) => [a.t0, a.t1]),
+      ...Object.entries(rule.conditions || {}).flatMap(([name, test]) => (sources.length && (name === 'temp' || name === 'heated') && test.range ? [test.range.min, test.range.max].filter(Number.isFinite).flatMap((c) => TH.crossings(box, c, lim)) : [])),
+    ],
   });
   const flow = (a, from, into, moves) => {
     const start = a.t0 + 0.4 * ACT, end = a.t0 + 0.8 * ACT;
@@ -211,12 +269,17 @@ export function replay(spec, text, lib, { inspect = null } = {}) {
   const rowIds = Array.isArray(spec.table?.rows) ? spec.table.rows : [...new Set(acts.filter((a) => a.verb === 'record' && a.obj != null).map((a) => a.obj))];
   const setup = (t) => Object.fromEntries(rowIds.map((row) => [row, Object.fromEntries(cols.flatMap((c) => {
     const h = c.in === 'holder' ? holderAt((moves.get(row) || []).map((m) => ({ ...m, into: isBox(m.on) ? m.on : null })), t) : isBox(row) ? { box: row, at: t } : null;
-    return h ? [[c.id, amountOf(at(h.at, h.box), c.of, c.unit)]] : [];
+    return h ? [[c.id, c.of === 'temp' ? TH.tempAt(h.box, h.at) : amountOf(at(h.at, h.box), c.of, c.unit)]] : [];
   }))]));
   const given = setup(clock);
   for (const c of cols) for (const row of rowIds) if (given[row]?.[c.id] == null) warn(`table.columns (${c.id})`, `reads what ${name(row)} ${c.in === 'holder' ? 'was put in, but no move puts it in a container' : 'holds, but it is no container'}: its cell stays empty, and the graph has no x for it`);
   for (const c of cols) if (rowIds.length > 1 && rowIds.every((r) => given[r]?.[c.id] != null) && new Set(rowIds.map((r) => round(given[r][c.id], 6))).size === 1) warn(`table.columns (${c.id})`, `every row reads the same ${c.of} (${round(given[rowIds[0]][c.id], 3)} ${c.unit}): nothing was varied`);
-  inspect?.({ at, acts, end: clock, setup, rx, boxes, init, isBox });
+  /* a heat source or lamp that something waits on and is never switched on */
+  for (const id of [...sources, ...lamps]) {
+    const used = heatsOf(id) ? Object.keys(P).some((q) => q !== id && ((moves.get(q) || []).some((m) => m.on === id) || placedOn(P[q].d) === id)) : Object.values(rules).some((r) => r.conditions && ('lit' in r.conditions || 'light' in r.conditions));
+    if (used && ![0, ...acts.map((a) => a.t1)].some((t) => ownAt(id, t).on >= 0.5)) warn(`props (${id})`, `${name(id)} is never switched on, so it ${heatsOf(id) ? 'heats' : 'lights'} nothing: run it${heatsOf(id) ? ' (to: the °C)' : ''} before the step that needs it`);
+  }
+  inspect?.({ at, acts, end: clock, setup, rx, boxes, init, isBox, temp: TH.tempAt, light: lightOf });
   textNumbers(spec, T, lib, rules, { lapses: waits.map(({ a, L }) => ({ id: a.id, secs: L.secs })), at, boxes, end: clock }, warn);
   return out;
 }
@@ -286,9 +349,9 @@ function textNumbers(spec, T, lib, RULES, { lapses, at, boxes, end }, warn) {
       if (![...mls].some((x) => near(v, x))) once(where, `says ${m[0]}, but no pour, contents or vessel in the spec is ${m[1]} mL: write the amount the acts move`);
     }
   }
-  // no rule reads temperature yet: a lab about it shows every container the same
-  if (!Object.values(RULES).some((r) => Object.keys(r.conditions || {}).some((k) => /temp/i.test(k)))) {
+  // temperature is set on a bench with a heat source, but only a rule that tests it makes a difference
+  if (!Object.values(RULES).some((r) => Object.keys(r.conditions || {}).some((k) => /temp|heated/i.test(k)))) {
     const hot = strings(T).find(([, s]) => /°\s*C|\bboil|\bon ice\b|\bice bath\b|\bdegrees\b/i.test(s));
-    if (hot) warn(hot[0], 'mentions temperature, but temperature changes nothing on this bench yet: every container behaves as at room temperature, so do not caption a difference');
+    if (hot) warn(hot[0], 'mentions temperature, but no reaction on this bench depends on it: a heat source warms or cools what stands in it and a thermometer reads it, yet every rule runs as at room temperature, so do not caption a difference in what happens');
   }
 }

@@ -1,0 +1,113 @@
+{
+ "title": "Yeast, cold and warm",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "Does yeast care how <em>warm</em> it is?",
+  "body": "One beaker of yeast stands in ice and one in a water bath. Read each with a thermometer and watch which one comes alive."
+ },
+ "phases": {
+  "setup": {
+   "title": "Set up",
+   "desc": "One beaker in ice, one in the bath"
+  },
+  "watch": {
+   "title": "Watch and measure",
+   "desc": "Wait, then read each"
+  }
+ },
+ "steps": {
+  "heat": {
+   "title": "Set the water bath",
+   "short": "Bath",
+   "action": "set it to body temperature",
+   "hint": "Click the <b>water bath</b> to set it to body temperature.",
+   "detail": "Set the water bath to body temperature, the warmth yeast likes.",
+   "captions": {
+    "runBath": "Turn the dial up to body temperature"
+   }
+  },
+  "add": {
+   "title": "Add the yeast",
+   "short": "Yeast",
+   "action": "add yeast to each beaker",
+   "hint": "Click the <b>scoop</b> to add yeast to each beaker.",
+   "detail": "Scoop 1 g of dry yeast into each beaker of water: the first stands in ice, the second in the bath.",
+   "captions": {
+    "scCold": "A level scoop of yeast into the first beaker",
+    "scWarm": "And the same into the second"
+   }
+  },
+  "wait": {
+   "title": "Let them sit",
+   "short": "Wait",
+   "action": "let them sit",
+   "hint": "Click the <b>timer</b> to let them sit.",
+   "detail": "Leave both beakers to settle to their bath's temperature.",
+   "captions": {
+    "sit": "Both beakers sit while they cool and warm"
+   }
+  },
+  "measure": {
+   "title": "Read each temperature",
+   "short": "Read",
+   "action": "read each beaker",
+   "hint": "Click the <b>thermometer</b> to read each beaker.",
+   "detail": "Stand the thermometer in each beaker and record what it reads.",
+   "captions": {
+    "thCold": "Thermometer into the cold beaker",
+    "rdCold": "Read it",
+    "thWarm": "Now the warm one",
+    "rdWarm": "Read it"
+   }
+  }
+ },
+ "objects": {
+  "ice": {
+   "name": "Ice bath",
+   "desc": "Ice water, at freezing"
+  },
+  "bath": {
+   "name": "Water bath",
+   "desc": "Holds what stands in it at the temperature it is set to"
+  },
+  "cold": {
+   "name": "First beaker",
+   "short": "Cold",
+   "desc": "Yeast in water, going into the ice"
+  },
+  "warm": {
+   "name": "Second beaker",
+   "short": "Warm",
+   "desc": "Yeast in water, going into the warm bath"
+  },
+  "yeast": {
+   "name": "Dry yeast",
+   "desc": "Living yeast cells, dormant until wet and warm"
+  },
+  "scoop": {
+   "name": "Scoop",
+   "desc": "Moves yeast from the jar"
+  },
+  "thermo": {
+   "name": "Thermometer",
+   "desc": "Reads the temperature of what its probe stands in"
+  }
+ },
+ "why": [
+  {
+   "lab": "A water bath holds what stands in it at its setting; ice water holds near freezing. The less liquid in a beaker, the faster it gets there."
+  },
+  {
+   "lab": "Yeast cells only get busy when they are warm: the warm beaker bubbles and the cold one stays still."
+  }
+ ],
+ "table": {
+  "title": "Temperatures",
+  "temp": "Temperature"
+ },
+ "complete": {
+  "hint": "<b>Done.</b> Compare the two beakers.",
+  "caption": "Warm yeast bubbles; cold yeast waits",
+  "toast": "Lab complete"
+ }
+}

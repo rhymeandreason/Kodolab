@@ -9,6 +9,8 @@
 import * as THREE from 'three';
 import { LIGHT, DECAY } from '../core/three-compat.js';
 import { V3, clamp } from '../core/math.js';
+import { prop, heats } from './behaviours.js';
+import { ROOM_C } from '../substances.js';
 import { makeCanvas, canvasTex, FONT, roundRect } from '../core/canvas.js';
 import { mesh, rbox, roundedRectShape } from '../core/geometry.js';
 import { toLinear } from '../materials.js';
@@ -35,8 +37,10 @@ function rods(list, m) {
  *  setLight(k)          the chamber light; null (default) follows the outer door
  *  setScreen({ temp, setpoint })   °C, to 0.1; HEAT lights while temp is below the setpoint
  *  shelves[i]           top of shelf i (0 lowest), at its centre, local; shelfSize [w, d]
- *  anchors.handle       the outer door's handle when closed */
-export function makeIncubator(mat, { color = toLinear('#eef1f4'), accent = toLinear('#e5bd5f') } = {}) {
+ *  anchors.handle       the outer door's handle when closed; floor, the lowest shelf
+ *  setpoint, on         °C (25 to 70) and running, as a spec bench starts: v2 (heats), a container on
+ *                       a shelf approaches the setpoint through the chamber's air */
+export function makeIncubator(mat, { color = toLinear('#eef1f4'), accent = toLinear('#e5bd5f'), setpoint = 37, on = true } = {}) {
   const g = new THREE.Group();
   const W = 45, H = 50, FOOT = 1.2, T = 3, DOOR = 3.5, ZF = 22.5 - DOOR, ZB = -22.5, HC = 41.5;
   const body = mat.make.solid(color, 0.38, { metalness: 0.15 }), trim = mat.make.solid(accent, 0.42);
@@ -116,7 +120,7 @@ export function makeIncubator(mat, { color = toLinear('#eef1f4'), accent = toLin
   let last = '', lightK = null;
   const api = {
     group: g, door, innerDoor: inner, shelves, shelfSize: [SW, SD], lamp, open: 0, innerK: 0,
-    anchors: { handle: V3(W / 2 - 3, FOOT + DH / 2, ZF + DOOR + 2), chamber: V3(0, CY0 + CH / 2, SZ), screen: scr.mesh.position.clone() },
+    anchors: { handle: V3(W / 2 - 3, FOOT + DH / 2, ZF + DOOR + 2), chamber: V3(0, CY0 + CH / 2, SZ), screen: scr.mesh.position.clone(), floor: shelves[0].clone() },
     setOpen(k) { this.open = clamp(k); door.rotation.y = -1.83 * this.open; this.setLight(lightK); return this; },
     setInnerDoor(k) { this.innerK = clamp(k); inner.rotation.y = -1.7 * this.innerK; return this; },
     setLight(k = null) {
@@ -145,7 +149,7 @@ export function makeIncubator(mat, { color = toLinear('#eef1f4'), accent = toLin
     },
   };
   api.setOpen(0); api.setInnerDoor(0); api.setScreen();
-  return api;
+  return prop(api, [heats({ setpoint, on, min: 25, max: 70, coupling: 'air', apply: (s) => api.setScreen({ temp: s.on >= 0.5 ? s.setpoint : ROOM_C, setpoint: s.setpoint }) })]);
 }
 
 /** 96-well thermal cycler, 26 × 42 cm, 18 cm tall: an aluminium block (8 rows A–H × 12 columns,
@@ -302,13 +306,15 @@ function perfTex(w, d) {
  *  default): a bath as it stands until a lab sets them.
  *  setActive(on, blink)  runs the panel: the label shows, the HEAT LED lights (off on blink frames)
  *  setTemp(°C)           the actual temperature shown (default: the setpoint, a preheated bath);
- *                        steam rises past ~60 °C, the water boils near 100
+ *                        steam rises past ~60 °C, the water boils near 100; setSetpoint(°C) the SET line
+ *  on                    running as a spec bench starts (default true): v2 (heats), whatever stands in
+ *                        it approaches the setpoint, 20 to 100 °C, and the water shows it
  *  setOpen(0..1)         0 closed, 1 open to 110° (opts open, default 1); open reads it back. lid: false builds none
  *  capacity              mL the tank holds to the rim
  *  update(time)          ripples the water, rocks the float, drifts caustics and steam; without
  *                        calls it runs on its own clock
  *  slots[i]              tube holes in the float (local); anchors top, floor, screen */
-export function makeWaterBath(mat, { setpoint = '25.0', label = '', color = toLinear('#4fb6cf'), floatColor = toLinear('#fecdd3'), float = true, lid = true, open = 1 } = {}) {
+export function makeWaterBath(mat, { setpoint = '25.0', label = '', color = toLinear('#4fb6cf'), floatColor = toLinear('#fecdd3'), float = true, lid = true, open = 1, on = true } = {}) {
   const g = new THREE.Group(), W = 15, D = 10.4, H = 5.5, FOOT = 0.45, TW = 12.4, TD = 8.4, TR = 0.9, FL = 0.5, WY = 4.75;
   const add = (geo, m, x, y, z, o) => { const b = mesh(geo, m, o); b.position.set(x, y, z); g.add(b); return b; };
   const paintM = mat.make.solid(color, 0.4);
@@ -399,15 +405,18 @@ export function makeWaterBath(mat, { setpoint = '25.0', label = '', color = toLi
 
   const steam = makeSteam(mat, g, { count: 28, radius: 4, rise: 9 });
   const bubbles = makeBubbles(mat, g, { count: 40, radius: 3.6, size: [0.06, 0.16], speed: [0.9, 1.4] });
-  const spT = parseFloat(setpoint), spText = Number.isFinite(spT) ? spT.toFixed(1) : String(setpoint);
+  const spT = parseFloat(setpoint);
+  let spText = Number.isFinite(spT) ? spT.toFixed(1) : String(setpoint);
   let last = '', extT = -1e9, ownT = 0;
   const api = {
     group: g, surface: surf, float: flt, lidPivot: pivot, active: false, temp: Number.isFinite(spT) ? spT : 25, open: 1,
     capacity: (TW * TD - (4 - Math.PI) * TR * TR) * (H - FL),
+    radius: TD / 2,   // the tank's half-depth, as round: what stands in it lands inside the walls
     slots: [V3(-2.3, 0.74 * 6.5 + 0.2, FZ), V3(2.3, 0.74 * 6.5 + 0.2, FZ)],
     anchors: { top: V3(0, H, 0), floor: V3(0, 0.74 * 6.5 + 0.2, FZ), bottom: V3(0, PB, 0), screen: face.at(scr.mesh.position.clone().setZ(0.3)) },
     setOpen(k) { this.open = clamp(k); pivot.rotation.x = -1.92 * this.open; return this; },
     setTemp(t) { this.temp = t; last = ''; return this.setActive(this.active, this._blink); },
+    setSetpoint(t) { const s = Number(t).toFixed(1); if (s === spText) return this; spText = s; last = ''; return this.setActive(this.active, this._blink); },
     setActive(active, blink = false) {
       this.active = active; this._blink = blink;
       const key = `${active}${blink}`;
@@ -443,5 +452,6 @@ export function makeWaterBath(mat, { setpoint = '25.0', label = '', color = toLi
   }
   ticker(surf, (dt) => { ownT += dt; if (performance.now() - extT > 250) animate(ownT); });
   api.setOpen(lid ? open : 0); api.setActive(false); animate(0);
-  return api;
+  const apply = (s) => { api.setSetpoint(s.setpoint); if (api.temp !== s.setpoint) api.setTemp(s.setpoint); api.setActive(s.on >= 0.5); };
+  return prop(api, [heats({ setpoint: Number.isFinite(spT) ? spT : 25, on, min: 20, max: 100, coupling: 'bath', apply })]);
 }

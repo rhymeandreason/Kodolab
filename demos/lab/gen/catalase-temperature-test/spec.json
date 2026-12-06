@@ -1,0 +1,193 @@
+{
+ "theme": "sky",
+ "rules": [
+  {
+   "id": "rises",
+   "when": [
+    "yeast"
+   ],
+   "keeps": [
+    "yeast"
+   ],
+   "if": {
+    "temp": {
+     "min": 30
+    }
+   },
+   "secs": 300,
+   "shows": [
+    "bubbles"
+   ]
+  }
+ ],
+ "props": [
+  {
+   "id": "ice",
+   "prop": "icebath"
+  },
+  {
+   "id": "bath",
+   "prop": "waterbath"
+  },
+  {
+   "id": "cold",
+   "prop": "beaker50",
+   "contents": {
+    "water": 20
+   },
+   "at": "ice.floor"
+  },
+  {
+   "id": "warm",
+   "prop": "beaker50",
+   "contents": {
+    "water": 20
+   },
+   "at": "bath.floor"
+  },
+  {
+   "id": "yeast",
+   "prop": "yeastjar"
+  },
+  {
+   "id": "scoop",
+   "prop": "scoop"
+  },
+  {
+   "id": "thermo",
+   "prop": "thermometer-digital"
+  }
+ ],
+ "table": {
+  "rows": [
+   "cold",
+   "warm"
+  ],
+  "columns": [
+   {
+    "id": "temp",
+    "label": "@table.temp",
+    "unit": "°C"
+   }
+  ]
+ },
+ "steps": [
+  {
+   "id": "heat",
+   "acts": [
+    {
+     "id": "runBath",
+     "verb": "run",
+     "args": {
+      "obj": "bath",
+      "to": 37
+     }
+    }
+   ]
+  },
+  {
+   "id": "add",
+   "acts": [
+    {
+     "id": "scCold",
+     "verb": "scoop",
+     "args": {
+      "obj": "scoop",
+      "from": "yeast",
+      "into": "cold",
+      "g": 1
+     }
+    },
+    {
+     "id": "scWarm",
+     "verb": "scoop",
+     "args": {
+      "obj": "scoop",
+      "from": "yeast",
+      "into": "warm",
+      "g": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "wait",
+   "acts": [
+    {
+     "id": "sit",
+     "verb": "lapse",
+     "args": {
+      "secs": 600
+     }
+    }
+   ]
+  },
+  {
+   "id": "measure",
+   "acts": [
+    {
+     "id": "thCold",
+     "verb": "move",
+     "args": {
+      "obj": "thermo",
+      "to": "cold.floor"
+     }
+    },
+    {
+     "id": "rdCold",
+     "verb": "read",
+     "args": {
+      "obj": "thermo"
+     }
+    },
+    {
+     "id": "recCold",
+     "verb": "record",
+     "args": {
+      "obj": "cold",
+      "column": "temp"
+     }
+    },
+    {
+     "id": "thWarm",
+     "verb": "move",
+     "args": {
+      "obj": "thermo",
+      "to": "warm.floor"
+     }
+    },
+    {
+     "id": "rdWarm",
+     "verb": "read",
+     "args": {
+      "obj": "thermo"
+     }
+    },
+    {
+     "id": "recWarm",
+     "verb": "record",
+     "args": {
+      "obj": "warm",
+      "column": "temp"
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "setup",
+   "steps": [
+    "heat",
+    "add"
+   ]
+  },
+  {
+   "key": "watch",
+   "steps": [
+    "wait",
+    "measure"
+   ]
+  }
+ ]
+}

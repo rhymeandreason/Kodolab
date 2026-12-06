@@ -23,12 +23,15 @@
  *                           api) cm } }. The first is the default
  *   p.reads                 an instrument's display (verbs.js read): { is, unit, dp, at (an anchor: the
  *                           display), value(state) } at that state
+ *   p.heats · p.beam        a heat source's { setpoint, on, min, max, coupling, fixed } and a lamp's
+ *                           { head, aim, angle, penumbra, spot } (local), data the bench reads (lab/thermal.js)
  *
  * State is never accumulated across frames: whoever poses the prop hands it the whole state for
  * that moment (spec.js replays the acts up to t), and set() draws it.
  *
  * BEHAVIOURS is each behaviour's description without a prop, for a manifest built with no meshes. */
-import { liquidML, layers, layerColor, layerOpacity, passes, TISSUES } from '../substances.js';
+import { liquidML, layers, layerColor, layerOpacity, passes, TISSUES, ROOM_C } from '../substances.js';
+import { HEAT_CLIPS, LIGHT_CLIPS, LIGHT_REF, LIT_MIN, BOIL_C } from '../thermal.js';
 
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const smooth = (k) => { k = clamp(k); return k < 0.5 ? 4 * k * k * k : 1 - (2 - 2 * k) ** 3 / 2; };   // core/math.js's Ease.inOut
@@ -77,6 +80,20 @@ export const BEHAVIOURS = {
     state: { load: 'g resting on it, summed from the mass state (and contents) of every prop on it, set by the bench (read only)', tare: 'g zeroed by the tare clip' },
     clips: { tare: 'zeroes the display on what rests on it now' },
     does: 'a balance: what is set on its pan (or in a weigh boat on it) is weighed, and the display shows load less tare; a read act reads it',
+  },
+  heats: {
+    state: { on: '0 off, 1 on', setpoint: '°C it holds what stands in it at while on' }, fields: ['heats'], caps: ['heats'],
+    clips: { on: '{ C }: switches it on, at C °C if given', off: 'switches it off' },
+    does: `a heat source (water bath, ice bath, hot plate, incubator), operated by run: a container standing in or on it, anywhere down its supports, approaches the setpoint while it is on, faster the less liquid it holds, and drifts back to room temperature off it; liquid boils at ${BOIL_C} °C`,
+  },
+  lights: {
+    state: { on: '0 off, 1 on' }, fields: ['beam'], caps: ['lights'], anchors: ['head', 'spot'],
+    clips: { on: 'switches it on', off: 'switches it off' },
+    does: `a lamp, switched by run: a container in its beam gets light, 1 at ${LIGHT_REF} cm on the axis and falling as the inverse square of distance; it is lit at ${LIT_MIN} or more. spot: where the beam's axis is ${LIGHT_REF} cm from the lamp, on the bench`,
+  },
+  senses: {
+    state: { temp: '°C at its tip: the container it stands in, else the room (set by the bench, read only)' }, caps: ['senses'],
+    does: 'a thermometer: stood in a container it shows that container\'s temperature; a read act reads it',
   },
   dated: {
     state: { start: 'the first day, "YYYY-MM-DD"', days: 'days elapsed since it; in a spec lab the lab\'s real clock sets it' },
@@ -295,6 +312,44 @@ export function weighs({ apply }) {
       api.reads = { is: 'grams on its display: what rests on the pan, less the tare', unit: 'g', dp, at: 'screen', value: (s) => +((s.load || 0) - (s.tare || 0)).toFixed(dp) };
     },
     react: (s) => apply((s.load || 0) - (s.tare || 0), s),
+  };
+}
+
+/** A heat source. setpoint (°C) and on are its state as built; min and max bound what it can be
+ *  set to; coupling is lab/thermal.js's: 'bath' for liquid round the vessel, 'air' for an incubator's
+ *  air or a hot plate's top. fixed: no clips (an ice bath is 0 °C while it has ice). apply(state)
+ *  draws it. */
+export function heats({ setpoint = ROOM_C, on = 0, min = 0, max = 100, coupling = 'bath', fixed = false, apply = null } = {}) {
+  return {
+    name: 'heats', state: { on: on ? 1 : 0, setpoint }, keys: ['on', 'setpoint'], caps: ['heats'], clips: fixed ? {} : HEAT_CLIPS,
+    attach(api) { api.heats = { setpoint, on: on ? 1 : 0, min, max, coupling, fixed }; },
+    react: (s) => apply?.(s),
+  };
+}
+
+/** A lamp. beam: { head, aim, angle, penumbra } in its own space (aim a unit vector, angle the
+ *  half-angle in radians), as its spotlight shines; anchors.spot is set where the axis is LIGHT_REF
+ *  cm out, dropped to the bench. apply(state) draws it on or off. */
+export function lights({ beam, on = 0, apply = null }) {
+  const [hx, hy, hz] = beam.head, [ax, ay, az] = beam.aim;
+  const spot = [hx + ax * LIGHT_REF, 0, hz + az * LIGHT_REF];
+  return {
+    name: 'lights', state: { on: on ? 1 : 0 }, keys: ['on'], caps: ['lights'], clips: LIGHT_CLIPS,
+    attach(api) {
+      api.beam = { head: beam.head.slice(), aim: beam.aim.slice(), angle: beam.angle, penumbra: beam.penumbra ?? 0.5, spot };
+      if (!api.anchors.spot && api.anchors.head?.clone) api.anchors.spot = api.anchors.head.clone().set(...spot);
+    },
+    react: (s) => apply?.(s),
+  };
+}
+
+/** A thermometer. temp is set by the bench from what it stands in; apply(temp) draws the column or
+ *  the screen. dp: decimal places it reads to; at: the anchor a read frames. */
+export function senses({ dp = 0, at = 'top', apply = null } = {}) {
+  return {
+    name: 'senses', state: { temp: ROOM_C }, keys: ['temp'], caps: ['senses'],
+    attach(api) { api.reads = { is: '°C at its tip: the liquid it stands in, else the room', unit: '°C', dp, at, value: (s) => +(s.temp ?? ROOM_C).toFixed(dp) }; },
+    react: (s) => apply?.(s.temp ?? ROOM_C),
   };
 }
 

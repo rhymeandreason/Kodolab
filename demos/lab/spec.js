@@ -149,7 +149,8 @@
  *                                    of: a substance or solute, a setup column: how much of it (unit g, mg,
  *                                    mL, M or mM; substances.js amountOf) is in the row's prop (in: 'row')
  *                                    or in the container it was last put in (in: 'holder'), at t while it
- *                                    is there, as it was when lifted out after. B.table(t) is what it shows
+ *                                    is there, as it was when lifted out after; of: 'temp', its °C (unit
+ *                                    °C, lab/thermal.js). B.table(t) is what it shows
  *   graph: { kind, x, y, color, fit }   two of the table's columns plotted under it (Graph, loaded only
  *                                    then: lab/datagraph.js): kind 'scatter' | 'line' | 'bar', x, y and
  *                                    color column ids, fit 'linear'. Rows with x and y filled at t
@@ -214,6 +215,15 @@
  * neither, its own glass or plastic, from its geometry) plus its contents by density. Its clips see
  * the load as it was when each played (tare). B.state(t) is every v2 prop's state at t, by id.
  *
+ * HEAT AND LIGHT (lab/thermal.js, its header the model): on a bench with a heat source (a prop with
+ * `heats`: water bath, ice bath, hot plate, incubator) every container has a temp state, from where it
+ * has stood (a source anywhere down its supports, switched on, else room air) and what was poured into
+ * it, replayed from the acts like everything else; with a lamp (`lights`), light and lit, from the
+ * beams and where each container rested at the start or the last act's end. A source or lamp is
+ * operated by the run verb (to: °C, on: false), which plays its on or off clip. A thermometer (`senses`) reads the
+ * container it stands in. These are the conditions rules test: temp, heated, light, lit.
+ * B.temp(id, t), B.light(id, t).
+ *
  * EXPRESSIONS: numbers, + - * / ( ), < > <= >= && ||, t (the clock), time (s, frame only),
  * state names, and: ramp(a, b, ease?) 0 → 1 across [a, b] (ease: inOut default, linear, in, out);
  * win(a, b, c, d) up then down; pulse(a, b, n) n squeezes across [a, b]; u(act); prog(act,
@@ -261,13 +271,14 @@ import { layout, land, benchItems, withClocks, clockId, TIMERS, BENCH } from './
 import { realClock, putBack, withWeighing, expand } from './ledger.js';
 import { loadGraph, graphRows } from './datagraph.js';
 import { DAY, clockFor, waitSecs, lapseReal } from './days.js';
+import { thermal, setting, lightAt, isLit, BOIL_C, HEATED_C, ROOM_C } from './thermal.js';
 
 const { clamp, lerp, ph, win, Ease, anim, newSession, disposeTree, toast, isInstant, fmt, T,
   createStage, createMaterials, createInteraction, createLesson, createFollowCam, cueAt, createZoom,
   createIntro, chromeInsets, bindChrome, makeStream, makeBubbles, makeDrips, makeParticles } = LAB;
 
 // verbs whose options are all points, vectors and numbers; drops and pipette nest theirs
-const VERBS = { pour: LAB.pour, move: LAB.move, spin: LAB.spin, transfer: LAB.transfer, attach: LAB.attach, release: LAB.release, discard: LAB.discard, lid: LAB.lid, stir: LAB.stir, dip: LAB.dip, play: LAB.play, bore: LAB.bore, cut: LAB.cut,
+const VERBS = { pour: LAB.pour, move: LAB.move, spin: LAB.spin, transfer: LAB.transfer, attach: LAB.attach, release: LAB.release, discard: LAB.discard, lid: LAB.lid, stir: LAB.stir, dip: LAB.dip, play: LAB.play, run: LAB.run, bore: LAB.bore, cut: LAB.cut,
   align: LAB.align, scoop: LAB.scoop, read: LAB.read, record: LAB.record,
   lapse: (obj, { dur, secs, days } = {}) => LAB.lapse(0, dur ?? lapseReal(waitSecs({ secs, days }) ?? 0)) };   // how much real time it stands for is the rules' call (below)
 const ROLES = { weigh: ['from', 'into'], pour: ['obj', 'into'], move: ['obj', 'to'], transfer: ['from', 'into'], attach: ['obj', 'to'], bore: ['obj', 'into'], cut: ['obj', 'into'], align: ['obj', 'to'], scoop: ['obj', 'from', 'into'] };   // a verb's positional arguments; the rest take obj alone
@@ -736,23 +747,65 @@ function bench(spec, mat, root, local = {}) {
     return !!last && last.into === box;
   };
   const allProps = () => Object.values(props).filter(Boolean);
+  /** What q rests on at t: where its last move or release (or its placing) left it, null in the hand. */
+  const supportAt = (q, t) => {
+    let last = null;
+    for (const m of movesOf.get(q) || []) if ((m.rec.t0 < t || m.rec.t1 <= t) && (!last || m.rec.t0 >= last.rec.t0)) last = m;
+    if (!last) return bornOn.get(q) || null;
+    return t >= last.rec.t1 ? last.on : null;
+  };
+  const restsOn = (q, host, t) => { for (let s = supportAt(q, t), n = 0; s && n < 32; s = supportAt(s, t), n++) if (s === host) return true; return false; };
   let labState = () => undefined;   // a spec `state` expression's value at t, once they are compiled
   let stateV = 0;   // bumped when they are, so onsets found before then are found again
+  const benchV = () => [stateV, flows2.length, recs.length, lapses.length, knots.length, ...[...events.values(), ...movesOf.values()].map((l) => l.length)].join();
+  /* Temperature and light (lab/thermal.js). A prop's own state at t from its clips (a hot plate
+     switched on, a lamp off); a container's temperature from what it has stood in and what was
+     poured into it; its light from the lamps' beams where everything rested at the last act's end. */
+  const ownState = (p, t) => {
+    const st = JSON.parse(JSON.stringify(born.get(p) || {}));
+    for (const e of events.get(p) || []) if (t >= e.t0) Object.assign(st, e.at(t, st));
+    return st;
+  };
+  const sources = v2.filter((p) => p.caps.includes('heats')), lamps = v2.filter((p) => p.caps.includes('lights'));
+  const TH = thermal({
+    env: (box, t) => { for (let s = supportAt(box, t), n = 0; s && n < 32; s = supportAt(s, t), n++) if (s.caps?.includes('heats')) return setting(s.heats, ownState(s, t)); return null; },
+    volume: (box, t) => liquidML(baseAt(t).get(box) || {}),
+    inflows: (box) => flows2.filter((f) => f.into === box).map((f) => ({ from: f.from, start: f.start, end: f.end, mL: liquidML(f.moves) })),
+    edges: () => recs.flatMap((r) => [r.t0, r.t1]),
+    own: (p, t) => { if (!p.caps?.includes('heats')) return null; const s = setting(p.heats, ownState(p, t)); return s ? Math.min(BOIL_C, s.target) : ROOM_C; },
+    real, clockAt, version: benchV,
+  });
+  /** What a thermometer reads at t: the nearest container (or heat source) down its supports. */
+  const probeAt = (p, t) => { for (let s = supportAt(p, t), n = 0; s && n < 32; s = supportAt(s, t), n++) if (isBox(s) || s.caps?.includes('heats')) return TH.tempAt(s, t); return ROOM_C; };
+  let places = null;   // [{ t, at: Map box → centre, lamps: Map lamp → { head, aim } }], by clock, once the acts are built
+  const lightOf = (box, t) => {
+    if (!places || !lamps.length) return 0;
+    let k = 0;
+    while (k < places.length - 1 && places[k + 1].t <= t) k++;
+    const P = places[k], c = P.at.get(box);
+    return c ? lamps.reduce((a, L) => a + lightAt({ ...L.beam, ...P.lamps.get(L), on: ownState(L, t).on }, c), 0) : 0;
+  };
+  const condOf = { temp: (box, t) => TH.tempAt(box, t), heated: (box, t) => TH.tempAt(box, t) >= HEATED_C, light: lightOf, lit: (box, t) => isLit(lightOf(box, t)) };
+  const benchHas = (name) => (name === 'temp' || name === 'heated' ? sources.length > 0 : lamps.length > 0);
   rx = reactor({
     rules: rulesFor(spec),
     boxes: [...init.keys()], base: baseAt, flows: flows2, real, clockAt,
-    version: () => [stateV, flows2.length, recs.length, lapses.length, knots.length, ...[...events.values(), ...movesOf.values()].map((l) => l.length)].join(),
+    version: benchV,
     triggers: (box) => [
       ...flows2.filter((f) => f.into === box).map((f) => ({ on: 'pour-in', t0: f.start, t1: f.rec.t1, u: f.rec.u })),   // until the pour is set down
       ...(events.get(box) || []).filter((e) => e.clip).map((e) => ({ on: e.clip, t0: e.rec.t0, t1: e.rec.t1, u: e.rec.u })),
     ],
-    edges: () => recs.flatMap((r) => [r.t0, r.t1]),   // a condition from spec state (a lamp on) changes at an act's edge
+    edges: (box, rule, lim) => [   // a condition from state changes at an act's edge; a temperature, where it crosses the test's range
+      ...recs.flatMap((r) => [r.t0, r.t1]),
+      ...Object.entries(rule.conditions || {}).flatMap(([name, test]) => (sources.length && (name === 'temp' || name === 'heated') && test.range ? [test.range.min, test.range.max].filter(Number.isFinite).flatMap((c) => TH.crossings(box, c, lim)) : [])),
+    ],
     moments: (box) => [
       ...[...events.values()].flat().map((e) => e.t0),
       ...[...movesOf.values()].flat().filter((m) => m.into === box).map((m) => m.rec.t1),
     ],
     held: (box, t) => allProps().filter((p) => holds(box, p, t)),
     cond: (box, name, t) => {
+      if (condOf[name] && benchHas(name)) return condOf[name](box, t);
       const st = JSON.parse(JSON.stringify(born.get(box) || {}));
       for (const e of events.get(box) || []) if (t >= e.t0) Object.assign(st, e.at(t, st));
       return name in st ? st[name] : labState(name, t);
@@ -838,7 +891,7 @@ function bench(spec, mat, root, local = {}) {
   const innerR = (h) => (h.radius > 0 ? h.radius : spec.layout && h.liquid?.radiusAt ? h.liquid.radiusAt((h.anchors?.floor?.y ?? 0) + 0.3) || 0 : 0);
   const walled = (h) => innerR(h) > 0 && (isBox(h) || !!h.anchors?.floor);
   const flats = new Map();
-  const flatTop = (h) => { if (!flats.has(h)) flats.set(h, !!h.anchors?.pan || (!!h.anchors?.top && boxIn(space(h)).getSize(new THREE.Vector3()).y <= 2)); return flats.get(h); };
+  const flatTop = (h) => { if (!flats.has(h)) flats.set(h, !!h.anchors?.pan || (!!h.anchors?.top && boxIn(space(h)).getSize(new THREE.Vector3()).y <= 2) || (!!h.caps?.includes('heats') && !walled(h))); return flats.get(h); };   // a hot plate's top, an incubator's shelf
   const benchProps = new Set(spec.props.filter((d) => d.prop === 'bench').map((d) => props[d.id]));
   const bornBox = new Map(allProps().map((q) => [q, boxIn(q.group, root)]));
   const landings = [];   // { q, on: the Object3D it rests in, rect there, t1, until }
@@ -850,6 +903,14 @@ function bench(spec, mat, root, local = {}) {
     return [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)];
   };
   /** Footprints of what rests in frame at t0, self aside. */
+  /* What a prop stands on the bench with: its box, or for a lamp the parts that touch the bench, so
+     a sample can be set in its beam under the head. */
+  const footOf = (q) => {
+    if (!q.caps?.includes('lights')) return bornBox.get(q);
+    const b = new THREE.Box3(), mb = new THREE.Box3(), floor = bornBox.get(q).min.y + 0.5;
+    q.group.traverse((o) => { if (o.isMesh && o.geometry && !o.userData.noHL) { mb.setFromObject(o); if (mb.min.y < floor) b.union(mb); } });
+    return b.isEmpty() ? bornBox.get(q) : b;
+  };
   const occupants = (frame, t0, self) => {
     const out = [];
     for (const q of allProps()) {
@@ -858,7 +919,7 @@ function bench(spec, mat, root, local = {}) {
       if (mine) { if (mine.on === frame && !(mine.until != null && mine.until <= t0)) out.push(mine.rect); continue; }
       if ((firstMove.get(q) ?? Infinity) <= t0 || !q.group.visible) continue;
       const on = bornOn.get(q);
-      if (on ? space(on) === frame : frame === root && q.group.parent === root) { const b = bornBox.get(q); out.push([...rectIn(b, frame), b.max.y - b.min.y]); }
+      if (on ? space(on) === frame : frame === root && q.group.parent === root) { const b = footOf(q); out.push([...rectIn(b, frame), b.max.y - b.min.y]); }
     }
     return out;
   };
@@ -1020,6 +1081,7 @@ function bench(spec, mat, root, local = {}) {
       for (const [k, v] of Object.entries(rest)) {
         if (roles.includes(k) || TIMING.includes(k) || ['stream', 'bubbles', 'drips', 'substance', 'onto'].includes(k)) continue;
         if (PROP_OPTS.includes(k)) opts[k] = objOf(v);
+        else if (verb === 'run' && k === 'to') opts[k] = v;   // a setting (°C), not a place
         else if (POSES.includes(k) || POINTS.includes(k)) opts[k] = asPoint(k, v);
         else if (VECTORS.includes(k) && Array.isArray(v)) opts[k] = vec(v);
         else if (/^ease$|Ease$/.test(k) && typeof v === 'string') opts[k] = EASE[v];
@@ -1302,6 +1364,25 @@ function bench(spec, mat, root, local = {}) {
     if (s.clock) lapses.push(s.clock);
     clock = s1;
   }
+  /* Where every container and lamp rests at the start and at each act's end, the bench posed there
+     and back: light is read from these, never from the frame on screen. */
+  if (lamps.length) {
+    const sorted = [...chains.values()].sort((x, y) => x.some((r) => r.late) - y.some((r) => r.late));
+    places = [...new Set([0, ...recs.map((r) => r.t1)])].sort((a, b) => a - b).map((t) => {
+      for (const list of sorted) {
+        let i = -1;
+        while (i < list.length - 1 && t >= list[i + 1].t0) i++;
+        for (let k = list.length - 1; k > i; k--) list[k].v.pose(0);
+        for (let k = 0; k <= i; k++) list[k].v.pose(k < i ? 1 : list[k].u(t));
+      }
+      root.updateMatrixWorld(true);
+      const at = new Map([...init.keys()].map((b) => [b, boxIn(b.group, root).getCenter(new THREE.Vector3()).toArray()]));
+      const ls = new Map(lamps.map((L) => [L, { head: space(L).localToWorld(vec(L.beam.head)).toArray(), aim: vec(L.beam.aim).transformDirection(space(L).matrixWorld).toArray() }]));
+      return { t, at, lamps: ls };
+    });
+    for (const list of chains.values()) for (let k = list.length - 1; k >= 0; k--) list[k].v.pose(0);
+  }
+  stateV++;   // conditions read while acts were still being built are read again
   /* A filter passes on what no vessel takes from it, to waste, as it arrives. */
   for (const p of init.keys()) {
     if (!p.holds) continue;
@@ -1374,14 +1455,6 @@ function bench(spec, mat, root, local = {}) {
     return t < from ? null : Math.max(0, real(Math.min(t, out)) - real(from));
   };
   const weighs = (p) => 'load' in (born.get(p) || {});
-  /** What p rests on at t: where its last move or release (or its placing) left it, null in the hand. */
-  const supportAt = (q, t) => {
-    let last = null;
-    for (const m of movesOf.get(q) || []) if ((m.rec.t0 < t || m.rec.t1 <= t) && (!last || m.rec.t0 >= last.rec.t0)) last = m;
-    if (!last) return bornOn.get(q) || null;
-    return t >= last.rec.t1 ? last.on : null;
-  };
-  const restsOn = (q, host, t) => { for (let s = supportAt(q, t), n = 0; s && n < 32; s = supportAt(s, t), n++) if (s === host) return true; return false; };
   /* A container with no mass of its own weighs its wall: the inner profile's area (else a cylinder
      its own size, base and side), times its thickness (the maker's wall, else a typical one) and the
      density of what its meshes are made of (materials.js userData.solid). A 50 mL beaker comes to
@@ -1435,6 +1508,9 @@ function bench(spec, mat, root, local = {}) {
         for (const [key, v] of Object.entries(set)) if (key in st) st[key] = v;
       }
       if (p.caps.includes('dates')) st.days = (st.days || 0) + real(t) / DAY;   // a calendar shows the lab's date
+      if (isBox(p) && sources.length) st.temp = TH.tempAt(p, t);
+      if (isBox(p) && lamps.length) { st.light = lightOf(p, t); st.lit = isLit(st.light); }
+      if (p.caps.includes('senses')) st.temp = probeAt(p, t);   // a thermometer reads what it stands in
       if (winds.has(p)) st.wound = winds.get(p).reduce((m, r) => Math.max(m, ease(r.u(t))), 0);
       if (scale) st.load = loadOn(p, t, out);
       out.set(p, st);
@@ -1665,7 +1741,7 @@ function bench(spec, mat, root, local = {}) {
   const setupAt = (t) => setupCols.flatMap((c) => rowIds.flatMap((row) => {
     const p = props[row];
     const h = c.in === 'holder' ? holderAt((movesOf.get(p) || []).map((m) => ({ t0: m.rec.t0, t1: m.rec.t1, into: m.into })), t) : isBox(p) ? { box: p, at: t } : null;
-    return h ? [{ row, column: c.id, value: amountOf(contentsAt(h.at).get(h.box) || {}, c.of, c.unit) }] : [];
+    return h ? [{ row, column: c.id, value: c.of === 'temp' ? TH.tempAt(h.box, h.at) : amountOf(contentsAt(h.at).get(h.box) || {}, c.of, c.unit) }] : [];
   }));
   let setupDp = null, tableMemo = null;
   const tableAt = (t) => {
@@ -1692,6 +1768,7 @@ function bench(spec, mat, root, local = {}) {
     manifest: () => LAB.manifest(props),
     layout: placed, timerAt,
     state: (t) => Object.fromEntries([...stateAt(t, contentsAt(t))].map(([p, st]) => [idOfProp(p), st])),
+    temp: (id, t) => (isBox(objOf(id)) ? TH.tempAt(objOf(id), t) : probeAt(objOf(id), t)), light: (id, t) => lightOf(objOf(id), t),
   };
 }
 

@@ -16,9 +16,10 @@
  * A RULE
  *   inputs(contents, held)   true when the container's contents (as the rules before this one in the
  *                            table have left them) and the props it holds (spec.js's holds()) can react
- *   conditions               { name: (value) => bool }: lab or prop state that must hold too (lit,
- *                            temperature). spec.js reads the name from the container's state, else
- *                            the spec's `state` expressions
+ *   conditions               { name: (value) => bool }: lab or prop state that must hold too. lit,
+ *                            light, temp and heated are the bench's (lab/thermal.js: lamps, heat
+ *                            sources) where it has a lamp or a heat source; else spec.js reads the
+ *                            name from the container's state, else the spec's `state` expressions
  *   waits                    a rule earlier in the table that must finish in this container first
  *   on                       ['squish', 'pour-in', ...]: a triggered rule, driven by those clips of
  *                            the container or by liquid arriving in it. Without: continuous, running
@@ -46,6 +47,7 @@
  *   needs, makes             what it takes and what it gives, in words: the generated reference
  *                            (tools/lab-reference.js) prints them for the model writing a spec */
 import { SOLUTES, substance, solutionKey, molarityOf, layers, has, liquidML, waterPotential, TISSUES, ROOM_C } from './substances.js';
+import { HEATED_C } from './thermal.js';
 
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const smooth = (k) => { k = clamp(k); return k < 0.5 ? 4 * k * k * k : 1 - (2 - 2 * k) ** 3 / 2; };   // core/math.js's Ease.inOut
@@ -312,12 +314,14 @@ export const SHOWS = {
   glow: 'the liquid glows, fading as it finishes',
   warming: 'a haze of warmth rises off the top while it runs',
 };
-/** Conditions a declared rule may name in `if`: the container state it reads, and what passes.
- *  temp reads a container's temperature, room temperature when nothing sets one. */
+/** Conditions a declared rule may name in `if`: the container state it reads (lab/thermal.js sets
+ *  it), and what passes. A test carries `range`, the °C its outcome turns at, so a bench can offer
+ *  the reactor the moment a warming container crosses it. */
+const ranged = (fn, range) => Object.assign(fn, { range });
 export const IF = {
-  light: { state: 'lit', is: 'true: runs only while lit', test: () => (v) => !!v },
-  heat: { state: 'heated', is: 'true: runs only while heated', test: () => (v) => !!v },
-  temp: { state: 'temp', is: '{ min, max } °C: runs only in that range (room temperature, 22 °C, unless something sets one)', test: ({ min = -Infinity, max = Infinity } = {}) => (v) => (v ?? ROOM_C) >= min && (v ?? ROOM_C) <= max },
+  light: { state: 'lit', is: `true: runs only while lit, in a switched-on lamp's beam (lab/thermal.js)`, test: () => (v) => !!v },
+  heat: { state: 'heated', is: `true: runs only while the container is at ${HEATED_C} °C or more (a hot water bath, a hot plate); for a milder warmth give temp`, test: () => ranged((v) => !!v, { min: HEATED_C }) },
+  temp: { state: 'temp', is: `{ min, max } °C: runs only while the container's temperature is in that range (room temperature, ${ROOM_C} °C, unless it stands in or on a heat source)`, test: ({ min = -Infinity, max = Infinity } = {}) => ranged((v) => (v ?? ROOM_C) >= min && (v ?? ROOM_C) <= max, { min, max }) },
 };
 const known = (key) => { try { substance(key); return true; } catch { return false; } };
 
@@ -368,8 +372,9 @@ export const rulesFor = (spec) => (spec && Array.isArray(spec.rules) && spec.rul
  *    flows                 [{ from, into, moves, start }] (read live: it grows as acts are built)
  *    triggers(box)         [{ on, t0, t1, u(t) }]: clips played on it ('squish'), liquid arriving ('pour-in')
  *    moments(box)          more clock times its inputs or conditions may change (a prop put in it)
- *    edges(box)            clock times a condition may change (an act's start or end, when a lamp is
- *                          switched), tried only for rules with conditions
+ *    edges(box, rule, lim) clock times, to lim, one of rule's conditions may change (an act's start or end, a
+ *                          lamp switched, a warming container crossing a test's range), tried only
+ *                          for rules with conditions
  *    held(box, t)          the props it holds at t
  *    cond(box, name, t)    a condition's value
  *    real(t), clockAt(r)   clock to real seconds and back
@@ -426,7 +431,7 @@ export function reactor({ rules = RULES, boxes, base, flows, triggers = () => []
     const trig = triggers(box);
     const earlier = list.slice(0, i).map((x) => occOf(x.i, box, lim)).filter(Boolean);   // their products may complete its inputs
     const at = [...new Set([
-      0, ...flows.filter((f) => f.into === box).map((f) => f.start + AFTER), ...trig.map((e) => e.t0), ...moments(box), ...(rule.conditions ? edges(box) : []),
+      0, ...flows.filter((f) => f.into === box).map((f) => f.start + AFTER), ...trig.map((e) => e.t0), ...moments(box), ...(rule.conditions ? edges(box, rule, lim) : []),
       ...earlier.flatMap((o) => [o.on + AFTER, ...o.events.map((e) => e.t1)]),
     ])].filter((c) => c <= lim).sort((a, b) => a - b);
     // a trigger a flow's first drop set off counts from the flow's start
