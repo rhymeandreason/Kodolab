@@ -166,6 +166,19 @@ An osmosis run uses about 17k tokens in and 4.4k out, so the model has room to d
 
 **Invented means student-defined.** A declared rule makes a claim nothing checked, so it shows as student-defined, not with the library's assertions; teachers and students review their own labs. Every invention is logged: the log ranks library work by what students ask for, and a good invention is promoted into the catalog after review.
 
+## 11. Into the Builder
+
+Today a lab is generated only from the command line: `tools/gen-lab.js` writes `{ title, spec, text }` into `lab/gen/<slug>/` and `lab/gen/run.html` fetches it. The Builder (`api/build.js` on `api/_builder.js`, `Generator.md`) stores each version as HTML in `app_versions`, runs it in a sandboxed `srcdoc` frame, and has tokens, history, remix and the viewer. Nothing of the lab path reaches it.
+
+1. **One module, two transports.** gen-lab's prompt, the check against `library.json` (`tools/check-lab-spec.js`), the retry and the edit turn move into `api/_lab-builder.js`, which both `gen-lab.js` and `build.js` call, so the eval and the product cannot drift (the rule `_builder.js` already keeps).
+2. **A lab is stored as one HTML page.** A `run.html` variant reads the spec from an inline `<script type="application/json">` instead of fetching it, so storage, versions, restore, remix, the viewer and `db.js seed` work unchanged. This is §7's "single editable HTML file of data plus a small module script".
+3. **Check the deployed sandbox.** A lab is ES modules, and modules loaded into an opaque-origin frame need CORS. `/demos/` already sends `Access-Control-Allow-Origin: *`; locally the frame runs same-origin and hides this, so it is checked on a preview deploy.
+4. **Lab or app is the student's choice**, an explicit toggle in `build.html`, not a model router: a quietly wrong template is the failure `Generator.md` §3 warns about. An edit follows the stored kind.
+5. **Edits regenerate the whole spec** (`--edit` already does) and keep the student's override layer (`spec.layout.at`, §8). Nothing in the Builder writes overrides yet.
+6. **What the editor shows beside the app**: `build.js` returns the turn's substitutes (§10) and inventions with its summary, and relays the lab's runtime errors into `errors`. The lab page carries only the student-defined pill, which is for anyone viewing a shared lab.
+
+Not prerequisites: the `lab` template (§6), the module unification (§7) and Tier 1. They raise what a lab can do, not whether it can be built in the Builder.
+
 ## Order
 
 1. **Build what the student-written eval found missing.** Both potato requests ran on Gemini (`lab/gen/potato-simple-gemini`, `potato-student-gemini`); Sonnet waits on an Anthropic key. Both validated and replayed first time. The model picked the cork borer unprompted and the dissolve rule gave the right molarity. It substituted silently; substitutions are now data (`spec.substitutes`), which the builder shows beside the app. Left, worst first:
@@ -173,11 +186,12 @@ An osmosis run uses about 17k tokens in and 4.4k out, so the model has room to d
    * peeling was written into the scalpel step's text with no act behind it (a peeler or paring knife);
    * layout: the borer in front of the balance display, the scalpel through a cup wall, the towel under the beakers, the student overview framed too wide.
 2. **The request eval, baseline** (§9): the set and the harness are built (`tools/eval-labs.js`); the full run on Gemini is next, before Tier 1, so fallback counts rank its work, including which props move to v2 first; rerun after each batch. Edit requests belong in it too (`gen-lab.js --edit`): the first, "I don't want to have to click the scoop every time", merged three scoop steps into one and left the rest of the lab unchanged (`potato-student-edit-scoop`).
-3. **Tier 1** (§9): promote `pipette` and `drops` (gap 9), ~~a days clock on `lapse`~~ (done: `lapse` takes `days`, `lab/days.js`, a tear-off and a month calendar), a lamp and a hotplate that set `lit` and `heated` (dpip and any declared `if: light | heat` rule wait on them), then property rules (indicator and enzyme first) and the `run` verb, 1a to 1d. With the property rules: conditions watched continuously (gap 5), nothing overflowing at run time (gap 6), and seeds keyed by act id (AdvancedLabs §1 seam 2; only osmosis's per-core variation is seeded stably today). The rest of Audit A, B and K closes here (temperature, readable instruments, what is not modelled).
-4. **The rest of Freedom** (§10): primitive props (a `makeRough` maker, its capacity, anchors and box computed without three.js so the validator and node replay read the same numbers), then parallel calls for what is missing, then an invention log in the builder backend.
-5. **Teaching words in generated captions**: a per-act `how` (gently, slowly) and a per-step `note`; a cold prop as data (a buffer's ingredients are, as a recipe).
-6. **The `lab` template** (§6); then dpip and ecoli on the spec, levels bound to prop state instead of the clock (gap 8).
-7. Later:
+3. **Labs in the Builder** (§11): run the request eval through it once it lands, so the baseline is real student requests rather than written ones.
+4. **Tier 1** (§9): promote `pipette` and `drops` (gap 9), ~~a days clock on `lapse`~~ (done: `lapse` takes `days`, `lab/days.js`, a tear-off and a month calendar), a lamp and a hotplate that set `lit` and `heated` (dpip and any declared `if: light | heat` rule wait on them), then property rules (indicator and enzyme first) and the `run` verb, 1a to 1d. With the property rules: conditions watched continuously (gap 5), nothing overflowing at run time (gap 6), and seeds keyed by act id (AdvancedLabs §1 seam 2; only osmosis's per-core variation is seeded stably today). The rest of Audit A, B and K closes here (temperature, readable instruments, what is not modelled).
+5. **The rest of Freedom** (§10): primitive props (a `makeRough` maker, its capacity, anchors and box computed without three.js so the validator and node replay read the same numbers), then parallel calls for what is missing, then an invention log in the builder backend.
+6. **Teaching words in generated captions**: a per-act `how` (gently, slowly) and a per-step `note`; a cold prop as data (a buffer's ingredients are, as a recipe).
+7. **The `lab` template** (§6); then dpip and ecoli on the spec, levels bound to prop state instead of the clock (gap 8).
+8. Later:
    * **Layout**: zones (a front workstation, instruments, rows of like containers), a too-small surface swapped for a larger one, the overview framing every prop and derived views no wider than the step (gap 3), carries that steer round other props (gap 1), so a spec needs no positions.
    * **Spec gaps**: captions keyed to what the rules make (gap 2); idle motion triggered by state (gap 4); `release` with a motion of its own (gap 7); click-picking in the card host (§2); a binned-copy tool and overlapping pour stages (§4).
    * **Scope**: AdvancedLabs §§2-4 with the yeast design-mode lab; tiers 2 to 5; the student editor as an override layer; the substance bench as the sandbox template.
