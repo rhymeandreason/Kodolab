@@ -10,6 +10,7 @@
  *   has(contents, 'salt')                     a property any substance present carries
  *   powderML(key, g) · scoopOf(contents, g)   a powder's grams as mL, and what a scoop of g takes
  *   'sucrose-0.4M'                            a solution named by solute and molarity (SOLUTES)
+ *   amountOf(contents, 'salt', 'g')           how much of a substance or solute, in g, mg, mL, M or mM
  *   osmolarity(contents) · waterPotential(contents, °C)   osmol/L of the liquid, and its ψ in MPa
  *   TISSUES.potato                            a plant tissue's water relations, for rules.js's osmosis
  *   declare(list) · declared(key)             a generated spec's own substances, for this bench; whether one is
@@ -203,6 +204,30 @@ export const TISSUES = {
 const amounts = (contents) => Object.entries(contents || {}).filter(([, v]) => v > 1e-9);
 
 export const liquidML = (contents) => amounts(contents).reduce((a, [k, v]) => a + (substance(k).phase === 'liquid' ? v : 0), 0);
+
+/** The SOLUTES key `of` names: itself, or the solute a powder dissolves into ('salt' → 'nacl'). */
+export const soluteOf = (of) => (SOLUTES[of] ? of : (SUBSTANCES[of] || DECLARED.get(of))?.dissolves || null);
+/** Units amountOf answers in: a solute's, and any other substance's. */
+export const AMOUNT_UNITS = { solute: ['g', 'mg', 'M', 'mM'], other: ['mL', 'g', 'mg'] };
+/** How much of `of` contents hold, in unit (a spec table column's `of`). A solute counts dissolved and
+ *  still powder in g or mg, and only dissolved in M or mM, per litre of the liquid; any other
+ *  substance its own amount in mL, or its mass. */
+export function amountOf(contents, of, unit) {
+  const sol = soluteOf(of), k = unit === 'mg' || unit === 'mM' ? 1000 : 1;
+  if (sol) {
+    let L = 0, dissolved = 0, powder = 0;
+    for (const [key, v] of amounts(contents)) {
+      const s = substance(key);
+      if (s.phase === 'liquid') L += v;
+      if (s.molar?.[sol]) dissolved += (v / 1000) * s.molar[sol];
+      if (s.dissolves === sol) powder += grams(key, v) / SOLUTES[sol].mw;
+    }
+    if (unit === 'M' || unit === 'mM') return L > 0 ? (dissolved / (L / 1000)) * k : 0;
+    return (dissolved + powder) * SOLUTES[sol].mw * k;
+  }
+  const v = amounts(contents).reduce((a, [key, x]) => a + (key === of ? x : 0), 0);
+  return unit === 'mL' ? v : grams(of, v) * k;
+}
 
 export const has = (contents, prop) => amounts(contents).some(([k]) => (substance(k).has || []).includes(prop));
 

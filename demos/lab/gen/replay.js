@@ -4,21 +4,24 @@
  * gen-lab.js's one retry) instead of the student. tools/check-lab-spec.js runs it after schema.js
  * check() finds no errors.
  *
- *   replay(spec, text, lib, { inspect })   → [{ level, where, msg }]; inspect({ at, acts, end }), if
- *                             given, sees the replayed bench: at(t, id) a container's contents
+ *   replay(spec, text, lib, { inspect })   → [{ level, where, msg }]; inspect({ at, acts, end, setup }),
+ *                             if given, sees the replayed bench: at(t, id) a container's contents,
+ *                             setup(t) the table's setup columns (of) as { row: { column: value } }
  *
  * What it catches: a lapse that stands for 0 s (no rule running where it waits, no secs); a rule
  * running where nothing shows it (catalase foam in a beaker); more bores than a tissue has sites; a
  * cut that cannot shorten its core; a read of an empty pan; a record whose row is not what the last
  * read measured; numbers typed in the text the runtime owns or that disagree with the spec (a
  * balance's resolution, a mass, a wait, a volume); text about temperature, which no rule reads; and a
- * rule the spec declared that never runs. Declared substances and rules run as spec.js runs them, and
+ * rule the spec declared that never runs; a setup column a row cannot fill, or reading the same in
+ * every row. Declared substances and rules run as spec.js runs them, and
  * weigh acts and scoops past one heaped load are written out as spec.js writes them (ledger.js expand).
  *
  * The clock is not the page's: every act lasts 2 s here, since only order and real time matter to
  * these checks, and positions are not modelled (a move's host is the prop its point names). */
 import { reactor, rulesFor } from '../rules.js';
-import { scoopOf, liquidML, declare } from '../substances.js';
+import { scoopOf, liquidML, declare, amountOf } from '../substances.js';
+import { holderAt } from '../measure.js';
 import { realClock, putBack, withWeighing, expand } from '../ledger.js';
 
 const ACT = 2;   // clock seconds an act takes here
@@ -194,7 +197,17 @@ export function replay(spec, text, lib, { inspect = null } = {}) {
   }
 
   for (const r of Array.isArray(spec.rules) ? spec.rules : []) if (rules[r?.id] && !occ.some((o) => o.key === r.id)) warn(`rules (${r.id})`, `never runs: no container holds ${(r.when || []).join(' and ')} at once${r.if ? ' with its conditions met' : ''}`);
-  inspect?.({ at, acts, end: clock });
+  /* setup columns (of): what each row was given, read as spec.js reads it (measure.js holderAt) */
+  const cols = (isObj(spec.table) && Array.isArray(spec.table.columns) ? spec.table.columns : []).filter((c) => isObj(c) && c.of != null);
+  const rowIds = Array.isArray(spec.table?.rows) ? spec.table.rows : [...new Set(acts.filter((a) => a.verb === 'record' && a.obj != null).map((a) => a.obj))];
+  const setup = (t) => Object.fromEntries(rowIds.map((row) => [row, Object.fromEntries(cols.flatMap((c) => {
+    const h = c.in === 'holder' ? holderAt((moves.get(row) || []).map((m) => ({ ...m, into: isBox(m.on) ? m.on : null })), t) : isBox(row) ? { box: row, at: t } : null;
+    return h ? [[c.id, amountOf(at(h.at, h.box), c.of, c.unit)]] : [];
+  }))]));
+  const given = setup(clock);
+  for (const c of cols) for (const row of rowIds) if (given[row]?.[c.id] == null) warn(`table.columns (${c.id})`, `reads what ${name(row)} ${c.in === 'holder' ? 'was put in, but no move puts it in a container' : 'holds, but it is no container'}: its cell stays empty, and the graph has no x for it`);
+  for (const c of cols) if (rowIds.length > 1 && rowIds.every((r) => given[r]?.[c.id] != null) && new Set(rowIds.map((r) => round(given[r][c.id], 6))).size === 1) warn(`table.columns (${c.id})`, `every row reads the same ${c.of} (${round(given[rowIds[0]][c.id], 3)} ${c.unit}): nothing was varied`);
+  inspect?.({ at, acts, end: clock, setup });
   textNumbers(spec, T, lib, rules, { lapses: waits.map(({ a, L }) => ({ id: a.id, secs: L.secs })), at, boxes, end: clock }, warn);
   return out;
 }

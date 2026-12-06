@@ -3,6 +3,13 @@
  "table": {
   "columns": [
    {
+    "id": "salt",
+    "label": "Salt in cup",
+    "unit": "g",
+    "of": "salt",
+    "in": "holder"
+   },
+   {
     "id": "m0",
     "label": "Initial Mass",
     "unit": "g"
@@ -23,6 +30,12 @@
     "calc": "percent"
    }
   ]
+ },
+ "graph": {
+  "kind": "scatter",
+  "x": "salt",
+  "y": "pct",
+  "fit": "linear"
  },
  "props": [
   {
@@ -716,10 +729,6 @@
   {
    "asked": "peel the potato",
    "why": "no peeler or paring knife in the library"
-  },
-  {
-   "asked": "graph salt against percent change",
-   "why": "no graph panel yet; the table holds the numbers"
   }
  ]
 }

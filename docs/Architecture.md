@@ -107,7 +107,7 @@ A behaviour brings state, reactions, clips, anchors, capabilities and its descri
 
 **Containment is parenting.** A prop set on or in another becomes its child, so hover lifts the stack and a move re-parents. The highlight ring derives from support; `anchors.mouth` is the default pour aim. `layout.js` lays out a generated bench.
 
-**Measuring.** A scale tool is `align`ed (moves to the object, zero at its reference point); an instrument is only `read` (the camera frames its display); `record` writes the reading into a data table whose derived columns are computed. `scoop` moves powder.
+**Measuring.** A scale tool is `align`ed (moves to the object, zero at its reference point); an instrument is only `read` (the camera frames its display); `record` writes the reading into a data table whose derived columns are computed, and whose setup columns read what each row was given (the salt in the cup a core soaked in) from the replay. `spec.graph` plots two columns under the table. `scoop` moves powder.
 
 **Student edits are an override layer** over the generated spec, like prefab overrides, so regenerating keeps their placements and views. A change in words regenerates: `tools/gen-lab.js --edit <slug>` sends the lab as it stands plus the request.
 
@@ -169,7 +169,6 @@ An osmosis run uses about 17k tokens in and 4.4k out, so the model has room to d
 ## Order
 
 1. **Build what the student-written eval found missing.** Both potato requests ran on Gemini (`lab/gen/potato-simple-gemini`, `potato-student-gemini`); Sonnet waits on an Anthropic key. Both validated and replayed first time. The model picked the cork borer unprompted and the dissolve rule gave the right molarity. It substituted silently; substitutions are now data (`spec.substitutes`), which the builder shows beside the app. Left, worst first:
-   * a graph panel: step 8 was dropped without a word, and the table has no salt column to graph against;
    * the apple corer became `corkborer`: build it;
    * peeling was written into the scalpel step's text with no act behind it (a peeler or paring knife);
    * layout: the borer in front of the balance display, the scalpel through a cup wall, the towel under the beakers, the student overview framed too wide.

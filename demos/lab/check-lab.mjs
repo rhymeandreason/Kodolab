@@ -498,6 +498,27 @@ ok(Object.keys(B.BEHAVIOURS).every((k) => typeof B[k] === 'function'), 'every de
   const ws = G.withWeighing({ props: [{ id: 'bal', prop: 'balance' }, { id: 'jar', prop: 'saltjar' }, { id: 'sc', prop: 'scoop15' }], steps: [{ acts: [{ id: 'w', verb: 'weigh', args: { from: 'jar', into: 'cup', g: 2 } }] }] }, kind);
   ok(ws.props[1].prop === 'weighboat' && JSON.stringify(ws.steps[0].acts[0].args) === JSON.stringify({ from: 'jar', into: 'cup', g: 2, obj: 'sc', boat: 'weighboat', on: 'bal' }), 'weigh: the bench\'s scoop, boat and balance named, and a boat added beside the balance');
   const M = await import(url(src('./measure.js')));
+  {
+    /* a setup column: the container a core soaked in, read while it sits there and frozen once it leaves */
+    const mv = [{ t0: 0, t1: 2, into: null }, { t0: 10, t1: 12, into: 'cup' }, { t0: 20, t1: 22, into: null }];
+    ok(M.holderAt(mv, 5) === null, 'holderAt: nothing before the core goes in a container');
+    ok(JSON.stringify(M.holderAt(mv, 15)) === '{"box":"cup","at":15}', 'holderAt: in the cup, read at t');
+    ok(JSON.stringify(M.holderAt(mv, 21)) === '{"box":"cup","at":20}' && M.holderAt(mv, 30).at === 20, 'holderAt: lifted out, read as it was when the lift began');
+    ok(M.amountDp(10) === 1 && M.amountDp(2.5) === 2 && M.amountDp(0.43) === 3 && M.amountDp(0) === 1, 'amountDp: three significant figures of the largest');
+    near(S.amountOf({ salt: S.powderML('salt', 2.5), water: 100 }, 'salt', 'g'), 2.5, 'amountOf: undissolved salt counts in g');
+    ok(S.amountOf({ salt: S.powderML('salt', 2.5), water: 100 }, 'nacl', 'M') === 0, 'amountOf: undissolved salt has no molarity');
+    near(S.amountOf({ 'nacl-0.5M': 100 }, 'salt', 'g'), 0.05 * 58.44, 'amountOf: dissolved NaCl in g, by molar mass', 1e-9);
+    near(S.amountOf({ 'nacl-0.5M': 100, water: 100 }, 'nacl', 'mM'), 250, 'amountOf: molarity of the whole liquid, in mM', 1e-9);
+    near(S.amountOf({ water: 40 }, 'water', 'mL'), 40, 'amountOf: a liquid in mL');
+    ok(S.amountOf({ water: 40 }, 'salt', 'g') === 0, 'amountOf: none is 0');
+  }
+  {
+    const DG = await import(url(src('./datagraph.js')));
+    const app = (await import('node:module')).createRequire(import.meta.url)('../kit/app.js');
+    ok(JSON.stringify(DG.GRAPH_FILES) === JSON.stringify(app.USES.Graph) && JSON.stringify([DG.GRAPH_CSS]) === JSON.stringify(app.CSS.Graph), 'datagraph: loads what kit/app.js loads for Graph');
+    const D = { rows: ['a', 'b', 'c'], cells: { a: { x: 1.234, y: 5 }, b: { x: 2 }, c: { x: 3, y: -1, k: 7 } } };
+    ok(JSON.stringify(DG.graphRows(D, { x: 'x', y: 'y' }, () => 1)) === '[{"x":1.2,"y":5},{"x":3,"y":-1}]', 'graphRows: only rows with x and y, rounded as the table shows them');
+  }
   ok(M.derivedDp('difference', [2, 2], 0.04) === 2 && M.derivedDp('percent', [2, 2], 3.3) === 1 && M.derivedDp('ratio', [2, 2], 1.05) === 2 && M.derivedDp('ratio', [2, 2], 0.987) === 3, 'derived columns: a difference keeps its inputs\' dp, a ratio three figures, a percent one place');
 }
 
@@ -657,6 +678,31 @@ ok(Object.keys(B.BEHAVIOURS).every((k) => typeof B[k] === 'function'), 'every de
         near(M, g / 58.44 / (mL / 1000), `weigh: ${into}'s molarity is g / 58.44 / its volume`, 5e-4 * M + 1e-4);
       }
       ok(bench.acts.filter((a) => a.verb === 'scoop').length === weighs.length, 'weigh: a 15 mL scoop weighs each amount of salt in one trip');
+    }
+    if (bench) {
+      /* the setup column: each core reads the grams weighed into the cup it soaked in */
+      const into = Object.fromEntries(spec.steps.find((s) => s.id === 'soakCores').acts.map((a) => [a.args.obj, a.args.to.split('.')[0]]));
+      const gOf = Object.fromEntries(spec.steps.flatMap((s) => s.acts).filter((a) => a.verb === 'weigh').map((a) => [a.args.into, a.args.g]));
+      const given = bench.setup(bench.end);
+      for (const [core, cup] of Object.entries(into)) near(given[core]?.salt ?? NaN, gOf[cup] || 0, `setup column: ${core} reads the salt in ${cup}`, 1e-3);
+      const before = bench.setup(bench.acts.find((a) => a.id === 'in0').t0);
+      ok(Object.values(before).every((r) => r.salt == null), 'setup column: empty before the cores go in');
+    }
+    {
+      const g = (f) => { const s2 = JSON.parse(JSON.stringify(spec)); f(s2); return check(s2, text, lib); };
+      ok(says(g((s2) => (s2.graph.x = 'mass')), 'error', /no column 'mass'/), 'validator: a graph x that is not a column');
+      ok(says(g((s2) => delete s2.graph.y), 'error', /graph\.y|missing: a column id/), 'validator: a graph with no y');
+      ok(says(g((s2) => delete s2.table), 'error', /needs spec\.table/), 'validator: a graph with no table');
+      ok(says(g((s2) => Object.assign(s2.graph, { kind: 'bar' })), 'error', /not bars/), 'validator: a fit on bars');
+      ok(says(g((s2) => (s2.graph.kind = 'pie')), 'error', /is scatter, line, bar/), 'validator: a graph kind');
+      ok(says(g((s2) => (s2.graph.y = 'salt')), 'error', /plots 'salt' against itself/), 'validator: a graph of a column against itself');
+      ok(says(g((s2) => (s2.table.columns[0].unit = 'mL')), 'error', /reads g, mg, M, mM/), 'validator: a setup column in a unit that does not read its solute');
+      ok(says(g((s2) => (s2.table.columns[0].of = 'pixie')), 'error', /'pixie' is no substance or solute/), 'validator: a setup column of nothing');
+      ok(says(g((s2) => (s2.table.columns[0].in = 'row')), 'error', /is a row and holds nothing/), 'validator: a setup column reading a core as a container');
+      ok(says(g((s2) => s2.steps.find((s) => s.id === 'initialWeights').acts[2].args.column = 'salt'), 'error', /setup column \(of\); it reads the bench/), 'validator: a record into a setup column');
+      const flat = JSON.parse(JSON.stringify(spec));
+      flat.steps = flat.steps.filter((s) => !/^salt\d$/.test(s.id)); flat.phases[0].steps = flat.phases[0].steps.filter((id) => !/^salt\d$/.test(id));
+      ok(says(replay(flat, text, lib), 'warn', /every row reads the same salt/), 'replay: a setup column that varies nothing');
     }
     spec.props.find((d) => d.id === 'scoop').prop = 'scoop';
     spec.steps.find((s) => s.id === 'salt3').acts[0].args.g = 20;

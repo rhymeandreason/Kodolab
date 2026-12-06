@@ -138,6 +138,7 @@ html, body {
 .lab-data-table th:first-child, .lab-data-table td:first-child { text-align: left; white-space: nowrap; }
 .lab-data-table td { padding: 7px 4px; text-align: right; border-top: 1px solid var(--line); }
 .lab-data-table td.calc { color: var(--ink-2); font-weight: 600; }
+.lab-data-graph { margin: 12px 12px 0; padding-top: 8px; border-top: 1px solid var(--line); --text-body: var(--ink); --text-dim: var(--muted); --text-strong: var(--ink); --border-hair: var(--line-2); --font-ui: var(--sans); }
 .lab-data-table .dash { color: var(--faint, #b4bcc6); }
 @media (max-width: 820px) { .lab-data { left: var(--gutter); right: var(--gutter); width: auto; } }
 

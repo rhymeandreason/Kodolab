@@ -141,11 +141,17 @@
  *                                    vector); frame every frame, after bind: [path, exprs] as bind,
  *                                    or { turn: id, axis, by }, turning it by `by` rad
  *   phases: [{ key, steps: [ids] }]  T.phases[key]
- *   table: { rows, columns: [{ id, label, unit, from, calc }] }   the data table its record acts fill,
- *                                    shown as a panel (dataPanel): rows prop ids (default: as records name
+ *   table: { rows, columns: [{ id, label, unit, from, calc, of, in }] }   the data table its record acts
+ *                                    fill, shown as a panel (dataPanel): rows prop ids (default: as records name
  *                                    them); label '@text.path', else T.table[id]; from: [a, b] and calc
- *                                    ('percent', 'difference', 'ratio'), a derived column (lab/measure.js).
- *                                    B.table(t) is what it shows at t
+ *                                    ('percent', 'difference', 'ratio'), a derived column (lab/measure.js);
+ *                                    of: a substance or solute, a setup column: how much of it (unit g, mg,
+ *                                    mL, M or mM; substances.js amountOf) is in the row's prop (in: 'row')
+ *                                    or in the container it was last put in (in: 'holder'), at t while it
+ *                                    is there, as it was when lifted out after. B.table(t) is what it shows
+ *   graph: { kind, x, y, color, fit }   two of the table's columns plotted under it (Graph, loaded only
+ *                                    then: lab/datagraph.js): kind 'scatter' | 'line' | 'bar', x, y and
+ *                                    color column ids, fit 'linear'. Rows with x and y filled at t
  *   targets: [{ key, obj, anchor, ringShape, ring, ringAround, group }]   T.objects[key];
  *                                    group: more prop ids that click as this one (what rests on it
  *                                    already does: PARENTS). None: every prop T.objects names, its
@@ -242,13 +248,14 @@ import * as LAB from './lab.js';
 import { PROPS as CATALOG } from './props/catalog.js';
 import { tubeFor } from './props/glassware.js';
 import { levelFromScene } from './scene-level.js';
-import { substance, liquidML, layerColor, scoopOf, declare, grams } from './substances.js';
-import { alignPose, fillTable, round, lapseSecs, timerReading, derivedDp } from './measure.js';
+import { substance, liquidML, layerColor, scoopOf, declare, grams, amountOf } from './substances.js';
+import { alignPose, fillTable, round, lapseSecs, timerReading, derivedDp, holderAt, amountDp } from './measure.js';
 import { reactor, rulesFor } from './rules.js';
 import { ruleEffects } from './rule-fx.js';
 import { defaultCaptions, catalogName } from './captions.js';
 import { layout, land, benchItems, withTimer, TIMERS, BENCH } from './layout.js';
 import { realClock, putBack, withWeighing, expand } from './ledger.js';
+import { loadGraph, graphRows } from './datagraph.js';
 
 const { clamp, lerp, ph, win, Ease, anim, newSession, disposeTree, toast, isInstant, fmt, T,
   createStage, createMaterials, createInteraction, createLesson, createFollowCam, cueAt, createZoom,
@@ -785,7 +792,7 @@ function bench(spec, mat, root, local = {}) {
       const read = recs.filter((r) => r.verb === 'read' && r.t1 <= t0 + 1e-9).pop();
       if (!read) throw new Error(`spec: record '${rest.obj}' before any read`);
       const col = table && (table.columns || []).find((c) => c.id === rest.column);
-      if (!col || col.calc) throw new Error(`spec: record into '${rest.column}': ${!table ? 'the spec has no table' : col ? 'a derived column fills itself' : 'no such column'}`);
+      if (!col || col.calc || col.of) throw new Error(`spec: record into '${rest.column}': ${!table ? 'the spec has no table' : col?.of ? 'a setup column fills itself' : col ? 'a derived column fills itself' : 'no such column'}`);
       return { reads: read };
     }
     return null;
@@ -1644,11 +1651,27 @@ function bench(spec, mat, root, local = {}) {
   /** The lab's table at t: every record reached by then, derived columns computed. */
   const records = recs.filter((r) => r.verb === 'record');
   const rowIds = table ? table.rows || [...new Set(records.map((r) => r.act.obj))] : [];
-  const tableAt = (t) => (table ? {
-    columns: table.columns, rows: rowIds,
-    cells: fillTable(table, records.filter((r) => r.t0 <= t).map((r) => ({ row: r.act.obj, column: r.act.column, value: readingOf(r.reads).value }))),
-    dp: Object.fromEntries(records.map((r) => [r.act.column, readingOf(r.reads).dp])),
-  } : null);
+  /* A setup column (`of`) reads its row's contents (in: 'row') or the container the row prop was
+     put in (in: 'holder', measure.js holderAt) at t, so it fills and un-fills with the replay. */
+  const setupCols = table ? (table.columns || []).filter((c) => c.of) : [];
+  const setupAt = (t) => setupCols.flatMap((c) => rowIds.flatMap((row) => {
+    const p = props[row];
+    const h = c.in === 'holder' ? holderAt((movesOf.get(p) || []).map((m) => ({ t0: m.rec.t0, t1: m.rec.t1, into: m.into })), t) : isBox(p) ? { box: p, at: t } : null;
+    return h ? [{ row, column: c.id, value: amountOf(contentsAt(h.at).get(h.box) || {}, c.of, c.unit) }] : [];
+  }));
+  let setupDp = null, tableMemo = null;
+  const tableAt = (t) => {
+    if (!table) return null;
+    if (tableMemo && tableMemo.t === t) return tableMemo.D;
+    setupDp ??= Object.fromEntries(setupCols.map((c) => [c.id, amountDp(Math.max(0, ...setupAt(spans.length ? spans[spans.length - 1][1] : 0).filter((r) => r.column === c.id).map((r) => Math.abs(r.value))))]));
+    const D = {
+      columns: table.columns, rows: rowIds,
+      cells: fillTable(table, [...setupAt(t), ...records.filter((r) => r.t0 <= t).map((r) => ({ row: r.act.obj, column: r.act.column, value: readingOf(r.reads).value }))]),
+      dp: { ...setupDp, ...Object.fromEntries(records.map((r) => [r.act.column, readingOf(r.reads).dp])) },
+    };
+    tableMemo = { t, D };
+    return D;
+  };
 
   /** fn compiled by compile(), at the last pose and frame */
   const value = (fn) => fn(env);
@@ -1669,7 +1692,9 @@ function bench(spec, mat, root, local = {}) {
 /** The lab's data table (spec `table`), as a panel on the right like the hand-built labs' (egg's
  *  masses): rows the records name, columns as declared, each cell filled once Watch or the student
  *  reaches its record. Words: a column's label ('@table.key' reads the text) else T.table[id], a
- *  row's T.objects name else its catalog name, numbered ('Potato core 1'), the title T.table.title. */
+ *  row's T.objects name else its catalog name, numbered ('Potato core 1'), the title T.table.title.
+ *  A spec `graph` plots two of its columns under the table (lab/datagraph.js), mounted once and set
+ *  whenever the cells change. */
 function dataPanel(table, spec) {
   const el = document.createElement('section');
   el.className = 'panel lab-data';
@@ -1677,22 +1702,51 @@ function dataPanel(table, spec) {
   const TT = T.table || {};
   const word = (c) => { const l = c.label ?? TT[c.id] ?? c.id; return typeof l === 'string' && l[0] === '@' ? textAt(l.slice(1)) ?? c.id : l; };
   const rowName = (id) => (T.objects && T.objects[id] && (T.objects[id].short || T.objects[id].name)) || catalogName(spec, CATALOG, id);
-  let key = '';
+  el.innerHTML = `<div class="panel-head"><span class="panel-title"><i class="ph ph-table"></i>${TT.title || 'Data'}</span></div><div class="lab-data-body"></div>`;
+  const body = el.lastChild;
+  const g = spec.graph || null, col = (id) => (table.columns || []).find((c) => c.id === id);
+  let graph = null, last = null, key = '', end = null;
+  const dpOf = (D) => (id, v) => { const c = col(id); return c.calc ? derivedDp(c.calc, (c.from || []).map((k) => D.dp[k]), v) : D.dp[c.id] ?? 1; };
+  /* A setup column on x is the lab's design, known before anything is measured, so its levels are
+     the axis from the start: ticks at each, and the axis does not rescale as points land. */
+  let xFixed = null;
+  const plot = (D) => {
+    if (!graph) return;
+    if (!xFixed && end && col(g.x).of) {
+      const E = end(), dp = dpOf(E), lv = [...new Set(E.rows.map((r) => E.cells[r]?.[g.x]).filter(Number.isFinite).map((v) => round(v, dp(g.x, v))))].sort((a, b) => a - b);
+      const d = Math.max(0, ...lv.map((v) => dp(g.x, v)));
+      xFixed = lv.length > 1 && lv.length <= 12 ? { domain: [Math.min(0, lv[0]), lv[lv.length - 1]], ticks: lv, tickFormat: (v) => (+v.toFixed(d)).toString() } : {};
+    }
+    graph.set({ x: xFixed || {}, data: graphRows(D, g, dpOf(D)) });
+  };
+  if (g) {
+    const box = document.createElement('div');
+    box.className = 'lab-data-graph';
+    el.appendChild(box);
+    loadGraph().then(() => {
+      const axis = (c) => ({ field: c.id, label: word(c), unit: c.unit || undefined });
+      graph = Graph.mount(box, { kind: g.kind || 'scatter', x: axis(col(g.x)), y: axis(col(g.y)), color: g.color || null, fit: g.fit || 'none', height: 200, data: [] });
+      if (last) plot(last);
+    }).catch((e) => { box.remove(); console.error(e); });
+  }
   return {
     insets(r, w) { if (w > 820 && el.offsetWidth) r.right = Math.max(r.right, el.offsetWidth + 24); return r; },
-    render(D) {
+    /** D: the table at t (B.table); end: the table at the procedure's end, for a setup x axis */
+    render(D, endTable) {
+      end ??= endTable;
       const k = JSON.stringify(D.cells);
       if (k === key) return;
       key = k;
+      last = D;
+      const dp = dpOf(D);
       const cell = (row, c) => {
         const v = D.cells[row]?.[c.id];
         if (v == null) return '<span class="dash">–</span>';
-        const dp = c.calc ? derivedDp(c.calc, (c.from || []).map((k) => D.dp[k]), v) : D.dp[c.id] ?? 1;
-        return `${c.calc && v > 0 && c.calc !== 'ratio' ? '+' : ''}${v.toFixed(dp)}`;
+        return `${c.calc && v > 0 && c.calc !== 'ratio' ? '+' : ''}${v.toFixed(dp(c.id, v))}`;
       };
-      el.innerHTML = `<div class="panel-head"><span class="panel-title"><i class="ph ph-table"></i>${TT.title || 'Data'}</span></div>
-        <table class="lab-data-table"><thead><tr><th></th>${D.columns.map((c) => `<th>${word(c)}${c.unit ? ` <small>(${c.unit})</small>` : ''}</th>`).join('')}</tr></thead>
+      body.innerHTML = `<table class="lab-data-table"><thead><tr><th></th>${D.columns.map((c) => `<th>${word(c)}${c.unit ? ` <small>(${c.unit})</small>` : ''}</th>`).join('')}</tr></thead>
         <tbody>${D.rows.map((row) => `<tr><td><b>${rowName(row)}</b></td>${D.columns.map((c) => `<td class="${c.calc ? 'calc' : ''}">${cell(row, c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+      plot(D);
     },
   };
 }
@@ -1956,7 +2010,7 @@ export function runLab(spec, { local = {}, captions = new URLSearchParams(locati
     lesson.update(dt);
     follow.update(dt);
     if (B) B.tick(S.t, now / 1000);
-    if (B && data) data.render(B.table(S.t));
+    if (B && data) data.render(B.table(S.t), () => B.table(B.spans[B.spans.length - 1][1]));
     zoom?.update(dt);
     ix.update();
   });

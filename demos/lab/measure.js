@@ -11,6 +11,8 @@
  *       keeps its inputs' (the finer of dps), a percent 1, a ratio three significant figures
  *   fillTable(table, records)                     { row: { column: value } } from [{ row, column,
  *       value }] in clock order, a later record over an earlier, derived columns added
+ *   holderAt(moves, t) · amountDp(max)            a setup column (`of`): the container a row prop
+ *       soaked in and when to read it, and the places its values show
  *   round(v, dp)
  *   lapseSecs(L, t)                               whole real seconds a lapse's clock reads at clock t
  *       (L: { over: [t0, t1], since, secs }): the card's clock
@@ -65,6 +67,21 @@ export function fillTable(table, records) {
   }
   return out;
 }
+
+/** Where a setup column with in: 'holder' reads a row prop's amount: the last container it was put
+ *  in by t, read at t while it is still there, else at the moment it was lifted out. moves: the
+ *  prop's moves, [{ t0, t1, into }], into a container or null. null before it is put in any. */
+export function holderAt(moves, t) {
+  const done = moves.filter((m) => m.t1 <= t).sort((a, b) => a.t1 - b.t1);
+  for (let i = done.length - 1; i >= 0; i--) {
+    if (!done[i].into) continue;
+    const out = moves.filter((m) => m !== done[i] && m.t0 >= done[i].t1 - 1e-9).sort((a, b) => a.t0 - b.t0)[0];
+    return { box: done[i].into, at: out && out.t0 <= t ? out.t0 : t };
+  }
+  return null;
+}
+/** Decimal places a setup column shows: three significant figures of its largest value. */
+export const amountDp = (max) => (max > 0 ? Math.max(0, 2 - Math.floor(Math.log10(max))) : 1);
 
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
 export const lapseSecs = (L, t) => Math.round(L.since + clamp01((t - L.over[0]) / (L.over[1] - L.over[0])) * L.secs);
