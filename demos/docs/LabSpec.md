@@ -121,7 +121,7 @@ What a v2 prop is made of, and what each brings.
 What `contents` may hold. Liquids of one blend group mix into one layer; groups stack by density; a solid is held back by a filter.
 
 - `water`: water; liquid, 1 g/mL, blend aqueous, passes a filter
-- `buffer`: extraction buffer; liquid, 1.03 g/mL, blend aqueous, passes a filter, has detergent, salt
+- `dish-soap`: dish soap; liquid, 1.03 g/mL, blend aqueous, passes a filter, has detergent
 - `juice`: strawberry juice; liquid, 1.04 g/mL, blend aqueous, passes a filter
 - `pulp`: strawberry pulp; solid, 1.05 g/mL, held by a filter, lyses into debris
 - `debris`: lysed pulp; solid, 1.05 g/mL, held by a filter
@@ -138,6 +138,7 @@ What `contents` may hold. Liquids of one blend group mix into one layer; groups 
 - `starch`: cornstarch; powder (scoop it, in g), 0.55 g/mL bulk, held by a filter
 - `sucrose`: sucrose crystals; powder (scoop it, in g), dissolves in water into `sucrose-<M>M`, 0.85 g/mL bulk, held by a filter
 - `baking-soda`: baking soda; powder (scoop it, in g), 1 g/mL bulk, held by a filter
+- `extraction-buffer`: extraction buffer; liquid, 1.011 g/mL, blend aqueous, passes a filter, has salt, detergent, prepped from 90 mL water, 10 mL dish-soap, 1.5 g salt
 - `<solute>-<molarity>M`: a clear aqueous solution at any concentration, e.g. `sucrose-0.4M`; solutes `sucrose`, `glucose`, `nacl`. `water` is distilled water.
 
 ## Reaction rules
@@ -146,7 +147,7 @@ They run by themselves in any container whose contents meet their needs. Seconds
 
 - **dissolve**: needs a powder that dissolves (table salt, sucrose crystals) scooped into water; makes a clear solution at the molarity its grams and the water make (salt is nacl-<M>M, sucrose sucrose-<M>M), which the osmosis rule reads like a poured one; over 1 min. Water molecules pull ions or sugar molecules off the crystal surface and surround them; stirred, a few grams of table salt or sugar are gone in about a minute. Molarity is moles (grams over the molar mass: 58.44 g/mol for NaCl, 342.3 for sucrose) per litre of the solution made.
 - **mash**: needs a prop that becomes contents (a strawberry) in the container, then the container squished (play squish); makes the prop's contents (pulp and juice); when the container gets squish. Squeezing tears the fruit's flesh apart: juice runs once it splits, and what is left is pulp, cells broken loose but with their membranes, and the DNA inside them, still whole.
-- **lysis**: needs detergent and salt (buffer) with pulp that holds DNA; makes dissolved DNA, and the pulp lysed; over 1 min. Detergent dissolves the lipid membranes of the cells and their nuclei, freeing the DNA into the buffer; mixing for about a minute is the protocol.
+- **lysis**: needs detergent and salt (extraction-buffer, or a recipe with dish-soap and salt) with pulp that holds DNA; makes dissolved DNA, and the pulp lysed; over 1 min. Detergent dissolves the lipid membranes of the cells and their nuclei, freeing the DNA into the buffer; mixing for about a minute is the protocol.
 - **precipitate**: needs a salty aqueous layer holding dissolved DNA, with alcohol layered on top (poured gently, not mixed); makes DNA fibres where the layers meet, shown by a prop whose of names the container; over 5 min, after lysis finishes. Na⁺ shields the phosphate backbone's negative charges; alcohol lowers the solvent's dielectric constant, so the shielded strands aggregate where alcohol meets the filtrate. Strands show within a minute; most has gathered in about five.
 - **lather**: needs detergent, then liquid poured in or the container squished; makes foam on a container that shows it, which drains when agitation stops (shown by `bag`); when the container gets pour-in or squish. Detergent lowers surface tension, so agitation traps air as bubbles; a head takes a moment to build, and with nothing stirring it the bubbles drain and pop within seconds.
 - **catalase**: needs hydrogen peroxide and a catalase source (dry yeast, scooped in) in one container; makes oxygen foam standing on the liquid (froth, mL) on a container that shows it (shown by `tube`, `tube10`, `tube25`); over 3 min. Catalase, one of the fastest enzymes known, splits hydrogen peroxide into water and oxygen; the oxygen bubbles up through the yeast and stands as foam. More yeast means more enzyme and a faster rise; more peroxide means more gas in the end.
