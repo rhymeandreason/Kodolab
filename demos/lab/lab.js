@@ -17,7 +17,7 @@ export { createZoom } from './zoom.js';
 export { createMicroscopeView, OBJECTIVES } from './microscope.js';
 export { createIntro, createPropArt } from './intro.js';
 export { pour, pipette, drops, move, spin, transfer, attach, release, discard, lid, stir, dip, lapse, play, bore, cut, align, scoop, read, record, chain, can, dropPlan, makeVerb, tween, poseOf, pivotPose, mouthOf } from './verbs.js';
-export { prop, container, pourable, openable, squeezable, sealable, inflates, filters, becomes, forms, osmotic, weighs, manifest, BEHAVIOURS } from './props/behaviours.js';
+export { prop, container, pourable, openable, squeezable, sealable, inflates, filters, becomes, forms, osmotic, weighs, dated, manifest, BEHAVIOURS } from './props/behaviours.js';
 export { makeParticles } from './props/particles.js';
 export { chromeInsets, bindChrome, PHONE } from './chrome.js';
 export { toast, ensureEl, uiRoot, stripTags, THEMES, setTheme, getTheme, themeColor } from './ui.js';
@@ -70,4 +70,5 @@ export { makePipettePump, makeTransferPipette, makeLitmusVial, makeLitmusStrip }
 export { makeSwingCentrifuge } from './props/centrifuge.js';
 export { makeRocker, makeOrbitalShaker, makeLightBox, makeKettle, makeTubeBrush, makePrism } from './props/benchgear.js';
 export { makeDissectionTray, makeTPin, makeCorkBorer, makeCorkBorerSet, BORER_SIZES, makeDepressionSlide, makeLensPaper, makeImmersionOil } from './props/dissection.js';
+export { makeDayCalendar, makeMonthCalendar } from './props/calendar.js';
 export { makeSlideBox, makeCultureTube, CULTURE_SIZES, makeGerminationTray, makeStainingRack, makeLabNotebook } from './props/biobench.js';

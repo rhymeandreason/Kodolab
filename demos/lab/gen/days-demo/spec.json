@@ -1,0 +1,18 @@
+{
+ "theme": "green",
+ "props": [
+  { "id": "wash", "prop": "washbottle", "contents": { "water": 400 } },
+  { "id": "soak_cup", "prop": "cup" },
+  { "id": "tray", "prop": "germinationtray" }
+ ],
+ "steps": [
+  { "id": "soak", "acts": [ { "id": "pour_water", "verb": "pour", "args": { "obj": "wash", "into": "soak_cup", "mL": 150 } } ] },
+  { "id": "sprout", "acts": [ { "id": "sprout_wait", "verb": "lapse", "args": { "obj": "soak_cup", "days": 3 } } ] },
+  { "id": "uncover", "acts": [ { "id": "lift_dome", "verb": "lid", "args": { "obj": "tray", "open": true } } ] },
+  { "id": "grow", "acts": [ { "id": "grow_wait", "verb": "lapse", "args": { "days": 14 } } ] }
+ ],
+ "phases": [
+  { "key": "sprout", "steps": ["soak", "sprout"] },
+  { "key": "grow", "steps": ["uncover", "grow"] }
+ ]
+}

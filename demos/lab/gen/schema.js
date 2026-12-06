@@ -5,7 +5,7 @@
  *
  *   toSpec(json)                       the generated spec → runLab's spec
  *   check(spec, text, lib)             [{ level: 'error' | 'warn', where, msg }]
- *   inventions(spec)                   { substances, rules, substitutes }: what a spec declared or swapped
+ *   inventions(spec)                   { substances, recipes, rules, substitutes }: what a spec declared, prepped or swapped
  *   FIELDS, DENIED, POINT, TEXT        what the reference prints
  *
  * The generated shape differs from a hand-written spec in four ways, each a seam for stored labs:
@@ -24,7 +24,7 @@ export const FIELDS = {
   complete: 'optional { icon }: a Phosphor icon name (ph-flask) for the last toast',
   table: 'optional { rows, columns }: the data table shown beside the bench, filled by record acts as the procedure reaches them. rows: prop ids, in order (default: the order records name them). columns: [{ id, label, unit, from, calc, of, in }]. label: its words ("@table.key" reads text.table.key; default text.table.<id>); unit: "g", "cm", "%"; the unit of what fills it (a ruler reads cm, a balance g). A derived column has from: [a, b], two column ids, and calc: "percent" ((b - a) / a x 100), "difference" (b - a) or "ratio" (b / a): it is computed, never recorded. A setup column has of and in, and reads the bench, never recorded: what each row was given, the independent variable a graph puts on x. of: a substance or solute ("salt" or "nacl", "sucrose", "water"); unit: what it reads, "g", "mg", "M" or "mM" for a solute (dissolved and undissolved for g, dissolved per litre for M), "mL", "g" or "mg" for anything else. in: "row", the row\'s prop is the container (rows are cups); "holder", the container the row\'s prop was put in (rows are cores, each soaked in a cup), read while it sits there',
   graph: 'optional { kind, x, y, color, fit }: a graph under the data table, filled as the table is. kind: "scatter" (default), "line" or "bar". x, y: column ids, axis words and units from the columns (x the setup column, y the result: salt against percent change). color: optional column id that splits the points into series. fit: "linear" draws the least-squares line (scatter or line). Needs spec.table',
-  substances: 'optional [{ id, name, phase, color, density, pH, has, blend, tint }]: substances the list below lacks, declared for this lab, usable in contents and rules like a listed one. id: lowercase letters, digits and -, not a listed key. phase: "liquid", "solid" (pieces) or "powder" (scooped, in g; density is its bulk density). color: "#hex". density: g/mL. pH: optional. has: properties the reaction rules read (listed below). blend: liquids sharing one mix into a layer (default "aqueous"; give another, with its density, for a liquid that floats or sinks as its own layer). tint: how strongly a liquid colours its layer, 0 clear to 1 (0.5). Shown as student-defined: nothing checks it',
+  substances: 'optional [{ id, name, phase, color, density, pH, has, blend, tint } | { id, name, recipe }]: substances the list below lacks, declared for this lab, usable in contents and rules like a listed one. id: lowercase letters, digits and -, not a listed key. phase: "liquid", "solid" (pieces) or "powder" (scooped, in g; density is its bulk density). color: "#hex". density: g/mL. pH: optional. has: properties the reaction rules read (listed below). blend: liquids sharing one mix into a layer (default "aqueous"; give another, with its density, for a liquid that floats or sinks as its own layer). tint: how strongly a liquid colours its layer, 0 clear to 1 (0.5). Shown as student-defined: nothing checks it. A reagent made up before the lab (a buffer, a salt solution, a student\'s own mix) is declared by its recipe instead, and nothing else: recipe: [{ of, mL | g }], each a listed (or earlier declared) liquid in mL, or a powder that dissolves or a solute in g. Its density, colour, properties (has) and molarity follow from the ingredients, the powders as if dissolved in its water on the bench, up to their solubility (table salt about 36 g per 100 mL); pH is not derived. It starts in a container labelled with its name. A recipe of listed substances is checked by the library, so it is not student-defined; one holding a declared substance is',
   rules: 'optional [{ id, when, if, secs, makes, keeps, shows }]: reactions the rules below lack, declared for this lab, run like a listed rule in any container that meets them. when: [substance or property, ...], all present in one container. if: optional conditions (listed below). secs: real seconds it takes (60). makes: the substance the used inputs turn into, volume for volume, or { substance: share } to split them. keeps: when entries it does not use up (an enzyme, a catalyst). shows: effect presets (listed below). Shown as student-defined: nothing checks its science',
   substitutes: 'optional [{ asked, used, why }]: one for everything the request names that this lab does not model as asked: a tool, step or substance swapped for the nearest listed one, or left out. asked: the request\'s words ("apple corer", "peel the potato"). used: what the lab does instead, in words a student reads ("cork borer"); leave it out for something left out. why: optional, a few words. The page lists them, so the student sees what changed',
 };
@@ -36,7 +36,7 @@ const SETUP_UNITS = { solute: ['g', 'mg', 'M', 'mM'], other: ['mL', 'g', 'mg'] }
    and anything that needs code is a hand-built lab's. */
 export const DENIED = {
   spec: { levels: 'zoom levels need scene code', state: 'expressions need code', bind: 'expressions need code', frame: 'expressions need code', watch: 'the Watch camera is derived', controls: 'orbit limits are the library\'s', targets: 'clickable props are the ones text.objects names' },
-  step: { run: 'a clock number: a step plays its acts at their own seconds', clicks: 'a clock number: use times on a play act', clock: 'a clock number: a lapse act sizes the time-lapse', beat: 'the beat is the phase\'s index', captions: 'captions are text.steps.<id>.captions, keyed by act id', caption: 'captions are text.steps.<id>.captions, keyed by act id', targets: 'the student clicks the first act\'s prop (the bench timer for a step that only waits)' },
+  step: { run: 'a clock number: a step plays its acts at their own seconds', clicks: 'a clock number: use times on a play act', clock: 'a clock number: a lapse act sizes the time-lapse', beat: 'the beat is the phase\'s index', captions: 'captions are text.steps.<id>.captions, keyed by act id', caption: 'captions are text.steps.<id>.captions, keyed by act id', targets: 'the student clicks the first act\'s prop (the bench clock, a timer or calendar, for a step that only waits)' },
   act: { len: 'a clock number', start: 'a clock number', span: 'a clock number', delay: 'a clock number', lead: 'a clock number', trail: 'a clock number', dur: 'a clock number', durs: 'clock numbers', flow: 'a clock number', hold: 'a clock number', fade: 'a clock number', name: 'the act\'s id is its name', ease: 'motion curves are the library\'s' },
 };
 
@@ -343,11 +343,11 @@ export function check(spec, text, lib) {
     if (Object.keys(caps).length && !Object.keys(caps).some((k) => k.split('.')[0] === mine[0])) warn(`text.steps.${s.id}.captions`, `nothing captions the first act '${mine[0]}': a generated caption shows until the first one you wrote`);
     if (s.acts.some((a) => a.args && a.args.times) && !ts.hintMore) warn(`text.steps.${s.id}`, 'a step with times wants hintMore ({n}/{total})');
     // what a student clicks: the first act's prop that text.objects names (spec.js runLab), else,
-    // for a step that waits on the whole bench (a lapse with no obj), the bench timer
+    // for a step that waits on the whole bench (a lapse with no obj), the bench clock
     const subjects = s.acts.map((a) => a && a.args && (a.verb === 'transfer' ? a.args.from : a.verb === 'weigh' ? a.args.obj ?? a.args.from : a.args.obj)).filter(Boolean);
     const objs = isObj(T.objects) ? T.objects : {};
     const benchWait = s.acts.some((a) => a && a.verb === 'lapse' && !(isObj(a.args) && a.args.obj != null));
-    if (!subjects.some((id) => objs[id]) && !benchWait) err(`steps (${s.id})`, subjects.length ? `nothing to click: name its first act's prop '${subjects[0]}' in text.objects` : 'nothing to click: its acts name no prop; a step that only waits is a lapse with no obj (clicked on the bench timer)');
+    if (!subjects.some((id) => objs[id]) && !benchWait) err(`steps (${s.id})`, subjects.length ? `nothing to click: name its first act's prop '${subjects[0]}' in text.objects` : 'nothing to click: its acts name no prop; a step that only waits is a lapse with no obj (clicked on the bench clock)');
   });
 
   if (table != null && isObj(table) && Array.isArray(table.columns)) {
@@ -509,7 +509,8 @@ export function check(spec, text, lib) {
 /* ---------- declared substances, rules and substitutes ---------- */
 
 const SUB_ID = /^[a-z][a-z0-9-]*$/;
-const SUB_KEYS = ['id', 'name', 'phase', 'color', 'density', 'pH', 'has', 'blend', 'tint'];
+const SUB_KEYS = ['id', 'name', 'phase', 'color', 'density', 'pH', 'has', 'blend', 'tint', 'recipe'];
+const STATED = SUB_KEYS.filter((k) => !['id', 'name', 'recipe'].includes(k));   // what a recipe derives instead
 const RULE_KEYS = ['id', 'when', 'if', 'secs', 'makes', 'keeps', 'shows'];
 const SWAP_KEYS = ['asked', 'used', 'why'];
 const ROOM_C = 22;   // substances.js ROOM_C: a generated bench's temperature
@@ -531,6 +532,7 @@ function declarations(spec, lib, err, warn) {
     if (/^[a-z]+-\d*\.?\d+M$/.test(d.id)) return err(where, `'${d.id}' reads as a solution by molarity; give it another id`);
     if (subs[d.id]) return err(where, `id '${d.id}' is declared twice`);
     if (typeof d.name !== 'string' || !d.name) err(where, 'needs a name');
+    if (d.recipe != null) return recipe(d, where);
     if (!['liquid', 'solid', 'powder'].includes(d.phase)) err(`${where}.phase`, 'is "liquid", "solid" or "powder"');
     if (!/^#[0-9a-fA-F]{6}$/.test(d.color || '')) err(`${where}.color`, 'is "#rrggbb"');
     if (!(typeof d.density === 'number' && d.density > 0)) err(`${where}.density`, 'is g/mL, a positive number');
@@ -545,6 +547,31 @@ function declarations(spec, lib, err, warn) {
     }
     subs[d.id] = { name: d.name, phase: d.phase === 'liquid' ? 'liquid' : 'solid', ...(d.phase === 'powder' ? { powder: true, density: d.density } : {}), ...(Array.isArray(d.has) ? { has: d.has } : {}), declared: true };
   });
+  /* A recipe: library or earlier-declared liquids in mL, powders that dissolve (or solutes) in g.
+     substances.js mixed() derives the rest; the bench replay reports what is past solubility. */
+  function recipe(d, where) {
+    const stated = STATED.filter((k) => d[k] != null);
+    if (stated.length) err(where, `a recipe substance takes its ${stated.join(', ')} from its ingredients: give a recipe or stated properties, not both`);
+    if (!Array.isArray(d.recipe) || !d.recipe.length) return err(`${where}.recipe`, 'is [{ of, mL | g }, ...], at least one');
+    let liquid = false, declared = false;
+    d.recipe.forEach((r, j) => {
+      const at = `${where}.recipe[${j}]`;
+      if (!isObj(r)) return err(at, 'is { of, mL } for a liquid, { of, g } for a powder that dissolves');
+      for (const k of Object.keys(r)) if (!['of', 'mL', 'g'].includes(k)) err(at, `unknown field '${k}'; an ingredient has of, and mL or g`);
+      const sub = typeof r.of === 'string' ? substanceIn({ ...lib, substances: subs }, r.of) : null, solute = typeof r.of === 'string' && !sub && lib.solutes?.[r.of];
+      if (!sub && !solute) return err(`${at}.of`, `'${r.of}' is no substance or solute${typeof r.of === 'string' ? near(r.of, [...Object.keys(subs), ...Object.keys(lib.solutes || {})]) : ''}; declare it earlier in spec.substances`);
+      if (r.of === d.id) return err(`${at}.of`, 'a recipe cannot hold itself');
+      if (sub?.declared) declared = true;
+      const isLiquid = sub && sub.phase === 'liquid', dissolves = solute || sub?.dissolves;
+      const unit = isLiquid ? 'mL' : dissolves ? 'g' : null;
+      if (!unit) return err(`${at}.of`, `'${r.of}' is a ${sub.powder ? 'powder' : 'solid'} that does not dissolve: a recipe is a liquid of liquids and powders that dissolve`);
+      if (r[unit === 'mL' ? 'g' : 'mL'] != null) err(at, `'${r.of}' is measured in ${unit}`);
+      if (!(typeof r[unit] === 'number' && r[unit] > 0)) err(`${at}.${unit}`, `is how much ${r.of} goes in, in ${unit}: a positive number`);
+      if (isLiquid) liquid = true;
+    });
+    if (!liquid) err(`${where}.recipe`, 'needs a liquid to make it of (water)');
+    subs[d.id] = { name: d.name, phase: 'liquid', recipe: d.recipe, ...(declared ? { declared: true } : {}) };
+  }
   const out = { ...lib, substances: subs };
   const declaredProps = new Set(Object.values(subs).flatMap((s) => s.has || []));
   const isProp = (w) => !!props[w] || declaredProps.has(w);
@@ -605,7 +632,15 @@ function declarations(spec, lib, err, warn) {
 export function inventions(spec) {
   const ids = (xs) => (Array.isArray(xs) ? xs.filter(isObj).map((x) => x.id).filter(Boolean) : []);
   const swaps = Array.isArray(spec && spec.substitutes) ? spec.substitutes.filter((x) => isObj(x) && typeof x.asked === 'string' && x.asked) : [];
-  return { substances: ids(spec && spec.substances), rules: ids(spec && spec.rules), substitutes: swaps.map(({ asked, used, why }) => ({ asked, ...(used ? { used } : {}), ...(why ? { why } : {}) })) };
+  /* student-defined: stated properties, or a recipe holding something student-defined; a recipe of
+     library substances is the library's claim, logged as a recipe for the builder to show */
+  const own = new Set(), recipes = [];
+  for (const d of (Array.isArray(spec && spec.substances) ? spec.substances : []).filter((x) => isObj(x) && x.id)) {
+    if (!Array.isArray(d.recipe)) { own.add(d.id); continue; }
+    recipes.push({ id: d.id, name: d.name, recipe: d.recipe });
+    if (d.recipe.some((r) => isObj(r) && own.has(r.of))) own.add(d.id);
+  }
+  return { substances: [...own], recipes, rules: ids(spec && spec.rules), substitutes: swaps.map(({ asked, used, why }) => ({ asked, ...(used ? { used } : {}), ...(why ? { why } : {}) })) };
 }
 
 /* Names that say water, and the words a vessel's name is made of besides what it holds. */

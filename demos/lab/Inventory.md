@@ -257,7 +257,7 @@ Properties are the quantities rules read. Their gaps matter more than the substa
 
 | Property | Exists | Core labs | Launch | Family labs | Notes |
 |---|---|---|---|---|---|
-| days clock (time-lapse beyond minutes) | no | 24 | 5 | 44 | a clock beyond minutes with time-of-day light; `lapse` has real seconds only. The widest gap after concentration |
+| days clock (time-lapse beyond minutes) | partly | 24 | 5 | 44 | `lapse` takes `days`; a tear-off day calendar (1 to 5 days) or a month calendar shows the lab's date (`days.js`). No time-of-day light yet, and nothing grows by the day: that is the growth rule's |
 | living cells (organism, count N, viability, doubling time) | no | 20 | 7 | 28 | organism, count N (integer), viability, doubling time. Today only DNA and chloroplast tags stand in |
 | concentration (carried through every pour and transfer) | partly | 19 | 7 | 27 | only `sucrose-xM`, `glucose-xM`, `nacl-xM` as parsed names, and DNA in ug. Needs any solute, carried through every pour and transfer, so dilution, standard curves and dose series work |
 | temperature (per container and tool, over time) | no | 14 | 7 | 24 | only `ROOM_C` for water potential; no per-container temperature |

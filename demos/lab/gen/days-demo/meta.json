@@ -1,0 +1,10 @@
+{
+ "request": null,
+ "from": null,
+ "model": "hand",
+ "ms": 0,
+ "usage": null,
+ "retried": false,
+ "problems": [],
+ "note": "written by hand: a regression fixture for the days clock, a 3-day lapse (tear-off calendar) and a 14-day lapse (month calendar)"
+}

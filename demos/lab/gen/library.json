@@ -7563,6 +7563,76 @@
     "shield",
     "d"
    ]
+  },
+  "calendarDay": {
+   "name": "Tear-off day calendar",
+   "caps": [
+    "clips",
+    "dates"
+   ],
+   "anchors": [
+    "face"
+   ],
+   "clips": {
+    "tear": {
+     "stages": [
+      "tear"
+     ]
+    }
+   },
+   "container": false,
+   "capacity": null,
+   "box": [
+    -5.15,
+    0.01,
+    -4.63,
+    5.15,
+    11.92,
+    2.1
+   ],
+   "state": [
+    "start",
+    "days"
+   ],
+   "opts": [
+    "start",
+    "color"
+   ]
+  },
+  "calendarMonth": {
+   "name": "Month desk calendar",
+   "caps": [
+    "clips",
+    "dates"
+   ],
+   "anchors": [
+    "face"
+   ],
+   "clips": {
+    "tear": {
+     "stages": [
+      "tear"
+     ]
+    }
+   },
+   "container": false,
+   "capacity": null,
+   "box": [
+    -10.5,
+    0.03,
+    -5,
+    10.5,
+    16.2,
+    5.14
+   ],
+   "state": [
+    "start",
+    "days"
+   ],
+   "opts": [
+    "start",
+    "color"
+   ]
   }
  },
  "verbs": {
@@ -7874,7 +7944,8 @@
    },
    "opts": {
     "with": "an earlier act's id: runs alongside it (keep mixing while the minute passes)",
-    "secs": "real seconds of the procedure (a 30 minute soak is 1800), when the protocol sets the time rather than the rule"
+    "secs": "real seconds of the procedure (a 30 minute soak is 1800), when the protocol sets the time rather than the rule",
+    "days": "the same in days, for a wait of days (seeds germinating for 3 days is 3)"
    },
    "stages": [
     "lapse"
