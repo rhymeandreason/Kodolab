@@ -11,7 +11,7 @@
  * picker. To get the colour you picked, pass toLinear('#9fcfae').
  *
  * Transparent things draw in renderOrder: liquid 1, stream 2, glass/plastic 3,
- * rims 4, printed labels 5-6. Glass after liquid, or the liquid disappears.
+ * rims 4, ink on glass 5-6 (paper labels draw opaque). Glass after liquid, or the liquid disappears.
  */
 import * as THREE from 'three';
 import { OUTPUT_CHUNK } from './core/three-compat.js';

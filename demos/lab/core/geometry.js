@@ -39,6 +39,14 @@ export function rbox(w, h, d, r = 0.3) {
   return g;
 }
 
+/** Fraction of the canvas's pixels that are near-opaque. */
+function opaqueShare(g, w, h) {
+  const d = g.getImageData(0, 0, w, h).data;
+  let n = 0;
+  for (let i = 3; i < d.length; i += 4) if (d[i] > 230) n++;
+  return n / (w * h);
+}
+
 /** A printed label wrapped on a (possibly tapered) cylinder, centred at angle `center` (0 = +z).
  *  Leave h out and the canvas takes the printed area's own aspect, so text is not stretched. */
 export function wrapLabel({ rTop, rBot, y0, y1, arc, center = 0, w = 512, h, draw, order = 5 }) {
@@ -46,8 +54,12 @@ export function wrapLabel({ rTop, rBot, y0, y1, arc, center = 0, w = 512, h, dra
   const c = makeCanvas(w, h); const g = c.getContext('2d');
   draw(g, w, h);
   const geo = new THREE.CylinderGeometry(rTop, rBot, y1 - y0, 48, 1, true, center - arc / 2, arc);
+  // A paper label goes in the opaque pass, cut out by alphaTest, so it writes depth and glass in
+  // front of it still draws over it. Ink on clear glass (graduations) stays transparent.
+  const paper = opaqueShare(g, w, h) > 0.5;
   const mat = new THREE.MeshStandardMaterial({
-    map: canvasTex(c), transparent: true, roughness: 0.7, polygonOffset: true, polygonOffsetFactor: -2,
+    map: canvasTex(c), roughness: 0.7, polygonOffset: true, polygonOffsetFactor: -2,
+    ...(paper ? { alphaTest: 0.5 } : { transparent: true }),
   });
   const m = mesh(geo, mat, { cast: false });
   m.position.y = (y0 + y1) / 2;
