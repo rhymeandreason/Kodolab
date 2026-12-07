@@ -1123,7 +1123,8 @@ ok(Object.keys(B.BEHAVIOURS).every((k) => typeof B[k] === 'function'), 'every de
     bad((s) => { delete actOf(s, 'drip').args.n; }, /drops needs n/, 'drops with no count or volume');
     bad((s) => { s.steps.splice(3, 1); s.phases[2].steps = ['mixIt']; }, /invert needs 't1' closed/, 'an invert of an open tube');
     bad((s) => { actOf(s, 'invert').args.how = 'stir'; }, /is shake, invert, swirl, flick/, 'a mix that is not one of the four');
-    bad((s) => { s.props.find((d) => d.id === 'stp').opts = { number: 6 }; }, /stopper #6 does not fit 't1' \(a 23 mm neck\): give it opts \{ number: 4 \}/, 'a #6 stopper in a test tube, pointed at the #4');
+    bad((s) => { s.props.find((d) => d.id === 'stp').opts = { number: 6 }; }, /stopper #6 fits no stock test tube \(14, 16, 18, 22 mm necks\): give it opts \{ number: 2 \}/, 'a #6 stopper, which no stock tube takes, pointed at one that does');
+    bad((s) => { s.props.find((d) => d.id === 't1').opts = { od: 25 }; s.props.find((d) => d.id === 'stp').opts = { number: 6 }; }, /stopper #6 does not fit 't1' \(a \d+ mm neck\): give it opts \{ number: 4 \}/, 'a #6 stopper in a sized tube, pointed at the #4');
     bad((s) => { actOf(s, 'plug').args.off = true; }, /fit off: 't1' has no stopper on it/, 'taking off a stopper that is not there');
     bad((s) => { s.steps.push(s.steps.splice(1, 1)[0]); s.phases[1].steps = ['dropBuf']; s.phases[2].steps.push('addBuf'); }, /'t1' is closed \(stopper\) then: fit it off first/, 'a pipette into a stoppered tube');
     bad((s, t) => { s.props.push({ id: 'mt', prop: 'microtube' }); actOf(s, 'plug').args.into = 'mt'; }, /has its own cap/, 'a stopper into a capped microtube');
@@ -1138,6 +1139,12 @@ ok(Object.keys(B.BEHAVIOURS).every((k) => typeof B[k] === 'function'), 'every de
     t2.spec.steps[4].acts = [{ id: 'lyse', verb: 'lapse', args: { obj: 't1', secs: 60 } }];
     t2.text.steps.mixIt.captions = { lyse: 'Wait.' };
     ok(says(run(t2.spec, t2.text), 'warn', /lysis runs in 't1'.*which nothing mixes/), 'hands: lysis where no mix act works the tube warns');
+  }
+  {   // schema.js restates the stock tubes' mouths (it imports nothing)
+    const g = src('./props/glassware.js'), walls = Object.fromEntries([...g.match(/TUBE_SIZES = \{([\s\S]*?)\n\};/)[1].matchAll(/(\d+): \{[^}]*wall: ([\d.]+)/g)].map((m) => [m[1], +m[2]]));
+    const ods = [...new Set([...g.match(/STOCK_TUBES = \[(.*)\];/)[1].matchAll(/\[(\d+),/g)].map((m) => +m[1]))];
+    const { STOCK_MOUTHS } = await import(modURL('./gen/schema.js'));
+    ok(ods.map((od) => Math.round((od / 20 - walls[od]) * 100) / 100).join() === STOCK_MOUTHS.join(), `hands: schema.js STOCK_MOUTHS are glassware.js's stock tube mouths (${ods})`);
   }
   ok(MIX_HOW.join() === [...src('./verbs.js').match(/const MIX = \{([^}]*\}){4}/)[0].matchAll(/(\w+): \{ stroke/g)].map((m) => m[1]).join(), 'hands: schema.js MIX_HOW is verbs.js MIX\'s keys');
 }

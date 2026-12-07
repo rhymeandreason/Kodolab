@@ -2445,6 +2445,8 @@
    "anchors": [
     "top",
     "floor",
+    "slot0",
+    "slot1",
     "bottom",
     "screen"
    ],

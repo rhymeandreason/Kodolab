@@ -302,8 +302,8 @@ function perfTex(w, d) {
 /** Digital water bath, 15 × 14 cm with its console, 5.5 cm to the rim: a stainless tank with a
  *  rolled rim set in a painted housing, a perforated false bottom (top at y 0.75), a foam float
  *  rack, a stainless gable lid hinged at the back, and a sloped console (screen, keys, HEAT LED).
- *  setpoint (°C, default room temperature) and label (the mode the active panel shows, none by
- *  default): a bath as it stands until a lab sets them.
+ *  setpoint (°C, default room temperature) and label (the mode the active panel shows; none: HEATING,
+ *  AT TEMP or COOLING, from the temperature and setpoint): a bath as it stands until a lab sets them.
  *  setActive(on, blink)  runs the panel: the label shows, the HEAT LED lights (off on blink frames)
  *  setTemp(°C)           the actual temperature shown (default: the setpoint, a preheated bath);
  *                        steam rises past ~60 °C, the water boils near 100; setSetpoint(°C) the SET line
@@ -313,8 +313,9 @@ function perfTex(w, d) {
  *  capacity              mL the tank holds to the rim
  *  update(time)          ripples the water, rocks the float, drifts caustics and steam; without
  *                        calls it runs on its own clock
- *  slots[i]              tube holes in the float (local); anchors top, floor (the float's top, or the
- *                        false bottom with float: false, where a beaker stands submerged), screen */
+ *  slots[i]              where a tube in a float hole stands (local); anchors top, floor (slot 0's, or the
+ *                        false bottom with float: false, where a beaker stands submerged), slot0 and
+ *                        slot1 (the holes' rims: a tube moved to one stands at slots[i]), screen */
 export function makeWaterBath(mat, { setpoint = '25.0', label = '', color = toLinear('#4fb6cf'), floatColor = toLinear('#fecdd3'), float = true, lid = true, open = 1, on = true } = {}) {
   const g = new THREE.Group(), W = 15, D = 10.4, H = 5.5, FOOT = 0.45, TW = 12.4, TD = 8.4, TR = 0.9, FL = 0.5, WY = 4.75;
   const add = (geo, m, x, y, z, o) => { const b = mesh(geo, m, o); b.position.set(x, y, z); g.add(b); return b; };
@@ -359,6 +360,7 @@ export function makeWaterBath(mat, { setpoint = '25.0', label = '', color = toLi
   const base = Float32Array.from(sp.array);
 
   // foam float rack: two tube holes at the slots, small ones around them
+  const SLOT = PB + 0.5;   // a tube's base in a float hole: through the foam, just off the false bottom, its lower end under water
   const FZ = -0.3, flt = new THREE.Group(); flt.position.set(0, WY, FZ); g.add(flt);
   if (float) {
     const fs = roundedRectShape(11, 3.6, 0.5), hole = (x, z, r) => { const h = new THREE.Path(); h.absarc(x, z, r, 0, Math.PI * 2, true); fs.holes.push(h); };
@@ -409,12 +411,13 @@ export function makeWaterBath(mat, { setpoint = '25.0', label = '', color = toLi
   const spT = parseFloat(setpoint);
   let spText = Number.isFinite(spT) ? spT.toFixed(1) : String(setpoint);
   let last = '', extT = -1e9, ownT = 0;
+  const mode = (t, sp) => (!Number.isFinite(sp) || Math.abs(t - sp) <= 0.5 ? 'AT TEMP' : t < sp ? 'HEATING' : 'COOLING');
   const api = {
     group: g, surface: surf, float: flt, lidPivot: pivot, active: false, temp: Number.isFinite(spT) ? spT : 25, open: 1,
     capacity: (TW * TD - (4 - Math.PI) * TR * TR) * (H - FL),
     radius: TD / 2,   // the tank's half-depth, as round: what stands in it lands inside the walls
-    slots: [V3(-2.3, 0.74 * 6.5 + 0.2, FZ), V3(2.3, 0.74 * 6.5 + 0.2, FZ)],
-    anchors: { top: V3(0, H, 0), floor: float ? V3(0, 0.74 * 6.5 + 0.2, FZ) : V3(0, PB, 0), bottom: V3(0, PB, 0), screen: face.at(scr.mesh.position.clone().setZ(0.3)) },
+    slots: [V3(-2.3, SLOT, FZ), V3(2.3, SLOT, FZ)],
+    anchors: { top: V3(0, H, 0), floor: float ? V3(-2.3, SLOT, FZ) : V3(0, PB, 0), ...(float ? { slot0: V3(-2.3, WY + 0.3, FZ), slot1: V3(2.3, WY + 0.3, FZ) } : {}), bottom: V3(0, PB, 0), screen: face.at(scr.mesh.position.clone().setZ(0.3)) },
     setOpen(k) { this.open = clamp(k); pivot.rotation.x = -1.92 * this.open; return this; },
     setTemp(t) { this.temp = t; last = ''; return this.setActive(this.active, this._blink); },
     setSetpoint(t) { const s = Number(t).toFixed(1); if (s === spText) return this; spText = s; last = ''; return this.setActive(this.active, this._blink); },
@@ -430,7 +433,7 @@ export function makeWaterBath(mat, { setpoint = '25.0', label = '', color = toLi
       x.textAlign = 'left'; x.font = `600 44px ${FONT}`; x.fillText('°C', 432, 98);
       x.fillStyle = '#5eead4'; x.font = `700 26px ${FONT}`; x.fillText('SET', 432, 150);
       x.font = `700 36px ${MONO}`; x.fillText(spText, 432, 190);
-      x.fillStyle = active ? '#fb923c' : '#475569'; x.font = `700 30px ${FONT}`; x.fillText(active ? label : 'READY', 26, 262);
+      x.fillStyle = active ? '#fb923c' : '#475569'; x.font = `700 30px ${FONT}`; x.fillText(active ? label || mode(this.temp, parseFloat(spText)) : 'READY', 26, 262);
       x.fillStyle = '#64748b'; x.font = `700 22px ${FONT}`; x.fillText('WATER', 26, 40);
       scr.tex.needsUpdate = true;
       heatLed.set(active && !blink ? 1 : 0, g);

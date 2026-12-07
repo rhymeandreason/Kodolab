@@ -193,12 +193,16 @@ const tubeInner = (r, wall, h) => {
   return inner;
 };
 /** The tubes a lab with no size reaches for, smallest first: 16 x 150 is the class test tube. */
-const STOCK_TUBES = [[16, 150], [18, 150], [20, 150], [25, 150], [25, 200]];
+export const STOCK_TUBES = [[16, 150], [18, 150], [20, 150], [25, 150], [25, 200]];
+/** Inner radius (cm) of an od mm tube's mouth. */
+export const tubeMouth = (od) => od / 20 - TUBE_SIZES[od].wall;
 /** { od, len } of the smallest stock tube that holds mL at most `fill` full, leaving room for
- *  foam or a sample; the largest if none does. */
-export function tubeFor(mL = 0, fill = 0.7) {
+ *  foam or a sample, among those whose mouth fits(inner radius) (a stopper's seat); the largest
+ *  of those if none holds it, and the largest of all if none fits. */
+export function tubeFor(mL = 0, fill = 0.7, fits = () => true) {
   const cap = ([od, len]) => wallML(tubeInner(od / 20, TUBE_SIZES[od].wall, len / 10));
-  const [od, len] = STOCK_TUBES.find((s) => cap(s) * fill >= mL) || STOCK_TUBES[STOCK_TUBES.length - 1];
+  const ok = STOCK_TUBES.filter(([od]) => fits(tubeMouth(od)));
+  const [od, len] = ok.find((s) => cap(s) * fill >= mL) || ok[ok.length - 1] || STOCK_TUBES[STOCK_TUBES.length - 1];
   return { od, len };
 }
 

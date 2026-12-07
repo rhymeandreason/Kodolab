@@ -274,7 +274,7 @@
 import * as THREE from 'three';
 import * as LAB from './lab.js';
 import { PROPS as CATALOG } from './props/catalog.js';
-import { tubeFor } from './props/glassware.js';
+import { tubeFor, tubeMouth } from './props/glassware.js';
 import { levelFromScene } from './scene-level.js';
 import { substance, liquidML, layerColor, scoopOf, declare, grams, amountOf } from './substances.js';
 import { alignPose, fillTable, round, lapseSecs, timerReading, derivedDp, holderAt, amountDp } from './measure.js';
@@ -306,6 +306,8 @@ const ROLES = { weigh: ['from', 'into'], pour: ['obj', 'into'], move: ['obj', 't
   fit: ['obj', 'into'],
   label: ['obj', 'on'],
 };
+/** Where a tube stands in a rack's hole or a float's slot named by anchor (holeN, slotN: the anchor is the rim), local; null for any other anchor. */
+const holeAt = (host, anchor) => { const m = /^(?:hole|slot)(\d+)$/.exec(anchor || ''), v = m && (host.holes || host.slots)?.[+m[1]]; return v?.isVector3 ? v : null; };
 const HAND = ['pipette', 'drops', 'mix', 'fit', 'label'];   // verbs HANDS checks and sets up against the bench at their start
 const ON_TWO = ['release', 'bore', 'cut', 'scoop', ...HAND];   // verbs built on the whole bench as the acts before them leave it at their start
 const PROP_OPTS = ['core', 'from', 'tips', 'bin'];   // option keys that name a prop
@@ -326,6 +328,22 @@ export const VOCAB = { verbs: [...Object.keys(VERBS), 'weigh'], defaults: { pour
 /** What a prop is to a weigh act (lab/ledger.js withWeighing), by its catalog maker. */
 const WEIGHING = { Scoop: 'scoop', WeighBoat: 'boat', Balance: 'balance' };
 const weighKind = (d) => WEIGHING[(CATALOG.find((p) => p.key === d.prop)?.call.match(/^make(\w+)\(/) || [])[1]] || null;
+/** A generated bench's micropipette placed nowhere hangs on a stand of its own, as a lab keeps
+ *  one: it stands on its tip point, so on the bench without a tip it would float. */
+function withStands(spec) {
+  if (!spec.layout) return spec;
+  const loose = spec.props.filter((d) => d.prop === 'micropipette' && d.at == null && d.seat == null && d.in == null);
+  if (!loose.length) return spec;
+  const ids = new Set(spec.props.map((d) => d.id)), props = [];
+  for (const d of spec.props) {
+    if (!loose.includes(d)) { props.push(d); continue; }
+    let id = `${d.id}Stand`;
+    while (ids.has(id)) id = '_' + id;
+    ids.add(id);
+    props.push({ id, prop: 'pipettestand' }, { ...d, seat: `${id}.hang` });
+  }
+  return { ...spec, props };
+}
 
 /* ---------- values ---------- */
 
@@ -440,6 +458,8 @@ const LABEL_MAX = 12;   // characters a marker writes on a tube's tape
 
 /** Build the bench a spec describes under root. pose(t) whenever t changes; tick(t, time) every
  *  frame (it poses first if t moved). */
+/** A stopper number n's seat: whether a mouth of inner radius r (cm) takes it. */
+const seats = (n) => (r) => !!LAB.STOPPER_SIZES[n] && LAB.STOPPER_SIZES[n][1] / 20 < r && r < LAB.STOPPER_SIZES[n][0] / 20;
 /** A generated bench sizes a tube it was not given a size for by its liquid (tubeFor); what the
  *  rules then make in it (foam) is only known once the bench is built. Built once, and again with
  *  the stock tube that holds liquid and foam if any such tube would overflow. */
@@ -451,7 +471,8 @@ export function buildBench(spec, mat, root, local = {}) {
   for (const d of spec.props) {
     if (d.prop !== 'tube' || ['od', 'r', 'h'].some((k) => d.opts?.[k] != null)) continue;
     const p = B.props[d.id], need = liquidML(C[d.id] || {}) + (S[d.id]?.froth || 0);
-    if (p?.capacity && need > p.capacity * 0.95) grow[d.id] = tubeFor(need, 0.9);
+    const fit = spec.steps.flatMap((s) => s.acts || []).map((a) => (a.args ? { ...a, ...a.args } : a)).find((a) => a.verb === 'fit' && !a.off && a.into === d.id && B.props[a.obj]?.number != null);   // keep the neck its stopper seats
+    if (p?.capacity && need > p.capacity * 0.95) grow[d.id] = tubeFor(need, 0.9, fit ? seats(B.props[fit.obj].number) : undefined);
   }
   if (!Object.keys(grow).length) return B;
   for (const o of [...root.children]) if (!before.has(o)) { root.remove(o); disposeTree(o); }
@@ -459,7 +480,7 @@ export function buildBench(spec, mat, root, local = {}) {
 }
 
 function bench(spec, mat, root, local = {}) {
-  spec = withWeighing(withClocks(spec), weighKind);
+  spec = withStands(withWeighing(withClocks(spec), weighKind));
   declare(spec.substances);   // a generated spec's own substances, before anything holds them
   const props = {};
   const objOf = (id) => { const p = props[id]; if (!p) throw new Error(`spec: no prop '${id}'`); return p; };
@@ -551,8 +572,28 @@ function bench(spec, mat, root, local = {}) {
   };
   const holdsOwn = (p) => isBox(p) && Object.values(p.state.contents).some((v) => v > 0);
   /* A generated lab's test tube with no size is the smallest stock tube (glassware.js tubeFor) for
-     the most liquid it could hold: what it starts with plus every measured pour and transfer in. */
-  const inflow = (id) => spec.steps.flatMap((s) => s.acts || []).reduce((v, a) => v + ((a.verb === 'pour' || a.verb === 'transfer') && idOf(a.into) === id && typeof a.mL === 'number' ? a.mL : 0), 0);
+     the most liquid it could hold: what it starts with plus every measured pour, transfer, pipette
+     and drops in; one a numbered stopper is fit into, the smallest whose neck that stopper seats.
+     A stopper with no number fit into such a tube takes the middle size its neck seats. */
+  const flat = spec.steps.flatMap((s) => s.acts || []).map((a) => (a.args ? { ...a, ...a.args } : a));
+  const inflow = (id) => flat.reduce((v, a) => {
+    if (idOf(a.into) !== id) return v;
+    if (a.verb === 'pour' || a.verb === 'transfer') return v + (typeof a.mL === 'number' ? a.mL : 0);
+    if (a.verb === 'pipette') return v + (typeof a.uL === 'number' ? a.uL / 1000 : typeof a.mL === 'number' ? a.mL : 0);
+    if (a.verb === 'drops') return v + (dropsOf({ n: a.n, mL: a.mL }).mL || 0);
+    return v;
+  }, 0);
+  const tubeOpts = (d) => resolveOpts(d.opts || {});
+  const autoTube = (d) => d?.prop === 'tube' && !local.tube && ['od', 'r', 'h'].every((k) => tubeOpts(d)[k] == null);
+  const fits = flat.filter((a) => a.verb === 'fit' && !a.off).map((a) => ({ stopper: spec.props.find((q) => q.id === idOf(a.obj)), tube: spec.props.find((q) => q.id === idOf(a.into)) })).filter((f) => f.stopper?.prop === 'stopper' && f.tube);
+  const neckFor = (tubeId) => { const n = fits.find((f) => f.tube.id === tubeId)?.stopper; const k = n && resolveOpts(n.opts || {}).number; return k != null ? seats(k) : undefined; };
+  const sizeOf = (d, need = liquidML(d.contents || {}) + inflow(d.id), fill = 0.7) => tubeFor(need, fill, neckFor(d.id));
+  const stopperFor = (d) => {
+    const f = fits.find((x) => x.stopper.id === d.id);
+    if (!f || !autoTube(f.tube)) return null;
+    const r = tubeMouth(sizeOf(f.tube).od), ns = Object.keys(LAB.STOPPER_SIZES).filter((n) => seats(n)(r));
+    return ns.length ? +ns[Math.floor((ns.length - 1) / 2)] : null;
+  };
   const inBath = (id) => [...spec.props.filter((q) => idOf(q.at) === id).map((q) => q.id),
     ...spec.steps.flatMap((st) => st.acts || []).filter((a) => ['to', 'at', 'into'].some((k) => idOf(a[k] ?? a.args?.[k]) === id)).map((a) => idOf(a.obj ?? a.args?.obj))].filter(Boolean);
   for (const d of spec.props) {
@@ -560,9 +601,10 @@ function bench(spec, mat, root, local = {}) {
     const opts = resolveOpts(d.opts || {});
     /* a water bath's foam float holds tubes: anything else set in the bath stands on its false bottom, floatless */
     if (spec.layout && d.prop === 'waterbath' && opts.float == null && inBath(d.id).some((id) => !/tube/i.test(spec.props.find((q) => q.id === id)?.prop || ''))) opts.float = false;
-    if (spec.layout && d.prop === 'tube' && !local.tube && ['od', 'r', 'h'].every((k) => opts[k] == null)) Object.assign(opts, tubeFor(liquidML(d.contents || {}) + inflow(d.id)));
+    if (spec.layout && autoTube(d)) Object.assign(opts, sizeOf(d));
+    if (spec.layout && d.prop === 'stopper' && opts.number == null) { const n = stopperFor(d); if (n != null) opts.number = n; }
     const own = opts.label != null || (spec.layout && ['title', 'line', 'sub'].some((k) => opts[k] != null));
-    if (!own) { const l = labelFor(d); if (l !== undefined) opts.label = l; }
+    if (!own && d.prop !== 'waterbath') { const l = labelFor(d); if (l !== undefined) opts.label = l; }   // a water bath's label is its panel's mode, not a name
     let p = local[d.prop] ? make(mat, { root, props, point, opts }) : make(mat, opts);
     /* nothing to call it but a prop its maker filled (a salt jar): its maker's words name what it
        holds, so it is built again with them */
@@ -585,8 +627,10 @@ function bench(spec, mat, root, local = {}) {
       const [id, anchor] = d.seat.split('.');
       const host = objOf(id);
       root.updateMatrixWorld(true);
-      g.position.copy(space(host).localToWorld(host.anchors[anchor].clone()));
+      const spot = host.rest && anchor === 'hang' ? host.rest(p) : holeAt(host, anchor) || host.anchors[anchor];   // a pipette stand's hang is the hook's point; rest(pip) its origin
+      g.position.copy(space(host).localToWorld(spot.clone()));
       space(host).getWorldQuaternion(g.quaternion);
+      if (host.ry) g.rotateY(host.ry);
     } else if (d.at && g) {
       g.position.copy(d.in ? vec(d.at) : point(d.at));
     }
@@ -985,13 +1029,13 @@ function bench(spec, mat, root, local = {}) {
     if (!self || ref == null || ref.isVector3 || ref.live || ref.rest != null || ref.level != null) return null;
     const named = typeof ref === 'string' || typeof ref?.at === 'string' ? hostOf(ref) : null;
     const anchor = (typeof ref === 'string' ? ref : typeof ref.at === 'string' ? ref.at : '').split('.')[1];
-    /* a rack's hole: stood upright in it, on the tier the rack's holes[] says, the rack its holder */
-    const hole = /^hole(\d+)$/.exec(anchor || ''), rack = hole && props[idOf(typeof ref === 'string' ? ref : ref.at)];
-    if (rack && rack.holes?.[+hole[1]]) {
+    /* a rack's hole or a float's slot: stood upright in it (holeAt), the rack its holder */
+    const rack = props[idOf(typeof ref === 'string' ? ref : ref.at)], standAt = rack && holeAt(rack, anchor);
+    if (standAt) {
       const frame = space(rack);
       frame.updateWorldMatrix(true, false);
       const box = sampleBox(self, t0, then);
-      const pos = frame.localToWorld(rack.holes[+hole[1]].clone()).add(new THREE.Vector3(0, -box.min.y, 0));
+      const pos = frame.localToWorld(standAt.clone()).add(new THREE.Vector3(0, -box.min.y, 0));
       return { host: rack, frame, rect: null, rim: frame.localToWorld(rack.anchors[anchor].clone()).y, size: box.getSize(new THREE.Vector3()), pose: { pos, quat: frame.getWorldQuaternion(new THREE.Quaternion()) } };
     }
     let host = null, want = null;
@@ -1030,6 +1074,15 @@ function bench(spec, mat, root, local = {}) {
     if (turn) quat.multiply(turn);
     return { host, frame, rect: L.rect, rim, size: box.getSize(new THREE.Vector3()), pose: { pos: frame.localToWorld(new THREE.Vector3(...L.pos)), quat } };
   }
+  /** The bench as the acts built so far leave it at t0. */
+  const poseBench = (t0) => {
+    for (const list of [...chains.values()].sort((x, y) => x.some((r) => r.late) - y.some((r) => r.late))) {
+      let i = -1;
+      while (i < list.length - 1 && t0 >= list[i + 1].t0) i++;
+      for (let k = list.length - 1; k > i; k--) list[k].v.pose(0);
+      for (let k = 0; k <= i; k++) list[k].v.pose(k < i ? 1 : list[k].u(t0));
+    }
+  };
   const restsIn = (q, t0) => { const l = landings.filter((x) => x.q === q && x.t1 <= t0 + 1e-9).pop(); return l && !(l.until != null && l.until <= t0) ? l : null; };
   /* The hand verbs (pipette, drops, mix, fit, label): each checked against the bench as its start
      leaves it (what a container holds, whether it is stoppered or shut), its options worked out from
@@ -1303,8 +1356,8 @@ function bench(spec, mat, root, local = {}) {
         const [id, anchor] = rest.to.split('.'), host = objOf(id);
         pos[1] = space(host);
         if (anchor) opts.at = host.anchors[anchor];
-        const hole = spec.layout && /^hole(\d+)$/.exec(anchor || '');
-        if (hole && host.holes?.[+hole[1]]) opts.at = host.holes[+hole[1]];   // in the hole, on the tier the rack's holes[] says
+        const at = spec.layout && holeAt(host, anchor);
+        if (at) opts.at = at;   // in the hole, on the tier the rack's holes[] says
       }
       /* A tool put into a vessel (stir, dip) goes in below its liquid whichever anchor names it (a
          model writes "beaker.mouth" as it would for a pour), a stir circles inside the walls, and a
@@ -1431,6 +1484,7 @@ function bench(spec, mat, root, local = {}) {
         const tg = pos[1], site = !rest.at && tg.sites?.length ? tg.sites[Math.min((tg._bores || 0) + 1, tg.sites.length) - 1] : null;
         return lander.clips.bore.at(1, st, { length: rest.depth ?? site?.depth ?? 4, diameter: 2 * (pos[0].ri ?? 0.4) });
       } : null;
+      if (lander && rest.to != null) poseBench(t0);   // its host where the acts before it left it (a beaker moved into a bath)
       const landed = lander ? landing(lander, rest.to, t0, cored) : null;
       if (lander) leave(lander, t0);
       if (landed) {
@@ -1466,14 +1520,7 @@ function bench(spec, mat, root, local = {}) {
       const measuring = measure(verb, rest, pos, opts, t0);
       if (verb === 'release') opts.into = rest.onto ? objOf(rest.onto).group : root;
       if (verb === 'bore') { const h = landed ? landed.host : hostOf(rest.to); opts.onto = h ? h.group : root; }   // what the core is pushed out onto
-      if (ON_TWO.includes(verb)) {   // the bench as the acts before it leave it at t0
-        for (const list of [...chains.values()].sort((x, y) => x.some((r) => r.late) - y.some((r) => r.late))) {
-          let i = -1;
-          while (i < list.length - 1 && t0 >= list[i + 1].t0) i++;
-          for (let k = list.length - 1; k > i; k--) list[k].v.pose(0);
-          for (let k = 0; k <= i; k++) list[k].v.pose(k < i ? 1 : list[k].u(t0));
-        }
-      }
+      if (ON_TWO.includes(verb)) poseBench(t0);
       const hand = HANDS[verb] ? HANDS[verb](rest, pos, opts, t0) : null;
       let v = VERBS[verb_ || verb](...pos, opts);
       let parent = null;   // the group a move or release leaves the prop in
@@ -2063,7 +2110,7 @@ function dataPanel(table, spec) {
 
 /** Mount a whole lab from its spec: stage, bench, steps, Watch camera, zoom levels, intro. */
 export function runLab(spec, { local = {}, captions = new URLSearchParams(location.search).get('captions') } = {}) {
-  spec = withWeighing(withClocks(spec), weighKind);
+  spec = withStands(withWeighing(withClocks(spec), weighKind));
   const $ = (s) => document.querySelector(s);
   const views = Object.fromEntries(Object.entries(spec.views).map(([k, v]) => [k, { t: vec(v.t), p: vec(v.p) }]));
   const data = spec.table ? dataPanel(spec.table, spec) : null;

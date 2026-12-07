@@ -343,7 +343,7 @@ Every prop, `key`: name. What it is. Tags: `[holds N mL]` a container whose `con
 - `toolholder`: Tool holder. Small cup a pipette or loop stands in, from Ecoli. @floor,top
 - `icebucket`: Ice bucket (4 L). Rectangular foam ice pan, 4 L or 1 L (size), color tints the foam. opens @top,floor,surface
 - `icebucket1`: Ice bucket (1 L). opens @top,floor,surface
-- `waterbath`: Water bath. Digital water bath: stainless tank with a rolled rim in a painted housing, perforated false bottom, foam float rack, gable lid hinged at the back,… opens clips: on, off heats: 20 to 100 °C, 25 °C and on unless set @top,floor,bottom,screen
+- `waterbath`: Water bath. Digital water bath: stainless tank with a rolled rim in a painted housing, perforated false bottom, foam float rack, gable lid hinged at the back,… opens clips: on, off heats: 20 to 100 °C, 25 °C and on unless set @top,floor,slot0,slot1,bottom,screen
 - `microfuge`: Microcentrifuge. 12-place fixed-angle rotor for 1.5 mL tubes at 45°, hinged lid with a window, setOpen(0..1). opens @top,rotor,screen,start,open,latch
 - `minifuge`: Mini centrifuge. Palm mini centrifuge for quick spins: fixed 6000 rpm, clear dome hinged at the back, no screen, a power rocker on the right side. opens @top,rotor,release,power,grip
 - `minifugestrip`: Mini centrifuge, strip rotor. opens @top,rotor,release,power,grip

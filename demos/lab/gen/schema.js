@@ -502,9 +502,13 @@ export function check(spec, text, lib) {
         return;
       }
       if (closed.has(args.into)) err(aw, `'${args.into}' is closed already (${closed.get(args.into)})`);
-      if (kind === 'stopper' && f.seats && box.radius) {
+      const td = P[args.into] && P[args.into].d, sized = td && td.prop !== 'tube' || ['od', 'r', 'h'].some((k) => optsOf(td)[k] != null);
+      if (kind === 'stopper' && f.seats && box.radius && sized) {
         const n = optsOf(P[args.obj].d).number ?? f.number, s = f.seats[n], ok = Object.entries(f.seats).filter(([, [lo, hi]]) => lo < box.radius && box.radius < hi).map(([k]) => k);
         if (s && !(s[0] < box.radius && box.radius < s[1])) err(`props (${args.obj})`, `stopper #${n} does not fit '${args.into}' (a ${Math.round(box.radius * 20)} mm neck)${ok.length ? `: give it opts { number: ${ok[ok.length - 1]} }` : ''}`);
+      } else if (kind === 'stopper' && f.seats && !sized) {   // a tube with no size is sized to its stopper: the stopper needs only to fit some stock tube
+        const n = optsOf(P[args.obj].d).number, s = n != null && f.seats[n], ok = Object.entries(f.seats).filter(([, [lo, hi]]) => STOCK_MOUTHS.some((r) => lo < r && r < hi)).map(([k]) => k);
+        if (s && !STOCK_MOUTHS.some((r) => s[0] < r && r < s[1])) err(`props (${args.obj})`, `stopper #${n} fits no stock test tube (${STOCK_MOUTHS.map((r) => Math.round(r * 20)).join(', ')} mm necks): give it opts { number: ${ok[Math.floor((ok.length - 1) / 2)]} }, or leave number out and it takes the tube's`);
       }
       closed.set(args.into, kind);
     } else if (verb === 'label') {
@@ -754,6 +758,8 @@ const round = (x) => Math.round(x * 10) / 10;
 /* Trips a scoop of g grams takes at load grams a heaped scoop (lab/ledger.js trips, restated: this file imports nothing). */
 const trips = (g, load) => (load > 0 && g > 0 ? Math.max(1, Math.ceil(g / load - 1e-9)) : 1);
 const MAX_TRIPS = 6;
+/** Inner radii (cm) of the stock test tubes a generated tube with no size is drawn from (glassware.js STOCK_TUBES, tubeMouth; check-lab.mjs holds them equal). */
+export const STOCK_MOUTHS = [0.7, 0.79, 0.88, 1.12];
 const round3 = (x) => Math.round(x * 1000) / 1000;
 /** A prop entry's opts merged (an object, or a list of them; '@text' entries skipped). */
 const optsOf = (d) => Object.assign({}, ...[].concat((d && d.opts) || []).filter(isObj));
