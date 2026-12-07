@@ -1,0 +1,697 @@
+{
+ "theme": "violet",
+ "props": [
+  {
+   "id": "bath",
+   "prop": "waterbath"
+  },
+  {
+   "id": "brack",
+   "prop": "rack",
+   "opts": {
+    "holes": 4
+   },
+   "at": "bath.floor"
+  },
+  {
+   "id": "warm",
+   "prop": "waterbath"
+  },
+  {
+   "id": "rI",
+   "prop": "rack"
+  },
+  {
+   "id": "rB",
+   "prop": "rack"
+  },
+  {
+   "id": "rN",
+   "prop": "rack"
+  },
+  {
+   "id": "rS",
+   "prop": "rack"
+  },
+  {
+   "id": "rW",
+   "prop": "rack"
+  },
+  {
+   "id": "rX",
+   "prop": "rack"
+  },
+  {
+   "id": "starch",
+   "prop": "beaker50",
+   "contents": {
+    "starch-solution": 40
+   }
+  },
+  {
+   "id": "saliva",
+   "prop": "beaker50",
+   "contents": {
+    "saliva": 10
+   }
+  },
+  {
+   "id": "lug",
+   "prop": "lugol"
+  },
+  {
+   "id": "biu",
+   "prop": "biuret",
+   "contents": {
+    "biuret": 100
+   }
+  },
+  {
+   "id": "ben",
+   "prop": "benedicts",
+   "contents": {
+    "benedicts": 100
+   }
+  },
+  {
+   "id": "sud",
+   "prop": "dropperbottle"
+  },
+  {
+   "id": "pip",
+   "prop": "pipette"
+  },
+  {
+   "id": "iS",
+   "prop": "tube",
+   "contents": {
+    "starch-solution": 2
+   },
+   "seat": "rI.hole0"
+  },
+  {
+   "id": "iW",
+   "prop": "tube",
+   "contents": {
+    "water": 2
+   },
+   "seat": "rI.hole1"
+  },
+  {
+   "id": "bE",
+   "prop": "tube",
+   "contents": {
+    "egg-white": 2
+   },
+   "seat": "rB.hole0"
+  },
+  {
+   "id": "bW",
+   "prop": "tube",
+   "contents": {
+    "water": 2
+   },
+   "seat": "rB.hole1"
+  },
+  {
+   "id": "nG",
+   "prop": "tube",
+   "contents": {
+    "glucose-solution": 2
+   },
+   "seat": "rN.hole0"
+  },
+  {
+   "id": "nS",
+   "prop": "tube",
+   "contents": {
+    "starch-solution": 2
+   },
+   "seat": "rN.hole1"
+  },
+  {
+   "id": "nW",
+   "prop": "tube",
+   "contents": {
+    "water": 2
+   },
+   "seat": "rN.hole2"
+  },
+  {
+   "id": "sO",
+   "prop": "tube",
+   "contents": {
+    "water": 2,
+    "vegetable-oil": 1
+   },
+   "seat": "rS.hole0"
+  },
+  {
+   "id": "sM",
+   "prop": "tube",
+   "contents": {
+    "milk": 2
+   },
+   "seat": "rS.hole1"
+  },
+  {
+   "id": "sW",
+   "prop": "tube",
+   "contents": {
+    "water": 2
+   },
+   "seat": "rS.hole2"
+  },
+  {
+   "id": "dig",
+   "prop": "tube",
+   "contents": {
+    "starch-solution": 8
+   },
+   "at": "warm.floor"
+  },
+  {
+   "id": "w0",
+   "prop": "tube",
+   "seat": "rW.hole0"
+  },
+  {
+   "id": "w1",
+   "prop": "tube",
+   "seat": "rW.hole1"
+  },
+  {
+   "id": "w2",
+   "prop": "tube",
+   "seat": "rW.hole2"
+  },
+  {
+   "id": "w3",
+   "prop": "tube",
+   "seat": "rX.hole0"
+  },
+  {
+   "id": "w4",
+   "prop": "tube",
+   "seat": "rX.hole1"
+  },
+  {
+   "id": "nD",
+   "prop": "tube",
+   "seat": "rX.hole2"
+  }
+ ],
+ "steps": [
+  {
+   "id": "heat",
+   "acts": [
+    {
+     "id": "runBath",
+     "verb": "run",
+     "args": {
+      "obj": "bath",
+      "to": 100
+     }
+    },
+    {
+     "id": "runWarm",
+     "verb": "run",
+     "args": {
+      "obj": "warm",
+      "to": 37
+     }
+    }
+   ]
+  },
+  {
+   "id": "iodine",
+   "acts": [
+    {
+     "id": "luS",
+     "verb": "drops",
+     "args": {
+      "obj": "lug",
+      "into": "iS",
+      "n": 3,
+      "substance": "lugol"
+     }
+    },
+    {
+     "id": "luW",
+     "verb": "drops",
+     "args": {
+      "obj": "lug",
+      "into": "iW",
+      "n": 3,
+      "substance": "lugol"
+     }
+    }
+   ]
+  },
+  {
+   "id": "biuret",
+   "acts": [
+    {
+     "id": "biE",
+     "verb": "pour",
+     "args": {
+      "obj": "biu",
+      "into": "bE",
+      "mL": 2
+     }
+    },
+    {
+     "id": "biW",
+     "verb": "pour",
+     "args": {
+      "obj": "biu",
+      "into": "bW",
+      "mL": 2
+     }
+    },
+    {
+     "id": "biWait",
+     "verb": "lapse",
+     "args": {
+      "secs": 120
+     }
+    }
+   ]
+  },
+  {
+   "id": "benAdd",
+   "acts": [
+    {
+     "id": "beG",
+     "verb": "pour",
+     "args": {
+      "obj": "ben",
+      "into": "nG",
+      "mL": 2
+     }
+    },
+    {
+     "id": "beS",
+     "verb": "pour",
+     "args": {
+      "obj": "ben",
+      "into": "nS",
+      "mL": 2
+     }
+    },
+    {
+     "id": "beW",
+     "verb": "pour",
+     "args": {
+      "obj": "ben",
+      "into": "nW",
+      "mL": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "benHeat",
+   "acts": [
+    {
+     "id": "mvG",
+     "verb": "move",
+     "args": {
+      "obj": "nG",
+      "to": "brack.hole0"
+     }
+    },
+    {
+     "id": "mvS",
+     "verb": "move",
+     "args": {
+      "obj": "nS",
+      "to": "brack.hole1"
+     }
+    },
+    {
+     "id": "mvW",
+     "verb": "move",
+     "args": {
+      "obj": "nW",
+      "to": "brack.hole2"
+     }
+    },
+    {
+     "id": "boil",
+     "verb": "lapse",
+     "args": {
+      "secs": 300
+     }
+    }
+   ]
+  },
+  {
+   "id": "benOut",
+   "acts": [
+    {
+     "id": "outG",
+     "verb": "move",
+     "args": {
+      "obj": "nG",
+      "to": "rN.hole0"
+     }
+    },
+    {
+     "id": "outS",
+     "verb": "move",
+     "args": {
+      "obj": "nS",
+      "to": "rN.hole1"
+     }
+    },
+    {
+     "id": "outW",
+     "verb": "move",
+     "args": {
+      "obj": "nW",
+      "to": "rN.hole2"
+     }
+    }
+   ]
+  },
+  {
+   "id": "sudan",
+   "acts": [
+    {
+     "id": "suO",
+     "verb": "drops",
+     "args": {
+      "obj": "sud",
+      "into": "sO",
+      "n": 3,
+      "substance": "sudan"
+     }
+    },
+    {
+     "id": "suM",
+     "verb": "drops",
+     "args": {
+      "obj": "sud",
+      "into": "sM",
+      "n": 3,
+      "substance": "sudan"
+     }
+    },
+    {
+     "id": "suW",
+     "verb": "drops",
+     "args": {
+      "obj": "sud",
+      "into": "sW",
+      "n": 3,
+      "substance": "sudan"
+     }
+    },
+    {
+     "id": "mxO",
+     "verb": "mix",
+     "args": {
+      "obj": "sO",
+      "how": "swirl"
+     }
+    },
+    {
+     "id": "mxM",
+     "verb": "mix",
+     "args": {
+      "obj": "sM",
+      "how": "swirl"
+     }
+    },
+    {
+     "id": "mxW",
+     "verb": "mix",
+     "args": {
+      "obj": "sW",
+      "how": "swirl"
+     }
+    },
+    {
+     "id": "suWait",
+     "verb": "lapse",
+     "args": {
+      "secs": 60
+     }
+    }
+   ]
+  },
+  {
+   "id": "wells",
+   "acts": [
+    {
+     "id": "lw0",
+     "verb": "drops",
+     "args": {
+      "obj": "lug",
+      "into": "w0",
+      "n": 1,
+      "substance": "lugol"
+     }
+    },
+    {
+     "id": "lw1",
+     "verb": "drops",
+     "args": {
+      "obj": "lug",
+      "into": "w1",
+      "n": 1,
+      "substance": "lugol"
+     }
+    },
+    {
+     "id": "lw2",
+     "verb": "drops",
+     "args": {
+      "obj": "lug",
+      "into": "w2",
+      "n": 1,
+      "substance": "lugol"
+     }
+    },
+    {
+     "id": "lw3",
+     "verb": "drops",
+     "args": {
+      "obj": "lug",
+      "into": "w3",
+      "n": 1,
+      "substance": "lugol"
+     }
+    },
+    {
+     "id": "lw4",
+     "verb": "drops",
+     "args": {
+      "obj": "lug",
+      "into": "w4",
+      "n": 1,
+      "substance": "lugol"
+     }
+    }
+   ]
+  },
+  {
+   "id": "digest",
+   "acts": [
+    {
+     "id": "poSal",
+     "verb": "pour",
+     "args": {
+      "obj": "saliva",
+      "into": "dig",
+      "mL": 1
+     }
+    },
+    {
+     "id": "mxDig",
+     "verb": "mix",
+     "args": {
+      "obj": "dig",
+      "how": "swirl"
+     }
+    },
+    {
+     "id": "s0",
+     "verb": "drops",
+     "args": {
+      "obj": "pip",
+      "from": "dig",
+      "into": "w0",
+      "mL": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "sample1",
+   "acts": [
+    {
+     "id": "la1",
+     "verb": "lapse",
+     "args": {
+      "obj": "dig",
+      "secs": 60
+     }
+    },
+    {
+     "id": "s1",
+     "verb": "drops",
+     "args": {
+      "obj": "pip",
+      "from": "dig",
+      "into": "w1",
+      "mL": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "sample2",
+   "acts": [
+    {
+     "id": "la2",
+     "verb": "lapse",
+     "args": {
+      "obj": "dig",
+      "secs": 60
+     }
+    },
+    {
+     "id": "s2",
+     "verb": "drops",
+     "args": {
+      "obj": "pip",
+      "from": "dig",
+      "into": "w2",
+      "mL": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "sample3",
+   "acts": [
+    {
+     "id": "la3",
+     "verb": "lapse",
+     "args": {
+      "obj": "dig",
+      "secs": 60
+     }
+    },
+    {
+     "id": "s3",
+     "verb": "drops",
+     "args": {
+      "obj": "pip",
+      "from": "dig",
+      "into": "w3",
+      "mL": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "sample4",
+   "acts": [
+    {
+     "id": "la4",
+     "verb": "lapse",
+     "args": {
+      "obj": "dig",
+      "secs": 60
+     }
+    },
+    {
+     "id": "s4",
+     "verb": "drops",
+     "args": {
+      "obj": "pip",
+      "from": "dig",
+      "into": "w4",
+      "mL": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "sugar",
+   "acts": [
+    {
+     "id": "sD",
+     "verb": "drops",
+     "args": {
+      "obj": "pip",
+      "from": "dig",
+      "into": "nD",
+      "mL": 2
+     }
+    },
+    {
+     "id": "beD",
+     "verb": "pour",
+     "args": {
+      "obj": "ben",
+      "into": "nD",
+      "mL": 2
+     }
+    },
+    {
+     "id": "mvD",
+     "verb": "move",
+     "args": {
+      "obj": "nD",
+      "to": "brack.hole0"
+     }
+    },
+    {
+     "id": "boilD",
+     "verb": "lapse",
+     "args": {
+      "secs": 300
+     }
+    },
+    {
+     "id": "outD",
+     "verb": "move",
+     "args": {
+      "obj": "nD",
+      "to": "rX.hole2"
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "tests",
+   "steps": [
+    "heat",
+    "iodine",
+    "biuret",
+    "benAdd",
+    "benHeat",
+    "benOut",
+    "sudan"
+   ]
+  },
+  {
+   "key": "amylase",
+   "steps": [
+    "wells",
+    "digest",
+    "sample1",
+    "sample2",
+    "sample3",
+    "sample4",
+    "sugar"
+   ]
+  }
+ ]
+}

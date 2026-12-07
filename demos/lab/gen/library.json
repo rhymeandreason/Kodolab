@@ -8614,7 +8614,10 @@
    "name": "cornstarch",
    "phase": "solid",
    "powder": true,
-   "density": 0.55
+   "density": 0.55,
+   "has": [
+    "starch"
+   ]
   },
   "sucrose": {
    "name": "sucrose crystals",
@@ -8675,6 +8678,103 @@
     "kind": "lactase"
    }
   },
+  "starch-solution": {
+   "name": "1% starch solution",
+   "phase": "liquid",
+   "has": [
+    "starch"
+   ]
+  },
+  "maltose-solution": {
+   "name": "digested starch (maltose)",
+   "phase": "liquid",
+   "has": [
+    "reducing-sugar"
+   ]
+  },
+  "glucose-solution": {
+   "name": "1% glucose solution",
+   "phase": "liquid",
+   "has": [
+    "reducing-sugar"
+   ]
+  },
+  "egg-white": {
+   "name": "egg white",
+   "phase": "liquid",
+   "has": [
+    "protein",
+    "reducing-sugar"
+   ]
+  },
+  "milk": {
+   "name": "whole milk",
+   "phase": "liquid",
+   "has": [
+    "protein",
+    "lipid",
+    "reducing-sugar"
+   ]
+  },
+  "vegetable-oil": {
+   "name": "vegetable oil",
+   "phase": "liquid",
+   "has": [
+    "lipid"
+   ]
+  },
+  "lugol": {
+   "name": "Lugol's iodine",
+   "phase": "liquid",
+   "has": [
+    "iodine"
+   ]
+  },
+  "starch-iodine": {
+   "name": "starch-iodine complex",
+   "phase": "liquid"
+  },
+  "benedicts": {
+   "name": "Benedict's reagent",
+   "phase": "liquid",
+   "has": [
+    "benedicts"
+   ]
+  },
+  "benedicts-reduced": {
+   "name": "Benedict's reagent, copper reduced",
+   "phase": "liquid"
+  },
+  "benedicts-red": {
+   "name": "Benedict's reagent, brick-red precipitate",
+   "phase": "liquid"
+  },
+  "biuret": {
+   "name": "biuret reagent",
+   "phase": "liquid",
+   "has": [
+    "biuret"
+   ]
+  },
+  "biuret-violet": {
+   "name": "biuret reagent, violet (protein)",
+   "phase": "liquid"
+  },
+  "sudan": {
+   "name": "Sudan III stain",
+   "phase": "liquid",
+   "has": [
+    "sudan"
+   ]
+  },
+  "sudan-oil": {
+   "name": "Sudan III, dissolved in the oil",
+   "phase": "liquid"
+  },
+  "sudan-fat": {
+   "name": "Sudan III, staining fat droplets",
+   "phase": "liquid"
+  },
   "extraction-buffer": {
    "name": "extraction buffer",
    "phase": "liquid",
@@ -8697,7 +8797,12 @@
   "lather",
   "catalase",
   "osmosis",
-  "dpip"
+  "dpip",
+  "amylase",
+  "iodine",
+  "biuret",
+  "benedicts",
+  "sudan"
  ],
  "shows": {
   "colour": "the liquid turns the colour of what it makes (give the product a color and tint)",
@@ -8728,11 +8833,19 @@
   "detergent": "dissolves lipid membranes (lysis, with salt)",
   "salt": "Na⁺ in solution (lysis buffer; DNA precipitation)",
   "catalase": "the enzyme that splits hydrogen peroxide (catalase foam), or enzyme: { kind: catalase } for a source with its own strength or optimum",
-  "amylase": "the enzyme that digests starch (data only: no library rule shows it yet)",
+  "amylase": "the enzyme that digests starch to maltose (the amylase rule), which the iodine and Benedict's tests then read",
   "chymosin": "rennet's enzyme, which clots milk (data only: no library rule shows it yet)",
   "protease": "an enzyme that digests protein, as bromelain digests gelatin (data only: no library rule shows it yet)",
   "lactase": "the enzyme that splits lactose (data only: no library rule shows it yet)",
-  "electron-transport": "thylakoids that pass electrons when lit (DPIP)"
+  "electron-transport": "thylakoids that pass electrons when lit (DPIP)",
+  "starch": "starch, which iodine turns blue-black and amylase digests to maltose; pct: { starch } its % (1)",
+  "reducing-sugar": "a reducing sugar (glucose, maltose, lactose; not sucrose), which turns Benedict's green to brick red when heated; pct its % as glucose (1)",
+  "protein": "protein, which turns biuret violet; pct its % (1)",
+  "lipid": "fat or oil, which Sudan III stains red: a liquid with its own blend group (an oil) floats as a red layer, an aqueous one (an emulsion like milk) turns orange-red",
+  "iodine": "Lugol's iodine: the starch test",
+  "benedicts": "Benedict's reagent: the reducing-sugar test, heated",
+  "biuret": "biuret reagent: the protein test",
+  "sudan": "Sudan III: the lipid test"
  },
  "enzymes": {
   "catalase": {
@@ -8751,8 +8864,7 @@
    "pHopt": 6.8,
    "substrate": "starch",
    "product": "maltose",
-   "rule": null,
-   "needs": "a starch solution, and the indicator rule (iodine) to show the starch going"
+   "rule": "amylase"
   },
   "chymosin": {
    "name": "chymosin (rennet)",

@@ -786,6 +786,147 @@ ok(Object.keys(B.BEHAVIOURS).every((k) => typeof B[k] === 'function'), 'every de
   }
 }
 
+/* the food tests and amylase (rules.js iodine, biuret, benedicts, sudan, amylase): each reads a
+   property, not a substance name, on a toy bench with a container's temperature from lab/thermal.js */
+{
+  const fbench = ({ init, flows = [], env = () => null, breaks = [], cond = {} }) => {
+    const boxes = Object.keys(init);
+    const fl = flows.map((f) => ({ end: f.start + 1e-6, ...f, k: lin(f.start, f.end ?? f.start + 1e-6) }));
+    const base = (t) => {
+      const M = new Map(boxes.map((b) => [b, { ...init[b] }]));
+      for (const f of fl) for (const [s, v] of Object.entries(f.moves)) {
+        if (f.from) M.get(f.from)[s] = (M.get(f.from)[s] || 0) - v * f.k(t);
+        if (f.into) M.get(f.into)[s] = (M.get(f.into)[s] || 0) + v * f.k(t);
+      }
+      return M;
+    };
+    const edges = [...breaks, ...fl.flatMap((f) => [f.start, f.end])];
+    const TH = H.thermal({
+      env: (box, t) => { const e = env(box, t); return e != null ? { target: e, coupling: 'bath' } : null; },
+      volume: (box, t) => S.liquidML(base(t).get(box)), inflows: (box) => fl.filter((f) => f.into === box).map((f) => ({ ...f, mL: S.liquidML(f.moves) })),
+      edges: () => edges, real: (t) => t * REAL, clockAt: (r) => r / REAL,
+    });
+    const heated = (box, t) => TH.tempAt(box, t) >= H.HEATED_C;
+    const rx = R.reactor({ boxes, base, flows: fl, temp: TH.tempAt, breaks: () => edges, real: (t) => t * REAL, clockAt: (r) => r / REAL,
+      cond: (box, name, t) => (name === 'heated' ? heated(box, t) : name === 'temp' ? TH.tempAt(box, t) : typeof cond[name] === 'function' ? cond[name](t) : cond[name]),
+      edges: (box, rule, lim) => [...edges, ...Object.values(rule.conditions || {}).flatMap((test) => (test.range ? [test.range.min, test.range.max].filter(Number.isFinite).flatMap((c) => TH.crossings(box, c, lim)) : []))],
+      triggers: (box) => fl.filter((f) => f.into === box).map((f) => ({ on: 'pour-in', t0: f.start, t1: f.end, u: f.k })) });
+    const occ = (key, box) => rx.occurrences().find((o) => o.key === key && o.box === box) || null;
+    return { rx, TH, occ, at: (t, box) => rx.contentsAt(t).get(box) };
+  };
+  const rgb = (c) => S.linear(S.layerColor(c, { depth: 2.6 }));
+  const END = 1 + T(3600);
+
+  // properties, not names: what each sample carries
+  near(S.pctOf('starch-solution', 'starch'), 1, 'food: starch solution is 1% starch');
+  near(S.pctOf('glucose-0.0555M', 'reducing-sugar'), (0.0555 * 180.2) / 10 / S.substance('glucose-0.0555M').density, 'food: a glucose solution\'s reducing sugar comes from its molarity', 1e-9);
+  ok(S.pctOf('sucrose-0.1M', 'reducing-sugar') === 0 && S.pctOf('water', 'starch') === 0, 'food: sucrose is not a reducing sugar; water carries nothing');
+  near(S.gramsOf({ 'egg-white': 2 }, 'protein'), 2 * 1.035 * 0.109, 'food: grams of protein in 2 mL of egg white', 1e-9);
+  S.declare([{ id: 'potato-starch', name: 'potato starch', phase: 'liquid', color: '#eeeeea', density: 1, has: ['starch'] }]);
+  near(S.pctOf('potato-starch', 'starch'), S.PCT.starch, 'food: a declared substance with has starch and no pct carries the default');
+  S.declare([]);
+
+  // iodine
+  {
+    const pos = fbench({ init: { tube: { 'starch-solution': 2 } }, flows: [{ into: 'tube', moves: { lugol: 0.15 }, start: 1 }] });
+    const neg = fbench({ init: { tube: { water: 2 } }, flows: [{ into: 'tube', moves: { lugol: 0.15 }, start: 1 }] });
+    const c = pos.at(END, 'tube'), x = (2 * 1.004 * 10 * R.FOOD.iodineBinds) / (0.15 * R.FOOD.iodineMg);
+    ok(pos.occ('iodine', 'tube') && Math.abs(pos.occ('iodine', 'tube').on - 1) < 1e-3, 'iodine: under way as the drops land on the starch');
+    near(c['starch-iodine'], 0.15 * x, `iodine: three drops on 2 mL of 1% starch complex ${(x * 100).toFixed(0)}% of the iodine`, 1e-6);
+    near(c['starch-solution'], 2, 'iodine: the test leaves the starch it reads');
+    ok(!neg.occ('iodine', 'tube') && neg.at(END, 'tube').lugol === 0.15, 'iodine: on water, nothing happens; the iodine stays itself');
+    const [pr, , pb] = rgb(c), [nr, ng, nb] = rgb(neg.at(END, 'tube'));
+    ok(pb > pr && pr < 0.02 && nr > ng && ng > nb, `iodine: blue-black on starch, amber on water (${rgb(c).map((v) => v.toFixed(3))} vs ${[nr, ng, nb].map((v) => v.toFixed(3))})`);
+    const weak = fbench({ init: { tube: { 'starch-solution': 0.2, water: 1.8 } }, flows: [{ into: 'tube', moves: { lugol: 0.15 }, start: 1 }] }).at(END, 'tube');
+    ok(weak['starch-iodine'] < c['starch-iodine'] && weak['starch-iodine'] > 0, 'iodine: less starch, less of the iodine turned');
+    ok(!!fbench({ init: { tube: { water: 2, starch: S.powderML('starch', 0.05) } }, flows: [{ into: 'tube', moves: { lugol: 0.15 }, start: 1 }] }).occ('iodine', 'tube'), 'iodine: scooped cornstarch has starch too');
+  }
+  // biuret
+  {
+    const pos = fbench({ init: { tube: { 'egg-white': 2 } }, flows: [{ into: 'tube', moves: { biuret: 2 }, start: 1 }] }), o = pos.occ('biuret', 'tube');
+    ok(o && pos.at(1 + T(30), 'tube')['biuret-violet'] < pos.at(1 + T(300), 'tube')['biuret-violet'], 'biuret: the violet deepens over its minutes');
+    near(pos.at(1 + T(R.RULES.biuret.secs), 'tube')['biuret-violet'], 2, 'biuret: egg white saturates 2 mL of reagent', 1e-6);
+    ok(!fbench({ init: { tube: { water: 2 } }, flows: [{ into: 'tube', moves: { biuret: 2 }, start: 1 }] }).occ('biuret', 'tube'), 'biuret: on water it stays blue');
+    ok(!fbench({ init: { tube: { 'glucose-solution': 2 } }, flows: [{ into: 'tube', moves: { biuret: 2 }, start: 1 }] }).occ('biuret', 'tube'), 'biuret: sugar has no peptide bonds');
+    const milk = fbench({ init: { tube: { milk: 0.05, water: 1.95 } }, flows: [{ into: 'tube', moves: { biuret: 2 }, start: 1 }] }).at(END, 'tube');
+    near(milk['biuret-violet'], 2 * ((0.05 * 1.03 * 32) / (2 * R.FOOD.biuretMg)), 'biuret: a trace of protein turns a share of the reagent, lilac', 1e-6);
+    const [vr, vg, vb] = rgb(pos.at(END, 'tube')), [br, bg, bb] = rgb({ water: 2, biuret: 2 });
+    ok(vr > vg && vb > vg && bg > br, 'biuret: violet on protein (red and blue over green), blue without');
+  }
+  // Benedict's: heat, concentration, reducing sugars only
+  {
+    const tube = (sample, env, more = {}) => fbench({ init: { tube: { ...sample, benedicts: 2 } }, env, breaks: [1, 1 + T(300)], ...more });
+    const boiling = (b, t) => (t > 1 && t < 1 + T(300) ? 100 : null);
+    const cold = tube({ 'glucose-solution': 2 }, () => null);
+    ok(!cold.occ('benedicts', 'tube') && cold.at(END, 'tube').benedicts === 2, 'Benedict\'s: never heated, it stays blue on glucose');
+    const hot = tube({ 'glucose-solution': 2 }, boiling), o = hot.occ('benedicts', 'tube');
+    ok(o && hot.TH.tempAt('tube', o.on) >= H.HEATED_C - 1e-6, `Benedict's: it starts as the tube passes ${H.HEATED_C} °C`);
+    ok(o.k(1 + T(300)) > 0.9, `Benedict's: 5 minutes in a boiling bath finishes it (${(o.k(1 + T(300)) * 100).toFixed(0)}%)`);
+    const cool = [1 + T(300), 1 + T(1200), END].find((t) => hot.TH.tempAt('tube', t) < H.HEATED_C);
+    ok(cool < END && Math.abs(o.k(END) - o.k(cool)) < 1e-9, 'Benedict\'s: out of the bath and cooled, it stops where it got to');
+    ok(hot.at(END, 'tube')['benedicts-red'] > 1.8, 'Benedict\'s: 2 mL of 1% glucose on 2 mL of reagent: brick red');
+    const brief = tube({ 'glucose-solution': 2 }, (b, t) => (t > 1 && t < 1 + T(90) ? 100 : null), { breaks: [1, 1 + T(90)] }).occ('benedicts', 'tube');
+    ok(brief && brief.k(END) < 0.5 * o.k(END), `Benedict's: 90 s in the bath, partly done (${(brief.k(END) * 100).toFixed(0)}%)`);
+    const warm = tube({ 'glucose-solution': 2 }, (b, t) => (t > 1 ? 50 : null));
+    ok(!warm.occ('benedicts', 'tube'), `Benedict's: a 50 °C bath, below ${H.HEATED_C} °C, does nothing`);
+    ok(!tube({ water: 2 }, boiling).occ('benedicts', 'tube') && !tube({ 'starch-solution': 2 }, boiling).occ('benedicts', 'tube') && !tube({ 'sucrose-0.1M': 2 }, boiling).occ('benedicts', 'tube'), 'Benedict\'s: water, starch and sucrose stay blue, boiled');
+    ok(!!tube({ 'glucose-0.05M': 2 }, boiling).occ('benedicts', 'tube') && !!tube({ milk: 2 }, boiling).occ('benedicts', 'tube'), 'Benedict\'s: a glucose solution by molarity and milk (lactose) are reducing');
+    // the chart: green, yellow, orange, brick red as the glucose rises (5 mL reagent, 0.5 mL sample)
+    const chart = (pct) => ({ [S.solutionKey('glucose', (pct * 10) / 180.2)]: 0.5, benedicts: 5 }), at = (pct) => R.benedictTest(chart(pct), 1);
+    const blue = (d) => 5 + (d.benedicts || 0), red = (d) => d['benedicts-red'] || 0;
+    ok(blue(at(0.25)) > blue(at(0.5)) && blue(at(0.5)) > blue(at(0.9)) && blue(at(1.2)) < 1e-9 && red(at(0.9)) < 1e-9 && red(at(1.5)) > 0 && red(at(2.1)) > 4.99, 'Benedict\'s: more glucose leaves less blue, then all yellow-orange at 1%, coarsening to brick red by 2%');
+    const hue = (pct) => { const c = chart(pct), d = R.benedictTest(c, 1); for (const [k, v] of Object.entries(d)) c[k] = (c[k] || 0) + v; return rgb(c); };
+    const [g0, g1] = [hue(0.5), hue(2.1)];
+    ok(g0[1] > g0[0] && g0[1] > g0[2] * 0.8 && g1[0] > g1[1] && g1[0] > g1[2], `Benedict's: green at 0.5% (${g0.map((v) => v.toFixed(2))}), brick red at 2% (${g1.map((v) => v.toFixed(2))})`);
+  }
+  // Sudan III
+  {
+    const sud = (sample, cond) => fbench({ init: { tube: { ...sample, sudan: 0.15 } }, cond });
+    const oil = sud({ water: 2, 'vegetable-oil': 1 }).at(END, 'tube');
+    const L = S.layers(oil);
+    ok(L.length === 2 && L[1].blend === 'oil' && L[1].subs['sudan-oil'] === 0.15 && !(oil.sudan > 1e-9), 'Sudan III: with oil, all of the dye moves into the oil layer, floating on top');
+    const top = S.linear(S.layerColor(L[1].subs, { depth: 2.6 }));
+    ok(top[0] > 3 * top[1] && top[0] > 3 * top[2], 'Sudan III: the oil layer reads red');
+    ok(sud({ milk: 2 }).at(END, 'tube')['sudan-fat'] === 0.15, 'Sudan III: in milk, the fat is emulsified: the whole tube stains orange-red');
+    ok(!sud({ water: 2 }).occ('sudan', 'tube') && !sud({ 'egg-white': 2 }).occ('sudan', 'tube'), 'Sudan III: with no lipid the dye stays dispersed');
+    ok(!sud({ water: 2, 'vegetable-oil': 1 }, { mixed: 0 }).occ('sudan', 'tube') && !!sud({ water: 2, 'vegetable-oil': 1 }, { mixed: 1 }).occ('sudan', 'tube'), 'Sudan III: where a mix act works the tube, it waits until mixed');
+    const g = (c) => Object.entries(c).reduce((a, [k, v]) => a + S.grams(k, v), 0);
+    near(g(oil), g({ water: 2, 'vegetable-oil': 1, sudan: 0.15 }), 'food tests: a test conserves mass (its product keeps the reagent\'s density)', 1e-9);
+  }
+  // amylase
+  {
+    const digest = ({ env = () => null, flows = [], init = { 'starch-solution': 5 }, saliva = { saliva: 1 } } = {}) => fbench({ init: { tube: init, pan: { ...saliva } }, flows: [{ from: 'pan', into: 'tube', moves: saliva, start: 100, end: 101 }, ...flows], env, breaks: [1, 50, 100, 101] });
+    const left = (B, secs) => (B.at(101 + T(secs), 'tube')['starch-solution'] || 0) / 5;
+    const room = digest();
+    ok(room.occ('amylase', 'tube') && Math.abs(room.occ('amylase', 'tube').on - 100) < 1e-3, 'amylase: under way as saliva meets the starch');
+    ok([30, 120, 300, 600].map((s) => left(room, s)).every((v, i, a) => i === 0 || v < a[i - 1]), 'amylase: the starch falls with time');
+    const r5 = left(room, 300);
+    ok(r5 > 0.02 && r5 < 0.1, `amylase: 1 mL of saliva leaves about 5% of 5 mL of 1% starch after 5 minutes at room temperature (${(r5 * 100).toFixed(1)}%)`);
+    const end = room.at(101 + T(600), 'tube');
+    near((end['starch-solution'] || 0) + (end['maltose-solution'] || 0), 5, 'amylase: starch solution becomes maltose solution, volume for volume', 1e-9);
+    const body = digest({ env: (b) => (b === 'tube' ? 37 : null) });
+    ok(left(body, 120) < left(room, 120), `amylase: faster at body temperature (${(left(body, 120) * 100).toFixed(0)}% left at 2 min vs ${(left(room, 120) * 100).toFixed(0)}%)`);
+    const boiled = digest({ env: (b, t) => (b === 'pan' && t > 1 && t < 50 ? 100 : null) });
+    ok(left(boiled, 600) > 0.999, `amylase: boiled saliva, cooled, digests nothing (${(left(boiled, 600) * 100).toFixed(2)}% left)`);
+    ok(boiled.rx.enzyme.active('tube', 'saliva', 102) < 1e-6, 'amylase: boiled saliva carries its dead enzyme into the starch');
+    ok(!fbench({ init: { tube: { water: 5, starch: S.powderML('starch', 0.05), saliva: 1 } } }).occ('amylase', 'tube'), 'amylase: raw cornstarch granules resist it');
+    ok(!fbench({ init: { tube: { 'starch-solution': 1, saliva: 0.2, lugol: 0.05 } } }).occ('amylase', 'tube'), 'amylase: it does not run where iodine is, so a sample keeps its colour');
+    // sampling: an aliquot every minute takes made and unmade alike, and the rest keeps going
+    const takes = [1, 2, 3].map((m) => 101 + T(60 * m));
+    const kAt = (t) => room.occ('amylase', 'tube').k(t);   // the share digested: the same in what is left
+    const sampled = digest({ flows: takes.map((t, i) => { const f = (5 / 6) ** i / 6; return { from: 'tube', into: null, start: t, end: t + 1e-6, moves: { 'starch-solution': 5 * f * (1 - kAt(t)), 'maltose-solution': 5 * f * kAt(t), saliva: f } }; }) });
+    const share = (c) => (c['maltose-solution'] || 0) / ((c['maltose-solution'] || 0) + (c['starch-solution'] || 0));
+    const sc = sampled.at(101 + T(300), 'tube'), rc = room.at(101 + T(300), 'tube');
+    near(share(sc), share(rc), 'amylase: sampled every minute, what is left is digested as far as if never touched', 1e-6);
+    near(S.liquidML(sc), 6 * (5 / 6) ** 3, 'amylase: each aliquot takes its sixth of the liquid', 1e-6);
+    ok(Object.values(sc).every((v) => v > -1e-9), 'amylase: sampling leaves no negative amounts');
+    // the digest is a reducing sugar: Benedict's turns positive on it
+    const d = room.at(101 + T(600), 'tube');
+    ok(S.gramsOf(d, 'reducing-sugar') > 0 && S.gramsOf({ 'starch-solution': 5 }, 'reducing-sugar') === 0, 'amylase: maltose is a reducing sugar, starch is not');
+    ok(Object.entries(R.benedictTest({ ...d, benedicts: 2 }, 1)).some(([k, v]) => /^benedicts-re/.test(k) && v > 0), 'amylase: Benedict\'s turns positive on the digest');
+  }
+}
+
 /* the generated-lab validator: schema.js check() and the bench replayed in node (gen/replay.js),
    each new message on a spec broken for it, from osmosis-sonnet */
 {
@@ -1145,6 +1286,46 @@ ok(Object.keys(B.BEHAVIOURS).every((k) => typeof B[k] === 'function'), 'every de
     const ods = [...new Set([...g.match(/STOCK_TUBES = \[(.*)\];/)[1].matchAll(/\[(\d+),/g)].map((m) => +m[1]))];
     const { STOCK_MOUTHS } = await import(modURL('./gen/schema.js'));
     ok(ods.map((od) => Math.round((od / 20 - walls[od]) * 100) / 100).join() === STOCK_MOUTHS.join(), `hands: schema.js STOCK_MOUTHS are glassware.js's stock tube mouths (${ods})`);
+  }
+  /* the food tests in replay: lab/gen/food-tests, each test on a positive and a negative, and saliva
+     on starch sampled into iodine each minute */
+  {
+    const food = () => ({ spec: JSON.parse(src('./gen/food-tests/spec.json')), text: JSON.parse(src('./gen/food-tests/text.json')) });
+    const { spec, text } = food();
+    let I = null;
+    const ps = [...check(spec, text, lib), ...replay(spec, text, lib, { inspect: (x) => { I = x; } })];
+    ok(!ps.length, `food replay: the food-tests fixture checks clean (${ps.map((p) => p.msg).join('; ')})`);
+    const ran = (key, box) => I.rx.occurrences().some((o) => o.key === key && o.box === box);
+    ok(ran('iodine', 'iS') && !ran('iodine', 'iW'), 'food replay: iodine turns on the starch, not the water');
+    ok(ran('biuret', 'bE') && !ran('biuret', 'bW'), 'food replay: biuret turns on the egg white, not the water');
+    ok(ran('benedicts', 'nG') && !ran('benedicts', 'nS') && !ran('benedicts', 'nW'), 'food replay: Benedict\'s turns on glucose, not on starch or water');
+    ok(ran('sudan', 'sO') && ran('sudan', 'sM') && !ran('sudan', 'sW'), 'food replay: Sudan III stains the oil and the milk, not the water');
+    ok(I.temp('nG', I.acts.find((a) => a.id === 'boil').t1) > 90, 'food replay: the Benedict\'s tubes stood in the boiling bath (the rack in it)');
+    const complexed = [0, 1, 2, 3, 4].map((i) => I.at(I.end, `w${i}`)['starch-iodine'] || 0);
+    ok(complexed.every((v, i) => i === 0 || v < complexed[i - 1]) && complexed[4] < 0.1 * complexed[0], `food replay: each later sample has less starch for the iodine (${complexed.map((v) => v.toFixed(4)).join(', ')} mL complexed)`);
+    ok(!I.rx.occurrences().some((o) => o.key === 'amylase' && /^w/.test(o.box)), 'food replay: amylase stops in the iodine, so each sample keeps its colour');
+    const nD = I.at(I.end, 'nD');
+    ok(ran('benedicts', 'nD') && (nD['benedicts-red'] || 0) + (nD['benedicts-reduced'] || 0) > 1.5, 'food replay: the digest, once starch, turns Benedict\'s');
+    // a Benedict's test never heated, or heated too briefly
+    {
+      const t = food();
+      t.spec.steps = t.spec.steps.filter((s) => !['benHeat', 'benOut'].includes(s.id));
+      t.spec.phases[0].steps = t.spec.phases[0].steps.filter((id) => !['benHeat', 'benOut'].includes(id));
+      t.spec.steps.find((s) => s.id === 'sugar').acts = t.spec.steps.find((s) => s.id === 'sugar').acts.filter((a) => !/mvD|boilD|outD/.test(a.id));
+      for (const k of ['benHeat', 'benOut']) delete t.text.steps[k];
+      delete t.text.steps.sugar.captions.mvD;
+      ok(says(run(t.spec, t.text), 'warn', /Benedict's test in 'nG'.*never heated/), 'validator: a Benedict\'s test never heated stays blue, and says so');
+    }
+    {
+      const t = food();
+      t.spec.steps.find((s) => s.id === 'benHeat').acts.find((a) => a.id === 'boil').args.secs = 60;
+      ok(says(run(t.spec, t.text), 'warn', /Benedict's test in 'nG'.*heated too briefly/), 'validator: a Benedict\'s test heated a minute is too brief');
+    }
+    {
+      const t = food();
+      delete t.spec.props.find((p) => p.id === 'ben').contents;
+      ok(says(run(t.spec, t.text), 'warn', /Benedict's reagent bottle starts empty/), 'validator: a reagent bottle with no contents pours nothing');
+    }
   }
   ok(MIX_HOW.join() === [...src('./verbs.js').match(/const MIX = \{([^}]*\}){4}/)[0].matchAll(/(\w+): \{ stroke/g)].map((m) => m[1]).join(), 'hands: schema.js MIX_HOW is verbs.js MIX\'s keys');
 }

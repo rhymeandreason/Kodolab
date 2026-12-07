@@ -70,6 +70,7 @@ async function harvest(port) {
       const CAPS = ['pours', 'liquid', 'volume', 'bulb', 'opens', 'pipette', 'clips', 'scale', 'scoops', 'marks', 'labels', 'stopper', 'film'];
       const props = {}, skipped = [], built = {};
       for (const it of PROPS) {
+        if (it.handBuilt) { skipped.push(`${it.key}: hand-built only (${it.handBuilt})`); continue; }
         let p;
         try { p = makerOf(it.key)(mat, {}); } catch (e) { skipped.push(`${it.key}: ${e.message}`); continue; }
         if (!p || !p.group) { skipped.push(`${it.key}: no group`); continue; }
@@ -261,7 +262,7 @@ function render(H, schema) {
 
   add('## Substances', '', 'What `contents` may hold. Liquids of one blend group mix into one layer; groups stack by density; a solid is held back by a filter.', '');
   for (const [k, s] of Object.entries(H.substances)) {
-    const bits = [s.powder ? 'powder (scoop it, in g)' : s.phase, s.dissolves ? `dissolves in water into \`${s.dissolves}-<M>M\`` : null, s.unit ? `in ${s.unit}` : null, s.density ? `${+s.density.toFixed(3)} g/mL${s.powder ? ' bulk' : ''}` : null, s.blend ? `blend ${s.blend}` : null, s.filterable ? 'passes a filter' : 'held by a filter', s.has ? `has ${s.has.join(', ')}` : null, s.enzyme ? `enzyme ${s.enzyme.kind}${s.enzyme.active === 0 ? ' (denatured)' : ''}${['Topt', 'Tm', 'pHopt'].some((k) => s.enzyme[k] != null) ? ` (${['Topt', 'Tm', 'pHopt'].filter((k) => s.enzyme[k] != null).map((k) => `${k} ${s.enzyme[k]}`).join(', ')})` : ''}` : null, s.lyses ? `lyses into ${s.lyses}` : null, s.recipe ? `prepped from ${s.recipe.map((r) => `${r.mL ?? r.g} ${r.mL != null ? 'mL' : 'g'} ${r.of}`).join(', ')}` : null].filter(Boolean);
+    const bits = [s.powder ? 'powder (scoop it, in g)' : s.phase, s.dissolves ? `dissolves in water into \`${s.dissolves}-<M>M\`` : null, s.unit ? `in ${s.unit}` : null, s.density ? `${+s.density.toFixed(3)} g/mL${s.powder ? ' bulk' : ''}` : null, s.blend ? `blend ${s.blend}` : null, s.filterable ? 'passes a filter' : 'held by a filter', s.has ? `has ${s.has.join(', ')}` : null, s.pct ? Object.entries(s.pct).map(([p, v]) => `${+v.toFixed(2)}% ${p}`).join(', ') : null, s.pH != null ? `pH ${s.pH}` : null, s.enzyme ? `enzyme ${s.enzyme.kind}${s.enzyme.active === 0 ? ' (denatured)' : ''}${['Topt', 'Tm', 'pHopt'].some((k) => s.enzyme[k] != null) ? ` (${['Topt', 'Tm', 'pHopt'].filter((k) => s.enzyme[k] != null).map((k) => `${k} ${s.enzyme[k]}`).join(', ')})` : ''}` : null, s.lyses ? `lyses into ${s.lyses}` : null, s.recipe ? `prepped from ${s.recipe.map((r) => `${r.mL ?? r.g} ${r.mL != null ? 'mL' : 'g'} ${r.of}`).join(', ')}` : null].filter(Boolean);
     add(`- \`${k}\`: ${s.name}; ${bits.join(', ')}`);
   }
   add(`- \`<solute>-<molarity>M\`: a clear aqueous solution at any concentration, e.g. \`sucrose-0.4M\`; solutes ${Object.keys(H.solutes).map((k) => `\`${k}\``).join(', ')}. \`water\` is distilled water.`);

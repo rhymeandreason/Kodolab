@@ -282,6 +282,8 @@ export const PROPS = [
     ['Biuret', 'biuret', 'Biuret test for protein: pale blue through lilac to violet.'],
   ].map(([name, test, desc]) => ({ key: `foodtest${name}`, group: 'Glassware', name: `Food test: ${name.toLowerCase()}`, file: 'effects.js', call: `makeFoodTest(makeTestTube(mat), '${test}')`,
     desc: desc + ' set(0..1) drives it on the timeline; colorChange(liquid, path) does the same for any liquid.',
+    // a spec's tube shows the test from its contents (the reagent substances and rules.js's food tests)
+    handBuilt: 'a timeline-driven colour for hand-built labs; a spec puts the reagent and the sample in a tube',
     make: (mat) => { const t = makeTestTube(mat); t.test = makeFoodTest(t, test); return t; },
     controls: [slider('Result', 0, 1, 0.01, 0, '', (p, v) => p.test.set(v))] })),
   { key: 'watchglass', group: 'Glassware', name: 'Watch glass', file: 'glassware.js', call: 'makeWatchGlass(mat)',
