@@ -10,7 +10,8 @@
  *                                       presets they may show, the conditions they may name
  *   lysed(contents, k) · precipitates(contents) · mashed(curve, u) · foam(secs, agitations) ·
  *   equilibrium(tissue, psi, vary) · soaked(tissue, psi, secs, { diameter, vary }) · froth(contents, secs, f) ·
- *   frothOf(contents, k) · decomposed(contents, k) · escaped(contents, k) · dissolution(contents, k)
+ *   frothOf(contents, k) · decomposed(contents, k) · escaped(contents, k) · dissolution(contents, k) ·
+ *   digested(contents, k) · iodineTest · biuretTest · benedictTest · sudanTest (contents, k)
  *                                       the pure pieces the entries are made of, exported for checks
  *
  * A RULE
@@ -27,13 +28,19 @@
  *   secs                     a continuous rule's length in real seconds (spec.js's real(t))
  *   progress(time)           0..1 at time = { secs: real s since onset, at: real s now, u: progress
  *                            of the first trigger since onset, events: [[r0, r1]] trigger windows in
- *                            real s, dose(kind): the enzyme dose since onset (lab/enzymes.js) }.
+ *                            real s, dose(kind): the enzyme dose since onset (lab/enzymes.js),
+ *                            heat(C, f): the integral since onset of f(°C) over the real seconds the
+ *                            container spent at C or hotter }.
  *                            Default: secs / this.secs, or u for a triggered rule
  *   enzyme                   the kind (lab/enzymes.js ENZYMES) whose activity drives it: its pace follows
  *                            the container's temperature, pH and the enzyme's active fraction
  *   escapes(contents, k)     grams that leave as gas by progress k, from contents before it
  *   product(contents, k, held)   the change to contents at progress k, from contents before it.
  *                            Once something it consumes is poured out, it stops where it was
+ *   aliquots                 true: it keeps running after an outflow, since an aliquot takes made and
+ *                            unmade alike and leaves the share k unchanged (a digest sampled every
+ *                            minute). Its product nets what left: a product it made shows as a negative
+ *                            entry in contents, the share of it that was poured out
  *   state(k, ctx)            prop state it sets: { box: {...}, held: {...}, of: {...} }, the
  *                            container, the props it holds, a prop showing it (spec `of`); only keys
  *                            the prop already has. ctx: { box } the container's state, input() its
@@ -51,7 +58,7 @@
  *   why                      the science
  *   needs, makes             what it takes and what it gives, in words: the generated reference
  *                            (tools/lab-reference.js) prints them for the model writing a spec */
-import { SOLUTES, substance, solutionKey, molarityOf, layers, has, liquidML, waterPotential, TISSUES, ROOM_C } from './substances.js';
+import { SOLUTES, substance, solutionKey, molarityOf, layers, has, liquidML, waterPotential, TISSUES, ROOM_C, gramsOf, pctOf } from './substances.js';
 import { HEATED_C } from './thermal.js';
 import { enzymeHistory, enzymeOf, paramsOf, ENZYMES, Q10 } from './enzymes.js';
 
@@ -245,6 +252,84 @@ export function dissolution(contents, k, test = false) {
   return test ? false : out;
 }
 
+/* ---------- amylase: starch to maltose ---------- */
+
+/* Alpha-amylase cuts starch's alpha-1,4 bonds, leaving maltose (with some maltotriose and limit
+   dextrins, counted here as maltose). First order in the starch, at a rate proportional to the active
+   enzyme per mL of liquid (lab/enzymes.js), as catalase is: `rate` (per g s/mL at room temperature)
+   takes 1 mL of saliva in 5 mL of 1% starch past the iodine test's end point (5% of the starch left)
+   in about 5 min at room temperature and 2 at body temperature, an order-of-magnitude fit to class
+   achromic-point timings, not a measured kcat. Raw starch granules resist it until cooked, so it
+   digests starch in a liquid (a starch solution), not scooped cornstarch. Iodine inhibits it and a
+   spot test is read at once, so it does not run where iodine is: a sample keeps the colour it was
+   taken at. */
+export const AMYLASE = { rate: 0.06, secs: 600 };
+const starchLiquids = (c) => Object.entries(c || {}).filter(([s, v]) => v > 1e-9 && substance(s).phase === 'liquid' && pctOf(s, 'starch') > 0);
+/** At progress k: that share of each starch-carrying liquid turned into what it digests to (maltose
+ *  solution unless it says), volume for volume. A product entry below zero is the share of it an
+ *  aliquot took: netted from what is left, so sampling never makes or loses starch. */
+export function digested(contents, k) {
+  const out = {}, by = new Map();
+  for (const [s, v] of starchLiquids(contents)) { const d = substance(s).digests || 'maltose-solution'; by.set(d, [...(by.get(d) || []), [s, v]]); }
+  for (const [d, list] of by) {
+    const tot = list.reduce((a, [, v]) => a + v, 0), neg = Math.min(0, contents[d] || 0);
+    for (const [s, v] of list) {
+      const n = (neg * v) / tot, left = Math.max(0, v + n);
+      addTo(out, { [s]: left * (1 - k) - v, [d]: left * k - n });
+    }
+  }
+  return out;
+}
+
+/* ---------- the food tests: indicators, by property ---------- */
+
+/* Each test turns its reagent, volume for volume, into a coloured product (substances.js), the share
+   it turns set by how much of what it detects there is for the reagent present: a weak sample gives a
+   weak colour, and a negative is the reagent's own colour diluted. None uses up what it detects.
+   iodine: amylose takes up about 20% of its mass in iodine and cornstarch is about a quarter amylose,
+   so starch binds about 5% of its mass (iodine affinity, the standard amylose assay); Lugol's 1%
+   carries 10 mg of iodine a mL. Three drops on 2 mL of 1% starch complex two thirds of it.
+   biuret: the Gornall biuret assay is linear to about 10 mg of protein in 4 mL of reagent, so a mL of
+   reagent saturates at 2.5 mg.
+   benedicts: the semi-quantitative chart for 5 mL of reagent and 0.5 mL of sample reads green near
+   0.5% glucose, orange at 1-1.5% and brick red at 2%: 1 mg of glucose per mL of reagent reduces all its
+   copper to yellow-orange grains, 2 mg coarsens them all to brick red. The reduction needs heat:
+   rate Q10 2.5 to a 30 s time constant at 100 °C, so a boiling water bath, which brings a tube near
+   boiling in 3 to 4 min (lab/thermal.js), finishes it in the 5 min the protocol gives; below
+   HEATED_C it is too slow to see in a class period.
+   sudan: the dye partitions into lipid almost entirely, so any oil layer takes all of it. */
+export const FOOD = { iodineBinds: 0.05, iodineMg: 10, biuretMg: 2.5, benedictMg: 1, tau: 30, Q10: 2.5 };
+const reagents = (c, prop) => Object.entries(c || {}).filter(([s, v]) => v > 1e-9 && substance(s).phase === 'liquid' && (substance(s).has || []).includes(prop));
+const reagentML = (c, prop) => reagents(c, prop).reduce((a, [, v]) => a + v, 0);
+/** Each reagent liquid with prop turned, at share x, into products { key: share of the turned volume }. */
+const turn = (c, prop, x, products) => {
+  const out = {};
+  for (const [s, v] of reagents(c, prop)) { addTo(out, { [s]: -v }, x); for (const [p, f] of Object.entries(products)) addTo(out, { [p]: v * f }, x); }
+  return out;
+};
+const share = (c, analyte, prop, mgPerML) => { const L = reagentML(c, prop); return L > 0 ? (gramsOf(c, analyte) * 1000) / (L * mgPerML) : 0; };
+/** At progress k: Lugol's turned blue-black by the starch present. */
+export const iodineTest = (c, k) => turn(c, 'iodine', clamp(share(c, 'starch', 'iodine', FOOD.iodineMg / FOOD.iodineBinds)) * k, { 'starch-iodine': 1 });
+/** At progress k: biuret turned violet by the protein present. */
+export const biuretTest = (c, k) => turn(c, 'biuret', clamp(share(c, 'protein', 'biuret', FOOD.biuretMg)) * k, { 'biuret-violet': 1 });
+/** At progress k (its heating): Benedict's copper reduced by the reducing sugar present, yellow-orange
+ *  grains, coarsening to brick red where the sugar is in excess. */
+export function benedictTest(c, k) {
+  const r = share(c, 'reducing-sugar', 'benedicts', FOOD.benedictMg), y = clamp(r - 1);
+  return turn(c, 'benedicts', clamp(r) * k, { 'benedicts-reduced': 1 - y, 'benedicts-red': y });
+}
+/** At progress k: Sudan III moved into an oil layer, or staining emulsified fat where there is none. */
+export function sudanTest(c, k) {
+  const layer = Object.entries(c || {}).some(([s, v]) => v > 1e-9 && substance(s).phase === 'liquid' && substance(s).blend !== 'aqueous' && pctOf(s, 'lipid') > 0);
+  return turn(c, 'sudan', k, { [layer ? 'sudan-oil' : 'sudan-fat']: 1 });
+}
+const firstOrder = (secs, span, n = 4) => clamp((1 - Math.exp((-n * secs) / span)) / (1 - Math.exp(-n)));
+
+/** Conditions a declared rule may name in `if`, and the library's own heat test: a test carries
+ *  `range`, the °C its outcome turns at, so a bench can offer the reactor the moment a warming
+ *  container crosses it. */
+const ranged = (fn, range) => Object.assign(fn, { range });
+
 /* ---------- the table ---------- */
 
 export const RULES = {
@@ -329,6 +414,48 @@ export const RULES = {
     product: (c, k) => (c.dpip > 0 ? { dpip: -c.dpip * k, 'dpip-reduced': c.dpip * k } : {}),
     why: 'light excites photosystem II, which splits water and passes electrons down the transport chain; DPIP takes them in place of NADP⁺ (the Hill reaction) and turns from blue to colourless as it is reduced. Boiled chloroplasts\' photosystems are denatured and pass no electrons, and in the dark nothing excites them, so DPIP stays blue',
   },
+  amylase: {
+    needs: 'a starch solution (starch-solution, or a liquid with has starch) and an amylase source (saliva, amylase-solution) in one container with no iodine in it; its pace follows the container\'s temperature', makes: 'maltose (maltose-solution, a reducing sugar) from the starch, so iodine on a sample taken later reads less starch and Benedict\'s turns positive. Sample it as often as you like: it keeps going in what is left',
+    enzyme: 'amylase',
+    inputs: (c) => starchLiquids(c).length > 0 && has(c, 'amylase') && !reagents(c, 'iodine').length,
+    aliquots: true,
+    secs: AMYLASE.secs,
+    progress: (time) => -Math.expm1(-AMYLASE.rate * time.dose('amylase')),
+    product: digested,
+    why: `amylase in saliva cuts starch's long chains into maltose, a sugar two glucoses long. Starch is gone in minutes; ${ENZYMES.amylase.Topt} °C is its best temperature, about ${Q10} times slower for every 10 °C cooler, and heat past about ${ENZYMES.amylase.Tm} °C destroys it for good, so boiled saliva leaves the starch as it was`,
+  },
+  iodine: {
+    needs: 'Lugol\'s iodine (lugol) dropped into a sample', makes: 'blue-black (starch-iodine) as deep as the starch present; with no starch the sample stays the iodine\'s own amber',
+    inputs: (c) => reagentML(c, 'iodine') > 0 && gramsOf(c, 'starch') > 0,
+    secs: 3,
+    product: iodineTest,
+    why: 'iodine slides inside the coiled amylose chains of starch, and the chain of iodine in the coil absorbs most visible light: blue-black. Sugars and short chains cannot coil round it, so with no starch the iodine stays amber',
+  },
+  biuret: {
+    needs: 'biuret reagent mixed with a sample', makes: 'violet (biuret-violet) as deep as the protein present; with no protein it stays blue',
+    inputs: (c) => reagentML(c, 'biuret') > 0 && gramsOf(c, 'protein') > 0,
+    secs: 300,
+    progress(time) { return firstOrder(time.secs, this.secs, 5); },
+    product: biuretTest,
+    why: 'in alkali, copper ions bind the nitrogens of the peptide bonds that join amino acids in a protein, and the complex is violet. Free amino acids and sugars have no peptide bonds, so the reagent stays blue. It shows within a minute and deepens over a few',
+  },
+  benedicts: {
+    needs: 'Benedict\'s reagent (benedicts) and a sample in one container, heated (a boiling water bath: waterbath run to 100, the tube in it, a few minutes)', makes: 'green, yellow, orange or brick red by how much reducing sugar there is (benedicts-reduced, benedicts-red); with none, or never heated, it stays blue',
+    inputs: (c) => reagentML(c, 'benedicts') > 0 && gramsOf(c, 'reducing-sugar') > 0,
+    conditions: { heated: ranged((v) => !!v, { min: HEATED_C }) },
+    secs: 300,
+    progress: (time) => -Math.expm1(-time.heat(HEATED_C, (T) => FOOD.Q10 ** ((T - 100) / 10)) / FOOD.tau),
+    product: benedictTest,
+    why: 'a reducing sugar\'s free aldehyde (or ketone) group gives electrons to the blue copper(II) ions, which fall out as copper(I) oxide, red-orange grains. A little sugar leaves blue showing through: green. More gives yellow, then orange, then brick red. It only goes fast near boiling. Sucrose has no free reducing end and stays blue, as does starch until amylase cuts it into maltose',
+  },
+  sudan: {
+    needs: 'Sudan III stain (sudan) and a sample in one container; where a mix act works the container, it waits until it is mixed', makes: 'a red-stained oil layer floating on top (sudan-oil), or with fat emulsified in the sample, like milk, an orange-red tube (sudan-fat); with no lipid the dye disperses pale red',
+    inputs: (c) => reagentML(c, 'sudan') > 0 && gramsOf(c, 'lipid') > 0,
+    conditions: { mixed: (v) => v == null || v > 0 },
+    secs: 30,
+    product: sudanTest,
+    why: 'Sudan III is a fat-soluble dye and barely dissolves in water, so shaken with a sample it moves into any oil there: oil floats on water, so the red layer is on top. With no lipid it has nowhere to go and hangs in the water as a pale haze',
+  },
 };
 
 /* ---------- declared rules: a generated spec's own reactions ---------- */
@@ -348,9 +475,7 @@ export const SHOWS = {
   warming: 'a haze of warmth rises off the top while it runs',
 };
 /** Conditions a declared rule may name in `if`: the container state it reads (lab/thermal.js sets
- *  it), and what passes. A test carries `range`, the °C its outcome turns at, so a bench can offer
- *  the reactor the moment a warming container crosses it. */
-const ranged = (fn, range) => Object.assign(fn, { range });
+ *  it), and what passes. */
 export const IF = {
   light: { state: 'lit', is: `true: runs only while lit, in a switched-on lamp's beam (lab/thermal.js)`, test: () => (v) => !!v },
   heat: { state: 'heated', is: `true: runs only while the container is at ${HEATED_C} °C or more (a hot water bath, a hot plate); for a milder warmth give temp`, test: () => ranged((v) => !!v, { min: HEATED_C }) },
@@ -494,17 +619,36 @@ export function reactor({ rules = RULES, boxes, base, flows, triggers = () => []
   }
   function make(i, key, rule, box, on, trig) {
     const o = { key, rule, box, on, held: held(box, on), stop: Infinity };
+    const heatMemo = new Map();
+    /* ∫ f(°C) real ds over [on, t] where the container is at C or hotter: segments between the clock
+       times its temperature may turn (act edges, crossings of the rule's ranges), each read at 12
+       points evenly spread in real seconds */
+    const heat = (t, C, f) => {
+      const memo = `${t}:${C}`;
+      if (heatMemo.has(memo)) return heatMemo.get(memo);
+      const pts = [...new Set([on, t, ...edges(box, rule, t).filter((x) => x > on && x < t)])].sort((a, b) => a - b);
+      let sum = 0;
+      for (let j = 0; j + 1 < pts.length; j++) {
+        const ra = real(pts[j]), rb = real(pts[j + 1]), N = 12;
+        if (!(rb > ra)) continue;
+        for (let n = 0; n < N; n++) { const T = temp(box, clockAt(ra + ((rb - ra) * (n + 0.5)) / N)); if (T >= C) sum += (f(T) * (rb - ra)) / N; }
+      }
+      if (heatMemo.size > 4000) heatMemo.clear();
+      heatMemo.set(memo, sum);
+      return sum;
+    };
     o.events = rule.on ? trig.filter((e) => rule.on.includes(e.on) && e.t1 > on).map((e) => ({ ...e, t0: Math.max(e.t0, on) })).sort((a, b) => a.t0 - b.t0) : [];
     o.time = (t) => ({
       secs: real(t) - real(on), at: real(t),
       u: o.events.length ? o.events[0].u(t) : 0,
       events: o.events.filter((e) => e.t0 < t).map((e) => [real(e.t0), real(Math.min(e.t1, t))]),
       dose: (kind) => Math.max(0, E.dose(box, kind, t) - E.dose(box, kind, on)),
+      heat: (C, f) => heat(t, C, f),
     });
     o.k = (t) => (t < on ? 0 : progressOf(rule, o.time(t)));
     o.input = (t) => upTo(i, t, new Map()).get(box) || {};
     if (rule.enzyme) o.enzyme = (t) => E.at(box, rule.enzyme, t);
-    if (rule.product) {   // it stops at the first outflow carrying something it consumes
+    if (rule.product && !rule.aliquots) {   // it stops at the first outflow carrying something it consumes
       const used = Object.entries(rule.product(upTo(i, on, new Map()).get(box) || {}, 1, o.held)).filter(([, v]) => v < 0).map(([s]) => s);
       for (const f of flows) if (f.from === box && f.start >= on && used.some((s) => f.moves[s] > 0)) o.stop = Math.min(o.stop, f.start);
     }

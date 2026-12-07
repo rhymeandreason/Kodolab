@@ -20,7 +20,8 @@
  * enzyme rule at work reads it, lab/enzymes.js); a
  * heat source something stands on, or a lamp a light rule needs, never switched on; and a
  * rule the spec declared that never runs; a setup column a row cannot fill, or reading the same in
- * every row; a recipe with more powder than its water dissolves; lysis in a container nothing mixes.
+ * every row; a recipe with more powder than its water dissolves; lysis in a container nothing mixes;
+ * a Benedict's test never heated, or heated too briefly to finish.
  * Declared substances and rules run as spec.js runs them, and
  * weigh acts and scoops past one heaped load are written out as spec.js writes them (ledger.js expand).
  * Pipettes and droppers move liquid in the ledger, and a mix act sets the container's mixed state a
@@ -65,7 +66,7 @@ export function replay(spec, text, lib, { inspect = null } = {}) {
   for (const d of spec.props || []) P[d.id] = { d, info: d.prop === 'bench' ? { caps: [], anchors: [] } : lib.props[d.prop] || { caps: [], anchors: [] } };
   const info = (id) => (P[id] ? P[id].info : null);
   const isBox = (id) => !!info(id)?.container;
-  const holdsThings = (id) => !!P[id] && (isBox(id) || ['top', 'floor', 'mouth', 'pan'].some((k) => info(id).anchors.includes(k)));
+  const holdsThings = (id) => !!P[id] && (isBox(id) || ['top', 'floor', 'mouth', 'pan'].some((k) => info(id).anchors.includes(k)) || info(id).anchors.some((k) => /^hole\d+$/.test(k)));   // a rack holds what is moved into its holes
   const weighs = (id) => !!info(id)?.caps.includes('weighs');
   const name = (id) => (T.objects?.[id]?.name ? `'${id}' (${String(T.objects[id].name).replace(/<[^>]*>/g, '')})` : `'${id}'`);
   const heldObj = new Map(Object.keys(P).map((id) => [id, { id, tissue: info(id).tissue || null, becomes: info(id).becomes || null }]));
@@ -299,6 +300,13 @@ export function replay(spec, text, lib, { inspect = null } = {}) {
     if (set.of && !Object.values(P).some((p) => p.d.of === o.box)) warn(`props (${o.box})`, `${o.key} makes something in ${name(o.box)} that no prop shows: add one with of: '${o.box}'`);
   }
 
+  /* Benedict's needs heat: where no Benedict's test on the bench is heated, every one reads blue */
+  const ends = [0, ...acts.map((a) => a.t1)];
+  const carries = (k, prop) => { try { return (substance(k).has || []).includes(prop); } catch { return false; } };
+  const liquidOf = (k) => { try { return substance(k).phase === 'liquid'; } catch { return false; } };
+  const tested = boxes.filter((b) => ends.some((t) => { const c = Object.entries(at(t, b)).filter(([, v]) => v > 1e-9); return c.some(([k]) => carries(k, 'benedicts')) && c.some(([k]) => liquidOf(k) && !carries(k, 'benedicts')); }));
+  if (tested.length && !tested.some((b) => ends.some((t) => TH.tempAt(b, t) >= HEATED_C))) for (const b of tested) warn(`props (${b})`, `the Benedict's test in ${name(b)} is never heated, so it stays blue whatever the sample: stand it in a water bath run to 100 °C (run, to: 100) for about 5 minutes (a lapse, secs 300) before reading it`);
+  for (const o of occ) if (o.key === 'benedicts' && o.k(clock) < 0.6) warn(`props (${o.box})`, `the Benedict's test in ${name(o.box)} is heated too briefly to finish (${Math.round(o.k(clock) * 100)}% of its colour): keep it in a boiling water bath for about 5 minutes`);
   for (const r of Array.isArray(spec.rules) ? spec.rules : []) if (rules[r?.id] && !occ.some((o) => o.key === r.id)) warn(`rules (${r.id})`, `never runs: no container holds ${(r.when || []).join(' and ')} at once${r.if ? ' with its conditions met' : ''}`);
   /* setup columns (of): what each row was given, read as spec.js reads it (measure.js holderAt) */
   const cols = (isObj(spec.table) && Array.isArray(spec.table.columns) ? spec.table.columns : []).filter((c) => isObj(c) && c.of != null);
@@ -316,7 +324,7 @@ export function replay(spec, text, lib, { inspect = null } = {}) {
     if (used && ![0, ...acts.map((a) => a.t1)].some((t) => ownAt(id, t).on >= 0.5)) warn(`props (${id})`, `${name(id)} is never switched on, so it ${heatsOf(id) ? 'heats' : 'lights'} nothing: run it${heatsOf(id) ? ' (to: the °C)' : ''} before the step that needs it`);
   }
   inspect?.({ at, acts, end: clock, setup, rx, boxes, init, isBox, mixedAt, temp: TH.tempAt, light: lightOf, state: (id, t) => { const o = occ.find((x) => x.box === id && x.rule.state && !x.rule.on); return o ? o.rule.state(o.k(t), { box: { contents: at(t, id) }, input: () => o.input(t) }).box || {} : {}; } });
-  textNumbers(spec, T, lib, rules, { lapses: waits.map(({ a, L }) => ({ id: a.id, secs: L.secs })), at, boxes, end: clock, enzymic: occ.some((o) => o.rule.enzyme) }, warn);
+  textNumbers(spec, T, lib, rules, { lapses: waits.map(({ a, L }) => ({ id: a.id, secs: L.secs })), at, boxes, end: clock, enzymic: occ.some((o) => o.rule.enzyme), heatTested: tested.length > 0 || occ.some((o) => !o.rule.declared && Object.keys(o.rule.conditions || {}).some((k) => /temp|heated/i.test(k))) }, warn);
   // the replayed bench, for check-lab.mjs: contents and mixed at a clock time, the acts and the rules under way
   return Object.defineProperty(out, 'bench', { value: { at, boxes, acts, end: clock, mixedAt, occurrences: () => rx.occurrences() } });
 }
@@ -336,7 +344,7 @@ const near = (a, b) => Math.abs(a - b) <= Math.max(1e-6, 0.02 * Math.abs(b));
 
 /** Warnings for numbers with units in the text that the runtime owns, or that match nothing in the
  *  spec: the student reads the bench's own numbers, so typed ones go stale or contradict it. */
-function textNumbers(spec, T, lib, RULES, { lapses, at, boxes, end, enzymic }, warn) {
+function textNumbers(spec, T, lib, RULES, { lapses, at, boxes, end, enzymic, heatTested }, warn) {
   const acts = (spec.steps || []).flatMap((s) => (s.acts || []).map((a) => ({ verb: a.verb, id: a.id, ...(a.args || {}) })));
   const balances = (spec.props || []).filter((d) => lib.props[d.prop]?.caps.includes('weighs'));
   const res = balances.map((d) => 10 ** -(lib.props[d.prop].reads?.dp ?? 1));
@@ -388,8 +396,8 @@ function textNumbers(spec, T, lib, RULES, { lapses, at, boxes, end, enzymic }, w
       if (![...mls].some((x) => near(v, x))) once(where, `says ${m[0]}, but no pour, contents or vessel in the spec is ${m[1]} mL: write the amount the acts move`);
     }
   }
-  // temperature is set on a bench with a heat source, but only a rule that tests it, or an enzyme at work, makes a difference
-  if (!enzymic && !Object.values(RULES).some((r) => Object.keys(r.conditions || {}).some((k) => /temp|heated/i.test(k)))) {
+  // temperature is set on a bench with a heat source, but only a rule that tests it (a declared one, a library one that ran, a Benedict's test), or an enzyme at work, makes a difference
+  if (!enzymic && !heatTested && !Object.values(RULES).some((r) => r.declared && Object.keys(r.conditions || {}).some((k) => /temp|heated/i.test(k)))) {
     const hot = strings(T).find(([, s]) => /°\s*C|\bboil|\bon ice\b|\bice bath\b|\bdegrees\b/i.test(s));
     if (hot) warn(hot[0], 'mentions temperature, but no reaction on this bench depends on it: a heat source warms or cools what stands in it and a thermometer reads it, yet every rule runs as at room temperature, so do not caption a difference in what happens');
   }

@@ -1,0 +1,106 @@
+{
+ "request": null,
+ "from": "hand-written: food tests and amylase, the fixture for rules.js iodine, biuret, benedicts, sudan and amylase",
+ "model": "file",
+ "ms": 0,
+ "usage": null,
+ "retried": false,
+ "first": null,
+ "problems": [],
+ "invented": {
+  "substances": [],
+  "recipes": [],
+  "rules": [],
+  "substitutes": []
+ },
+ "score": {
+  "validates": true,
+  "errors": 0,
+  "retried": false,
+  "warnings": {},
+  "runs": {
+   "replay": true
+  },
+  "rules": {
+   "fired": [
+    {
+     "rule": "amylase",
+     "declared": false,
+     "in": [
+      "dig",
+      "nD"
+     ],
+     "k": 1
+    },
+    {
+     "rule": "iodine",
+     "declared": false,
+     "in": [
+      "iS",
+      "w0",
+      "w1",
+      "w2",
+      "w3",
+      "w4"
+     ],
+     "k": 1
+    },
+    {
+     "rule": "biuret",
+     "declared": false,
+     "in": [
+      "bE"
+     ],
+     "k": 1
+    },
+    {
+     "rule": "benedicts",
+     "declared": false,
+     "in": [
+      "nG",
+      "nD"
+     ],
+     "k": 0.99
+    },
+    {
+     "rule": "sudan",
+     "declared": false,
+     "in": [
+      "sO",
+      "sM"
+     ],
+     "k": 1
+    }
+   ],
+   "library": [
+    "amylase",
+    "iodine",
+    "biuret",
+    "benedicts",
+    "sudan"
+   ],
+   "declared": [],
+   "idle": []
+  },
+  "inert": [],
+  "water": [],
+  "invented": {
+   "substances": [],
+   "recipes": [],
+   "rules": [],
+   "substitutes": []
+  },
+  "verbs": {
+   "run": 2,
+   "drops": 16,
+   "pour": 7,
+   "lapse": 8,
+   "move": 8,
+   "mix": 4
+  },
+  "acts": 45,
+  "usd": null,
+  "ms": 0,
+  "model": "file"
+ }
+}

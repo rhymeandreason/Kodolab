@@ -16,6 +16,9 @@
  *   declare(list) · declared(key)             a generated spec's own substances, for this bench; whether one is
  *   mixed(name, recipe)                       a reagent prepped before the lab, its properties from its ingredients
  *   PROPERTIES                                every `has` a rule reads, and what it means
+ *   pctOf(key, prop) · gramsOf(contents, prop)   how much of a property a substance carries, and grams present
+ *   FOOD_TEST_STOPS                           the food tests' colour ramps (props/effects.js draws them; some
+ *                                             reagents and products take their ends)
  *
  * Fields
  *   phase       'liquid' | 'solid' (suspended pieces) | 'solute' (dissolved, rides with its liquid)
@@ -28,6 +31,10 @@
  *   filterable  passes a paper filter (liquids and solutes do; solids do not)
  *   has         properties a rule reads: 'detergent', 'salt', 'electron-transport'; an enzyme kind
  *               here is that enzyme with its kind's parameters
+ *   pct         { property: g per 100 g } of what a `has` names, where a rule reads how much (the food
+ *               tests): 1% starch, 10.9% protein. A solution's comes from its molarity; with neither,
+ *               PCT's default
+ *   digests     what amylase turns a starch-carrying liquid into, volume for volume
  *   enzyme      { kind, strength, Topt, Tm, pHopt, active }: the enzyme it carries (lab/enzymes.js
  *               ENZYMES, OWN): strength per gram relative to the kind's reference source, active its
  *               starting active fraction (canned juice: 0); the rest overrides the kind's own
@@ -37,7 +44,8 @@
  *   dna, lyses  µg of DNA a mL of it holds, and what it becomes once lysis has released it
  *   molar       { solute: mol/L } a solution carries (SOLUTES), read by osmolarity()
  *   dissolves   a powder that goes into solution in water: the SOLUTES key it becomes (rules.js dissolve)
- *   pH, declared   a declared substance's pH (lab/enzymes.js pHOf reads it, until a pH rule) and its
+ *   pH, declared   its pH (lab/enzymes.js pHOf reads it, until a pH rule: alkaline Benedict's and biuret
+ *                  stop amylase), and a declared substance's
  *                  mark: student-defined, unchecked
  *   recipe, over   a prepped reagent's ingredients [{ of, mL | g }], and any solute past its solubility
  *                  that did not go in [{ solute, g }] */
@@ -80,7 +88,8 @@ export const SUBSTANCES = {
      yeast is the catalase rule's reference source (strength 1). */
   yeast: { name: 'dry yeast', phase: 'solid', powder: true, color: '#c9a25a', density: 0.8, filterable: false, enzyme: { kind: 'catalase' } },
   salt: { name: 'table salt', phase: 'solid', powder: true, color: '#f2f0ec', density: 1.2, filterable: false, dissolves: 'nacl' },
-  starch: { name: 'cornstarch', phase: 'solid', powder: true, color: '#f6f3ea', density: 0.55, filterable: false },
+  // cornstarch is about 88% starch, the rest moisture (USDA FoodData Central, cornstarch)
+  starch: { name: 'cornstarch', phase: 'solid', powder: true, color: '#f6f3ea', density: 0.55, filterable: false, has: ['starch'], pct: { starch: 88 } },
   sucrose: { name: 'sucrose crystals', phase: 'solid', powder: true, color: '#f7f5ef', density: 0.85, filterable: false, dissolves: 'sucrose' },
   'baking-soda': { name: 'baking soda', phase: 'solid', powder: true, color: '#f4f4f0', density: 1.0, filterable: false },
 
@@ -96,6 +105,58 @@ export const SUBSTANCES = {
   'pineapple-juice-canned': { name: 'canned pineapple juice', phase: 'liquid', color: '#eec85a', tint: 0.4, opacity: 0.85, density: 1.05, blend: 'aqueous', filterable: true, enzyme: { kind: 'protease', active: 0 } },
   rennet: { name: 'liquid rennet', phase: 'liquid', color: '#e6d6b0', tint: 0.2, density: 1.1, blend: 'aqueous', filterable: true, enzyme: { kind: 'chymosin' } },
   'lactase-drops': { name: 'lactase drops', phase: 'liquid', color: '#efe3bf', tint: 0.2, density: 1.15, blend: 'aqueous', filterable: true, enzyme: { kind: 'lactase' } },
+
+  /* Food-test samples. pct is g per 100 g of what rules.js's food tests read. Starch solution is
+     cooked (gelatinised) cornstarch, slightly opalescent; amylase digests it to maltose (digests).
+     Reducing sugar is counted as glucose: maltose reduces copper at 0.64 of glucose's mass and lactose
+     at 0.74 (Fehling's tables: 10 mL of Fehling's solution takes 50 mg glucose, 78 mg maltose,
+     68 mg lactose), so 1% starch digested, 1.06% maltose with the water hydrolysis adds, is 0.68%.
+     Sucrose is not reducing. Egg white: 10.9% protein and 0.7% free glucose (USDA FoodData Central,
+     egg white, raw), the glucose dried egg white is desugared of. Whole milk: 3.2% protein, 3.3% fat
+     as an emulsion (an aqueous liquid that has lipid), 5.0% lactose (USDA FoodData Central, whole
+     milk 3.25%). Vegetable oil: 0.92 g/mL, immiscible, so it floats as its own layer (blend oil). */
+  'starch-solution': { name: '1% starch solution', phase: 'liquid', color: '#e9ece8', opacity: 0.55, density: 1.004, blend: 'aqueous', filterable: true, has: ['starch'], pct: { starch: 1 }, digests: 'maltose-solution' },
+  'maltose-solution': { name: 'digested starch (maltose)', phase: 'liquid', color: 0xd6e6f2, density: 1.004, blend: 'aqueous', filterable: true, has: ['reducing-sugar'], pct: { 'reducing-sugar': 0.68 } },
+  'glucose-solution': { name: '1% glucose solution', phase: 'liquid', color: 0xd3e5f3, density: 1.004, blend: 'aqueous', filterable: true, has: ['reducing-sugar'], pct: { 'reducing-sugar': 1 } },
+  'egg-white': { name: 'egg white', phase: 'liquid', color: '#f1eed6', opacity: 0.6, density: 1.035, blend: 'aqueous', filterable: true, has: ['protein', 'reducing-sugar'], pct: { protein: 10.9, 'reducing-sugar': 0.7 } },
+  milk: { name: 'whole milk', phase: 'liquid', color: '#f7f5ee', opacity: 0.97, density: 1.03, blend: 'aqueous', filterable: true, has: ['protein', 'lipid', 'reducing-sugar'], pct: { protein: 3.2, lipid: 3.3, 'reducing-sugar': 3.7 } },
+  'vegetable-oil': { name: 'vegetable oil', phase: 'liquid', color: '#e8c650', tint: 0.08, opacity: 0.7, density: 0.92, blend: 'oil', filterable: true, has: ['lipid'], pct: { lipid: 100 } },
+
+  /* Food-test reagents, each with the property its test reads, and what it turns into (rules.js).
+     A test's negative is the reagent's own colour diluted into the sample, so its tint is set for a
+     few drops or an equal volume in a test tube to read as the textbook colour. The coloured products
+     keep their reagent's volume and density, so a test conserves mass.
+     Lugol's: 1% iodine in 2% potassium iodide, dark brown, amber when dropped into a sample. The
+     starch-iodine complex absorbs far more strongly than free iodine, so a few drops' worth of it
+     turns a tube blue-black.
+     Benedict's: 17.3 g/L copper(II) sulfate in sodium carbonate and citrate, pH about 10.5, blue.
+     Heated with a reducing sugar the copper falls out as copper(I) oxide: fine yellow-orange grains
+     that make the blue look green, then yellow, then orange; brick red where the sugar is in excess
+     and the grains grow. The grains are drawn as a suspension, not settled.
+     Biuret: copper(II) in sodium hydroxide, pH about 13, pale blue; peptide bonds take the copper
+     into a violet complex.
+     Sudan III: a red lipid dye in alcohol. In water it has nothing to dissolve in and disperses as a
+     pale red haze; with an oil layer it moves into the oil and stains it red; with fat emulsified in
+     the sample (milk) it stains the droplets and the whole tube reads orange-red. */
+  lugol: { name: "Lugol's iodine", phase: 'liquid', color: '#9a4f12', tint: 2, opacity: 0.85, density: 1.02, blend: 'aqueous', filterable: true, has: ['iodine'] },
+  'starch-iodine': { name: 'starch-iodine complex', phase: 'liquid', color: '#2a2f8a', tint: 30, opacity: 0.95, density: 1.02, blend: 'aqueous', filterable: true },
+  benedicts: { name: "Benedict's reagent", phase: 'liquid', color: '#1268c8', tint: 0.8, opacity: 0.8, density: 1.05, blend: 'aqueous', filterable: true, has: ['benedicts'], pH: 10.5 },
+  'benedicts-reduced': { name: "Benedict's reagent, copper reduced", phase: 'liquid', color: '#d9861a', tint: 0.8, opacity: 0.9, density: 1.05, blend: 'aqueous', filterable: true },
+  'benedicts-red': { name: "Benedict's reagent, brick-red precipitate", phase: 'liquid', color: '#8c2c14', tint: 0.8, opacity: 0.95, density: 1.05, blend: 'aqueous', filterable: true },
+  biuret: { name: 'biuret reagent', phase: 'liquid', color: '#5b9de0', tint: 0.6, opacity: 0.66, density: 1.04, blend: 'aqueous', filterable: true, has: ['biuret'], pH: 13 },
+  'biuret-violet': { name: 'biuret reagent, violet (protein)', phase: 'liquid', color: '#5a2096', tint: 0.6, opacity: 0.75, density: 1.04, blend: 'aqueous', filterable: true },
+  sudan: { name: 'Sudan III stain', phase: 'liquid', color: '#c81e1e', tint: 0.4, opacity: 0.6, density: 0.87, blend: 'aqueous', filterable: true, has: ['sudan'] },
+  'sudan-oil': { name: 'Sudan III, dissolved in the oil', phase: 'liquid', color: '#b01010', tint: 1.5, opacity: 0.9, density: 0.87, blend: 'oil', filterable: true },
+  'sudan-fat': { name: 'Sudan III, staining fat droplets', phase: 'liquid', color: '#d8401c', tint: 2, opacity: 0.9, density: 0.87, blend: 'aqueous', filterable: true },
+};
+
+/* The food tests' colour ramps, as picked: [at, '#hex', cloud] from reagent (0) to strongest positive
+   (1). props/effects.js draws a tube along one by hand (makeFoodTest); a spec's tube gets its colour
+   from the reagents and products above: Benedict's and biuret take these ends. */
+export const FOOD_TEST_STOPS = {
+  benedict: { opacity: 0.78, cloudColor: '#8c2c14', stops: [[0, '#1268c8', 0], [0.25, '#4e8a2c', 0.35], [0.5, '#c9a417', 0.55], [0.75, '#d0661a', 0.75], [1, '#8c2c14', 0.95]] },
+  iodine: { opacity: 0.6, cloudColor: '#12132a', stops: [[0, '#d4922a', 0], [0.3, '#84482a', 0.2], [0.6, '#352466', 0.55], [1, '#14162e', 0.95]] },
+  biuret: { opacity: 0.66, cloudColor: '#4a1a80', stops: [[0, '#5b9de0', 0], [0.35, '#8a86d6', 0.04], [0.65, '#8550c0', 0.12], [1, '#5a2096', 0.25]] },
 };
 
 /** mL of a powder in g grams, through its bulk density. */
@@ -120,10 +181,10 @@ export function scoopOf(contents, g) {
    at these strengths). density: g/mL gained per mol/L over water (sucrose 1.0 M is 1.13 g/mL, NaCl
    1.0 M 1.04 g/mL, CRC Handbook concentrative-property tables). sat: solubility at 20-25 °C in mol
    per kg of water (NaCl 360 g/kg, sucrose 2000 g/kg, glucose 909 g/kg; CRC). has: what its solution
-   carries for the rules (Na⁺ for precipitation and lysis buffers). */
+   carries for the rules (Na⁺ for precipitation and lysis buffers; glucose, a reducing sugar). */
 export const SOLUTES = {
   sucrose: { name: 'sucrose', i: 1, mw: 342.3, density: 0.13, sat: 5.84 },
-  glucose: { name: 'glucose', i: 1, mw: 180.2, density: 0.066, sat: 5.04 },
+  glucose: { name: 'glucose', i: 1, mw: 180.2, density: 0.066, sat: 5.04, has: ['reducing-sugar'] },
   nacl: { name: 'NaCl', i: 1.85, mw: 58.44, density: 0.04, sat: 6.16, has: ['salt'] },
 };
 /** The key of a solution of solute at M mol/L, to six figures: few enough that keys made along a
@@ -157,12 +218,32 @@ export const PROPERTIES = {
   detergent: 'dissolves lipid membranes (lysis, with salt)',
   salt: 'Na⁺ in solution (lysis buffer; DNA precipitation)',
   catalase: 'the enzyme that splits hydrogen peroxide (catalase foam), or enzyme: { kind: catalase } for a source with its own strength or optimum',
-  amylase: 'the enzyme that digests starch (data only: no library rule shows it yet)',
+  amylase: 'the enzyme that digests starch to maltose (the amylase rule), which the iodine and Benedict\'s tests then read',
   chymosin: 'rennet\'s enzyme, which clots milk (data only: no library rule shows it yet)',
   protease: 'an enzyme that digests protein, as bromelain digests gelatin (data only: no library rule shows it yet)',
   lactase: 'the enzyme that splits lactose (data only: no library rule shows it yet)',
   'electron-transport': 'thylakoids that pass electrons when lit (DPIP)',
+  starch: 'starch, which iodine turns blue-black and amylase digests to maltose; pct: { starch } its % (1)',
+  'reducing-sugar': 'a reducing sugar (glucose, maltose, lactose; not sucrose), which turns Benedict\'s green to brick red when heated; pct its % as glucose (1)',
+  protein: 'protein, which turns biuret violet; pct its % (1)',
+  lipid: 'fat or oil, which Sudan III stains red: a liquid with its own blend group (an oil) floats as a red layer, an aqueous one (an emulsion like milk) turns orange-red',
+  iodine: 'Lugol\'s iodine: the starch test',
+  benedicts: 'Benedict\'s reagent: the reducing-sugar test, heated',
+  biuret: 'biuret reagent: the protein test',
+  sudan: 'Sudan III: the lipid test',
 };
+/* How much of a property a substance carries where it says no pct: a typical class sample. */
+export const PCT = { starch: 1, 'reducing-sugar': 1, protein: 1, lipid: 100 };
+function pctIn(s, prop) {
+  if (!s || !(s.has || []).includes(prop)) return 0;
+  if (s.pct && Number.isFinite(s.pct[prop])) return s.pct[prop];
+  const molar = Object.entries(s.molar || {}).reduce((a, [sol, M]) => a + ((SOLUTES[sol]?.has || []).includes(prop) ? (M * SOLUTES[sol].mw) / 10 / (s.density || 1) : 0), 0);
+  return molar || PCT[prop] || 0;
+}
+/** g per 100 g of prop in substance key: its pct, else from a solution's molarity, else PCT's; 0 if it has none. */
+export const pctOf = (key, prop) => pctIn(substance(key), prop);
+/** Grams of prop present in contents, its positive entries. */
+export const gramsOf = (contents, prop) => amounts(contents).reduce((a, [k, v]) => a + (grams(k, v) * pctOf(k, prop)) / 100, 0);
 export const PHASES = ['liquid', 'solid', 'powder'];
 
 /* A generated spec's own substances (schema.js checks them): { id, name, phase: liquid | solid |
@@ -204,7 +285,7 @@ const clamp01 = (x) => Math.min(1, Math.max(0, +x || 0));
      osmolarity the same grams scooped into the same liquids would.
    - Liquids add by volume, as osmolarity() treats a mix: molarities, h2o2 and mass are summed and
      divided by the total volume, so density is mass over volume.
-   - has: every ingredient's and every dissolved solute's. blend: the most plentiful liquid's.
+   - has: every ingredient's and every dissolved solute's, and pct of each by mass. blend: the most plentiful liquid's.
    - enzyme: the first enzyme-carrying ingredient's, its strength diluted by mass into the reagent
      (lab/enzymes.js reads strength per gram); a second kind is dropped.
    - Colour: clear ingredients mix by volume, as layerColor mixes clear liquids; tinted ones combine
@@ -251,6 +332,8 @@ export function mixed(name, recipe) {
   const molar = {};
   for (const p of parts) for (const [k, M] of Object.entries(p.s.molar || {})) molar[k] = (molar[k] || 0) + (p.mL * M) / L;
   const has = [...new Set(parts.flatMap((p) => p.s.has || []))], h2o2 = sum((s) => s.h2o2 || 0);
+  const mass = parts.reduce((a, p) => a + p.mL * p.s.density, 0);
+  const pct = Object.fromEntries(has.filter((h) => PCT[h] != null).map((h) => [h, (100 * parts.reduce((a, p) => a + (p.mL * p.s.density * pctIn(p.s, h)) / 100, 0)) / mass]));
   const carriers = parts.filter((p) => p.s.enzyme), kindOf = carriers[0]?.s.enzyme.kind;
   const enzyme = kindOf ? { ...carriers[0].s.enzyme, strength: carriers.filter((p) => p.s.enzyme.kind === kindOf).reduce((a, p) => a + p.mL * p.s.density * (p.s.enzyme.strength ?? 1), 0) / (L * sum((s) => s.density)) } : null;
   const tinted = parts.filter((p) => p.s.tint).sort((a, b) => b.s.tint - a.s.tint);
@@ -268,7 +351,7 @@ export function mixed(name, recipe) {
   const sub = {
     name, phase: 'liquid', color, ...(tint ? { tint, opacity: tinted[0].s.opacity ?? 0.5 } : {}), density: sum((s) => s.density),
     blend: parts.slice().sort((a, b) => b.mL - a.mL)[0].s.blend || 'aqueous', filterable: true,
-    ...(Object.keys(molar).length ? { molar } : {}), ...(h2o2 ? { h2o2 } : {}), ...(has.length ? { has } : {}), ...(enzyme ? { enzyme } : {}),
+    ...(Object.keys(molar).length ? { molar } : {}), ...(h2o2 ? { h2o2 } : {}), ...(has.length ? { has } : {}), ...(Object.keys(pct).length ? { pct } : {}), ...(enzyme ? { enzyme } : {}),
     recipe: recipe.map((r) => ({ ...r })), ...(over.length ? { over } : {}), ...(declared ? { declared: true } : {}),
   };
   return { sub, problems };

@@ -435,6 +435,8 @@ export function check(spec, text, lib) {
       if (P[m[1]] && o && o.name && ![o.name, o.short].some((n) => n && bare(n) === bare(m[1]))) warn(`text.steps.${id}.${k}`, `names <b>${m[1]}</b>, a prop id: use its name in text.objects ("${o.short || o.name}")`);
     }
   }
+  // a reagent's own bottle (lugol, benedicts, peroxide) is filled by its contents, not its label
+  for (const { d, info } of Object.values(P)) if (info && info.container && !info.powder && lib.substances && lib.substances[d.prop] && !(d.contents && Object.keys(d.contents).length)) warn(`props (${d.id})`, `the ${info.name} bottle starts empty, so nothing pours from it: give contents: { "${d.prop}": mL }`);
   for (const { d, info } of Object.values(P)) if (info && info.powder && !(d.contents && Object.keys(d.contents).length) && d.prop === 'jar') warn(`props (${d.id})`, `a bare jar holds ${info.powder}: give contents, or pick a jar the catalog fills with the powder you mean`);
   // a container the text names as a reagent, holding water: the fallback, and no rule will run on it
   for (const { d, info } of Object.values(P)) {

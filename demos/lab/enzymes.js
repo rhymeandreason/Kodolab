@@ -19,7 +19,7 @@
  *   papers report. Teq is solved from Topt: at the optimum the inactive share is EA / DH_EQ.
  *   f(pH): the two-ionisation (Michaelis) bell, 1 / (1 + 10^(pKa1 - pH) + 10^(pH - pKa2)), pKa1 and
  *   pKa2 pHspan apart around pHopt. There is no pH model yet: pHOf reads only liquids that state a pH
- *   (a declared vinegar or buffer), averaged by volume, a placeholder for the pH rule; with none, pH
+ *   (a declared vinegar or buffer; alkaline Benedict's and biuret), averaged by volume, a placeholder for the pH rule; with none, pH
  *   is unknown and the factor is 1, as at the optimum.
  * DENATURATION. Irreversible, first order: the active fraction decays at
  *   k(T) = ln 2 / T50_SECS x exp((ED / R)(1 / Tm - 1 / T)),
@@ -34,7 +34,7 @@
  * Integration runs on a grid anchored at each breakpoint (an act's edge, a flow's start or end), steps
  * growing from H0 by GROW since a temperature settles exponentially, each step read at its left end:
  * so a value at t never depends on acts after t, and the dose never falls. */
-import { substance, liquidML, ROOM_C } from './substances.js';
+import { substance, ROOM_C } from './substances.js';
 
 const R = 8.314e-3;                 // kJ/(mol K)
 const K = (c) => c + 273.15;
@@ -43,6 +43,9 @@ export const EA = (R * Math.log(Q10) * K(20) * K(30)) / 10;   // kJ/mol, about 5
 export const DH_EQ = 300;           // kJ/mol
 export const ED = 300;              // kJ/mol
 export const T50_SECS = 600;
+/* mL of liquid in contents from flows alone, net: a product a rule made and an outflow took shows there
+   as a negative entry (rules.js aliquots), and the liquid it took is gone all the same */
+const liquidNet = (c) => Math.max(0, Object.entries(c || {}).reduce((a, [k, v]) => a + (substance(k).phase === 'liquid' ? v : 0), 0));
 const H0 = 0.5, GROW = 1.03;        // real s: the first step after a breakpoint, and how fast steps grow
 
 /* Kinds. Parameters are the reference source's (the one named first); a source substance may give
@@ -61,7 +64,7 @@ const H0 = 0.5, GROW = 1.03;        // real s: the first step after a breakpoint
      (6.5-7) near body temperature and is heat-labile above about 45-50 °C. */
 export const ENZYMES = {
   catalase: { name: 'catalase', Topt: 37, Tm: 55, pHopt: 7, pHspan: 5, reads: 'h2o2', substrate: 'hydrogen peroxide', product: 'water and oxygen', rule: 'catalase' },
-  amylase: { name: 'amylase', Topt: 37, Tm: 60, pHopt: 6.8, pHspan: 3, reads: 'starch', substrate: 'starch', product: 'maltose', rule: null, needs: 'a starch solution, and the indicator rule (iodine) to show the starch going' },
+  amylase: { name: 'amylase', Topt: 37, Tm: 60, pHopt: 6.8, pHspan: 3, reads: 'starch', substrate: 'starch', product: 'maltose', rule: 'amylase' },
   chymosin: { name: 'chymosin (rennet)', Topt: 41, Tm: 55, pHopt: 6, pHspan: 2.5, reads: 'casein', substrate: 'kappa-casein in milk', product: 'para-casein curd', rule: null, needs: 'milk, and a curd state on a container' },
   protease: { name: 'protease', Topt: 55, Tm: 65, pHopt: 7, pHspan: 4, reads: 'protein', substrate: 'protein (gelatin, egg white)', product: 'peptides: gelatin that will not set', rule: null, needs: 'gelatin, and a set or liquid state on a container' },
   lactase: { name: 'lactase', Topt: 37, Tm: 50, pHopt: 6.8, pHspan: 2.5, reads: 'lactose', substrate: 'lactose in milk', product: 'glucose and galactose', rule: null, needs: 'milk, and a glucose test strip that reads it' },
@@ -134,7 +137,7 @@ export function enzymeHistory({ boxes = [], flows = [], base, temp = () => ROOM_
     const c0 = flowing ? null : base(t0).get(box);
     for (let x = 0, h = H0; x < span - 1e-12; x += h, h *= GROW) {
       const ds = Math.min(h, span - x), at = clock(x), T = temp(box, at), c = c0 || base(at).get(box) || {};
-      const L = liquidML(c), pH = pHOf(c);
+      const L = liquidNet(c), pH = pHOf(c);
       for (const [k, v, P] of sourcesIn(c)) {
         const kd = denatureRate(P, T), a0 = out.a.get(k) ?? P.active, e = kd * ds;
         const mean = e > 1e-12 ? (a0 * -Math.expm1(-e)) / e : a0;

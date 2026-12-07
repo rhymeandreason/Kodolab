@@ -1,0 +1,283 @@
+{
+ "title": "Food tests",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "What is in this <em>food</em>?",
+  "body": "Four reagents each change colour for one kind of molecule: iodine for starch, biuret for protein, Benedict's for sugar, Sudan III for fat. Run each on a positive and a negative, then watch amylase in saliva take starch apart."
+ },
+ "phases": {
+  "tests": {
+   "title": "Four tests",
+   "desc": "Each reagent on a sample that has its molecule and one that does not"
+  },
+  "amylase": {
+   "title": "Amylase",
+   "desc": "Saliva digests starch: iodine on a sample each minute"
+  }
+ },
+ "steps": {
+  "heat": {
+   "title": "Heat the baths",
+   "short": "Baths",
+   "action": "set the baths",
+   "hint": "Click the <b>boiling bath</b> to bring it to the boil, then the <b>warm bath</b>.",
+   "detail": "One water bath to boiling for the Benedict's tests, the other to body temperature for the saliva.",
+   "captions": {
+    "runBath": "Bring one bath to the boil and the other to body temperature"
+   }
+  },
+  "iodine": {
+   "title": "Iodine: starch",
+   "short": "Iodine",
+   "action": "drop iodine into the tubes",
+   "hint": "Click the <b>Lugol's iodine</b> to drop it into the starch and the water.",
+   "detail": "Three drops of Lugol's iodine into the starch solution, then three into the water.",
+   "captions": {
+    "luS": "Drop iodine into the starch, then into the water"
+   }
+  },
+  "biuret": {
+   "title": "Biuret: protein",
+   "short": "Biuret",
+   "action": "add biuret",
+   "hint": "Click the <b>biuret reagent</b> to pour it onto the egg white and the water.",
+   "detail": "Pour 2 mL of biuret reagent into the egg white and 2 mL into the water, and give the colour a couple of minutes.",
+   "captions": {
+    "biE": "Biuret onto the egg white, then the water, and wait for the colour"
+   }
+  },
+  "benAdd": {
+   "title": "Benedict's: add",
+   "short": "Add",
+   "action": "add Benedict's",
+   "hint": "Click the <b>Benedict's reagent</b> to pour it into the glucose, starch and water.",
+   "detail": "Pour 2 mL of Benedict's reagent into each of the three tubes. Nothing happens yet.",
+   "captions": {
+    "beG": "Benedict's into glucose, starch and water. It stays blue until heated"
+   }
+  },
+  "benHeat": {
+   "title": "Benedict's: heat",
+   "short": "Heat",
+   "action": "heat the tubes",
+   "hint": "Click the <b>glucose tube</b> to stand the three in the boiling bath.",
+   "detail": "Stand the three tubes in the boiling water bath for 5 minutes.",
+   "captions": {
+    "mvG": "Into the boiling bath, all three",
+    "boil": "Five minutes in the boiling water"
+   }
+  },
+  "benOut": {
+   "title": "Benedict's: read",
+   "short": "Read",
+   "action": "take the tubes out",
+   "hint": "Click the <b>glucose tube</b> to put the three back in the rack.",
+   "detail": "Back in the rack. Compare the glucose with the starch and the water.",
+   "captions": {
+    "outG": "Back in the rack to compare"
+   }
+  },
+  "sudan": {
+   "title": "Sudan III: fat",
+   "short": "Sudan",
+   "action": "add Sudan III",
+   "hint": "Click the <b>Sudan III</b> to drop it into the oil, the milk and the water.",
+   "detail": "Three drops of Sudan III into each tube, swirl, and let them stand a minute.",
+   "captions": {
+    "suO": "Sudan III into oil and water, milk, and water alone",
+    "mxO": "Swirl each and let it stand"
+   }
+  },
+  "wells": {
+   "title": "Iodine in each tube",
+   "short": "Iodine",
+   "action": "put iodine in the tubes",
+   "hint": "Click the <b>Lugol's iodine</b> to put a drop in each sampling tube.",
+   "detail": "One drop of iodine in each of the five sampling tubes, ready for a sample a minute.",
+   "captions": {
+    "lw0": "A drop of iodine in each sampling tube"
+   }
+  },
+  "digest": {
+   "title": "Saliva on starch",
+   "short": "Saliva",
+   "action": "add saliva",
+   "hint": "Click the <b>saliva</b> to pour it into the warm starch.",
+   "detail": "Pour 1 mL of saliva into the 8 mL of starch in the warm bath, swirl, and take the first sample straight away.",
+   "captions": {
+    "poSal": "Saliva into the warm starch",
+    "s0": "The first sample, at once, into iodine"
+   }
+  },
+  "sample1": {
+   "title": "Second sample",
+   "short": "2nd",
+   "action": "take a sample",
+   "hint": "Click the <b>digest tube</b> to wait, then sample it.",
+   "detail": "After 1 minute, 1 mL of the digest into the next iodine tube.",
+   "captions": {
+    "la1": "A minute of digestion, then a sample into iodine"
+   }
+  },
+  "sample2": {
+   "title": "Third sample",
+   "short": "3rd",
+   "action": "take a sample",
+   "hint": "Click the <b>digest tube</b> to wait, then sample it.",
+   "detail": "Another minute, another sample.",
+   "captions": {
+    "la2": "Another minute, another sample"
+   }
+  },
+  "sample3": {
+   "title": "Fourth sample",
+   "short": "4th",
+   "action": "take a sample",
+   "hint": "Click the <b>digest tube</b> to wait, then sample it.",
+   "detail": "Another minute, another sample.",
+   "captions": {
+    "la3": "Another minute, another sample"
+   }
+  },
+  "sample4": {
+   "title": "Last sample",
+   "short": "Last",
+   "action": "take a sample",
+   "hint": "Click the <b>digest tube</b> to wait, then sample it.",
+   "detail": "The last sample.",
+   "captions": {
+    "la4": "The last sample"
+   }
+  },
+  "sugar": {
+   "title": "Where the starch went",
+   "short": "Sugar",
+   "action": "test the digest for sugar",
+   "hint": "Click the <b>pipette</b> to take some digest for a Benedict's test.",
+   "detail": "Pipette 2 mL of the digest into a clean tube, add 2 mL of Benedict's, and heat it for 5 minutes.",
+   "captions": {
+    "sD": "Digest into a clean tube, with Benedict's",
+    "mvD": "Five minutes in the boiling bath"
+   }
+  }
+ },
+ "objects": {
+  "bath": {
+   "name": "boiling water bath",
+   "short": "Boiling bath"
+  },
+  "warm": {
+   "name": "warm water bath",
+   "short": "Warm bath"
+  },
+  "lug": {
+   "name": "Lugol's iodine",
+   "short": "Iodine"
+  },
+  "biu": {
+   "name": "biuret reagent",
+   "short": "Biuret"
+  },
+  "ben": {
+   "name": "Benedict's reagent",
+   "short": "Benedict's"
+  },
+  "sud": {
+   "name": "Sudan III",
+   "short": "Sudan III"
+  },
+  "saliva": {
+   "name": "saliva",
+   "short": "Saliva"
+  },
+  "starch": {
+   "name": "starch solution",
+   "short": "Starch"
+  },
+  "pip": {
+   "name": "pipette",
+   "short": "Pipette"
+  },
+  "iS": {
+   "name": "starch tube",
+   "short": "Starch"
+  },
+  "iW": {
+   "name": "water tube",
+   "short": "Water"
+  },
+  "bE": {
+   "name": "egg white tube",
+   "short": "Egg white"
+  },
+  "bW": {
+   "name": "water tube",
+   "short": "Water"
+  },
+  "nG": {
+   "name": "glucose tube",
+   "short": "Glucose"
+  },
+  "nS": {
+   "name": "starch tube",
+   "short": "Starch"
+  },
+  "nW": {
+   "name": "water tube",
+   "short": "Water"
+  },
+  "sO": {
+   "name": "oil and water tube",
+   "short": "Oil"
+  },
+  "sM": {
+   "name": "milk tube",
+   "short": "Milk"
+  },
+  "sW": {
+   "name": "water tube",
+   "short": "Water"
+  },
+  "dig": {
+   "name": "digest tube",
+   "short": "Digest"
+  },
+  "nD": {
+   "name": "digest sugar tube",
+   "short": "Digest"
+  },
+  "w0": {
+   "name": "first sample",
+   "short": "1st"
+  },
+  "w1": {
+   "name": "second sample",
+   "short": "2nd"
+  },
+  "w2": {
+   "name": "third sample",
+   "short": "3rd"
+  },
+  "w3": {
+   "name": "fourth sample",
+   "short": "4th"
+  },
+  "w4": {
+   "name": "last sample",
+   "short": "Last"
+  }
+ },
+ "why": [
+  {
+   "lab": "Each reagent reads one kind of molecule. Iodine coils into starch; copper in biuret binds peptide bonds; Benedict's copper takes electrons from a reducing sugar, but only when hot; Sudan III dissolves in fat. A negative keeps the reagent's own colour."
+  },
+  {
+   "lab": "Amylase cuts starch into maltose. Each later sample has less starch to turn the iodine blue-black, and the maltose is a reducing sugar, so the digest that started as starch now turns Benedict's orange."
+  }
+ ],
+ "complete": {
+  "hint": "Starch, protein, sugar and fat each showed in their own test, and the saliva turned starch into sugar.",
+  "caption": "Four tests, and starch digested to sugar",
+  "toast": "Lab complete"
+ }
+}

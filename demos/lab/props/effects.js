@@ -7,6 +7,7 @@ import { anim } from '../core/tween.js';
 import { rand, seeded } from '../core/random.js';
 import { mesh } from '../core/geometry.js';
 import { toLinear } from '../materials.js';
+import { FOOD_TEST_STOPS } from '../substances.js';
 
 const GEO = {
   ripple: new THREE.RingGeometry(0.9, 1, 48),
@@ -178,11 +179,7 @@ export function makeSteam(mat, parent, { count = 18, seed = 5, radius = 2.5, ris
  *    triiodide-amylose complex). Not a precipitate, but as opaque as one.
  *  biuret: protein, peptide bonds chelating Cu²⁺. Pale blue through lilac (short peptides) to violet;
  *    stays a clear solution. */
-export const FOOD_TESTS = {
-  benedict: { opacity: 0.78, cloudColor: '#8c2c14', stops: [[0, '#1268c8', 0], [0.25, '#4e8a2c', 0.35], [0.5, '#c9a417', 0.55], [0.75, '#d0661a', 0.75], [1, '#8c2c14', 0.95]] },
-  iodine: { opacity: 0.6, cloudColor: '#12132a', stops: [[0, '#d4922a', 0], [0.3, '#84482a', 0.2], [0.6, '#352466', 0.55], [1, '#14162e', 0.95]] },
-  biuret: { opacity: 0.66, cloudColor: '#4a1a80', stops: [[0, '#5b9de0', 0], [0.35, '#8a86d6', 0.04], [0.65, '#8550c0', 0.12], [1, '#5a2096', 0.25]] },
-};
+export const FOOD_TESTS = FOOD_TEST_STOPS;   // substances.js: its reagents take the same ends
 
 const toRGB = (hex) => new THREE.Color(toLinear(hex));
 
