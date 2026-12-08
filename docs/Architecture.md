@@ -113,7 +113,7 @@ A behaviour brings state, reactions, clips, anchors, capabilities and its descri
 
 **Student edits are an override layer** over the generated spec, like prefab overrides, so regenerating keeps their placements and views. A change in words regenerates: `tools/gen-lab.js --edit <slug>` sends the lab as it stands plus the request.
 
-**Golden snapshots.** `tools/snapshot.js` records, diffs and replays every lab; every library change is checked against all 13 hand-built labs, and the generated fixtures in `lab/gen/` are rerun through `tools/check-lab-spec.js`.
+**Golden snapshots.** `tools/snapshot.js` records, diffs and replays every lab; a library change is checked against the hand-built labs and generated fixtures its files can reach (`compare changed`, by import graph: `spec.js` and `rules.js` reach only strawberry, `verbs.js` and props all 13), and all of them before a merge.
 
 **Skipped on purpose**: rigid-body physics, animation state machines and blend trees, a full ECS rewrite, LOD, networking. Events stay setters of progress.
 

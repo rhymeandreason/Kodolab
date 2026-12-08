@@ -162,7 +162,7 @@ Reuse first: `lab/props.html` searches the catalog (`/`) and shows every prop as
 * `?intro=0` skips the intro, `?speed=8` speeds up every animation, `?mode=watch` opens in Watch
 * at \~1440×900 and at phone width, in both modes, on every step with a side panel
 * back, jump ahead and scrub from every step: the bench must come back the same
-* a refactor that must not change what the lab shows: `node tools/snapshot.js compare <lab> --base <port>` against a baseline worktree's dev server; `node tools/snapshot.js replay <lab>` for page errors at the end
+* a refactor that must not change what the lab shows: `node tools/snapshot.js compare <lab>` (or `changed`) against HEAD, which it checks out and caches itself; `node tools/snapshot.js replay <lab>` for page errors at the end
 * every panel state as images: `node tools/shot-panels.js <folder>` (`lab/LABS.md` "Panel screenshots"). A step the student answers needs its script in that tool's `ANSWERS`, played through the real controls. Expose `STEPS` and whatever the script reads on `window.LAB`
 * `lab/gallery.html` after any prop change, since every lab shares the props, and the changed prop's thumbnail re-baked (`AddingAProp.md` §7)
 * load time: read `performance.getEntriesByType('navigation')[0].loadEventEnd` after a reload. On localhost a lab loads in about 2.5 s. If it takes much longer after the last file arrives, the lab's own code is blocking the page: profile it (Playwright plus CDP `Profiler`) and check what its worlds compute at build time
