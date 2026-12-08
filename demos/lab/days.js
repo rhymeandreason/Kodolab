@@ -7,6 +7,7 @@
  *   clockFor(secs)            which clock shows a lapse: 'timer' under a day, 'calendarDay' up to
  *                             TEAR_OFF_MAX_DAYS, 'calendarMonth' beyond
  *   waitSecs(act)             a lapse act's real seconds: secs, else days × DAY, else null (the rules')
+ *   waits(act)                it stands for real time: a lapse, or a run for secs or days
  *   lapseReal(secs)           seconds a lapse plays over: 6, longer for a lapse of many days
  *   START                     the calendars' default first day, fixed so bakes repeat
  *   dateAt(start, n)          { y, m (0-11), d, wd (0 Sunday) } n whole days after start
@@ -25,6 +26,7 @@ export const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday',
 
 export const clockFor = (secs) => (!(secs >= DAY) ? 'timer' : secs <= TEAR_OFF_MAX_DAYS * DAY ? 'calendarDay' : 'calendarMonth');
 export const waitSecs = (a) => (a.secs != null ? +a.secs : a.days != null ? +a.days * DAY : null);
+export const waits = (a) => a.verb === 'lapse' || (a.verb === 'run' && waitSecs({ ...(a.args || {}), ...a }) != null);
 export const lapseReal = (secs) => (secs >= DAY ? Math.min(12, Math.max(6, 1.5 * (secs / DAY))) : 6);
 
 const clamp01 = (x) => Math.min(1, Math.max(0, x));

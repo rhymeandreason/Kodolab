@@ -12,11 +12,11 @@
  *
  * A footprint is a rect [x0, z0, x1, z1] in cm. A box is [x0, y0, z0, x1, y1, z1] in the prop's
  * own space, as built (its rest pose). */
-import { clockFor, waitSecs } from './days.js';
+import { clockFor, waitSecs, waits } from './days.js';
 
 export const TIMERS = ['timer', 'stopwatch'];
 export const CALENDARS = ['calendarDay', 'calendarMonth'];
-const lapses = (spec) => (spec.steps || []).flatMap((s) => s.acts || []).filter((a) => a.verb === 'lapse');
+const lapses = (spec) => (spec.steps || []).flatMap((s) => s.acts || []).filter(waits);
 const kindOf = (a) => clockFor(waitSecs({ ...(a.args || {}), ...a }) ?? 0);   // a wait the rules size runs minutes
 const isKind = (d, kind) => (kind === 'timer' ? TIMERS.includes(d.prop) : d.prop === kind);
 /** A generated spec that waits gets the clock each of its lapses needs and it lacks: a timer under a

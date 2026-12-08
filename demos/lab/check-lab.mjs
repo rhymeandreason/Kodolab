@@ -555,6 +555,9 @@ ok(Object.keys(B.BEHAVIOURS).every((k) => typeof B[k] === 'function'), 'every de
 {
   const G = await import(url(src('./ledger.js')));
   const wall = (t) => t;
+  const ex = G.expand({ heaped: () => 0, home: () => [0, 0, 0] })([{ name: 'inc', verb: 'run', obj: 'oven', to: 37, secs: 1800, start: 2 }]);
+  ok(ex.length === 3 && ex[0].verb === 'run' && ex[0].to === 37 && ex[0].secs == null && ex[0].start === 2 && ex[1].verb === 'lapse' && ex[1].secs === 1800 && ex[1].obj == null && ex[2].verb === 'run' && ex[2].on === false && ex.every((a) => a.part.of === 'inc'), 'run { secs }: switched on, a lapse that long on the bench, switched off, all answering to its name');
+  ok(G.expand({ heaped: () => 0, home: () => [0, 0, 0] })([{ name: 'r', verb: 'run', obj: 'oven', to: 37 }]).length === 1, 'run with no secs: left on, one act');
   const A = { over: [10, 20], secs: 600 }, Bx = { over: [30, 40], secs: 1200 };
   near(G.realClock(wall, [A, Bx])(50), 50 - 20 + 1800, 'real clock: separate lapses add');
   near(G.realClock(wall, [A, { over: [10, 20], secs: 900 }])(25), 25 - 10 + 900, 'real clock: two lapses over one window stand for the longer, not the sum');
@@ -645,6 +648,27 @@ ok(Object.keys(B.BEHAVIOURS).every((k) => typeof B[k] === 'function'), 'every de
   ok(H.setting(hs, H.stateAt({ on: 1, setpoint: 37 }, [{ clip: H.HEAT_CLIPS[H.runOf(['heats'], { on: false }).clip], t0: 2, t1: 3 }], 4)) === null, 'thermal: run { on: false } switches it off');
   ok(H.stateAt({ on: 1, setpoint: 37 }, [{ clip: H.HEAT_CLIPS.off, t0: 2, t1: 3 }], 2.2).on === 1, 'thermal: a clip switches at its middle, not before');
   ok(H.runOf(['lights'], {}).clip === 'on' && H.runOf(['container'], {}) === null, 'thermal: run reads the device\'s capability');
+  // a bath whose water warms: on at 60 °C at clock 2, off at 200; a 10 mL tube stands in it throughout
+  {
+    const wh = { ramp: 1.5, cools: 120, coupling: 'bath' }, plays = [{ clip: H.HEAT_CLIPS.on, t0: 2, t1: 3, opts: { C: 60 } }, { clip: H.HEAT_CLIPS.off, t0: 200, t1: 201 }];
+    const warmBench = (born) => H.thermal({
+      env: (box, t) => (box === 'tube' ? H.standIn(wh, H.stateAt(born, plays, t), 'bath') : null), volume: () => 10, inflows: () => [], edges: () => [2, 3, 200, 201],
+      heater: (p) => (p === 'bath' ? { heats: wh, state: (t) => H.stateAt(born, plays, t) } : null), real: (t) => t * REAL, clockAt: (r) => r / REAL,
+    });
+    const W = warmBench({ on: 0, setpoint: 25 }), up = (60 - S.ROOM_C) / 1.5 * 60;
+    near(W.tempAt('bath', 2 + T(600)), S.ROOM_C + 1.5 * 10, 'bath warming: its water climbs 1.5 °C a minute from cold, from the switch\'s stretch', 1e-6);
+    near(W.tempAt('bath', 2 + T(up + 60)), 60, 'bath warming: and holds at its setpoint once there', 1e-9);
+    const k = 1.5 / 60, tau = H.tauOf(10, 'bath'), s = 1200;
+    near(W.tempAt('tube', 2 + T(s)), H.ramped(S.ROOM_C, S.ROOM_C, k, s, tau), 'bath warming: a tube in it lags the water by the ramp solution', 1e-6);
+    ok(W.tempAt('tube', 2 + T(s)) < W.tempAt('bath', 2 + T(s)) - k * tau * 0.9, 'bath warming: about ramp x tau behind the water');
+    near(W.tempAt('bath', 200 + T(7200)), S.ROOM_C + (60 - S.ROOM_C) * Math.exp(-1), 'bath warming: switched off it cools toward room temperature over cools minutes', 1e-6);
+    ok(Math.abs(W.tempAt('tube', 200 + T(7200)) - W.tempAt('bath', 200 + T(7200))) < 0.5, 'bath warming: a tube left in a switched-off bath follows its water, not room air');
+    near(warmBench({ on: 1, setpoint: 60 }).tempAt('bath', 1), 60, 'bath warming: on as the bench starts, it is preheated');
+    const c = W.crossings('tube', 50);
+    ok(c.length >= 1 && Math.abs(W.tempAt('tube', c[0]) - 50) < 1e-3, `bath warming: crossings find the tube passing 50 °C as the water climbs (${c[0] && W.tempAt('tube', c[0])})`);
+    const back = warmBench({ on: 0, setpoint: 25 });
+    ok([300, 150, 60, 10, 2.6].map((t) => back.tempAt('tube', t)).reverse().every((v, i) => Math.abs(v - W.tempAt('tube', [2.6, 10, 60, 150, 300][i])) < 1e-9), 'bath warming: scrubbing back gives the same temperature');
+  }
   // light: a desk lamp's beam, down from 27.6 cm
   const lamp = { head: [0, 27.6, 0], aim: [0, -1, 0], angle: 0.72, penumbra: 0.65, on: 1 };
   near(H.lightAt(lamp, [0, 27.6 - H.LIGHT_REF, 0]), 1, 'light: 1 at the reference distance on the axis');
@@ -735,6 +759,10 @@ ok(Object.keys(B.BEHAVIOURS).every((k) => typeof B[k] === 'function'), 'every de
     const { froth, occ } = ebench({ init: { tube: { peroxide: 10 } }, flows: [{ into: 'tube', moves: { yeast }, start: 1 }], breaks: [1] });
     const old = (secs) => R.CATALASE.trap * (10 * 0.88 / 2) * R.CATALASE.gas * -Math.expm1(-R.CATALASE.rate * (0.5 / 10) * secs);
     ok(occ('tube') && [10, 30, 60, 180].every((s) => Math.abs(froth('tube', 1 + T(s)) - old(s)) < 1e-3 * old(s)), `enzyme rule: at room temperature the foam is the old rule's, within 0.1% (${[10, 30, 60, 180].map((s) => `${froth('tube', 1 + T(s)).toFixed(3)}/${old(s).toFixed(3)}`).join(', ')})`);
+    const { rx } = ebench({ init: { tube: { peroxide: 10 } }, flows: [{ into: 'tube', moves: { yeast }, start: 1 }], breaks: [1] });
+    const left = rx.untilDone('tube', 1 + T(20)).left, k = R.CATALASE.rate * (0.5 / 10);
+    near(left, Math.log(100) / k - 20, 'enzyme rule: a lapse with no secs waits until it is 99% done at its present pace, not a fixed 180 s', 0.5);
+    near(-Math.expm1(-R.CATALASE.rate * (0.5 / 10) * (20 + left)), R.DONE, 'enzyme rule: and 99% it is', 1e-3);
   }
   // one tube per bath, the peroxide already at the bath's temperature, yeast scooped in at clock 100
   const rateAt = (target) => {

@@ -2470,7 +2470,9 @@
     "min": 20,
     "max": 100,
     "coupling": "bath",
-    "fixed": false
+    "fixed": false,
+    "ramp": 1.5,
+    "cools": 120
    },
    "box": [
     -7.5,
@@ -2482,7 +2484,8 @@
    ],
    "state": [
     "on",
-    "setpoint"
+    "setpoint",
+    "temp"
    ],
    "opts": [
     "setpoint",
@@ -8248,7 +8251,9 @@
    },
    "opts": {
     "to": "°C a heat source is set to, in its range (else its own setpoint)",
-    "on": "false switches it off; true (default) on"
+    "on": "false switches it off; true (default) on",
+    "secs": "real seconds it runs, then switches off, played as a wait with a clock (an incubator at 37 °C for 30 minutes is 1800); leave out to leave it on",
+    "days": "the same in days"
    },
    "stages": [
     "switch"

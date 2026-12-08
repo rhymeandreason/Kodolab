@@ -26,9 +26,13 @@
  *                            the container or by liquid arriving in it. Without: continuous, running
  *                            from the moment inputs and conditions first hold
  *   secs                     a continuous rule's length in real seconds (spec.js's real(t))
+ *   left(time)               real seconds from time until it is done, where its pace is not fixed (an
+ *                            enzyme's, read at that moment): what a lapse with no secs waits for in
+ *                            place of secs
  *   progress(time)           0..1 at time = { secs: real s since onset, at: real s now, u: progress
  *                            of the first trigger since onset, events: [[r0, r1]] trigger windows in
  *                            real s, dose(kind): the enzyme dose since onset (lab/enzymes.js),
+ *                            rate(kind): the dose per real second now,
  *                            heat(C, f): the integral since onset of f(°C) over the real seconds the
  *                            container spent at C or hotter }.
  *                            Default: secs / this.secs, or u for a triggered rule
@@ -134,6 +138,10 @@ export function foam(secs, agitations) {
    yeast in 10 mL at a 30 s time constant, an order-of-magnitude fit to a class tube frothing up
    within a minute, not a measured kcat. `trap`: the share of the oxygen that stays as foam with no
    detergent; the rest escapes. The foam is modelled as standing, not draining. */
+/** Real seconds until a first-order extent 1 - exp(-rate x dose) reaches DONE, at the dose rate it
+ *  has now: 0 once there, or with no live enzyme to get it there. */
+export const DONE = 0.99;
+export const leftOf = (rate, dose, perSec) => (perSec > 0 ? Math.max(0, (-Math.log(1 - DONE) / rate - dose) / perSec) : 0);
 export const CATALASE = { rate: 0.67, trap: 0.25, gas: 24.2, secs: 180 };
 const O2_MG = 16;   // mg of O2 given off per mmol of H2O2 (32 g/mol, two H2O2 to one O2)
 
@@ -386,6 +394,7 @@ export const RULES = {
     inputs: (c) => liquidML(c) > 0 && has(c, 'catalase') && h2o2In(c) > 0,
     secs: CATALASE.secs,
     progress: (time) => -Math.expm1(-CATALASE.rate * time.dose('catalase')),
+    left: (time) => leftOf(CATALASE.rate, time.dose('catalase'), time.rate('catalase')),
     product: decomposed,
     escapes: escaped,
     state: (k, { box, input }) => ({ box: { froth: frothOf(input ? input() : box.contents, k) } }),
@@ -421,6 +430,7 @@ export const RULES = {
     aliquots: true,
     secs: AMYLASE.secs,
     progress: (time) => -Math.expm1(-AMYLASE.rate * time.dose('amylase')),
+    left: (time) => leftOf(AMYLASE.rate, time.dose('amylase'), time.rate('amylase')),
     product: digested,
     why: `amylase in saliva cuts starch's long chains into maltose, a sugar two glucoses long. Starch is gone in minutes; ${ENZYMES.amylase.Topt} °C is its best temperature, about ${Q10} times slower for every 10 °C cooler, and heat past about ${ENZYMES.amylase.Tm} °C destroys it for good, so boiled saliva leaves the starch as it was`,
   },
@@ -661,6 +671,7 @@ export function reactor({ rules = RULES, boxes, base, flows, triggers = () => []
       u: o.events.length ? o.events[0].u(t) : 0,
       events: o.events.filter((e) => e.t0 < t).map((e) => [real(e.t0), real(Math.min(e.t1, t))]),
       dose: (kind) => Math.max(0, E.dose(box, kind, t) - E.dose(box, kind, on)),
+      rate: (kind) => E.rate(box, kind, t),
       heat: (C, f) => heat(t, C, f),
     });
     o.k = (t) => (t < on ? 0 : progressOf(rule, o.time(t)));
@@ -685,9 +696,11 @@ export function reactor({ rules = RULES, boxes, base, flows, triggers = () => []
     untilDone(box, t) {
       let left = 0, since = 0;
       for (const { rule, i } of list) {
-        if (rule.on || !(rule.secs > 0)) continue;
+        if (rule.on || !(rule.secs > 0 || rule.left)) continue;
         const o = occOf(i, box, t);
-        if (o && real(o.on) + rule.secs - real(t) > left) { left = real(o.on) + rule.secs - real(t); since = real(t) - real(o.on); }
+        if (!o) continue;
+        const l = rule.left ? rule.left(o.time(t)) : real(o.on) + rule.secs - real(t);
+        if (l > left) { left = l; since = real(t) - real(o.on); }
       }
       return { left, since };
     },

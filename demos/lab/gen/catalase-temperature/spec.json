@@ -7,11 +7,17 @@
   },
   {
    "id": "warm",
-   "prop": "waterbath"
+   "prop": "waterbath",
+   "opts": {
+    "setpoint": 37
+   }
   },
   {
    "id": "boil",
-   "prop": "waterbath"
+   "prop": "waterbath",
+   "opts": {
+    "setpoint": 100
+   }
   },
   {
    "id": "rack",

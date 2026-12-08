@@ -36,7 +36,7 @@ import { scoopOf, liquidML, declare, amountOf, substance, SOLUTES } from '../sub
 import { holderAt } from '../measure.js';
 import { realClock, putBack, withWeighing, expand, DROP_ML, dropsOf, MIXING, unmixed } from '../ledger.js';
 import { waitSecs } from '../days.js';
-import { thermal, setting, stateAt, lightAt, isLit, beamWorld, HEAT_CLIPS, LIGHT_CLIPS, runOf, BOIL_C, HEATED_C, ROOM_C } from '../thermal.js';
+import { thermal, setting, standIn, stateAt, lightAt, isLit, beamWorld, HEAT_CLIPS, LIGHT_CLIPS, runOf, BOIL_C, HEATED_C, ROOM_C } from '../thermal.js';
 import { benchItems, layout, withClocks } from '../layout.js';
 
 const ACT = 2;   // clock seconds an act takes here
@@ -138,7 +138,8 @@ export function replay(spec, text, lib, { inspect = null } = {}) {
   const ownAt = (id, t) => stateAt(bornOf(id), acts.filter((a) => a.obj === id && clipsOf(id)?.[clipOf(id, a)?.clip]).map((a) => { const r = clipOf(id, a); return { clip: clipsOf(id)[r.clip], t0: a.t0, t1: a.t1, opts: r.opts || {} }; }), t);
   const sources = Object.keys(P).filter(heatsOf), lamps = Object.keys(P).filter(beamOf);
   const TH = thermal({
-    env: (box, t) => { for (let s = supportAt(box, t), n = 0; s && n < 32; s = supportAt(s, t), n++) if (heatsOf(s)) return setting(heatsOf(s), ownAt(s, t)); return null; },
+    env: (box, t) => { for (let s = supportAt(box, t), n = 0; s && n < 32; s = supportAt(s, t), n++) if (heatsOf(s)) return standIn(heatsOf(s), ownAt(s, t), s); return null; },
+    heater: (id) => (heatsOf(id) ? { heats: heatsOf(id), state: (t) => ownAt(id, t) } : null),
     volume: (box, t) => liquidML(base(t).get(box) || {}),
     inflows: (box) => flows.filter((f) => f.into === box).map((f) => ({ from: f.from, start: f.start, end: f.end, mL: liquidML(f.moves) })),
     edges: () => acts.flatMap((a) => [a.t0, a.t1]),
@@ -305,7 +306,7 @@ export function replay(spec, text, lib, { inspect = null } = {}) {
   const carries = (k, prop) => { try { return (substance(k).has || []).includes(prop); } catch { return false; } };
   const liquidOf = (k) => { try { return substance(k).phase === 'liquid'; } catch { return false; } };
   const tested = boxes.filter((b) => ends.some((t) => { const c = Object.entries(at(t, b)).filter(([, v]) => v > 1e-9); return c.some(([k]) => carries(k, 'benedicts')) && c.some(([k]) => liquidOf(k) && !carries(k, 'benedicts')); }));
-  if (tested.length && !tested.some((b) => ends.some((t) => TH.tempAt(b, t) >= HEATED_C))) for (const b of tested) warn(`props (${b})`, `the Benedict's test in ${name(b)} is never heated, so it stays blue whatever the sample: stand it in a water bath run to 100 °C (run, to: 100) for about 5 minutes (a lapse, secs 300) before reading it`);
+  if (tested.length && !tested.some((b) => ends.some((t) => TH.tempAt(b, t) >= HEATED_C))) for (const b of tested) warn(`props (${b})`, `the Benedict's test in ${name(b)} is never heated, so it stays blue whatever the sample: stand it in a boiling water bath (opts { setpoint: 100 }, so it starts hot) for about 5 minutes (a lapse, secs 300) before reading it`);
   for (const o of occ) if (o.key === 'benedicts' && o.k(clock) < 0.6) warn(`props (${o.box})`, `the Benedict's test in ${name(o.box)} is heated too briefly to finish (${Math.round(o.k(clock) * 100)}% of its colour): keep it in a boiling water bath for about 5 minutes`);
   for (const r of Array.isArray(spec.rules) ? spec.rules : []) if (rules[r?.id] && !occ.some((o) => o.key === r.id)) warn(`rules (${r.id})`, `never runs: no container holds ${(r.when || []).join(' and ')} at once${r.if ? ' with its conditions met' : ''}`);
   /* setup columns (of): what each row was given, read as spec.js reads it (measure.js holderAt) */
@@ -322,6 +323,23 @@ export function replay(spec, text, lib, { inspect = null } = {}) {
   for (const id of [...sources, ...lamps]) {
     const used = heatsOf(id) ? Object.keys(P).some((q) => q !== id && ((moves.get(q) || []).some((m) => m.on === id) || placedOn(P[q].d) === id)) : Object.values(rules).some((r) => r.conditions && ('lit' in r.conditions || 'light' in r.conditions));
     if (used && ![0, ...acts.map((a) => a.t1)].some((t) => ownAt(id, t).on >= 0.5)) warn(`props (${id})`, `${name(id)} is never switched on, so it ${heatsOf(id) ? 'heats' : 'lights'} nothing: run it${heatsOf(id) ? ' (to: the °C)' : ''} before the step that needs it`);
+  }
+  /* an act on a container in a water bath whose water has not reached its setpoint yet: once a bath */
+  const short = new Set();
+  for (const a of acts) {
+    if (a.verb === 'run' || a.verb === 'lapse') continue;
+    for (const id of [a.obj, a.into, a.from].filter((x) => typeof x === 'string' && isBox(x))) {
+      for (let s = supportAt(id, a.t1), n = 0; s && n < 32; s = supportAt(s, a.t1), n++) {
+        const h = heatsOf(s);
+        if (!h) continue;
+        const st = ownAt(s, a.t1), T = TH.tempAt(s, a.t1);
+        if (h.ramp > 0 && st.on >= 0.5 && Math.abs(T - st.setpoint) > 2 && !short.has(s)) {
+          short.add(s);
+          warn(`steps.${a.step}.acts (${a.id ?? a.part?.of})`, `${name(id)} is in ${name(s)} while its water is ${round(T, 0)} °C, not yet its ${st.setpoint} °C: a bath's water warms ${h.ramp} °C a minute. Start it hot (its opts { setpoint: ${st.setpoint} }: on as the bench starts, it is preheated), or wait for it before this act (a lapse with secs)`);
+        }
+        break;
+      }
+    }
   }
   inspect?.({ at, acts, end: clock, setup, rx, boxes, init, isBox, mixedAt, temp: TH.tempAt, light: lightOf, state: (id, t) => { const o = occ.find((x) => x.box === id && x.rule.state && !x.rule.on); return o ? o.rule.state(o.k(t), { box: { contents: at(t, id) }, input: () => o.input(t) }).box || {} : {}; } });
   textNumbers(spec, T, lib, rules, { lapses: waits.map(({ a, L }) => ({ id: a.id, secs: L.secs })), at, boxes, end: clock, enzymic: occ.some((o) => o.rule.enzyme), heatTested: tested.length > 0 || occ.some((o) => !o.rule.declared && Object.keys(o.rule.conditions || {}).some((k) => /temp|heated/i.test(k))) }, warn);

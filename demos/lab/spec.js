@@ -284,8 +284,8 @@ import { defaultCaptions, catalogName } from './captions.js';
 import { layout, land, benchItems, withClocks, clockId, TIMERS, BENCH } from './layout.js';
 import { realClock, putBack, withWeighing, expand, DROP_ML, dropsOf, MIXING, unmixed } from './ledger.js';
 import { loadGraph, graphRows } from './datagraph.js';
-import { DAY, clockFor, waitSecs, lapseReal } from './days.js';
-import { thermal, setting, lightAt, isLit, BOIL_C, HEATED_C, ROOM_C } from './thermal.js';
+import { DAY, clockFor, waitSecs, waits, lapseReal } from './days.js';
+import { thermal, setting, standIn, lightAt, isLit, BOIL_C, HEATED_C, ROOM_C } from './thermal.js';
 
 const { clamp, lerp, ph, win, Ease, anim, newSession, disposeTree, toast, isInstant, fmt, T,
   createStage, createMaterials, createInteraction, createLesson, createFollowCam, cueAt, createZoom,
@@ -851,7 +851,8 @@ function bench(spec, mat, root, local = {}) {
   };
   const sources = v2.filter((p) => p.caps.includes('heats')), lamps = v2.filter((p) => p.caps.includes('lights'));
   const TH = thermal({
-    env: (box, t) => { for (let s = supportAt(box, t), n = 0; s && n < 32; s = supportAt(s, t), n++) if (s.caps?.includes('heats')) return setting(s.heats, ownState(s, t)); return null; },
+    env: (box, t) => { for (let s = supportAt(box, t), n = 0; s && n < 32; s = supportAt(s, t), n++) if (s.caps?.includes('heats')) return standIn(s.heats, ownState(s, t), s); return null; },
+    heater: (p) => (p.caps?.includes('heats') ? { heats: p.heats, state: (t) => ownState(p, t) } : null),
     volume: (box, t) => liquidML(baseAt(t).get(box) || {}),
     inflows: (box) => flows2.filter((f) => f.into === box).map((f) => ({ from: f.from, start: f.start, end: f.end, mL: liquidML(f.moves) })),
     edges: () => recs.flatMap((r) => [r.t0, r.t1]),
@@ -1786,6 +1787,7 @@ function bench(spec, mat, root, local = {}) {
       }
       if (p.caps.includes('dates')) st.days = (st.days || 0) + real(t) / DAY;   // a calendar shows the lab's date
       if (isBox(p) && sources.length) st.temp = TH.tempAt(p, t);
+      if (p.heats?.ramp > 0) st.temp = TH.tempAt(p, t);   // a bath's water as it warms
       if (isBox(p) && lamps.length) { st.light = lightOf(p, t); st.lit = isLit(st.light); }
       if (p.caps.includes('senses')) st.temp = probeAt(p, t);   // a thermometer reads what it stands in
       if (winds.has(p)) st.wound = winds.get(p).reduce((m, r) => Math.max(m, ease(r.u(t))), 0);
@@ -2132,7 +2134,7 @@ export function runLab(spec, { local = {}, captions = new URLSearchParams(locati
      shows the wait: the spec's timer, stopwatch or calendar, else the one withClocks added. */
   const subjectOf = (a) => (a.verb === 'transfer' ? a.from : a.verb === 'weigh' ? a.obj ?? a.from : a.obj);
   const waitsOnly = (d) => !(d.acts || []).map(subjectOf).some((id) => targetKeys.has(id)) && (d.acts || []).some((a) => a.verb === 'lapse' && a.obj == null);
-  const clockOf = (d) => { const a = (d.acts || []).find((x) => x.verb === 'lapse'); return a ? clockId(spec, a) : null; };
+  const clockOf = (d) => { const a = (d.acts || []).find(waits); return a ? clockId(spec, a) : null; };
   for (const d of spec.steps) {
     const c = !spec.targets && waitsOnly(d) && clockOf(d);
     if (c && !targetKeys.has(c)) { targetDefs.push({ key: c }); targetKeys.add(c); }
@@ -2310,7 +2312,7 @@ export function runLab(spec, { local = {}, captions = new URLSearchParams(locati
       for (const x of B.lapsesOf[i]) if (x.over[0] <= S.t && x.over[0] > L.over[0]) L = x;
       return L;
     };
-    if (d.clock || (d.acts || []).some((a) => a.verb === 'lapse')) {
+    if (d.clock || (d.acts || []).some(waits)) {
       s.clock = () => {
         const L = lapse();
         if (!L) return null;

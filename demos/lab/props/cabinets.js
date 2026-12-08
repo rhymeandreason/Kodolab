@@ -307,8 +307,9 @@ function perfTex(w, d) {
  *  setActive(on, blink)  runs the panel: the label shows, the HEAT LED lights (off on blink frames)
  *  setTemp(°C)           the actual temperature shown (default: the setpoint, a preheated bath);
  *                        steam rises past ~60 °C, the water boils near 100; setSetpoint(°C) the SET line
- *  on                    running as a spec bench starts (default true): v2 (heats), whatever stands in
- *                        it approaches the setpoint, 20 to 100 °C, and the water shows it
+ *  on                    running as a spec bench starts (default true, and preheated): v2 (heats), the
+ *                        water warms 1.5 °C a minute toward the setpoint, 20 to 100 °C, and cools slowly
+ *                        when off; whatever stands in it follows the water
  *  setOpen(0..1)         0 closed, 1 open to 110° (opts open, default 1); open reads it back. lid: false builds none
  *  capacity              mL the tank holds to the rim
  *  update(time)          ripples the water, rocks the float, drifts caustics and steam; without
@@ -456,6 +457,7 @@ export function makeWaterBath(mat, { setpoint = '25.0', label = '', color = toLi
   }
   ticker(surf, (dt) => { ownT += dt; if (performance.now() - extT > 250) animate(ownT); });
   api.setOpen(lid ? open : 0); api.setActive(false); animate(0);
-  const apply = (s) => { api.setSetpoint(s.setpoint); if (api.temp !== s.setpoint) api.setTemp(s.setpoint); api.setActive(s.on >= 0.5); };
-  return prop(api, [heats({ setpoint: Number.isFinite(spT) ? spT : 25, on, min: 20, max: 100, coupling: 'bath', apply })]);
+  const apply = (s) => { const T = Number.isFinite(s.temp) ? s.temp : s.setpoint; api.setSetpoint(s.setpoint); if (api.temp !== T) api.setTemp(T); api.setActive(s.on >= 0.5); };
+  // a 5 L bath on a 1 kW heater: about 1.5 °C a minute, and hours to cool with the lid on
+  return prop(api, [heats({ setpoint: Number.isFinite(spT) ? spT : 25, on, min: 20, max: 100, coupling: 'bath', ramp: 1.5, cools: 120, apply })]);
 }

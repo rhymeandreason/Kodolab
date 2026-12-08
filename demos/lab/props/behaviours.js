@@ -339,12 +339,15 @@ export function weighs({ apply }) {
 
 /** A heat source. setpoint (°C) and on are its state as built; min and max bound what it can be
  *  set to; coupling is lab/thermal.js's: 'bath' for liquid round the vessel, 'air' for an incubator's
- *  air or a hot plate's top. fixed: no clips (an ice bath is 0 °C while it has ice). apply(state)
- *  draws it. */
-export function heats({ setpoint = ROOM_C, on = 0, min = 0, max = 100, coupling = 'bath', fixed = false, apply = null } = {}) {
+ *  air or a hot plate's top. fixed: no clips (an ice bath is 0 °C while it has ice). ramp: °C per
+ *  minute its own water warms while on, and cools: minutes its time constant cooling (lab/thermal.js);
+ *  without ramp it is at its setpoint the moment it is on. apply(state) draws it, state.temp the
+ *  water's °C where it warms. */
+export function heats({ setpoint = ROOM_C, on = 0, min = 0, max = 100, coupling = 'bath', fixed = false, ramp = 0, cools = 120, apply = null } = {}) {
+  const warms = ramp > 0;
   return {
-    name: 'heats', state: { on: on ? 1 : 0, setpoint }, keys: ['on', 'setpoint'], caps: ['heats'], clips: fixed ? {} : HEAT_CLIPS,
-    attach(api) { api.heats = { setpoint, on: on ? 1 : 0, min, max, coupling, fixed }; },
+    name: 'heats', state: { on: on ? 1 : 0, setpoint, ...(warms ? { temp: on ? setpoint : ROOM_C } : {}) }, keys: warms ? ['on', 'setpoint', 'temp'] : ['on', 'setpoint'], caps: ['heats'], clips: fixed ? {} : HEAT_CLIPS,
+    attach(api) { api.heats = { setpoint, on: on ? 1 : 0, min, max, coupling, fixed, ...(warms ? { ramp, cools } : {}) }; },
     react: (s) => apply?.(s),
   };
 }

@@ -318,6 +318,9 @@ export function check(spec, text, lib) {
         if (args.to != null && !caps.includes('heats')) err(`${aw}.args.to`, 'to is the °C a heat source is set to');
         else if (args.to != null && args.on === false) err(`${aw}.args.to`, 'a device switched off has no setting: leave to out');
         else if (args.to != null) setpointIn(`${aw}.args.to`, p, args.to);
+        for (const k of ['secs', 'days']) if (args[k] != null && !(typeof args[k] === 'number' && args[k] > 0)) err(`${aw}.args.${k}`, k === 'secs' ? 'is real seconds, a positive number' : 'is days, a positive number');
+        if ((args.secs != null || args.days != null) && args.on === false) err(aw, 'a run for secs switches the device on for that long, then off: leave on out');
+        if (args.secs != null && args.days != null) err(aw, 'give secs or days, not both');
       }
       for (const k of ['times', 'n', 'turns']) if (args[k] != null && !(Number.isInteger(args[k]) && args[k] > 0)) err(`${aw}.args.${k}`, 'is a whole number');
       measuring(a.verb, args, aw);

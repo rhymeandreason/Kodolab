@@ -22,6 +22,8 @@
  *       one heaped load as several trips, the last part full. heaped(scoop, jar): grams one heaped
  *       load carries (capacity x the powder's bulk density), 0 if unknown; home(id): the point the
  *       boat goes back to; key: the field an act's name is in ('name' in spec.js, 'id' in replay.js).
+ *       A run for secs or days is written out as the device switched on, a lapse that long on the
+ *       whole bench, and the device switched off.
  *       Each act written carries part: { of, verb, stage, act }, act the one it stands for; an act
  *       left alone is returned as it was.
  *   dropsOf({ n, mL }, drop)   → { n, mL }: a drops act's count and volume from either, drop mL each.
@@ -97,6 +99,7 @@ const TIMED = ['span', 'start', 'after', 'delay', 'with'];   // what the first a
 export function expand({ heaped, home, key = 'name' }) {
   return (acts) => acts.flatMap((a) => {
     if (a.verb === 'weigh') return weigh(a);
+    if (a.verb === 'run' && (a.secs != null || a.days != null)) return timed(a);
     if (a.verb !== 'scoop' || typeof a.obj !== 'string') return [a];
     const n = trips(a.g, heaped(a.obj, a.from));
     return n > 1 ? scoops(a, a.into, n, { of: a[key], verb: 'scoop', stage: 'scoop', act: a }, true) : [a];
@@ -110,6 +113,15 @@ export function expand({ heaped, home, key = 'name' }) {
       out.push({ ...own, [key]: `${part.of}~${part.stage}${i + 1}`, into, g, part });
     }
     return out;
+  }
+  function timed(a) {
+    const nm = a[key], { secs, days, ...on } = a;
+    const part = (stage) => ({ of: nm, verb: 'run', stage, act: a });
+    return [
+      { ...on, [key]: `${nm}~on`, part: part('on') },
+      { verb: 'lapse', ...(secs != null ? { secs } : { days }), [key]: `${nm}~wait`, part: part('wait') },
+      { verb: 'run', obj: a.obj, on: false, [key]: `${nm}~off`, part: part('off') },
+    ];
   }
   function weigh(a) {
     const nm = a[key], bal = a.on, boat = a.boat;

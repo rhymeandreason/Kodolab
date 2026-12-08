@@ -27,7 +27,10 @@
   },
   {
    "id": "bath",
-   "prop": "waterbath"
+   "prop": "waterbath",
+   "opts": {
+    "setpoint": 37
+   }
   },
   {
    "id": "cold",

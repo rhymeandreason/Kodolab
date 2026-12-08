@@ -7,7 +7,7 @@
  *   enzymeOf(key) · paramsOf(e)        a substance's enzyme, and its parameters with the kind's defaults
  *   tempFactor(P, °C) · denatureRate(P, °C) · pHFactor(P, pH) · pHOf(contents)
  *   enzymeHistory({ boxes, flows, base, temp, breaks, real, version })
- *                                      → { active(box, key, t), dose(box, kind, t), at(box, kind, t) }
+ *                                      → { active(box, key, t), dose(box, kind, t), rate(box, kind, t), at(box, kind, t) }
  *
  * RATE. Activity = rate x f(T) x f(pH) x active fraction, f(T) and f(pH) 1 at room temperature
  * (ROOM_C) and the optimum pH, so a rule's rate constant is the one fitted at room temperature.
@@ -112,7 +112,8 @@ export function pHOf(contents) {
  *    breaks()       clock times anything may change (act edges), shared by every box
  *  active(box, key, t): key's active fraction there, 0..1; dose(box, kind, t): the integral from 0 of
  *  f(T) f(pH) x (g of each source x strength x active fraction) / mL of liquid, in g s/mL, so a
- *  first-order rule's extent is 1 - exp(-rate x dose); at(box, kind, t): { temp, factor, active }
+ *  first-order rule's extent is 1 - exp(-rate x dose); rate(box, kind, t): the dose's growth per real
+ *  second at t; at(box, kind, t): { temp, factor, active }
  *  now, factor and active averaged over the kind's sources by amount. */
 export function enzymeHistory({ boxes = [], flows = [], base, temp = () => ROOM_C, breaks = () => [], real = (t) => t, version = () => 0 }) {
   let seen = null, kept = new Map(), memo = new Map();
@@ -194,5 +195,13 @@ export function enzymeHistory({ boxes = [], flows = [], base, temp = () => ROOM_
     }
     return { temp: T, factor: g > 0 ? f / g : 0, active: g > 0 ? a / g : 0 };
   }
-  return { active, dose, at };
+  function rate(box, kind, t) {
+    const c = base(t).get(box) || {}, L = liquidNet(c);
+    if (!(L > 0)) return 0;
+    const T = temp(box, t), pH = pHOf(c);
+    let r = 0;
+    for (const [k, v, P] of sourcesIn(c)) if (P.kind === kind) r += (tempFactor(P, T) * pHFactor(P, pH) * v * substance(k).density * P.strength * active(box, k, t)) / L;
+    return r;
+  }
+  return { active, dose, rate, at };
 }
