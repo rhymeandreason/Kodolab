@@ -552,6 +552,15 @@ export function reactor({ rules = RULES, boxes, base, flows, triggers = () => []
   const progressOf = (rule, time) => (rule.progress ? rule.progress(time) : rule.on ? time.u : clamp(time.secs / rule.secs));
   const E = enzymeHistory({ boxes, flows, base, temp, breaks, real, version });
 
+  /* Every contents query shares one memo for a version of the bench; callers outside get copies. */
+  let shared = new Map(), sharedV = null;
+  const memo = () => {
+    const v = version();
+    if (v !== sharedV || shared.size > 50000) { shared = new Map(); sharedV = v; }
+    return shared;
+  };
+  const copy = (C) => new Map([...C].map(([b, c]) => [b, { ...c }]));
+
   /** Contents with the first n rules applied, at t. */
   const upTo = (n, t, memo) => {
     const key = n + ':' + t;
@@ -598,7 +607,7 @@ export function reactor({ rules = RULES, boxes, base, flows, triggers = () => []
     ])].filter((c) => c <= lim).sort((a, b) => a - b);
     // a trigger a flow's first drop set off counts from the flow's start
     const from = (c) => (rule.on ? trig.find((e) => e.on === 'pour-in' && e.t0 + AFTER === c)?.t0 ?? c : c);
-    const pass = (c) => rule.inputs(upTo(i, c, new Map()).get(box) || {}, held(box, c))
+    const pass = (c) => rule.inputs(upTo(i, c, memo()).get(box) || {}, held(box, c))
       && Object.entries(rule.conditions || {}).every(([name, test]) => test(cond(box, name, c)));
     let ready = null;
     for (let j = 0; j < at.length; j++) {
@@ -619,20 +628,29 @@ export function reactor({ rules = RULES, boxes, base, flows, triggers = () => []
   }
   function make(i, key, rule, box, on, trig) {
     const o = { key, rule, box, on, held: held(box, on), stop: Infinity };
-    const heatMemo = new Map();
+    const heatMemo = new Map(), segMemo = new Map();
+    let edgeLim = -Infinity, edgeList = [];
     /* ∫ f(°C) real ds over [on, t] where the container is at C or hotter: segments between the clock
        times its temperature may turn (act edges, crossings of the rule's ranges), each read at 12
-       points evenly spread in real seconds */
+       points evenly spread in real seconds. A whole segment's integral is kept, so a later t adds
+       only its last, partial one; the edges are found once out to twice the furthest t asked. */
+    const segment = (a, b, C, f) => {
+      const k = `${a}:${b}:${C}`;
+      if (segMemo.has(k)) return segMemo.get(k);
+      const ra = real(a), rb = real(b), N = 12;
+      let sum = 0;
+      if (rb > ra) for (let n = 0; n < N; n++) { const T = temp(box, clockAt(ra + ((rb - ra) * (n + 0.5)) / N)); if (T >= C) sum += (f(T) * (rb - ra)) / N; }
+      segMemo.set(k, sum);
+      return sum;
+    };
     const heat = (t, C, f) => {
       const memo = `${t}:${C}`;
       if (heatMemo.has(memo)) return heatMemo.get(memo);
-      const pts = [...new Set([on, t, ...edges(box, rule, t).filter((x) => x > on && x < t)])].sort((a, b) => a - b);
+      if (t > edgeLim) { edgeLim = Math.max(t, 2 * edgeLim, on + 60); edgeList = [...new Set(edges(box, rule, edgeLim))].sort((a, b) => a - b); }
+      const pts = [on, ...edgeList.filter((x) => x > on && x < t), t];
       let sum = 0;
-      for (let j = 0; j + 1 < pts.length; j++) {
-        const ra = real(pts[j]), rb = real(pts[j + 1]), N = 12;
-        if (!(rb > ra)) continue;
-        for (let n = 0; n < N; n++) { const T = temp(box, clockAt(ra + ((rb - ra) * (n + 0.5)) / N)); if (T >= C) sum += (f(T) * (rb - ra)) / N; }
-      }
+      if (segMemo.size > 20000) segMemo.clear();
+      for (let j = 0; j + 1 < pts.length; j++) sum += segment(pts[j], pts[j + 1], C, f);
       if (heatMemo.size > 4000) heatMemo.clear();
       heatMemo.set(memo, sum);
       return sum;
@@ -646,10 +664,10 @@ export function reactor({ rules = RULES, boxes, base, flows, triggers = () => []
       heat: (C, f) => heat(t, C, f),
     });
     o.k = (t) => (t < on ? 0 : progressOf(rule, o.time(t)));
-    o.input = (t) => upTo(i, t, new Map()).get(box) || {};
+    o.input = (t) => ({ ...upTo(i, t, memo()).get(box) });
     if (rule.enzyme) o.enzyme = (t) => E.at(box, rule.enzyme, t);
     if (rule.product && !rule.aliquots) {   // it stops at the first outflow carrying something it consumes
-      const used = Object.entries(rule.product(upTo(i, on, new Map()).get(box) || {}, 1, o.held)).filter(([, v]) => v < 0).map(([s]) => s);
+      const used = Object.entries(rule.product({ ...upTo(i, on, memo()).get(box) }, 1, o.held)).filter(([, v]) => v < 0).map(([s]) => s);
       for (const f of flows) if (f.from === box && f.start >= on && used.some((s) => f.moves[s] > 0)) o.stop = Math.min(o.stop, f.start);
     }
     return o;
@@ -657,10 +675,10 @@ export function reactor({ rules = RULES, boxes, base, flows, triggers = () => []
 
   return {
     enzyme: E,
-    contentsAt: (t) => upTo(list.length, t, new Map()),
+    contentsAt: (t) => copy(upTo(list.length, t, memo())),
     occurrences: () => list.flatMap(({ i }) => boxes.map((b) => occOf(i, b)).filter(Boolean)),
     /** What an occurrence makes, at full progress from the contents it started on. */
-    made: (o) => Object.fromEntries(Object.entries(o.rule.product ? o.rule.product(upTo(index[o.key], o.on, new Map()).get(o.box) || {}, 1, o.held) : {}).filter(([, v]) => v > 0)),
+    made: (o) => Object.fromEntries(Object.entries(o.rule.product ? o.rule.product({ ...upTo(index[o.key], o.on, memo()).get(o.box) }, 1, o.held) : {}).filter(([, v]) => v > 0)),
     /** Real seconds from t until every continuous rule under way in box at t (begun by t, a core put
      *  in as the wait starts included) has finished, and how long the slowest has already run: what a
      *  lapse stands for. */

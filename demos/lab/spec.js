@@ -834,7 +834,13 @@ function bench(spec, mat, root, local = {}) {
   const restsOn = (q, host, t) => { for (let s = supportAt(q, t), n = 0; s && n < 32; s = supportAt(s, t), n++) if (s === host) return true; return false; };
   let labState = () => undefined;   // a spec `state` expression's value at t, once they are compiled
   let stateV = 0;   // bumped when they are, so onsets found before then are found again
-  const benchV = () => [stateV, flows2.length, recs.length, lapses.length, knots.length, ...[...events.values(), ...movesOf.values()].map((l) => l.length)].join();
+  /* Every list it counts is append-only, so their total length changes whenever the bench does. */
+  const benchV = () => {
+    let n = flows2.length + recs.length + lapses.length + knots.length + events.size + movesOf.size;
+    for (const l of events.values()) n += l.length;
+    for (const l of movesOf.values()) n += l.length;
+    return stateV + ':' + n;
+  };
   /* Temperature and light (lab/thermal.js). A prop's own state at t from its clips (a hot plate
      switched on, a lamp off); a container's temperature from what it has stood in and what was
      poured into it; its light from the lamps' beams where everything rested at the last act's end. */
