@@ -160,10 +160,15 @@
  *                                    mL, M or mM; substances.js amountOf) is in the row's prop (in: 'row')
  *                                    or in the container it was last put in (in: 'holder'), at t while it
  *                                    is there, as it was when lifted out after; of: 'temp', its °C (unit
- *                                    °C, lab/thermal.js). B.table(t) is what it shows
- *   graph: { kind, x, y, color, fit }   two of the table's columns plotted under it (Graph, loaded only
- *                                    then: lab/datagraph.js): kind 'scatter' | 'line' | 'bar', x, y and
- *                                    color column ids, fit 'linear'. Rows with x and y filled at t
+ *                                    °C, lab/thermal.js); groups: the rows that repeat one condition,
+ *                                    a column id (rows sharing its value) or [{ name, rows }], each shown
+ *                                    as a mean ± SD row (measure.js groupsOf); a list fills the 'group'
+ *                                    pseudo column with its names, which a graph may put on x.
+ *                                    B.table(t) is what it shows
+ *   graph: { kind, x, y, color, fit, error }   two of the table's columns plotted under it (Graph, loaded
+ *                                    only then: lab/datagraph.js): kind 'scatter' | 'line' | 'bar', x, y and
+ *                                    color column ids, fit 'linear', error 'sd' | 'sem': repeats at each x
+ *                                    drawn as their mean with that bar. Rows with x and y filled at t
  *   targets: [{ key, obj, anchor, ringShape, ring, ringAround, group }]   T.objects[key];
  *                                    group: more prop ids that click as this one (what rests on it
  *                                    already does: PARENTS). None: every prop T.objects names, its
@@ -277,7 +282,7 @@ import { PROPS as CATALOG } from './props/catalog.js';
 import { tubeFor, tubeMouth } from './props/glassware.js';
 import { levelFromScene } from './scene-level.js';
 import { substance, liquidML, layerColor, scoopOf, declare, grams, amountOf } from './substances.js';
-import { alignPose, fillTable, round, lapseSecs, timerReading, derivedDp, holderAt, amountDp } from './measure.js';
+import { alignPose, fillTable, round, lapseSecs, timerReading, derivedDp, holderAt, amountDp, groupsOf, GROUP } from './measure.js';
 import { reactor, rulesFor } from './rules.js';
 import { ruleEffects } from './rule-fx.js';
 import { defaultCaptions, catalogName } from './captions.js';
@@ -1721,16 +1726,17 @@ function bench(spec, mat, root, local = {}) {
   /** Every v2 prop's state at t: as built, then each clip and flow event up to t, then contents and
    *  what the rules make of them. Containers first: what is inside reads its host. */
   const idOfProp = (p) => Object.keys(props).find((k) => props[k] === p);
-  /** For a rule taking held props one at a time: the real seconds p has spent in o's container by t,
-   *  from when it went in (or the rule began) to when it was lifted out; null if it never went in. */
+  /** For a rule taking held props one at a time: { secs, from, to }, the real seconds p has spent in
+   *  o's container by t and the clock window they span, from when it went in (or the rule began) to
+   *  when it was lifted out or t; null if it never went in. */
   const stay = (o, p, t) => {
     const list = movesOf.get(p) || [];
     let inn = null;
     for (const m of list) if (m.into === o.box && m.rec.t1 <= t && (!inn || m.rec.t1 >= inn.rec.t1)) inn = m;
     if (!inn) return null;
     const out = list.filter((m) => m !== inn && m.rec.t0 >= inn.rec.t1).reduce((a, m) => Math.min(a, m.rec.t0), Infinity);
-    const from = Math.max(inn.rec.t1, o.on);
-    return t < from ? null : Math.max(0, real(Math.min(t, out)) - real(from));
+    const from = Math.max(inn.rec.t1, o.on), to = Math.min(t, out);
+    return t < from ? null : { secs: Math.max(0, real(to) - real(from)), from, to };
   };
   const weighs = (p) => 'load' in (born.get(p) || {});
   /* A container with no mass of its own weighs its wall: the inner profile's area (else a cylinder
@@ -1776,8 +1782,12 @@ function bench(spec, mat, root, local = {}) {
         const ctx = { box: out.get(o.box) || st, input: () => o.input(t) };
         let role = o.box === p ? 'box' : null, k = o.k(t);
         if (!role && o.rule.each) {
-          const secs = stay(o, p, t);
-          if (secs != null) { role = 'held'; ctx.secs = secs; k = o.rule.progress ? o.rule.progress({ secs }) : clamp(secs / o.rule.secs); }
+          const S = stay(o, p, t);
+          if (S) {
+            const { secs, from, to } = S;
+            role = 'held'; ctx.secs = secs; k = o.rule.progress ? o.rule.progress({ secs }) : clamp(secs / o.rule.secs);
+            ctx.heat = (C, f) => o.time(to).heat(C, f) - (from > o.on ? o.time(from).heat(C, f) : 0);
+          }
         } else if (!role && o.held.includes(p)) role = 'held';
         if (!role && showsOf.get(p) === o.box) role = 'of';
         if (!role) continue;
@@ -2023,6 +2033,8 @@ function bench(spec, mat, root, local = {}) {
     const h = c.in === 'holder' ? holderAt((movesOf.get(p) || []).map((m) => ({ t0: m.rec.t0, t1: m.rec.t1, into: m.into })), t) : isBox(p) ? { box: p, at: t } : null;
     return h ? [{ row, column: c.id, value: c.of === 'temp' ? TH.tempAt(h.box, h.at) : amountOf(contentsAt(h.at).get(h.box) || {}, c.of, c.unit) }] : [];
   }));
+  /* an explicit group list names each row's group in a pseudo column, for a graph's x */
+  const groupNames = Array.isArray(table?.groups) ? table.groups.flatMap((g) => g.rows.map((row) => ({ row, column: GROUP, value: g.name }))) : [];
   let setupDp = null, tableMemo = null;
   const tableAt = (t) => {
     if (!table) return null;
@@ -2030,7 +2042,7 @@ function bench(spec, mat, root, local = {}) {
     setupDp ??= Object.fromEntries(setupCols.map((c) => [c.id, amountDp(Math.max(0, ...setupAt(spans.length ? spans[spans.length - 1][1] : 0).filter((r) => r.column === c.id).map((r) => Math.abs(r.value))))]));
     const D = {
       columns: table.columns, rows: rowIds,
-      cells: fillTable(table, [...setupAt(t), ...records.filter((r) => r.t0 <= t).map((r) => ({ row: r.act.obj, column: r.act.column, value: readingOf(r.reads).value }))]),
+      cells: fillTable(table, [...setupAt(t), ...groupNames, ...records.filter((r) => r.t0 <= t).map((r) => ({ row: r.act.obj, column: r.act.column, value: readingOf(r.reads).value }))]),
       dp: { ...setupDp, ...Object.fromEntries(records.map((r) => [r.act.column, readingOf(r.reads).dp])) },
     };
     tableMemo = { t, D };
@@ -2069,9 +2081,9 @@ function dataPanel(table, spec) {
   const rowName = (id) => (T.objects && T.objects[id] && (T.objects[id].short || T.objects[id].name)) || catalogName(spec, CATALOG, id);
   el.innerHTML = `<div class="panel-head"><span class="panel-title"><i class="ph ph-table"></i>${TT.title || 'Data'}</span></div><div class="lab-data-body"></div>`;
   const body = el.lastChild;
-  const g = spec.graph || null, col = (id) => (table.columns || []).find((c) => c.id === id);
+  const g = spec.graph || null, col = (id) => (id === GROUP && Array.isArray(table.groups) ? { id, label: TT.group ?? 'Group' } : (table.columns || []).find((c) => c.id === id));
   let graph = null, last = null, key = '', end = null;
-  const dpOf = (D) => (id, v) => { const c = col(id); return c.calc ? derivedDp(c.calc, (c.from || []).map((k) => D.dp[k]), v) : D.dp[c.id] ?? 1; };
+  const dpOf = (D) => (id, v) => { const c = col(id); if (!c) return 0; return c.calc ? derivedDp(c.calc, (c.from || []).map((k) => D.dp[k]), v) : D.dp[c.id] ?? 1; };
   /* A setup column on x is the lab's design, known before anything is measured, so its levels are
      the axis from the start: ticks at each, and the axis does not rescale as points land. */
   let xFixed = null;
@@ -2090,7 +2102,7 @@ function dataPanel(table, spec) {
     el.appendChild(box);
     loadGraph().then(() => {
       const axis = (c) => ({ field: c.id, label: word(c), unit: c.unit || undefined });
-      graph = Graph.mount(box, { kind: g.kind || 'scatter', x: axis(col(g.x)), y: axis(col(g.y)), color: g.color || null, fit: g.fit || 'none', height: 200, data: [] });
+      graph = Graph.mount(box, { kind: g.kind || 'scatter', x: axis(col(g.x)), y: axis(col(g.y)), color: g.color || null, fit: g.fit || 'none', error: g.error || null, height: 200, data: [] });
       if (last) plot(last);
     }).catch((e) => { box.remove(); console.error(e); });
   }
@@ -2104,13 +2116,26 @@ function dataPanel(table, spec) {
       key = k;
       last = D;
       const dp = dpOf(D);
+      const sign = (c, v) => (c.calc && v > 0 && c.calc !== 'ratio' ? '+' : '');
       const cell = (row, c) => {
         const v = D.cells[row]?.[c.id];
         if (v == null) return '<span class="dash">–</span>';
-        return `${c.calc && v > 0 && c.calc !== 'ratio' ? '+' : ''}${v.toFixed(dp(c.id, v))}`;
+        return `${sign(c, v)}${v.toFixed(dp(c.id, v))}`;
       };
+      /* a group's mean shows one place finer than its rows, its SD to the same places */
+      const groups = groupsOf(table, D.cells, D.rows, dp);
+      const byCol = typeof table.groups === 'string' ? col(table.groups) : null;
+      const groupName = (G) => (byCol ? `${G.name}${byCol.unit ? ` ${byCol.unit}` : ''}` : G.name);
+      const stat = (G, c) => {
+        if (c.of != null) return byCol && c.id === byCol.id ? groupName(G) : '';
+        const m = G.mean[c.id];
+        if (m == null) return '<span class="dash">–</span>';
+        const d = dp(c.id, m) + 1, s = G.sd[c.id];
+        return `${sign(c, m)}${m.toFixed(d)}${s != null ? ` <span class="sd">± ${s.toFixed(d)}</span>` : ''}`;
+      };
+      const meanRows = groups.length ? `<tbody class="lab-data-means"><tr class="lab-data-means-head"><td colspan="${D.columns.length + 1}">${TT.mean || 'Mean ± SD'}</td></tr>${groups.map((G) => `<tr><td><b>${byCol ? '' : G.name}</b>${byCol ? '' : ` <small>n = ${G.n}</small>`}</td>${D.columns.map((c) => `<td class="${c.calc ? 'calc' : ''}">${stat(G, c)}</td>`).join('')}</tr>`).join('')}</tbody>` : '';
       body.innerHTML = `<table class="lab-data-table"><thead><tr><th></th>${D.columns.map((c) => `<th>${word(c)}${c.unit ? ` <small>(${c.unit})</small>` : ''}</th>`).join('')}</tr></thead>
-        <tbody>${D.rows.map((row) => `<tr><td><b>${rowName(row)}</b></td>${D.columns.map((c) => `<td class="${c.calc ? 'calc' : ''}">${cell(row, c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+        <tbody>${D.rows.map((row) => `<tr><td><b>${rowName(row)}</b></td>${D.columns.map((c) => `<td class="${c.calc ? 'calc' : ''}">${cell(row, c)}</td>`).join('')}</tr>`).join('')}</tbody>${meanRows}</table>`;
       plot(D);
     },
   };

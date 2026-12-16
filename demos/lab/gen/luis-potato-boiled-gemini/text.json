@@ -1,0 +1,207 @@
+{
+ "title": "Osmosis in Cooked vs Raw Potato",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "Does heat-killing cells <em>stop</em> osmosis?",
+  "body": "Test whether boiling potato cores disrupts their semipermeable cell membranes and prevents osmotic water loss in hypertonic sucrose solution. Compare mass changes between living and boiled tissue."
+ },
+ "phases": {
+  "prep": {
+   "title": "Preparation",
+   "desc": "Bore, trim, and heat-treat potato cylinders"
+  },
+  "setup": {
+   "title": "Setup & Initial Mass",
+   "desc": "Prepare sucrose cups and record starting masses"
+  },
+  "incubation": {
+   "title": "Incubation",
+   "desc": "Soak cores in hypertonic solution"
+  },
+  "analysis": {
+   "title": "Final Mass & Comparison",
+   "desc": "Blot, re-weigh, and calculate percentage mass change"
+  }
+ },
+ "steps": {
+  "bore_cores": {
+   "title": "Bore potato cores",
+   "short": "Bore",
+   "action": "bore 6 potato cylinders",
+   "hint": "Click the <b>cork borer</b> to bore cylinders from the potato.",
+   "detail": "Use the cork borer to cut 6 uniform cylinders of tissue from the russet potato onto the cutting tile.",
+   "captions": {
+    "bore_1": "Bore 6 potato cylinders with the cork borer"
+   }
+  },
+  "trim_cores": {
+   "title": "Trim cores to 4 cm",
+   "short": "Trim",
+   "action": "trim cores with scalpel",
+   "hint": "Click the <b>scalpel</b> to trim each cylinder to 4 cm.",
+   "detail": "Carefully slice the skin ends off and trim each potato cylinder to exactly 4.0 cm in length.",
+   "captions": {
+    "cut_1": "Trim all 6 potato cylinders to 4 cm"
+   }
+  },
+  "boil_cores": {
+   "title": "Boil 3 cores",
+   "short": "Boil",
+   "action": "boil three cores",
+   "hint": "Click the <b>potato core</b> to transfer three cores into the boiling water.",
+   "detail": "Transfer 3 cores into the boiling water bath, cook for 10 minutes to denature membrane proteins, then retrieve them.",
+   "captions": {
+    "move_b1_in": "Place three cores into the boiling water bath",
+    "boil_lapse": "Boil the cores for 10 minutes to disrupt cell membranes",
+    "move_b1_out": "Remove the boiled cores to cool on the tile"
+   }
+  },
+  "pour_sucrose": {
+   "title": "Dispense 0.4 M sucrose",
+   "short": "Dispense",
+   "action": "pour sucrose solution",
+   "hint": "Click the <b>reagent bottle</b> to fill each cup with 50 mL of sucrose solution.",
+   "detail": "Pour 50 mL of 0.4 M sucrose solution into each of the 6 labeled plastic cups.",
+   "captions": {
+    "pour_r1": "Pour 50 mL of 0.4 M sucrose into each cup"
+   }
+  },
+  "weigh_initial": {
+   "title": "Record initial masses",
+   "short": "Weigh",
+   "action": "weigh initial cores",
+   "hint": "Click the <b>potato core</b> to weigh it on the balance.",
+   "detail": "Weigh each potato core on the tared balance, record its starting mass in grams, and immerse it in its designated cup.",
+   "captions": {
+    "move_r1_bal": "Weigh each raw and boiled core, record its mass, and place it in sucrose"
+   }
+  },
+  "soak_cores": {
+   "title": "Soak in sucrose solution",
+   "short": "Incubate",
+   "action": "wait for osmosis",
+   "hint": "Click the <b>timer</b> to incubate the cores for 1 hour.",
+   "detail": "Allow the cylinders to soak undisturbed in the 0.4 M sucrose solution for 60 minutes.",
+   "captions": {
+    "soak_lapse": "Incubate the cores for 1 hour in 0.4 M sucrose"
+   }
+  },
+  "weigh_final": {
+   "title": "Blot and record final masses",
+   "short": "Re-weigh",
+   "action": "blot and weigh final cores",
+   "hint": "Click the <b>potato core</b> to blot and record its final mass.",
+   "detail": "Remove each core, blot off surface moisture gently on paper towel, weigh on the balance, and calculate percentage mass change.",
+   "captions": {
+    "move_r1_blot": "Blot excess solution on paper towels, re-weigh, and record final mass"
+   }
+  }
+ },
+ "objects": {
+  "potato": {
+   "name": "Potato",
+   "short": "Potato",
+   "desc": "Fresh russet potato tuber"
+  },
+  "borer": {
+   "name": "Cork borer",
+   "short": "Borer",
+   "desc": "Brass cork borer for cutting uniform tissue cylinders"
+  },
+  "tile": {
+   "name": "Cutting tile",
+   "short": "Tile",
+   "desc": "Ceramic tile for cutting and holding specimens"
+  },
+  "scalpel": {
+   "name": "Scalpel",
+   "short": "Scalpel",
+   "desc": "Surgical blade for trimming cores square"
+  },
+  "hotplate": {
+   "name": "Hot plate",
+   "short": "Hot plate",
+   "desc": "Digital heating plate set to 100 °C"
+  },
+  "boilbeaker": {
+   "name": "Beaker of boiling water",
+   "short": "Beaker",
+   "desc": "Water bath maintained at 100 °C"
+  },
+  "sucrose_bottle": {
+   "name": "0.4 M Sucrose solution",
+   "short": "Sucrose",
+   "desc": "Hypertonic sucrose solution"
+  },
+  "towel": {
+   "name": "Paper towel",
+   "short": "Towel",
+   "desc": "Absorbent paper towel for blotting cores"
+  },
+  "balance": {
+   "name": "Balance",
+   "short": "Balance",
+   "desc": "Precision top-loading balance"
+  },
+  "timer": {
+   "name": "Timer",
+   "short": "Timer",
+   "desc": "Digital bench timer"
+  },
+  "core_r1": {
+   "name": "Raw potato core 1",
+   "short": "Core R1",
+   "desc": "Uncooked potato tissue cylinder"
+  },
+  "core_r2": {
+   "name": "Raw potato core 2",
+   "short": "Core R2",
+   "desc": "Uncooked potato tissue cylinder"
+  },
+  "core_r3": {
+   "name": "Raw potato core 3",
+   "short": "Core R3",
+   "desc": "Uncooked potato tissue cylinder"
+  },
+  "core_b1": {
+   "name": "Boiled potato core 1",
+   "short": "Core B1",
+   "desc": "Boiled, membrane-disrupted potato cylinder"
+  },
+  "core_b2": {
+   "name": "Boiled potato core 2",
+   "short": "Core B2",
+   "desc": "Boiled, membrane-disrupted potato cylinder"
+  },
+  "core_b3": {
+   "name": "Boiled potato core 3",
+   "short": "Core B3",
+   "desc": "Boiled, membrane-disrupted potato cylinder"
+  }
+ },
+ "why": [
+  {
+   "lab": "Uniform cylinder geometry ensures identical initial surface-area-to-volume ratios across replicates. Boiling subjects tissue to high thermal energy, denaturing integral membrane transport proteins and destabilizing bilayer phospholipids."
+  },
+  {
+   "lab": "A 0.4 M sucrose solution has a lower water potential (more negative) than typical living russet potato cells (-0.4 to -0.6 MPa equivalent), creating a steep osmotic gradient favoring water efflux from intact cells."
+  },
+  {
+   "lab": "Over 60 minutes, free water molecules diffuse down their water potential gradient across intact, selectively permeable membranes via aquaporins and the lipid bilayer, driving substantial net water loss."
+  },
+  {
+   "lab": "Intact cell membranes in raw cores preserve selective permeability, causing net water loss (-10% to -15% mass). In contrast, heat-ruptured membranes cannot maintain an osmotic gradient; solute and solvent equilibrate freely, resulting in negligible net change."
+  }
+ ],
+ "complete": {
+  "hint": "<b>Experiment complete.</b> You have demonstrated that selective permeability requires intact, living cell membranes.",
+  "caption": "Living cores lost mass due to osmosis; boiled cores with destroyed membranes showed no osmotic change.",
+  "toast": "Osmosis analysis complete!"
+ },
+ "table": {
+  "title": "Osmotic Mass Change in Raw vs. Boiled Potato Cores",
+  "initial": "Initial Mass",
+  "final": "Final Mass",
+  "pct_change": "Change"
+ }
+}

@@ -4,7 +4,7 @@
  *
  *   loadGraph()              → Promise: graph.css, then d3, Plot and graph.js as classic scripts in order
  *   graphRows(D, graph, dp)  → [{ x, y, color column ids: value }]: the table's rows (B.table(t)) with
- *                              both x and y filled, each value rounded as the table shows it, dp(column, v)
+ *                              both x and y filled (x a number, or a group's name), each value rounded as the table shows it, dp(column, v)
  *   GRAPH_FILES              kit/app.js's USES.Graph, which check-lab.mjs holds this list to
  *
  * Labs are ES modules and Graph is a classic global, so this loads it by script tag; it becomes an
@@ -42,6 +42,6 @@ const round = (v, dp) => Math.round(v * 10 ** dp) / 10 ** dp;
 export function graphRows(D, g, dp = () => 6) {
   const fields = [g.x, g.y, g.color].filter(Boolean);
   return D.rows
-    .filter((r) => Number.isFinite(D.cells[r]?.[g.x]) && Number.isFinite(D.cells[r]?.[g.y]))
+    .filter((r) => (Number.isFinite(D.cells[r]?.[g.x]) || (typeof D.cells[r]?.[g.x] === 'string' && D.cells[r][g.x])) && Number.isFinite(D.cells[r]?.[g.y]))
     .map((r) => Object.fromEntries(fields.map((f) => [f, Number.isFinite(D.cells[r][f]) ? round(D.cells[r][f], dp(f, D.cells[r][f])) : D.cells[r][f]])));
 }

@@ -394,9 +394,14 @@ export const waterPotential = (contents, tempC = ROOM_C) => -osmolarity(contents
    Tuber flesh is about 79% water and 1.08 g/mL (USDA FoodData Central, raw potato flesh; specific
    gravity 1.06-1.10 by cultivar). tau: protocols soak cores at least 90 min and find most of the
    change within the first one or two hours (S. Saupe, CSB/SJU plant physiology lab, gravimetric
-   water potential), so 35 min for a 1 cm core. */
+   water potential), so 35 min for a 1 cm core.
+   Tm: heat kills the cells by breaking their membranes, first order on the law lab/enzymes.js gives
+   denaturation, so Tm is the °C at which ten minutes leave half the cells intact. Plant membranes
+   leak as they pass 50-60 °C (the beetroot pigment-leakage class lab; electrolyte leakage from heated
+   tuber discs), so 55: a core in boiling water is dead within a minute of reaching it, one at 40 °C
+   for an hour is unharmed. */
 export const TISSUES = {
-  potato: { name: 'potato tuber', density: 1.08, water: 0.79, inactive: 0.35, psiS: -0.95, psiP: 0.2, eps: 1.5, tau: 35 * 60 },
+  potato: { name: 'potato tuber', density: 1.08, water: 0.79, inactive: 0.35, psiS: -0.95, psiP: 0.2, eps: 1.5, tau: 35 * 60, Tm: 55 },
 };
 
 const amounts = (contents) => Object.entries(contents || {}).filter(([, v]) => v > 1e-9);

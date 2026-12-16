@@ -9,7 +9,7 @@
  *   declaredRules(list) · SHOWS · IF    a generated spec's own rules as table entries, the effect
  *                                       presets they may show, the conditions they may name
  *   lysed(contents, k) · precipitates(contents) · mashed(curve, u) · foam(secs, agitations) ·
- *   equilibrium(tissue, psi, vary) · soaked(tissue, psi, secs, { diameter, vary }) · froth(contents, secs, f) ·
+ *   equilibrium(tissue, psi, vary) · soaked(tissue, psi, secs, { diameter, vary, alive }) · survived(dose) · froth(contents, secs, f) ·
  *   frothOf(contents, k) · decomposed(contents, k) · escaped(contents, k) · dissolution(contents, k) ·
  *   digested(contents, k) · iodineTest · biuretTest · benedictTest · sudanTest (contents, k)
  *                                       the pure pieces the entries are made of, exported for checks
@@ -50,7 +50,8 @@
  *                            the prop already has. ctx: { box } the container's state, input() its
  *                            contents before this rule acts (where the host gives it); for a held
  *                            prop also prop (the prop), id (its spec id), self (its state as the acts
- *                            leave it, before this rule) and, with `each`, secs
+ *                            leave it, before this rule) and, with `each`, secs and heat(C, f), as
+ *                            progress's time.heat over that prop's stay alone
  *   each                     true: held props are taken one at a time, each from the moment it went
  *                            in (or the rule began) to the moment it was lifted out, so ctx.secs is
  *                            the real seconds that prop has spent in the container and what the rule
@@ -64,7 +65,7 @@
  *                            (tools/lab-reference.js) prints them for the model writing a spec */
 import { SOLUTES, substance, solutionKey, molarityOf, layers, has, liquidML, waterPotential, TISSUES, ROOM_C, gramsOf, pctOf } from './substances.js';
 import { HEATED_C } from './thermal.js';
-import { enzymeHistory, enzymeOf, paramsOf, ENZYMES, Q10 } from './enzymes.js';
+import { enzymeHistory, enzymeOf, paramsOf, ENZYMES, Q10, denatureRate } from './enzymes.js';
 
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const smooth = (k) => { k = clamp(k); return k < 0.5 ? 4 * k * k * k : 1 - (2 - 2 * k) ** 3 / 2; };   // core/math.js's Ease.inOut
@@ -191,11 +192,14 @@ export function equilibrium(T, psi, vary = {}) {
 
 /** A piece of tissue `secs` real seconds into a solution of ψ psi: { water, gain }, water relative to
  *  fresh and gain the fraction its mass has changed. It approaches equilibrium exponentially with a
- *  time constant that grows with the square of its diameter (cm), since water diffuses through it. */
-export function soaked(T, psi, secs, { diameter = 1, vary = {} } = {}) {
+ *  time constant that grows with the square of its diameter (cm), since water diffuses through it.
+ *  alive: the share of cells whose membranes are intact. A dead cell's membrane lets solute through
+ *  as freely as water, so it neither swells nor plasmolyses; the small change a cooked core shows
+ *  as sugar soaks into its walls and starch takes up water is left out. */
+export function soaked(T, psi, secs, { diameter = 1, vary = {}, alive = 1 } = {}) {
   const x = equilibrium(T, psi, vary), tau = T.tau * diameter * diameter * (vary.tau ?? 1);
   const k = secs > 0 ? 1 - Math.exp(-secs / tau) : 0;
-  const water = 1 + (x - 1) * k;
+  const water = 1 + (x - 1) * k * alive;
   return { water, gain: T.water * (water - 1) };
 }
 
@@ -215,6 +219,11 @@ const TAU_REF = TISSUES.potato.tau;   // a 1 cm potato core: what a lapse with n
 
 const SOLN = /^([a-z]+)-(\d*\.?\d+)M$/;
 const solutionOf = (key) => { const m = SOLN.exec(key); return m && SOLUTES[m[1]] ? { solute: m[1], M: +m[2] } : null; };
+
+/** A tissue's surviving share after `dose`, the integral over real seconds of its membranes' first-order
+ *  death rate (enzymes.js denatureRate at the tissue's Tm). */
+export const survived = (dose) => Math.exp(-Math.max(0, dose));
+const SCALD_C = 40;   // below this a tissue's membranes last days; the integral starts here
 
 /** At progress k: the share k of each powder that dissolves (substances.js `dissolves`) gone into
  *  the container's water and any solution of its own solute already there, as one solution at the
@@ -400,6 +409,19 @@ export const RULES = {
     state: (k, { box, input }) => ({ box: { froth: frothOf(input ? input() : box.contents, k) } }),
     why: `catalase, one of the fastest enzymes known, splits hydrogen peroxide into water and oxygen; the oxygen bubbles up through the yeast and stands as foam. More yeast means more enzyme and a faster rise; more peroxide means more gas in the end. Cold slows it, about ${Q10} times for every 10 °C cooler; it is fastest near ${ENZYMES.catalase.Topt} °C; heat past about ${ENZYMES.catalase.Tm} °C unfolds it for good, so boiled yeast gives no foam even once it has cooled`,
   },
+  scald: {
+    needs: `a tissue prop (a potato core) in a container of hot liquid (${SCALD_C} °C or more: boiling water on a hot plate, a hot water bath)`, makes: `dead cells: heat breaks the membranes for good, about half in ten minutes at ${TISSUES.potato.Tm} °C and all within a minute of boiling, so the osmosis rule no longer moves water in or out of it, even once it has cooled`,
+    inputs: (c, held) => liquidML(c) > 0 && held.some((p) => p.tissue),
+    conditions: { temp: ranged((v) => (v ?? ROOM_C) >= SCALD_C, { min: SCALD_C }) },
+    each: true,
+    secs: 600,
+    state(k, { prop, self, heat }) {
+      if (!prop?.tissue?.Tm || !self || !heat) return {};
+      const P = { Tm: prop.tissue.Tm };
+      return { held: { alive: (self.alive ?? 1) * survived(heat(SCALD_C, (T) => denatureRate(P, T))) } };
+    },
+    why: 'heat unfolds the proteins and melts the lipids of the cell membranes, which then leak: a cooked potato cell can no longer keep sugar out while letting water in, so it is no osmometer any more. The cell walls stay, which is why a boiled core keeps its shape',
+  },
   osmosis: {
     needs: 'a tissue prop (a potato core) resting in a container of liquid (water, or a solution such as sucrose-0.4M)', makes: 'the tissue gains or loses mass toward the solution\'s water potential, firm and swollen or limp and shrunk',
     inputs: (c, held) => liquidML(c) > 0 && held.some((p) => p.tissue),
@@ -408,10 +430,10 @@ export const RULES = {
     progress: (time) => clamp((1 - Math.exp(-time.secs / TAU_REF)) / (1 - Math.exp(-4))),
     state(k, { box, prop, id, self, secs }) {
       if (!prop?.tissue || !self || !(self.mass > 0)) return {};
-      const { water, gain } = soaked(prop.tissue, waterPotential(box.contents), secs, { diameter: self.diameter, vary: tissueVary(id) });
+      const { water, gain } = soaked(prop.tissue, waterPotential(box.contents), secs, { diameter: self.diameter, vary: tissueVary(id), alive: self.alive ?? 1 });
       return { held: { water: (self.water ?? 1) * water, mass: self.mass * (1 + gain) } };
     },
-    why: 'water crosses the cell membranes toward the lower water potential: into the cells from a dilute solution, until the stretched walls push back, and out to a concentrated one, until the membranes pull away from the walls (plasmolysis). Where the solution matches the cells, the mass does not change. A 1 cm core makes most of its change in the first hour or two',
+    why: 'water crosses the cell membranes toward the lower water potential: into the cells from a dilute solution, until the stretched walls push back, and out to a concentrated one, until the membranes pull away from the walls (plasmolysis). Where the solution matches the cells, the mass does not change. A 1 cm core makes most of its change in the first hour or two. Cells killed by heat have leaky membranes and barely change',
   },
   dpip: {
     needs: 'DPIP solution and a chloroplast suspension in one container, lit', makes: 'reduced (colourless) DPIP',

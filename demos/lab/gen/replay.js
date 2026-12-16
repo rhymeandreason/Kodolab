@@ -36,7 +36,7 @@ import { scoopOf, liquidML, declare, amountOf, substance, SOLUTES } from '../sub
 import { holderAt } from '../measure.js';
 import { realClock, putBack, withWeighing, expand, DROP_ML, dropsOf, MIXING, unmixed } from '../ledger.js';
 import { waitSecs } from '../days.js';
-import { thermal, setting, standIn, stateAt, lightAt, isLit, beamWorld, HEAT_CLIPS, LIGHT_CLIPS, runOf, BOIL_C, HEATED_C, ROOM_C } from '../thermal.js';
+import { thermal, setting, standIn, stateAt, lightAt, isLit, beamWorld, HEAT_CLIPS, LIGHT_CLIPS, runOf, tauOf, BOIL_C, HEATED_C, ROOM_C } from '../thermal.js';
 import { benchItems, layout, withClocks } from '../layout.js';
 
 const ACT = 2;   // clock seconds an act takes here
@@ -308,6 +308,17 @@ export function replay(spec, text, lib, { inspect = null } = {}) {
   const tested = boxes.filter((b) => ends.some((t) => { const c = Object.entries(at(t, b)).filter(([, v]) => v > 1e-9); return c.some(([k]) => carries(k, 'benedicts')) && c.some(([k]) => liquidOf(k) && !carries(k, 'benedicts')); }));
   if (tested.length && !tested.some((b) => ends.some((t) => TH.tempAt(b, t) >= HEATED_C))) for (const b of tested) warn(`props (${b})`, `the Benedict's test in ${name(b)} is never heated, so it stays blue whatever the sample: stand it in a boiling water bath (opts { setpoint: 100 }, so it starts hot) for about 5 minutes (a lapse, secs 300) before reading it`);
   for (const o of occ) if (o.key === 'benedicts' && o.k(clock) < 0.6) warn(`props (${o.box})`, `the Benedict's test in ${name(o.box)} is heated too briefly to finish (${Math.round(o.k(clock) * 100)}% of its colour): keep it in a boiling water bath for about 5 minutes`);
+  /* a procedure that boils tissue needs it in water that boils: a beaker on a hot plate starts at room
+     temperature and warms over many minutes, so cores put in at once never see boiling */
+  const boils = strings(T).find(([, s]) => /\bboil/i.test(s));
+  const tissueIn = (b, t) => Object.keys(P).some((id) => heldObj.get(id).tissue && holds(b, id, t));
+  const soakTemps = boils ? boxes.flatMap((b) => ends.filter((t) => tissueIn(b, t)).map((t) => TH.tempAt(b, t))) : [];
+  if (soakTemps.length && Math.max(...soakTemps) < BOIL_C - 5) {
+    const peak = Math.max(ROOM_C, ...soakTemps), PLATE = 300;
+    const mL = Math.max(0, ...boxes.filter((b) => ends.some((t) => tissueIn(b, t))).map((b) => liquidML(at(clock, b))));
+    const mins = Math.ceil((tauOf(mL, 'air') * Math.log((PLATE - ROOM_C) / (PLATE - BOIL_C))) / 60);
+    warn(boils[0], `says boil, but the tissue never sits in anything past ${Math.round(peak)} °C: water on a hot plate starts at room temperature and heads for the setpoint, so set to 100 it takes hours to get there. Set the plate to ${PLATE} and wait about ${mins} min (a lapse with it on) before the tissue goes in, or stand the beaker in a water bath (opts { on: true, setpoint: 100 }), which starts hot`);
+  }
   for (const r of Array.isArray(spec.rules) ? spec.rules : []) if (rules[r?.id] && !occ.some((o) => o.key === r.id)) warn(`rules (${r.id})`, `never runs: no container holds ${(r.when || []).join(' and ')} at once${r.if ? ' with its conditions met' : ''}`);
   /* setup columns (of): what each row was given, read as spec.js reads it (measure.js holderAt) */
   const cols = (isObj(spec.table) && Array.isArray(spec.table.columns) ? spec.table.columns : []).filter((c) => isObj(c) && c.of != null);

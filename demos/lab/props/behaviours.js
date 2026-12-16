@@ -72,9 +72,9 @@ export const BEHAVIOURS = {
     does: 'what a rule forms in a container (DNA at an alcohol boundary), shown as its own prop',
   },
   osmotic: {
-    state: { mass: 'g, what a balance reads', water: 'tissue water relative to fresh (1): more is swollen and firm, less limp' },
+    state: { mass: 'g, what a balance reads', water: 'tissue water relative to fresh (1): more is swollen and firm, less limp', alive: 'share of its cells with intact membranes, 1 fresh; heat kills them for good (rules.js scald)' },
     fields: ['tissue'],
-    does: 'plant tissue that takes up or loses water in a solution it sits in (rules.js osmosis), toward the solution\'s water potential, and keeps what it reached when lifted out',
+    does: 'plant tissue that takes up or loses water in a solution it sits in (rules.js osmosis), toward the solution\'s water potential, and keeps what it reached when lifted out; cooked (rules.js scald), its dead cells no longer do',
   },
   labelled: {
     state: { label: 'text written on it, in marker (short: a sample code)', ink: 'the marker\'s ink, a hex' }, caps: ['labels'], anchors: ['label'],
@@ -299,7 +299,7 @@ export const forms = ({ apply }) => ({ name: 'forms', state: { formed: 0, wound:
  *  draws it. */
 export function osmotic({ tissue = 'potato', mass = 0, apply = null } = {}) {
   return {
-    name: 'osmotic', state: { mass, water: 1 }, keys: ['mass', 'water'],
+    name: 'osmotic', state: { mass, water: 1, alive: 1 }, keys: ['mass', 'water', 'alive'],
     attach(api) { api.tissue = TISSUES[tissue]; },
     react: (s) => apply?.(s),
   };

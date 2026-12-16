@@ -22,8 +22,8 @@ export const FIELDS = {
   steps: '[{ id, acts, view, why }] in order. id: the key of its words in text.steps. acts: what happens, in order, each { id, verb, args }. view: a view key, else the camera frames what the acts touch. why: false for no note',
   phases: '[{ key, steps: [step ids] }]: the procedure list\'s groups, in order; every step in exactly one. Words in text.phases',
   complete: 'optional { icon }: a Phosphor icon name (ph-flask) for the last toast',
-  table: 'optional { rows, columns }: the data table shown beside the bench, filled by record acts as the procedure reaches them. rows: prop ids, in order (default: the order records name them). columns: [{ id, label, unit, from, calc, of, in }]. label: its words ("@table.key" reads text.table.key; default text.table.<id>); unit: "g", "cm", "%"; the unit of what fills it (a ruler reads cm, a balance g). A derived column has from: [a, b], two column ids, and calc: "percent" ((b - a) / a x 100), "difference" (b - a) or "ratio" (b / a): it is computed, never recorded. A setup column has of and in, and reads the bench, never recorded: what each row was given, the independent variable a graph puts on x. of: a substance or solute ("salt" or "nacl", "sucrose", "water"), or "temp", the container\'s temperature (unit "°C"); unit: what it reads, "g", "mg", "M" or "mM" for a solute (dissolved and undissolved for g, dissolved per litre for M), "mL", "g" or "mg" for anything else. in: "row", the row\'s prop is the container (rows are cups); "holder", the container the row\'s prop was put in (rows are cores, each soaked in a cup), read while it sits there',
-  graph: 'optional { kind, x, y, color, fit }: a graph under the data table, filled as the table is. kind: "scatter" (default), "line" or "bar". x, y: column ids, axis words and units from the columns (x the setup column, y the result: salt against percent change). color: optional column id that splits the points into series. fit: "linear" draws the least-squares line (scatter or line). Needs spec.table',
+  table: 'optional { rows, columns, groups }: the data table shown beside the bench, filled by record acts as the procedure reaches them. rows: prop ids, in order (default: the order records name them). columns: [{ id, label, unit, from, calc, of, in }]. label: its words ("@table.key" reads text.table.key; default text.table.<id>); unit: "g", "cm", "%"; the unit of what fills it (a ruler reads cm, a balance g). A derived column has from: [a, b], two column ids, and calc: "percent" ((b - a) / a x 100), "difference" (b - a) or "ratio" (b / a): it is computed, never recorded. A setup column has of and in, and reads the bench, never recorded: what each row was given, the independent variable a graph puts on x. of: a substance or solute ("salt" or "nacl", "sucrose", "water"), or "temp", the container\'s temperature (unit "°C"); unit: what it reads, "g", "mg", "M" or "mM" for a solute (dissolved and undissolved for g, dissolved per litre for M), "mL", "g" or "mg" for anything else. in: "row", the row\'s prop is the container (rows are cups); "holder", the container the row\'s prop was put in (rows are cores, each soaked in a cup), read while it sits there. groups: optional, for repeated trials, the rows that repeat one condition, each shown as its mean ± SD under the rows (the class average a procedure asks for, never a column you compute): a column id, rows sharing its value (three cores in each concentration: the setup column), or [{ name, rows }] for a condition no column reads (raw and boiled cores: [{ "name": "Raw", "rows": [...] }, { "name": "Boiled", "rows": [...] }]), whose names a graph may put on x as the column "group"',
+  graph: 'optional { kind, x, y, color, fit, error }: a graph under the data table, filled as the table is. kind: "scatter" (default), "line" or "bar". x, y: column ids, axis words and units from the columns (x the setup column, y the result: salt against percent change). color: optional column id that splits the points into series. fit: "linear" draws the least-squares line (scatter or line). error: "sd" (or "sem") plots each x\'s repeats as their mean with an error bar; give it with table.groups. Needs spec.table',
   substances: 'optional [{ id, name, phase, color, density, pH, has, enzyme, blend, tint } | { id, name, recipe }]: substances the list below lacks, declared for this lab, usable in contents and rules like a listed one. id: lowercase letters, digits and -, not a listed key. phase: "liquid", "solid" (pieces) or "powder" (scooped, in g; density is its bulk density). color: "#hex". density: g/mL. pH: optional; an enzyme reads it (none: as at its optimum). has: properties the reaction rules read (listed below). enzyme: optional { kind, strength, Topt, Tm, pHopt, active }, the enzyme it carries (kinds listed below), so a student\'s potato juice is a catalase source: kind is required; strength, its activity per gram against the kind\'s reference source (1); Topt, Tm and pHopt (°C, °C, pH) only where this source differs from the kind; active 0 for one already denatured (canned, cooked). blend: liquids sharing one mix into a layer (default "aqueous"; give another, with its density, for a liquid that floats or sinks as its own layer). tint: how strongly a liquid colours its layer, 0 clear to 1 (0.5). Shown as student-defined: nothing checks it. A reagent made up before the lab (a buffer, a salt solution, a student\'s own mix) is declared by its recipe instead, and nothing else: recipe: [{ of, mL | g }], each a listed (or earlier declared) liquid in mL, or a powder that dissolves or a solute in g. Its density, colour, properties (has) and molarity follow from the ingredients, the powders as if dissolved in its water on the bench, up to their solubility (table salt about 36 g per 100 mL); pH is not derived. It starts in a container labelled with its name. A recipe of listed substances is checked by the library, so it is not student-defined; one holding a declared substance is',
   rules: 'optional [{ id, when, if, secs, makes, keeps, shows }]: reactions the rules below lack, declared for this lab, run like a listed rule in any container that meets them. when: [substance or property, ...], all present in one container. if: optional conditions (listed below). secs: real seconds it takes (60). makes: the substance the used inputs turn into, volume for volume, or { substance: share } to split them. keeps: when entries it does not use up (an enzyme, a catalyst). shows: effect presets (listed below). Shown as student-defined: nothing checks its science',
   substitutes: 'optional [{ asked, used, why }]: one for everything the request names that this lab does not model as asked: a tool, step or substance swapped for the nearest listed one, or left out. asked: the request\'s words ("apple corer", "peel the potato"). used: what the lab does instead, in words a student reads ("cork borer"); leave it out for something left out. why: optional, a few words. The page lists them, so the student sees what changed',
@@ -31,6 +31,8 @@ export const FIELDS = {
 export const CALCS = ['percent', 'difference', 'ratio'];
 export const GRAPH_KINDS = ['scatter', 'line', 'bar'];
 const SETUP_UNITS = { solute: ['g', 'mg', 'M', 'mM'], other: ['mL', 'g', 'mg'], temp: ['°C'] };   // substances.js AMOUNT_UNITS; temp is lab/thermal.js's
+
+const GROUP = 'group';   // measure.js GROUP: the pseudo column a group list fills
 
 /* Keys a generated spec may not hold, and why: the clock is derived (Watch, captions, lapses),
    and anything that needs code is a hand-built lab's. */
@@ -209,7 +211,7 @@ export function check(spec, text, lib) {
   if (table != null) {
     if (!isObj(table) || !Array.isArray(table.columns) || !table.columns.length) err('spec.table', 'is { rows, columns: [{ id, label, unit }] }');
     else {
-      for (const k of Object.keys(table)) if (!['rows', 'columns'].includes(k)) err('spec.table', `unknown field '${k}'; a table has rows, columns`);
+      for (const k of Object.keys(table)) if (!['rows', 'columns', 'groups'].includes(k)) err('spec.table', `unknown field '${k}'; a table has rows, columns, groups`);
       table.columns.forEach((c, i) => {
         const where = `table.columns[${i}]${c && c.id ? ` (${c.id})` : ''}`;
         if (!isObj(c) || !ID.test(c.id || '')) return err(where, 'a column is { id, label, unit }, id letters, digits and _');
@@ -230,6 +232,22 @@ export function check(spec, text, lib) {
         if (!Array.isArray(table.rows)) err('table.rows', 'is [prop ids]');
         else for (const r of table.rows) if (!P[r]) err('table.rows', `'${r}' is not a declared prop id`);
       }
+      const G = table.groups;
+      if (typeof G === 'string') { if (!cols.has(G)) err('table.groups', `no column '${G}'; columns: ${[...cols.keys()].join(', ')}`); else if (cols.get(G).calc) err('table.groups', `'${G}' is derived: group by what was varied (a setup column), or list the groups`); }
+      else if (Array.isArray(G)) {
+        const names = new Set(), seen = new Set();
+        G.forEach((g, i) => {
+          const where = `table.groups[${i}]`;
+          if (!isObj(g) || typeof g.name !== 'string' || !g.name || !Array.isArray(g.rows) || !g.rows.length) return err(where, 'is { name, rows: [prop ids] }');
+          for (const k of Object.keys(g)) if (!['name', 'rows'].includes(k)) err(where, `unknown field '${k}'; a group has name, rows`);
+          if (names.has(g.name)) err(`${where}.name`, `'${g.name}' is used twice`);
+          names.add(g.name);
+          for (const r of g.rows) { if (!P[r]) err(`${where}.rows`, `'${r}' is not a declared prop id`); else if (seen.has(r)) err(`${where}.rows`, `'${r}' is in two groups`); seen.add(r); }
+          if (g.rows.length < 2) warn(where, 'one row: a mean of one reading has no spread');
+        });
+        if (G.length && cols.has(GROUP)) err('table.groups', `a column is named '${GROUP}', which a group list fills`);
+        if (G.length) cols.set(GROUP, { id: GROUP, group: true });
+      } else if (G != null) err('table.groups', 'is a column id, or [{ name, rows }]');
     }
   }
   /** A setup column: of a substance or solute, in a unit that reads it, in the row or its holder. */
@@ -379,7 +397,7 @@ export function check(spec, text, lib) {
 
   if (table != null && isObj(table) && Array.isArray(table.columns)) {
     const recorded = new Set((spec.steps || []).flatMap((s) => (isObj(s) && Array.isArray(s.acts) ? s.acts : [])).filter((a) => a && a.verb === 'record' && a.args).map((a) => a.args.column));
-    for (const c of cols.values()) if (!c.calc && c.of == null && !recorded.has(c.id)) warn(`table.columns (${c.id})`, 'no record act fills this column');
+    for (const c of cols.values()) if (!c.calc && !c.group && c.of == null && !recorded.has(c.id)) warn(`table.columns (${c.id})`, 'no record act fills this column');
     // a setup column in: 'row' reads the row's own contents, so every row is a container
     const rows = Array.isArray(table.rows) ? table.rows : [...new Set((spec.steps || []).flatMap((s) => (isObj(s) && Array.isArray(s.acts) ? s.acts : [])).filter((a) => a && a.verb === 'record' && a.args).map((a) => a.args.obj))];
     for (const c of cols.values()) if (c.of != null && c.in === 'row') for (const r of rows) if (P[r] && P[r].info && !P[r].info.container) err(`table.columns (${c.id}).in`, `'${r}' (${P[r].d.prop}) is a row and holds nothing: use in: "holder" for the container it was put in`);
@@ -391,7 +409,10 @@ export function check(spec, text, lib) {
     if (!isObj(g)) err('spec.graph', 'is { kind, x, y, color, fit }');
     else if (table == null) err('spec.graph', 'needs spec.table: a graph plots two of its columns');
     else {
-      for (const k of Object.keys(g)) if (!['kind', 'x', 'y', 'color', 'fit'].includes(k)) err('spec.graph', `unknown field '${k}'; a graph has kind, x, y, color, fit`);
+      for (const k of Object.keys(g)) if (!['kind', 'x', 'y', 'color', 'fit', 'error'].includes(k)) err('spec.graph', `unknown field '${k}'; a graph has kind, x, y, color, fit, error`);
+      if (g.error != null && g.error !== 'sd' && g.error !== 'sem') err('graph.error', 'is "sd" or "sem"');
+      if (g.error != null && table.groups == null) warn('graph.error', 'error bars need repeats: give table.groups, the rows that repeat each condition');
+      if (g.y === GROUP) err('graph.y', `'${GROUP}' is a name, not a measurement`);
       if (g.kind != null && !GRAPH_KINDS.includes(g.kind)) err('graph.kind', `is ${GRAPH_KINDS.join(', ')}`);
       for (const k of ['x', 'y', 'color']) {
         if (g[k] == null) { if (k !== 'color') err(`graph.${k}`, `missing: a column id of spec.table (${[...cols.keys()].join(', ')})`); continue; }
@@ -544,6 +565,7 @@ export function check(spec, text, lib) {
       if (table == null) err(aw, 'record needs spec.table');
       else if (args.column == null) err(aw, 'record needs column: a column id of spec.table');
       else if (!cols.has(args.column)) err(`${aw}.args.column`, `no column '${args.column}'; columns: ${[...cols.keys()].join(', ')}`);
+      else if (cols.get(args.column).group) err(`${aw}.args.column`, `'${args.column}' holds the group names table.groups gives`);
       else if (cols.get(args.column).calc) err(`${aw}.args.column`, `'${args.column}' is derived (calc); it fills itself`);
       else if (cols.get(args.column).of != null) err(`${aw}.args.column`, `'${args.column}' is a setup column (of); it reads the bench itself`);
       else if (lastRead && lastRead.unit && typeof cols.get(args.column).unit === 'string' && cols.get(args.column).unit.trim() && cols.get(args.column).unit.trim() !== lastRead.unit) err(`${aw}.args.column`, `column '${args.column}' is ${cols.get(args.column).unit.trim()}; ${P[lastRead.id] && P[lastRead.id].info && P[lastRead.id].info.caps.includes('scale') ? 'the ruler' : `'${lastRead.id}'`} reads ${lastRead.unit}: give the column unit "${lastRead.unit}"`);

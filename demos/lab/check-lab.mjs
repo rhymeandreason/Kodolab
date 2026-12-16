@@ -238,7 +238,31 @@ ok(!bench({ init: { tube: { dpip: 5, water: 1 } }, cond: { lit: true } }).occ('d
   ok(cup({ water: 50 }, [[core, 2]]).occ('osmosis', 'cup')?.on === 2, 'osmosis: starts when the core goes in');
   ok(!cup({ water: 50 }, []).occ('osmosis', 'cup'), 'osmosis: no tissue, nothing happens');
   ok(!cup({}, [[core, 2]]).occ('osmosis', 'cup'), 'osmosis: a core in an empty cup stays as it is');
+  // heat-killed tissue: no osmometer, in either direction
+  const dead = (M) => O.state(0, { box: { contents: { [`sucrose-${M}M`]: 50 } }, prop: core, id: 'c', self: { ...self, alive: 0 }, secs: 7200 }).held;
+  ok(Math.abs(dead(0).mass - 2) < 1e-9 && Math.abs(dead(0.8).mass - 2) < 1e-9, 'osmosis: a dead core neither gains in water nor loses in 0.8 M');
+  const half = O.state(0, { box: { contents: { 'sucrose-0.8M': 50 } }, prop: core, id: 'c', self: { ...self, alive: 0.5 }, secs: 7200 }).held.mass;
+  near(half - 2, (at(0.8, 7200).mass - 2) / 2, 'osmosis: half the cells dead, half the change', 1e-9);
+
   ok(Object.keys(O.state(0, { box: { contents: { water: 50 } } })).length === 0, 'osmosis: a rule call with no prop sets nothing');
+}
+
+
+/* rule: scald. Heat breaks a tissue's membranes for good, read over the core's stay alone */
+{
+  const T = S.TISSUES.potato, Sc = R.RULES.scald, core = { tissue: T };
+  const at = (C, secs, alive = 1) => Sc.state(0, { prop: core, self: { mass: 2, alive }, heat: (min, f) => (C >= min ? f(C) * secs : 0) }).held.alive;
+  ok(at(100, 60) < 1e-3, `scald: a minute at 100 °C kills the core (${at(100, 60).toExponential(1)} left)`);
+  near(at(T.Tm, 600), 0.5, `scald: ten minutes at Tm (${T.Tm} °C) leave half`, 1e-9);
+  ok(at(40, 3600) > 0.95, `scald: an hour at 40 °C leaves nearly all (${at(40, 3600).toFixed(4)})`);
+  ok(at(22, 86400) === 1, 'scald: room temperature does nothing');
+  near(at(T.Tm, 600, 0.5), 0.25, 'scald: what an earlier heating left is carried on', 1e-9);
+  ok(Sc.state(0, { prop: core, self: { mass: 2, alive: 1 } }).held === undefined, 'scald: no heat integral, nothing set');
+  const hot = bench({ init: { pot: { water: 200 } }, held: { pot: [[core, 2]] }, cond: { temp: () => 100 } });
+  ok(hot.occ('scald', 'pot')?.on === 2, 'scald: under way once a core sits in hot water');
+  const cold = bench({ init: { cup: { water: 50 } }, held: { cup: [[core, 2]] }, cond: { temp: () => 22 } });
+  ok(!cold.occ('scald', 'cup'), 'scald: not in a cup at room temperature');
+  ok(Object.keys(R.RULES).indexOf('scald') < Object.keys(R.RULES).indexOf('osmosis'), 'scald: comes before osmosis, which reads what it left');
 }
 
 /* behaviours: a balance weighs and tares */
@@ -389,6 +413,18 @@ ok(!bench({ init: { tube: { dpip: 5, water: 1 } }, cond: { lit: true } }).occ('d
   near(cells.a.pct, 15, 'record: percent change is (after - before) / before x 100', 1e-9);
   near(cells.a.d, 0.3, 'record: difference is after - before', 1e-9);
   ok(cells.b.m0 === 1.6 && cells.b.pct == null, 'record: a later record wins, and a derived cell waits for both inputs');
+  // groups: mean and sample SD of the repeats, by a column's value or named row lists
+  const gT = { columns: [{ id: 'M', of: 'sucrose' }, { id: 'pct' }], groups: 'M' };
+  const gC = { a: { M: 0.2, pct: 4 }, b: { M: 0.2, pct: 6 }, c: { M: 0.2, pct: 8 }, d: { M: 0.4, pct: -3 }, e: { M: 0.4 } };
+  const gs = M.groupsOf(gT, gC, ['a', 'b', 'c', 'd', 'e'], () => 2);
+  ok(gs.length === 2 && gs[0].name === 0.2 && gs[0].rows.join() === 'a,b,c' && gs[1].rows.join() === 'd,e', 'groups: rows sharing the column\'s value, in its order');
+  near(gs[0].mean.pct, 6, 'groups: the mean of the repeats', 1e-12);
+  near(gs[0].sd.pct, 2, 'groups: sample SD (n - 1)', 1e-12);
+  ok(gs[1].mean.pct === -3 && gs[1].sd.pct == null && gs[1].n === 1 && !('M' in gs[0].mean), 'groups: one filled row has no SD; the grouping column is not averaged');
+  const named = M.groupsOf({ columns: [{ id: 'pct' }], groups: [{ name: 'Raw', rows: ['a', 'b'] }, { name: 'Boiled', rows: ['c', 'x'] }] }, gC, ['a', 'b', 'c'], () => 1);
+  ok(named.map((g) => g.name).join() === 'Raw,Boiled' && named[1].rows.join() === 'c' && named[0].mean.pct === 5, 'groups: named lists, rows outside the table dropped');
+  near(M.groupsOf({ columns: [{ id: 'pct' }], groups: [{ name: 'g', rows: ['p', 'q'] }] }, { p: { pct: 1.04 }, q: { pct: 1.06 } }, ['p', 'q'], () => 1).at(0).mean.pct, 1.05, 'groups: the mean of the values as the table rounds them (1.0 and 1.1)', 1e-12);
+  ok(M.groupsOf({ columns: [] }, {}, [], () => 1).length === 0, 'groups: none without table.groups');
   // scoop: grams through bulk density, conserved
   const jar = { yeast: 100 }, took = S.scoopOf(jar, 0.5), mL = took.yeast;
   near(mL * S.substance('yeast').density, 0.5, 'scoop: half a gram of yeast is its bulk density\'s mL', 1e-12);
@@ -608,6 +644,7 @@ ok(Object.keys(B.BEHAVIOURS).every((k) => typeof B[k] === 'function'), 'every de
     ok(JSON.stringify(DG.GRAPH_FILES) === JSON.stringify(app.USES.Graph) && JSON.stringify([DG.GRAPH_CSS]) === JSON.stringify(app.CSS.Graph), 'datagraph: loads what kit/app.js loads for Graph');
     const D = { rows: ['a', 'b', 'c'], cells: { a: { x: 1.234, y: 5 }, b: { x: 2 }, c: { x: 3, y: -1, k: 7 } } };
     ok(JSON.stringify(DG.graphRows(D, { x: 'x', y: 'y' }, () => 1)) === '[{"x":1.2,"y":5},{"x":3,"y":-1}]', 'graphRows: only rows with x and y, rounded as the table shows them');
+    ok(JSON.stringify(DG.graphRows({ rows: ['a', 'b'], cells: { a: { group: 'Raw', y: 2 }, b: { group: '', y: 1 } } }, { x: 'group', y: 'y' }, () => 1)) === '[{"group":"Raw","y":2}]', 'graphRows: a group name on x');
   }
   ok(M.derivedDp('difference', [2, 2], 0.04) === 2 && M.derivedDp('percent', [2, 2], 3.3) === 1 && M.derivedDp('ratio', [2, 2], 1.05) === 2 && M.derivedDp('ratio', [2, 2], 0.987) === 3, 'derived columns: a difference keeps its inputs\' dp, a ratio three figures, a percent one place');
 }

@@ -7903,7 +7903,8 @@
     "diameter",
     "skin",
     "mass",
-    "water"
+    "water",
+    "alive"
    ],
    "tissue": true,
    "opts": [
@@ -8801,6 +8802,7 @@
   "precipitate",
   "lather",
   "catalase",
+  "scald",
   "osmosis",
   "dpip",
   "amylase",

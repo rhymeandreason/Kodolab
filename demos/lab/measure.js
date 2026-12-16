@@ -11,6 +11,10 @@
  *       keeps its inputs' (the finer of dps), a percent 1, a ratio three significant figures
  *   fillTable(table, records)                     { row: { column: value } } from [{ row, column,
  *       value }] in clock order, a later record over an earlier, derived columns added
+ *   groupsOf(table, cells, rows, dp)              [{ name, rows, n, mean: { col: v }, sd: { col: v } }]:
+ *       spec table.groups, the rows that repeat one condition, their mean and sample SD (n - 1) for
+ *       each recorded or derived column; sd only where 2 or more rows are filled
+ *   GROUP                                         the pseudo column an explicit group list fills
  *   holderAt(moves, t) · amountDp(max)            a setup column (`of`): the container a row prop
  *       soaked in and when to read it, and the places its values show
  *   round(v, dp)
@@ -66,6 +70,42 @@ export function fillTable(table, records) {
     }
   }
   return out;
+}
+
+export const GROUP = 'group';
+/** table.groups is a column id (rows with the same value, as the table shows it, repeat one
+ *  condition) or [{ name, rows }] named lists of row ids. Each value is taken as the table rounds it,
+ *  so the mean is the mean of the numbers the student reads. */
+export function groupsOf(table, cells, rows, dp = () => 6) {
+  const G = table.groups;
+  if (!G) return [];
+  let groups;
+  if (Array.isArray(G)) groups = G.map((g) => ({ name: g.name, rows: g.rows.filter((r) => rows.includes(r)) }));
+  else {
+    const by = new Map();
+    for (const r of rows) {
+      const v = cells[r]?.[G];
+      if (!Number.isFinite(v)) continue;
+      const k = round(v, dp(G, v));
+      if (!by.has(k)) by.set(k, []);
+      by.get(k).push(r);
+    }
+    groups = [...by].sort((a, b) => a[0] - b[0]).map(([k, rs]) => ({ name: k, rows: rs }));
+  }
+  const cols = (table.columns || []).filter((c) => c.of == null && c.id !== G);
+  return groups.map((g) => {
+    const mean = {}, sd = {};
+    let n = 0;
+    for (const c of cols) {
+      const xs = g.rows.map((r) => cells[r]?.[c.id]).filter(Number.isFinite).map((v) => round(v, dp(c.id, v)));
+      if (!xs.length) continue;
+      n = Math.max(n, xs.length);
+      const m = xs.reduce((a, b) => a + b, 0) / xs.length;
+      mean[c.id] = m;
+      if (xs.length > 1) sd[c.id] = Math.sqrt(xs.reduce((a, x) => a + (x - m) ** 2, 0) / (xs.length - 1));
+    }
+    return { name: g.name, rows: g.rows, n, mean, sd };
+  });
 }
 
 /** Where a setup column with in: 'holder' reads a row prop's amount: the last container it was put
