@@ -1,0 +1,151 @@
+{
+ "request": "Mei: What does salt water do to a plant cell?\n\n**Hypothesis:** If I pull salt water under the coverslip of an Elodea leaf, then the cytoplasm will pull away from the cell wall, and it will come back with distilled water, because water leaves and re-enters the cells by osmosis.\n\n**Materials**\n\n* Elodea sprig\n* Pond water\n* 5% salt water\n* Distilled water\n* Slides and coverslips\n* Droppers\n* Paper towel\n* Microscope\n\n**Procedure**\n\n1. Put one Elodea leaf in a drop of pond water on a slide and add a coverslip.\n2. Look at it at 400x and draw a few cells.\n3. Put 3 drops of 5% salt water on one side of the coverslip and touch a paper towel to the other side to pull it through.\n4. Wait 2 minutes and draw the same cells.\n5. Do the same thing with distilled water and draw them again after 2 minutes.\n\n**Variables**\n\n* Independent: the liquid around the leaf\n* Dependent: whether the cytoplasm pulls away from the wall\n* Constants: same leaf, magnification, time\n* Control: the pond water view\n\n**Why I think this will happen:** Salt water has more solutes than the cell, so water leaves the central vacuole and the membrane shrinks away from the wall. That's plasmolysis. The cell wall stays the same shape because it's stiff.",
+ "from": null,
+ "model": "gemini-3.8-flash",
+ "ms": 41209,
+ "usage": {
+  "input": 973,
+  "output": 5994,
+  "cached": 49338,
+  "written": 24669,
+  "usd": 0.05774385
+ },
+ "retried": true,
+ "first": [
+  {
+   "level": "warn",
+   "where": "substitutes[0].used",
+   "msg": "'leaf' is an id; write what a student reads (\"spinach leaf\")"
+  },
+  {
+   "level": "error",
+   "where": "props[5] (pond_water)",
+   "msg": "contents: 'dropperbottle' is not a container. Containers: props marked [holds]"
+  },
+  {
+   "level": "error",
+   "where": "props[6] (salt_water)",
+   "msg": "contents: 'dropperbottle' is not a container. Containers: props marked [holds]"
+  },
+  {
+   "level": "error",
+   "where": "props[7] (distilled_water)",
+   "msg": "contents: 'dropperbottle' is not a container. Containers: props marked [holds]"
+  },
+  {
+   "level": "error",
+   "where": "steps[0] (mount_leaf).acts[0] (drop_pond).args.into",
+   "msg": "'slide' (slide) cannot be the container the drops fall into: it has no 'liquid' (props with it include beaker, beaker50, beaker1000, cup, jar, saltjar, yeastjar, tube)"
+  },
+  {
+   "level": "error",
+   "where": "steps[2] (add_salt).acts[0] (drop_salt).args.into",
+   "msg": "'slide' (slide) cannot be the container the drops fall into: it has no 'liquid' (props with it include beaker, beaker50, beaker1000, cup, jar, saltjar, yeastjar, tube)"
+  },
+  {
+   "level": "error",
+   "where": "steps[3] (add_distilled).acts[0] (drop_water).args.into",
+   "msg": "'slide' (slide) cannot be the container the drops fall into: it has no 'liquid' (props with it include beaker, beaker50, beaker1000, cup, jar, saltjar, yeastjar, tube)"
+  }
+ ],
+ "problems": [
+  {
+   "level": "warn",
+   "where": "table.columns (sol)",
+   "msg": "every row reads the same nacl (0 M): nothing was varied"
+  }
+ ],
+ "invented": {
+  "substances": [],
+  "recipes": [],
+  "rules": [],
+  "substitutes": [
+   {
+    "asked": "Elodea leaf",
+    "used": "potato core",
+    "why": "The lab bench models plant tissue osmosis and plasmolysis using potato cores cut with a cork borer."
+   },
+   {
+    "asked": "Microscope slide and coverslip",
+    "used": "beakers and balance",
+    "why": "A slide is not a volumetric liquid container; osmosis is quantified by measuring tissue mass changes in cups of solution."
+   },
+   {
+    "asked": "Dropper bottle of pond water, 5% salt water, and distilled water",
+    "used": "beakers of distilled water and salt water",
+    "why": "Dropper bottles do not hold arbitrary bulk volumes, whereas beakers hold and pour measurable solutions."
+   }
+  ]
+ },
+ "score": {
+  "validates": true,
+  "errors": 0,
+  "retried": true,
+  "warnings": {
+   "every row reads the same nacl": 1
+  },
+  "runs": {
+   "replay": true,
+   "page": {
+    "ok": true,
+    "errors": [],
+    "step": 5
+   }
+  },
+  "rules": {
+   "fired": [
+    {
+     "rule": "osmosis",
+     "declared": false,
+     "in": [
+      "cup_water",
+      "cup_salt"
+     ],
+     "k": 0.84
+    }
+   ],
+   "library": [
+    "osmosis"
+   ],
+   "declared": [],
+   "idle": []
+  },
+  "inert": [],
+  "water": [],
+  "invented": {
+   "substances": [],
+   "recipes": [],
+   "rules": [],
+   "substitutes": [
+    {
+     "asked": "Elodea leaf",
+     "used": "potato core",
+     "why": "The lab bench models plant tissue osmosis and plasmolysis using potato cores cut with a cork borer."
+    },
+    {
+     "asked": "Microscope slide and coverslip",
+     "used": "beakers and balance",
+     "why": "A slide is not a volumetric liquid container; osmosis is quantified by measuring tissue mass changes in cups of solution."
+    },
+    {
+     "asked": "Dropper bottle of pond water, 5% salt water, and distilled water",
+     "used": "beakers of distilled water and salt water",
+     "why": "Dropper bottles do not hold arbitrary bulk volumes, whereas beakers hold and pour measurable solutions."
+    }
+   ]
+  },
+  "verbs": {
+   "bore": 2,
+   "cut": 2,
+   "play": 1,
+   "move": 6,
+   "read": 4,
+   "record": 4,
+   "lapse": 1
+  },
+  "acts": 20,
+  "usd": 0.0577,
+  "ms": 41209,
+  "model": "gemini-3.8-flash"
+ }
+}

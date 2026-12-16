@@ -1,0 +1,330 @@
+{
+ "title": "Does Soda Dissolve Eggshells?",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "Do common acids dissolve <em>eggshells</em>?",
+  "body": "Eggshells are primarily composed of calcium carbonate, similar to tooth enamel. Test how soaking eggs in water, sodas, juice, and vinegar affects shell mass over 3 days."
+ },
+ "phases": {
+  "pre_weigh": {
+   "title": "Initial Mass",
+   "desc": "Weigh each raw egg before soaking."
+  },
+  "submerge": {
+   "title": "Treatments",
+   "desc": "Submerge each egg in 150 mL of treatment liquid."
+  },
+  "incubation": {
+   "title": "Incubation",
+   "desc": "Wait three days for chemical reactions to proceed."
+  },
+  "post_weigh": {
+   "title": "Final Mass",
+   "desc": "Measure the final mass of each egg to evaluate shell loss."
+  }
+ },
+ "steps": {
+  "weigh_egg1": {
+   "title": "Weigh Water Egg",
+   "short": "Weigh 1",
+   "action": "weigh the first egg",
+   "hint": "Click <b>egg 1</b> to measure its starting mass on the balance.",
+   "detail": "Carefully place egg 1 on the pan, record the reading in grams, and return it to cup 1.",
+   "captions": {
+    "m1": "Place egg 1 onto the balance pan",
+    "r1": "Read the baseline mass in grams",
+    "rec1": "Record the initial mass in the table",
+    "m1_back": "Place egg 1 into cup 1"
+   }
+  },
+  "weigh_egg2": {
+   "title": "Weigh Coke Egg",
+   "short": "Weigh 2",
+   "action": "weigh the second egg",
+   "hint": "Click <b>egg 2</b> to measure its starting mass.",
+   "detail": "Place egg 2 on the pan, log the initial mass, and set it into cup 2.",
+   "captions": {
+    "m2": "Place egg 2 onto the balance pan",
+    "r2": "Read the initial mass",
+    "rec2": "Record the baseline mass",
+    "m2_back": "Place egg 2 into cup 2"
+   }
+  },
+  "weigh_egg3": {
+   "title": "Weigh Diet Coke Egg",
+   "short": "Weigh 3",
+   "action": "weigh the third egg",
+   "hint": "Click <b>egg 3</b> to measure its starting mass.",
+   "detail": "Weigh egg 3 on the balance pan, record the value, and place it in cup 3.",
+   "captions": {
+    "m3": "Place egg 3 onto the balance pan",
+    "r3": "Read the initial mass",
+    "rec3": "Record the baseline mass",
+    "m3_back": "Place egg 3 into cup 3"
+   }
+  },
+  "weigh_egg4": {
+   "title": "Weigh OJ Egg",
+   "short": "Weigh 4",
+   "action": "weigh the fourth egg",
+   "hint": "Click <b>egg 4</b> to measure its starting mass.",
+   "detail": "Measure the starting mass of egg 4 and set it into cup 4.",
+   "captions": {
+    "m4": "Place egg 4 onto the balance pan",
+    "r4": "Read the initial mass",
+    "rec4": "Record the baseline mass",
+    "m4_back": "Place egg 4 into cup 4"
+   }
+  },
+  "weigh_egg5": {
+   "title": "Weigh Vinegar Egg",
+   "short": "Weigh 5",
+   "action": "weigh the fifth egg",
+   "hint": "Click <b>egg 5</b> to measure its starting mass.",
+   "detail": "Measure the starting mass of egg 5 and place it in cup 5.",
+   "captions": {
+    "m5": "Place egg 5 onto the balance pan",
+    "r5": "Read the initial mass",
+    "rec5": "Record the baseline mass",
+    "m5_back": "Place egg 5 into cup 5"
+   }
+  },
+  "pour_water": {
+   "title": "Add Water Control",
+   "short": "Water",
+   "action": "pour water into cup 1",
+   "hint": "Click the <b>water bottle</b> to pour 150 mL over egg 1.",
+   "detail": "Pour 150 mL of distilled water into cup 1 to serve as the experimental control.",
+   "captions": {
+    "p_w": "Pour 150 mL of water into cup 1"
+   }
+  },
+  "pour_coke": {
+   "title": "Add Coca-Cola",
+   "short": "Coke",
+   "action": "pour Coke into cup 2",
+   "hint": "Click the <b>Coke beaker</b> to pour 150 mL into cup 2.",
+   "detail": "Pour 150 mL of Coca-Cola over egg 2.",
+   "captions": {
+    "p_c": "Pour 150 mL of Coca-Cola into cup 2"
+   }
+  },
+  "pour_diet": {
+   "title": "Add Diet Coke",
+   "short": "Diet Coke",
+   "action": "pour Diet Coke into cup 3",
+   "hint": "Click the <b>Diet Coke beaker</b> to pour 150 mL into cup 3.",
+   "detail": "Pour 150 mL of Diet Coke over egg 3.",
+   "captions": {
+    "p_d": "Pour 150 mL of Diet Coke into cup 3"
+   }
+  },
+  "pour_oj": {
+   "title": "Add Orange Juice",
+   "short": "OJ",
+   "action": "pour orange juice into cup 4",
+   "hint": "Click the <b>orange juice beaker</b> to pour 150 mL into cup 4.",
+   "detail": "Pour 150 mL of orange juice over egg 4.",
+   "captions": {
+    "p_o": "Pour 150 mL of orange juice into cup 4"
+   }
+  },
+  "pour_vinegar": {
+   "title": "Add Vinegar",
+   "short": "Vinegar",
+   "action": "pour vinegar into cup 5",
+   "hint": "Click the <b>vinegar beaker</b> to pour 150 mL into cup 5.",
+   "detail": "Pour 150 mL of vinegar over egg 5.",
+   "captions": {
+    "p_v": "Pour 150 mL of white vinegar into cup 5"
+   }
+  },
+  "wait_soak": {
+   "title": "Incubate for 3 Days",
+   "short": "Wait",
+   "action": "advance time by 3 days",
+   "hint": "Click the <b>calendar</b> to wait 3 days for the treatments to act.",
+   "detail": "Allow the eggs to soak undisturbed in their solutions for 3 days.",
+   "captions": {
+    "wait_days": "Allow the eggs to soak undisturbed for 3 days"
+   }
+  },
+  "reweigh_egg1": {
+   "title": "Reweigh Water Egg",
+   "short": "Post-weigh 1",
+   "action": "measure final mass of egg 1",
+   "hint": "Click <b>egg 1</b> to reweigh it after soaking in water.",
+   "detail": "Transfer egg 1 to the balance, record its final mass, and return it to cup 1.",
+   "captions": {
+    "m1_post": "Transfer egg 1 from the water bath to the balance pan",
+    "r1_post": "Read the final mass in grams",
+    "rec1_post": "Record the final mass in the table",
+    "m1_finish": "Return egg 1 to cup 1"
+   }
+  },
+  "reweigh_egg2": {
+   "title": "Reweigh Coke Egg",
+   "short": "Post-weigh 2",
+   "action": "measure final mass of egg 2",
+   "hint": "Click <b>egg 2</b> to reweigh it after soaking in Coke.",
+   "detail": "Transfer egg 2 to the balance, record the final mass, and return it.",
+   "captions": {
+    "m2_post": "Transfer egg 2 from Coke to the balance pan",
+    "r2_post": "Read the final mass",
+    "rec2_post": "Record the final mass in the table",
+    "m2_finish": "Return egg 2 to cup 2"
+   }
+  },
+  "reweigh_egg3": {
+   "title": "Reweigh Diet Coke Egg",
+   "short": "Post-weigh 3",
+   "action": "measure final mass of egg 3",
+   "hint": "Click <b>egg 3</b> to reweigh it after soaking in Diet Coke.",
+   "detail": "Transfer egg 3 to the balance, record the final mass, and return it.",
+   "captions": {
+    "m3_post": "Transfer egg 3 from Diet Coke to the balance pan",
+    "r3_post": "Read the final mass",
+    "rec3_post": "Record the final mass in the table",
+    "m3_finish": "Return egg 3 to cup 3"
+   }
+  },
+  "reweigh_egg4": {
+   "title": "Reweigh OJ Egg",
+   "short": "Post-weigh 4",
+   "action": "measure final mass of egg 4",
+   "hint": "Click <b>egg 4</b> to reweigh it after soaking in orange juice.",
+   "detail": "Transfer egg 4 to the balance, record the final mass, and return it.",
+   "captions": {
+    "m4_post": "Transfer egg 4 from orange juice to the balance pan",
+    "r4_post": "Read the final mass",
+    "rec4_post": "Record the final mass in the table",
+    "m4_finish": "Return egg 4 to cup 4"
+   }
+  },
+  "reweigh_egg5": {
+   "title": "Reweigh Vinegar Egg",
+   "short": "Post-weigh 5",
+   "action": "measure final mass of egg 5",
+   "hint": "Click <b>egg 5</b> to reweigh it after soaking in vinegar.",
+   "detail": "Transfer egg 5 to the balance, record the final mass, and return it.",
+   "captions": {
+    "m5_post": "Transfer egg 5 from vinegar to the balance pan",
+    "r5_post": "Read the final mass",
+    "rec5_post": "Record the final mass in the table",
+    "m5_finish": "Return egg 5 to cup 5"
+   }
+  }
+ },
+ "objects": {
+  "balance": {
+   "name": "Top-loading Balance",
+   "short": "Balance",
+   "desc": "Measures sample mass in grams."
+  },
+  "egg1": {
+   "name": "Egg 1 (Water)",
+   "short": "Egg 1",
+   "desc": "Egg treated with water as control."
+  },
+  "egg2": {
+   "name": "Egg 2 (Coke)",
+   "short": "Egg 2",
+   "desc": "Egg treated with Coca-Cola."
+  },
+  "egg3": {
+   "name": "Egg 3 (Diet Coke)",
+   "short": "Egg 3",
+   "desc": "Egg treated with Diet Coke."
+  },
+  "egg4": {
+   "name": "Egg 4 (Orange Juice)",
+   "short": "Egg 4",
+   "desc": "Egg treated with orange juice."
+  },
+  "egg5": {
+   "name": "Egg 5 (Vinegar)",
+   "short": "Egg 5",
+   "desc": "Egg treated with white vinegar."
+  },
+  "cup1": {
+   "name": "Cup 1",
+   "short": "Cup 1",
+   "desc": "Treatment container for water."
+  },
+  "cup2": {
+   "name": "Cup 2",
+   "short": "Cup 2",
+   "desc": "Treatment container for Coke."
+  },
+  "cup3": {
+   "name": "Cup 3",
+   "short": "Cup 3",
+   "desc": "Treatment container for Diet Coke."
+  },
+  "cup4": {
+   "name": "Cup 4",
+   "short": "Cup 4",
+   "desc": "Treatment container for Orange Juice."
+  },
+  "cup5": {
+   "name": "Cup 5",
+   "short": "Cup 5",
+   "desc": "Treatment container for Vinegar."
+  },
+  "bottle_water": {
+   "name": "Water Wash Bottle",
+   "short": "Water",
+   "desc": "Deionized water supply."
+  },
+  "bottle_coke": {
+   "name": "Beaker with Coca-Cola",
+   "short": "Coke",
+   "desc": "Contains Coca-Cola (pH ~2.5)."
+  },
+  "bottle_diet": {
+   "name": "Beaker with Diet Coke",
+   "short": "Diet Coke",
+   "desc": "Contains Diet Coke (pH ~3.2)."
+  },
+  "bottle_oj": {
+   "name": "Beaker with Orange Juice",
+   "short": "Orange Juice",
+   "desc": "Contains Orange Juice (pH ~3.5)."
+  },
+  "bottle_vinegar": {
+   "name": "Beaker with Vinegar",
+   "short": "Vinegar",
+   "desc": "Contains 5% acetic acid (pH ~2.4)."
+  },
+  "calendar": {
+   "name": "Calendar",
+   "short": "Calendar",
+   "desc": "Tracks experimental days elapsed."
+  }
+ },
+ "why": [
+  {
+   "lab": "Recording initial baseline mass ensures accurate calculation of percentage change across all eggs."
+  },
+  {
+   "lab": "Different beverages contain varying acids: phosphoric acid in sodas, citric acid in citrus juice, and acetic acid in vinegar."
+  },
+  {
+   "lab": "Acid reacts with the shell's calcium carbonate: CaCO₃ + 2H⁺ → Ca²⁺ + H₂O + CO₂."
+  },
+  {
+   "lab": "Comparing mass change reveals how strongly different dietary acids demineralize calcium structures."
+  }
+ ],
+ "table": {
+  "title": "Egg Mass Before and After Acid Soaking",
+  "initial_mass": "Initial Mass",
+  "final_mass": "Final Mass",
+  "change": "Percent Change"
+ },
+ "complete": {
+  "hint": "<b>Done.</b> You have measured the mass changes of all eggs across different acidic treatments.",
+  "caption": "The experiment is complete! Review the mass changes across treatments in the table.",
+  "toast": "Experiment completed successfully!"
+ }
+}

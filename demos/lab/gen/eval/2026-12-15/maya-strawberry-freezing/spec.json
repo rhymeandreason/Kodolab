@@ -1,0 +1,631 @@
+{
+ "theme": "rose",
+ "props": [
+  {
+   "id": "water_beaker",
+   "prop": "beaker1000",
+   "at": [
+    -34,
+    0,
+    -10
+   ],
+   "contents": {
+    "water": 500
+   }
+  },
+  {
+   "id": "sugar_jar",
+   "prop": "jar",
+   "at": [
+    -22,
+    0,
+    -12
+   ],
+   "contents": {
+    "sucrose": 200
+   }
+  },
+  {
+   "id": "scoop",
+   "prop": "scoop15",
+   "at": [
+    -14,
+    0,
+    -14
+   ]
+  },
+  {
+   "id": "balance",
+   "prop": "balance",
+   "at": [
+    -20,
+    0,
+    10
+   ]
+  },
+  {
+   "id": "weighboat",
+   "prop": "weighboat",
+   "at": [
+    -20,
+    4.2,
+    10
+   ]
+  },
+  {
+   "id": "timer",
+   "prop": "timer",
+   "at": [
+    -34,
+    0,
+    14
+   ]
+  },
+  {
+   "id": "cal_freeze",
+   "prop": "calendarDay",
+   "at": [
+    -34,
+    0,
+    2
+   ]
+  },
+  {
+   "id": "cup0",
+   "prop": "cup",
+   "at": [
+    -4,
+    0,
+    -8
+   ]
+  },
+  {
+   "id": "cup10",
+   "prop": "cup",
+   "at": [
+    10,
+    0,
+    -8
+   ]
+  },
+  {
+   "id": "cup30",
+   "prop": "cup",
+   "at": [
+    24,
+    0,
+    -8
+   ]
+  },
+  {
+   "id": "berry0",
+   "prop": "strawberry",
+   "at": [
+    -4,
+    0,
+    8
+   ]
+  },
+  {
+   "id": "berry10",
+   "prop": "strawberry",
+   "at": [
+    10,
+    0,
+    8
+   ]
+  },
+  {
+   "id": "berry30",
+   "prop": "strawberry",
+   "at": [
+    24,
+    0,
+    8
+   ]
+  },
+  {
+   "id": "dish0",
+   "prop": "beaker50",
+   "at": [
+    34,
+    0,
+    -10
+   ]
+  },
+  {
+   "id": "dish10",
+   "prop": "beaker50",
+   "at": [
+    34,
+    0,
+    2
+   ]
+  },
+  {
+   "id": "dish30",
+   "prop": "beaker50",
+   "at": [
+    34,
+    0,
+    14
+   ]
+  }
+ ],
+ "table": {
+  "rows": [
+   "dish0",
+   "dish10",
+   "dish30"
+  ],
+  "columns": [
+   {
+    "id": "conc",
+    "label": "Sugar",
+    "unit": "g",
+    "of": "sucrose",
+    "in": "holder"
+   },
+   {
+    "id": "m_init",
+    "label": "Initial (g)",
+    "unit": "g"
+   },
+   {
+    "id": "m_final",
+    "label": "Final (g)",
+    "unit": "g"
+   },
+   {
+    "id": "juice",
+    "label": "Leaked Juice (g)",
+    "unit": "g",
+    "from": [
+     "m_init",
+     "m_final"
+    ],
+    "calc": "difference"
+   }
+  ]
+ },
+ "graph": {
+  "kind": "bar",
+  "x": "conc",
+  "y": "juice"
+ },
+ "substitutes": [
+  {
+   "asked": "3 bowls",
+   "used": "plastic cups",
+   "why": "clear cups allow direct visualization of soaking"
+  },
+  {
+   "asked": "12 strawberry halves",
+   "used": "three representative strawberries",
+   "why": "focuses bench actions on the 3 treatment groups"
+  },
+  {
+   "asked": "paper towels",
+   "used": "50 mL beakers",
+   "why": "beakers hold liquid exudate for accurate mass measurement on a balance"
+  },
+  {
+   "asked": "tray or freezer bags",
+   "used": "bench calendar overnight wait",
+   "why": "models freezer storage overnight"
+  }
+ ],
+ "steps": [
+  {
+   "id": "prep_water",
+   "acts": [
+    {
+     "id": "p0",
+     "verb": "pour",
+     "args": {
+      "obj": "water_beaker",
+      "into": "cup0",
+      "mL": 100
+     }
+    },
+    {
+     "id": "p10",
+     "verb": "pour",
+     "args": {
+      "obj": "water_beaker",
+      "into": "cup10",
+      "mL": 90
+     }
+    },
+    {
+     "id": "p30",
+     "verb": "pour",
+     "args": {
+      "obj": "water_beaker",
+      "into": "cup30",
+      "mL": 70
+     }
+    }
+   ]
+  },
+  {
+   "id": "prep_syrups",
+   "acts": [
+    {
+     "id": "w10",
+     "verb": "weigh",
+     "args": {
+      "from": "sugar_jar",
+      "into": "cup10",
+      "g": 10,
+      "obj": "scoop",
+      "boat": "weighboat",
+      "on": "balance"
+     }
+    },
+    {
+     "id": "w30",
+     "verb": "weigh",
+     "args": {
+      "from": "sugar_jar",
+      "into": "cup30",
+      "g": 30,
+      "obj": "scoop",
+      "boat": "weighboat",
+      "on": "balance"
+     }
+    },
+    {
+     "id": "mix10",
+     "verb": "mix",
+     "args": {
+      "obj": "cup10",
+      "how": "swirl",
+      "n": 3
+     }
+    },
+    {
+     "id": "mix30",
+     "verb": "mix",
+     "args": {
+      "obj": "cup30",
+      "how": "swirl",
+      "n": 3
+     }
+    }
+   ]
+  },
+  {
+   "id": "soak_berries",
+   "acts": [
+    {
+     "id": "m0",
+     "verb": "move",
+     "args": {
+      "obj": "berry0",
+      "to": "cup0.floor",
+      "arc": 5
+     }
+    },
+    {
+     "id": "m10",
+     "verb": "move",
+     "args": {
+      "obj": "berry10",
+      "to": "cup10.floor",
+      "arc": 5
+     }
+    },
+    {
+     "id": "m30",
+     "verb": "move",
+     "args": {
+      "obj": "berry30",
+      "to": "cup30.floor",
+      "arc": 5
+     }
+    },
+    {
+     "id": "soak_wait",
+     "verb": "lapse",
+     "args": {
+      "secs": 600
+     }
+    }
+   ]
+  },
+  {
+   "id": "tare_dishes",
+   "acts": [
+    {
+     "id": "mv_d0",
+     "verb": "move",
+     "args": {
+      "obj": "dish0",
+      "to": "balance.pan",
+      "arc": 4
+     }
+    },
+    {
+     "id": "rd_d0",
+     "verb": "read",
+     "args": {
+      "obj": "balance"
+     }
+    },
+    {
+     "id": "rec_d0",
+     "verb": "record",
+     "args": {
+      "obj": "dish0",
+      "column": "m_init"
+     }
+    },
+    {
+     "id": "mv_d10",
+     "verb": "move",
+     "args": {
+      "obj": "dish10",
+      "to": "balance.pan",
+      "arc": 4
+     }
+    },
+    {
+     "id": "rd_d10",
+     "verb": "read",
+     "args": {
+      "obj": "balance"
+     }
+    },
+    {
+     "id": "rec_d10",
+     "verb": "record",
+     "args": {
+      "obj": "dish10",
+      "column": "m_init"
+     }
+    },
+    {
+     "id": "mv_d30",
+     "verb": "move",
+     "args": {
+      "obj": "dish30",
+      "to": "balance.pan",
+      "arc": 4
+     }
+    },
+    {
+     "id": "rd_d30",
+     "verb": "read",
+     "args": {
+      "obj": "balance"
+     }
+    },
+    {
+     "id": "rec_d30",
+     "verb": "record",
+     "args": {
+      "obj": "dish30",
+      "column": "m_init"
+     }
+    },
+    {
+     "id": "ret_d30",
+     "verb": "move",
+     "args": {
+      "obj": "dish30",
+      "to": [
+       34,
+       0,
+       14
+      ],
+      "arc": 3
+     }
+    }
+   ]
+  },
+  {
+   "id": "freeze_thaw",
+   "acts": [
+    {
+     "id": "take0",
+     "verb": "move",
+     "args": {
+      "obj": "berry0",
+      "to": "dish0.floor",
+      "arc": 5
+     }
+    },
+    {
+     "id": "take10",
+     "verb": "move",
+     "args": {
+      "obj": "berry10",
+      "to": "dish10.floor",
+      "arc": 5
+     }
+    },
+    {
+     "id": "take30",
+     "verb": "move",
+     "args": {
+      "obj": "berry30",
+      "to": "dish30.floor",
+      "arc": 5
+     }
+    },
+    {
+     "id": "freeze_time",
+     "verb": "lapse",
+     "args": {
+      "days": 1
+     }
+    },
+    {
+     "id": "thaw_time",
+     "verb": "lapse",
+     "args": {
+      "secs": 3600
+     }
+    }
+   ]
+  },
+  {
+   "id": "collect_juice",
+   "acts": [
+    {
+     "id": "rem0",
+     "verb": "move",
+     "args": {
+      "obj": "berry0",
+      "to": [
+       -4,
+       0,
+       8
+      ],
+      "arc": 4
+     }
+    },
+    {
+     "id": "rem10",
+     "verb": "move",
+     "args": {
+      "obj": "berry10",
+      "to": [
+       10,
+       0,
+       8
+      ],
+      "arc": 4
+     }
+    },
+    {
+     "id": "rem30",
+     "verb": "move",
+     "args": {
+      "obj": "berry30",
+      "to": [
+       24,
+       0,
+       8
+      ],
+      "arc": 4
+     }
+    },
+    {
+     "id": "drip_wait",
+     "verb": "lapse",
+     "args": {
+      "secs": 600
+     }
+    }
+   ]
+  },
+  {
+   "id": "weigh_juice",
+   "acts": [
+    {
+     "id": "w_fin0",
+     "verb": "move",
+     "args": {
+      "obj": "dish0",
+      "to": "balance.pan",
+      "arc": 4
+     }
+    },
+    {
+     "id": "rd_fin0",
+     "verb": "read",
+     "args": {
+      "obj": "balance"
+     }
+    },
+    {
+     "id": "rec_fin0",
+     "verb": "record",
+     "args": {
+      "obj": "dish0",
+      "column": "m_final"
+     }
+    },
+    {
+     "id": "w_fin10",
+     "verb": "move",
+     "args": {
+      "obj": "dish10",
+      "to": "balance.pan",
+      "arc": 4
+     }
+    },
+    {
+     "id": "rd_fin10",
+     "verb": "read",
+     "args": {
+      "obj": "balance"
+     }
+    },
+    {
+     "id": "rec_fin10",
+     "verb": "record",
+     "args": {
+      "obj": "dish10",
+      "column": "m_final"
+     }
+    },
+    {
+     "id": "w_fin30",
+     "verb": "move",
+     "args": {
+      "obj": "dish30",
+      "to": "balance.pan",
+      "arc": 4
+     }
+    },
+    {
+     "id": "rd_fin30",
+     "verb": "read",
+     "args": {
+      "obj": "balance"
+     }
+    },
+    {
+     "id": "rec_fin30",
+     "verb": "record",
+     "args": {
+      "obj": "dish30",
+      "column": "m_final"
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "solutions",
+   "steps": [
+    "prep_water",
+    "prep_syrups"
+   ]
+  },
+  {
+   "key": "infusion",
+   "steps": [
+    "soak_berries"
+   ]
+  },
+  {
+   "key": "freezing",
+   "steps": [
+    "tare_dishes",
+    "freeze_thaw"
+   ]
+  },
+  {
+   "key": "analysis",
+   "steps": [
+    "collect_juice",
+    "weigh_juice"
+   ]
+  }
+ ]
+}

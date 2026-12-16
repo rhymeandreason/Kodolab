@@ -1,0 +1,276 @@
+{
+ "theme": "teal",
+ "substances": [
+  {
+   "id": "aspirin-low",
+   "name": "aspirin solution (low)",
+   "phase": "liquid",
+   "color": "#f8f9fa",
+   "density": 1,
+   "tint": 0.05
+  },
+  {
+   "id": "aspirin-high",
+   "name": "aspirin solution (high)",
+   "phase": "liquid",
+   "color": "#f1f3f5",
+   "density": 1,
+   "tint": 0.08
+  }
+ ],
+ "substitutes": [
+  {
+   "asked": "radish seeds",
+   "used": "pea seeds",
+   "why": "Radish seeds are not in the lab catalog; pea seeds model dicot seed germination."
+  },
+  {
+   "asked": "dishes or zip-top bags lined with paper towel",
+   "used": "zip-top bags",
+   "why": "Zip-top bags are standard sealable containers with volume support."
+  },
+  {
+   "asked": "crush aspirin tablets into water",
+   "used": "pre-prepared aspirin solutions in labeled cups",
+   "why": "Tablets and custom dissolving kinetics are prepared in stock solutions."
+  },
+  {
+   "asked": "label dishes with marker",
+   "used": "bench cards behind each bag setup",
+   "why": "Glass dishes and zip-top bags lack the 'labels' capability for direct marker labeling."
+  }
+ ],
+ "props": [
+  {
+   "id": "card_ctrl",
+   "prop": "benchcard",
+   "at": [
+    -20,
+    0,
+    -10
+   ]
+  },
+  {
+   "id": "card_low",
+   "prop": "benchcard",
+   "at": [
+    0,
+    0,
+    -10
+   ]
+  },
+  {
+   "id": "card_high",
+   "prop": "benchcard",
+   "at": [
+    20,
+    0,
+    -10
+   ]
+  },
+  {
+   "id": "cup_ctrl",
+   "prop": "cup",
+   "at": [
+    -25,
+    0,
+    5
+   ],
+   "contents": {
+    "water": 200
+   }
+  },
+  {
+   "id": "cup_low",
+   "prop": "cup",
+   "at": [
+    -5,
+    0,
+    5
+   ],
+   "contents": {
+    "aspirin-low": 200
+   }
+  },
+  {
+   "id": "cup_high",
+   "prop": "cup",
+   "at": [
+    15,
+    0,
+    5
+   ],
+   "contents": {
+    "aspirin-high": 200
+   }
+  },
+  {
+   "id": "bag_ctrl",
+   "prop": "bag",
+   "at": [
+    -20,
+    0,
+    -2
+   ]
+  },
+  {
+   "id": "bag_low",
+   "prop": "bag",
+   "at": [
+    0,
+    0,
+    -2
+   ]
+  },
+  {
+   "id": "bag_high",
+   "prop": "bag",
+   "at": [
+    20,
+    0,
+    -2
+   ]
+  },
+  {
+   "id": "pipette_ctrl",
+   "prop": "transferpipette",
+   "at": [
+    -15,
+    0,
+    10
+   ]
+  },
+  {
+   "id": "pipette_low",
+   "prop": "transferpipette",
+   "at": [
+    5,
+    0,
+    10
+   ]
+  },
+  {
+   "id": "pipette_high",
+   "prop": "transferpipette",
+   "at": [
+    25,
+    0,
+    10
+   ]
+  },
+  {
+   "id": "cal",
+   "prop": "calendarDay",
+   "at": [
+    32,
+    0,
+    -8
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "id": "moisten_ctrl",
+   "acts": [
+    {
+     "id": "draw_c",
+     "verb": "drops",
+     "args": {
+      "obj": "pipette_ctrl",
+      "from": "cup_ctrl",
+      "into": "bag_ctrl",
+      "mL": 3
+     }
+    }
+   ]
+  },
+  {
+   "id": "moisten_low",
+   "acts": [
+    {
+     "id": "draw_l",
+     "verb": "drops",
+     "args": {
+      "obj": "pipette_low",
+      "from": "cup_low",
+      "into": "bag_low",
+      "mL": 3
+     }
+    }
+   ]
+  },
+  {
+   "id": "moisten_high",
+   "acts": [
+    {
+     "id": "draw_h",
+     "verb": "drops",
+     "args": {
+      "obj": "pipette_high",
+      "from": "cup_high",
+      "into": "bag_high",
+      "mL": 3
+     }
+    }
+   ]
+  },
+  {
+   "id": "seal_bags",
+   "acts": [
+    {
+     "id": "seal_c",
+     "verb": "play",
+     "args": {
+      "obj": "bag_ctrl",
+      "clip": "seal"
+     }
+    },
+    {
+     "id": "seal_l",
+     "verb": "play",
+     "args": {
+      "obj": "bag_low",
+      "clip": "seal"
+     }
+    },
+    {
+     "id": "seal_h",
+     "verb": "play",
+     "args": {
+      "obj": "bag_high",
+      "clip": "seal"
+     }
+    }
+   ]
+  },
+  {
+   "id": "germinate",
+   "acts": [
+    {
+     "id": "wait_days",
+     "verb": "lapse",
+     "args": {
+      "days": 7
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "setup",
+   "steps": [
+    "moisten_ctrl",
+    "moisten_low",
+    "moisten_high",
+    "seal_bags"
+   ]
+  },
+  {
+   "key": "incubation",
+   "steps": [
+    "germinate"
+   ]
+  }
+ ]
+}

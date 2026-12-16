@@ -1,0 +1,181 @@
+{
+ "title": "Antibiotic Susceptibility of E. coli",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "Which antibiotic best stops <em>E. coli</em> growth?",
+  "body": "Test antibiotic susceptibility using the Kirby-Bauer disk diffusion method. Compare zones of inhibition around penicillin, tetracycline, ampicillin, and a blank disk."
+ },
+ "phases": {
+  "inoculation": {
+   "title": "Bacterial Lawn Inoculation",
+   "desc": "Spread the broth evenly over the agar surface."
+  },
+  "application": {
+   "title": "Disk Application",
+   "desc": "Place antibiotic and control disks onto the seeded agar."
+  },
+  "incubation": {
+   "title": "Incubation",
+   "desc": "Incubate inverted at 37°C for 24 hours to allow growth and diffusion."
+  },
+  "analysis": {
+   "title": "Measurement",
+   "desc": "Examine the cleared zones of inhibition around each disk."
+  }
+ },
+ "steps": {
+  "spreadCulture": {
+   "title": "Spread the bacterial lawn",
+   "short": "Spread",
+   "action": "spread the culture",
+   "hint": "Click the <b>cell spreader</b> to evenly spread the bacteria across the plate.",
+   "detail": "Spread the inoculum uniformly across the agar surface in multiple directions.",
+   "captions": {
+    "moveSpreader": "Evenly spread the bacterial culture across the agar plate."
+   }
+  },
+  "placePenicillin": {
+   "title": "Place penicillin disk",
+   "short": "Penicillin",
+   "action": "apply penicillin disk",
+   "hint": "Click the <b>penicillin disk</b> to place it onto the plate.",
+   "detail": "Transfer the penicillin disk to the first quadrant.",
+   "captions": {
+    "pickPenicillin": "Gently place the penicillin disk on the inoculated agar."
+   }
+  },
+  "placeTetracycline": {
+   "title": "Place tetracycline disk",
+   "short": "Tetracycline",
+   "action": "apply tetracycline disk",
+   "hint": "Click the <b>tetracycline disk</b> to place it onto the plate.",
+   "detail": "Transfer the tetracycline disk to the second quadrant.",
+   "captions": {
+    "pickTetra": "Position the tetracycline disk spaced evenly from the others."
+   }
+  },
+  "placeAmpicillin": {
+   "title": "Place ampicillin disk",
+   "short": "Ampicillin",
+   "action": "apply ampicillin disk",
+   "hint": "Click the <b>ampicillin disk</b> to place it onto the plate.",
+   "detail": "Transfer the ampicillin disk to the third quadrant.",
+   "captions": {
+    "pickAmpi": "Place the ampicillin disk firmly onto the surface."
+   }
+  },
+  "placeBlank": {
+   "title": "Place blank control disk",
+   "short": "Blank",
+   "action": "apply control disk",
+   "hint": "Click the <b>blank disk</b> to place the negative control onto the plate.",
+   "detail": "Place the sterile water-soaked paper disk in the final quadrant as a negative control.",
+   "captions": {
+    "pickBlank": "Place the negative control blank disk onto the plate."
+   }
+  },
+  "sealPlate": {
+   "title": "Seal the petri dish",
+   "short": "Seal",
+   "action": "tape the plate",
+   "hint": "Click the <b>tape</b> to secure the edges of the petri dish.",
+   "detail": "Tape the lid down to prevent contamination and desiccation during incubation.",
+   "captions": {
+    "applyTape": "Secure the plate edges with tape."
+   }
+  },
+  "incubatePlate": {
+   "title": "Incubate for 24 hours",
+   "short": "Incubate",
+   "action": "incubate the plate",
+   "hint": "Click the <b>plate</b> to transfer it to the 37°C incubator.",
+   "detail": "Place the plate in the incubator at 37°C for 24 hours to allow bacteria to form a visible lawn.",
+   "captions": {
+    "movePlateIn": "Place the plate inside the 37°C incubator.",
+    "runIncubation": "Maintain 37°C incubation.",
+    "waitDay": "Incubate for 24 hours as antibiotics diffuse and the bacterial lawn develops."
+   }
+  },
+  "retrievePlate": {
+   "title": "Retrieve incubated plate",
+   "short": "Retrieve",
+   "action": "remove plate from incubator",
+   "hint": "Click the <b>plate</b> to move it back to the bench.",
+   "detail": "Bring the grown plate back onto the bench for zone measurement.",
+   "captions": {
+    "takeOutPlate": "Take the plate out of the incubator and set it on the bench."
+   }
+  },
+  "inspectPlate": {
+   "title": "Measure zones of inhibition",
+   "short": "Measure",
+   "action": "inspect inhibition zones",
+   "hint": "Click the <b>caliper</b> to bring it to the plate and measure zone diameters.",
+   "detail": "Measure the diameter of each clearing zone across the center of each disk in millimeters.",
+   "captions": {
+    "measureZone": "Examine the clear zones of inhibition around each antibiotic disk."
+   }
+  }
+ },
+ "objects": {
+  "spreaderTool": {
+   "name": "Cell spreader",
+   "short": "Spreader",
+   "desc": "Sterile tool used to spread bacteria evenly across agar."
+  },
+  "diskPenicillin": {
+   "name": "Penicillin disk",
+   "short": "Penicillin",
+   "desc": "Paper disk impregnated with penicillin."
+  },
+  "diskTetracycline": {
+   "name": "Tetracycline disk",
+   "short": "Tetracycline",
+   "desc": "Paper disk impregnated with tetracycline."
+  },
+  "diskAmpicillin": {
+   "name": "Ampicillin disk",
+   "short": "Ampicillin",
+   "desc": "Paper disk impregnated with ampicillin."
+  },
+  "diskBlank": {
+   "name": "Blank disk",
+   "short": "Control",
+   "desc": "Sterile paper disk soaked in sterile water."
+  },
+  "tapeRoll": {
+   "name": "Lab tape",
+   "short": "Tape",
+   "desc": "Tape used to seal petri dish margins."
+  },
+  "lawnPlate": {
+   "name": "Lawn agar plate",
+   "short": "Plate",
+   "desc": "Nutrient agar plate supporting a confluent lawn of bacterial growth."
+  },
+  "measuringTool": {
+   "name": "Digital caliper",
+   "short": "Caliper",
+   "desc": "Precision tool to measure the diameter of inhibition zones in mm."
+  }
+ },
+ "why": [
+  {
+   "lab": "Even spreading creates a confluent bacterial lawn, ensuring clear boundaries when assessing growth inhibition."
+  },
+  {
+   "lab": "Antibiotics diffuse radially outward from the disks through the agar, forming a concentration gradient highest near each disk."
+  },
+  {
+   "lab": "Incubation at 37°C provides the optimal growth temperature for Escherichia coli over a standardized 24-hour window."
+  },
+  {
+   "lab": "A larger zone of clearing indicates greater susceptibility. Gram-negative E. coli is typically more susceptible to broad-spectrum tetracycline and ampicillin than to narrow-spectrum penicillin."
+  }
+ ],
+ "complete": {
+  "hint": "<b>Assay complete.</b> Tetracycline demonstrates the widest zone of inhibition against the E. coli lawn.",
+  "caption": "The Kirby-Bauer assay clearly demonstrates differential antibiotic efficacy.",
+  "toast": "Assay finished"
+ }
+}

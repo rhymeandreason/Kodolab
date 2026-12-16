@@ -1,0 +1,682 @@
+{
+ "theme": "teal",
+ "props": [
+  {
+   "id": "potato",
+   "prop": "potato",
+   "at": [
+    -28,
+    0,
+    5
+   ]
+  },
+  {
+   "id": "tile",
+   "prop": "cuttingtile",
+   "at": [
+    -14,
+    0,
+    5
+   ]
+  },
+  {
+   "id": "corkborer",
+   "prop": "corkborer",
+   "at": [
+    -28,
+    0,
+    -10
+   ]
+  },
+  {
+   "id": "scalpel",
+   "prop": "scalpel",
+   "at": [
+    -14,
+    0,
+    -10
+   ]
+  },
+  {
+   "id": "towel",
+   "prop": "towel",
+   "at": [
+    -2,
+    0,
+    5
+   ]
+  },
+  {
+   "id": "balance",
+   "prop": "balance",
+   "at": [
+    12,
+    0,
+    5
+   ]
+  },
+  {
+   "id": "saltjar",
+   "prop": "saltjar",
+   "at": [
+    -28,
+    0,
+    -20
+   ],
+   "contents": {
+    "salt": 150
+   }
+  },
+  {
+   "id": "scoop",
+   "prop": "scoop5",
+   "at": [
+    -18,
+    0,
+    -20
+   ]
+  },
+  {
+   "id": "rod",
+   "prop": "rod",
+   "at": [
+    -10,
+    0,
+    -20
+   ]
+  },
+  {
+   "id": "cupA",
+   "prop": "cup",
+   "at": [
+    2,
+    0,
+    -15
+   ],
+   "contents": {
+    "water": 100
+   }
+  },
+  {
+   "id": "cupB",
+   "prop": "cup",
+   "at": [
+    12,
+    0,
+    -15
+   ],
+   "contents": {
+    "water": 100
+   }
+  },
+  {
+   "id": "cupC",
+   "prop": "cup",
+   "at": [
+    22,
+    0,
+    -15
+   ],
+   "contents": {
+    "water": 100
+   }
+  },
+  {
+   "id": "cupD",
+   "prop": "cup",
+   "at": [
+    32,
+    0,
+    -15
+   ],
+   "contents": {
+    "water": 100
+   }
+  },
+  {
+   "id": "coreA",
+   "prop": "potatocore"
+  },
+  {
+   "id": "coreB",
+   "prop": "potatocore"
+  },
+  {
+   "id": "coreC",
+   "prop": "potatocore"
+  },
+  {
+   "id": "coreD",
+   "prop": "potatocore"
+  }
+ ],
+ "steps": [
+  {
+   "id": "prepSolutions",
+   "acts": [
+    {
+     "id": "scoopB",
+     "verb": "scoop",
+     "args": {
+      "obj": "scoop",
+      "from": "saltjar",
+      "into": "cupB",
+      "g": 2.5
+     }
+    },
+    {
+     "id": "scoopC",
+     "verb": "scoop",
+     "args": {
+      "obj": "scoop",
+      "from": "saltjar",
+      "into": "cupC",
+      "g": 5
+     }
+    },
+    {
+     "id": "scoopD",
+     "verb": "scoop",
+     "args": {
+      "obj": "scoop",
+      "from": "saltjar",
+      "into": "cupD",
+      "g": 10
+     }
+    },
+    {
+     "id": "stirB",
+     "verb": "stir",
+     "args": {
+      "obj": "rod",
+      "at": "cupB.floor",
+      "turns": 3
+     }
+    },
+    {
+     "id": "stirC",
+     "verb": "stir",
+     "args": {
+      "obj": "rod",
+      "at": "cupC.floor",
+      "turns": 3
+     }
+    },
+    {
+     "id": "stirD",
+     "verb": "stir",
+     "args": {
+      "obj": "rod",
+      "at": "cupD.floor",
+      "turns": 3
+     }
+    }
+   ]
+  },
+  {
+   "id": "boreCores",
+   "acts": [
+    {
+     "id": "bore1",
+     "verb": "bore",
+     "args": {
+      "obj": "corkborer",
+      "into": "potato",
+      "core": "coreA",
+      "to": "tile.top",
+      "depth": 5
+     }
+    },
+    {
+     "id": "bore2",
+     "verb": "bore",
+     "args": {
+      "obj": "corkborer",
+      "into": "potato",
+      "core": "coreB",
+      "to": "tile.top",
+      "depth": 5
+     }
+    },
+    {
+     "id": "bore3",
+     "verb": "bore",
+     "args": {
+      "obj": "corkborer",
+      "into": "potato",
+      "core": "coreC",
+      "to": "tile.top",
+      "depth": 5
+     }
+    },
+    {
+     "id": "bore4",
+     "verb": "bore",
+     "args": {
+      "obj": "corkborer",
+      "into": "potato",
+      "core": "coreD",
+      "to": "tile.top",
+      "depth": 5
+     }
+    }
+   ]
+  },
+  {
+   "id": "trimCores",
+   "acts": [
+    {
+     "id": "cut1",
+     "verb": "cut",
+     "args": {
+      "obj": "scalpel",
+      "into": "coreA",
+      "length": 4
+     }
+    },
+    {
+     "id": "cut2",
+     "verb": "cut",
+     "args": {
+      "obj": "scalpel",
+      "into": "coreB",
+      "length": 4
+     }
+    },
+    {
+     "id": "cut3",
+     "verb": "cut",
+     "args": {
+      "obj": "scalpel",
+      "into": "coreC",
+      "length": 4
+     }
+    },
+    {
+     "id": "cut4",
+     "verb": "cut",
+     "args": {
+      "obj": "scalpel",
+      "into": "coreD",
+      "length": 4
+     }
+    }
+   ]
+  },
+  {
+   "id": "initialWeight",
+   "acts": [
+    {
+     "id": "blotA1",
+     "verb": "move",
+     "args": {
+      "obj": "coreA",
+      "to": "towel.top"
+     }
+    },
+    {
+     "id": "weighA1",
+     "verb": "move",
+     "args": {
+      "obj": "coreA",
+      "to": "balance.pan"
+     }
+    },
+    {
+     "id": "readA1",
+     "verb": "read",
+     "args": {
+      "obj": "balance"
+     }
+    },
+    {
+     "id": "recA1",
+     "verb": "record",
+     "args": {
+      "obj": "coreA",
+      "column": "initial"
+     }
+    },
+    {
+     "id": "blotB1",
+     "verb": "move",
+     "args": {
+      "obj": "coreB",
+      "to": "towel.top"
+     }
+    },
+    {
+     "id": "weighB1",
+     "verb": "move",
+     "args": {
+      "obj": "coreB",
+      "to": "balance.pan"
+     }
+    },
+    {
+     "id": "readB1",
+     "verb": "read",
+     "args": {
+      "obj": "balance"
+     }
+    },
+    {
+     "id": "recB1",
+     "verb": "record",
+     "args": {
+      "obj": "coreB",
+      "column": "initial"
+     }
+    },
+    {
+     "id": "blotC1",
+     "verb": "move",
+     "args": {
+      "obj": "coreC",
+      "to": "towel.top"
+     }
+    },
+    {
+     "id": "weighC1",
+     "verb": "move",
+     "args": {
+      "obj": "coreC",
+      "to": "balance.pan"
+     }
+    },
+    {
+     "id": "readC1",
+     "verb": "read",
+     "args": {
+      "obj": "balance"
+     }
+    },
+    {
+     "id": "recC1",
+     "verb": "record",
+     "args": {
+      "obj": "coreC",
+      "column": "initial"
+     }
+    },
+    {
+     "id": "blotD1",
+     "verb": "move",
+     "args": {
+      "obj": "coreD",
+      "to": "towel.top"
+     }
+    },
+    {
+     "id": "weighD1",
+     "verb": "move",
+     "args": {
+      "obj": "coreD",
+      "to": "balance.pan"
+     }
+    },
+    {
+     "id": "readD1",
+     "verb": "read",
+     "args": {
+      "obj": "balance"
+     }
+    },
+    {
+     "id": "recD1",
+     "verb": "record",
+     "args": {
+      "obj": "coreD",
+      "column": "initial"
+     }
+    }
+   ]
+  },
+  {
+   "id": "soakCores",
+   "acts": [
+    {
+     "id": "putA",
+     "verb": "move",
+     "args": {
+      "obj": "coreA",
+      "to": "cupA.floor"
+     }
+    },
+    {
+     "id": "putB",
+     "verb": "move",
+     "args": {
+      "obj": "coreB",
+      "to": "cupB.floor"
+     }
+    },
+    {
+     "id": "putC",
+     "verb": "move",
+     "args": {
+      "obj": "coreC",
+      "to": "cupC.floor"
+     }
+    },
+    {
+     "id": "putD",
+     "verb": "move",
+     "args": {
+      "obj": "coreD",
+      "to": "cupD.floor"
+     }
+    },
+    {
+     "id": "waitSoak",
+     "verb": "lapse",
+     "args": {
+      "secs": 2700
+     }
+    }
+   ]
+  },
+  {
+   "id": "finalWeight",
+   "acts": [
+    {
+     "id": "blotA2",
+     "verb": "move",
+     "args": {
+      "obj": "coreA",
+      "to": "towel.top"
+     }
+    },
+    {
+     "id": "weighA2",
+     "verb": "move",
+     "args": {
+      "obj": "coreA",
+      "to": "balance.pan"
+     }
+    },
+    {
+     "id": "readA2",
+     "verb": "read",
+     "args": {
+      "obj": "balance"
+     }
+    },
+    {
+     "id": "recA2",
+     "verb": "record",
+     "args": {
+      "obj": "coreA",
+      "column": "final"
+     }
+    },
+    {
+     "id": "blotB2",
+     "verb": "move",
+     "args": {
+      "obj": "coreB",
+      "to": "towel.top"
+     }
+    },
+    {
+     "id": "weighB2",
+     "verb": "move",
+     "args": {
+      "obj": "coreB",
+      "to": "balance.pan"
+     }
+    },
+    {
+     "id": "readB2",
+     "verb": "read",
+     "args": {
+      "obj": "balance"
+     }
+    },
+    {
+     "id": "recB2",
+     "verb": "record",
+     "args": {
+      "obj": "coreB",
+      "column": "final"
+     }
+    },
+    {
+     "id": "blotC2",
+     "verb": "move",
+     "args": {
+      "obj": "coreC",
+      "to": "towel.top"
+     }
+    },
+    {
+     "id": "weighC2",
+     "verb": "move",
+     "args": {
+      "obj": "coreC",
+      "to": "balance.pan"
+     }
+    },
+    {
+     "id": "readC2",
+     "verb": "read",
+     "args": {
+      "obj": "balance"
+     }
+    },
+    {
+     "id": "recC2",
+     "verb": "record",
+     "args": {
+      "obj": "coreC",
+      "column": "final"
+     }
+    },
+    {
+     "id": "blotD2",
+     "verb": "move",
+     "args": {
+      "obj": "coreD",
+      "to": "towel.top"
+     }
+    },
+    {
+     "id": "weighD2",
+     "verb": "move",
+     "args": {
+      "obj": "coreD",
+      "to": "balance.pan"
+     }
+    },
+    {
+     "id": "readD2",
+     "verb": "read",
+     "args": {
+      "obj": "balance"
+     }
+    },
+    {
+     "id": "recD2",
+     "verb": "record",
+     "args": {
+      "obj": "coreD",
+      "column": "final"
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "prep",
+   "steps": [
+    "prepSolutions",
+    "boreCores",
+    "trimCores"
+   ]
+  },
+  {
+   "key": "soak",
+   "steps": [
+    "initialWeight",
+    "soakCores"
+   ]
+  },
+  {
+   "key": "analyze",
+   "steps": [
+    "finalWeight"
+   ]
+  }
+ ],
+ "table": {
+  "rows": [
+   "coreA",
+   "coreB",
+   "coreC",
+   "coreD"
+  ],
+  "columns": [
+   {
+    "id": "salt",
+    "label": "@table.salt",
+    "unit": "g",
+    "of": "salt",
+    "in": "holder"
+   },
+   {
+    "id": "initial",
+    "label": "@table.initial",
+    "unit": "g"
+   },
+   {
+    "id": "final",
+    "label": "@table.final",
+    "unit": "g"
+   },
+   {
+    "id": "change",
+    "label": "@table.change",
+    "unit": "%",
+    "from": [
+     "initial",
+     "final"
+    ],
+    "calc": "percent"
+   }
+  ]
+ },
+ "graph": {
+  "kind": "scatter",
+  "x": "salt",
+  "y": "change",
+  "fit": "linear"
+ },
+ "substitutes": [
+  {
+   "asked": "apple corer",
+   "used": "cork borer",
+   "why": "Standard laboratory coring tool."
+  }
+ ]
+}

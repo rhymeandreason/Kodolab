@@ -1,0 +1,542 @@
+{
+ "theme": "rose",
+ "views": {
+  "overview": {
+   "t": [
+    -2,
+    3,
+    0
+   ],
+   "p": [
+    0,
+    44,
+    66
+   ]
+  }
+ },
+ "start": "overview",
+ "substances": [
+  {
+   "id": "kitchen-buffer",
+   "name": "extraction buffer",
+   "recipe": [
+    {
+     "of": "water",
+     "mL": 90
+    },
+    {
+     "of": "dish-soap",
+     "mL": 10
+    },
+    {
+     "of": "salt",
+     "g": 1.5
+    }
+   ]
+  }
+ ],
+ "substitutes": [
+  {
+   "asked": "kiwi",
+   "used": "strawberry (fruit specimen)",
+   "why": "Modeled using fruit specimen prop representing a peeled kiwi slice; kiwi fruit has high polyploidy and yields visible DNA fibres."
+  }
+ ],
+ "props": [
+  {
+   "id": "bench",
+   "prop": "bench"
+  },
+  {
+   "id": "plate",
+   "prop": "plate",
+   "at": [
+    -2,
+    0,
+    10
+   ]
+  },
+  {
+   "id": "bowl",
+   "prop": "bowl",
+   "at": [
+    -24,
+    0,
+    -9
+   ]
+  },
+  {
+   "id": "bowl1",
+   "prop": "strawberry",
+   "opts": {
+    "seed": 77,
+    "calyx": false
+   },
+   "in": "bowl",
+   "at": [
+    -1.2,
+    1.9,
+    0.6
+   ],
+   "rot": [
+    74.5,
+    22.9,
+    80.2
+   ],
+   "pivot": "center"
+  },
+  {
+   "id": "bowl2",
+   "prop": "strawberry",
+   "opts": {
+    "seed": 90,
+    "calyx": false
+   },
+   "in": "bowl",
+   "at": [
+    1.4,
+    1.9,
+    -0.4
+   ],
+   "rot": [
+    57.3,
+    126.1,
+    80.2
+   ],
+   "pivot": "center"
+  },
+  {
+   "id": "fruit",
+   "prop": "strawberry",
+   "opts": {
+    "seed": 5,
+    "calyx": false
+   },
+   "at": {
+    "at": "plate",
+    "add": [
+     0,
+     2.05,
+     0
+    ]
+   },
+   "orient": [
+    0,
+    28.6,
+    90
+   ],
+   "pivot": "center"
+  },
+  {
+   "id": "bag",
+   "prop": "bag",
+   "at": [
+    -12,
+    0,
+    1
+   ],
+   "ry": 6.9
+  },
+  {
+   "id": "beaker",
+   "prop": "beaker",
+   "opts": [
+    {
+     "r": 3.2,
+     "h": 8.6,
+     "capacity": 250
+    },
+    "@props.beaker"
+   ],
+   "at": [
+    -26,
+    0,
+    7
+   ],
+   "contents": {
+    "kitchen-buffer": 172
+   }
+  },
+  {
+   "id": "soap",
+   "prop": "squeeze",
+   "at": [
+    -31.5,
+    0,
+    -1
+   ],
+   "ry": 22.9,
+   "scale": 0.62
+  },
+  {
+   "id": "salt",
+   "prop": "jar",
+   "opts": {
+    "ingredient": "salt"
+   },
+   "at": [
+    -31,
+    0,
+    15
+   ],
+   "ry": 17.2,
+   "scale": 0.62
+  },
+  {
+   "id": "rack",
+   "prop": "rack",
+   "at": [
+    11,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "tube",
+   "prop": "tube",
+   "at": [
+    11,
+    1,
+    1
+   ]
+  },
+  {
+   "id": "tube2",
+   "prop": "tube",
+   "at": [
+    7.4,
+    1,
+    1
+   ]
+  },
+  {
+   "id": "funnel",
+   "prop": "funnel",
+   "at": {
+    "at": "rack",
+    "add": [
+     0,
+     12,
+     0
+    ]
+   }
+  },
+  {
+   "id": "cup",
+   "prop": "wastebin",
+   "opts": {
+    "label": "@props.waste",
+    "symbol": null
+   },
+   "at": [
+    -4,
+    0,
+    -13
+   ],
+   "ry": 11.5
+  },
+  {
+   "id": "ice",
+   "prop": "icebath",
+   "at": [
+    21,
+    0,
+    -5
+   ]
+  },
+  {
+   "id": "bottle",
+   "prop": "reagentbottle",
+   "at": {
+    "at": "ice",
+    "add": [
+     0,
+     0.3,
+     0
+    ]
+   },
+   "contents": {
+    "isopropanol": 47.5
+   }
+  },
+  {
+   "id": "skewer",
+   "prop": "skewer",
+   "at": [
+    25,
+    0.17,
+    12.5
+   ],
+   "rot": [
+    0,
+    -4.6,
+    90
+   ]
+  },
+  {
+   "id": "dna",
+   "prop": "dna",
+   "at": {
+    "at": "tube",
+    "level": 0.42,
+    "add": [
+     0,
+     0.6,
+     0
+    ]
+   },
+   "of": "tube"
+  }
+ ],
+ "steps": [
+  {
+   "id": "bagFruit",
+   "acts": [
+    {
+     "id": "bagIt",
+     "verb": "move",
+     "args": {
+      "obj": "fruit",
+      "to": "bag.floor"
+     }
+    },
+    {
+     "id": "seal",
+     "verb": "play",
+     "args": {
+      "obj": "bag",
+      "clip": "seal"
+     }
+    }
+   ]
+  },
+  {
+   "id": "mash",
+   "acts": [
+    {
+     "id": "squishFruit",
+     "verb": "play",
+     "args": {
+      "obj": "bag",
+      "clip": "squish",
+      "times": 3
+     }
+    }
+   ]
+  },
+  {
+   "id": "pour",
+   "acts": [
+    {
+     "id": "pourBuffer",
+     "verb": "pour",
+     "args": {
+      "obj": "beaker",
+      "into": "bag",
+      "mL": 15
+     }
+    }
+   ]
+  },
+  {
+   "id": "mix",
+   "acts": [
+    {
+     "id": "mixing",
+     "verb": "play",
+     "args": {
+      "obj": "bag",
+      "clip": "squish",
+      "n": 3
+     }
+    },
+    {
+     "id": "mixWait",
+     "verb": "lapse",
+     "args": {
+      "obj": "bag",
+      "with": "mixing"
+     }
+    }
+   ]
+  },
+  {
+   "id": "filter",
+   "acts": [
+    {
+     "id": "pourBag",
+     "verb": "pour",
+     "args": {
+      "obj": "bag",
+      "into": "funnel",
+      "mL": "all"
+     }
+    },
+    {
+     "id": "drip",
+     "verb": "transfer",
+     "args": {
+      "from": "funnel",
+      "into": "tube",
+      "mL": 15
+     }
+    }
+   ]
+  },
+  {
+   "id": "funnel",
+   "acts": [
+    {
+     "id": "lift",
+     "verb": "move",
+     "args": {
+      "obj": "funnel",
+      "to": {
+       "at": "cup",
+       "add": [
+        0,
+        2.6,
+        0
+       ]
+      }
+     }
+    }
+   ],
+   "why": 3
+  },
+  {
+   "id": "alcohol",
+   "acts": [
+    {
+     "id": "pourAlcohol",
+     "verb": "pour",
+     "args": {
+      "obj": "bottle",
+      "into": "tube",
+      "mL": 15
+     }
+    },
+    {
+     "id": "wait",
+     "verb": "lapse",
+     "args": {
+      "obj": "tube"
+     }
+    }
+   ]
+  },
+  {
+   "id": "spool",
+   "acts": [
+    {
+     "id": "lower",
+     "verb": "move",
+     "args": {
+      "obj": "skewer",
+      "to": {
+       "at": "tube.top",
+       "add": [
+        0,
+        2.5,
+        0
+       ],
+       "rot": [
+        0,
+        0,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "id": "touch",
+     "verb": "move",
+     "args": {
+      "obj": "skewer",
+      "to": "dna"
+     }
+    },
+    {
+     "id": "pick",
+     "verb": "attach",
+     "args": {
+      "obj": "dna",
+      "to": "skewer.tip"
+     }
+    },
+    {
+     "id": "twirl",
+     "verb": "spin",
+     "args": {
+      "obj": "skewer",
+      "turns": 4
+     }
+    },
+    {
+     "id": "liftOut",
+     "verb": "move",
+     "args": {
+      "obj": "skewer",
+      "to": {
+       "at": "tube.top",
+       "add": [
+        -0.6,
+        3,
+        1.4
+       ],
+       "rot": [
+        -25.8,
+        0,
+        14.3
+       ]
+      }
+     }
+    }
+   ],
+   "why": false
+  }
+ ],
+ "phases": [
+  {
+   "key": "prep",
+   "steps": [
+    "bagFruit"
+   ]
+  },
+  {
+   "key": "mash",
+   "steps": [
+    "mash"
+   ]
+  },
+  {
+   "key": "buffer",
+   "steps": [
+    "pour",
+    "mix"
+   ]
+  },
+  {
+   "key": "filter",
+   "steps": [
+    "filter"
+   ]
+  },
+  {
+   "key": "alcohol",
+   "steps": [
+    "funnel",
+    "alcohol"
+   ]
+  },
+  {
+   "key": "spool",
+   "steps": [
+    "spool"
+   ]
+  }
+ ],
+ "complete": {
+  "icon": "ph-dna"
+ }
+}

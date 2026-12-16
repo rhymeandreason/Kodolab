@@ -1,0 +1,144 @@
+{
+ "title": "Plant Pigment Chromatography",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "What hidden <em>pigments</em> power a leaf?",
+  "body": "Separate photosynthetic plant pigments across chromatography paper using an organic developing solvent. Observe how polarity and solubility resolve chlorophylls, carotene, and xanthophyll."
+ },
+ "phases": {
+  "prep": {
+   "title": "Prepare Paper Strip",
+   "desc": "Mark the origin line and deposit concentrated pigment from fresh spinach."
+  },
+  "chamber_setup": {
+   "title": "Assemble Chamber",
+   "desc": "Add developing solvent and suspend the strip inside the tube."
+  },
+  "separation": {
+   "title": "Chromatography",
+   "desc": "Allow the solvent front to climb and record pigment separation."
+  }
+ },
+ "steps": {
+  "mark_origin": {
+   "title": "Mark origin line",
+   "short": "Mark",
+   "action": "rule origin line with pencil",
+   "hint": "Click the <b>pencil</b> to mark an origin line near the pointed bottom of the strip.",
+   "detail": "Draw a faint pencil line approximately 2 cm from the pointed tip of the chromatography strip.",
+   "captions": {
+    "drawPencilLine": "Lightly draw a pencil origin line 2 cm from the bottom tip"
+   }
+  },
+  "load_pigment": {
+   "title": "Transfer leaf pigment",
+   "short": "Transfer",
+   "action": "extract pigment using coin",
+   "hint": "Click the <b>spinach leaf</b> to position it over the strip origin line.",
+   "detail": "Lay the spinach leaf over the pencil line and press the edge of a coin repeatedly across the paper to transfer a dark line of pigment.",
+   "captions": {
+    "placeLeaf": "Align a fresh leaf vein over the pencil mark",
+    "rollCoin": "Roll the coin firmly across the leaf to transfer pigment bands",
+    "removeLeaf": "Set the leaf aside, leaving a concentrated pigment line"
+   }
+  },
+  "pour_solvent": {
+   "title": "Pour developing solvent",
+   "short": "Solvent",
+   "action": "pour solvent into tube",
+   "hint": "Click the <b>solvent bottle</b> to add developing liquid into the chromatography tube.",
+   "detail": "Carefully add 5 mL of chromatography solvent into the bottom of the tall glass chamber.",
+   "captions": {
+    "openSolvent": "Uncap the developing solvent bottle",
+    "pourSolventIn": "Pour 5 mL of developing solvent into the chamber",
+    "closeSolvent": "Reseal the solvent bottle to prevent vapor loss"
+   }
+  },
+  "mount_strip": {
+   "title": "Mount strip in chamber",
+   "short": "Mount",
+   "action": "suspend strip and seal tube",
+   "hint": "Click the <b>chromatography strip</b> to hang it inside the tube.",
+   "detail": "Insert the strip so its pointed tip dips into the solvent while keeping the pigment line completely above liquid level, then stopper firmly.",
+   "captions": {
+    "hangStrip": "Hang the paper strip with the pigment line above the solvent",
+    "capChamber": "Insert the rubber stopper firmly to saturate chamber vapor"
+   }
+  },
+  "develop_chromatogram": {
+   "title": "Develop chromatogram",
+   "short": "Develop",
+   "action": "wait for solvent migration",
+   "hint": "Click the <b>chromatography chamber</b> to watch capillary action carry the pigments upward.",
+   "detail": "Allow capillary action to draw solvent up the strip for 15 minutes, carrying pigments at rates based on their relative affinities.",
+   "captions": {
+    "runChroma": "Solvent ascends by capillary action, resolving carotene, xanthophyll, and chlorophylls"
+   }
+  },
+  "finish_chromatogram": {
+   "title": "Mark solvent front",
+   "short": "Analyze",
+   "action": "unseal and mark solvent front",
+   "hint": "Click the <b>stopper</b> to open the tube and inspect the separated pigments.",
+   "detail": "Remove the stopper, lift out the strip before solvent reaches the very top, and immediately mark the solvent front with a pencil.",
+   "captions": {
+    "uncapChamber": "Remove the stopper from the tube mouth",
+    "extractStrip": "Retrieve the developed chromatography paper strip",
+    "markFront": "Mark the solvent front with a pencil before evaporation occurs"
+   }
+  }
+ },
+ "objects": {
+  "pencil": {
+   "name": "Pencil",
+   "short": "Pencil",
+   "desc": "Graphite pencil for marking origin lines and solvent fronts without bleeding in organic solvents."
+  },
+  "leaf": {
+   "name": "Spinach leaf",
+   "short": "Leaf",
+   "desc": "Fresh spinach leaf containing chlorophylls, xanthophylls, and carotene."
+  },
+  "coin": {
+   "name": "Coin",
+   "short": "Coin",
+   "desc": "Metal coin used to roll across leaf tissue and crush pigment into paper fibres."
+  },
+  "strip": {
+   "name": "Chromatography strip",
+   "short": "Paper strip",
+   "desc": "Cellulose chromatography paper strip cut to a point at the bottom."
+  },
+  "chamber": {
+   "name": "Chromatography tube",
+   "short": "Chamber",
+   "desc": "Tall round-bottom glass tube sealed to allow solvent vapor saturation during separation."
+  },
+  "solventBottle": {
+   "name": "Solvent bottle",
+   "short": "Solvent",
+   "desc": "Developing solvent (organic alcohol mixture) for running plant pigment separation."
+  },
+  "stopper": {
+   "name": "Rubber stopper",
+   "short": "Stopper",
+   "desc": "Size 4 rubber stopper to seal the chromatography tube mouth."
+  }
+ },
+ "why": [
+  {
+   "lab": "Crushing leaf cells breaks chloroplast thylakoids, releasing pigments onto the cellulose matrix of the paper."
+  },
+  {
+   "lab": "Saturating the chamber atmosphere with solvent vapor ensures an even capillary climb without premature evaporation."
+  },
+  {
+   "lab": "Nonpolar carotene travels nearest the solvent front, while more polar chlorophylls interact strongly with cellulose fibres and travel slower."
+  }
+ ],
+ "complete": {
+  "hint": "<b>Done.</b> The photosynthetic pigments have separated into yellow-orange carotene, yellow xanthophyll, and green chlorophyll bands.",
+  "caption": "Measure the distances from the origin to each pigment band and the solvent front to calculate Rf values.",
+  "toast": "Chromatography completed"
+ }
+}

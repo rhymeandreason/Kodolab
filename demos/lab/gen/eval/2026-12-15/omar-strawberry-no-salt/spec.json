@@ -1,0 +1,399 @@
+{
+ "theme": "indigo",
+ "substances": [
+  {
+   "id": "nosalt-buffer",
+   "name": "no-salt extraction buffer",
+   "recipe": [
+    {
+     "of": "water",
+     "mL": 90
+    },
+    {
+     "of": "dish-soap",
+     "mL": 10
+    }
+   ]
+  }
+ ],
+ "props": [
+  {
+   "id": "bag1",
+   "prop": "bag",
+   "at": [
+    -24,
+    0,
+    10
+   ]
+  },
+  {
+   "id": "berry1",
+   "prop": "strawberry",
+   "in": "bag1"
+  },
+  {
+   "id": "bag2",
+   "prop": "bag",
+   "at": [
+    -8,
+    0,
+    10
+   ]
+  },
+  {
+   "id": "berry2",
+   "prop": "strawberry",
+   "in": "bag2"
+  },
+  {
+   "id": "salt_buffer_bottle",
+   "prop": "reagentbottle100",
+   "at": [
+    -32,
+    0,
+    -10
+   ],
+   "contents": {
+    "extraction-buffer": 100
+   }
+  },
+  {
+   "id": "nosalt_buffer_bottle",
+   "prop": "reagentbottle100",
+   "at": [
+    -18,
+    0,
+    -10
+   ],
+   "contents": {
+    "nosalt-buffer": 100
+   }
+  },
+  {
+   "id": "cheesecloth1",
+   "prop": "cheesecloth",
+   "at": [
+    -6,
+    0,
+    -10
+   ]
+  },
+  {
+   "id": "beaker1",
+   "prop": "beaker",
+   "at": [
+    -6,
+    0,
+    -10
+   ]
+  },
+  {
+   "id": "cheesecloth2",
+   "prop": "cheesecloth",
+   "at": [
+    6,
+    0,
+    -10
+   ]
+  },
+  {
+   "id": "beaker2",
+   "prop": "beaker",
+   "at": [
+    6,
+    0,
+    -10
+   ]
+  },
+  {
+   "id": "rack",
+   "prop": "rack",
+   "at": [
+    22,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "tube1",
+   "prop": "tube",
+   "seat": "rack.hole0"
+  },
+  {
+   "id": "tube2",
+   "prop": "tube",
+   "seat": "rack.hole1"
+  },
+  {
+   "id": "alcohol_bottle",
+   "prop": "reagentbottle",
+   "at": [
+    34,
+    0,
+    -10
+   ],
+   "contents": {
+    "isopropanol": 60
+   }
+  },
+  {
+   "id": "skewer",
+   "prop": "skewer",
+   "at": [
+    28,
+    0,
+    15
+   ]
+  },
+  {
+   "id": "marker",
+   "prop": "marker",
+   "at": [
+    12,
+    0,
+    15
+   ]
+  },
+  {
+   "id": "dna1",
+   "prop": "dna",
+   "of": "tube1"
+  },
+  {
+   "id": "dna2",
+   "prop": "dna",
+   "of": "tube2"
+  }
+ ],
+ "steps": [
+  {
+   "id": "label_tubes",
+   "acts": [
+    {
+     "id": "label1",
+     "verb": "label",
+     "args": {
+      "obj": "marker",
+      "on": "tube1",
+      "text": "+Salt"
+     }
+    },
+    {
+     "id": "label2",
+     "verb": "label",
+     "args": {
+      "obj": "marker",
+      "on": "tube2",
+      "text": "-Salt"
+     }
+    }
+   ]
+  },
+  {
+   "id": "add_buffers",
+   "acts": [
+    {
+     "id": "pour_salt_buf",
+     "verb": "pour",
+     "args": {
+      "obj": "salt_buffer_bottle",
+      "into": "bag1",
+      "mL": 10
+     }
+    },
+    {
+     "id": "pour_nosalt_buf",
+     "verb": "pour",
+     "args": {
+      "obj": "nosalt_buffer_bottle",
+      "into": "bag2",
+      "mL": 10
+     }
+    }
+   ]
+  },
+  {
+   "id": "mash_berries",
+   "acts": [
+    {
+     "id": "seal1",
+     "verb": "play",
+     "args": {
+      "obj": "bag1",
+      "clip": "seal"
+     }
+    },
+    {
+     "id": "squish1",
+     "verb": "play",
+     "args": {
+      "obj": "bag1",
+      "clip": "squish",
+      "n": 3
+     }
+    },
+    {
+     "id": "seal2",
+     "verb": "play",
+     "args": {
+      "obj": "bag2",
+      "clip": "seal"
+     }
+    },
+    {
+     "id": "squish2",
+     "verb": "play",
+     "args": {
+      "obj": "bag2",
+      "clip": "squish",
+      "n": 3
+     }
+    },
+    {
+     "id": "wait_lysis",
+     "verb": "lapse",
+     "args": {
+      "secs": 60
+     }
+    }
+   ]
+  },
+  {
+   "id": "filter_mash",
+   "acts": [
+    {
+     "id": "unseal1",
+     "verb": "play",
+     "args": {
+      "obj": "bag1",
+      "clip": "unseal"
+     }
+    },
+    {
+     "id": "pour_filt1",
+     "verb": "pour",
+     "args": {
+      "obj": "bag1",
+      "into": "cheesecloth1",
+      "mL": "all"
+     }
+    },
+    {
+     "id": "unseal2",
+     "verb": "play",
+     "args": {
+      "obj": "bag2",
+      "clip": "unseal"
+     }
+    },
+    {
+     "id": "pour_filt2",
+     "verb": "pour",
+     "args": {
+      "obj": "bag2",
+      "into": "cheesecloth2",
+      "mL": "all"
+     }
+    }
+   ]
+  },
+  {
+   "id": "transfer_filtrate",
+   "acts": [
+    {
+     "id": "pour_tube1",
+     "verb": "pour",
+     "args": {
+      "obj": "beaker1",
+      "into": "tube1",
+      "mL": 3
+     }
+    },
+    {
+     "id": "pour_tube2",
+     "verb": "pour",
+     "args": {
+      "obj": "beaker2",
+      "into": "tube2",
+      "mL": 3
+     }
+    }
+   ]
+  },
+  {
+   "id": "layer_alcohol",
+   "acts": [
+    {
+     "id": "pour_alc1",
+     "verb": "pour",
+     "args": {
+      "obj": "alcohol_bottle",
+      "into": "tube1",
+      "mL": 3
+     }
+    },
+    {
+     "id": "pour_alc2",
+     "verb": "pour",
+     "args": {
+      "obj": "alcohol_bottle",
+      "into": "tube2",
+      "mL": 3
+     }
+    },
+    {
+     "id": "wait_precip",
+     "verb": "lapse",
+     "args": {
+      "secs": 180
+     }
+    }
+   ]
+  },
+  {
+   "id": "spool_dna",
+   "acts": [
+    {
+     "id": "dip_skewer",
+     "verb": "dip",
+     "args": {
+      "obj": "skewer",
+      "at": "tube1.mouth"
+     }
+    },
+    {
+     "id": "spin_skewer",
+     "verb": "spin",
+     "args": {
+      "obj": "skewer",
+      "turns": 2
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "prep",
+   "steps": [
+    "label_tubes",
+    "add_buffers"
+   ]
+  },
+  {
+   "key": "lysis",
+   "steps": [
+    "mash_berries"
+   ]
+  },
+  {
+   "key": "extract",
+   "steps": [
+    "filter_mash",
+    "transfer_filtrate",
+    "layer_alcohol",
+    "spool_dna"
+   ]
+  }
+ ]
+}

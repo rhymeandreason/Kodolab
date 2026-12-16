@@ -1,0 +1,167 @@
+{
+ "title": "Cellular Respiration in Germinating Peas",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "Do germinating seeds respire <em>faster</em> than dormant seeds?",
+  "body": "Measure gas volume changes using respirometers to compare oxygen consumption rates. Observe how metabolic activity in living, growing seedlings contrasts with dormant seeds and inert controls."
+ },
+ "phases": {
+  "assembly": {
+   "title": "Assemble Respirometers",
+   "desc": "Add germinating seeds, dormant seeds, and control beads above KOH."
+  },
+  "incubation": {
+   "title": "Equilibrate and Incubate",
+   "desc": "Submerge chambers in the water bath to monitor oxygen consumption."
+  },
+  "measurement": {
+   "title": "Measure Gas Displacement",
+   "desc": "Record fluid displacement in each respirometer."
+  }
+ },
+ "steps": {
+  "add_germ": {
+   "title": "Add Germinating Peas",
+   "short": "Germinating",
+   "action": "pour germinating peas into vial 1",
+   "hint": "Click the <b>germinating peas beaker</b> to transfer them into the first respirometer.",
+   "detail": "Transfer 15 mL of germinating peas into the chamber above the KOH and cotton barrier.",
+   "captions": {
+    "pour_germ": "Gently transfer 15 mL of germinating peas into the first respirometer chamber."
+   }
+  },
+  "add_dry": {
+   "title": "Add Dormant Dry Peas",
+   "short": "Dry Peas",
+   "action": "pour dry peas into vial 2",
+   "hint": "Click the <b>dry peas beaker</b> to transfer them into the second respirometer.",
+   "detail": "Transfer 15 mL of dry dormant peas into the second chamber.",
+   "captions": {
+    "pour_dry": "Pour the dormant dry peas into the second respirometer chamber."
+   }
+  },
+  "add_beads": {
+   "title": "Add Control Beads",
+   "short": "Control",
+   "action": "pour glass beads into vial 3",
+   "hint": "Click the <b>beads beaker</b> to add the inert control to the third respirometer.",
+   "detail": "Transfer 15 mL of glass beads into the third chamber to correct for non-biological fluctuations.",
+   "captions": {
+    "pour_beads": "Add 15 mL of glass beads to the control respirometer."
+   }
+  },
+  "seal_respirometers": {
+   "title": "Seal Respirometers",
+   "short": "Seal",
+   "action": "stopper the respirometers",
+   "hint": "Click the <b>rubber stoppers</b> to seal each respirometer chamber.",
+   "detail": "Fit the stoppers firmly into each vial to ensure an airtight seal.",
+   "captions": {
+    "fit_g": "Seal all respirometer chambers with airtight stoppers."
+   }
+  },
+  "equilibrate_and_respire": {
+   "title": "Incubate in Water Bath",
+   "short": "Incubate",
+   "action": "incubate the respirometers",
+   "hint": "Click the <b>germinating pea respirometer</b> to place it into the 25°C water bath.",
+   "detail": "Incubate the respirometers for 20 minutes to measure volumetric oxygen depletion.",
+   "captions": {
+    "move_to_bath": "Place the respirometers into the 25°C water bath and allow cellular respiration to consume oxygen."
+   }
+  },
+  "measure_germ": {
+   "title": "Measure Germinating Peas",
+   "short": "Measure Germ",
+   "action": "measure liquid displacement for germinating peas",
+   "hint": "Click the <b>ruler</b> to measure fluid uptake in the germinating pea respirometer.",
+   "detail": "Align the ruler to read and record the meniscus displacement.",
+   "captions": {
+    "align_germ": "Align ruler and record fluid displacement driven by oxygen consumption."
+   }
+  },
+  "measure_dry": {
+   "title": "Measure Dry Peas",
+   "short": "Measure Dry",
+   "action": "measure liquid displacement for dry peas",
+   "hint": "Click the <b>ruler</b> to measure fluid displacement for dormant peas.",
+   "detail": "Read fluid level change in the dormant pea chamber.",
+   "captions": {
+    "align_dry": "Record meniscus movement in the dry pea respirometer."
+   }
+  },
+  "measure_beads": {
+   "title": "Measure Bead Control",
+   "short": "Measure Control",
+   "action": "measure control displacement",
+   "hint": "Click the <b>ruler</b> to read the control respirometer.",
+   "detail": "Measure any non-biological atmospheric change in the glass bead chamber.",
+   "captions": {
+    "align_beads": "Record displacement in the inert glass bead respirometer."
+   }
+  }
+ },
+ "objects": {
+  "beaker_germ": {
+   "name": "Beaker of Germinating Peas",
+   "short": "Germ Peas",
+   "desc": "Actively germinating pea seedlings undergoing growth and cellular respiration."
+  },
+  "beaker_dry": {
+   "name": "Beaker of Dry Peas",
+   "short": "Dry Peas",
+   "desc": "Dormant non-germinating pea seeds with minimal metabolic activity."
+  },
+  "beaker_beads": {
+   "name": "Beaker of Glass Beads",
+   "short": "Glass Beads",
+   "desc": "Inert glass beads serving as a negative control for volume and pressure."
+  },
+  "stopper_germ": {
+   "name": "Respirometer Stopper",
+   "short": "Stopper",
+   "desc": "Airtight rubber stopper assembly."
+  },
+  "tube_germ": {
+   "name": "Germinating Pea Respirometer",
+   "short": "Vial 1",
+   "desc": "Chamber containing KOH and germinating seedlings."
+  },
+  "tube_dry": {
+   "name": "Dry Pea Respirometer",
+   "short": "Vial 2",
+   "desc": "Chamber containing KOH and dormant seeds."
+  },
+  "tube_beads": {
+   "name": "Control Respirometer",
+   "short": "Vial 3",
+   "desc": "Chamber containing KOH and non-respiring glass beads."
+  },
+  "ruler": {
+   "name": "Ruler",
+   "short": "Ruler",
+   "desc": "Graduated metric ruler for measuring respirometer fluid movement."
+  },
+  "bath_warm": {
+   "name": "25°C Water Bath",
+   "short": "Water Bath",
+   "desc": "Maintains stable temperature during incubation."
+  }
+ },
+ "why": [
+  {
+   "lab": "KOH absorbs carbon dioxide produced during cellular respiration, converting it into solid potassium carbonate. This ensures any decrease in gas volume directly corresponds to consumed oxygen."
+  },
+  {
+   "lab": "At 25°C, metabolic enzymes function rapidly, driving aerobic respiration in cellularly active, dividing seedlings."
+  },
+  {
+   "lab": "Living germinating seeds demonstrate robust oxygen uptake, while dormant seeds and inert controls exhibit negligible gas consumption."
+  }
+ ],
+ "complete": {
+  "hint": "<b>Experiment complete.</b> You have quantified oxygen consumption during seedling germination.",
+  "caption": "Respiration measurements complete: germinating seeds show high rates of aerobic respiration.",
+  "toast": "Respiration lab complete!"
+ }
+}

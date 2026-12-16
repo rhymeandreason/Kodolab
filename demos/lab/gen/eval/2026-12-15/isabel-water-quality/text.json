@@ -1,0 +1,190 @@
+{
+ "title": "Testing Water Quality: Is Pond Water Safe?",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "Is pond water <em>safe</em> for aquatic life?",
+  "body": "Compare chemical properties of water from various environments. Evaluate pH and chemical balance across tap, bottled, pond, and rain water."
+ },
+ "phases": {
+  "dispense": {
+   "title": "Dispensing Water Samples",
+   "desc": "Pour each water source into an individual testing cup."
+  },
+  "measure": {
+   "title": "Chemical Strip Testing",
+   "desc": "Test and develop indicator strips for each water source."
+  }
+ },
+ "steps": {
+  "pour_tap": {
+   "title": "Pour Tap Water",
+   "short": "Tap",
+   "action": "pour tap water into cup",
+   "hint": "Click the <b>tap water beaker</b> to pour 100 mL into its cup.",
+   "detail": "Carefully transfer 100 mL of tap water into the first sample cup.",
+   "captions": {
+    "pour1": "Pour 100 mL of tap water into the cup."
+   }
+  },
+  "pour_bottled": {
+   "title": "Pour Bottled Water",
+   "short": "Bottled",
+   "action": "pour bottled water into cup",
+   "hint": "Click the <b>bottled water beaker</b> to pour 100 mL into its cup.",
+   "detail": "Carefully transfer 100 mL of bottled drinking water into the second cup.",
+   "captions": {
+    "pour2": "Pour 100 mL of bottled water into the cup."
+   }
+  },
+  "pour_pond": {
+   "title": "Pour Pond Water",
+   "short": "Pond",
+   "action": "pour pond water into cup",
+   "hint": "Click the <b>pond water beaker</b> to pour 100 mL into its cup.",
+   "detail": "Transfer 100 mL of natural pond water into the third cup.",
+   "captions": {
+    "pour3": "Pour 100 mL of pond water into the cup."
+   }
+  },
+  "pour_rain": {
+   "title": "Pour Rain Water",
+   "short": "Rain",
+   "action": "pour rain water into cup",
+   "hint": "Click the <b>rain water beaker</b> to pour 100 mL into its cup.",
+   "detail": "Transfer 100 mL of collected rain water into the fourth cup.",
+   "captions": {
+    "pour4": "Pour 100 mL of rain water into the cup."
+   }
+  },
+  "test_tap": {
+   "title": "Test Tap Water",
+   "short": "Dip Tap",
+   "action": "dip test strip into tap water",
+   "hint": "Click the <b>tap test strip</b> to dip it into the tap water cup.",
+   "detail": "Submerge the test strip into tap water for 2 seconds to saturate the indicator pads.",
+   "captions": {
+    "dip1": "Submerge the strip pad in tap water for two seconds."
+   }
+  },
+  "test_bottled": {
+   "title": "Test Bottled Water",
+   "short": "Dip Bottled",
+   "action": "dip test strip into bottled water",
+   "hint": "Click the <b>bottled test strip</b> to dip it into the bottled water cup.",
+   "detail": "Submerge the test strip into bottled water to wet the test pads.",
+   "captions": {
+    "dip2": "Submerge the strip pad in bottled water."
+   }
+  },
+  "test_pond": {
+   "title": "Test Pond Water",
+   "short": "Dip Pond",
+   "action": "dip test strip into pond water",
+   "hint": "Click the <b>pond test strip</b> to dip it into the pond water cup.",
+   "detail": "Submerge the test strip into the pond water sample.",
+   "captions": {
+    "dip3": "Submerge the strip pad in pond water."
+   }
+  },
+  "test_rain": {
+   "title": "Test Rain Water",
+   "short": "Dip Rain",
+   "action": "dip test strip into rain water",
+   "hint": "Click the <b>rain test strip</b> to dip it into the rain water cup.",
+   "detail": "Submerge the test strip into the rain water sample.",
+   "captions": {
+    "dip4": "Submerge the strip pad in rain water."
+   }
+  },
+  "wait_strips": {
+   "title": "Develop Strips",
+   "short": "Wait",
+   "action": "wait for reaction",
+   "hint": "Click the <b>bench timer</b> to wait 60 seconds for the indicator colors to develop.",
+   "detail": "Allow sixty seconds for chemical indicator dyes to react completely before reading.",
+   "captions": {
+    "lapse1": "Wait 60 seconds for the indicator colours to stabilize."
+   }
+  }
+ },
+ "objects": {
+  "beaker_tap": {
+   "name": "Tap Water Beaker",
+   "short": "Tap Water",
+   "desc": "Stock beaker containing municipal tap water."
+  },
+  "beaker_bottled": {
+   "name": "Bottled Water Beaker",
+   "short": "Bottled Water",
+   "desc": "Stock beaker containing bottled spring water."
+  },
+  "beaker_pond": {
+   "name": "Pond Water Beaker",
+   "short": "Pond Water",
+   "desc": "Stock beaker containing surface pond water."
+  },
+  "beaker_rain": {
+   "name": "Rain Water Beaker",
+   "short": "Rain Water",
+   "desc": "Stock beaker containing collected rain water."
+  },
+  "cup_tap": {
+   "name": "Tap Sample Cup",
+   "short": "Tap Cup",
+   "desc": "Sample cup for tap water testing."
+  },
+  "cup_bottled": {
+   "name": "Bottled Sample Cup",
+   "short": "Bottled Cup",
+   "desc": "Sample cup for bottled water testing."
+  },
+  "cup_pond": {
+   "name": "Pond Sample Cup",
+   "short": "Pond Cup",
+   "desc": "Sample cup for pond water testing."
+  },
+  "cup_rain": {
+   "name": "Rain Sample Cup",
+   "short": "Rain Cup",
+   "desc": "Sample cup for rain water testing."
+  },
+  "strip_tap": {
+   "name": "Tap Water Indicator Strip",
+   "short": "Tap Strip",
+   "desc": "Test strip for tap water sample."
+  },
+  "strip_bottled": {
+   "name": "Bottled Water Indicator Strip",
+   "short": "Bottled Strip",
+   "desc": "Test strip for bottled water sample."
+  },
+  "strip_pond": {
+   "name": "Pond Water Indicator Strip",
+   "short": "Pond Strip",
+   "desc": "Test strip for pond water sample."
+  },
+  "strip_rain": {
+   "name": "Rain Water Indicator Strip",
+   "short": "Rain Strip",
+   "desc": "Test strip for rain water sample."
+  },
+  "strips_vial": {
+   "name": "pH Test Strips & Color Chart",
+   "short": "Color Chart",
+   "desc": "Vial of test strips with color reference chart."
+  }
+ },
+ "why": [
+  {
+   "lab": "Dispensing measured volumes into wide cups facilitates rapid, uniform dipping of test strips."
+  },
+  {
+   "lab": "Environmental waters vary significantly in pH and buffering capacity due to dissolved minerals and biological activity."
+  }
+ ],
+ "complete": {
+  "hint": "<b>Done.</b> Compare each strip's pads to the color chart on the vial to determine water quality.",
+  "caption": "All water samples have been tested and developed against the standard reference.",
+  "toast": "Water quality testing completed!"
+ }
+}

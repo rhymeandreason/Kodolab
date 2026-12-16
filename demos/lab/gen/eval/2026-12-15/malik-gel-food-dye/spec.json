@@ -1,0 +1,206 @@
+{
+ "theme": "indigo",
+ "props": [
+  {
+   "id": "beakerBuffer",
+   "prop": "beaker",
+   "at": [
+    -25,
+    0,
+    -10
+   ],
+   "contents": {
+    "water": 150
+   }
+  },
+  {
+   "id": "tubeRed",
+   "prop": "tube10",
+   "at": [
+    -12,
+    0,
+    -5
+   ],
+   "contents": {
+    "water": 3
+   }
+  },
+  {
+   "id": "tubeBlue",
+   "prop": "tube10",
+   "at": [
+    -4,
+    0,
+    -5
+   ],
+   "contents": {
+    "water": 3
+   }
+  },
+  {
+   "id": "tubeGreen",
+   "prop": "tube10",
+   "at": [
+    4,
+    0,
+    -5
+   ],
+   "contents": {
+    "water": 3
+   }
+  },
+  {
+   "id": "tubeYellow",
+   "prop": "tube10",
+   "at": [
+    12,
+    0,
+    -5
+   ],
+   "contents": {
+    "water": 3
+   }
+  },
+  {
+   "id": "dropperDye",
+   "prop": "dropperbottle",
+   "at": [
+    -20,
+    0,
+    10
+   ]
+  },
+  {
+   "id": "rulerTool",
+   "prop": "ruler",
+   "at": [
+    25,
+    0,
+    10
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "id": "addRed",
+   "acts": [
+    {
+     "id": "dropRed",
+     "verb": "drops",
+     "args": {
+      "obj": "dropperDye",
+      "into": "tubeRed",
+      "n": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "addBlue",
+   "acts": [
+    {
+     "id": "dropBlue",
+     "verb": "drops",
+     "args": {
+      "obj": "dropperDye",
+      "into": "tubeBlue",
+      "n": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "addGreen",
+   "acts": [
+    {
+     "id": "dropGreen",
+     "verb": "drops",
+     "args": {
+      "obj": "dropperDye",
+      "into": "tubeGreen",
+      "n": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "addYellow",
+   "acts": [
+    {
+     "id": "dropYellow",
+     "verb": "drops",
+     "args": {
+      "obj": "dropperDye",
+      "into": "tubeYellow",
+      "n": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "mixDyes",
+   "acts": [
+    {
+     "id": "mixG",
+     "verb": "mix",
+     "args": {
+      "obj": "tubeGreen",
+      "how": "swirl",
+      "n": 3
+     }
+    }
+   ]
+  },
+  {
+   "id": "measureMigration",
+   "acts": [
+    {
+     "id": "alignR",
+     "verb": "align",
+     "args": {
+      "obj": "rulerTool",
+      "to": "tubeGreen",
+      "what": "liquid"
+     }
+    },
+    {
+     "id": "readR",
+     "verb": "read",
+     "args": {
+      "obj": "rulerTool"
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "prep",
+   "steps": [
+    "addRed",
+    "addBlue",
+    "addGreen",
+    "addYellow"
+   ]
+  },
+  {
+   "key": "analysis",
+   "steps": [
+    "mixDyes",
+    "measureMigration"
+   ]
+  }
+ ],
+ "substitutes": [
+  {
+   "asked": "agarose gel and gel box",
+   "used": "calibrated test tubes with liquid columns",
+   "why": "gelbox lacks liquid container capabilities and cannot hold or measure pipetted volumes in the 3D bench environment"
+  },
+  {
+   "asked": "micropipette dye loading",
+   "used": "dropper bottle delivery",
+   "why": "allows robust volume transfer into measurable containers"
+  }
+ ]
+}

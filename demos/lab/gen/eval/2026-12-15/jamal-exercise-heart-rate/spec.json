@@ -1,0 +1,166 @@
+{
+ "theme": "rose",
+ "props": [
+  {
+   "id": "notebook",
+   "prop": "labnotebook",
+   "at": [
+    -15,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "stopwatch",
+   "prop": "stopwatch",
+   "at": [
+    15,
+    0,
+    0
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "id": "rest_wait",
+   "acts": [
+    {
+     "id": "rest_lapse",
+     "verb": "lapse",
+     "args": {
+      "secs": 120
+     }
+    }
+   ]
+  },
+  {
+   "id": "measure_rest",
+   "acts": [
+    {
+     "id": "count_rest_pulse",
+     "verb": "lapse",
+     "args": {
+      "secs": 15
+     }
+    }
+   ]
+  },
+  {
+   "id": "exercise_bout",
+   "acts": [
+    {
+     "id": "exercise_lapse",
+     "verb": "lapse",
+     "args": {
+      "secs": 60
+     }
+    }
+   ]
+  },
+  {
+   "id": "measure_immediate",
+   "acts": [
+    {
+     "id": "count_immediate_pulse",
+     "verb": "lapse",
+     "args": {
+      "secs": 15
+     }
+    }
+   ]
+  },
+  {
+   "id": "recover_min1",
+   "acts": [
+    {
+     "id": "wait_min1",
+     "verb": "lapse",
+     "args": {
+      "secs": 45
+     }
+    },
+    {
+     "id": "count_min1_pulse",
+     "verb": "lapse",
+     "args": {
+      "secs": 15
+     }
+    }
+   ]
+  },
+  {
+   "id": "recover_min2",
+   "acts": [
+    {
+     "id": "wait_min2",
+     "verb": "lapse",
+     "args": {
+      "secs": 45
+     }
+    },
+    {
+     "id": "count_min2_pulse",
+     "verb": "lapse",
+     "args": {
+      "secs": 15
+     }
+    }
+   ]
+  },
+  {
+   "id": "recover_min3",
+   "acts": [
+    {
+     "id": "wait_min3",
+     "verb": "lapse",
+     "args": {
+      "secs": 45
+     }
+    },
+    {
+     "id": "count_min3_pulse",
+     "verb": "lapse",
+     "args": {
+      "secs": 15
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "baseline",
+   "steps": [
+    "rest_wait",
+    "measure_rest"
+   ]
+  },
+  {
+   "key": "exercise",
+   "steps": [
+    "exercise_bout",
+    "measure_immediate"
+   ]
+  },
+  {
+   "key": "recovery",
+   "steps": [
+    "recover_min1",
+    "recover_min2",
+    "recover_min3"
+   ]
+  }
+ ],
+ "substitutes": [
+  {
+   "asked": "3 friends",
+   "used": "bench protocol for a single subject",
+   "why": "Human trials are modeled individually at the bench"
+  },
+  {
+   "asked": "count pulse and record in notebook",
+   "used": "timed pulse-count intervals via bench timer",
+   "why": "Stopwatch lacks digital read capability; pulse counting is protocol-timed"
+  }
+ ]
+}

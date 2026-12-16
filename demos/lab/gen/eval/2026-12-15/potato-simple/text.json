@@ -1,0 +1,236 @@
+{
+ "title": "Potato Tissue Osmosis",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "How does solute concentration affect <em>osmosis</em>?",
+  "body": "Potato cores placed into different salt solutions gain or lose water depending on the osmotic gradient across their cell membranes. Measure changes in mass to find the tissue's isotonic point."
+ },
+ "phases": {
+  "prep": {
+   "title": "Sample & Solution Preparation",
+   "desc": "Bore cores, trim lengths, and mix salt solutions."
+  },
+  "initial": {
+   "title": "Initial Mass",
+   "desc": "Determine baseline mass of each core."
+  },
+  "treatment": {
+   "title": "Incubation",
+   "desc": "Submerge cores in solutions for 30 minutes."
+  },
+  "analysis": {
+   "title": "Final Mass & Analysis",
+   "desc": "Blot cores and record final mass changes."
+  }
+ },
+ "steps": {
+  "bore_cores": {
+   "title": "Bore Potato Cores",
+   "short": "Bore",
+   "action": "cut tissue cylinders with cork borer",
+   "hint": "Click the <b>cork borer</b> to bore three potato cylinders.",
+   "detail": "Drive the cork borer straight through the potato tuber to extract three uniform cylinders onto the cutting tile.",
+   "captions": {
+    "bore0": "Bore the first core from the potato tuber.",
+    "bore1": "Bore a second cylinder.",
+    "bore2": "Bore a third cylinder onto the tile."
+   }
+  },
+  "trim_cores": {
+   "title": "Trim Cores to 4 cm",
+   "short": "Trim",
+   "action": "trim cores with scalpel",
+   "hint": "Click the <b>scalpel</b> to cut each cylinder to 4 cm.",
+   "detail": "Use the scalpel to cleanly square off and cut all three cores to exactly 4.0 cm in length.",
+   "captions": {
+    "cut0": "Trim the first core to 4.0 cm.",
+    "cut1": "Trim the second core to 4.0 cm.",
+    "cut2": "Trim the third core to 4.0 cm."
+   }
+  },
+  "prep_solutions": {
+   "title": "Prepare Salt Solutions",
+   "short": "Solutions",
+   "action": "add salt and stir solutions",
+   "hint": "Click the <b>scoop</b> to add salt into the beakers.",
+   "detail": "Leave the first beaker with 0 g salt (pure water). Add 3 g of table salt to the second beaker and 6 g to the third beaker, then stir each until dissolved.",
+   "captions": {
+    "add_salt_b1": "Scoop 3 g of salt into the second beaker.",
+    "add_salt_b2": "Scoop 6 g of salt into the third beaker.",
+    "stir_b1": "Stir beaker 2 to dissolve the salt.",
+    "stir_b2": "Stir beaker 3 to dissolve the salt.",
+    "dissolve_wait": "Allow salts to fully dissolve into clear solutions."
+   }
+  },
+  "weigh_initial": {
+   "title": "Record Initial Masses",
+   "short": "Weigh",
+   "action": "measure initial mass on balance",
+   "hint": "Click <b>core 0</b> to weigh the cores on the balance.",
+   "detail": "Place each potato core onto the digital balance one by one, recording the baseline mass in the data table.",
+   "captions": {
+    "m_c0_bal": "Place core 0 on the balance pan.",
+    "read_c0_i": "Read baseline mass of core 0.",
+    "rec_c0_i": "Record initial mass into the data table.",
+    "m_c1_bal": "Weigh core 1 on the balance.",
+    "read_c1_i": "Read baseline mass of core 1.",
+    "rec_c1_i": "Record initial mass into the data table.",
+    "m_c2_bal": "Weigh core 2 on the balance.",
+    "read_c2_i": "Read baseline mass of core 2.",
+    "rec_c2_i": "Record initial mass into the data table."
+   }
+  },
+  "soak_cores": {
+   "title": "Soak Cores (30 min)",
+   "short": "Soak",
+   "action": "immerse cores in salt solutions",
+   "hint": "Click <b>core 0</b> to place the cores into their beakers.",
+   "detail": "Transfer one potato core into each beaker (0 g, 3 g, and 6 g salt) and allow them to incubate for 30 minutes.",
+   "captions": {
+    "core0_in_b0": "Submerge core 0 into 0 g salt solution (pure water).",
+    "core1_in_b1": "Submerge core 1 into 3 g salt solution.",
+    "core2_in_b2": "Submerge core 2 into 6 g salt solution.",
+    "soak_time": "Incubate cores for 30 minutes to permit net osmosis."
+   }
+  },
+  "dry_cores": {
+   "title": "Blot Cores Dry",
+   "short": "Blot",
+   "action": "remove cores and blot on paper towel",
+   "hint": "Click <b>core 0</b> to remove the cores onto the towel.",
+   "detail": "Transfer the cores onto the paper towel to gently blot off excess surface liquid before measuring final mass.",
+   "captions": {
+    "blot0": "Transfer core 0 onto paper towel and blot dry.",
+    "blot1": "Blot core 1 dry.",
+    "blot2": "Blot core 2 dry."
+   }
+  },
+  "weigh_final": {
+   "title": "Record Final Masses",
+   "short": "Final Mass",
+   "action": "measure final mass on balance",
+   "hint": "Click <b>core 0</b> to weigh the incubated cores.",
+   "detail": "Weigh each blotted potato core to determine its final mass and calculate the percentage mass change.",
+   "captions": {
+    "m_c0_bal_f": "Place blotted core 0 onto the balance pan.",
+    "read_c0_f": "Read final mass of core 0.",
+    "rec_c0_f": "Record final mass for core 0.",
+    "m_c1_bal_f": "Weigh blotted core 1.",
+    "read_c1_f": "Read final mass of core 1.",
+    "rec_c1_f": "Record final mass for core 1.",
+    "m_c2_bal_f": "Weigh blotted core 2.",
+    "read_c2_f": "Read final mass of core 2.",
+    "rec_c2_f": "Record final mass for core 2.",
+    "c2_back": "Set core 2 aside."
+   }
+  }
+ },
+ "objects": {
+  "potato": {
+   "name": "Russet potato",
+   "short": "Potato",
+   "desc": "Fresh potato tuber tissue for sampling."
+  },
+  "borer": {
+   "name": "Cork borer",
+   "short": "Borer",
+   "desc": "Brass cylinder tool for cutting uniform cores."
+  },
+  "tile": {
+   "name": "Cutting tile",
+   "short": "Tile",
+   "desc": "Ceramic surface for trimming samples safely."
+  },
+  "scalpel": {
+   "name": "Scalpel",
+   "short": "Scalpel",
+   "desc": "Surgical blade for trimming cores square."
+  },
+  "ruler": {
+   "name": "Ruler",
+   "short": "Ruler",
+   "desc": "Plastic metric ruler to measure core length."
+  },
+  "core0": {
+   "name": "Potato core (0 g salt)",
+   "short": "Core 0",
+   "desc": "Potato core designated for pure water."
+  },
+  "core1": {
+   "name": "Potato core (3 g salt)",
+   "short": "Core 1",
+   "desc": "Potato core designated for 3 g salt."
+  },
+  "core2": {
+   "name": "Potato core (6 g salt)",
+   "short": "Core 2",
+   "desc": "Potato core designated for 6 g salt."
+  },
+  "b0": {
+   "name": "Beaker 1 (0 g salt)",
+   "short": "0 g salt",
+   "desc": "100 mL pure distilled water."
+  },
+  "b1": {
+   "name": "Beaker 2 (3 g salt)",
+   "short": "3 g salt",
+   "desc": "100 mL water with 3 g salt."
+  },
+  "b2": {
+   "name": "Beaker 3 (6 g salt)",
+   "short": "6 g salt",
+   "desc": "100 mL water with 6 g salt."
+  },
+  "saltjar": {
+   "name": "Salt jar",
+   "short": "NaCl",
+   "desc": "Granular sodium chloride."
+  },
+  "scoop": {
+   "name": "Lab scoop",
+   "short": "Scoop",
+   "desc": "Stainless steel scoop for transferring solids."
+  },
+  "rod": {
+   "name": "Stirring rod",
+   "short": "Glass rod",
+   "desc": "Glass rod to stir solutions."
+  },
+  "balance": {
+   "name": "Digital balance",
+   "short": "Balance",
+   "desc": "Top-loading balance accurate to 0.01 g."
+  },
+  "towel": {
+   "name": "Paper towel",
+   "short": "Towel",
+   "desc": "Absorbent towel to blot surplus water from core surfaces."
+  }
+ },
+ "table": {
+  "title": "Osmosis in Potato Tissue",
+  "salt_conc": "Salt Added",
+  "initial_mass": "Initial Mass",
+  "final_mass": "Final Mass",
+  "pct_change": "% Change"
+ },
+ "why": [
+  {
+   "lab": "Boring uniform cylinders standardizes surface area to volume ratios across all experimental conditions."
+  },
+  {
+   "lab": "Initial mass measurement accounts for natural variations in individual core weights before soaking."
+  },
+  {
+   "lab": "Water molecules diffuse down water potential gradients across selectively permeable cell membranes until dynamic equilibrium or turgor pressure is reached."
+  },
+  {
+   "lab": "Blotting removes external surface liquid so that recorded mass changes reflect solely intracellular water gain or loss."
+  }
+ ],
+ "complete": {
+  "hint": "<b>Experiment complete.</b> View the table and graph to identify tissue osmolarity.",
+  "caption": "Osmosis protocol finished: compare percent mass change across salt concentrations.",
+  "toast": "Osmosis lab complete!"
+ }
+}

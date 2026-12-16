@@ -1,0 +1,177 @@
+{
+ "title": "Effect of pH on Catalase Activity",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "Does pH change how fast <em>catalase</em> works?",
+  "body": "Enzymes depend on specific 3D conformations maintained by ionic and hydrogen bonds. In this experiment, you will test how acidic, basic, and neutral conditions affect the rate of hydrogen peroxide breakdown by catalase in yeast."
+ },
+ "phases": {
+  "setup": {
+   "title": "Preparation",
+   "desc": "Label tubes and set up initial pH conditions"
+  },
+  "reaction": {
+   "title": "Enzyme Reaction",
+   "desc": "Introduce substrate and enzyme to begin decomposition"
+  },
+  "measurement": {
+   "title": "Data Collection",
+   "desc": "Measure and record oxygen foam production"
+  }
+ },
+ "steps": {
+  "label_tubes": {
+   "title": "Label Test Tubes",
+   "short": "Label",
+   "action": "label the test tubes",
+   "hint": "Click the <b>marker</b> to label the three tubes.",
+   "detail": "Label the test tubes with Acid, Base, and Neutral.",
+   "captions": {
+    "lab1": "Label tube 1 as Acid",
+    "lab2": "Label tube 2 as Base",
+    "lab3": "Label tube 3 as Neutral"
+   }
+  },
+  "add_ph_solutions": {
+   "title": "Add pH Solutions",
+   "short": "Fill",
+   "action": "add solutions to the tubes",
+   "hint": "Click the <b>reagent bottle</b> to add 5 mL of vinegar into tube 1.",
+   "detail": "Add 5 mL of vinegar to tube 1, 5 mL of baking soda solution to tube 2, and 5 mL of distilled water to tube 3.",
+   "captions": {
+    "pour_vin": "Dispense 5 mL of vinegar into tube 1",
+    "pour_base": "Dispense 5 mL of baking soda solution into tube 2",
+    "pour_wat": "Dispense 5 mL of pure water into tube 3"
+   }
+  },
+  "add_peroxide": {
+   "title": "Add Hydrogen Peroxide",
+   "short": "Substrate",
+   "action": "pour hydrogen peroxide",
+   "hint": "Click the <b>peroxide bottle</b> to dispense substrate into each tube.",
+   "detail": "Add 5 mL of 3% hydrogen peroxide to each of the three test tubes.",
+   "captions": {
+    "pour_h2o2_1": "Pour 5 mL of 3% hydrogen peroxide into tube 1",
+    "pour_h2o2_2": "Pour 5 mL of 3% hydrogen peroxide into tube 2",
+    "pour_h2o2_3": "Pour 5 mL of 3% hydrogen peroxide into tube 3"
+   }
+  },
+  "add_yeast": {
+   "title": "Inoculate with Yeast",
+   "short": "Enzyme",
+   "action": "scoop yeast into the tubes",
+   "hint": "Click the <b>scoop</b> to add yeast to each tube.",
+   "detail": "Add one 0.8 g scoop (approx. 1/4 tsp) of dry yeast into each tube to supply catalase.",
+   "captions": {
+    "scoop_y1": "Add 0.8 g of dry yeast to tube 1",
+    "scoop_y2": "Add 0.8 g of dry yeast to tube 2",
+    "scoop_y3": "Add 0.8 g of dry yeast to tube 3"
+   }
+  },
+  "incubate_foam": {
+   "title": "Incubate Reaction",
+   "short": "Wait",
+   "action": "wait for foam to rise",
+   "hint": "Click the <b>bench timer</b> to wait 1 minute for foam development.",
+   "detail": "Allow the decomposition of hydrogen peroxide into oxygen and water to proceed for 1 minute.",
+   "captions": {
+    "wait_react": "Wait 60 seconds as oxygen foam evolves in the tubes"
+   }
+  },
+  "measure_tubes": {
+   "title": "Measure Foam Column",
+   "short": "Measure",
+   "action": "measure foam heights",
+   "hint": "Click the <b>ruler</b> to measure the foam height in each tube.",
+   "detail": "Align the ruler to the foam layer in each tube and record the height in centimetres.",
+   "captions": {
+    "align_r1": "Align ruler to tube 1 and measure foam height",
+    "align_r2": "Measure the foam column in tube 2",
+    "align_r3": "Measure the foam column in the neutral water tube"
+   }
+  }
+ },
+ "objects": {
+  "marker": {
+   "name": "Lab Marker",
+   "short": "Marker",
+   "desc": "Permanent marker for labelling glassware."
+  },
+  "bottle_vinegar": {
+   "name": "White Vinegar Bottle",
+   "short": "Vinegar",
+   "desc": "Dilute acetic acid solution (pH ~2.8)."
+  },
+  "bottle_base": {
+   "name": "Baking Soda Solution Bottle",
+   "short": "Base",
+   "desc": "Sodium bicarbonate solution (pH ~8.5)."
+  },
+  "washbottle": {
+   "name": "Water Wash Bottle",
+   "short": "Water",
+   "desc": "Distilled deionized water (pH ~7.0)."
+  },
+  "bottle_peroxide": {
+   "name": "Hydrogen Peroxide Bottle",
+   "short": "Peroxide",
+   "desc": "3% hydrogen peroxide solution (substrate)."
+  },
+  "yeast_jar": {
+   "name": "Dry Yeast Jar",
+   "short": "Yeast",
+   "desc": "Dry baker's yeast containing active catalase."
+  },
+  "scoop": {
+   "name": "Measuring Scoop",
+   "short": "Scoop",
+   "desc": "1 mL scoop delivering approx. 0.8 g yeast."
+  },
+  "ruler": {
+   "name": "30 cm Metric Ruler",
+   "short": "Ruler",
+   "desc": "Graduated metric ruler for measuring foam column heights."
+  },
+  "tube1": {
+   "name": "Tube 1 (Acid)",
+   "short": "Tube 1",
+   "desc": "Reaction tube with acidic environment."
+  },
+  "tube2": {
+   "name": "Tube 2 (Base)",
+   "short": "Tube 2",
+   "desc": "Reaction tube with basic environment."
+  },
+  "tube3": {
+   "name": "Tube 3 (Neutral)",
+   "short": "Tube 3",
+   "desc": "Reaction tube with neutral environment (control)."
+  },
+  "timer": {
+   "name": "Digital Lab Timer",
+   "short": "Timer",
+   "desc": "Digital timer to track incubation intervals."
+  }
+ },
+ "why": [
+  {
+   "lab": "Different pH solutions alter the concentration of H+ and OH- ions surrounding the enzyme."
+  },
+  {
+   "lab": "Catalase splits 2 H2O2 into 2 H2O + O2 gas. The trapped O2 forms a rising column of foam."
+  },
+  {
+   "lab": "Extreme pH alters the charge of amino acid R-groups at the active site, reducing catalysis compared to neutral pH."
+  }
+ ],
+ "complete": {
+  "hint": "<b>Experiment complete.</b> Review your table and graph to compare enzyme reaction rates across pH levels.",
+  "caption": "Catalase operates most efficiently near neutral pH 7, showing highest foam production in the water tube.",
+  "toast": "Lab complete!"
+ },
+ "table": {
+  "title": "Catalase Foam Height Across pH Conditions",
+  "treatment": "pH Condition",
+  "foam_height": "Foam Height (cm)"
+ }
+}

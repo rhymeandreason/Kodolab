@@ -1,0 +1,128 @@
+{
+ "title": "Meselson-Stahl Experiment: DNA Replication",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "How does DNA <em>replicate</em>?",
+  "body": "Test whether DNA replication follows a conservative, semiconservative, or dispersive model using isotope labelling and density-gradient centrifugation. Track DNA density across bacterial generations transferred from heavy 15N to light 14N media."
+ },
+ "props": {
+  "g0": "Gen 0",
+  "g1": "Gen 1",
+  "g2": "Gen 2"
+ },
+ "phases": {
+  "loading": {
+   "title": "Loading Centrifuge",
+   "desc": "Place density-gradient samples into the rotor."
+  },
+  "centrifugation": {
+   "title": "Isopycnic Centrifugation",
+   "desc": "Separate DNA molecules by buoyant density in CsCl."
+  },
+  "detection": {
+   "title": "Band Analysis",
+   "desc": "Visualize DNA bands under ultraviolet illumination."
+  }
+ },
+ "steps": {
+  "open_fuge": {
+   "title": "Open Centrifuge",
+   "short": "Open",
+   "action": "open the centrifuge lid",
+   "hint": "Click the <b>centrifuge</b> to open its lid.",
+   "detail": "Open the centrifuge lid to access the rotor wells.",
+   "captions": {
+    "open_fuge_act": "Open the centrifuge lid."
+   }
+  },
+  "load_tubes": {
+   "title": "Load Tubes",
+   "short": "Load",
+   "action": "load the sample tubes",
+   "hint": "Click <b>tube_gen0</b> to load the generation samples into the rotor.",
+   "detail": "Place Generation 0, 1, and 2 lysates mixed with CsCl into the rotor, then close the lid.",
+   "captions": {
+    "load_t0": "Load the Generation 0 tube into the rotor.",
+    "load_t1": "Load the Generation 1 tube into the rotor.",
+    "load_t2": "Load the Generation 2 tube into the rotor.",
+    "close_fuge_act": "Close the centrifuge lid securely."
+   }
+  },
+  "spin_samples": {
+   "title": "Equilibrium Centrifugation",
+   "short": "Spin",
+   "action": "spin the samples",
+   "hint": "Click the <b>timer</b> to run the 20-hour equilibrium spin.",
+   "detail": "Centrifuge at high speed for 20 hours to form a continuous CsCl density gradient and band the DNA molecules.",
+   "captions": {
+    "run_spin": "Spin at high speed for 20 hours to establish an equilibrium CsCl gradient."
+   }
+  },
+  "unload_tubes": {
+   "title": "Unload Centrifuge",
+   "short": "Unload",
+   "action": "retrieve the tubes",
+   "hint": "Click the <b>centrifuge</b> to open the lid and retrieve the tubes.",
+   "detail": "Open the centrifuge lid and carefully return each tube to the bench rack without disturbing the gradients.",
+   "captions": {
+    "open_fuge_post": "Open the lid after centrifugation.",
+    "unload_t0": "Carefully remove Generation 0 and place on the bench.",
+    "unload_t1": "Carefully remove Generation 1 and place on the bench.",
+    "unload_t2": "Carefully remove Generation 2 and place on the bench."
+   }
+  },
+  "examine_uv": {
+   "title": "Examine under UV",
+   "short": "Visualize",
+   "action": "illuminate with UV light",
+   "hint": "Click the <b>uv_lamp</b> to position it over the tubes.",
+   "detail": "Shine UV light across the tubes to view the nucleic acid absorption bands at heavy, hybrid, and light positions.",
+   "captions": {
+    "move_uv": "Position the UV lamp over the tubes to inspect the DNA bands."
+   }
+  }
+ },
+ "objects": {
+  "centrifuge": {
+   "name": "Centrifuge",
+   "short": "Centrifuge",
+   "desc": "Benchtop centrifuge used to separate molecules by density."
+  },
+  "uv_lamp": {
+   "name": "UV Lamp",
+   "short": "UV Lamp",
+   "desc": "Handheld ultraviolet lamp for detecting nucleic acid bands."
+  },
+  "tube_gen0": {
+   "name": "Generation 0 Tube",
+   "short": "Gen 0",
+   "desc": "Lysate from cells grown purely in 15N heavy medium."
+  },
+  "tube_gen1": {
+   "name": "Generation 1 Tube",
+   "short": "Gen 1",
+   "desc": "Lysate after 1 generation of growth in 14N light medium."
+  },
+  "tube_gen2": {
+   "name": "Generation 2 Tube",
+   "short": "Gen 2",
+   "desc": "Lysate after 2 generations of growth in 14N light medium."
+  }
+ },
+ "why": [
+  {
+   "lab": "High-speed centrifugation creates a stable cesium chloride density gradient where DNA fragments migrate until their buoyant density matches the surrounding solution."
+  },
+  {
+   "lab": "Centrifugation for 20 hours brings heavy (15N) and hybrid (15N-14N) DNA to equilibrium at distinct characteristic buoyant densities."
+  },
+  {
+   "lab": "The presence of a single intermediate band in Generation 1 and equal amounts of intermediate and light bands in Generation 2 proves semiconservative replication."
+  }
+ ],
+ "complete": {
+  "hint": "<b>Done.</b> The band patterns confirm semiconservative DNA replication.",
+  "caption": "The experiment definitively confirms Watson and Crick's semiconservative model.",
+  "toast": "Experiment complete!"
+ }
+}

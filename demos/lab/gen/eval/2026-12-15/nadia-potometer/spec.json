@@ -1,0 +1,354 @@
+{
+ "theme": "green",
+ "substances": [
+  {
+   "id": "plant-cut",
+   "name": "leafy shoot",
+   "phase": "solid",
+   "color": "#2d7f36",
+   "density": 1
+  }
+ ],
+ "rules": [
+  {
+   "id": "transpire-light",
+   "when": [
+    "water",
+    "plant-cut"
+   ],
+   "if": {
+    "light": true
+   },
+   "secs": 1200,
+   "makes": "water",
+   "shows": [
+    "warming"
+   ]
+  },
+  {
+   "id": "transpire-room",
+   "when": [
+    "water",
+    "plant-cut"
+   ],
+   "secs": 1200,
+   "makes": "water"
+  }
+ ],
+ "substitutes": [
+  {
+   "asked": "potometer (tubing with 1 mL pipette)",
+   "used": "test tube (measuring liquid height with ruler)",
+   "why": "tubing potometer is not in the catalog; test tubes measure liquid column height directly"
+  },
+  {
+   "asked": "fan, plastic bag, and lamp conditions",
+   "used": "lamp vs room control",
+   "why": "modeled using the catalog's controllable desk lamp and standard bench room conditions"
+  },
+  {
+   "asked": "desk fan",
+   "used": "desk lamp",
+   "why": "desk fan is not an available equipment prop"
+  },
+  {
+   "asked": "grid paper leaf area tracing",
+   "used": "ruler measurements of meniscus change",
+   "why": "grid paper is not available"
+  }
+ ],
+ "props": [
+  {
+   "id": "rack",
+   "prop": "rack",
+   "at": [
+    -10,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "tubeRoom",
+   "prop": "tube",
+   "seat": "rack.hole0",
+   "contents": {
+    "water": 40,
+    "plant-cut": 1
+   }
+  },
+  {
+   "id": "tubeLight",
+   "prop": "tube",
+   "seat": "rack.hole2",
+   "contents": {
+    "water": 40,
+    "plant-cut": 1
+   }
+  },
+  {
+   "id": "marker",
+   "prop": "marker",
+   "at": [
+    18,
+    0,
+    -10
+   ]
+  },
+  {
+   "id": "lamp",
+   "prop": "lamp",
+   "at": [
+    -2,
+    0,
+    15
+   ],
+   "rot": [
+    0,
+    180,
+    0
+   ]
+  },
+  {
+   "id": "timer",
+   "prop": "timer",
+   "at": [
+    22,
+    0,
+    10
+   ]
+  },
+  {
+   "id": "ruler",
+   "prop": "ruler",
+   "at": [
+    15,
+    0,
+    0
+   ]
+  }
+ ],
+ "table": {
+  "rows": [
+   "tubeRoom",
+   "tubeLight"
+  ],
+  "columns": [
+   {
+    "id": "initial",
+    "label": "Initial Height",
+    "unit": "cm"
+   },
+   {
+    "id": "final",
+    "label": "Final Height",
+    "unit": "cm"
+   },
+   {
+    "id": "drop",
+    "label": "Water Uptake",
+    "unit": "cm",
+    "from": [
+     "initial",
+     "final"
+    ],
+    "calc": "difference"
+   }
+  ]
+ },
+ "steps": [
+  {
+   "id": "labelControl",
+   "acts": [
+    {
+     "id": "markRoom",
+     "verb": "label",
+     "args": {
+      "obj": "marker",
+      "on": "tubeRoom",
+      "text": "Room"
+     }
+    }
+   ]
+  },
+  {
+   "id": "labelLight",
+   "acts": [
+    {
+     "id": "markLight",
+     "verb": "label",
+     "args": {
+      "obj": "marker",
+      "on": "tubeLight",
+      "text": "Light"
+     }
+    }
+   ]
+  },
+  {
+   "id": "measureInitRoom",
+   "acts": [
+    {
+     "id": "alignRulerRoom",
+     "verb": "align",
+     "args": {
+      "obj": "ruler",
+      "to": "tubeRoom",
+      "what": "liquid"
+     }
+    },
+    {
+     "id": "readInitRoom",
+     "verb": "read",
+     "args": {
+      "obj": "ruler"
+     }
+    },
+    {
+     "id": "recordInitRoom",
+     "verb": "record",
+     "args": {
+      "obj": "tubeRoom",
+      "column": "initial"
+     }
+    }
+   ]
+  },
+  {
+   "id": "measureInitLight",
+   "acts": [
+    {
+     "id": "alignRulerLight",
+     "verb": "align",
+     "args": {
+      "obj": "ruler",
+      "to": "tubeLight",
+      "what": "liquid"
+     }
+    },
+    {
+     "id": "readInitLight",
+     "verb": "read",
+     "args": {
+      "obj": "ruler"
+     }
+    },
+    {
+     "id": "recordInitLight",
+     "verb": "record",
+     "args": {
+      "obj": "tubeLight",
+      "column": "initial"
+     }
+    }
+   ]
+  },
+  {
+   "id": "turnOnLamp",
+   "acts": [
+    {
+     "id": "switchLamp",
+     "verb": "run",
+     "args": {
+      "obj": "lamp",
+      "on": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "transpireWait",
+   "acts": [
+    {
+     "id": "waitTranspire",
+     "verb": "lapse",
+     "args": {
+      "secs": 1200
+     }
+    }
+   ]
+  },
+  {
+   "id": "measureFinalRoom",
+   "acts": [
+    {
+     "id": "alignFinalRoom",
+     "verb": "align",
+     "args": {
+      "obj": "ruler",
+      "to": "tubeRoom",
+      "what": "liquid"
+     }
+    },
+    {
+     "id": "readFinalRoom",
+     "verb": "read",
+     "args": {
+      "obj": "ruler"
+     }
+    },
+    {
+     "id": "recordFinalRoom",
+     "verb": "record",
+     "args": {
+      "obj": "tubeRoom",
+      "column": "final"
+     }
+    }
+   ]
+  },
+  {
+   "id": "measureFinalLight",
+   "acts": [
+    {
+     "id": "alignFinalLight",
+     "verb": "align",
+     "args": {
+      "obj": "ruler",
+      "to": "tubeLight",
+      "what": "liquid"
+     }
+    },
+    {
+     "id": "readFinalLight",
+     "verb": "read",
+     "args": {
+      "obj": "ruler"
+     }
+    },
+    {
+     "id": "recordFinalLight",
+     "verb": "record",
+     "args": {
+      "obj": "tubeLight",
+      "column": "final"
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "setup",
+   "steps": [
+    "labelControl",
+    "labelLight",
+    "measureInitRoom",
+    "measureInitLight"
+   ]
+  },
+  {
+   "key": "treatment",
+   "steps": [
+    "turnOnLamp",
+    "transpireWait"
+   ]
+  },
+  {
+   "key": "analysis",
+   "steps": [
+    "measureFinalRoom",
+    "measureFinalLight"
+   ]
+  }
+ ]
+}

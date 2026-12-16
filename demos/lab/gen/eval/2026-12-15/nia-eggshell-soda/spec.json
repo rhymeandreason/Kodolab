@@ -1,0 +1,741 @@
+{
+ "theme": "rose",
+ "substances": [
+  {
+   "id": "coke",
+   "name": "Coca-Cola",
+   "phase": "liquid",
+   "color": "#2c1509",
+   "density": 1.04,
+   "pH": 2.5,
+   "tint": 0.9
+  },
+  {
+   "id": "diet-coke",
+   "name": "Diet Coke",
+   "phase": "liquid",
+   "color": "#33180c",
+   "density": 1,
+   "pH": 3.2,
+   "tint": 0.85
+  },
+  {
+   "id": "orange-juice",
+   "name": "Orange Juice",
+   "phase": "liquid",
+   "color": "#f89b1c",
+   "density": 1.05,
+   "pH": 3.5,
+   "tint": 0.95
+  },
+  {
+   "id": "vinegar",
+   "name": "White Vinegar",
+   "phase": "liquid",
+   "color": "#fbfbf8",
+   "density": 1.01,
+   "pH": 2.4,
+   "tint": 0.1
+  }
+ ],
+ "substitutes": [
+  {
+   "asked": "kitchen scale",
+   "used": "top-loading balance",
+   "why": "Digital benchtop balance reads mass directly."
+  },
+  {
+   "asked": "spoon",
+   "used": "forceps",
+   "why": "Forceps allow handling eggs safely in the lab simulation."
+  }
+ ],
+ "props": [
+  {
+   "id": "balance",
+   "prop": "balance",
+   "at": [
+    -28,
+    0,
+    -10
+   ]
+  },
+  {
+   "id": "egg1",
+   "prop": "egg",
+   "at": [
+    -20,
+    0,
+    15
+   ]
+  },
+  {
+   "id": "egg2",
+   "prop": "egg",
+   "at": [
+    -10,
+    0,
+    15
+   ]
+  },
+  {
+   "id": "egg3",
+   "prop": "egg",
+   "at": [
+    0,
+    0,
+    15
+   ]
+  },
+  {
+   "id": "egg4",
+   "prop": "egg",
+   "at": [
+    10,
+    0,
+    15
+   ]
+  },
+  {
+   "id": "egg5",
+   "prop": "egg",
+   "at": [
+    20,
+    0,
+    15
+   ]
+  },
+  {
+   "id": "cup1",
+   "prop": "cup",
+   "at": [
+    -20,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "cup2",
+   "prop": "cup",
+   "at": [
+    -10,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "cup3",
+   "prop": "cup",
+   "at": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "cup4",
+   "prop": "cup",
+   "at": [
+    10,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "cup5",
+   "prop": "cup",
+   "at": [
+    20,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "bottle_water",
+   "prop": "washbottle",
+   "at": [
+    -20,
+    0,
+    -18
+   ],
+   "contents": {
+    "water": 500
+   }
+  },
+  {
+   "id": "bottle_coke",
+   "prop": "beaker",
+   "at": [
+    -10,
+    0,
+    -18
+   ],
+   "contents": {
+    "coke": 200
+   }
+  },
+  {
+   "id": "bottle_diet",
+   "prop": "beaker",
+   "at": [
+    0,
+    0,
+    -18
+   ],
+   "contents": {
+    "diet-coke": 200
+   }
+  },
+  {
+   "id": "bottle_oj",
+   "prop": "beaker",
+   "at": [
+    10,
+    0,
+    -18
+   ],
+   "contents": {
+    "orange-juice": 200
+   }
+  },
+  {
+   "id": "bottle_vinegar",
+   "prop": "beaker",
+   "at": [
+    20,
+    0,
+    -18
+   ],
+   "contents": {
+    "vinegar": 200
+   }
+  },
+  {
+   "id": "calendar",
+   "prop": "calendarDay",
+   "at": [
+    32,
+    0,
+    -10
+   ]
+  }
+ ],
+ "table": {
+  "rows": [
+   "egg1",
+   "egg2",
+   "egg3",
+   "egg4",
+   "egg5"
+  ],
+  "columns": [
+   {
+    "id": "initial_mass",
+    "label": "@table.initial_mass",
+    "unit": "g"
+   },
+   {
+    "id": "final_mass",
+    "label": "@table.final_mass",
+    "unit": "g"
+   },
+   {
+    "id": "change",
+    "label": "@table.change",
+    "unit": "%",
+    "from": [
+     "initial_mass",
+     "final_mass"
+    ],
+    "calc": "percent"
+   }
+  ]
+ },
+ "graph": {
+  "kind": "bar",
+  "x": "initial_mass",
+  "y": "change"
+ },
+ "steps": [
+  {
+   "id": "weigh_egg1",
+   "acts": [
+    {
+     "id": "m1",
+     "verb": "move",
+     "args": {
+      "obj": "egg1",
+      "to": "balance.pan"
+     }
+    },
+    {
+     "id": "r1",
+     "verb": "read",
+     "args": {
+      "obj": "balance"
+     }
+    },
+    {
+     "id": "rec1",
+     "verb": "record",
+     "args": {
+      "obj": "egg1",
+      "column": "initial_mass"
+     }
+    },
+    {
+     "id": "m1_back",
+     "verb": "move",
+     "args": {
+      "obj": "egg1",
+      "to": "cup1.floor"
+     }
+    }
+   ]
+  },
+  {
+   "id": "weigh_egg2",
+   "acts": [
+    {
+     "id": "m2",
+     "verb": "move",
+     "args": {
+      "obj": "egg2",
+      "to": "balance.pan"
+     }
+    },
+    {
+     "id": "r2",
+     "verb": "read",
+     "args": {
+      "obj": "balance"
+     }
+    },
+    {
+     "id": "rec2",
+     "verb": "record",
+     "args": {
+      "obj": "egg2",
+      "column": "initial_mass"
+     }
+    },
+    {
+     "id": "m2_back",
+     "verb": "move",
+     "args": {
+      "obj": "egg2",
+      "to": "cup2.floor"
+     }
+    }
+   ]
+  },
+  {
+   "id": "weigh_egg3",
+   "acts": [
+    {
+     "id": "m3",
+     "verb": "move",
+     "args": {
+      "obj": "egg3",
+      "to": "balance.pan"
+     }
+    },
+    {
+     "id": "r3",
+     "verb": "read",
+     "args": {
+      "obj": "balance"
+     }
+    },
+    {
+     "id": "rec3",
+     "verb": "record",
+     "args": {
+      "obj": "egg3",
+      "column": "initial_mass"
+     }
+    },
+    {
+     "id": "m3_back",
+     "verb": "move",
+     "args": {
+      "obj": "egg3",
+      "to": "cup3.floor"
+     }
+    }
+   ]
+  },
+  {
+   "id": "weigh_egg4",
+   "acts": [
+    {
+     "id": "m4",
+     "verb": "move",
+     "args": {
+      "obj": "egg4",
+      "to": "balance.pan"
+     }
+    },
+    {
+     "id": "r4",
+     "verb": "read",
+     "args": {
+      "obj": "balance"
+     }
+    },
+    {
+     "id": "rec4",
+     "verb": "record",
+     "args": {
+      "obj": "egg4",
+      "column": "initial_mass"
+     }
+    },
+    {
+     "id": "m4_back",
+     "verb": "move",
+     "args": {
+      "obj": "egg4",
+      "to": "cup4.floor"
+     }
+    }
+   ]
+  },
+  {
+   "id": "weigh_egg5",
+   "acts": [
+    {
+     "id": "m5",
+     "verb": "move",
+     "args": {
+      "obj": "egg5",
+      "to": "balance.pan"
+     }
+    },
+    {
+     "id": "r5",
+     "verb": "read",
+     "args": {
+      "obj": "balance"
+     }
+    },
+    {
+     "id": "rec5",
+     "verb": "record",
+     "args": {
+      "obj": "egg5",
+      "column": "initial_mass"
+     }
+    },
+    {
+     "id": "m5_back",
+     "verb": "move",
+     "args": {
+      "obj": "egg5",
+      "to": "cup5.floor"
+     }
+    }
+   ]
+  },
+  {
+   "id": "pour_water",
+   "acts": [
+    {
+     "id": "p_w",
+     "verb": "pour",
+     "args": {
+      "obj": "bottle_water",
+      "into": "cup1",
+      "mL": 150
+     }
+    }
+   ]
+  },
+  {
+   "id": "pour_coke",
+   "acts": [
+    {
+     "id": "p_c",
+     "verb": "pour",
+     "args": {
+      "obj": "bottle_coke",
+      "into": "cup2",
+      "mL": 150
+     }
+    }
+   ]
+  },
+  {
+   "id": "pour_diet",
+   "acts": [
+    {
+     "id": "p_d",
+     "verb": "pour",
+     "args": {
+      "obj": "bottle_diet",
+      "into": "cup3",
+      "mL": 150
+     }
+    }
+   ]
+  },
+  {
+   "id": "pour_oj",
+   "acts": [
+    {
+     "id": "p_o",
+     "verb": "pour",
+     "args": {
+      "obj": "bottle_oj",
+      "into": "cup4",
+      "mL": 150
+     }
+    }
+   ]
+  },
+  {
+   "id": "pour_vinegar",
+   "acts": [
+    {
+     "id": "p_v",
+     "verb": "pour",
+     "args": {
+      "obj": "bottle_vinegar",
+      "into": "cup5",
+      "mL": 150
+     }
+    }
+   ]
+  },
+  {
+   "id": "wait_soak",
+   "acts": [
+    {
+     "id": "wait_days",
+     "verb": "lapse",
+     "args": {
+      "days": 3
+     }
+    }
+   ]
+  },
+  {
+   "id": "reweigh_egg1",
+   "acts": [
+    {
+     "id": "m1_post",
+     "verb": "move",
+     "args": {
+      "obj": "egg1",
+      "to": "balance.pan"
+     }
+    },
+    {
+     "id": "r1_post",
+     "verb": "read",
+     "args": {
+      "obj": "balance"
+     }
+    },
+    {
+     "id": "rec1_post",
+     "verb": "record",
+     "args": {
+      "obj": "egg1",
+      "column": "final_mass"
+     }
+    },
+    {
+     "id": "m1_finish",
+     "verb": "move",
+     "args": {
+      "obj": "egg1",
+      "to": "cup1.floor"
+     }
+    }
+   ]
+  },
+  {
+   "id": "reweigh_egg2",
+   "acts": [
+    {
+     "id": "m2_post",
+     "verb": "move",
+     "args": {
+      "obj": "egg2",
+      "to": "balance.pan"
+     }
+    },
+    {
+     "id": "r2_post",
+     "verb": "read",
+     "args": {
+      "obj": "balance"
+     }
+    },
+    {
+     "id": "rec2_post",
+     "verb": "record",
+     "args": {
+      "obj": "egg2",
+      "column": "final_mass"
+     }
+    },
+    {
+     "id": "m2_finish",
+     "verb": "move",
+     "args": {
+      "obj": "egg2",
+      "to": "cup2.floor"
+     }
+    }
+   ]
+  },
+  {
+   "id": "reweigh_egg3",
+   "acts": [
+    {
+     "id": "m3_post",
+     "verb": "move",
+     "args": {
+      "obj": "egg3",
+      "to": "balance.pan"
+     }
+    },
+    {
+     "id": "r3_post",
+     "verb": "read",
+     "args": {
+      "obj": "balance"
+     }
+    },
+    {
+     "id": "rec3_post",
+     "verb": "record",
+     "args": {
+      "obj": "egg3",
+      "column": "final_mass"
+     }
+    },
+    {
+     "id": "m3_finish",
+     "verb": "move",
+     "args": {
+      "obj": "egg3",
+      "to": "cup3.floor"
+     }
+    }
+   ]
+  },
+  {
+   "id": "reweigh_egg4",
+   "acts": [
+    {
+     "id": "m4_post",
+     "verb": "move",
+     "args": {
+      "obj": "egg4",
+      "to": "balance.pan"
+     }
+    },
+    {
+     "id": "r4_post",
+     "verb": "read",
+     "args": {
+      "obj": "balance"
+     }
+    },
+    {
+     "id": "rec4_post",
+     "verb": "record",
+     "args": {
+      "obj": "egg4",
+      "column": "final_mass"
+     }
+    },
+    {
+     "id": "m4_finish",
+     "verb": "move",
+     "args": {
+      "obj": "egg4",
+      "to": "cup4.floor"
+     }
+    }
+   ]
+  },
+  {
+   "id": "reweigh_egg5",
+   "acts": [
+    {
+     "id": "m5_post",
+     "verb": "move",
+     "args": {
+      "obj": "egg5",
+      "to": "balance.pan"
+     }
+    },
+    {
+     "id": "r5_post",
+     "verb": "read",
+     "args": {
+      "obj": "balance"
+     }
+    },
+    {
+     "id": "rec5_post",
+     "verb": "record",
+     "args": {
+      "obj": "egg5",
+      "column": "final_mass"
+     }
+    },
+    {
+     "id": "m5_finish",
+     "verb": "move",
+     "args": {
+      "obj": "egg5",
+      "to": "cup5.floor"
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "pre_weigh",
+   "steps": [
+    "weigh_egg1",
+    "weigh_egg2",
+    "weigh_egg3",
+    "weigh_egg4",
+    "weigh_egg5"
+   ]
+  },
+  {
+   "key": "submerge",
+   "steps": [
+    "pour_water",
+    "pour_coke",
+    "pour_diet",
+    "pour_oj",
+    "pour_vinegar"
+   ]
+  },
+  {
+   "key": "incubation",
+   "steps": [
+    "wait_soak"
+   ]
+  },
+  {
+   "key": "post_weigh",
+   "steps": [
+    "reweigh_egg1",
+    "reweigh_egg2",
+    "reweigh_egg3",
+    "reweigh_egg4",
+    "reweigh_egg5"
+   ]
+  }
+ ]
+}

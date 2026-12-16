@@ -1,0 +1,259 @@
+{
+ "theme": "rose",
+ "substances": [
+  {
+   "id": "yeast-boiled",
+   "name": "boiled yeast",
+   "phase": "powder",
+   "color": "#d9cbaf",
+   "density": 0.8,
+   "enzyme": {
+    "kind": "catalase",
+    "active": 0
+   }
+  }
+ ],
+ "props": [
+  {
+   "id": "rack",
+   "prop": "rack",
+   "at": [
+    -4,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "rxn_tube",
+   "prop": "tube",
+   "at": [
+    -4,
+    0,
+    0
+   ],
+   "seat": "rack.hole0"
+  },
+  {
+   "id": "boiled_tube",
+   "prop": "tube",
+   "at": [
+    -4,
+    0,
+    0
+   ],
+   "seat": "rack.hole1"
+  },
+  {
+   "id": "h2o2_bottle",
+   "prop": "peroxide",
+   "at": [
+    -18,
+    0,
+    4
+   ],
+   "contents": {
+    "peroxide": 200
+   }
+  },
+  {
+   "id": "yeast_jar",
+   "prop": "yeastjar",
+   "at": [
+    10,
+    0,
+    2
+   ]
+  },
+  {
+   "id": "boiled_yeast_jar",
+   "prop": "jar",
+   "at": [
+    18,
+    0,
+    2
+   ],
+   "contents": {
+    "yeast-boiled": 100
+   }
+  },
+  {
+   "id": "scoop",
+   "prop": "scoop",
+   "at": [
+    12,
+    0,
+    8
+   ],
+   "ry": -30
+  },
+  {
+   "id": "ruler",
+   "prop": "ruler",
+   "at": [
+    24,
+    0,
+    -8
+   ],
+   "ry": 90
+  }
+ ],
+ "steps": [
+  {
+   "id": "add_peroxide_active",
+   "acts": [
+    {
+     "id": "pour_h2o2_active",
+     "verb": "pour",
+     "args": {
+      "obj": "h2o2_bottle",
+      "into": "rxn_tube",
+      "mL": 10
+     }
+    }
+   ]
+  },
+  {
+   "id": "add_peroxide_boiled",
+   "acts": [
+    {
+     "id": "pour_h2o2_boiled",
+     "verb": "pour",
+     "args": {
+      "obj": "h2o2_bottle",
+      "into": "boiled_tube",
+      "mL": 10
+     }
+    }
+   ]
+  },
+  {
+   "id": "add_active_yeast",
+   "acts": [
+    {
+     "id": "scoop_active",
+     "verb": "scoop",
+     "args": {
+      "obj": "scoop",
+      "from": "yeast_jar",
+      "into": "rxn_tube",
+      "g": 0.5
+     }
+    }
+   ]
+  },
+  {
+   "id": "add_boiled_yeast",
+   "acts": [
+    {
+     "id": "scoop_boiled",
+     "verb": "scoop",
+     "args": {
+      "obj": "scoop",
+      "from": "boiled_yeast_jar",
+      "into": "boiled_tube",
+      "g": 0.5
+     }
+    }
+   ]
+  },
+  {
+   "id": "observe_reactions",
+   "acts": [
+    {
+     "id": "reaction_wait",
+     "verb": "lapse",
+     "args": {}
+    }
+   ]
+  },
+  {
+   "id": "measure_active_foam",
+   "acts": [
+    {
+     "id": "align_active",
+     "verb": "align",
+     "args": {
+      "obj": "ruler",
+      "to": "rxn_tube",
+      "what": "foam"
+     }
+    },
+    {
+     "id": "read_active",
+     "verb": "read",
+     "args": {
+      "obj": "ruler"
+     }
+    },
+    {
+     "id": "record_active",
+     "verb": "record",
+     "args": {
+      "obj": "rxn_tube",
+      "column": "foam"
+     }
+    }
+   ]
+  },
+  {
+   "id": "measure_boiled_foam",
+   "acts": [
+    {
+     "id": "align_boiled",
+     "verb": "align",
+     "args": {
+      "obj": "ruler",
+      "to": "boiled_tube",
+      "what": "foam"
+     }
+    },
+    {
+     "id": "read_boiled",
+     "verb": "read",
+     "args": {
+      "obj": "ruler"
+     }
+    },
+    {
+     "id": "record_boiled",
+     "verb": "record",
+     "args": {
+      "obj": "boiled_tube",
+      "column": "foam"
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "setup",
+   "steps": [
+    "add_peroxide_active",
+    "add_peroxide_boiled",
+    "add_active_yeast",
+    "add_boiled_yeast"
+   ]
+  },
+  {
+   "key": "measure",
+   "steps": [
+    "observe_reactions",
+    "measure_active_foam",
+    "measure_boiled_foam"
+   ]
+  }
+ ],
+ "table": {
+  "rows": [
+   "rxn_tube",
+   "boiled_tube"
+  ],
+  "columns": [
+   {
+    "id": "foam",
+    "unit": "cm"
+   }
+  ]
+ }
+}

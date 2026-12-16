@@ -1,0 +1,144 @@
+{
+ "title": "Antacids and Buffers",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "Does an antacid behave like a <em>true</em> buffer?",
+  "body": "Compare how water, a biological phosphate buffer, and dissolved antacid resist changes in pH when acid is added. Discover the biochemical differences between neutralizing acid and buffering."
+ },
+ "phases": {
+  "preparation": {
+   "title": "Preparation",
+   "desc": "Prepare the antacid suspension."
+  },
+  "testing": {
+   "title": "Acid Addition & pH Testing",
+   "desc": "Test baseline pH and observe resistance to acidification."
+  }
+ },
+ "steps": {
+  "prep_antacid": {
+   "title": "Prepare antacid suspension",
+   "short": "Prepare",
+   "action": "scoop crushed antacid",
+   "hint": "Click the <b>scoop</b> to add crushed antacid to the third beaker.",
+   "detail": "Scoop 1 g of crushed antacid into 25 mL of water in beaker 3 and stir to form a suspension.",
+   "captions": {
+    "scoopTums": "Transfer 1 g of crushed antacid into the water in beaker 3.",
+    "stirTums": "Stir the antacid thoroughly to create a suspension.",
+    "waitDissolve": "Allow the suspension to equilibrate."
+   }
+  },
+  "test_initial": {
+   "title": "Check initial pH",
+   "short": "Test pH",
+   "action": "dip test strips",
+   "hint": "Click the first <b>pH strip</b> to check the initial pH of the solutions.",
+   "detail": "Dip indicator strips into each beaker to determine starting pH before adding acid.",
+   "captions": {
+    "dipWater": "Dip strip into beaker 1: neutral water reads ~pH 7.",
+    "dipBuffer": "Dip strip into beaker 2: phosphate buffer reads ~pH 7.",
+    "dipAntacid": "Dip strip into beaker 3: antacid reads slightly basic ~pH 8.2."
+   }
+  },
+  "acidify_solutions": {
+   "title": "Add acid to each beaker",
+   "short": "Add acid",
+   "action": "add acid drops",
+   "hint": "Click the <b>transfer pipette</b> to add acid to all three beakers.",
+   "detail": "Add 10 drops of 0.1 M HCl to each beaker, stirring well after each addition.",
+   "captions": {
+    "dropWater": "Add 10 drops of 0.1 M HCl to beaker 1.",
+    "stirWater": "Stir beaker 1 gently.",
+    "dropBuffer": "Add 10 drops of 0.1 M HCl to the phosphate buffer in beaker 2.",
+    "stirBuffer": "Stir beaker 2 to mix the acid.",
+    "dropAntacid": "Add 10 drops of 0.1 M HCl to the antacid suspension in beaker 3.",
+    "stirAntacid": "Stir beaker 3 to mix."
+   }
+  },
+  "compare_results": {
+   "title": "Observe pH resistance",
+   "short": "Observe",
+   "action": "wait for reactions",
+   "hint": "Click the <b>lab timer</b> to let all reactions finish.",
+   "detail": "Observe the buffering and neutralizing reactions across all three beakers.",
+   "captions": {
+    "lapseReactions": "Observe the reaction: water drops drastically in pH, the buffer resists change, and the antacid neutralizes acid."
+   }
+  }
+ },
+ "objects": {
+  "scoop_tool": {
+   "name": "Scoop",
+   "short": "Scoop",
+   "desc": "Steel scoop for measuring powders."
+  },
+  "strip1": {
+   "name": "pH Strip 1",
+   "short": "Strip 1",
+   "desc": "Indicator strip for testing the pH of beaker 1."
+  },
+  "strip2": {
+   "name": "pH Strip 2",
+   "short": "Strip 2",
+   "desc": "Indicator strip for testing the pH of beaker 2."
+  },
+  "strip3": {
+   "name": "pH Strip 3",
+   "short": "Strip 3",
+   "desc": "Indicator strip for testing the pH of beaker 3."
+  },
+  "pipette_tool": {
+   "name": "Transfer Pipette",
+   "short": "Pipette",
+   "desc": "Plastic transfer pipette for dispensing drops of acid."
+  },
+  "beaker_water": {
+   "name": "Beaker 1 (Water)",
+   "short": "Water",
+   "desc": "Holds 25 mL distilled water."
+  },
+  "beaker_buffer": {
+   "name": "Beaker 2 (Phosphate Buffer)",
+   "short": "Buffer",
+   "desc": "Holds 25 mL phosphate buffer at pH 7.0."
+  },
+  "beaker_antacid": {
+   "name": "Beaker 3 (Antacid)",
+   "short": "Antacid",
+   "desc": "Holds antacid suspension."
+  },
+  "acid_beaker": {
+   "name": "Hydrochloric Acid (0.1 M)",
+   "short": "HCl",
+   "desc": "Beaker containing 0.1 M hydrochloric acid solution."
+  },
+  "tums_jar": {
+   "name": "Crushed Antacid Jar",
+   "short": "Antacid",
+   "desc": "Jar containing crushed calcium carbonate antacid powder."
+  },
+  "rod_tool": {
+   "name": "Glass Stirring Rod",
+   "short": "Stir Rod",
+   "desc": "Glass rod for mixing liquids."
+  },
+  "strips": {
+   "name": "pH Paper & Chart",
+   "short": "pH Strips",
+   "desc": "Vial of pH indicator strips with comparison chart."
+  }
+ },
+ "why": [
+  {
+   "lab": "Calcium carbonate in antacids dissolves in acid and consumes H+ ions, forming carbonic acid, water, and carbon dioxide."
+  },
+  {
+   "lab": "A buffer contains a conjugate acid-base pair that reversibly binds excess H+ ions, maintaining stable pH. Plain water has no buffering capacity, causing an immediate, drastic drop in pH upon acid addition."
+  }
+ ],
+ "complete": {
+  "hint": "<b>Investigation complete.</b> Water experiences a sharp pH drop, whereas the phosphate buffer and antacid prevent drastic acidification.",
+  "caption": "The experiment demonstrates how chemical buffers and acid-neutralizing antacids moderate pH changes.",
+  "toast": "Experiment completed successfully!"
+ }
+}

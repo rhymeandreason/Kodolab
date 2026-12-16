@@ -1,0 +1,371 @@
+{
+ "theme": "teal",
+ "props": [
+  {
+   "id": "swab1",
+   "prop": "swab",
+   "at": [
+    -25,
+    0,
+    10
+   ]
+  },
+  {
+   "id": "swab2",
+   "prop": "swab",
+   "at": [
+    -20,
+    0,
+    10
+   ]
+  },
+  {
+   "id": "swab3",
+   "prop": "swab",
+   "at": [
+    -15,
+    0,
+    10
+   ]
+  },
+  {
+   "id": "swab4",
+   "prop": "swab",
+   "at": [
+    -10,
+    0,
+    10
+   ]
+  },
+  {
+   "id": "plate_phone",
+   "prop": "agarplate",
+   "at": [
+    -20,
+    0,
+    -5
+   ]
+  },
+  {
+   "id": "plate_door",
+   "prop": "agarplate",
+   "at": [
+    -10,
+    0,
+    -5
+   ]
+  },
+  {
+   "id": "plate_unwashed",
+   "prop": "agarplate",
+   "at": [
+    0,
+    0,
+    -5
+   ]
+  },
+  {
+   "id": "plate_washed",
+   "prop": "agarplate",
+   "at": [
+    10,
+    0,
+    -5
+   ]
+  },
+  {
+   "id": "plate_ctrl",
+   "prop": "agarplate",
+   "at": [
+    20,
+    0,
+    -5
+   ]
+  },
+  {
+   "id": "waste",
+   "prop": "wastebin",
+   "at": [
+    -32,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "inc",
+   "prop": "incubator",
+   "at": [
+    32,
+    0,
+    -5
+   ],
+   "opts": {
+    "setpoint": 30,
+    "on": true
+   }
+  }
+ ],
+ "steps": [
+  {
+   "id": "swab_phone",
+   "acts": [
+    {
+     "id": "open_p",
+     "verb": "lid",
+     "args": {
+      "obj": "plate_phone",
+      "open": true
+     }
+    },
+    {
+     "id": "dip_p",
+     "verb": "dip",
+     "args": {
+      "obj": "swab1",
+      "at": "plate_phone.floor",
+      "wiggle": 1.5
+     }
+    },
+    {
+     "id": "close_p",
+     "verb": "lid",
+     "args": {
+      "obj": "plate_phone",
+      "open": false
+     }
+    },
+    {
+     "id": "disc_swab1",
+     "verb": "discard",
+     "args": {
+      "obj": "swab1",
+      "over": "waste.top",
+      "floor": "waste.floor"
+     }
+    }
+   ]
+  },
+  {
+   "id": "swab_door",
+   "acts": [
+    {
+     "id": "open_d",
+     "verb": "lid",
+     "args": {
+      "obj": "plate_door",
+      "open": true
+     }
+    },
+    {
+     "id": "dip_d",
+     "verb": "dip",
+     "args": {
+      "obj": "swab2",
+      "at": "plate_door.floor",
+      "wiggle": 1.5
+     }
+    },
+    {
+     "id": "close_d",
+     "verb": "lid",
+     "args": {
+      "obj": "plate_door",
+      "open": false
+     }
+    },
+    {
+     "id": "disc_swab2",
+     "verb": "discard",
+     "args": {
+      "obj": "swab2",
+      "over": "waste.top",
+      "floor": "waste.floor"
+     }
+    }
+   ]
+  },
+  {
+   "id": "swab_unwashed",
+   "acts": [
+    {
+     "id": "open_u",
+     "verb": "lid",
+     "args": {
+      "obj": "plate_unwashed",
+      "open": true
+     }
+    },
+    {
+     "id": "dip_u",
+     "verb": "dip",
+     "args": {
+      "obj": "swab3",
+      "at": "plate_unwashed.floor",
+      "wiggle": 1.5
+     }
+    },
+    {
+     "id": "close_u",
+     "verb": "lid",
+     "args": {
+      "obj": "plate_unwashed",
+      "open": false
+     }
+    },
+    {
+     "id": "disc_swab3",
+     "verb": "discard",
+     "args": {
+      "obj": "swab3",
+      "over": "waste.top",
+      "floor": "waste.floor"
+     }
+    }
+   ]
+  },
+  {
+   "id": "swab_washed",
+   "acts": [
+    {
+     "id": "open_w",
+     "verb": "lid",
+     "args": {
+      "obj": "plate_washed",
+      "open": true
+     }
+    },
+    {
+     "id": "dip_w",
+     "verb": "dip",
+     "args": {
+      "obj": "swab4",
+      "at": "plate_washed.floor",
+      "wiggle": 1.5
+     }
+    },
+    {
+     "id": "close_w",
+     "verb": "lid",
+     "args": {
+      "obj": "plate_washed",
+      "open": false
+     }
+    },
+    {
+     "id": "disc_swab4",
+     "verb": "discard",
+     "args": {
+      "obj": "swab4",
+      "over": "waste.top",
+      "floor": "waste.floor"
+     }
+    }
+   ]
+  },
+  {
+   "id": "load_incubator",
+   "acts": [
+    {
+     "id": "open_inc",
+     "verb": "lid",
+     "args": {
+      "obj": "inc",
+      "open": true
+     }
+    },
+    {
+     "id": "mv_p",
+     "verb": "move",
+     "args": {
+      "obj": "plate_phone",
+      "to": "inc.floor"
+     }
+    },
+    {
+     "id": "mv_d",
+     "verb": "move",
+     "args": {
+      "obj": "plate_door",
+      "to": "inc.floor"
+     }
+    },
+    {
+     "id": "mv_u",
+     "verb": "move",
+     "args": {
+      "obj": "plate_unwashed",
+      "to": "inc.floor"
+     }
+    },
+    {
+     "id": "mv_w",
+     "verb": "move",
+     "args": {
+      "obj": "plate_washed",
+      "to": "inc.floor"
+     }
+    },
+    {
+     "id": "mv_c",
+     "verb": "move",
+     "args": {
+      "obj": "plate_ctrl",
+      "to": "inc.floor"
+     }
+    },
+    {
+     "id": "close_inc",
+     "verb": "lid",
+     "args": {
+      "obj": "inc",
+      "open": false
+     }
+    }
+   ]
+  },
+  {
+   "id": "incubate",
+   "acts": [
+    {
+     "id": "run_inc",
+     "verb": "run",
+     "args": {
+      "obj": "inc",
+      "to": 30,
+      "days": 2
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "inoculate",
+   "steps": [
+    "swab_phone",
+    "swab_door",
+    "swab_unwashed",
+    "swab_washed"
+   ]
+  },
+  {
+   "key": "incubation",
+   "steps": [
+    "load_incubator",
+    "incubate"
+   ]
+  }
+ ],
+ "substitutes": [
+  {
+   "asked": "label the plates with a marker",
+   "used": "bench arrangement by condition",
+   "why": "agar plates lack tape labels"
+  },
+  {
+   "asked": "tape the plates shut",
+   "used": "close plate lids securely",
+   "why": "tape fitting is reserved for liquid containers"
+  }
+ ]
+}

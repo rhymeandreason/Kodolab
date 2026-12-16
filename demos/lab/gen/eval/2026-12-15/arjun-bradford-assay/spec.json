@@ -1,0 +1,258 @@
+{
+ "theme": "indigo",
+ "substances": [
+  {
+   "id": "bsa-stock",
+   "name": "BSA stock solution (1 mg/mL)",
+   "phase": "liquid",
+   "color": "#f8f9fa",
+   "density": 1,
+   "has": [
+    "protein"
+   ]
+  },
+  {
+   "id": "unknown-protein",
+   "name": "Unknown protein sample",
+   "phase": "liquid",
+   "color": "#f8f9fa",
+   "density": 1,
+   "has": [
+    "protein"
+   ]
+  },
+  {
+   "id": "biuret-unknown",
+   "name": "Unknown diluted sample",
+   "phase": "liquid",
+   "color": "#f8f9fa",
+   "density": 1,
+   "has": [
+    "protein"
+   ]
+  }
+ ],
+ "substitutes": [
+  {
+   "asked": "Bradford reagent (Coomassie G-250)",
+   "used": "Biuret reagent",
+   "why": "Biuret is the standard colorimetric protein quantification reagent in the library."
+  },
+  {
+   "asked": "6 cuvettes in spectrophotometer",
+   "used": "Test tubes in rack",
+   "why": "Tubes allow direct benchtop color development and qualitative/semi-quantitative comparison."
+  }
+ ],
+ "props": [
+  {
+   "id": "rack",
+   "prop": "rack",
+   "at": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "tubeBlank",
+   "prop": "tube",
+   "at": [
+    -10,
+    0,
+    0
+   ],
+   "contents": {
+    "water": 5
+   }
+  },
+  {
+   "id": "tubeStd",
+   "prop": "tube",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "contents": {
+    "bsa-stock": 5
+   }
+  },
+  {
+   "id": "tubeUnk",
+   "prop": "tube",
+   "at": [
+    10,
+    0,
+    0
+   ],
+   "contents": {
+    "unknown-protein": 5
+   }
+  },
+  {
+   "id": "reagentBottle",
+   "prop": "biuret",
+   "at": [
+    -25,
+    0,
+    5
+   ],
+   "contents": {
+    "biuret": 100
+   }
+  },
+  {
+   "id": "markerPen",
+   "prop": "marker",
+   "at": [
+    25,
+    0,
+    -10
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "id": "labelTubes",
+   "acts": [
+    {
+     "id": "lbl1",
+     "verb": "label",
+     "args": {
+      "obj": "markerPen",
+      "on": "tubeBlank",
+      "text": "Blank"
+     }
+    },
+    {
+     "id": "lbl2",
+     "verb": "label",
+     "args": {
+      "obj": "markerPen",
+      "on": "tubeStd",
+      "text": "BSA Std"
+     }
+    },
+    {
+     "id": "lbl3",
+     "verb": "label",
+     "args": {
+      "obj": "markerPen",
+      "on": "tubeUnk",
+      "text": "Unknown"
+     }
+    }
+   ]
+  },
+  {
+   "id": "addReagentBlank",
+   "acts": [
+    {
+     "id": "pourBlank",
+     "verb": "pour",
+     "args": {
+      "obj": "reagentBottle",
+      "into": "tubeBlank",
+      "mL": 5
+     }
+    }
+   ]
+  },
+  {
+   "id": "addReagentStd",
+   "acts": [
+    {
+     "id": "pourStd",
+     "verb": "pour",
+     "args": {
+      "obj": "reagentBottle",
+      "into": "tubeStd",
+      "mL": 5
+     }
+    }
+   ]
+  },
+  {
+   "id": "addReagentUnk",
+   "acts": [
+    {
+     "id": "pourUnk",
+     "verb": "pour",
+     "args": {
+      "obj": "reagentBottle",
+      "into": "tubeUnk",
+      "mL": 5
+     }
+    }
+   ]
+  },
+  {
+   "id": "mixTubes",
+   "acts": [
+    {
+     "id": "mix1",
+     "verb": "mix",
+     "args": {
+      "obj": "tubeBlank",
+      "how": "swirl",
+      "n": 3
+     }
+    },
+    {
+     "id": "mix2",
+     "verb": "mix",
+     "args": {
+      "obj": "tubeStd",
+      "how": "swirl",
+      "n": 3
+     }
+    },
+    {
+     "id": "mix3",
+     "verb": "mix",
+     "args": {
+      "obj": "tubeUnk",
+      "how": "swirl",
+      "n": 3
+     }
+    }
+   ]
+  },
+  {
+   "id": "incubate",
+   "acts": [
+    {
+     "id": "waitReaction",
+     "verb": "lapse",
+     "args": {
+      "secs": 300
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "label",
+   "steps": [
+    "labelTubes"
+   ]
+  },
+  {
+   "key": "assay",
+   "steps": [
+    "addReagentBlank",
+    "addReagentStd",
+    "addReagentUnk",
+    "mixTubes"
+   ]
+  },
+  {
+   "key": "read",
+   "steps": [
+    "incubate"
+   ]
+  }
+ ]
+}

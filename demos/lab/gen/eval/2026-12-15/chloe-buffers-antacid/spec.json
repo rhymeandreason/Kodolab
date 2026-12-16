@@ -1,0 +1,397 @@
+{
+ "theme": "teal",
+ "substances": [
+  {
+   "id": "phosphate-buffer",
+   "name": "phosphate buffer (pH 7.0)",
+   "phase": "liquid",
+   "color": "#f0f8ff",
+   "density": 1.01,
+   "pH": 7,
+   "tint": 0.05
+  },
+  {
+   "id": "tums-powder",
+   "name": "crushed antacid (calcium carbonate)",
+   "phase": "powder",
+   "color": "#ffffff",
+   "density": 1.1
+  },
+  {
+   "id": "antacid-slurry",
+   "name": "antacid slurry",
+   "phase": "liquid",
+   "color": "#f4f6f8",
+   "density": 1.02,
+   "pH": 8.2,
+   "tint": 0.25
+  },
+  {
+   "id": "water-acidified",
+   "name": "dilute hydrochloric acid",
+   "phase": "liquid",
+   "color": "#f7fbff",
+   "density": 1,
+   "pH": 2,
+   "tint": 0.05
+  },
+  {
+   "id": "buffer-acidified",
+   "name": "buffered acid mix",
+   "phase": "liquid",
+   "color": "#f0f8ff",
+   "density": 1.01,
+   "pH": 6.8,
+   "tint": 0.05
+  },
+  {
+   "id": "antacid-neutralized",
+   "name": "neutralized antacid solution",
+   "phase": "liquid",
+   "color": "#f0f4f8",
+   "density": 1.02,
+   "pH": 6.5,
+   "tint": 0.2
+  }
+ ],
+ "rules": [
+  {
+   "id": "make-slurry",
+   "when": [
+    "water",
+    "tums-powder"
+   ],
+   "secs": 15,
+   "makes": "antacid-slurry",
+   "shows": [
+    "dissolving"
+   ]
+  },
+  {
+   "id": "acidify-water",
+   "when": [
+    "water",
+    "acid-drop"
+   ],
+   "secs": 5,
+   "makes": "water-acidified",
+   "shows": [
+    "colour"
+   ]
+  },
+  {
+   "id": "buffer-resist",
+   "when": [
+    "phosphate-buffer",
+    "acid-drop"
+   ],
+   "secs": 5,
+   "makes": "buffer-acidified",
+   "shows": [
+    "colour"
+   ]
+  },
+  {
+   "id": "antacid-neutralize",
+   "when": [
+    "antacid-slurry",
+    "acid-drop"
+   ],
+   "secs": 10,
+   "makes": "antacid-neutralized",
+   "shows": [
+    "bubbles"
+   ]
+  }
+ ],
+ "substitutes": [
+  {
+   "asked": "0.1 M HCl in a dropper bottle",
+   "used": "transfer pipette and beaker of 0.1 M HCl",
+   "why": "dropperbottle cannot hold custom contents, whereas beakers hold contents and transfer pipettes dispense drops"
+  },
+  {
+   "asked": "pH meter",
+   "used": "pH strip and indicator chart",
+   "why": "phmeter has no digital readout capability, so visual pH indicator strips are used to measure pH"
+  }
+ ],
+ "props": [
+  {
+   "id": "beaker_water",
+   "prop": "beaker50",
+   "at": [
+    -20,
+    0,
+    5
+   ],
+   "contents": {
+    "water": 25
+   }
+  },
+  {
+   "id": "beaker_buffer",
+   "prop": "beaker50",
+   "at": [
+    -7,
+    0,
+    5
+   ],
+   "contents": {
+    "phosphate-buffer": 25
+   }
+  },
+  {
+   "id": "beaker_antacid",
+   "prop": "beaker50",
+   "at": [
+    6,
+    0,
+    5
+   ],
+   "contents": {
+    "water": 25
+   }
+  },
+  {
+   "id": "acid_beaker",
+   "prop": "beaker50",
+   "at": [
+    20,
+    0,
+    5
+   ],
+   "contents": {
+    "acid-drop": 30
+   }
+  },
+  {
+   "id": "tums_jar",
+   "prop": "jar",
+   "at": [
+    6,
+    0,
+    -12
+   ],
+   "contents": {
+    "tums-powder": 50
+   }
+  },
+  {
+   "id": "scoop_tool",
+   "prop": "scoop",
+   "at": [
+    14,
+    0,
+    -12
+   ]
+  },
+  {
+   "id": "pipette_tool",
+   "prop": "transferpipette",
+   "at": [
+    25,
+    0,
+    -10
+   ]
+  },
+  {
+   "id": "rod_tool",
+   "prop": "rod",
+   "at": [
+    -7,
+    0,
+    -12
+   ]
+  },
+  {
+   "id": "strips",
+   "prop": "phstrips",
+   "at": [
+    -25,
+    0,
+    -10
+   ]
+  },
+  {
+   "id": "strip1",
+   "prop": "phstrip",
+   "at": [
+    -27,
+    0,
+    12
+   ]
+  },
+  {
+   "id": "strip2",
+   "prop": "phstrip",
+   "at": [
+    -14,
+    0,
+    12
+   ]
+  },
+  {
+   "id": "strip3",
+   "prop": "phstrip",
+   "at": [
+    -1,
+    0,
+    12
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "id": "prep_antacid",
+   "acts": [
+    {
+     "id": "scoopTums",
+     "verb": "scoop",
+     "args": {
+      "obj": "scoop_tool",
+      "from": "tums_jar",
+      "into": "beaker_antacid",
+      "g": 1
+     }
+    },
+    {
+     "id": "stirTums",
+     "verb": "stir",
+     "args": {
+      "obj": "rod_tool",
+      "at": "beaker_antacid.floor",
+      "turns": 4
+     }
+    },
+    {
+     "id": "waitDissolve",
+     "verb": "lapse",
+     "args": {
+      "obj": "beaker_antacid",
+      "secs": 15
+     }
+    }
+   ]
+  },
+  {
+   "id": "test_initial",
+   "acts": [
+    {
+     "id": "dipWater",
+     "verb": "dip",
+     "args": {
+      "obj": "strip1",
+      "at": "beaker_water.floor"
+     }
+    },
+    {
+     "id": "dipBuffer",
+     "verb": "dip",
+     "args": {
+      "obj": "strip2",
+      "at": "beaker_buffer.floor"
+     }
+    },
+    {
+     "id": "dipAntacid",
+     "verb": "dip",
+     "args": {
+      "obj": "strip3",
+      "at": "beaker_antacid.floor"
+     }
+    }
+   ]
+  },
+  {
+   "id": "acidify_solutions",
+   "acts": [
+    {
+     "id": "dropWater",
+     "verb": "drops",
+     "args": {
+      "obj": "pipette_tool",
+      "from": "acid_beaker",
+      "into": "beaker_water",
+      "n": 10
+     }
+    },
+    {
+     "id": "stirWater",
+     "verb": "stir",
+     "args": {
+      "obj": "rod_tool",
+      "at": "beaker_water.floor",
+      "turns": 3
+     }
+    },
+    {
+     "id": "dropBuffer",
+     "verb": "drops",
+     "args": {
+      "obj": "pipette_tool",
+      "from": "acid_beaker",
+      "into": "beaker_buffer",
+      "n": 10
+     }
+    },
+    {
+     "id": "stirBuffer",
+     "verb": "stir",
+     "args": {
+      "obj": "rod_tool",
+      "at": "beaker_buffer.floor",
+      "turns": 3
+     }
+    },
+    {
+     "id": "dropAntacid",
+     "verb": "drops",
+     "args": {
+      "obj": "pipette_tool",
+      "from": "acid_beaker",
+      "into": "beaker_antacid",
+      "n": 10
+     }
+    },
+    {
+     "id": "stirAntacid",
+     "verb": "stir",
+     "args": {
+      "obj": "rod_tool",
+      "at": "beaker_antacid.floor",
+      "turns": 3
+     }
+    }
+   ]
+  },
+  {
+   "id": "compare_results",
+   "acts": [
+    {
+     "id": "lapseReactions",
+     "verb": "lapse",
+     "args": {
+      "secs": 10
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "preparation",
+   "steps": [
+    "prep_antacid"
+   ]
+  },
+  {
+   "key": "testing",
+   "steps": [
+    "test_initial",
+    "acidify_solutions",
+    "compare_results"
+   ]
+  }
+ ]
+}

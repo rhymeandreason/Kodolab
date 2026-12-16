@@ -1,0 +1,163 @@
+{
+ "title": "Enzyme Activity and Temperature: Yeast Catalase",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "How does temperature affect <em>catalase</em> activity?",
+  "body": "Catalase rapidly decomposes hydrogen peroxide into water and oxygen gas. By measuring the column of oxygen foam produced, compare reaction rates across different thermal environments."
+ },
+ "phases": {
+  "setup": {
+   "title": "Enzyme Setup",
+   "desc": "Dispense dry yeast into tubes"
+  },
+  "reaction": {
+   "title": "Reaction Initiation",
+   "desc": "Add peroxide and observe foaming"
+  },
+  "measure": {
+   "title": "Data Collection",
+   "desc": "Measure foam height with a ruler"
+  }
+ },
+ "steps": {
+  "addYeastIce": {
+   "title": "Add yeast to Tube 1",
+   "short": "Yeast",
+   "action": "scoop yeast into Tube 1",
+   "hint": "Click the <b>scoop</b> to add yeast to the first tube.",
+   "detail": "Scoop 1.0 g of dry active yeast into the first tube.",
+   "captions": {
+    "scoop1": "Scoop 1.0 g of yeast into Tube 1"
+   }
+  },
+  "addYeastRoom": {
+   "title": "Add yeast to Tube 2",
+   "short": "Yeast",
+   "action": "scoop yeast into Tube 2",
+   "hint": "Click the <b>scoop</b> to add yeast to the second tube.",
+   "detail": "Scoop 1.0 g of dry active yeast into the second tube.",
+   "captions": {
+    "scoop2": "Scoop 1.0 g of yeast into Tube 2"
+   }
+  },
+  "addYeastWarm": {
+   "title": "Add yeast to Tube 3",
+   "short": "Yeast",
+   "action": "scoop yeast into Tube 3",
+   "hint": "Click the <b>scoop</b> to add yeast to the third tube.",
+   "detail": "Scoop 1.0 g of dry active yeast into the third tube.",
+   "captions": {
+    "scoop3": "Scoop 1.0 g of yeast into Tube 3"
+   }
+  },
+  "addPeroxideIce": {
+   "title": "Add substrate to Tube 1",
+   "short": "Peroxide",
+   "action": "pour hydrogen peroxide into Tube 1",
+   "hint": "Click the <b>peroxide bottle</b> to add 5 mL to Tube 1.",
+   "detail": "Pour 5 mL of 3% hydrogen peroxide into Tube 1.",
+   "captions": {
+    "pour1": "Pour 5 mL of hydrogen peroxide into Tube 1"
+   }
+  },
+  "addPeroxideRoom": {
+   "title": "Add substrate to Tube 2",
+   "short": "Peroxide",
+   "action": "pour hydrogen peroxide into Tube 2",
+   "hint": "Click the <b>peroxide bottle</b> to add 5 mL to Tube 2.",
+   "detail": "Pour 5 mL of 3% hydrogen peroxide into Tube 2.",
+   "captions": {
+    "pour2": "Pour 5 mL of hydrogen peroxide into Tube 2"
+   }
+  },
+  "addPeroxideWarm": {
+   "title": "Add substrate to Tube 3",
+   "short": "Peroxide",
+   "action": "pour hydrogen peroxide into Tube 3",
+   "hint": "Click the <b>peroxide bottle</b> to add 5 mL to Tube 3.",
+   "detail": "Pour 5 mL of 3% hydrogen peroxide into Tube 3.",
+   "captions": {
+    "pour3": "Pour 5 mL of hydrogen peroxide into Tube 3"
+   }
+  },
+  "waitReaction": {
+   "title": "Allow reaction to proceed",
+   "short": "Wait",
+   "action": "wait for the catalytic foam to develop",
+   "hint": "Click anywhere on the bench or wait for the reaction to run.",
+   "detail": "Allow 3 minutes for catalase to catalyze oxygen gas generation.",
+   "captions": {
+    "waitBench": "Catalase decomposes peroxide, producing oxygen foam"
+   }
+  },
+  "measureIce": {
+   "title": "Measure Tube 1 foam",
+   "short": "Measure",
+   "action": "measure foam height in Tube 1",
+   "hint": "Click the <b>ruler</b> to measure the foam in Tube 1.",
+   "detail": "Align the metric ruler against the foam column and record the height.",
+   "captions": {
+    "alignIce": "Align the ruler to Tube 1 foam",
+    "readIce": "Read the foam column height",
+    "recIce": "Record the measurement in the data table"
+   }
+  },
+  "measureRoom": {
+   "title": "Measure Tube 2 foam",
+   "short": "Measure",
+   "action": "measure foam height in Tube 2",
+   "hint": "Click the <b>ruler</b> to measure the foam in Tube 2.",
+   "detail": "Align the metric ruler against the foam column and record the height.",
+   "captions": {
+    "alignRoom": "Align the ruler to Tube 2 foam",
+    "readRoom": "Read the foam column height",
+    "recRoom": "Record the measurement in the data table"
+   }
+  },
+  "measureWarm": {
+   "title": "Measure Tube 3 foam",
+   "short": "Measure",
+   "action": "measure foam height in Tube 3",
+   "hint": "Click the <b>ruler</b> to measure the foam in Tube 3.",
+   "detail": "Align the metric ruler against the foam column and record the height.",
+   "captions": {
+    "alignWarm": "Align the ruler to Tube 3 foam",
+    "readWarm": "Read the foam column height",
+    "recWarm": "Record the measurement in the data table"
+   }
+  }
+ },
+ "objects": {
+  "scoop": {
+   "name": "Lab Scoop",
+   "short": "Scoop",
+   "desc": "Stainless steel powder scoop"
+  },
+  "peroxideBottle": {
+   "name": "Hydrogen Peroxide Bottle",
+   "short": "H2O2",
+   "desc": "3% hydrogen peroxide substrate solution"
+  },
+  "ruler": {
+   "name": "Metric Ruler",
+   "short": "Ruler",
+   "desc": "Graduated metric ruler for height readings"
+  }
+ },
+ "why": [
+  {
+   "lab": "Active yeast contains abundant catalase enzymes that break down toxic hydrogen peroxide into water and gaseous oxygen."
+  },
+  {
+   "lab": "Enzyme reaction rate increases with thermal kinetic energy up toward the optimum temperature, producing higher columns of oxygen foam."
+  },
+  {
+   "lab": "Comparing foam height quantifies the relative catalytic rate of reaction across conditions."
+  }
+ ],
+ "complete": {
+  "hint": "<b>Done.</b> You have analyzed the temperature dependence of catalase activity.",
+  "caption": "Lab complete: enzyme activity quantified across temperatures.",
+  "toast": "Activity measurements recorded!"
+ }
+}

@@ -1,0 +1,177 @@
+{
+ "title": "Testing Macromolecules in Unknown Solutions",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "Which macromolecules do the unknown solutions <em>contain</em>?",
+  "body": "Biochemical indicators change colour in the presence of specific organic polymers and subunits. By testing unknown samples against Lugol's iodine, Biuret reagent, and Benedict's reagent, you can deduce their identity."
+ },
+ "phases": {
+  "iodineTest": {
+   "title": "Iodine Test for Starch",
+   "desc": "Testing samples A, B, and C with Lugol's iodine solution."
+  },
+  "biuretTest": {
+   "title": "Biuret Test for Protein",
+   "desc": "Testing samples with Biuret reagent for peptide bonds."
+  },
+  "benedictsTest": {
+   "title": "Benedict's Test for Reducing Sugars",
+   "desc": "Adding Benedict's reagent and heating in boiling water."
+  }
+ },
+ "steps": {
+  "addLugolA": {
+   "title": "Add Iodine to Unknown A",
+   "short": "Iodine A",
+   "action": "add 3 drops of Lugol's iodine",
+   "hint": "Click the <b>Lugol's dropper bottle</b> to add 3 drops to Tube A.",
+   "detail": "Add 3 drops of Lugol's iodine to 2 mL of unknown A.",
+   "captions": {
+    "dropA": "Drop 3 drops of Lugol's iodine into tube A."
+   }
+  },
+  "addLugolB": {
+   "title": "Add Iodine to Unknown B",
+   "short": "Iodine B",
+   "action": "add 3 drops of Lugol's iodine",
+   "hint": "Click the <b>Lugol's dropper bottle</b> to add 3 drops to Tube B.",
+   "detail": "Add 3 drops of Lugol's iodine to 2 mL of unknown B.",
+   "captions": {
+    "dropB": "Drop 3 drops of Lugol's iodine into tube B."
+   }
+  },
+  "addLugolC": {
+   "title": "Add Iodine to Unknown C",
+   "short": "Iodine C",
+   "action": "add 3 drops of Lugol's iodine",
+   "hint": "Click the <b>Lugol's dropper bottle</b> to add 3 drops to Tube C.",
+   "detail": "Add 3 drops of Lugol's iodine to 2 mL of unknown C.",
+   "captions": {
+    "dropC": "Drop 3 drops of Lugol's iodine into tube C."
+   }
+  },
+  "addBiuretA": {
+   "title": "Add Biuret to Unknown A",
+   "short": "Biuret A",
+   "action": "pour 2 mL of Biuret reagent",
+   "hint": "Click the <b>Biuret reagent</b> to pour 2 mL into Tube A.",
+   "detail": "Add 2 mL of Biuret reagent to unknown A.",
+   "captions": {
+    "pourBiuretA": "Pour 2 mL of Biuret reagent into tube A."
+   }
+  },
+  "addBiuretB": {
+   "title": "Add Biuret to Unknown B",
+   "short": "Biuret B",
+   "action": "pour 2 mL of Biuret reagent",
+   "hint": "Click the <b>Biuret reagent</b> to pour 2 mL into Tube B.",
+   "detail": "Add 2 mL of Biuret reagent to unknown B.",
+   "captions": {
+    "pourBiuretB": "Pour 2 mL of Biuret reagent into tube B."
+   }
+  },
+  "addBiuretC": {
+   "title": "Add Biuret to Unknown C",
+   "short": "Biuret C",
+   "action": "pour 2 mL of Biuret reagent",
+   "hint": "Click the <b>Biuret reagent</b> to pour 2 mL into Tube C.",
+   "detail": "Add 2 mL of Biuret reagent to unknown C.",
+   "captions": {
+    "pourBiuretC": "Pour 2 mL of Biuret reagent into tube C."
+   }
+  },
+  "addBenedictsA": {
+   "title": "Add Benedict's to Unknown A",
+   "short": "Benedict's A",
+   "action": "pour 2 mL of Benedict's reagent",
+   "hint": "Click the <b>Benedict's reagent bottle</b> to add 2 mL to Tube A.",
+   "detail": "Add 2 mL of Benedict's solution to tube A.",
+   "captions": {
+    "pourBenA": "Pour 2 mL of Benedict's reagent into tube A."
+   }
+  },
+  "addBenedictsB": {
+   "title": "Add Benedict's to Unknown B",
+   "short": "Benedict's B",
+   "action": "pour 2 mL of Benedict's reagent",
+   "hint": "Click the <b>Benedict's reagent bottle</b> to add 2 mL to Tube B.",
+   "detail": "Add 2 mL of Benedict's solution to tube B.",
+   "captions": {
+    "pourBenB": "Pour 2 mL of Benedict's reagent into tube B."
+   }
+  },
+  "addBenedictsC": {
+   "title": "Add Benedict's to Unknown C",
+   "short": "Benedict's C",
+   "action": "pour 2 mL of Benedict's reagent",
+   "hint": "Click the <b>Benedict's reagent bottle</b> to add 2 mL to Tube C.",
+   "detail": "Add 2 mL of Benedict's solution to tube C.",
+   "captions": {
+    "pourBenC": "Pour 2 mL of Benedict's reagent into tube C."
+   }
+  },
+  "moveTubesToBath": {
+   "title": "Place Tubes into Water Bath",
+   "short": "Incubate",
+   "action": "place tubes into the boiling water bath",
+   "hint": "Click <b>tube A</b> to move the Benedict's tubes into the water bath.",
+   "detail": "Transfer the tubes with Benedict's reagent to the 100 °C water bath.",
+   "captions": {
+    "moveA": "Place the tubes into the boiling water bath."
+   }
+  },
+  "heatBenedicts": {
+   "title": "Heat for 3 Minutes",
+   "short": "Wait",
+   "action": "heat the tubes for 3 minutes",
+   "hint": "Click the <b>water bath</b> to incubate for 3 minutes.",
+   "detail": "Incubate the tubes in boiling water for 3 minutes to allow copper reduction.",
+   "captions": {
+    "waitHeat": "Incubate in boiling water for 3 minutes."
+   }
+  }
+ },
+ "objects": {
+  "lugolBottle": {
+   "name": "Lugol's Iodine",
+   "short": "Lugol's",
+   "desc": "Amber solution of iodine and potassium iodide that complexes with helical starch to turn dark blue-black."
+  },
+  "biuretBottle": {
+   "name": "Biuret Reagent",
+   "short": "Biuret",
+   "desc": "Alkaline copper sulfate solution that turns violet in the presence of peptide bonds."
+  },
+  "benedictsBottle": {
+   "name": "Benedict's Reagent",
+   "short": "Benedict's",
+   "desc": "Copper(II) sulfate reagent that reduces to insoluble orange-red copper(I) oxide when heated with reducing sugars."
+  },
+  "tubeA_sugar": {
+   "name": "Tube A (Reducing Sugar Test)",
+   "short": "Tube A",
+   "desc": "Sample A mixed with Benedict's reagent."
+  },
+  "bath": {
+   "name": "Boiling Water Bath",
+   "short": "Water bath",
+   "desc": "Digital water bath maintained at 100 °C to drive the Benedict's reduction reaction."
+  }
+ },
+ "why": [
+  {
+   "lab": "Iodine slips into amylose coils to produce a dark blue-black complex in sample C (starch), while remaining amber in non-starch samples."
+  },
+  {
+   "lab": "Under alkaline conditions, Cu²⁺ ions coordinate with unbranched peptide bonds, forming a deep violet chelate specifically in sample B (egg white albumin)."
+  },
+  {
+   "lab": "Free aldehyde groups on reducing sugars (glucose in sample A) donate electrons to reduce Cu²⁺ to a brick-red Cu₂O precipitate upon heating."
+  }
+ ],
+ "complete": {
+  "hint": "<b>Tests Complete.</b> Check tube colours to identify unknown solutions A, B, and C.",
+  "caption": "All colorimetric tests complete. Tube A is a reducing sugar (glucose), Tube B is protein (egg white), and Tube C is starch.",
+  "toast": "Macromolecule identification complete!"
+ }
+}

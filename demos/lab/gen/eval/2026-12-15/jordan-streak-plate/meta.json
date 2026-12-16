@@ -1,0 +1,99 @@
+{
+ "request": "Jordan: Can I get single colonies from a mixed culture?\n\nhow do you do a streak plate? I want to isolate single colonies from a mixed culture. flame the loop, streak in 4 quadrants, flame between each one, then incubate it upside down and see if I got single colonies. I think quadrant 4 will have single ones because the bacteria get spread thinner each time",
+ "from": null,
+ "model": "gemini-3.8-flash",
+ "ms": 40746,
+ "usage": {
+  "input": 314,
+  "output": 6132,
+  "cached": 49338,
+  "written": 24669,
+  "usd": 0.0577671
+ },
+ "retried": true,
+ "first": [
+  {
+   "level": "error",
+   "where": "props[2] (tube)",
+   "msg": "contents: 'culturetube' is not a container. Containers: props marked [holds]"
+  },
+  {
+   "level": "error",
+   "where": "steps[4] (streak2).acts[1] (turnPlate1).args.turns",
+   "msg": "is a whole number"
+  },
+  {
+   "level": "error",
+   "where": "steps[6] (streak3).acts[1] (turnPlate2).args.turns",
+   "msg": "is a whole number"
+  },
+  {
+   "level": "error",
+   "where": "steps[8] (streak4).acts[1] (turnPlate3).args.turns",
+   "msg": "is a whole number"
+  },
+  {
+   "level": "error",
+   "where": "steps[10] (incubate).acts[0] (invertPlate).args.turns",
+   "msg": "is a whole number"
+  }
+ ],
+ "problems": [
+  {
+   "level": "warn",
+   "where": "spec.steps",
+   "msg": "the lab waits, but no reaction rule runs anywhere on this bench: nothing changes while it waits. Check each rule's needs against the containers' contents"
+  },
+  {
+   "level": "warn",
+   "where": "text.steps.incubate_plate.hint",
+   "msg": "mentions temperature, but no reaction on this bench depends on it: a heat source warms or cools what stands in it and a thermometer reads it, yet every rule runs as at room temperature, so do not caption a difference in what happens"
+  }
+ ],
+ "invented": {
+  "substances": [],
+  "recipes": [],
+  "rules": [],
+  "substitutes": []
+ },
+ "score": {
+  "validates": true,
+  "errors": 0,
+  "retried": true,
+  "warnings": {
+   "the lab waits, but no reaction rule runs anywhere on this bench": 1,
+   "mentions temperature, but no reaction on this bench depends on it": 1
+  },
+  "runs": {
+   "replay": true,
+   "page": {
+    "ok": true,
+    "errors": [],
+    "step": 11
+   }
+  },
+  "rules": {
+   "fired": [],
+   "library": [],
+   "declared": [],
+   "idle": []
+  },
+  "inert": [],
+  "water": [],
+  "invented": {
+   "substances": [],
+   "recipes": [],
+   "rules": [],
+   "substitutes": []
+  },
+  "verbs": {
+   "dip": 10,
+   "move": 1,
+   "lapse": 1
+  },
+  "acts": 12,
+  "usd": 0.0578,
+  "ms": 40746,
+  "model": "gemini-3.8-flash"
+ }
+}

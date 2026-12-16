@@ -1,0 +1,196 @@
+{
+ "theme": "teal",
+ "props": [
+  {
+   "id": "pond_jar",
+   "prop": "jar",
+   "at": [
+    -20,
+    0,
+    0
+   ],
+   "contents": {
+    "water": 120
+   }
+  },
+  {
+   "id": "pipette",
+   "prop": "transferpipette",
+   "at": [
+    -10,
+    0,
+    10
+   ]
+  },
+  {
+   "id": "dep_slide",
+   "prop": "depressionslide",
+   "at": [
+    -6,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "coverslip",
+   "prop": "coverslip",
+   "at": [
+    2,
+    0,
+    5
+   ]
+  },
+  {
+   "id": "forceps",
+   "prop": "forceps",
+   "at": [
+    6,
+    0,
+    10
+   ]
+  },
+  {
+   "id": "scope",
+   "prop": "microscope",
+   "at": [
+    18,
+    0,
+    -5
+   ]
+  },
+  {
+   "id": "slide_box",
+   "prop": "slidebox",
+   "at": [
+    -25,
+    0,
+    15
+   ]
+  },
+  {
+   "id": "notebook",
+   "prop": "labnotebook",
+   "at": [
+    0,
+    0,
+    22
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "id": "sample_water",
+   "acts": [
+    {
+     "id": "dip_pipette",
+     "verb": "dip",
+     "args": {
+      "obj": "pipette",
+      "at": "pond_jar.floor"
+     }
+    },
+    {
+     "id": "drop_water",
+     "verb": "dip",
+     "args": {
+      "obj": "pipette",
+      "at": "dep_slide.top"
+     }
+    }
+   ]
+  },
+  {
+   "id": "apply_coverslip",
+   "acts": [
+    {
+     "id": "pick_coverslip",
+     "verb": "move",
+     "args": {
+      "obj": "forceps",
+      "to": "coverslip.top"
+     }
+    },
+    {
+     "id": "place_coverslip",
+     "verb": "move",
+     "args": {
+      "obj": "coverslip",
+      "to": "dep_slide.top"
+     }
+    }
+   ]
+  },
+  {
+   "id": "mount_slide",
+   "acts": [
+    {
+     "id": "move_to_stage",
+     "verb": "move",
+     "args": {
+      "obj": "dep_slide",
+      "to": "scope.stage"
+     }
+    }
+   ]
+  },
+  {
+   "id": "observe_low",
+   "acts": [
+    {
+     "id": "read_scope_low",
+     "verb": "read",
+     "args": {
+      "obj": "scope"
+     }
+    }
+   ]
+  },
+  {
+   "id": "record_observations",
+   "acts": [
+    {
+     "id": "examine_ref",
+     "verb": "move",
+     "args": {
+      "obj": "slide_box",
+      "to": [
+       -15,
+       0,
+       10
+      ]
+     }
+    },
+    {
+     "id": "sketch_findings",
+     "verb": "dip",
+     "args": {
+      "obj": "pipette",
+      "at": "notebook.top"
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "prep",
+   "steps": [
+    "sample_water",
+    "apply_coverslip"
+   ]
+  },
+  {
+   "key": "microscopy",
+   "steps": [
+    "mount_slide",
+    "observe_low"
+   ]
+  },
+  {
+   "key": "analysis",
+   "steps": [
+    "record_observations"
+   ]
+  }
+ ]
+}

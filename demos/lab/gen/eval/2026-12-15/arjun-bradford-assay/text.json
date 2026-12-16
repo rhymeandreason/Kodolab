@@ -1,0 +1,136 @@
+{
+ "title": "Protein Quantification Assay",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "How much protein is in the <em>unknown</em> sample?",
+  "body": "Compare colorimetric development between standard protein solutions, a negative blank control, and an unknown specimen. Observe the formation of colored coordination complexes proportional to peptide concentration."
+ },
+ "phases": {
+  "label": {
+   "title": "Sample Preparation",
+   "desc": "Identify and label the reaction vessels."
+  },
+  "assay": {
+   "title": "Reagent Addition",
+   "desc": "Introduce colorimetric detection reagent and mix thoroughly."
+  },
+  "read": {
+   "title": "Incubation and Color Development",
+   "desc": "Allow the coordination complex to form."
+  }
+ },
+ "steps": {
+  "labelTubes": {
+   "title": "Label the tubes",
+   "short": "Label",
+   "action": "label the test tubes",
+   "hint": "Click the <b>marker</b> to label the tubes.",
+   "detail": "Label the three tubes clearly as Blank, BSA Std, and Unknown to prevent sample mix-ups.",
+   "captions": {
+    "lbl1": "Label the first tube as the Blank control.",
+    "lbl2": "Label the second tube as BSA Standard.",
+    "lbl3": "Label the third tube as the Unknown protein sample."
+   }
+  },
+  "addReagentBlank": {
+   "title": "Add reagent to the blank",
+   "short": "Blank",
+   "action": "pour detection reagent into the blank tube",
+   "hint": "Click the <b>reagent bottle</b> to add reagent to the blank.",
+   "detail": "Dispense 5 mL of detection reagent into the water blank.",
+   "captions": {
+    "pourBlank": "Add 5 mL of detection reagent into the blank tube."
+   }
+  },
+  "addReagentStd": {
+   "title": "Add reagent to BSA standard",
+   "short": "Standard",
+   "action": "pour detection reagent into the BSA standard tube",
+   "hint": "Click the <b>reagent bottle</b> to add reagent to the standard.",
+   "detail": "Dispense 5 mL of detection reagent into the known BSA standard solution.",
+   "captions": {
+    "pourStd": "Add 5 mL of detection reagent into the BSA standard tube."
+   }
+  },
+  "addReagentUnk": {
+   "title": "Add reagent to unknown sample",
+   "short": "Unknown",
+   "action": "pour detection reagent into the unknown tube",
+   "hint": "Click the <b>reagent bottle</b> to add reagent to the unknown.",
+   "detail": "Dispense 5 mL of detection reagent into the unknown sample tube.",
+   "captions": {
+    "pourUnk": "Add 5 mL of detection reagent into the unknown sample tube."
+   }
+  },
+  "mixTubes": {
+   "title": "Mix solutions",
+   "short": "Mix",
+   "action": "swirl the tubes to mix",
+   "hint": "Click the <b>blank tube</b> to begin mixing.",
+   "detail": "Gently swirl each tube to thoroughly blend the protein sample with the alkaline copper reagent.",
+   "captions": {
+    "mix1": "Gently swirl the blank tube to mix.",
+    "mix2": "Swirl the BSA standard tube.",
+    "mix3": "Swirl the unknown tube to ensure complete mixing."
+   }
+  },
+  "incubate": {
+   "title": "Incubate for color development",
+   "short": "Incubate",
+   "action": "wait for the complex to develop",
+   "hint": "Click the <b>timer</b> to wait 5 minutes.",
+   "detail": "Allow 5 minutes for the copper(II) ions to coordinate with peptide bonds and produce the characteristic violet color.",
+   "captions": {
+    "waitReaction": "Incubate for 5 minutes at room temperature to allow full color development."
+   }
+  }
+ },
+ "objects": {
+  "markerPen": {
+   "name": "Lab Marker",
+   "short": "Marker",
+   "desc": "Permanent marker for labeling test tubes."
+  },
+  "reagentBottle": {
+   "name": "Biuret Reagent",
+   "short": "Biuret",
+   "desc": "Alkaline copper solution used to quantify protein concentrations."
+  },
+  "tubeBlank": {
+   "name": "Blank Tube",
+   "short": "Blank",
+   "desc": "Negative control containing distilled water."
+  },
+  "tubeStd": {
+   "name": "BSA Standard Tube",
+   "short": "BSA Std",
+   "desc": "Known concentration protein standard."
+  },
+  "tubeUnk": {
+   "name": "Unknown Tube",
+   "short": "Unknown",
+   "desc": "Sample containing an uncharacterized concentration of protein."
+  },
+  "rack": {
+   "name": "Test Tube Rack",
+   "short": "Rack",
+   "desc": "Holds reaction tubes upright on the bench."
+  }
+ },
+ "why": [
+  {
+   "lab": "Labeling tubes ensures reproducible sample tracking and avoids reagent cross-contamination."
+  },
+  {
+   "lab": "In an alkaline environment, Cu²⁺ ions coordinate with four nitrogen atoms in peptide backbones, causing a spectroscopic shift from light blue to deep violet."
+  },
+  {
+   "lab": "The intensity of violet absorbance at 540–595 nm follows Beer-Lambert's Law: higher protein concentration yields darker violet pigmentation."
+  }
+ ],
+ "complete": {
+  "hint": "<b>Done.</b> Compare the depth of violet in the unknown tube to the blank and standard.",
+  "caption": "Color development complete: compare the unknown's violet intensity to the standard.",
+  "toast": "Assay complete!"
+ }
+}

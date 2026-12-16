@@ -1,0 +1,130 @@
+{
+ "title": "Testing Foods for Reducing Sugars",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "Which foods contain <em>reducing sugars</em>?",
+  "body": "Benedict's test identifies reducing sugars by forming a colored copper oxide precipitate when heated. Test several lunch items to determine which contain simple sugars."
+ },
+ "phases": {
+  "prepare": {
+   "title": "Sample Preparation",
+   "desc": "Dispense food samples and Benedict's reagent into labeled tubes."
+  },
+  "react": {
+   "title": "Heating & Observation",
+   "desc": "Incubate in the boiling water bath and observe color changes."
+  }
+ },
+ "steps": {
+  "add_water": {
+   "title": "Add Water Control",
+   "short": "water",
+   "action": "transfer water to the control tube",
+   "hint": "Click the <b>pipette</b> to transfer 2 mL of water to the first tube.",
+   "detail": "Use the transfer pipette to add 2 mL of water to the tube labeled Water as a negative control.",
+   "captions": {
+    "draw_w": "Transfer 2 mL of water into the control tube."
+   }
+  },
+  "add_samples": {
+   "title": "Add Food Samples",
+   "short": "samples",
+   "action": "pipette the remaining food samples",
+   "hint": "Click the <b>pipette</b> to add 2 mL of each food sample to its tube.",
+   "detail": "Transfer 2 mL each of apple juice, milk, cracker extract, and diet soda into their corresponding tubes.",
+   "captions": {
+    "draw_aj": "Pipette 2 mL of apple juice into its tube.",
+    "draw_m": "Pipette 2 mL of milk into its tube.",
+    "draw_c": "Pipette 2 mL of cracker extract into its tube.",
+    "draw_s": "Pipette 2 mL of diet soda into its tube."
+   }
+  },
+  "add_benedicts": {
+   "title": "Add Benedict's Reagent",
+   "short": "reagent",
+   "action": "pour Benedict's reagent",
+   "hint": "Click the <b>Benedict's reagent bottle</b> to add reagent to each tube.",
+   "detail": "Add 2 mL of blue Benedict's solution into each of the five test tubes.",
+   "captions": {
+    "pour_bw": "Pour 2 mL of Benedict's reagent into the water tube.",
+    "pour_baj": "Pour 2 mL into the apple juice tube.",
+    "pour_bm": "Pour 2 mL into the milk tube.",
+    "pour_bc": "Pour 2 mL into the cracker tube.",
+    "pour_bs": "Pour 2 mL into the diet soda tube."
+   }
+  },
+  "load_bath": {
+   "title": "Place Tubes in Water Bath",
+   "short": "load",
+   "action": "move tubes into the water bath",
+   "hint": "Click the <b>Water tube</b> to transfer all tubes to the water bath.",
+   "detail": "Move all five test tubes from the racks into the boiling water bath.",
+   "captions": {
+    "move_w": "Place the tubes into the hot water bath."
+   }
+  },
+  "heat_tubes": {
+   "title": "Heat for 3 Minutes",
+   "short": "heat",
+   "action": "wait for incubation",
+   "hint": "Click the <b>bench timer</b> to heat the tubes for 3 minutes.",
+   "detail": "Allow the samples to incubate in boiling water so the copper ions can react with any reducing sugars.",
+   "captions": {
+    "wait_heat": "Heating tubes at 100 °C for 3 minutes..."
+   }
+  },
+  "unload_tubes": {
+   "title": "Return Tubes to Rack",
+   "short": "observe",
+   "action": "return tubes to the rack",
+   "hint": "Click the <b>Water tube</b> to return the tubes to the rack.",
+   "detail": "Remove the tubes from the water bath back to the racks to observe color changes.",
+   "captions": {
+    "return_w": "Move tubes back to the rack and inspect final colors."
+   }
+  }
+ },
+ "objects": {
+  "pipette_tool": {
+   "name": "Transfer Pipette",
+   "desc": "Used to transfer 2 mL of each liquid sample."
+  },
+  "bottle_benedicts": {
+   "name": "Benedict's Reagent",
+   "desc": "Copper-based solution that detects reducing sugars upon heating."
+  },
+  "tube_w": {
+   "name": "Test Tube (Water)",
+   "desc": "Negative control tube."
+  },
+  "tube_aj": {
+   "name": "Test Tube (Apple Juice)",
+   "desc": "Sample tube for apple juice."
+  },
+  "tube_m": {
+   "name": "Test Tube (Milk)",
+   "desc": "Sample tube for milk."
+  },
+  "tube_c": {
+   "name": "Test Tube (Cracker)",
+   "desc": "Sample tube for crushed cracker extract."
+  },
+  "tube_s": {
+   "name": "Test Tube (Diet Soda)",
+   "desc": "Sample tube for diet soda."
+  }
+ },
+ "why": [
+  {
+   "lab": "Benedict's solution contains Cu²⁺ ions stabilized in alkaline citrate. Each food must be prepared at equal volume to ensure standard reaction conditions."
+  },
+  {
+   "lab": "Heat provides the activation energy for reducing sugars (like glucose, fructose, and lactose) to donate electrons to Cu²⁺, reducing it to red-orange Cu₂O precipitate. Starch in crackers is a non-reducing polysaccharide, and artificial sweeteners in diet soda do not possess reducing carbonyl groups."
+  }
+ ],
+ "complete": {
+  "hint": "<b>Done.</b> You have analyzed each food item for reducing sugars.",
+  "caption": "Apple juice and milk test positive for reducing sugars, while water, cracker extract, and diet soda remain negative.",
+  "toast": "Lab complete!"
+ }
+}

@@ -1,0 +1,161 @@
+{
+ "title": "Elephant Toothpaste: Peroxide Concentration and Catalase",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "How does substrate concentration drive <em>foam column</em> generation?",
+  "body": "Decompose high-strength hydrogen peroxide rapidly using baker's yeast catalase trapped in soapy water. Measure the peak foam column produced by enzymatic oxygen evolution."
+ },
+ "phases": {
+  "setup": {
+   "title": "Prepare Reaction Base",
+   "desc": "Charge the tube with peroxide, detergent, and indicator."
+  },
+  "activation": {
+   "title": "Activate Yeast",
+   "desc": "Rehydrate dry yeast in warm water to free active catalase."
+  },
+  "measurement": {
+   "title": "Catalytic Eruption",
+   "desc": "Trigger the decomposition and quantify maximum foam height."
+  }
+ },
+ "steps": {
+  "add_peroxide": {
+   "title": "Add 6% Peroxide",
+   "short": "Peroxide",
+   "action": "pour 30 mL 6% hydrogen peroxide into the tube",
+   "hint": "Click the <b>peroxide bottle</b> to dispense.",
+   "detail": "Carefully add 30 mL of 6% hydrogen peroxide into the reaction tube standing on the spill tray.",
+   "captions": {
+    "pour_h2o2": "Pour 30 mL of 6% hydrogen peroxide into the reaction tube"
+   }
+  },
+  "add_soap": {
+   "title": "Add Dish Soap",
+   "short": "Soap",
+   "action": "pour 5 mL dish soap into the tube",
+   "hint": "Click the <b>dish soap</b> to add detergent.",
+   "detail": "Add 5 mL of liquid dish soap to capture liberated oxygen gas in stable bubbles.",
+   "captions": {
+    "pour_soap": "Pour 5 mL of dish soap into the reaction tube"
+   }
+  },
+  "add_colour": {
+   "title": "Add Food Colouring",
+   "short": "Colour",
+   "action": "add 4 drops of food colouring",
+   "hint": "Click the <b>dropper bottle</b> to tint the solution.",
+   "detail": "Add 4 drops of food colouring to visualize the developing foam column clearly.",
+   "captions": {
+    "drop_tint": "Squeeze 4 drops of food colouring into the tube"
+   }
+  },
+  "add_yeast": {
+   "title": "Scoop Dry Yeast",
+   "short": "Yeast",
+   "action": "scoop 5 g of yeast into warm water",
+   "hint": "Click the <b>scoop</b> to measure yeast.",
+   "detail": "Scoop 5 g of active dry yeast into the beaker of warm water.",
+   "captions": {
+    "scoop_yeast": "Transfer 5 g of dry yeast into warm water"
+   }
+  },
+  "mix_yeast": {
+   "title": "Mix Yeast Slurry",
+   "short": "Mix",
+   "action": "stir and rehydrate yeast for 30 seconds",
+   "hint": "Click the <b>stirring rod</b> to blend the yeast slurry.",
+   "detail": "Mix thoroughly with the glass rod and let the suspension activate for 30 seconds.",
+   "captions": {
+    "stir_slurry": "Stir the yeast and warm water until uniform",
+    "rehydrate_wait": "Allow the yeast catalase to activate for 30 seconds"
+   }
+  },
+  "trigger_reaction": {
+   "title": "Trigger Reaction",
+   "short": "React",
+   "action": "pour yeast slurry into the reaction tube",
+   "hint": "Click the <b>yeast beaker</b> to start the eruption.",
+   "detail": "Quickly pour 15 mL of the active yeast suspension into the soapy peroxide mixture.",
+   "captions": {
+    "pour_slurry": "Pour 15 mL of yeast slurry into the tube to catalyze decomposition",
+    "reaction_lapse": "Rapid oxygen gas release creates a surging foam column"
+   }
+  },
+  "measure_foam": {
+   "title": "Measure Foam Height",
+   "short": "Measure",
+   "action": "align ruler and record foam height",
+   "hint": "Click the <b>ruler</b> to measure the foam.",
+   "detail": "Align the 30 cm ruler to the reaction tube and read the maximum foam height reached.",
+   "captions": {
+    "place_ruler": "Align the ruler to the tube base",
+    "read_foam": "Read the top meniscus of the foam column",
+    "record_result": "Record the foam height in the data table"
+   }
+  }
+ },
+ "objects": {
+  "peroxide_stock": {
+   "name": "6% hydrogen peroxide",
+   "short": "6% H2O2",
+   "desc": "Substrate source for catalytic decomposition."
+  },
+  "soap_bottle": {
+   "name": "dish soap",
+   "short": "soap",
+   "desc": "Liquid detergent that entraps oxygen into thick foam."
+  },
+  "colour_dropper": {
+   "name": "food colouring dropper",
+   "short": "colour",
+   "desc": "Indicator dye for visual contrast."
+  },
+  "yeast_scoop": {
+   "name": "5 mL scoop",
+   "short": "scoop",
+   "desc": "Scoop for dry baker's yeast."
+  },
+  "stir_rod": {
+   "name": "stirring rod",
+   "short": "rod",
+   "desc": "Glass rod for rehydrating yeast suspension."
+  },
+  "yeast_beaker": {
+   "name": "yeast suspension beaker",
+   "short": "yeast mix",
+   "desc": "Beaker holding warm water and rehydrated yeast."
+  },
+  "ruler": {
+   "name": "30 cm ruler",
+   "short": "ruler",
+   "desc": "Clear metric ruler to measure foam column height."
+  },
+  "rxn_tube": {
+   "name": "reaction tube",
+   "short": "tube",
+   "desc": "Heavy-duty reaction tube standing on the tray."
+  }
+ },
+ "why": [
+  {
+   "lab": "Concentrated 6% hydrogen peroxide supplies twice the substrate molecules per unit volume compared to standard 3% formulations."
+  },
+  {
+   "lab": "Rehydration awakens yeast metabolism and mobilizes intracellular catalase, an extraordinarily fast antioxidant enzyme."
+  },
+  {
+   "lab": "Catalase rapidly converts 2 H2O2 into 2 H2O and O2 gas. The exothermic reaction heats the tube while surfactant traps evolved oxygen into a massive foam pillar."
+  }
+ ],
+ "table": {
+  "title": "Peroxide Decomposition Data",
+  "peroxide_pct": "H2O2 Concentration",
+  "foam_height": "Peak Foam Height"
+ },
+ "complete": {
+  "hint": "<b>Experiment complete.</b> The 6% peroxide generated a vigorous exothermic foam column.",
+  "caption": "Elephant toothpaste trial recorded successfully.",
+  "toast": "Foam column measured"
+ }
+}

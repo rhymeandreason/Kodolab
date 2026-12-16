@@ -1,0 +1,434 @@
+{
+ "theme": "sky",
+ "substances": [
+  {
+   "id": "blue-dye",
+   "name": "blue food dye concentrate",
+   "phase": "liquid",
+   "color": "#1e40af",
+   "density": 1.05,
+   "tint": 0.95
+  },
+  {
+   "id": "blue-water",
+   "name": "blue dyed water",
+   "phase": "liquid",
+   "color": "#3b82f6",
+   "density": 1,
+   "tint": 0.8
+  }
+ ],
+ "substitutes": [
+  {
+   "asked": "3 tall cups",
+   "used": "large test tubes (tube25)",
+   "why": "allows labelling and ruler alignment for dye height measurement"
+  },
+  {
+   "asked": "3 celery stalks with leaves",
+   "used": "plant models (potatocore)",
+   "why": "models stem xylem uptake and trimming on a cutting tile"
+  },
+  {
+   "asked": "desk fan",
+   "used": "open bench airflow environment",
+   "why": "simulated transpiration rate conditions"
+  },
+  {
+   "asked": "knife",
+   "used": "scalpel and cutting tile",
+   "why": "standard laboratory tools for sectioning plant stems"
+  }
+ ],
+ "props": [
+  {
+   "id": "tube_fan",
+   "prop": "tube25",
+   "at": [
+    -15,
+    0,
+    0
+   ],
+   "contents": {
+    "water": 30
+   }
+  },
+  {
+   "id": "tube_bag",
+   "prop": "tube25",
+   "at": [
+    -5,
+    0,
+    0
+   ],
+   "contents": {
+    "water": 30
+   }
+  },
+  {
+   "id": "tube_ctrl",
+   "prop": "tube25",
+   "at": [
+    5,
+    0,
+    0
+   ],
+   "contents": {
+    "water": 30
+   }
+  },
+  {
+   "id": "dye_bottle",
+   "prop": "dropperbottle",
+   "at": [
+    16,
+    0,
+    -5
+   ],
+   "contents": {
+    "blue-dye": 25
+   }
+  },
+  {
+   "id": "marker",
+   "prop": "marker",
+   "at": [
+    25,
+    0,
+    -5
+   ]
+  },
+  {
+   "id": "tile",
+   "prop": "cuttingtile",
+   "at": [
+    -5,
+    0,
+    16
+   ]
+  },
+  {
+   "id": "scalpel",
+   "prop": "scalpel",
+   "at": [
+    12,
+    0,
+    16
+   ]
+  },
+  {
+   "id": "ruler",
+   "prop": "ruler",
+   "at": [
+    22,
+    0,
+    16
+   ]
+  },
+  {
+   "id": "stalk_fan",
+   "prop": "potatocore",
+   "at": [
+    -10,
+    0.7,
+    16
+   ]
+  },
+  {
+   "id": "stalk_bag",
+   "prop": "potatocore",
+   "at": [
+    -5,
+    0.7,
+    16
+   ]
+  },
+  {
+   "id": "stalk_ctrl",
+   "prop": "potatocore",
+   "at": [
+    0,
+    0.7,
+    16
+   ]
+  },
+  {
+   "id": "timer",
+   "prop": "timer",
+   "at": [
+    30,
+    0,
+    5
+   ]
+  }
+ ],
+ "table": {
+  "rows": [
+   "stalk_fan",
+   "stalk_bag",
+   "stalk_ctrl"
+  ],
+  "columns": [
+   {
+    "id": "condition",
+    "label": "@table.condition"
+   },
+   {
+    "id": "height",
+    "label": "@table.height",
+    "unit": "cm"
+   }
+  ]
+ },
+ "steps": [
+  {
+   "id": "labelTubes",
+   "acts": [
+    {
+     "id": "lbl1",
+     "verb": "label",
+     "args": {
+      "obj": "marker",
+      "on": "tube_fan",
+      "text": "FAN"
+     }
+    },
+    {
+     "id": "lbl2",
+     "verb": "label",
+     "args": {
+      "obj": "marker",
+      "on": "tube_bag",
+      "text": "BAG"
+     }
+    },
+    {
+     "id": "lbl3",
+     "verb": "label",
+     "args": {
+      "obj": "marker",
+      "on": "tube_ctrl",
+      "text": "CTRL"
+     }
+    }
+   ]
+  },
+  {
+   "id": "addDye",
+   "acts": [
+    {
+     "id": "drop1",
+     "verb": "drops",
+     "args": {
+      "obj": "dye_bottle",
+      "into": "tube_fan",
+      "n": 10,
+      "substance": "blue-dye"
+     }
+    },
+    {
+     "id": "drop2",
+     "verb": "drops",
+     "args": {
+      "obj": "dye_bottle",
+      "into": "tube_bag",
+      "n": 10,
+      "substance": "blue-dye"
+     }
+    },
+    {
+     "id": "drop3",
+     "verb": "drops",
+     "args": {
+      "obj": "dye_bottle",
+      "into": "tube_ctrl",
+      "n": 10,
+      "substance": "blue-dye"
+     }
+    }
+   ]
+  },
+  {
+   "id": "trimStalks",
+   "acts": [
+    {
+     "id": "cut1",
+     "verb": "cut",
+     "args": {
+      "obj": "scalpel",
+      "into": "stalk_fan",
+      "length": 4.5
+     }
+    },
+    {
+     "id": "cut2",
+     "verb": "cut",
+     "args": {
+      "obj": "scalpel",
+      "into": "stalk_bag",
+      "length": 4.5
+     }
+    },
+    {
+     "id": "cut3",
+     "verb": "cut",
+     "args": {
+      "obj": "scalpel",
+      "into": "stalk_ctrl",
+      "length": 4.5
+     }
+    }
+   ]
+  },
+  {
+   "id": "placeStalks",
+   "acts": [
+    {
+     "id": "moveFan",
+     "verb": "move",
+     "args": {
+      "obj": "stalk_fan",
+      "to": "tube_fan.floor"
+     }
+    },
+    {
+     "id": "moveBag",
+     "verb": "move",
+     "args": {
+      "obj": "stalk_bag",
+      "to": "tube_bag.floor"
+     }
+    },
+    {
+     "id": "moveCtrl",
+     "verb": "move",
+     "args": {
+      "obj": "stalk_ctrl",
+      "to": "tube_ctrl.floor"
+     }
+    }
+   ]
+  },
+  {
+   "id": "transpirationLapse",
+   "acts": [
+    {
+     "id": "waitLapse",
+     "verb": "lapse",
+     "args": {
+      "secs": 10800
+     }
+    }
+   ]
+  },
+  {
+   "id": "measureFan",
+   "acts": [
+    {
+     "id": "alignFan",
+     "verb": "align",
+     "args": {
+      "obj": "ruler",
+      "to": "stalk_fan"
+     }
+    },
+    {
+     "id": "readFan",
+     "verb": "read",
+     "args": {
+      "obj": "ruler"
+     }
+    },
+    {
+     "id": "recordFan",
+     "verb": "record",
+     "args": {
+      "obj": "stalk_fan",
+      "column": "height"
+     }
+    }
+   ]
+  },
+  {
+   "id": "measureBag",
+   "acts": [
+    {
+     "id": "alignBag",
+     "verb": "align",
+     "args": {
+      "obj": "ruler",
+      "to": "stalk_bag"
+     }
+    },
+    {
+     "id": "readBag",
+     "verb": "read",
+     "args": {
+      "obj": "ruler"
+     }
+    },
+    {
+     "id": "recordBag",
+     "verb": "record",
+     "args": {
+      "obj": "stalk_bag",
+      "column": "height"
+     }
+    }
+   ]
+  },
+  {
+   "id": "measureCtrl",
+   "acts": [
+    {
+     "id": "alignCtrl",
+     "verb": "align",
+     "args": {
+      "obj": "ruler",
+      "to": "stalk_ctrl"
+     }
+    },
+    {
+     "id": "readCtrl",
+     "verb": "read",
+     "args": {
+      "obj": "ruler"
+     }
+    },
+    {
+     "id": "recordCtrl",
+     "verb": "record",
+     "args": {
+      "obj": "stalk_ctrl",
+      "column": "height"
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "prep",
+   "steps": [
+    "labelTubes",
+    "addDye",
+    "trimStalks",
+    "placeStalks"
+   ]
+  },
+  {
+   "key": "incubation",
+   "steps": [
+    "transpirationLapse"
+   ]
+  },
+  {
+   "key": "analysis",
+   "steps": [
+    "measureFan",
+    "measureBag",
+    "measureCtrl"
+   ]
+  }
+ ]
+}

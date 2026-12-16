@@ -1,0 +1,143 @@
+{
+ "request": "Rafael: Which molecules can get through a membrane?\n\n**Hypothesis:** If I put a bag of glucose and starch in iodine water, then glucose will leave the bag and iodine will go in, but the starch will stay, because starch molecules are too big for the pores.\n\n**Materials**\n\n* 15 cm dialysis tubing\n* String\n* Solution of 15% glucose and 1% starch\n* Lugol's iodine\n* 250 mL beaker\n* Glucose test strips\n* Balance\n\n**Procedure**\n\n1. Soak the tubing, tie one end with string, add 15 mL of the glucose-starch solution and tie the other end.\n2. Rinse the bag and weigh it.\n3. Fill the beaker with 200 mL of water and add 20 drops of Lugol's iodine.\n4. Put the bag in the beaker for 30 minutes.\n5. Write down the colour of the bag and the beaker water.\n6. Dip a glucose strip in the beaker water.\n7. Weigh the bag again.\n\n**Variables**\n\n* Independent: size of molecule\n* Dependent: colour inside and outside the bag, glucose strip, bag mass\n* Constants: time, volumes\n* Control: a glucose strip dipped in plain water\n\n**Why I think this will happen:** The tubing is like a cell membrane with tiny holes. Iodine and glucose are small, starch is a huge polymer. Iodine turns starch blue-black, so the bag should turn dark. Water should go into the bag too because there's more solute inside.",
+ "from": null,
+ "model": "gemini-3.8-flash",
+ "ms": 20821,
+ "usage": {
+  "input": 338,
+  "output": 3079,
+  "cached": 24669,
+  "written": 24669,
+  "usd": 0.044486175
+ },
+ "retried": false,
+ "first": null,
+ "problems": [
+  {
+   "level": "warn",
+   "where": "steps[3] (place_in_bath).acts[0] (submergeBag)",
+   "msg": "'model_bag' (bag) is 14.9 cm long; 'beaker_bath' (beaker) is 6.9 cm across and 9.8 cm tall, so it stands out of the top: pick a larger container, or cut it shorter"
+  },
+  {
+   "level": "warn",
+   "where": "text.steps.fill_bag.hint",
+   "msg": "names <b>stock_mix</b>, a prop id: use its name in text.objects (\"Stock\")"
+  },
+  {
+   "level": "warn",
+   "where": "text.steps.weigh_initial.hint",
+   "msg": "names <b>model_bag</b>, a prop id: use its name in text.objects (\"Bag\")"
+  },
+  {
+   "level": "warn",
+   "where": "text.steps.prep_beaker.hint",
+   "msg": "names <b>iodine_dropper</b>, a prop id: use its name in text.objects (\"Iodine\")"
+  },
+  {
+   "level": "warn",
+   "where": "text.steps.place_in_bath.hint",
+   "msg": "names <b>model_bag</b>, a prop id: use its name in text.objects (\"Bag\")"
+  },
+  {
+   "level": "warn",
+   "where": "text.steps.diffuse_wait.hint",
+   "msg": "names <b>timer_clock</b>, a prop id: use its name in text.objects (\"Timer\")"
+  },
+  {
+   "level": "warn",
+   "where": "text.steps.weigh_final.hint",
+   "msg": "names <b>model_bag</b>, a prop id: use its name in text.objects (\"Bag\")"
+  },
+  {
+   "level": "warn",
+   "where": "spec.steps",
+   "msg": "the lab waits, but no reaction rule runs anywhere on this bench: nothing changes while it waits. Check each rule's needs against the containers' contents"
+  }
+ ],
+ "invented": {
+  "substances": [
+   "glucose-starch-mix"
+  ],
+  "recipes": [],
+  "rules": [],
+  "substitutes": [
+   {
+    "asked": "15 cm dialysis tubing tied with string",
+    "used": "zip-top dialysis model bag",
+    "why": "Modeled using the sealable bag container"
+   },
+   {
+    "asked": "glucose test strip dipped in beaker",
+    "used": "Benedict's test on beaker liquid sample",
+    "why": "The library tests reducing sugars via Benedict's reagent"
+   }
+  ]
+ },
+ "score": {
+  "validates": true,
+  "errors": 0,
+  "retried": false,
+  "warnings": {
+   "<id> is N cm long": 1,
+   "names <b>…</b>, a prop id": 6,
+   "the lab waits, but no reaction rule runs anywhere on this bench": 1
+  },
+  "runs": {
+   "replay": true,
+   "page": {
+    "ok": true,
+    "errors": [],
+    "step": 6
+   }
+  },
+  "rules": {
+   "fired": [],
+   "library": [],
+   "declared": [],
+   "idle": []
+  },
+  "inert": [
+   {
+    "substance": "glucose-starch-mix",
+    "declared": true,
+    "in": [
+     "stock_mix",
+     "model_bag"
+    ]
+   }
+  ],
+  "water": [],
+  "invented": {
+   "substances": [
+    "glucose-starch-mix"
+   ],
+   "recipes": [],
+   "rules": [],
+   "substitutes": [
+    {
+     "asked": "15 cm dialysis tubing tied with string",
+     "used": "zip-top dialysis model bag",
+     "why": "Modeled using the sealable bag container"
+    },
+    {
+     "asked": "glucose test strip dipped in beaker",
+     "used": "Benedict's test on beaker liquid sample",
+     "why": "The library tests reducing sugars via Benedict's reagent"
+    }
+   ]
+  },
+  "verbs": {
+   "pour": 1,
+   "play": 1,
+   "move": 4,
+   "read": 2,
+   "record": 2,
+   "drops": 1,
+   "lapse": 1
+  },
+  "acts": 12,
+  "usd": 0.0445,
+  "ms": 20821,
+  "model": "gemini-3.8-flash"
+ }
+}

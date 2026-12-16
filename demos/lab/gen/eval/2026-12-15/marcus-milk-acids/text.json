@@ -1,0 +1,258 @@
+{
+ "title": "Milk Curdling and Acid Types",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "Does acid type affect milk protein <em>coagulation</em>?",
+  "body": "Explore how different culinary acids destabilize casein micelles in warm milk. Measure and compare the resulting masses of curds."
+ },
+ "phases": {
+  "acid_addition": {
+   "title": "Acid Addition & Curdling",
+   "desc": "Mix acids into warm milk batches and incubate"
+  },
+  "filtration": {
+   "title": "Filtration",
+   "desc": "Separate insoluble curd proteins from soluble whey"
+  },
+  "measurement": {
+   "title": "Mass Measurement",
+   "desc": "Weigh the separated curd yields on the balance"
+  }
+ },
+ "steps": {
+  "add_lemon": {
+   "title": "Add lemon juice",
+   "short": "Lemon",
+   "action": "pour lemon juice into milk",
+   "hint": "Click the <b>lemon juice beaker</b> to pour it into the first milk cup.",
+   "detail": "Pour 30 mL (approx. 2 tablespoons) of lemon juice into the first cup of warm milk.",
+   "captions": {
+    "pour_l": "Gently pour 30 mL lemon juice into the warm milk."
+   }
+  },
+  "add_vinegar": {
+   "title": "Add vinegar",
+   "short": "Vinegar",
+   "action": "pour vinegar into milk",
+   "hint": "Click the <b>vinegar beaker</b> to pour it into the second milk cup.",
+   "detail": "Pour 30 mL of white vinegar into the second cup of warm milk.",
+   "captions": {
+    "pour_v": "Add 30 mL white vinegar to the second cup."
+   }
+  },
+  "add_tartar": {
+   "title": "Add cream of tartar",
+   "short": "Tartar",
+   "action": "pour tartar solution into milk",
+   "hint": "Click the <b>cream of tartar beaker</b> to pour it into the third cup.",
+   "detail": "Pour 20 mL of dissolved cream of tartar into the third milk cup.",
+   "captions": {
+    "pour_t": "Add cream of tartar solution to the third cup."
+   }
+  },
+  "stir_lemon": {
+   "title": "Stir lemon milk",
+   "short": "Stir",
+   "action": "stir milk and lemon juice",
+   "hint": "Click the <b>stirring rod</b> to mix the lemon juice into the milk.",
+   "detail": "Stir gently for several turns to disperse the citric acid throughout the milk.",
+   "captions": {
+    "stir_l": "Stir the lemon juice mixture thoroughly."
+   }
+  },
+  "stir_vinegar": {
+   "title": "Stir vinegar milk",
+   "short": "Stir",
+   "action": "stir milk and vinegar",
+   "hint": "Click the <b>stirring rod</b> to mix the vinegar into the milk.",
+   "detail": "Stir to evenly distribute the acetic acid.",
+   "captions": {
+    "stir_v": "Stir the vinegar milk mixture."
+   }
+  },
+  "stir_tartar": {
+   "title": "Stir cream of tartar milk",
+   "short": "Stir",
+   "action": "stir milk and tartar solution",
+   "hint": "Click the <b>stirring rod</b> to mix the tartar solution into the milk.",
+   "detail": "Stir to blend the tartaric acid solution into the milk.",
+   "captions": {
+    "stir_t": "Stir the cream of tartar mixture."
+   }
+  },
+  "wait_curdle": {
+   "title": "Allow milk to curdle",
+   "short": "Wait",
+   "action": "wait for curdling reaction",
+   "hint": "Click the <b>bench timer</b> to wait 10 minutes while casein aggregates.",
+   "detail": "Let the cups sit undisturbed for 10 minutes to allow curd clumps to fully precipitate.",
+   "captions": {
+    "wait_reaction": "Allow 10 minutes for casein micelles to aggregate into curd clumps."
+   }
+  },
+  "filter_lemon": {
+   "title": "Filter lemon curds",
+   "short": "Filter",
+   "action": "filter lemon curds",
+   "hint": "Click the <b>first milk cup</b> to pour its contents through the filter funnel.",
+   "detail": "Filter the curdled lemon mixture through the paper filter to separate the curds from the whey.",
+   "captions": {
+    "pour_filt_l": "Pour the mixture into the filter funnel.",
+    "wait_drain_l": "Let the liquid whey drain completely into the beaker."
+   }
+  },
+  "filter_vinegar": {
+   "title": "Filter vinegar curds",
+   "short": "Filter",
+   "action": "filter vinegar curds",
+   "hint": "Click the <b>second milk cup</b> to filter the vinegar curds.",
+   "detail": "Pour the vinegar-curdled milk through its filter funnel and let drain.",
+   "captions": {
+    "pour_filt_v": "Pour the vinegar curds into the funnel.",
+    "wait_drain_v": "Allow the whey to drain through."
+   }
+  },
+  "filter_tartar": {
+   "title": "Filter cream of tartar curds",
+   "short": "Filter",
+   "action": "filter tartar curds",
+   "hint": "Click the <b>third milk cup</b> to filter the cream of tartar curds.",
+   "detail": "Pour the tartar-curdled milk through the third filter funnel.",
+   "captions": {
+    "pour_filt_t": "Pour the mixture through the third filter.",
+    "wait_drain_t": "Allow whey drainage to complete."
+   }
+  },
+  "weigh_lemon_curds": {
+   "title": "Weigh lemon curds",
+   "short": "Weigh",
+   "action": "weigh the lemon curds",
+   "hint": "Click the <b>weigh boat</b> to place it on the balance and weigh the lemon curds.",
+   "detail": "Place the weigh boat on the scale, collect the curds from the lemon filter, and record the mass.",
+   "captions": {
+    "move_boat_l": "Place the weigh boat onto the balance pan.",
+    "transfer_curd_l": "Collect drained curds into the boat.",
+    "read_bal_l": "Read the mass of curds on the digital display.",
+    "rec_l": "Record lemon curd mass in the table."
+   }
+  },
+  "weigh_vinegar_curds": {
+   "title": "Weigh vinegar curds",
+   "short": "Weigh",
+   "action": "weigh the vinegar curds",
+   "hint": "Click the <b>second weigh boat</b> to weigh the vinegar curds.",
+   "detail": "Transfer curds formed by vinegar into the weigh boat on the balance and record.",
+   "captions": {
+    "move_boat_v": "Set the second weigh boat on the pan.",
+    "transfer_curd_v": "Transfer the vinegar-coagulated curds.",
+    "read_bal_v": "Read curd mass.",
+    "rec_v": "Record vinegar curd mass in the table."
+   }
+  },
+  "weigh_tartar_curds": {
+   "title": "Weigh tartar curds",
+   "short": "Weigh",
+   "action": "weigh the tartar curds",
+   "hint": "Click the <b>third weigh boat</b> to weigh the cream of tartar curds.",
+   "detail": "Transfer the tartar curds onto the balance and record final yield.",
+   "captions": {
+    "move_boat_t": "Place the third weigh boat onto the balance.",
+    "transfer_curd_t": "Transfer the drained curds.",
+    "read_bal_t": "Read the display mass.",
+    "rec_t": "Record cream of tartar curd mass in the table."
+   }
+  }
+ },
+ "objects": {
+  "reagent_lemon": {
+   "name": "Lemon juice beaker",
+   "short": "Lemon",
+   "desc": "Beaker containing fresh lemon juice (citric acid source)."
+  },
+  "reagent_vin": {
+   "name": "Vinegar beaker",
+   "short": "Vinegar",
+   "desc": "Beaker containing white vinegar (acetic acid source)."
+  },
+  "reagent_tar": {
+   "name": "Cream of tartar beaker",
+   "short": "Tartar",
+   "desc": "Beaker containing dissolved cream of tartar (potassium bitartrate)."
+  },
+  "cup_lemon": {
+   "name": "Warm milk cup (Lemon)",
+   "short": "Cup 1",
+   "desc": "Cup holding 250 mL warm whole milk for lemon juice treatment."
+  },
+  "cup_vin": {
+   "name": "Warm milk cup (Vinegar)",
+   "short": "Cup 2",
+   "desc": "Cup holding 250 mL warm whole milk for vinegar treatment."
+  },
+  "cup_tar": {
+   "name": "Warm milk cup (Tartar)",
+   "short": "Cup 3",
+   "desc": "Cup holding 250 mL warm whole milk for cream of tartar treatment."
+  },
+  "rod": {
+   "name": "Stirring rod",
+   "short": "Rod",
+   "desc": "Glass rod for stirring each milk mixture."
+  },
+  "funnel_lemon": {
+   "name": "Lemon filter funnel",
+   "short": "Funnel 1",
+   "desc": "Funnel with filter paper for separating lemon curds."
+  },
+  "funnel_vin": {
+   "name": "Vinegar filter funnel",
+   "short": "Funnel 2",
+   "desc": "Funnel with filter paper for separating vinegar curds."
+  },
+  "funnel_tar": {
+   "name": "Tartar filter funnel",
+   "short": "Funnel 3",
+   "desc": "Funnel with filter paper for separating cream of tartar curds."
+  },
+  "boat_l": {
+   "name": "Weigh boat (Lemon)",
+   "short": "Boat 1",
+   "desc": "Weigh boat for collecting and weighing lemon curds."
+  },
+  "boat_v": {
+   "name": "Weigh boat (Vinegar)",
+   "short": "Boat 2",
+   "desc": "Weigh boat for collecting and weighing vinegar curds."
+  },
+  "boat_t": {
+   "name": "Weigh boat (Tartar)",
+   "short": "Boat 3",
+   "desc": "Weigh boat for collecting and weighing tartar curds."
+  },
+  "balance": {
+   "name": "Top-loading balance",
+   "short": "Balance",
+   "desc": "Digital balance for measuring curd mass in grams."
+  }
+ },
+ "why": [
+  {
+   "lab": "Milk contains kappa-casein proteins that possess negative surface charges, preventing aggregation via electrostatic repulsion. Adding an acid introduces H⁺ ions that neutralize these negative charges toward casein's isoelectric point (pH ~4.6), causing hydrophobic interactions to precipitate the proteins into visible curds."
+  },
+  {
+   "lab": "Filtration captures the precipitated casein curds on the filter matrix while allowing the soluble liquid whey—composed of water, lactose, and soluble whey proteins like lactalbumin—to pass through."
+  },
+  {
+   "lab": "Different acids have distinct acid dissociation constants (pKa) and buffer capacities, altering the final pH drop and the efficiency with which casein micelles coalesce, yielding distinct masses of firm curd solids."
+  }
+ ],
+ "table": {
+  "acid": "Acid Treatment",
+  "curd_mass": "Curd Mass (g)"
+ },
+ "complete": {
+  "hint": "<b>Done.</b> You have tested three acids and compared their curd yields.",
+  "caption": "Filtration and weighing complete. Compare the final curd masses across acids.",
+  "toast": "Curd masses recorded successfully!"
+ }
+}

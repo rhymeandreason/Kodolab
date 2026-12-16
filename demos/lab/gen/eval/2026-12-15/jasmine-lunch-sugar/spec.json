@@ -1,0 +1,421 @@
+{
+ "theme": "sky",
+ "substances": [
+  {
+   "id": "apple-juice",
+   "name": "apple juice",
+   "phase": "liquid",
+   "color": "#eedb76",
+   "density": 1.04,
+   "has": [
+    "reducing-sugar"
+   ],
+   "tint": 0.5
+  },
+  {
+   "id": "diet-coke",
+   "name": "diet soda",
+   "phase": "liquid",
+   "color": "#2a1508",
+   "density": 1,
+   "tint": 0.7
+  },
+  {
+   "id": "cracker-extract",
+   "name": "crushed cracker in water",
+   "phase": "liquid",
+   "color": "#f5eed7",
+   "density": 1.01,
+   "has": [
+    "starch"
+   ],
+   "tint": 0.3
+  }
+ ],
+ "props": [
+  {
+   "id": "bath",
+   "prop": "waterbath",
+   "at": [
+    -28,
+    0,
+    -5
+   ],
+   "opts": {
+    "setpoint": 100,
+    "on": true
+   }
+  },
+  {
+   "id": "rack1",
+   "prop": "rack",
+   "at": [
+    -5,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "rack2",
+   "prop": "rack",
+   "at": [
+    12,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "tube_w",
+   "prop": "tube",
+   "seat": "rack1.hole0",
+   "opts": {
+    "label": "Water"
+   }
+  },
+  {
+   "id": "tube_aj",
+   "prop": "tube",
+   "seat": "rack1.hole1",
+   "opts": {
+    "label": "Apple Juice"
+   }
+  },
+  {
+   "id": "tube_m",
+   "prop": "tube",
+   "seat": "rack1.hole2",
+   "opts": {
+    "label": "Milk"
+   }
+  },
+  {
+   "id": "tube_c",
+   "prop": "tube",
+   "seat": "rack2.hole0",
+   "opts": {
+    "label": "Cracker"
+   }
+  },
+  {
+   "id": "tube_s",
+   "prop": "tube",
+   "seat": "rack2.hole1",
+   "opts": {
+    "label": "Diet Soda"
+   }
+  },
+  {
+   "id": "cup_w",
+   "prop": "cup",
+   "at": [
+    25,
+    0,
+    -10
+   ],
+   "contents": {
+    "water": 50
+   }
+  },
+  {
+   "id": "cup_aj",
+   "prop": "cup",
+   "at": [
+    32,
+    0,
+    -10
+   ],
+   "contents": {
+    "apple-juice": 50
+   }
+  },
+  {
+   "id": "cup_m",
+   "prop": "cup",
+   "at": [
+    25,
+    0,
+    0
+   ],
+   "contents": {
+    "milk": 50
+   }
+  },
+  {
+   "id": "cup_c",
+   "prop": "cup",
+   "at": [
+    32,
+    0,
+    0
+   ],
+   "contents": {
+    "cracker-extract": 50
+   }
+  },
+  {
+   "id": "cup_s",
+   "prop": "cup",
+   "at": [
+    25,
+    0,
+    10
+   ],
+   "contents": {
+    "diet-coke": 50
+   }
+  },
+  {
+   "id": "pipette_tool",
+   "prop": "pipette",
+   "at": [
+    32,
+    0,
+    10
+   ]
+  },
+  {
+   "id": "bottle_benedicts",
+   "prop": "benedicts",
+   "at": [
+    3,
+    0,
+    -12
+   ],
+   "contents": {
+    "benedicts": 100
+   }
+  }
+ ],
+ "steps": [
+  {
+   "id": "add_water",
+   "acts": [
+    {
+     "id": "draw_w",
+     "verb": "drops",
+     "args": {
+      "obj": "pipette_tool",
+      "from": "cup_w",
+      "into": "tube_w",
+      "mL": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "add_samples",
+   "acts": [
+    {
+     "id": "draw_aj",
+     "verb": "drops",
+     "args": {
+      "obj": "pipette_tool",
+      "from": "cup_aj",
+      "into": "tube_aj",
+      "mL": 2
+     }
+    },
+    {
+     "id": "draw_m",
+     "verb": "drops",
+     "args": {
+      "obj": "pipette_tool",
+      "from": "cup_m",
+      "into": "tube_m",
+      "mL": 2
+     }
+    },
+    {
+     "id": "draw_c",
+     "verb": "drops",
+     "args": {
+      "obj": "pipette_tool",
+      "from": "cup_c",
+      "into": "tube_c",
+      "mL": 2
+     }
+    },
+    {
+     "id": "draw_s",
+     "verb": "drops",
+     "args": {
+      "obj": "pipette_tool",
+      "from": "cup_s",
+      "into": "tube_s",
+      "mL": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "add_benedicts",
+   "acts": [
+    {
+     "id": "pour_bw",
+     "verb": "pour",
+     "args": {
+      "obj": "bottle_benedicts",
+      "into": "tube_w",
+      "mL": 2
+     }
+    },
+    {
+     "id": "pour_baj",
+     "verb": "pour",
+     "args": {
+      "obj": "bottle_benedicts",
+      "into": "tube_aj",
+      "mL": 2
+     }
+    },
+    {
+     "id": "pour_bm",
+     "verb": "pour",
+     "args": {
+      "obj": "bottle_benedicts",
+      "into": "tube_m",
+      "mL": 2
+     }
+    },
+    {
+     "id": "pour_bc",
+     "verb": "pour",
+     "args": {
+      "obj": "bottle_benedicts",
+      "into": "tube_c",
+      "mL": 2
+     }
+    },
+    {
+     "id": "pour_bs",
+     "verb": "pour",
+     "args": {
+      "obj": "bottle_benedicts",
+      "into": "tube_s",
+      "mL": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "load_bath",
+   "acts": [
+    {
+     "id": "move_w",
+     "verb": "move",
+     "args": {
+      "obj": "tube_w",
+      "to": "bath.floor"
+     }
+    },
+    {
+     "id": "move_aj",
+     "verb": "move",
+     "args": {
+      "obj": "tube_aj",
+      "to": "bath.floor"
+     }
+    },
+    {
+     "id": "move_m",
+     "verb": "move",
+     "args": {
+      "obj": "tube_m",
+      "to": "bath.floor"
+     }
+    },
+    {
+     "id": "move_c",
+     "verb": "move",
+     "args": {
+      "obj": "tube_c",
+      "to": "bath.floor"
+     }
+    },
+    {
+     "id": "move_s",
+     "verb": "move",
+     "args": {
+      "obj": "tube_s",
+      "to": "bath.floor"
+     }
+    }
+   ]
+  },
+  {
+   "id": "heat_tubes",
+   "acts": [
+    {
+     "id": "wait_heat",
+     "verb": "lapse",
+     "args": {
+      "secs": 180
+     }
+    }
+   ]
+  },
+  {
+   "id": "unload_tubes",
+   "acts": [
+    {
+     "id": "return_w",
+     "verb": "move",
+     "args": {
+      "obj": "tube_w",
+      "to": "rack1.hole0"
+     }
+    },
+    {
+     "id": "return_aj",
+     "verb": "move",
+     "args": {
+      "obj": "tube_aj",
+      "to": "rack1.hole1"
+     }
+    },
+    {
+     "id": "return_m",
+     "verb": "move",
+     "args": {
+      "obj": "tube_m",
+      "to": "rack1.hole2"
+     }
+    },
+    {
+     "id": "return_c",
+     "verb": "move",
+     "args": {
+      "obj": "tube_c",
+      "to": "rack2.hole0"
+     }
+    },
+    {
+     "id": "return_s",
+     "verb": "move",
+     "args": {
+      "obj": "tube_s",
+      "to": "rack2.hole1"
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "prepare",
+   "steps": [
+    "add_water",
+    "add_samples",
+    "add_benedicts"
+   ]
+  },
+  {
+   "key": "react",
+   "steps": [
+    "load_bath",
+    "heat_tubes",
+    "unload_tubes"
+   ]
+  }
+ ]
+}

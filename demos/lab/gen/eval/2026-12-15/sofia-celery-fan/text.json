@@ -1,0 +1,167 @@
+{
+ "title": "Celery Transpiration and Airflow",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "Does airflow increase <em>transpiration</em> pull?",
+  "body": "Investigate how atmospheric conditions alter the rate at which plants draw water up through vascular xylem tissues. Compare stems exposed to circulating air, high humidity, and ambient still air."
+ },
+ "phases": {
+  "prep": {
+   "title": "Setup",
+   "desc": "Prepare dyed solutions and fresh stem cuts."
+  },
+  "incubation": {
+   "title": "Transpiration Period",
+   "desc": "Allow transpiration pull to drive capillary flow over three hours."
+  },
+  "analysis": {
+   "title": "Measurement",
+   "desc": "Measure the dye transport distance along each stalk."
+  }
+ },
+ "steps": {
+  "labelTubes": {
+   "title": "Label Treatment Tubes",
+   "short": "label",
+   "action": "label the tubes",
+   "hint": "Click the <b>marker</b> to label the three tubes.",
+   "detail": "Label the tubes FAN, BAG, and CTRL using the marker.",
+   "captions": {
+    "lbl1": "Label the tubes clearly for each experimental treatment."
+   }
+  },
+  "addDye": {
+   "title": "Add Blue Indicator Dye",
+   "short": "dye",
+   "action": "add blue dye",
+   "hint": "Click the <b>dye bottle</b> to dispense drops into each tube.",
+   "detail": "Dispense 10 drops of concentrated blue indicator into each water column.",
+   "captions": {
+    "drop1": "Add 10 drops of blue dye to each tube to visualize xylem flow."
+   }
+  },
+  "trimStalks": {
+   "title": "Trim Stem Bases",
+   "short": "trim",
+   "action": "trim the stems",
+   "hint": "Click the <b>scalpel</b> to cut fresh ends on the stems.",
+   "detail": "Trim each stalk squarely to expose clear, unclogged vascular bundles.",
+   "captions": {
+    "cut1": "Make fresh cuts to remove air embolisms and open the xylem vessels."
+   }
+  },
+  "placeStalks": {
+   "title": "Immerse Stalks in Solutions",
+   "short": "immerse",
+   "action": "place stems into tubes",
+   "hint": "Click the <b>first stalk</b> to place stems into their designated tubes.",
+   "detail": "Place one freshly trimmed stalk into each prepared tube.",
+   "captions": {
+    "moveFan": "Submerge the cut ends directly into the dye solutions."
+   }
+  },
+  "transpirationLapse": {
+   "title": "Transpiration Wait",
+   "short": "wait",
+   "action": "start the three-hour timer",
+   "hint": "Click the <b>timer</b> to elapse the 3-hour transpiration period.",
+   "detail": "Allow water loss from the foliage to pull dyed solution through the vascular traces over 3 hours.",
+   "captions": {
+    "waitLapse": "Let the stalks transpire for 3 hours under their assigned airflow conditions."
+   }
+  },
+  "measureFan": {
+   "title": "Measure Fan-Exposed Stalk",
+   "short": "measure fan",
+   "action": "measure dye height in the fan stalk",
+   "hint": "Click the <b>ruler</b> to measure dye uptake in the stalk exposed to wind.",
+   "detail": "Align the ruler with the stem to record the maximum distance travelled by the dye.",
+   "captions": {
+    "alignFan": "Measure the dye front height in the fan-treated stalk."
+   }
+  },
+  "measureBag": {
+   "title": "Measure Bagged Stalk",
+   "short": "measure bag",
+   "action": "measure dye height in the humid stalk",
+   "hint": "Click the <b>ruler</b> to measure dye uptake in the enclosed humid stalk.",
+   "detail": "Align the ruler to find how far dye climbed under saturated humidity.",
+   "captions": {
+    "alignBag": "Measure dye elevation in the enclosed stalk."
+   }
+  },
+  "measureCtrl": {
+   "title": "Measure Control Stalk",
+   "short": "measure control",
+   "action": "measure dye height in the control stalk",
+   "hint": "Click the <b>ruler</b> to measure dye uptake in the ambient control stalk.",
+   "detail": "Measure the dye height in the stalk kept in undisturbed room air.",
+   "captions": {
+    "alignCtrl": "Measure the baseline dye elevation in the still-air control stalk."
+   }
+  }
+ },
+ "objects": {
+  "marker": {
+   "name": "Lab Marker",
+   "short": "marker",
+   "desc": "Permanent marker for labeling tubes."
+  },
+  "dye_bottle": {
+   "name": "Blue Dye Dropper",
+   "short": "dye",
+   "desc": "Concentrated blue dye indicator."
+  },
+  "scalpel": {
+   "name": "Surgical Scalpel",
+   "short": "scalpel",
+   "desc": "Sharp blade for trimming plant tissue squarely."
+  },
+  "stalk_fan": {
+   "name": "Celery Stalk (Fan)",
+   "short": "stalk (fan)",
+   "desc": "Stem subjected to elevated airflow."
+  },
+  "stalk_bag": {
+   "name": "Celery Stalk (Bagged)",
+   "short": "stalk (bag)",
+   "desc": "Stem subjected to humid enclosed air."
+  },
+  "stalk_ctrl": {
+   "name": "Celery Stalk (Control)",
+   "short": "stalk (ctrl)",
+   "desc": "Stem resting in still ambient air."
+  },
+  "ruler": {
+   "name": "Metric Ruler",
+   "short": "ruler",
+   "desc": "Clear millimeter-graduated measuring rule."
+  },
+  "timer": {
+   "name": "Digital Lab Timer",
+   "short": "timer",
+   "desc": "Timer used to advance incubation time."
+  }
+ },
+ "table": {
+  "title": "Transpiration Transport Height",
+  "condition": "Airflow Condition",
+  "height": "Dye Height (cm)"
+ },
+ "why": [
+  {
+   "lab": "Trimming under or immediately before immersion removes air bubbles (embolisms) that block capillary tension in xylem vessels."
+  },
+  {
+   "lab": "Moving air sweeps away the boundary layer of humid air near stomata, steepening the water potential gradient and increasing transpirational pull."
+  },
+  {
+   "lab": "Higher transpirational pull directly accelerates bulk flow through vascular bundles, transporting solutes faster up the plant axis."
+  }
+ ],
+ "complete": {
+  "hint": "<b>Experiment complete.</b> Review your table to compare the rate of transpirational pull under each atmospheric condition.",
+  "caption": "Fan airflow accelerates transpiration, drawing dye significantly higher up the stem.",
+  "toast": "Transpiration data recorded successfully!"
+ }
+}

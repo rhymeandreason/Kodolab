@@ -1,0 +1,160 @@
+{
+ "title": "Banana DNA Extraction",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "Can you extract visible DNA strands from a <em>banana</em>?",
+  "body": "Test whether the standard extraction protocol frees nucleic acids from banana cells just as it does from strawberries. Lyse the cellular membranes with detergent and salt, then precipitate insoluble DNA at an ice-cold alcohol boundary."
+ },
+ "phases": {
+  "lysis": {
+   "title": "Lysis & Homogenization",
+   "desc": "Mechanical breakdown and dissolving lipid membranes."
+  },
+  "isolate": {
+   "title": "Filtration & Precipitation",
+   "desc": "Separating cellular debris and spooling DNA."
+  }
+ },
+ "steps": {
+  "banana_to_bag": {
+   "title": "Place Banana in Bag",
+   "short": "Banana",
+   "action": "put the banana piece into the extraction bag",
+   "hint": "Click the <b>banana piece</b> to drop it into the zip-top bag.",
+   "detail": "Transfer the prepared slice of ripe fruit into the plastic bag for homogenization.",
+   "captions": {
+    "moveBanana": "Place the banana tissue into the zip-top bag."
+   }
+  },
+  "add_buffer": {
+   "title": "Add Extraction Buffer",
+   "short": "Buffer",
+   "action": "pour the soap and salt buffer into the bag",
+   "hint": "Click the <b>beaker</b> to add extraction buffer to the fruit.",
+   "detail": "Add approximately 30 mL (2 tablespoons) of prepared detergent-salt buffer to the tissue.",
+   "captions": {
+    "pourBuffer": "Gently pour 30 mL of extraction buffer over the banana."
+   }
+  },
+  "seal_bag": {
+   "title": "Seal Bag",
+   "short": "Seal",
+   "action": "seal the zip-top bag",
+   "hint": "Click the <b>bag</b> to press out excess air and seal the zipper.",
+   "detail": "Expel air bubbles to avoid creating excessive froth during homogenization.",
+   "captions": {
+    "zipBag": "Seal the zipper firmly to lock in liquids."
+   }
+  },
+  "mash_banana": {
+   "title": "Mash and Lyse",
+   "short": "Mash",
+   "action": "mash the fruit in the lysis solution",
+   "hint": "Click the <b>bag</b> to thoroughly knead and mash the fruit.",
+   "detail": "Mash the mixture steadily to disrupt cell walls while the detergent solubilizes membranes.",
+   "captions": {
+    "mashBanana": "Knead the fruit thoroughly against the bench for two minutes.",
+    "waitLysis": "Allow the detergent and salt to lyse cell and nuclear membranes."
+   }
+  },
+  "filter_mush": {
+   "title": "Filter Homogenate",
+   "short": "Filter",
+   "action": "filter the mixture through the coffee filter into the cup",
+   "hint": "Click the <b>bag</b> to pour the fruit puree into the filter funnel.",
+   "detail": "Filter 20 mL of homogenized slurry to separate unbroken cellular debris and cellulose fibers from soluble DNA.",
+   "captions": {
+    "pourFilter": "Pour the fruit homogenate into the coffee filter cone.",
+    "dripCup": "Allow clear liquid filtrate holding dissolved DNA to pass into the cup.",
+    "waitFilter": "Wait as the filtrate drips cleanly through the filter fibers."
+   }
+  },
+  "layer_alcohol": {
+   "title": "Layer Cold Alcohol",
+   "short": "Alcohol",
+   "action": "carefully layer cold isopropyl alcohol over the filtrate",
+   "hint": "Click the <b>reagent bottle</b> to pour chilled alcohol down the side of the cup.",
+   "detail": "Slowly pour 15 mL of ice-cold rubbing alcohol down the cup wall so it floats as a distinct layer.",
+   "captions": {
+    "pourAlcohol": "Carefully tilt and pour cold rubbing alcohol down the inner wall of the cup."
+   }
+  },
+  "wait_precipitate": {
+   "title": "Precipitate DNA",
+   "short": "Precipitate",
+   "action": "allow DNA to precipitate at the interface",
+   "hint": "Click the <b>cup</b> to observe the liquid interface as fibers coalesce.",
+   "detail": "As Na⁺ ions neutralize DNA's phosphate groups, the lower dielectric constant of alcohol causes strands to precipitate.",
+   "captions": {
+    "waitPpt": "Watch for cloudy white, stringy DNA precipitate condensing at the boundary."
+   }
+  },
+  "spool_dna": {
+   "title": "Spool the DNA",
+   "short": "Spool",
+   "action": "twirl and spool the DNA strands on the skewer",
+   "hint": "Click the <b>skewer</b> to dip, rotate, and collect the precipitate.",
+   "detail": "Twirl the glass or wooden skewer at the alcohol-filtrate meniscus to reel in the mucous DNA strands.",
+   "captions": {
+    "lowerSkewer": "Submerge the tip of the skewer right to the alcohol-water interface.",
+    "twirlSkewer": "Gently twirl the skewer to spool the insoluble nucleic acid fibers.",
+    "liftDna": "Lift the spooled DNA out of the solution to examine the yield."
+   }
+  }
+ },
+ "objects": {
+  "banana_piece": {
+   "name": "Banana tissue",
+   "short": "Banana",
+   "desc": "Fresh ripe banana pulp rich in cells containing genomic DNA."
+  },
+  "bag": {
+   "name": "Zip-top bag",
+   "short": "Bag",
+   "desc": "Heavy-duty plastic bag used for mashing tissue and mixing buffer without aerosols."
+  },
+  "buffer_beaker": {
+   "name": "Beaker with extraction buffer",
+   "short": "Buffer",
+   "desc": "Lysis solution prepared from water, liquid dish detergent, and table salt."
+  },
+  "cup": {
+   "name": "Collection cup",
+   "short": "Cup",
+   "desc": "Clear collection vessel receiving filtrate and serving as precipitation chamber."
+  },
+  "filter": {
+   "name": "Funnel and filter",
+   "short": "Filter",
+   "desc": "Coffee filter paper in a funnel that traps cell walls and insoluble starch pulp."
+  },
+  "alcohol_bottle": {
+   "name": "Chilled isopropyl alcohol",
+   "short": "Alcohol",
+   "desc": "Ice-cold 91% rubbing alcohol kept cold to maximize DNA precipitation."
+  },
+  "skewer": {
+   "name": "Wooden skewer",
+   "short": "Skewer",
+   "desc": "Glass rod or wooden applicator stick used to twirl and spool fibrous DNA."
+  },
+  "dna_mass": {
+   "name": "Precipitated DNA",
+   "short": "DNA",
+   "desc": "Aggregated strands of banana genomic DNA coming out of solution."
+  }
+ },
+ "why": [
+  {
+   "lab": "Mashing separates plant cells. Detergent molecules dissolve the lipid bilayer of plasma and nuclear membranes, while sodium cations (Na⁺) bind and shield the negatively charged phosphate backbones of DNA molecules."
+  },
+  {
+   "lab": "Filtration removes cell walls and dense pulp. Because DNA is insoluble in cold isopropyl alcohol due to its low dielectric constant, the uncoiled polymer strands aggregate into visible, stringy fibers at the aqueous-organic boundary."
+  }
+ ],
+ "complete": {
+  "hint": "<b>Extraction complete!</b> You have isolated genomic DNA from a banana.",
+  "caption": "Visible banana DNA fibers spooled successfully on the skewer.",
+  "toast": "DNA successfully spooled!"
+ }
+}

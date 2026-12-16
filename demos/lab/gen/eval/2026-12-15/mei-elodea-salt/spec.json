@@ -1,0 +1,368 @@
+{
+ "theme": "teal",
+ "substitutes": [
+  {
+   "asked": "Elodea leaf",
+   "used": "potato core",
+   "why": "The lab bench models plant tissue osmosis and plasmolysis using potato cores cut with a cork borer."
+  },
+  {
+   "asked": "Microscope slide and coverslip",
+   "used": "beakers and balance",
+   "why": "A slide is not a volumetric liquid container; osmosis is quantified by measuring tissue mass changes in cups of solution."
+  },
+  {
+   "asked": "Dropper bottle of pond water, 5% salt water, and distilled water",
+   "used": "beakers of distilled water and salt water",
+   "why": "Dropper bottles do not hold arbitrary bulk volumes, whereas beakers hold and pour measurable solutions."
+  }
+ ],
+ "props": [
+  {
+   "id": "potato",
+   "prop": "potato",
+   "at": [
+    -20,
+    0,
+    5
+   ]
+  },
+  {
+   "id": "tile",
+   "prop": "cuttingtile",
+   "at": [
+    -20,
+    0,
+    -10
+   ]
+  },
+  {
+   "id": "borer",
+   "prop": "corkborer",
+   "at": [
+    -32,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "scalpel",
+   "prop": "scalpel",
+   "at": [
+    -32,
+    0,
+    -10
+   ]
+  },
+  {
+   "id": "balance",
+   "prop": "balance",
+   "at": [
+    -5,
+    0,
+    -5
+   ]
+  },
+  {
+   "id": "boat",
+   "prop": "weighboat",
+   "seat": "balance.pan"
+  },
+  {
+   "id": "cup_water",
+   "prop": "cup",
+   "at": [
+    12,
+    0,
+    -5
+   ],
+   "contents": {
+    "water": 100
+   }
+  },
+  {
+   "id": "cup_salt",
+   "prop": "cup",
+   "at": [
+    24,
+    0,
+    -5
+   ],
+   "contents": {
+    "nacl-1M": 100
+   }
+  },
+  {
+   "id": "timer",
+   "prop": "timer",
+   "at": [
+    34,
+    0,
+    10
+   ]
+  },
+  {
+   "id": "core1",
+   "prop": "potatocore"
+  },
+  {
+   "id": "core2",
+   "prop": "potatocore"
+  }
+ ],
+ "table": {
+  "rows": [
+   "core1",
+   "core2"
+  ],
+  "columns": [
+   {
+    "id": "sol",
+    "label": "@table.sol",
+    "unit": "M",
+    "of": "nacl",
+    "in": "holder"
+   },
+   {
+    "id": "m_init",
+    "label": "@table.m_init",
+    "unit": "g"
+   },
+   {
+    "id": "m_final",
+    "label": "@table.m_final",
+    "unit": "g"
+   },
+   {
+    "id": "pct_change",
+    "label": "@table.pct_change",
+    "unit": "%",
+    "from": [
+     "m_init",
+     "m_final"
+    ],
+    "calc": "percent"
+   }
+  ]
+ },
+ "graph": {
+  "kind": "bar",
+  "x": "sol",
+  "y": "pct_change"
+ },
+ "steps": [
+  {
+   "id": "bore_cores",
+   "acts": [
+    {
+     "id": "bore_first",
+     "verb": "bore",
+     "args": {
+      "obj": "borer",
+      "into": "potato",
+      "core": "core1",
+      "to": "tile.top"
+     }
+    },
+    {
+     "id": "bore_second",
+     "verb": "bore",
+     "args": {
+      "obj": "borer",
+      "into": "potato",
+      "core": "core2",
+      "to": "tile.top"
+     }
+    }
+   ]
+  },
+  {
+   "id": "trim_cores",
+   "acts": [
+    {
+     "id": "cut_first",
+     "verb": "cut",
+     "args": {
+      "obj": "scalpel",
+      "into": "core1",
+      "length": 3
+     }
+    },
+    {
+     "id": "cut_second",
+     "verb": "cut",
+     "args": {
+      "obj": "scalpel",
+      "into": "core2",
+      "length": 3
+     }
+    }
+   ]
+  },
+  {
+   "id": "weigh_initial",
+   "acts": [
+    {
+     "id": "tare_bal",
+     "verb": "play",
+     "args": {
+      "obj": "balance",
+      "clip": "tare"
+     }
+    },
+    {
+     "id": "move_c1_bal",
+     "verb": "move",
+     "args": {
+      "obj": "core1",
+      "to": "boat.floor"
+     }
+    },
+    {
+     "id": "read_c1_init",
+     "verb": "read",
+     "args": {
+      "obj": "balance"
+     }
+    },
+    {
+     "id": "rec_c1_init",
+     "verb": "record",
+     "args": {
+      "obj": "core1",
+      "column": "m_init"
+     }
+    },
+    {
+     "id": "move_c2_bal",
+     "verb": "move",
+     "args": {
+      "obj": "core2",
+      "to": "boat.floor"
+     }
+    },
+    {
+     "id": "read_c2_init",
+     "verb": "read",
+     "args": {
+      "obj": "balance"
+     }
+    },
+    {
+     "id": "rec_c2_init",
+     "verb": "record",
+     "args": {
+      "obj": "core2",
+      "column": "m_init"
+     }
+    }
+   ]
+  },
+  {
+   "id": "soak_cores",
+   "acts": [
+    {
+     "id": "put_c1_water",
+     "verb": "move",
+     "args": {
+      "obj": "core1",
+      "to": "cup_water.floor"
+     }
+    },
+    {
+     "id": "put_c2_salt",
+     "verb": "move",
+     "args": {
+      "obj": "core2",
+      "to": "cup_salt.floor"
+     }
+    },
+    {
+     "id": "wait_osmosis",
+     "verb": "lapse",
+     "args": {
+      "secs": 3600
+     }
+    }
+   ]
+  },
+  {
+   "id": "weigh_final",
+   "acts": [
+    {
+     "id": "move_c1_out",
+     "verb": "move",
+     "args": {
+      "obj": "core1",
+      "to": "boat.floor"
+     }
+    },
+    {
+     "id": "read_c1_final",
+     "verb": "read",
+     "args": {
+      "obj": "balance"
+     }
+    },
+    {
+     "id": "rec_c1_final",
+     "verb": "record",
+     "args": {
+      "obj": "core1",
+      "column": "m_final"
+     }
+    },
+    {
+     "id": "move_c2_out",
+     "verb": "move",
+     "args": {
+      "obj": "core2",
+      "to": "boat.floor"
+     }
+    },
+    {
+     "id": "read_c2_final",
+     "verb": "read",
+     "args": {
+      "obj": "balance"
+     }
+    },
+    {
+     "id": "rec_c2_final",
+     "verb": "record",
+     "args": {
+      "obj": "core2",
+      "column": "m_final"
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "prep",
+   "steps": [
+    "bore_cores",
+    "trim_cores"
+   ]
+  },
+  {
+   "key": "initial",
+   "steps": [
+    "weigh_initial"
+   ]
+  },
+  {
+   "key": "treatment",
+   "steps": [
+    "soak_cores"
+   ]
+  },
+  {
+   "key": "analysis",
+   "steps": [
+    "weigh_final"
+   ]
+  }
+ ]
+}

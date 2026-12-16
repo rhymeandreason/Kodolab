@@ -1,0 +1,478 @@
+{
+ "theme": "rose",
+ "substances": [
+  {
+   "id": "cabbage-juice",
+   "name": "red cabbage juice",
+   "phase": "liquid",
+   "color": "#7b2cbf",
+   "density": 1,
+   "pH": 7,
+   "tint": 0.8
+  },
+  {
+   "id": "lemon-juice",
+   "name": "lemon juice",
+   "phase": "liquid",
+   "color": "#fbf5b7",
+   "density": 1.02,
+   "pH": 2.2,
+   "tint": 0.2
+  },
+  {
+   "id": "vinegar",
+   "name": "vinegar",
+   "phase": "liquid",
+   "color": "#fbfbfa",
+   "density": 1.01,
+   "pH": 2.5,
+   "tint": 0.05
+  },
+  {
+   "id": "baking-soda-soln",
+   "name": "baking soda solution",
+   "phase": "liquid",
+   "color": "#f0f4f8",
+   "density": 1.02,
+   "pH": 8.5,
+   "tint": 0.1
+  },
+  {
+   "id": "cabbage-acid-strong",
+   "name": "acidic red anthocyanin",
+   "phase": "liquid",
+   "color": "#e63946",
+   "density": 1.01,
+   "tint": 0.85
+  },
+  {
+   "id": "cabbage-acid-mild",
+   "name": "acidic pink anthocyanin",
+   "phase": "liquid",
+   "color": "#f72585",
+   "density": 1.01,
+   "tint": 0.85
+  },
+  {
+   "id": "cabbage-neutral",
+   "name": "purple anthocyanin",
+   "phase": "liquid",
+   "color": "#7209b7",
+   "density": 1,
+   "tint": 0.85
+  },
+  {
+   "id": "cabbage-base-mild",
+   "name": "basic blue anthocyanin",
+   "phase": "liquid",
+   "color": "#3a86ff",
+   "density": 1.01,
+   "tint": 0.85
+  },
+  {
+   "id": "cabbage-base-strong",
+   "name": "basic green anthocyanin",
+   "phase": "liquid",
+   "color": "#2a9d8f",
+   "density": 1.02,
+   "tint": 0.85
+  }
+ ],
+ "rules": [
+  {
+   "id": "ind_lemon",
+   "when": [
+    "lemon-juice",
+    "cabbage-juice"
+   ],
+   "secs": 2,
+   "makes": "cabbage-acid-strong",
+   "shows": [
+    "colour"
+   ]
+  },
+  {
+   "id": "ind_vinegar",
+   "when": [
+    "vinegar",
+    "cabbage-juice"
+   ],
+   "secs": 2,
+   "makes": "cabbage-acid-mild",
+   "shows": [
+    "colour"
+   ]
+  },
+  {
+   "id": "ind_water",
+   "when": [
+    "water",
+    "cabbage-juice"
+   ],
+   "secs": 2,
+   "makes": "cabbage-neutral",
+   "shows": [
+    "colour"
+   ]
+  },
+  {
+   "id": "ind_soap",
+   "when": [
+    "dish-soap",
+    "cabbage-juice"
+   ],
+   "secs": 2,
+   "makes": "cabbage-base-mild",
+   "shows": [
+    "colour"
+   ]
+  },
+  {
+   "id": "ind_baking_soda",
+   "when": [
+    "baking-soda-soln",
+    "cabbage-juice"
+   ],
+   "secs": 2,
+   "makes": "cabbage-base-strong",
+   "shows": [
+    "colour"
+   ]
+  }
+ ],
+ "substitutes": [
+  {
+   "asked": "strainer and cabbage chopping",
+   "used": "pre-extracted red cabbage juice in a beaker",
+   "why": "focus on testing and comparing household liquids"
+  },
+  {
+   "asked": "tablespoon",
+   "used": "beaker pour",
+   "why": "standard volumetric transfer at the bench"
+  }
+ ],
+ "props": [
+  {
+   "id": "beaker_cabbage",
+   "prop": "beaker",
+   "at": [
+    -26,
+    0,
+    10
+   ],
+   "contents": {
+    "cabbage-juice": 200
+   }
+  },
+  {
+   "id": "beaker_lemon",
+   "prop": "beaker50",
+   "at": [
+    -24,
+    0,
+    -12
+   ],
+   "contents": {
+    "lemon-juice": 50
+   }
+  },
+  {
+   "id": "beaker_vinegar",
+   "prop": "beaker50",
+   "at": [
+    -12,
+    0,
+    -12
+   ],
+   "contents": {
+    "vinegar": 50
+   }
+  },
+  {
+   "id": "beaker_water",
+   "prop": "beaker50",
+   "at": [
+    0,
+    0,
+    -12
+   ],
+   "contents": {
+    "water": 50
+   }
+  },
+  {
+   "id": "beaker_soap",
+   "prop": "beaker50",
+   "at": [
+    12,
+    0,
+    -12
+   ],
+   "contents": {
+    "dish-soap": 50
+   }
+  },
+  {
+   "id": "beaker_soda",
+   "prop": "beaker50",
+   "at": [
+    24,
+    0,
+    -12
+   ],
+   "contents": {
+    "baking-soda-soln": 50
+   }
+  },
+  {
+   "id": "cup_lemon",
+   "prop": "cup",
+   "at": [
+    -24,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "cup_vinegar",
+   "prop": "cup",
+   "at": [
+    -12,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "cup_water",
+   "prop": "cup",
+   "at": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "cup_soap",
+   "prop": "cup",
+   "at": [
+    12,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "cup_soda",
+   "prop": "cup",
+   "at": [
+    24,
+    0,
+    0
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "id": "dispense_lemon",
+   "acts": [
+    {
+     "id": "pour_lemon",
+     "verb": "pour",
+     "args": {
+      "obj": "beaker_lemon",
+      "into": "cup_lemon",
+      "mL": 50
+     }
+    }
+   ]
+  },
+  {
+   "id": "dispense_vinegar",
+   "acts": [
+    {
+     "id": "pour_vinegar",
+     "verb": "pour",
+     "args": {
+      "obj": "beaker_vinegar",
+      "into": "cup_vinegar",
+      "mL": 50
+     }
+    }
+   ]
+  },
+  {
+   "id": "dispense_water",
+   "acts": [
+    {
+     "id": "pour_water",
+     "verb": "pour",
+     "args": {
+      "obj": "beaker_water",
+      "into": "cup_water",
+      "mL": 50
+     }
+    }
+   ]
+  },
+  {
+   "id": "dispense_soap",
+   "acts": [
+    {
+     "id": "pour_soap",
+     "verb": "pour",
+     "args": {
+      "obj": "beaker_soap",
+      "into": "cup_soap",
+      "mL": 50
+     }
+    }
+   ]
+  },
+  {
+   "id": "dispense_soda",
+   "acts": [
+    {
+     "id": "pour_soda",
+     "verb": "pour",
+     "args": {
+      "obj": "beaker_soda",
+      "into": "cup_soda",
+      "mL": 50
+     }
+    }
+   ]
+  },
+  {
+   "id": "indicate_lemon",
+   "acts": [
+    {
+     "id": "cabbage_lemon",
+     "verb": "pour",
+     "args": {
+      "obj": "beaker_cabbage",
+      "into": "cup_lemon",
+      "mL": 30
+     }
+    },
+    {
+     "id": "wait_lemon",
+     "verb": "lapse",
+     "args": {
+      "obj": "cup_lemon",
+      "secs": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "indicate_vinegar",
+   "acts": [
+    {
+     "id": "cabbage_vinegar",
+     "verb": "pour",
+     "args": {
+      "obj": "beaker_cabbage",
+      "into": "cup_vinegar",
+      "mL": 30
+     }
+    },
+    {
+     "id": "wait_vinegar",
+     "verb": "lapse",
+     "args": {
+      "obj": "cup_vinegar",
+      "secs": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "indicate_water",
+   "acts": [
+    {
+     "id": "cabbage_water",
+     "verb": "pour",
+     "args": {
+      "obj": "beaker_cabbage",
+      "into": "cup_water",
+      "mL": 30
+     }
+    },
+    {
+     "id": "wait_water",
+     "verb": "lapse",
+     "args": {
+      "obj": "cup_water",
+      "secs": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "indicate_soap",
+   "acts": [
+    {
+     "id": "cabbage_soap",
+     "verb": "pour",
+     "args": {
+      "obj": "beaker_cabbage",
+      "into": "cup_soap",
+      "mL": 30
+     }
+    },
+    {
+     "id": "wait_soap",
+     "verb": "lapse",
+     "args": {
+      "obj": "cup_soap",
+      "secs": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "indicate_soda",
+   "acts": [
+    {
+     "id": "cabbage_soda",
+     "verb": "pour",
+     "args": {
+      "obj": "beaker_cabbage",
+      "into": "cup_soda",
+      "mL": 30
+     }
+    },
+    {
+     "id": "wait_soda",
+     "verb": "lapse",
+     "args": {
+      "obj": "cup_soda",
+      "secs": 2
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "dispense",
+   "steps": [
+    "dispense_lemon",
+    "dispense_vinegar",
+    "dispense_water",
+    "dispense_soap",
+    "dispense_soda"
+   ]
+  },
+  {
+   "key": "indicate",
+   "steps": [
+    "indicate_lemon",
+    "indicate_vinegar",
+    "indicate_water",
+    "indicate_soap",
+    "indicate_soda"
+   ]
+  }
+ ]
+}

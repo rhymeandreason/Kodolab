@@ -1,0 +1,160 @@
+{
+ "request": "add a cup with lemon juice so we can compare it to the vinegar fizz",
+ "edit": "salt-fizz",
+ "from": null,
+ "model": "gemini-3.8-flash",
+ "ms": 42252,
+ "usage": {
+  "input": 4361,
+  "output": 7637,
+  "cached": 49338,
+  "written": 24669,
+  "usd": 0.06644610000000001
+ },
+ "retried": true,
+ "first": [
+  {
+   "level": "error",
+   "where": "rules[1] (lemon-fizz)",
+   "msg": "id must be letters, digits and _, starting with a letter"
+  },
+  {
+   "level": "warn",
+   "where": "steps[3] (dissolve).acts[0] (sc0)",
+   "msg": "scoops 1.2 g straight into 'salty' with a balance on the bench: weigh it (verb weigh), so the balance shows the grams"
+  },
+  {
+   "level": "warn",
+   "where": "steps[6] (fizz).acts[0] (sc1)",
+   "msg": "scoops 1 g straight into 'vin' with a balance on the bench: weigh it (verb weigh), so the balance shows the grams"
+  },
+  {
+   "level": "warn",
+   "where": "steps[7] (fizzlemon).acts[0] (sc2)",
+   "msg": "scoops 1 g straight into 'lemoncup' with a balance on the bench: weigh it (verb weigh), so the balance shows the grams"
+  }
+ ],
+ "problems": [
+  {
+   "level": "warn",
+   "where": "steps[3] (dissolve).acts[0] (sc0)",
+   "msg": "scoops 1.2 g straight into 'salty' with a balance on the bench: weigh it (verb weigh), so the balance shows the grams"
+  },
+  {
+   "level": "warn",
+   "where": "steps[6] (fizz).acts[0] (sc1)",
+   "msg": "scoops 1 g straight into 'vin' with a balance on the bench: weigh it (verb weigh), so the balance shows the grams"
+  },
+  {
+   "level": "warn",
+   "where": "steps[7] (lemonfizz).acts[0] (sc2)",
+   "msg": "scoops 1 g straight into 'lemoncup' with a balance on the bench: weigh it (verb weigh), so the balance shows the grams"
+  }
+ ],
+ "invented": {
+  "substances": [
+   "vinegar",
+   "acetate",
+   "lemon-juice",
+   "citrate"
+  ],
+  "recipes": [],
+  "rules": [
+   "fizz",
+   "lemon_fizz"
+  ],
+  "substitutes": []
+ },
+ "score": {
+  "validates": true,
+  "errors": 0,
+  "retried": true,
+  "warnings": {
+   "scoops N g straight into <id> with a balance on the bench": 3
+  },
+  "runs": {
+   "replay": true,
+   "page": {
+    "ok": true,
+    "errors": [],
+    "step": 8
+   }
+  },
+  "rules": {
+   "fired": [
+    {
+     "rule": "dissolve",
+     "declared": false,
+     "in": [
+      "salty"
+     ],
+     "k": 1
+    },
+    {
+     "rule": "osmosis",
+     "declared": false,
+     "in": [
+      "plain",
+      "salty"
+     ],
+     "k": 1
+    },
+    {
+     "rule": "fizz",
+     "declared": true,
+     "in": [
+      "vin"
+     ],
+     "k": 1
+    },
+    {
+     "rule": "lemon_fizz",
+     "declared": true,
+     "in": [
+      "lemoncup"
+     ],
+     "k": 1
+    }
+   ],
+   "library": [
+    "dissolve",
+    "osmosis"
+   ],
+   "declared": [
+    "fizz",
+    "lemon_fizz"
+   ],
+   "idle": []
+  },
+  "inert": [],
+  "water": [],
+  "invented": {
+   "substances": [
+    "vinegar",
+    "acetate",
+    "lemon-juice",
+    "citrate"
+   ],
+   "recipes": [],
+   "rules": [
+    "fizz",
+    "lemon_fizz"
+   ],
+   "substitutes": []
+  },
+  "verbs": {
+   "bore": 2,
+   "cut": 2,
+   "move": 8,
+   "read": 4,
+   "record": 4,
+   "scoop": 3,
+   "stir": 1,
+   "lapse": 4
+  },
+  "acts": 28,
+  "usd": 0.0664,
+  "ms": 42252,
+  "model": "gemini-3.8-flash"
+ }
+}

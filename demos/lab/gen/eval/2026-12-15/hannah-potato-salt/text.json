@@ -1,0 +1,282 @@
+{
+ "title": "Potato Osmosis in Salt Solutions",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "How does solute concentration affect <em>mass</em>?",
+  "body": "Submerge uniform potato cylinders into four different concentrations of sodium chloride. By weighing the cores before and after incubation, you will determine how water potentials drive net osmotic flux."
+ },
+ "phases": {
+  "solutions": {
+   "title": "Prepare Salt Solutions",
+   "desc": "Mix 0 g, 10 g, 25 g, and 50 g salt into 100 mL water."
+  },
+  "sampling": {
+   "title": "Core Preparation",
+   "desc": "Bore, trim, verify lengths, and weigh baseline tissue."
+  },
+  "incubation": {
+   "title": "Incubation",
+   "desc": "Submerge cylinders for 30 minutes."
+  },
+  "analysis": {
+   "title": "Mass Measurement",
+   "desc": "Blot excess liquid and weigh final cores."
+  }
+ },
+ "steps": {
+  "prepSolutions": {
+   "title": "Weigh salt into beakers",
+   "short": "Weigh",
+   "action": "weigh salt into beakers",
+   "hint": "Click the <b>salt jar</b> to weigh salt into beakers 2, 3, and 4.",
+   "detail": "Weigh 10 g into beaker 2, 25 g into beaker 3, and 50 g into beaker 4 using the balance. Beaker 1 stays at 0 g salt as a control.",
+   "captions": {
+    "scoop1": "Weigh 10 g of salt into beaker 2",
+    "scoop2": "Weigh 25 g of salt into beaker 3",
+    "scoop3": "Weigh 50 g of salt into beaker 4"
+   }
+  },
+  "dissolveSalt": {
+   "title": "Stir to dissolve",
+   "short": "Dissolve",
+   "action": "stir solutions",
+   "hint": "Click the <b>stirring rod</b> to dissolve salt across the beakers.",
+   "detail": "Stir each salt solution thoroughly until all solid crystals dissolve completely into clear solutions.",
+   "captions": {
+    "stir1": "Stir beaker 2 to dissolve the salt",
+    "stir2": "Stir beaker 3 until clear",
+    "stir3": "Stir beaker 4 until fully dissolved",
+    "waitDissolve": "Allow solutes to fully dissolve into homogeneous solutions"
+   }
+  },
+  "boreCores": {
+   "title": "Bore potato cores",
+   "short": "Bore",
+   "action": "bore cylinders from the potato",
+   "hint": "Click the <b>cork borer</b> to bore four potato cylinders.",
+   "detail": "Press the cork borer straight through the potato tuber to extract four intact cylindrical tissue cores.",
+   "captions": {
+    "bore0": "Extract the first cylinder onto the cutting tile",
+    "bore1": "Extract the second cylinder",
+    "bore2": "Extract the third cylinder",
+    "bore3": "Extract the fourth cylinder"
+   }
+  },
+  "trimCores": {
+   "title": "Trim cores to 4 cm",
+   "short": "Trim",
+   "action": "trim cores with scalpel",
+   "hint": "Click the <b>scalpel</b> to cut each cylinder to 4 cm.",
+   "detail": "Use a scalpel to trim skin off the ends and standardize every core to exactly 4.0 cm in length.",
+   "captions": {
+    "cut0": "Trim core 1 to 4.0 cm",
+    "cut1": "Trim core 2 to 4.0 cm",
+    "cut2": "Trim core 3 to 4.0 cm",
+    "cut3": "Trim core 4 to 4.0 cm"
+   }
+  },
+  "measureLength": {
+   "title": "Verify core length",
+   "short": "Measure",
+   "action": "measure core length",
+   "hint": "Click the <b>ruler</b> to verify the core lengths.",
+   "detail": "Align the ruler against a core to confirm the uniform 4.0 cm cut length.",
+   "captions": {
+    "align0": "Lay the ruler against the trimmed core",
+    "read0": "Confirm the core length reads 4.0 cm"
+   }
+  },
+  "weighInitial": {
+   "title": "Weigh initial cores",
+   "short": "Weigh",
+   "action": "weigh initial core mass",
+   "hint": "Click <b>core 0</b> to weigh all cylinders on the balance.",
+   "detail": "Transfer each potato cylinder to the balance pan to record its starting mass to 0.01 g.",
+   "captions": {
+    "moveC0": "Place core 0 onto the balance pan",
+    "readC0": "Read starting mass for core 0",
+    "moveC1": "Place core 1 onto the balance pan",
+    "readC1": "Read starting mass for core 1",
+    "moveC2": "Place core 2 onto the balance pan",
+    "readC2": "Read starting mass for core 2",
+    "moveC3": "Place core 3 onto the balance pan",
+    "readC3": "Read starting mass for core 3"
+   }
+  },
+  "submergeCores": {
+   "title": "Submerge cores in beakers",
+   "short": "Submerge",
+   "action": "submerge potato cores",
+   "hint": "Click <b>core 0</b> to place each core into its corresponding beaker.",
+   "detail": "Place core 0 into 0 g salt, core 1 into 10 g salt, core 2 into 25 g salt, and core 3 into 50 g salt.",
+   "captions": {
+    "sub0": "Submerge core 0 into 0 g salt (pure water)",
+    "sub1": "Submerge core 1 into 10 g salt solution",
+    "sub2": "Submerge core 2 into 25 g salt solution",
+    "sub3": "Submerge core 3 into 50 g salt solution"
+   }
+  },
+  "soakCores": {
+   "title": "Incubate for 30 minutes",
+   "short": "Incubate",
+   "action": "wait for osmosis to occur",
+   "hint": "Click the <b>lab timer</b> to incubate the potato cores for 30 minutes.",
+   "detail": "Allow net water movement across the semipermeable plant cell membranes toward equilibrium over 30 minutes.",
+   "captions": {
+    "waitSoak": "Incubate cores for 30 minutes as water flows across cell membranes"
+   }
+  },
+  "blotCores": {
+   "title": "Blot cores on paper towel",
+   "short": "Blot",
+   "action": "blot excess surface solution",
+   "hint": "Click <b>core 0</b> to blot all four cores on the paper towel.",
+   "detail": "Remove cores from solutions and gently blot surface liquid on paper towels to prevent measurement artifact.",
+   "captions": {
+    "blot0": "Transfer core 0 to paper towel to blot excess water",
+    "blot1": "Blot core 1",
+    "blot2": "Blot core 2",
+    "blot3": "Blot core 3"
+   }
+  },
+  "weighFinal": {
+   "title": "Weigh final cores",
+   "short": "Weigh",
+   "action": "weigh final core mass",
+   "hint": "Click <b>core 0</b> to record final masses on the balance.",
+   "detail": "Weigh each blotted cylinder on the top-loading balance to determine percent mass change.",
+   "captions": {
+    "moveF0": "Place core 0 on the balance",
+    "readF0": "Read final mass for core 0",
+    "moveF1": "Place core 1 on the balance",
+    "readF1": "Read final mass for core 1",
+    "moveF2": "Place core 2 on the balance",
+    "readF2": "Read final mass for core 2",
+    "moveF3": "Place core 3 on the balance",
+    "readF3": "Read final mass for core 3"
+   }
+  }
+ },
+ "objects": {
+  "potato": {
+   "name": "Russet Potato",
+   "short": "Potato",
+   "desc": "Fresh potato tuber providing uniform plant tissue."
+  },
+  "corkborer": {
+   "name": "Cork Borer",
+   "short": "Borer",
+   "desc": "Brass tool for boring uniform cylindrical tissue cores."
+  },
+  "cuttingtile": {
+   "name": "Cutting Tile",
+   "short": "Tile",
+   "desc": "Ceramic surface for trimming specimen cores safely."
+  },
+  "scalpel": {
+   "name": "Scalpel",
+   "short": "Scalpel",
+   "desc": "Sharp blade for trimming core lengths accurately."
+  },
+  "ruler": {
+   "name": "Ruler 30 cm",
+   "short": "Ruler",
+   "desc": "Plastic ruler graduated in millimeters to measure lengths."
+  },
+  "balance": {
+   "name": "Top-loading Balance",
+   "short": "Balance",
+   "desc": "Digital balance reading mass to 0.01 g."
+  },
+  "saltjar": {
+   "name": "Table Salt Jar",
+   "short": "Salt",
+   "desc": "Jar containing sodium chloride crystals."
+  },
+  "scoop5": {
+   "name": "Scoop (5 mL)",
+   "short": "Scoop",
+   "desc": "Metal scoop for dispensing solid salt."
+  },
+  "rod": {
+   "name": "Glass Stirring Rod",
+   "short": "Rod",
+   "desc": "Glass rod for stirring salt into solution."
+  },
+  "timer": {
+   "name": "Lab Timer",
+   "short": "Timer",
+   "desc": "Digital timer tracking incubation duration."
+  },
+  "towel": {
+   "name": "Paper Towel",
+   "short": "Towel",
+   "desc": "Absorbent towel for blotting surface moisture off cores."
+  },
+  "beaker0": {
+   "name": "Beaker 1 (0 g Salt)",
+   "short": "0 g",
+   "desc": "Beaker with 100 mL pure distilled water."
+  },
+  "beaker1": {
+   "name": "Beaker 2 (10 g Salt)",
+   "short": "10 g",
+   "desc": "Beaker with 100 mL water and 10 g salt."
+  },
+  "beaker2": {
+   "name": "Beaker 3 (25 g Salt)",
+   "short": "25 g",
+   "desc": "Beaker with 100 mL water and 25 g salt."
+  },
+  "beaker3": {
+   "name": "Beaker 4 (50 g Salt)",
+   "short": "50 g",
+   "desc": "Beaker with 100 mL water and 50 g salt."
+  },
+  "core0": {
+   "name": "Potato Core 1",
+   "short": "Core 1",
+   "desc": "Potato cylinder designated for 0 g salt."
+  },
+  "core1": {
+   "name": "Potato Core 2",
+   "short": "Core 2",
+   "desc": "Potato cylinder designated for 10 g salt."
+  },
+  "core2": {
+   "name": "Potato Core 3",
+   "short": "Core 3",
+   "desc": "Potato cylinder designated for 25 g salt."
+  },
+  "core3": {
+   "name": "Potato Core 4",
+   "short": "Core 4",
+   "desc": "Potato cylinder designated for 50 g salt."
+  }
+ },
+ "why": [
+  {
+   "lab": "Sodium chloride dissolves into free hydrated Na⁺ and Cl⁻ ions, markedly lowering the chemical activity and water potential of the surrounding aqueous solution."
+  },
+  {
+   "lab": "Standardizing cylinder dimensions ensures equivalent starting surface-area-to-volume ratios across experimental trials."
+  },
+  {
+   "lab": "Water molecules diffuse down their water potential gradient across selectively permeable cell membranes. In hypertonic saline solutions, water flows out of vacuoles, causing loss of turgor and tissue shrinkage."
+  },
+  {
+   "lab": "Blotting removes external boundary layer liquid so recorded mass differences represent true intracellular osmotic loss."
+  }
+ ],
+ "table": {
+  "salt": "Salt Added",
+  "initial": "Initial Mass",
+  "final": "Final Mass",
+  "change": "% Mass Change"
+ },
+ "complete": {
+  "hint": "<b>Experiment complete.</b> Review your table and linear graph to analyze the relationship between salt concentration and tissue mass change.",
+  "caption": "Osmosis measurements complete across all salt concentrations.",
+  "toast": "Osmosis lab finished"
+ }
+}

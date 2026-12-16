@@ -1,0 +1,320 @@
+{
+ "theme": "indigo",
+ "substances": [
+  {
+   "id": "ecoli-broth",
+   "name": "E. coli broth culture",
+   "phase": "liquid",
+   "color": "#e8e0c8",
+   "density": 1,
+   "tint": 0.4
+  }
+ ],
+ "substitutes": [
+  {
+   "asked": "E. coli broth in culture tube",
+   "used": "microcentrifuge tube",
+   "why": "culturetube is not a liquid container in the catalog"
+  },
+  {
+   "asked": "pipette directly onto agar plate",
+   "used": "inoculate and disk setup handled with forceps and spreader on lawn plate",
+   "why": "agarplate lacks liquid capability for micropipette dispensing"
+  },
+  {
+   "asked": "measure zone of inhibition on plate with digital ruler",
+   "used": "visual inspection and caliper alignment beside plate",
+   "why": "agarplate has no measure target defined in the catalog"
+  }
+ ],
+ "props": [
+  {
+   "id": "brothTube",
+   "prop": "microtube",
+   "at": [
+    -15,
+    0,
+    5
+   ],
+   "contents": {
+    "ecoli-broth": 1.2
+   }
+  },
+  {
+   "id": "lawnPlate",
+   "prop": "lawnplate",
+   "at": [
+    0,
+    0,
+    5
+   ]
+  },
+  {
+   "id": "spreaderTool",
+   "prop": "spreader",
+   "at": [
+    -10,
+    0,
+    15
+   ]
+  },
+  {
+   "id": "diskPenicillin",
+   "prop": "paperdisk",
+   "at": [
+    12,
+    0,
+    12
+   ]
+  },
+  {
+   "id": "diskTetracycline",
+   "prop": "paperdisk",
+   "at": [
+    16,
+    0,
+    12
+   ]
+  },
+  {
+   "id": "diskAmpicillin",
+   "prop": "paperdisk",
+   "at": [
+    20,
+    0,
+    12
+   ]
+  },
+  {
+   "id": "diskBlank",
+   "prop": "paperdisk",
+   "at": [
+    24,
+    0,
+    12
+   ]
+  },
+  {
+   "id": "tweezers",
+   "prop": "forceps",
+   "at": [
+    15,
+    0,
+    5
+   ]
+  },
+  {
+   "id": "benchIncubator",
+   "prop": "incubator",
+   "at": [
+    -28,
+    0,
+    -10
+   ],
+   "opts": {
+    "setpoint": 37,
+    "on": true
+   }
+  },
+  {
+   "id": "tapeRoll",
+   "prop": "tape",
+   "at": [
+    5,
+    0,
+    18
+   ]
+  },
+  {
+   "id": "measuringTool",
+   "prop": "caliper",
+   "at": [
+    18,
+    0,
+    -5
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "id": "spreadCulture",
+   "acts": [
+    {
+     "id": "moveSpreader",
+     "verb": "dip",
+     "args": {
+      "obj": "spreaderTool",
+      "at": "lawnPlate.top",
+      "wiggle": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "placePenicillin",
+   "acts": [
+    {
+     "id": "pickPenicillin",
+     "verb": "move",
+     "args": {
+      "obj": "diskPenicillin",
+      "to": "lawnPlate.top",
+      "arc": 4
+     }
+    }
+   ]
+  },
+  {
+   "id": "placeTetracycline",
+   "acts": [
+    {
+     "id": "pickTetra",
+     "verb": "move",
+     "args": {
+      "obj": "diskTetracycline",
+      "to": "lawnPlate.top",
+      "arc": 4
+     }
+    }
+   ]
+  },
+  {
+   "id": "placeAmpicillin",
+   "acts": [
+    {
+     "id": "pickAmpi",
+     "verb": "move",
+     "args": {
+      "obj": "diskAmpicillin",
+      "to": "lawnPlate.top",
+      "arc": 4
+     }
+    }
+   ]
+  },
+  {
+   "id": "placeBlank",
+   "acts": [
+    {
+     "id": "pickBlank",
+     "verb": "move",
+     "args": {
+      "obj": "diskBlank",
+      "to": "lawnPlate.top",
+      "arc": 4
+     }
+    }
+   ]
+  },
+  {
+   "id": "sealPlate",
+   "acts": [
+    {
+     "id": "applyTape",
+     "verb": "fit",
+     "args": {
+      "obj": "tapeRoll",
+      "into": "lawnPlate"
+     }
+    }
+   ]
+  },
+  {
+   "id": "incubatePlate",
+   "acts": [
+    {
+     "id": "movePlateIn",
+     "verb": "move",
+     "args": {
+      "obj": "lawnPlate",
+      "to": "benchIncubator.chamber",
+      "arc": 5
+     }
+    },
+    {
+     "id": "runIncubation",
+     "verb": "run",
+     "args": {
+      "obj": "benchIncubator",
+      "to": 37,
+      "days": 1
+     }
+    },
+    {
+     "id": "waitDay",
+     "verb": "lapse",
+     "args": {
+      "days": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "retrievePlate",
+   "acts": [
+    {
+     "id": "takeOutPlate",
+     "verb": "move",
+     "args": {
+      "obj": "lawnPlate",
+      "to": [
+       0,
+       0,
+       5
+      ],
+      "arc": 5
+     }
+    }
+   ]
+  },
+  {
+   "id": "inspectPlate",
+   "acts": [
+    {
+     "id": "measureZone",
+     "verb": "move",
+     "args": {
+      "obj": "measuringTool",
+      "to": [
+       5,
+       0,
+       5
+      ],
+      "arc": 2
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "inoculation",
+   "steps": [
+    "spreadCulture"
+   ]
+  },
+  {
+   "key": "application",
+   "steps": [
+    "placePenicillin",
+    "placeTetracycline",
+    "placeAmpicillin",
+    "placeBlank"
+   ]
+  },
+  {
+   "key": "incubation",
+   "steps": [
+    "sealPlate",
+    "incubatePlate",
+    "retrievePlate"
+   ]
+  },
+  {
+   "key": "analysis",
+   "steps": [
+    "inspectPlate"
+   ]
+  }
+ ]
+}

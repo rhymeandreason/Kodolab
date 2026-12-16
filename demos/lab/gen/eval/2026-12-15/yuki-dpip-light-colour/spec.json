@@ -1,0 +1,246 @@
+{
+ "theme": "teal",
+ "props": [
+  {
+   "id": "lamp",
+   "prop": "lamp",
+   "at": [
+    -25,
+    0,
+    -10
+   ],
+   "opts": {
+    "on": false
+   }
+  },
+  {
+   "id": "rack",
+   "prop": "rack",
+   "at": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "tubeDark",
+   "prop": "tube",
+   "at": [
+    -12,
+    0,
+    0
+   ],
+   "seat": "rack.hole0",
+   "opts": {
+    "label": "Dark"
+   },
+   "contents": {
+    "dpip": 4,
+    "chloroplasts": 1
+   }
+  },
+  {
+   "id": "tubeWhite",
+   "prop": "tube",
+   "at": [
+    -6,
+    0,
+    0
+   ],
+   "seat": "rack.hole1",
+   "opts": {
+    "label": "White"
+   },
+   "contents": {
+    "dpip": 4,
+    "chloroplasts": 1
+   }
+  },
+  {
+   "id": "tubeBoiled",
+   "prop": "tube",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "seat": "rack.hole2",
+   "opts": {
+    "label": "Boiled"
+   },
+   "contents": {
+    "dpip": 4,
+    "chloroplasts-boiled": 1
+   }
+  },
+  {
+   "id": "tubeRed",
+   "prop": "tube",
+   "at": [
+    6,
+    0,
+    0
+   ],
+   "opts": {
+    "label": "Red"
+   },
+   "contents": {
+    "dpip": 4,
+    "chloroplasts": 1
+   }
+  },
+  {
+   "id": "tubeGreen",
+   "prop": "tube",
+   "at": [
+    12,
+    0,
+    0
+   ],
+   "opts": {
+    "label": "Green"
+   },
+   "contents": {
+    "dpip": 4,
+    "chloroplasts": 1
+   }
+  },
+  {
+   "id": "foilDark",
+   "prop": "foil",
+   "at": [
+    -28,
+    0,
+    10
+   ]
+  },
+  {
+   "id": "marker",
+   "prop": "marker",
+   "at": [
+    25,
+    0,
+    10
+   ]
+  },
+  {
+   "id": "timer",
+   "prop": "timer",
+   "at": [
+    25,
+    0,
+    -10
+   ]
+  }
+ ],
+ "substitutes": [
+  {
+   "asked": "cuvette",
+   "used": "tube",
+   "why": "Cuvettes are not liquid containers in this setup; small glass tubes hold the reaction mixture and show the colour change directly."
+  },
+  {
+   "asked": "spectrophotometer readings at 605 nm",
+   "used": "visual colour change observation",
+   "why": "The spectrophotometer does not support interactive numerical readout; reduction of DPIP is monitored visually."
+  },
+  {
+   "asked": "red and green filters",
+   "used": "labeled test tubes under controlled illumination",
+   "why": "Filters wrapped around vessels are modelled through experimental condition labels and direct lamp exposure."
+  }
+ ],
+ "rules": [
+  {
+   "id": "dpip_red",
+   "when": [
+    "dpip",
+    "chloroplasts"
+   ],
+   "if": {
+    "light": true
+   },
+   "secs": 600,
+   "makes": "dpip-reduced",
+   "keeps": [
+    "chloroplasts"
+   ],
+   "shows": [
+    "colour"
+   ]
+  },
+  {
+   "id": "dpip_green",
+   "when": [
+    "dpip",
+    "chloroplasts"
+   ],
+   "if": {
+    "light": true
+   },
+   "secs": 3600,
+   "makes": "dpip-reduced",
+   "keeps": [
+    "chloroplasts"
+   ],
+   "shows": [
+    "colour"
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "id": "wrapDark",
+   "acts": [
+    {
+     "id": "coverDark",
+     "verb": "fit",
+     "args": {
+      "obj": "foilDark",
+      "into": "tubeDark"
+     }
+    }
+   ]
+  },
+  {
+   "id": "turnOnLight",
+   "acts": [
+    {
+     "id": "switchLamp",
+     "verb": "run",
+     "args": {
+      "obj": "lamp",
+      "on": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "exposeTubes",
+   "acts": [
+    {
+     "id": "waitIllumination",
+     "verb": "lapse",
+     "args": {
+      "secs": 1200
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "setup",
+   "steps": [
+    "wrapDark",
+    "turnOnLight"
+   ]
+  },
+  {
+   "key": "reaction",
+   "steps": [
+    "exposeTubes"
+   ]
+  }
+ ]
+}

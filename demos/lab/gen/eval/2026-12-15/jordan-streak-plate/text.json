@@ -1,0 +1,162 @@
+{
+ "title": "Streak Plate Isolation",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "Can you isolate <em>single</em> colonies from a mixed culture?",
+  "body": "The quadrant streak plate method dilutes bacterial cells mechanically across an agar surface. By flaming the loop between quadrants, the cell density decreases until individual cells land far enough apart to form isolated colonies."
+ },
+ "phases": {
+  "inoculation": {
+   "title": "Primary Inoculation",
+   "desc": "Sterilize the loop and streak quadrant 1."
+  },
+  "dilution": {
+   "title": "Serial Dilution",
+   "desc": "Flame between passes to spread cells progressively thinner."
+  },
+  "incubation": {
+   "title": "Incubation",
+   "desc": "Transfer inverted plate to the incubator."
+  }
+ },
+ "steps": {
+  "flame_initial": {
+   "title": "Sterilize loop",
+   "short": "Flame",
+   "action": "flame the loop",
+   "hint": "Click the <b>inoculation loop</b> to heat sterilize it in the flame.",
+   "detail": "Pass the wire loop through the Bunsen burner flame until red hot to kill any contaminant microbes, then allow it to cool.",
+   "captions": {
+    "flame1": "Sterilize the loop in the Bunsen flame"
+   }
+  },
+  "sample_culture": {
+   "title": "Take sample",
+   "short": "Sample",
+   "action": "take sample",
+   "hint": "Click the <b>loop</b> to dip into the broth culture.",
+   "detail": "Touch the sterile loop to the bacterial culture to pick up a small droplet containing mixed bacterial cells.",
+   "captions": {
+    "dipSample": "Dip the cooled loop into the culture broth"
+   }
+  },
+  "streak_q1": {
+   "title": "Streak quadrant 1",
+   "short": "Quadrant 1",
+   "action": "streak quadrant 1",
+   "hint": "Click the <b>loop</b> to streak the first quadrant.",
+   "detail": "Gently glide the loop back and forth in tight zig-zags across the first quadrant of the agar surface.",
+   "captions": {
+    "streak1": "Spread the heavy inoculum across quadrant 1"
+   }
+  },
+  "flame_q1": {
+   "title": "Flame loop",
+   "short": "Flame",
+   "action": "flame the loop",
+   "hint": "Click the <b>loop</b> to flame it clean.",
+   "detail": "Re-flame the loop to incinerate all residual bacteria adhering to the wire before spreading into quadrant 2.",
+   "captions": {
+    "flame2": "Flame the loop to destroy residual bacteria"
+   }
+  },
+  "streak_q2": {
+   "title": "Streak quadrant 2",
+   "short": "Quadrant 2",
+   "action": "streak quadrant 2",
+   "hint": "Click the <b>loop</b> to streak quadrant 2.",
+   "detail": "Pass through the edge of quadrant 1 two to three times, then drag cells outward into quadrant 2.",
+   "captions": {
+    "streak2": "Pull a small fraction of cells into quadrant 2"
+   }
+  },
+  "flame_q2": {
+   "title": "Flame loop",
+   "short": "Flame",
+   "action": "flame the loop",
+   "hint": "Click the <b>loop</b> to flame it again.",
+   "detail": "Sterilize the loop once more in the flame to maintain dilution control.",
+   "captions": {
+    "flame3": "Sterilize the loop again before quadrant 3"
+   }
+  },
+  "streak_q3": {
+   "title": "Streak quadrant 3",
+   "short": "Quadrant 3",
+   "action": "streak quadrant 3",
+   "hint": "Click the <b>loop</b> to streak quadrant 3.",
+   "detail": "Drag the loop through quadrant 2 a couple of times and streak into quadrant 3.",
+   "captions": {
+    "streak3": "Dilute the cells further across quadrant 3"
+   }
+  },
+  "flame_q3": {
+   "title": "Flame loop",
+   "short": "Flame",
+   "action": "flame the loop",
+   "hint": "Click the <b>loop</b> to flame it before the final quadrant.",
+   "detail": "Incinerate remaining bacteria so only cells gathered from quadrant 3 enter quadrant 4.",
+   "captions": {
+    "flame4": "Flame the loop to clear it for the final streak"
+   }
+  },
+  "streak_q4": {
+   "title": "Streak quadrant 4",
+   "short": "Quadrant 4",
+   "action": "streak quadrant 4",
+   "hint": "Click the <b>loop</b> to streak quadrant 4.",
+   "detail": "Pull a few cells out from quadrant 3 and make broad, gentle zig-zags into quadrant 4 without touching quadrant 1.",
+   "captions": {
+    "streak4": "Streak widely into quadrant 4 to deposit single cells"
+   }
+  },
+  "flame_final": {
+   "title": "Final loop sterilization",
+   "short": "Flame",
+   "action": "sterilize the loop",
+   "hint": "Click the <b>loop</b> to flame it before putting it down.",
+   "detail": "Always flame the loop clean before resting it on the bench to prevent benchtop contamination.",
+   "captions": {
+    "flame5": "Sterilize the loop before returning it to the bench"
+   }
+  },
+  "incubate_plate": {
+   "title": "Incubate plate",
+   "short": "Incubate",
+   "action": "incubate the plate",
+   "hint": "Click the <b>streak plate</b> to place it in the 37 °C incubator.",
+   "detail": "Place the plate inverted in the 37 °C incubator for 24 hours to prevent condensation droplets from falling onto the agar surface.",
+   "captions": {
+    "movePlate": "Place plate in the incubator at 37 °C for 24 hours"
+   }
+  }
+ },
+ "objects": {
+  "loop": {
+   "name": "Inoculation loop",
+   "short": "loop",
+   "desc": "Wire loop used to transfer and spread bacterial cultures"
+  },
+  "plate": {
+   "name": "Agar streak plate",
+   "short": "plate",
+   "desc": "Petri dish containing solid nutrient agar for isolation"
+  }
+ },
+ "why": [
+  {
+   "lab": "Flaming incinerates all micro-organisms on the wire, ensuring that only the bacteria deliberately sampled from the culture are transferred to the plate."
+  },
+  {
+   "lab": "Each successive quadrant picks up only a tiny fraction of cells from the preceding streak, diluting the population density mechanically across the agar until individual cells rest isolated."
+  },
+  {
+   "lab": "Incubation at 37 °C encourages rapid cell division; each isolated cell divides exponentially to yield a discrete, clonally pure colony."
+  }
+ ],
+ "complete": {
+  "hint": "<b>Done.</b> The plate has incubated and isolated single colonies are visible in quadrant 4.",
+  "caption": "Quadrant 4 shows discrete, isolated colonies ready for subculturing",
+  "toast": "Single colonies isolated successfully!"
+ }
+}

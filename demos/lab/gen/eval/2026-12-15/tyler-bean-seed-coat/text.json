@@ -1,0 +1,194 @@
+{
+ "title": "Seed Coat Scarification and Imbibition",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "Does scarifying a seed coat accelerate <em>imbibition</em>?",
+  "body": "Seeds are enclosed by a protective coat (testa) that limits water penetration and gas exchange. In this investigation, you will test whether mechanical disruption of the seed coat accelerates water uptake over a six-hour period."
+ },
+ "phases": {
+  "baseline": {
+   "title": "Baseline Measurements",
+   "desc": "Determine starting dry masses for intact, sanded, and nicked seed groups."
+  },
+  "treatment": {
+   "title": "Imbibition Period",
+   "desc": "Submerge each seed treatment in equal volumes of water and allow imbibition to proceed."
+  },
+  "analysis": {
+   "title": "Post-Soak Measurements",
+   "desc": "Blot excess surface moisture and determine mass gain across groups."
+  }
+ },
+ "steps": {
+  "weigh_initial_intact": {
+   "title": "Weigh Intact Seeds",
+   "short": "Intact",
+   "action": "weigh the intact seeds",
+   "hint": "Click the <b>cup of intact seeds</b> to place it on the balance pan.",
+   "detail": "Record the baseline dry mass of the control group with an intact testa.",
+   "captions": {
+    "move_intact_boat": "Place intact control seeds on the balance pan.",
+    "read_intact_init": "Read baseline mass on the digital display.",
+    "rec_intact_init": "Log initial mass of intact seeds into the data table."
+   }
+  },
+  "weigh_initial_sanded": {
+   "title": "Weigh Sanded Seeds",
+   "short": "Sanded",
+   "action": "weigh the sanded seeds",
+   "hint": "Click the <b>cup of sanded seeds</b> to record its initial mass.",
+   "detail": "Weigh the scarified seeds whose coats were abraded with fine sandpaper.",
+   "captions": {
+    "move_sanded_boat": "Transfer sanded seeds to the balance.",
+    "read_sanded_init": "Read baseline mass of abraded seeds.",
+    "rec_sanded_init": "Record initial mass of sanded seeds."
+   }
+  },
+  "weigh_initial_nicked": {
+   "title": "Weigh Nicked Seeds",
+   "short": "Nicked",
+   "action": "weigh the nicked seeds",
+   "hint": "Click the <b>cup of nicked seeds</b> to measure starting mass.",
+   "detail": "Measure the starting mass of the seeds with a small incision through the seed coat.",
+   "captions": {
+    "move_nicked_boat": "Place the nicked seeds onto the balance pan.",
+    "read_nicked_init": "Record digital balance reading.",
+    "rec_nicked_init": "Log initial mass of nicked seeds into the table."
+   }
+  },
+  "add_water": {
+   "title": "Add Water to Each Cup",
+   "short": "Hydrate",
+   "action": "pour water into the seed cups",
+   "hint": "Click the <b>water beaker</b> to pour 50 mL into each cup.",
+   "detail": "Submerge each treatment group in 50 mL of room-temperature water.",
+   "captions": {
+    "pour_water_intact": "Pour 50 mL of water over the intact seeds.",
+    "pour_water_sanded": "Pour 50 mL of water over the sanded seeds.",
+    "pour_water_nicked": "Pour 50 mL of water over the nicked seeds."
+   }
+  },
+  "soak_seeds": {
+   "title": "Six-Hour Imbibition Period",
+   "short": "Incubate",
+   "action": "allow seeds to imbibe water",
+   "hint": "Click the <b>timer</b> to allow 6 hours of imbibition to elapse.",
+   "detail": "Water moves across the seed coat into dry storage tissues by imbibition.",
+   "captions": {
+    "lapse_imbibition": "Incubate seeds for 6 hours as imbibition proceeds."
+   }
+  },
+  "blot_and_weigh_intact": {
+   "title": "Blot and Weigh Intact Seeds",
+   "short": "Final Intact",
+   "action": "blot and weigh the intact seeds",
+   "hint": "Click the <b>cup of intact seeds</b> to blot off surface water and reweigh.",
+   "detail": "Blot free surface water onto paper towel before taking the post-soak mass.",
+   "captions": {
+    "blot_intact": "Blot excess surface moisture on absorbent paper towel.",
+    "weigh_intact_post": "Transfer blotted intact seeds to the balance pan.",
+    "read_intact_post": "Read hydrated mass of intact seeds.",
+    "rec_intact_post": "Record 6-hour mass to calculate percent gain."
+   }
+  },
+  "blot_and_weigh_sanded": {
+   "title": "Blot and Weigh Sanded Seeds",
+   "short": "Final Sanded",
+   "action": "blot and weigh the sanded seeds",
+   "hint": "Click the <b>cup of sanded seeds</b> to blot and weigh.",
+   "detail": "Remove surface film and determine final mass of the sanded treatment.",
+   "captions": {
+    "blot_sanded": "Gently blot external water from the sanded seeds.",
+    "weigh_sanded_post": "Place blotted sanded seeds onto the balance.",
+    "read_sanded_post": "Read hydrated mass from the digital display.",
+    "rec_sanded_post": "Log final mass into the data table."
+   }
+  },
+  "blot_and_weigh_nicked": {
+   "title": "Blot and Weigh Nicked Seeds",
+   "short": "Final Nicked",
+   "action": "blot and weigh the nicked seeds",
+   "hint": "Click the <b>cup of nicked seeds</b> to blot and weigh.",
+   "detail": "Measure the final mass of the nicked seeds to evaluate total water uptake.",
+   "captions": {
+    "blot_nicked": "Blot excess water from the nicked seeds on paper towel.",
+    "weigh_nicked_post": "Transfer nicked seeds to the balance pan.",
+    "read_nicked_post": "Read post-soak mass on the balance.",
+    "rec_nicked_post": "Record final mass to complete the comparison."
+   }
+  }
+ },
+ "objects": {
+  "balance": {
+   "name": "Precision balance",
+   "short": "balance",
+   "desc": "Digital top-loading balance reading to 0.01 g."
+  },
+  "boat": {
+   "name": "Weigh boat",
+   "short": "boat",
+   "desc": "Tared weighing container on the balance pan."
+  },
+  "towel": {
+   "name": "Paper towel",
+   "short": "towel",
+   "desc": "Absorbent paper towel used to blot external liquid from seeds."
+  },
+  "beaker_water": {
+   "name": "Beaker with water",
+   "short": "water",
+   "desc": "Distilled water source for hydrating the seed treatments."
+  },
+  "cup_intact": {
+   "name": "Intact seeds (Control)",
+   "short": "intact",
+   "desc": "Group of 10 seeds with undamaged, natural seed coats."
+  },
+  "cup_sanded": {
+   "name": "Sanded seeds",
+   "short": "sanded",
+   "desc": "Group of 10 seeds abraded lightly with fine sandpaper."
+  },
+  "cup_nicked": {
+   "name": "Nicked seeds",
+   "short": "nicked",
+   "desc": "Group of 10 seeds with a focused cut through the testa."
+  },
+  "timer": {
+   "name": "Lab timer",
+   "short": "timer",
+   "desc": "Digital bench timer controlling the 6-hour incubation period."
+  },
+  "dish_intact": {
+   "name": "Intact sample dish",
+   "short": "dish A",
+   "desc": "Petri dish holding post-soak intact seeds."
+  },
+  "dish_sanded": {
+   "name": "Sanded sample dish",
+   "short": "dish B",
+   "desc": "Petri dish holding post-soak sanded seeds."
+  },
+  "dish_nicked": {
+   "name": "Nicked sample dish",
+   "short": "dish C",
+   "desc": "Petri dish holding post-soak nicked seeds."
+  }
+ },
+ "why": [
+  {
+   "lab": "Baseline dry mass normalizes differences between seed groups before hydration begins."
+  },
+  {
+   "lab": "The seed coat (testa) is a hydrophobic, protective barrier; disrupting it provides entry pathways for water to imbibe into dry colloidal storage tissues."
+  },
+  {
+   "lab": "Blotting removes external surface film so the balance measures only water absorbed internally by the seed tissues."
+  }
+ ],
+ "complete": {
+  "hint": "<b>Investigation complete.</b> Compare the percent mass gain across the three seed coat treatments.",
+  "caption": "The scarified seeds absorbed water significantly faster due to reduced barrier resistance.",
+  "toast": "Seed imbibition data recorded"
+ }
+}

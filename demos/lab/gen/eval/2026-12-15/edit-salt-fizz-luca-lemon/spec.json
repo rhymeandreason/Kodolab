@@ -1,0 +1,471 @@
+{
+ "theme": "teal",
+ "substances": [
+  {
+   "id": "vinegar",
+   "name": "white vinegar",
+   "phase": "liquid",
+   "color": "#f4f1e6",
+   "density": 1.01,
+   "pH": 2.4,
+   "tint": 0.1
+  },
+  {
+   "id": "acetate",
+   "name": "sodium acetate solution",
+   "phase": "liquid",
+   "color": "#eef3f6",
+   "density": 1.02,
+   "pH": 8.2,
+   "tint": 0.1
+  },
+  {
+   "id": "lemon-juice",
+   "name": "lemon juice",
+   "phase": "liquid",
+   "color": "#f5ee98",
+   "density": 1.03,
+   "pH": 2.2,
+   "tint": 0.3
+  },
+  {
+   "id": "citrate",
+   "name": "sodium citrate solution",
+   "phase": "liquid",
+   "color": "#f5ee98",
+   "density": 1.04,
+   "pH": 8,
+   "tint": 0.2
+  }
+ ],
+ "rules": [
+  {
+   "id": "fizz",
+   "when": [
+    "vinegar",
+    "baking-soda"
+   ],
+   "secs": 30,
+   "makes": "acetate",
+   "shows": [
+    "bubbles",
+    "gas"
+   ]
+  },
+  {
+   "id": "lemon_fizz",
+   "when": [
+    "lemon-juice",
+    "baking-soda"
+   ],
+   "secs": 30,
+   "makes": "citrate",
+   "shows": [
+    "bubbles",
+    "gas"
+   ]
+  }
+ ],
+ "props": [
+  {
+   "id": "potato",
+   "prop": "potato"
+  },
+  {
+   "id": "tile",
+   "prop": "cuttingtile"
+  },
+  {
+   "id": "borer",
+   "prop": "corkborer"
+  },
+  {
+   "id": "scalpel",
+   "prop": "scalpel"
+  },
+  {
+   "id": "balance",
+   "prop": "balance"
+  },
+  {
+   "id": "towel",
+   "prop": "towel"
+  },
+  {
+   "id": "c0",
+   "prop": "potatocore"
+  },
+  {
+   "id": "c1",
+   "prop": "potatocore"
+  },
+  {
+   "id": "salt",
+   "prop": "saltjar"
+  },
+  {
+   "id": "soda",
+   "prop": "jar",
+   "contents": {
+    "baking-soda": 60
+   }
+  },
+  {
+   "id": "scoop",
+   "prop": "scoop"
+  },
+  {
+   "id": "rod",
+   "prop": "rod"
+  },
+  {
+   "id": "plain",
+   "prop": "beaker50",
+   "contents": {
+    "water": 40
+   }
+  },
+  {
+   "id": "salty",
+   "prop": "beaker50",
+   "contents": {
+    "water": 40
+   }
+  },
+  {
+   "id": "vin",
+   "prop": "beaker50",
+   "contents": {
+    "vinegar": 30
+   }
+  },
+  {
+   "id": "lemoncup",
+   "prop": "cup",
+   "contents": {
+    "lemon-juice": 30
+   }
+  }
+ ],
+ "table": {
+  "rows": [
+   "c0",
+   "c1"
+  ],
+  "columns": [
+   {
+    "id": "m0",
+    "label": "@table.m0",
+    "unit": "g"
+   },
+   {
+    "id": "m1",
+    "label": "@table.m1",
+    "unit": "g"
+   },
+   {
+    "id": "pct",
+    "label": "@table.pct",
+    "unit": "%",
+    "from": [
+     "m0",
+     "m1"
+    ],
+    "calc": "percent"
+   }
+  ]
+ },
+ "steps": [
+  {
+   "id": "bore",
+   "acts": [
+    {
+     "id": "bo0",
+     "verb": "bore",
+     "args": {
+      "obj": "borer",
+      "into": "potato",
+      "core": "c0",
+      "to": "tile.top"
+     }
+    },
+    {
+     "id": "bo1",
+     "verb": "bore",
+     "args": {
+      "obj": "borer",
+      "into": "potato",
+      "core": "c1",
+      "to": "tile.top"
+     }
+    }
+   ]
+  },
+  {
+   "id": "trim",
+   "acts": [
+    {
+     "id": "cu0",
+     "verb": "cut",
+     "args": {
+      "obj": "scalpel",
+      "into": "c0",
+      "length": 3
+     }
+    },
+    {
+     "id": "cu1",
+     "verb": "cut",
+     "args": {
+      "obj": "scalpel",
+      "into": "c1",
+      "length": 3
+     }
+    }
+   ]
+  },
+  {
+   "id": "weigh",
+   "acts": [
+    {
+     "id": "wa0",
+     "verb": "move",
+     "args": {
+      "obj": "c0",
+      "to": "balance.pan"
+     }
+    },
+    {
+     "id": "wr0",
+     "verb": "read",
+     "args": {
+      "obj": "balance"
+     }
+    },
+    {
+     "id": "wc0",
+     "verb": "record",
+     "args": {
+      "obj": "c0",
+      "column": "m0"
+     }
+    },
+    {
+     "id": "wa1",
+     "verb": "move",
+     "args": {
+      "obj": "c1",
+      "to": "balance.pan"
+     }
+    },
+    {
+     "id": "wr1",
+     "verb": "read",
+     "args": {
+      "obj": "balance"
+     }
+    },
+    {
+     "id": "wc1",
+     "verb": "record",
+     "args": {
+      "obj": "c1",
+      "column": "m0"
+     }
+    }
+   ]
+  },
+  {
+   "id": "dissolve",
+   "acts": [
+    {
+     "id": "sc0",
+     "verb": "scoop",
+     "args": {
+      "obj": "scoop",
+      "from": "salt",
+      "into": "salty",
+      "g": 1.2
+     }
+    },
+    {
+     "id": "st0",
+     "verb": "stir",
+     "args": {
+      "obj": "rod",
+      "at": "salty.mouth"
+     }
+    },
+    {
+     "id": "ds0",
+     "verb": "lapse",
+     "args": {
+      "obj": "salty"
+     }
+    }
+   ]
+  },
+  {
+   "id": "soak",
+   "acts": [
+    {
+     "id": "so0",
+     "verb": "move",
+     "args": {
+      "obj": "c0",
+      "to": "plain.floor"
+     }
+    },
+    {
+     "id": "so1",
+     "verb": "move",
+     "args": {
+      "obj": "c1",
+      "to": "salty.floor"
+     }
+    },
+    {
+     "id": "wait",
+     "verb": "lapse",
+     "args": {}
+    }
+   ]
+  },
+  {
+   "id": "reweigh",
+   "acts": [
+    {
+     "id": "tw0",
+     "verb": "move",
+     "args": {
+      "obj": "c0",
+      "to": "towel.top"
+     }
+    },
+    {
+     "id": "pa0",
+     "verb": "move",
+     "args": {
+      "obj": "c0",
+      "to": "balance.pan"
+     }
+    },
+    {
+     "id": "rr0",
+     "verb": "read",
+     "args": {
+      "obj": "balance"
+     }
+    },
+    {
+     "id": "rc0",
+     "verb": "record",
+     "args": {
+      "obj": "c0",
+      "column": "m1"
+     }
+    },
+    {
+     "id": "tw1",
+     "verb": "move",
+     "args": {
+      "obj": "c1",
+      "to": "towel.top"
+     }
+    },
+    {
+     "id": "pa1",
+     "verb": "move",
+     "args": {
+      "obj": "c1",
+      "to": "balance.pan"
+     }
+    },
+    {
+     "id": "rr1",
+     "verb": "read",
+     "args": {
+      "obj": "balance"
+     }
+    },
+    {
+     "id": "rc1",
+     "verb": "record",
+     "args": {
+      "obj": "c1",
+      "column": "m1"
+     }
+    }
+   ]
+  },
+  {
+   "id": "fizz",
+   "acts": [
+    {
+     "id": "sc1",
+     "verb": "scoop",
+     "args": {
+      "obj": "scoop",
+      "from": "soda",
+      "into": "vin",
+      "g": 1
+     }
+    },
+    {
+     "id": "fz0",
+     "verb": "lapse",
+     "args": {
+      "obj": "vin"
+     }
+    }
+   ]
+  },
+  {
+   "id": "lemonfizz",
+   "acts": [
+    {
+     "id": "sc2",
+     "verb": "scoop",
+     "args": {
+      "obj": "scoop",
+      "from": "soda",
+      "into": "lemoncup",
+      "g": 1
+     }
+    },
+    {
+     "id": "fz1",
+     "verb": "lapse",
+     "args": {
+      "obj": "lemoncup"
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "prep",
+   "steps": [
+    "bore",
+    "trim",
+    "weigh"
+   ]
+  },
+  {
+   "key": "salt",
+   "steps": [
+    "dissolve",
+    "soak",
+    "reweigh"
+   ]
+  },
+  {
+   "key": "extra",
+   "steps": [
+    "fizz",
+    "lemonfizz"
+   ]
+  }
+ ]
+}

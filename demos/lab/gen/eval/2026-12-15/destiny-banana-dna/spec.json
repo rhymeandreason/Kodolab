@@ -1,0 +1,277 @@
+{
+ "theme": "indigo",
+ "props": [
+  {
+   "id": "banana_piece",
+   "prop": "strawberry",
+   "at": [
+    -28,
+    0,
+    10
+   ]
+  },
+  {
+   "id": "bag",
+   "prop": "bag",
+   "at": [
+    -14,
+    0,
+    8
+   ]
+  },
+  {
+   "id": "buffer_beaker",
+   "prop": "beaker",
+   "at": [
+    -30,
+    0,
+    -8
+   ],
+   "contents": {
+    "extraction-buffer": 100
+   }
+  },
+  {
+   "id": "cup",
+   "prop": "cup",
+   "at": [
+    6,
+    0,
+    -6
+   ]
+  },
+  {
+   "id": "filter",
+   "prop": "funnel",
+   "at": [
+    6,
+    9.5,
+    -6
+   ]
+  },
+  {
+   "id": "alcohol_bottle",
+   "prop": "reagentbottle",
+   "at": [
+    22,
+    0,
+    -8
+   ],
+   "contents": {
+    "isopropanol": 60
+   }
+  },
+  {
+   "id": "skewer",
+   "prop": "skewer",
+   "at": [
+    28,
+    0,
+    10
+   ]
+  },
+  {
+   "id": "dna_mass",
+   "prop": "dna",
+   "of": "cup",
+   "at": [
+    6,
+    4.5,
+    -6
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "id": "banana_to_bag",
+   "acts": [
+    {
+     "id": "moveBanana",
+     "verb": "move",
+     "args": {
+      "obj": "banana_piece",
+      "to": "bag.center"
+     }
+    }
+   ]
+  },
+  {
+   "id": "add_buffer",
+   "acts": [
+    {
+     "id": "pourBuffer",
+     "verb": "pour",
+     "args": {
+      "obj": "buffer_beaker",
+      "into": "bag",
+      "mL": 30
+     }
+    }
+   ]
+  },
+  {
+   "id": "seal_bag",
+   "acts": [
+    {
+     "id": "zipBag",
+     "verb": "play",
+     "args": {
+      "obj": "bag",
+      "clip": "seal"
+     }
+    }
+   ]
+  },
+  {
+   "id": "mash_banana",
+   "acts": [
+    {
+     "id": "mashBanana",
+     "verb": "play",
+     "args": {
+      "obj": "bag",
+      "clip": "squish",
+      "n": 6,
+      "times": 1
+     }
+    },
+    {
+     "id": "waitLysis",
+     "verb": "lapse",
+     "args": {
+      "obj": "bag",
+      "secs": 60
+     }
+    }
+   ]
+  },
+  {
+   "id": "filter_mush",
+   "acts": [
+    {
+     "id": "pourFilter",
+     "verb": "pour",
+     "args": {
+      "obj": "bag",
+      "into": "filter",
+      "mL": 20
+     }
+    },
+    {
+     "id": "dripCup",
+     "verb": "transfer",
+     "args": {
+      "from": "filter",
+      "into": "cup",
+      "mL": 15,
+      "drips": true
+     }
+    },
+    {
+     "id": "waitFilter",
+     "verb": "lapse",
+     "args": {
+      "obj": "cup",
+      "secs": 60
+     }
+    }
+   ]
+  },
+  {
+   "id": "layer_alcohol",
+   "acts": [
+    {
+     "id": "pourAlcohol",
+     "verb": "pour",
+     "args": {
+      "obj": "alcohol_bottle",
+      "into": "cup",
+      "mL": 15,
+      "arc": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "wait_precipitate",
+   "acts": [
+    {
+     "id": "waitPpt",
+     "verb": "lapse",
+     "args": {
+      "obj": "cup",
+      "secs": 300
+     }
+    }
+   ]
+  },
+  {
+   "id": "spool_dna",
+   "acts": [
+    {
+     "id": "lowerSkewer",
+     "verb": "move",
+     "args": {
+      "obj": "skewer",
+      "to": "cup.floor"
+     }
+    },
+    {
+     "id": "bindDna",
+     "verb": "attach",
+     "args": {
+      "obj": "dna_mass",
+      "to": "skewer.tip"
+     }
+    },
+    {
+     "id": "twirlSkewer",
+     "verb": "spin",
+     "args": {
+      "obj": "skewer",
+      "turns": 4
+     }
+    },
+    {
+     "id": "liftDna",
+     "verb": "move",
+     "args": {
+      "obj": "skewer",
+      "to": [
+       24,
+       8,
+       4
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "lysis",
+   "steps": [
+    "banana_to_bag",
+    "add_buffer",
+    "seal_bag",
+    "mash_banana"
+   ]
+  },
+  {
+   "key": "isolate",
+   "steps": [
+    "filter_mush",
+    "layer_alcohol",
+    "wait_precipitate",
+    "spool_dna"
+   ]
+  }
+ ],
+ "substitutes": [
+  {
+   "asked": "Half a ripe banana",
+   "used": "soft fruit piece",
+   "why": "Uses the biological tissue model that transforms into cellular pulp and juice upon mashing."
+  }
+ ]
+}

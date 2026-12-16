@@ -1,0 +1,515 @@
+{
+ "theme": "rose",
+ "substances": [
+  {
+   "id": "gelatin-gel",
+   "name": "set gelatin",
+   "phase": "liquid",
+   "color": "#e11d48",
+   "density": 1.05,
+   "has": [
+    "protein"
+   ],
+   "blend": "aqueous",
+   "tint": 0.85
+  },
+  {
+   "id": "kiwi-juice",
+   "name": "fresh kiwi juice",
+   "phase": "liquid",
+   "color": "#84cc16",
+   "density": 1.04,
+   "enzyme": {
+    "kind": "protease",
+    "strength": 1.2,
+    "Topt": 50,
+    "Tm": 65
+   },
+   "blend": "aqueous",
+   "tint": 0.4
+  },
+  {
+   "id": "cooked-pineapple-juice",
+   "name": "microwaved pineapple juice",
+   "phase": "liquid",
+   "color": "#facc15",
+   "density": 1.05,
+   "enzyme": {
+    "kind": "protease",
+    "active": 0
+   },
+   "blend": "aqueous",
+   "tint": 0.4
+  },
+  {
+   "id": "digested-gelatin",
+   "name": "liquid digested gelatin",
+   "phase": "liquid",
+   "color": "#fb7185",
+   "density": 1.03,
+   "blend": "aqueous",
+   "tint": 0.7
+  }
+ ],
+ "rules": [
+  {
+   "id": "proteolysis",
+   "when": [
+    "gelatin-gel"
+   ],
+   "if": {
+    "temp": {
+     "min": 0,
+     "max": 60
+    }
+   },
+   "secs": 180,
+   "makes": "digested-gelatin",
+   "shows": [
+    "colour"
+   ]
+  }
+ ],
+ "substitutes": [
+  {
+   "asked": "cups of set jello",
+   "used": "test tubes of set gelatin",
+   "why": "standard bench lab vessels for precise visual assessment and mixing"
+  },
+  {
+   "asked": "fruit chunks (fresh pineapple, canned, microwaved, kiwi)",
+   "used": "prepared fruit juices added by transfer pipette",
+   "why": "liquid enzyme extracts interact uniformly with gelatin in lab tubes"
+  },
+  {
+   "asked": "microwave 1 fresh chunk for 1 minute",
+   "used": "pre-heated and denatured cooked pineapple juice",
+   "why": "bench procedure focuses on enzyme testing without kitchen appliances"
+  },
+  {
+   "asked": "fridge overnight",
+   "used": "lapse wait on the bench with digital timer",
+   "why": "models the incubation interval directly"
+  }
+ ],
+ "props": [
+  {
+   "id": "rack",
+   "prop": "rack",
+   "at": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "tube_fresh",
+   "prop": "tube",
+   "at": [
+    -12,
+    0,
+    0
+   ],
+   "contents": {
+    "gelatin-gel": 10
+   }
+  },
+  {
+   "id": "tube_canned",
+   "prop": "tube",
+   "at": [
+    -6,
+    0,
+    0
+   ],
+   "contents": {
+    "gelatin-gel": 10
+   }
+  },
+  {
+   "id": "tube_cooked",
+   "prop": "tube",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "contents": {
+    "gelatin-gel": 10
+   }
+  },
+  {
+   "id": "tube_kiwi",
+   "prop": "tube",
+   "at": [
+    6,
+    0,
+    0
+   ],
+   "contents": {
+    "gelatin-gel": 10
+   }
+  },
+  {
+   "id": "tube_ctrl",
+   "prop": "tube",
+   "at": [
+    12,
+    0,
+    0
+   ],
+   "contents": {
+    "gelatin-gel": 10
+   }
+  },
+  {
+   "id": "bottle_fresh",
+   "prop": "reagentbottle100",
+   "at": [
+    -24,
+    0,
+    12
+   ],
+   "contents": {
+    "pineapple-juice": 50
+   }
+  },
+  {
+   "id": "bottle_canned",
+   "prop": "reagentbottle100",
+   "at": [
+    -12,
+    0,
+    12
+   ],
+   "contents": {
+    "pineapple-juice-canned": 50
+   }
+  },
+  {
+   "id": "bottle_cooked",
+   "prop": "reagentbottle100",
+   "at": [
+    0,
+    0,
+    12
+   ],
+   "contents": {
+    "cooked-pineapple-juice": 50
+   }
+  },
+  {
+   "id": "bottle_kiwi",
+   "prop": "reagentbottle100",
+   "at": [
+    12,
+    0,
+    12
+   ],
+   "contents": {
+    "kiwi-juice": 50
+   }
+  },
+  {
+   "id": "bottle_water",
+   "prop": "washbottle",
+   "at": [
+    24,
+    0,
+    12
+   ],
+   "contents": {
+    "water": 200
+   }
+  },
+  {
+   "id": "pipette",
+   "prop": "transferpipette",
+   "at": [
+    18,
+    0,
+    -10
+   ]
+  },
+  {
+   "id": "marker",
+   "prop": "marker",
+   "at": [
+    -18,
+    0,
+    -10
+   ]
+  },
+  {
+   "id": "timer",
+   "prop": "timer",
+   "at": [
+    28,
+    0,
+    -5
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "id": "label_tubes",
+   "acts": [
+    {
+     "id": "lbl_fresh",
+     "verb": "label",
+     "args": {
+      "obj": "marker",
+      "on": "tube_fresh",
+      "text": "Fresh"
+     }
+    },
+    {
+     "id": "lbl_canned",
+     "verb": "label",
+     "args": {
+      "obj": "marker",
+      "on": "tube_canned",
+      "text": "Canned"
+     }
+    },
+    {
+     "id": "lbl_cooked",
+     "verb": "label",
+     "args": {
+      "obj": "marker",
+      "on": "tube_cooked",
+      "text": "Cooked"
+     }
+    },
+    {
+     "id": "lbl_kiwi",
+     "verb": "label",
+     "args": {
+      "obj": "marker",
+      "on": "tube_kiwi",
+      "text": "Kiwi"
+     }
+    },
+    {
+     "id": "lbl_ctrl",
+     "verb": "label",
+     "args": {
+      "obj": "marker",
+      "on": "tube_ctrl",
+      "text": "Control"
+     }
+    }
+   ]
+  },
+  {
+   "id": "add_fresh",
+   "acts": [
+    {
+     "id": "pip_fresh",
+     "verb": "drops",
+     "args": {
+      "obj": "pipette",
+      "from": "bottle_fresh",
+      "into": "tube_fresh",
+      "mL": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "add_canned",
+   "acts": [
+    {
+     "id": "pip_canned",
+     "verb": "drops",
+     "args": {
+      "obj": "pipette",
+      "from": "bottle_canned",
+      "into": "tube_canned",
+      "mL": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "add_cooked",
+   "acts": [
+    {
+     "id": "pip_cooked",
+     "verb": "drops",
+     "args": {
+      "obj": "pipette",
+      "from": "bottle_cooked",
+      "into": "tube_cooked",
+      "mL": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "add_kiwi",
+   "acts": [
+    {
+     "id": "pip_kiwi",
+     "verb": "drops",
+     "args": {
+      "obj": "pipette",
+      "from": "bottle_kiwi",
+      "into": "tube_kiwi",
+      "mL": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "add_water_ctrl",
+   "acts": [
+    {
+     "id": "pour_ctrl",
+     "verb": "pour",
+     "args": {
+      "obj": "bottle_water",
+      "into": "tube_ctrl",
+      "mL": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "incubate",
+   "acts": [
+    {
+     "id": "wait_soak",
+     "verb": "lapse",
+     "args": {
+      "secs": 180
+     }
+    }
+   ]
+  },
+  {
+   "id": "test_fresh",
+   "acts": [
+    {
+     "id": "spin_fresh",
+     "verb": "spin",
+     "args": {
+      "obj": "tube_fresh",
+      "turns": 2,
+      "axis": [
+       1,
+       0,
+       0
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "test_canned",
+   "acts": [
+    {
+     "id": "spin_canned",
+     "verb": "spin",
+     "args": {
+      "obj": "tube_canned",
+      "turns": 2,
+      "axis": [
+       1,
+       0,
+       0
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "test_cooked",
+   "acts": [
+    {
+     "id": "spin_cooked",
+     "verb": "spin",
+     "args": {
+      "obj": "tube_cooked",
+      "turns": 2,
+      "axis": [
+       1,
+       0,
+       0
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "test_kiwi",
+   "acts": [
+    {
+     "id": "spin_kiwi",
+     "verb": "spin",
+     "args": {
+      "obj": "tube_kiwi",
+      "turns": 2,
+      "axis": [
+       1,
+       0,
+       0
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "test_ctrl",
+   "acts": [
+    {
+     "id": "spin_ctrl",
+     "verb": "spin",
+     "args": {
+      "obj": "tube_ctrl",
+      "turns": 2,
+      "axis": [
+       1,
+       0,
+       0
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "labeling",
+   "steps": [
+    "label_tubes"
+   ]
+  },
+  {
+   "key": "treatment",
+   "steps": [
+    "add_fresh",
+    "add_canned",
+    "add_cooked",
+    "add_kiwi",
+    "add_water_ctrl"
+   ]
+  },
+  {
+   "key": "digestion",
+   "steps": [
+    "incubate"
+   ]
+  },
+  {
+   "key": "testing",
+   "steps": [
+    "test_fresh",
+    "test_canned",
+    "test_cooked",
+    "test_kiwi",
+    "test_ctrl"
+   ]
+  }
+ ]
+}

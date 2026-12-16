@@ -1,0 +1,631 @@
+{
+ "theme": "orange",
+ "substances": [
+  {
+   "id": "lemon-juice",
+   "name": "lemon juice",
+   "phase": "liquid",
+   "color": "#f5f087",
+   "density": 1.03,
+   "pH": 2.2,
+   "tint": 0.3,
+   "blend": "aqueous"
+  },
+  {
+   "id": "vinegar",
+   "name": "white vinegar",
+   "phase": "liquid",
+   "color": "#faf9f5",
+   "density": 1.01,
+   "pH": 2.4,
+   "tint": 0.1,
+   "blend": "aqueous"
+  },
+  {
+   "id": "tartar-soln",
+   "name": "cream of tartar solution",
+   "phase": "liquid",
+   "color": "#f2f1ec",
+   "density": 1.02,
+   "pH": 3.5,
+   "tint": 0.2,
+   "blend": "aqueous"
+  },
+  {
+   "id": "curds-lemon",
+   "name": "lemon curd solids",
+   "phase": "solid",
+   "color": "#fffdec",
+   "density": 1.05
+  },
+  {
+   "id": "curds-vinegar",
+   "name": "vinegar curd solids",
+   "phase": "solid",
+   "color": "#fffdec",
+   "density": 1.05
+  },
+  {
+   "id": "curds-tartar",
+   "name": "cream of tartar curd solids",
+   "phase": "solid",
+   "color": "#fffdec",
+   "density": 1.05
+  },
+  {
+   "id": "whey",
+   "name": "liquid whey",
+   "phase": "liquid",
+   "color": "#eef5d3",
+   "density": 1.01,
+   "tint": 0.3,
+   "blend": "aqueous"
+  }
+ ],
+ "rules": [
+  {
+   "id": "curdle_lemon",
+   "when": [
+    "milk",
+    "lemon-juice"
+   ],
+   "secs": 60,
+   "makes": {
+    "curds-lemon": 0.3,
+    "whey": 0.7
+   },
+   "shows": [
+    "precipitate"
+   ]
+  },
+  {
+   "id": "curdle_vinegar",
+   "when": [
+    "milk",
+    "vinegar"
+   ],
+   "secs": 60,
+   "makes": {
+    "curds-vinegar": 0.35,
+    "whey": 0.65
+   },
+   "shows": [
+    "precipitate"
+   ]
+  },
+  {
+   "id": "curdle_tartar",
+   "when": [
+    "milk",
+    "tartar-soln"
+   ],
+   "secs": 60,
+   "makes": {
+    "curds-tartar": 0.2,
+    "whey": 0.8
+   },
+   "shows": [
+    "precipitate"
+   ]
+  }
+ ],
+ "substitutes": [
+  {
+   "asked": "pot and stove",
+   "used": "pre-warmed milk in cups",
+   "why": "simplifies thermal setup and bench space"
+  },
+  {
+   "asked": "measuring spoons",
+   "used": "graduated pouring from reagent beakers",
+   "why": "standard lab volumetric pour"
+  },
+  {
+   "asked": "strainer or coffee filters",
+   "used": "filter funnels over receiving beakers and direct weighing on balance",
+   "why": "standard bench filtration and mass readout"
+  }
+ ],
+ "props": [
+  {
+   "id": "cup_lemon",
+   "prop": "cup",
+   "at": [
+    -24,
+    0,
+    0
+   ],
+   "contents": {
+    "milk": 250
+   }
+  },
+  {
+   "id": "cup_vin",
+   "prop": "cup",
+   "at": [
+    -12,
+    0,
+    0
+   ],
+   "contents": {
+    "milk": 250
+   }
+  },
+  {
+   "id": "cup_tar",
+   "prop": "cup",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "contents": {
+    "milk": 250
+   }
+  },
+  {
+   "id": "reagent_lemon",
+   "prop": "beaker50",
+   "at": [
+    -24,
+    0,
+    14
+   ],
+   "contents": {
+    "lemon-juice": 35
+   }
+  },
+  {
+   "id": "reagent_vin",
+   "prop": "beaker50",
+   "at": [
+    -12,
+    0,
+    14
+   ],
+   "contents": {
+    "vinegar": 35
+   }
+  },
+  {
+   "id": "reagent_tar",
+   "prop": "beaker50",
+   "at": [
+    0,
+    0,
+    14
+   ],
+   "contents": {
+    "tartar-soln": 25
+   }
+  },
+  {
+   "id": "rod",
+   "prop": "rod",
+   "at": [
+    -6,
+    0,
+    16
+   ]
+  },
+  {
+   "id": "beaker_rec_l",
+   "prop": "beaker",
+   "at": [
+    14,
+    0,
+    -8
+   ]
+  },
+  {
+   "id": "beaker_rec_v",
+   "prop": "beaker",
+   "at": [
+    26,
+    0,
+    -8
+   ]
+  },
+  {
+   "id": "beaker_rec_t",
+   "prop": "beaker",
+   "at": [
+    38,
+    0,
+    -8
+   ]
+  },
+  {
+   "id": "funnel_lemon",
+   "prop": "funnel",
+   "at": [
+    14,
+    9.5,
+    -8
+   ]
+  },
+  {
+   "id": "funnel_vin",
+   "prop": "funnel",
+   "at": [
+    26,
+    9.5,
+    -8
+   ]
+  },
+  {
+   "id": "funnel_tar",
+   "prop": "funnel",
+   "at": [
+    38,
+    9.5,
+    -8
+   ]
+  },
+  {
+   "id": "boat_l",
+   "prop": "weighboat",
+   "at": [
+    14,
+    0,
+    12
+   ]
+  },
+  {
+   "id": "boat_v",
+   "prop": "weighboat",
+   "at": [
+    24,
+    0,
+    12
+   ]
+  },
+  {
+   "id": "boat_t",
+   "prop": "weighboat",
+   "at": [
+    34,
+    0,
+    12
+   ]
+  },
+  {
+   "id": "balance",
+   "prop": "balance",
+   "at": [
+    24,
+    0,
+    24
+   ]
+  }
+ ],
+ "table": {
+  "rows": [
+   "boat_l",
+   "boat_v",
+   "boat_t"
+  ],
+  "columns": [
+   {
+    "id": "acid",
+    "label": "Acid Type",
+    "unit": ""
+   },
+   {
+    "id": "curd_mass",
+    "label": "Curd Mass",
+    "unit": "g"
+   }
+  ]
+ },
+ "graph": {
+  "kind": "bar",
+  "x": "acid",
+  "y": "curd_mass"
+ },
+ "steps": [
+  {
+   "id": "add_lemon",
+   "acts": [
+    {
+     "id": "pour_l",
+     "verb": "pour",
+     "args": {
+      "obj": "reagent_lemon",
+      "into": "cup_lemon",
+      "mL": 30
+     }
+    }
+   ]
+  },
+  {
+   "id": "add_vinegar",
+   "acts": [
+    {
+     "id": "pour_v",
+     "verb": "pour",
+     "args": {
+      "obj": "reagent_vin",
+      "into": "cup_vin",
+      "mL": 30
+     }
+    }
+   ]
+  },
+  {
+   "id": "add_tartar",
+   "acts": [
+    {
+     "id": "pour_t",
+     "verb": "pour",
+     "args": {
+      "obj": "reagent_tar",
+      "into": "cup_tar",
+      "mL": 20
+     }
+    }
+   ]
+  },
+  {
+   "id": "stir_lemon",
+   "acts": [
+    {
+     "id": "stir_l",
+     "verb": "stir",
+     "args": {
+      "obj": "rod",
+      "at": "cup_lemon.floor",
+      "turns": 4
+     }
+    }
+   ]
+  },
+  {
+   "id": "stir_vinegar",
+   "acts": [
+    {
+     "id": "stir_v",
+     "verb": "stir",
+     "args": {
+      "obj": "rod",
+      "at": "cup_vin.floor",
+      "turns": 4
+     }
+    }
+   ]
+  },
+  {
+   "id": "stir_tartar",
+   "acts": [
+    {
+     "id": "stir_t",
+     "verb": "stir",
+     "args": {
+      "obj": "rod",
+      "at": "cup_tar.floor",
+      "turns": 4
+     }
+    }
+   ]
+  },
+  {
+   "id": "wait_curdle",
+   "acts": [
+    {
+     "id": "wait_reaction",
+     "verb": "lapse",
+     "args": {
+      "secs": 600
+     }
+    }
+   ]
+  },
+  {
+   "id": "filter_lemon",
+   "acts": [
+    {
+     "id": "pour_filt_l",
+     "verb": "pour",
+     "args": {
+      "obj": "cup_lemon",
+      "into": "funnel_lemon",
+      "mL": "all"
+     }
+    },
+    {
+     "id": "wait_drain_l",
+     "verb": "lapse",
+     "args": {
+      "obj": "funnel_lemon",
+      "secs": 300
+     }
+    }
+   ]
+  },
+  {
+   "id": "filter_vinegar",
+   "acts": [
+    {
+     "id": "pour_filt_v",
+     "verb": "pour",
+     "args": {
+      "obj": "cup_vin",
+      "into": "funnel_vin",
+      "mL": "all"
+     }
+    },
+    {
+     "id": "wait_drain_v",
+     "verb": "lapse",
+     "args": {
+      "obj": "funnel_vin",
+      "secs": 300
+     }
+    }
+   ]
+  },
+  {
+   "id": "filter_tartar",
+   "acts": [
+    {
+     "id": "pour_filt_t",
+     "verb": "pour",
+     "args": {
+      "obj": "cup_tar",
+      "into": "funnel_tar",
+      "mL": "all"
+     }
+    },
+    {
+     "id": "wait_drain_t",
+     "verb": "lapse",
+     "args": {
+      "obj": "funnel_tar",
+      "secs": 300
+     }
+    }
+   ]
+  },
+  {
+   "id": "weigh_lemon_curds",
+   "acts": [
+    {
+     "id": "move_boat_l",
+     "verb": "move",
+     "args": {
+      "obj": "boat_l",
+      "to": "balance.pan"
+     }
+    },
+    {
+     "id": "transfer_curd_l",
+     "verb": "transfer",
+     "args": {
+      "from": "funnel_lemon",
+      "into": "boat_l",
+      "mL": 75
+     }
+    },
+    {
+     "id": "read_bal_l",
+     "verb": "read",
+     "args": {
+      "obj": "balance"
+     }
+    },
+    {
+     "id": "rec_l",
+     "verb": "record",
+     "args": {
+      "obj": "boat_l",
+      "column": "curd_mass"
+     }
+    }
+   ]
+  },
+  {
+   "id": "weigh_vinegar_curds",
+   "acts": [
+    {
+     "id": "move_boat_v",
+     "verb": "move",
+     "args": {
+      "obj": "boat_v",
+      "to": "balance.pan"
+     }
+    },
+    {
+     "id": "transfer_curd_v",
+     "verb": "transfer",
+     "args": {
+      "from": "funnel_vin",
+      "into": "boat_v",
+      "mL": 88
+     }
+    },
+    {
+     "id": "read_bal_v",
+     "verb": "read",
+     "args": {
+      "obj": "balance"
+     }
+    },
+    {
+     "id": "rec_v",
+     "verb": "record",
+     "args": {
+      "obj": "boat_v",
+      "column": "curd_mass"
+     }
+    }
+   ]
+  },
+  {
+   "id": "weigh_tartar_curds",
+   "acts": [
+    {
+     "id": "move_boat_t",
+     "verb": "move",
+     "args": {
+      "obj": "boat_t",
+      "to": "balance.pan"
+     }
+    },
+    {
+     "id": "transfer_curd_t",
+     "verb": "transfer",
+     "args": {
+      "from": "funnel_tar",
+      "into": "boat_t",
+      "mL": 50
+     }
+    },
+    {
+     "id": "read_bal_t",
+     "verb": "read",
+     "args": {
+      "obj": "balance"
+     }
+    },
+    {
+     "id": "rec_t",
+     "verb": "record",
+     "args": {
+      "obj": "boat_t",
+      "column": "curd_mass"
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "acid_addition",
+   "steps": [
+    "add_lemon",
+    "add_vinegar",
+    "add_tartar",
+    "stir_lemon",
+    "stir_vinegar",
+    "stir_tartar",
+    "wait_curdle"
+   ]
+  },
+  {
+   "key": "filtration",
+   "steps": [
+    "filter_lemon",
+    "filter_vinegar",
+    "filter_tartar"
+   ]
+  },
+  {
+   "key": "measurement",
+   "steps": [
+    "weigh_lemon_curds",
+    "weigh_vinegar_curds",
+    "weigh_tartar_curds"
+   ]
+  }
+ ]
+}

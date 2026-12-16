@@ -1,0 +1,146 @@
+{
+ "title": "Catalase Activity in Active vs. Boiled Yeast",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "Does boiling destroy catalase <em>activity</em>?",
+  "body": "Catalase decomposes toxic hydrogen peroxide into water and oxygen gas. By comparing active yeast with heat-treated yeast, you will test whether boiling denatures catalase and abolishes foam production."
+ },
+ "phases": {
+  "setup": {
+   "title": "Setup Reaction Tubes",
+   "desc": "Dispense peroxide and add active and boiled yeast."
+  },
+  "measure": {
+   "title": "Reaction & Measurement",
+   "desc": "Observe foaming and measure foam height in both tubes."
+  }
+ },
+ "steps": {
+  "add_peroxide_active": {
+   "title": "Add peroxide to active tube",
+   "short": "Peroxide 1",
+   "action": "pour hydrogen peroxide into active tube",
+   "hint": "Click the <b>peroxide bottle</b> to fill the first tube.",
+   "detail": "Pour 10 mL of 3% hydrogen peroxide into the active reaction tube.",
+   "captions": {
+    "pour_h2o2_active": "Pour 10 mL of 3% hydrogen peroxide into the first tube."
+   }
+  },
+  "add_peroxide_boiled": {
+   "title": "Add peroxide to boiled tube",
+   "short": "Peroxide 2",
+   "action": "pour hydrogen peroxide into boiled tube",
+   "hint": "Click the <b>peroxide bottle</b> to fill the second tube.",
+   "detail": "Pour 10 mL of 3% hydrogen peroxide into the second tube.",
+   "captions": {
+    "pour_h2o2_boiled": "Pour 10 mL of 3% hydrogen peroxide into the boiled yeast tube."
+   }
+  },
+  "add_active_yeast": {
+   "title": "Add active yeast",
+   "short": "Active yeast",
+   "action": "scoop active yeast",
+   "hint": "Click the <b>scoop</b> to transfer active yeast into the first tube.",
+   "detail": "Scoop 0.5 g of room-temperature active dry yeast into the first tube.",
+   "captions": {
+    "scoop_active": "Add 0.5 g of active yeast to the first tube."
+   }
+  },
+  "add_boiled_yeast": {
+   "title": "Add boiled yeast",
+   "short": "Boiled yeast",
+   "action": "scoop boiled yeast",
+   "hint": "Click the <b>scoop</b> to transfer boiled yeast into the second tube.",
+   "detail": "Scoop 0.5 g of pre-boiled yeast into the second tube.",
+   "captions": {
+    "scoop_boiled": "Add 0.5 g of boiled yeast to the second tube."
+   }
+  },
+  "observe_reactions": {
+   "title": "Observe both tubes",
+   "short": "React",
+   "action": "wait for reaction",
+   "hint": "Click the <b>timer</b> to observe reactions in both tubes.",
+   "detail": "Watch for oxygen gas evolution in both tubes as the active enzyme reacts.",
+   "captions": {
+    "reaction_wait": "Observe rapid bubbling in the active tube while the boiled tube remains inactive."
+   }
+  },
+  "measure_active_foam": {
+   "title": "Measure active foam height",
+   "short": "Measure active",
+   "action": "measure foam in active tube",
+   "hint": "Click the <b>ruler</b> to measure foam in the active tube.",
+   "detail": "Align the ruler to the active tube to measure and record the height of oxygen foam.",
+   "captions": {
+    "align_active": "Align ruler to the active tube's foam layer."
+   }
+  },
+  "measure_boiled_foam": {
+   "title": "Measure boiled foam height",
+   "short": "Measure boiled",
+   "action": "measure foam in boiled tube",
+   "hint": "Click the <b>ruler</b> to measure foam in the boiled tube.",
+   "detail": "Align the ruler to the boiled yeast tube to record any foam produced.",
+   "captions": {
+    "align_boiled": "Align ruler to the boiled yeast tube."
+   }
+  }
+ },
+ "objects": {
+  "h2o2_bottle": {
+   "name": "Hydrogen Peroxide (3%)",
+   "short": "H2O2",
+   "desc": "Substrate solution decomposed by catalase."
+  },
+  "yeast_jar": {
+   "name": "Active Yeast Jar",
+   "short": "Active Yeast",
+   "desc": "Active dry yeast cells containing functional catalase."
+  },
+  "boiled_yeast_jar": {
+   "name": "Boiled Yeast Jar",
+   "short": "Boiled Yeast",
+   "desc": "Yeast boiled for 5 minutes to denature cellular enzymes."
+  },
+  "scoop": {
+   "name": "Lab Scoop",
+   "short": "Scoop",
+   "desc": "Stainless scoop used to deliver dry yeast samples."
+  },
+  "rxn_tube": {
+   "name": "Active Yeast Tube",
+   "short": "Active Tube",
+   "desc": "Reaction tube testing active yeast catalase."
+  },
+  "boiled_tube": {
+   "name": "Boiled Yeast Tube",
+   "short": "Boiled Tube",
+   "desc": "Reaction tube testing boiled, heat-treated yeast."
+  },
+  "ruler": {
+   "name": "Metric Ruler",
+   "short": "Ruler",
+   "desc": "Measures the vertical height of foam columns."
+  },
+  "rack": {
+   "name": "Test Tube Rack",
+   "short": "Rack",
+   "desc": "Holds both test tubes on the bench."
+  }
+ },
+ "why": [
+  {
+   "lab": "Intact catalase catalyzes the rapid decomposition of hydrogen peroxide into water and oxygen gas. High temperatures disrupt tertiary structure, permanently denaturing the active site and abolishing activity."
+  }
+ ],
+ "complete": {
+  "hint": "<b>Done.</b> You compared active and boiled yeast, showing that thermal denaturation prevents catalase from producing oxygen foam.",
+  "caption": "Catalase denaturation experiment complete.",
+  "toast": "Experiment finished"
+ },
+ "table": {
+  "title": "Foam Height Comparison",
+  "foam": "Foam Height"
+ }
+}

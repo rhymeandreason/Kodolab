@@ -1,0 +1,322 @@
+{
+ "theme": "indigo",
+ "substances": [
+  {
+   "id": "cscl-dna-gen0",
+   "name": "Gen 0 Lysate in CsCl",
+   "phase": "liquid",
+   "color": "#eef2ff",
+   "density": 1.72,
+   "blend": "aqueous",
+   "tint": 0.2
+  },
+  {
+   "id": "cscl-dna-gen1",
+   "name": "Gen 1 Lysate in CsCl",
+   "phase": "liquid",
+   "color": "#eef2ff",
+   "density": 1.71,
+   "blend": "aqueous",
+   "tint": 0.2
+  },
+  {
+   "id": "cscl-dna-gen2",
+   "name": "Gen 2 Lysate in CsCl",
+   "phase": "liquid",
+   "color": "#eef2ff",
+   "density": 1.7,
+   "blend": "aqueous",
+   "tint": 0.2
+  },
+  {
+   "id": "heavy-dna-band",
+   "name": "15N-15N Heavy DNA Band",
+   "phase": "liquid",
+   "color": "#1e1b4b",
+   "density": 1.724,
+   "blend": "aqueous",
+   "tint": 0.9
+  },
+  {
+   "id": "hybrid-dna-band",
+   "name": "15N-14N Hybrid DNA Band",
+   "phase": "liquid",
+   "color": "#4338ca",
+   "density": 1.717,
+   "blend": "aqueous",
+   "tint": 0.9
+  },
+  {
+   "id": "light-dna-band",
+   "name": "14N-14N Light DNA Band",
+   "phase": "liquid",
+   "color": "#818cf8",
+   "density": 1.71,
+   "blend": "aqueous",
+   "tint": 0.9
+  }
+ ],
+ "rules": [
+  {
+   "id": "band_gen0",
+   "when": [
+    "cscl-dna-gen0"
+   ],
+   "secs": 60,
+   "makes": "heavy-dna-band",
+   "shows": [
+    "layers"
+   ]
+  },
+  {
+   "id": "band_gen1",
+   "when": [
+    "cscl-dna-gen1"
+   ],
+   "secs": 60,
+   "makes": "hybrid-dna-band",
+   "shows": [
+    "layers"
+   ]
+  },
+  {
+   "id": "band_gen2",
+   "when": [
+    "cscl-dna-gen2"
+   ],
+   "secs": 60,
+   "makes": {
+    "hybrid-dna-band": 0.5,
+    "light-dna-band": 0.5
+   },
+   "shows": [
+    "layers"
+   ]
+  }
+ ],
+ "substitutes": [
+  {
+   "asked": "ultracentrifuge and tubes",
+   "used": "microcentrifuge and tubes",
+   "why": "closest available benchtop equipment"
+  }
+ ],
+ "props": [
+  {
+   "id": "centrifuge",
+   "prop": "microfuge",
+   "at": [
+    0,
+    0,
+    -5
+   ]
+  },
+  {
+   "id": "uv_lamp",
+   "prop": "uvlamp",
+   "at": [
+    18,
+    12,
+    0
+   ]
+  },
+  {
+   "id": "tube_gen0",
+   "prop": "tube10",
+   "at": [
+    -14,
+    0,
+    10
+   ],
+   "opts": "@props.g0",
+   "contents": {
+    "cscl-dna-gen0": 3
+   }
+  },
+  {
+   "id": "tube_gen1",
+   "prop": "tube10",
+   "at": [
+    -8,
+    0,
+    10
+   ],
+   "opts": "@props.g1",
+   "contents": {
+    "cscl-dna-gen1": 3
+   }
+  },
+  {
+   "id": "tube_gen2",
+   "prop": "tube10",
+   "at": [
+    -2,
+    0,
+    10
+   ],
+   "opts": "@props.g2",
+   "contents": {
+    "cscl-dna-gen2": 3
+   }
+  }
+ ],
+ "steps": [
+  {
+   "id": "open_fuge",
+   "acts": [
+    {
+     "id": "open_fuge_act",
+     "verb": "lid",
+     "args": {
+      "obj": "centrifuge",
+      "open": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "load_tubes",
+   "acts": [
+    {
+     "id": "load_t0",
+     "verb": "move",
+     "args": {
+      "obj": "tube_gen0",
+      "to": "centrifuge.rotor",
+      "arc": 5
+     }
+    },
+    {
+     "id": "load_t1",
+     "verb": "move",
+     "args": {
+      "obj": "tube_gen1",
+      "to": "centrifuge.rotor",
+      "arc": 5
+     }
+    },
+    {
+     "id": "load_t2",
+     "verb": "move",
+     "args": {
+      "obj": "tube_gen2",
+      "to": "centrifuge.rotor",
+      "arc": 5
+     }
+    },
+    {
+     "id": "close_fuge_act",
+     "verb": "lid",
+     "args": {
+      "obj": "centrifuge",
+      "open": false
+     }
+    }
+   ]
+  },
+  {
+   "id": "spin_samples",
+   "acts": [
+    {
+     "id": "run_spin",
+     "verb": "lapse",
+     "args": {
+      "secs": 72000
+     }
+    }
+   ]
+  },
+  {
+   "id": "unload_tubes",
+   "acts": [
+    {
+     "id": "open_fuge_post",
+     "verb": "lid",
+     "args": {
+      "obj": "centrifuge",
+      "open": true
+     }
+    },
+    {
+     "id": "unload_t0",
+     "verb": "move",
+     "args": {
+      "obj": "tube_gen0",
+      "to": [
+       -14,
+       0,
+       10
+      ],
+      "arc": 5
+     }
+    },
+    {
+     "id": "unload_t1",
+     "verb": "move",
+     "args": {
+      "obj": "tube_gen1",
+      "to": [
+       -8,
+       0,
+       10
+      ],
+      "arc": 5
+     }
+    },
+    {
+     "id": "unload_t2",
+     "verb": "move",
+     "args": {
+      "obj": "tube_gen2",
+      "to": [
+       -2,
+       0,
+       10
+      ],
+      "arc": 5
+     }
+    }
+   ]
+  },
+  {
+   "id": "examine_uv",
+   "acts": [
+    {
+     "id": "move_uv",
+     "verb": "move",
+     "args": {
+      "obj": "uv_lamp",
+      "to": [
+       -8,
+       10,
+       10
+      ],
+      "arc": 4
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "loading",
+   "steps": [
+    "open_fuge",
+    "load_tubes"
+   ]
+  },
+  {
+   "key": "centrifugation",
+   "steps": [
+    "spin_samples",
+    "unload_tubes"
+   ]
+  },
+  {
+   "key": "detection",
+   "steps": [
+    "examine_uv"
+   ]
+  }
+ ]
+}

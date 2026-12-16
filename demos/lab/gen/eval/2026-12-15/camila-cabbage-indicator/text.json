@@ -1,0 +1,190 @@
+{
+ "title": "Testing household liquids with red cabbage indicator",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "Can natural anthocyanins reveal <em>pH</em>?",
+  "body": "Red cabbage contains anthocyanin pigments that reversibly change molecular structure and colour when exposed to hydronium ions. By adding cabbage extract to various common solutions, you will determine their relative acidity and basicity."
+ },
+ "phases": {
+  "dispense": {
+   "title": "Dispensing samples",
+   "desc": "Fill cups with each household liquid"
+  },
+  "indicate": {
+   "title": "Adding indicator",
+   "desc": "Observe color shifts across the pH scale"
+  }
+ },
+ "steps": {
+  "dispense_lemon": {
+   "title": "Pour lemon juice",
+   "short": "Lemon",
+   "action": "pour lemon juice into first cup",
+   "hint": "Click <b>beaker_lemon</b> to pour it into the first cup.",
+   "detail": "Pour 50 mL of lemon juice into the first testing cup.",
+   "captions": {
+    "pour_lemon": "Pour 50 mL of lemon juice into cup 1"
+   }
+  },
+  "dispense_vinegar": {
+   "title": "Pour vinegar",
+   "short": "Vinegar",
+   "action": "pour vinegar into second cup",
+   "hint": "Click <b>beaker_vinegar</b> to pour it into the second cup.",
+   "detail": "Pour 50 mL of vinegar into the second testing cup.",
+   "captions": {
+    "pour_vinegar": "Pour 50 mL of vinegar into cup 2"
+   }
+  },
+  "dispense_water": {
+   "title": "Pour neutral water",
+   "short": "Water",
+   "action": "pour water into third cup",
+   "hint": "Click <b>beaker_water</b> to pour water into the middle cup.",
+   "detail": "Pour 50 mL of water into the central cup as a neutral control.",
+   "captions": {
+    "pour_water": "Pour 50 mL of water into cup 3"
+   }
+  },
+  "dispense_soap": {
+   "title": "Pour dish soap",
+   "short": "Soap",
+   "action": "pour dish soap into fourth cup",
+   "hint": "Click <b>beaker_soap</b> to pour soap into the fourth cup.",
+   "detail": "Pour 50 mL of dish soap solution into the fourth cup.",
+   "captions": {
+    "pour_soap": "Pour 50 mL of dish soap into cup 4"
+   }
+  },
+  "dispense_soda": {
+   "title": "Pour baking soda",
+   "short": "Baking soda",
+   "action": "pour baking soda into fifth cup",
+   "hint": "Click <b>beaker_soda</b> to pour baking soda into the fifth cup.",
+   "detail": "Pour 50 mL of baking soda solution into the fifth cup.",
+   "captions": {
+    "pour_soda": "Pour 50 mL of baking soda solution into cup 5"
+   }
+  },
+  "indicate_lemon": {
+   "title": "Test lemon juice",
+   "short": "Lemon test",
+   "action": "add cabbage indicator to lemon juice",
+   "hint": "Click <b>beaker_cabbage</b> to add indicator to lemon juice.",
+   "detail": "Pour 30 mL of purple cabbage juice into the lemon juice cup and observe the immediate colour change.",
+   "captions": {
+    "cabbage_lemon": "Add 30 mL of cabbage juice to the lemon juice cup"
+   }
+  },
+  "indicate_vinegar": {
+   "title": "Test vinegar",
+   "short": "Vinegar test",
+   "action": "add cabbage indicator to vinegar",
+   "hint": "Click <b>beaker_cabbage</b> to add indicator to vinegar.",
+   "detail": "Add 30 mL of red cabbage indicator to the cup of vinegar.",
+   "captions": {
+    "cabbage_vinegar": "Add 30 mL of cabbage juice to the vinegar cup"
+   }
+  },
+  "indicate_water": {
+   "title": "Test water control",
+   "short": "Water test",
+   "action": "add cabbage indicator to water",
+   "hint": "Click <b>beaker_cabbage</b> to add indicator to the water control.",
+   "detail": "Add 30 mL of red cabbage indicator to the distilled water cup to establish the neutral baseline.",
+   "captions": {
+    "cabbage_water": "Add 30 mL of cabbage juice to the water control"
+   }
+  },
+  "indicate_soap": {
+   "title": "Test dish soap",
+   "short": "Soap test",
+   "action": "add cabbage indicator to dish soap",
+   "hint": "Click <b>beaker_cabbage</b> to add indicator to dish soap.",
+   "detail": "Add 30 mL of red cabbage juice to the dish soap cup.",
+   "captions": {
+    "cabbage_soap": "Add 30 mL of cabbage juice to the dish soap cup"
+   }
+  },
+  "indicate_soda": {
+   "title": "Test baking soda",
+   "short": "Soda test",
+   "action": "add cabbage indicator to baking soda",
+   "hint": "Click <b>beaker_cabbage</b> to add indicator to baking soda solution.",
+   "detail": "Add 30 mL of red cabbage juice to the baking soda cup.",
+   "captions": {
+    "cabbage_soda": "Add 30 mL of cabbage juice to the baking soda cup"
+   }
+  }
+ },
+ "objects": {
+  "beaker_cabbage": {
+   "name": "Red cabbage indicator",
+   "short": "Cabbage juice",
+   "desc": "Extracted purple anthocyanin indicator solution"
+  },
+  "beaker_lemon": {
+   "name": "Lemon juice beaker",
+   "short": "Lemon juice",
+   "desc": "Source of citric acid solution"
+  },
+  "beaker_vinegar": {
+   "name": "Vinegar beaker",
+   "short": "Vinegar",
+   "desc": "Source of acetic acid solution"
+  },
+  "beaker_water": {
+   "name": "Water beaker",
+   "short": "Water",
+   "desc": "Source of pure neutral water"
+  },
+  "beaker_soap": {
+   "name": "Dish soap beaker",
+   "short": "Dish soap",
+   "desc": "Source of mild alkaline surfactant solution"
+  },
+  "beaker_soda": {
+   "name": "Baking soda solution beaker",
+   "short": "Baking soda",
+   "desc": "Source of alkaline sodium bicarbonate solution"
+  },
+  "cup_lemon": {
+   "name": "Cup 1 (Lemon)",
+   "short": "Cup 1",
+   "desc": "Testing cup for lemon juice"
+  },
+  "cup_vinegar": {
+   "name": "Cup 2 (Vinegar)",
+   "short": "Cup 2",
+   "desc": "Testing cup for vinegar"
+  },
+  "cup_water": {
+   "name": "Cup 3 (Water)",
+   "short": "Cup 3",
+   "desc": "Testing cup for water control"
+  },
+  "cup_soap": {
+   "name": "Cup 4 (Dish soap)",
+   "short": "Cup 4",
+   "desc": "Testing cup for dish soap"
+  },
+  "cup_soda": {
+   "name": "Cup 5 (Baking soda)",
+   "short": "Cup 5",
+   "desc": "Testing cup for baking soda solution"
+  }
+ },
+ "why": [
+  {
+   "lab": "Dispensing uniform volumes ensures the ratio of sample to indicator remains consistent across all trials."
+  },
+  {
+   "lab": "Anthocyanin flavylium cations gain or lose protons based on the solution pH, altering conjugated double bonds and shifting absorbed wavelengths from red (acidic) to purple (neutral) to blue-green (basic)."
+  }
+ ],
+ "complete": {
+  "hint": "<b>Done.</b> You have characterized acids and bases across the pH spectrum using natural anthocyanin indicator.",
+  "caption": "The array displays the full spectrum from strongly acidic red to basic green.",
+  "toast": "pH indicator series complete"
+ }
+}

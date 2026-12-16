@@ -1,0 +1,187 @@
+{
+ "title": "Subcellular Localization of Catalase",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "Which subcellular organelle contains <em>catalase</em>?",
+  "body": "Subcellular fractionation separates organelle populations by mass and density through differential centrifugation. By testing each fraction with hydrogen peroxide, we can locate where catalase is concentrated."
+ },
+ "phases": {
+  "reagents": {
+   "title": "Dispense Substrate",
+   "desc": "Add hydrogen peroxide substrate to assay tubes"
+  },
+  "assay": {
+   "title": "Enzyme Reaction",
+   "desc": "Inoculate fractions and allow oxygen gas to evolve"
+  },
+  "measure": {
+   "title": "Quantification",
+   "desc": "Measure and record oxygen foam column heights"
+  }
+ },
+ "steps": {
+  "pour_h2o2_ctrl": {
+   "title": "Substrate in Control Tube",
+   "short": "Peroxide",
+   "action": "pour 5 mL peroxide into the control tube",
+   "hint": "Click the <b>peroxide bottle</b> to dispense into tube 1.",
+   "detail": "Add 5 mL of 3% hydrogen peroxide to the negative control tube.",
+   "captions": {
+    "pour_ctrl": "Pouring 5 mL hydrogen peroxide into the control tube"
+   }
+  },
+  "pour_h2o2_p1": {
+   "title": "Substrate in P1 Tube",
+   "short": "Peroxide",
+   "action": "pour 5 mL peroxide into the P1 tube",
+   "hint": "Click the <b>peroxide bottle</b> to dispense into tube 2.",
+   "detail": "Add 5 mL of 3% hydrogen peroxide to the nuclear fraction tube.",
+   "captions": {
+    "pour_p1": "Pouring 5 mL hydrogen peroxide into the P1 test tube"
+   }
+  },
+  "pour_h2o2_p2": {
+   "title": "Substrate in P2 Tube",
+   "short": "Peroxide",
+   "action": "pour 5 mL peroxide into the P2 tube",
+   "hint": "Click the <b>peroxide bottle</b> to dispense into tube 3.",
+   "detail": "Add 5 mL of 3% hydrogen peroxide to the peroxisome/mitochondria fraction tube.",
+   "captions": {
+    "pour_p2": "Pouring 5 mL hydrogen peroxide into the P2 test tube"
+   }
+  },
+  "add_control_sample": {
+   "title": "Add Buffer Control",
+   "short": "Buffer",
+   "action": "pipette sucrose buffer into the control tube",
+   "hint": "Click the <b>transfer pipette</b> to add buffer to the control tube.",
+   "detail": "Transfer 1 mL of isotonic sucrose homogenizing buffer to tube 1.",
+   "captions": {
+    "pip_ctrl": "Adding 1 mL of homogenizing buffer as a negative control"
+   }
+  },
+  "add_p1_sample": {
+   "title": "Add Nuclear Fraction (P1)",
+   "short": "P1",
+   "action": "pipette nuclear fraction into tube 2",
+   "hint": "Click the <b>transfer pipette</b> to inoculate tube 2.",
+   "detail": "Transfer 1 mL of resuspended 600 x g pellet (nuclei and heavy debris) to tube 2.",
+   "captions": {
+    "pip_p1": "Adding 1 mL of nuclear fraction (P1) into tube 2"
+   }
+  },
+  "add_p2_sample": {
+   "title": "Add Organelle Fraction (P2)",
+   "short": "P2",
+   "action": "pipette organelle fraction into tube 3",
+   "hint": "Click the <b>transfer pipette</b> to inoculate tube 3.",
+   "detail": "Transfer 1 mL of resuspended 10,000 x g pellet (peroxisomes and mitochondria) to tube 3.",
+   "captions": {
+    "pip_p2": "Adding 1 mL of organelle fraction (P2) into tube 3"
+   }
+  },
+  "wait_reaction": {
+   "title": "Catalytic Decomposition",
+   "short": "Wait",
+   "action": "wait for enzymatic reaction",
+   "hint": "Click the <b>bench timer</b> to allow catalase to produce oxygen foam.",
+   "detail": "Catalase rapidly converts hydrogen peroxide into water and molecular oxygen, forming foam.",
+   "captions": {
+    "catalase_wait": "Allowing 3 minutes for enzyme reaction and foam column formation"
+   }
+  },
+  "measure_control": {
+   "title": "Measure Control Tube",
+   "short": "Measure",
+   "action": "measure foam in control tube",
+   "hint": "Click the <b>ruler</b> to measure the control tube.",
+   "detail": "Measure the height of the foam column in the negative control tube.",
+   "captions": {
+    "align_ctrl": "Measuring foam height in the control tube"
+   }
+  },
+  "measure_p1": {
+   "title": "Measure P1 Tube",
+   "short": "Measure",
+   "action": "measure foam in P1 tube",
+   "hint": "Click the <b>ruler</b> to measure tube 2.",
+   "detail": "Measure the foam height produced by the nuclear fraction.",
+   "captions": {
+    "align_p1": "Measuring foam height in the nuclear fraction tube"
+   }
+  },
+  "measure_p2": {
+   "title": "Measure P2 Tube",
+   "short": "Measure",
+   "action": "measure foam in P2 tube",
+   "hint": "Click the <b>ruler</b> to measure tube 3.",
+   "detail": "Measure the foam height produced by the peroxisome-enriched organelle fraction.",
+   "captions": {
+    "align_p2": "Measuring foam height in the peroxisome fraction tube"
+   }
+  }
+ },
+ "objects": {
+  "peroxide_btl": {
+   "name": "Hydrogen Peroxide (3%)",
+   "short": "H2O2",
+   "desc": "Substrate for catalase decomposition into water and oxygen."
+  },
+  "pipette_tool": {
+   "name": "Transfer Pipette",
+   "short": "Pipette",
+   "desc": "Graduated bulb pipette for transfer of fraction volumes."
+  },
+  "tube_control": {
+   "name": "Tube 1 (Control)",
+   "short": "Control",
+   "desc": "Assay tube containing peroxide and buffer."
+  },
+  "tube_p1": {
+   "name": "Tube 2 (P1: Nuclei)",
+   "short": "P1",
+   "desc": "Assay tube containing peroxide and the nuclear pellet fraction."
+  },
+  "tube_p2": {
+   "name": "Tube 3 (P2: Peroxisomes)",
+   "short": "P2",
+   "desc": "Assay tube containing peroxide and the organelle pellet fraction."
+  },
+  "vial_ctrl": {
+   "name": "Homogenizing Buffer",
+   "short": "Buffer",
+   "desc": "Ice-cold 0.25 M sucrose buffer."
+  },
+  "vial_p1": {
+   "name": "Fraction P1 (Nuclei)",
+   "short": "P1",
+   "desc": "Resuspended pellet from 600 x g centrifugation."
+  },
+  "vial_p2": {
+   "name": "Fraction P2 (Organelles)",
+   "short": "P2",
+   "desc": "Resuspended pellet from 10,000 x g centrifugation enriched in peroxisomes."
+  },
+  "ruler_tool": {
+   "name": "Ruler",
+   "short": "Ruler",
+   "desc": "Clear metric ruler used to measure foam column heights."
+  }
+ },
+ "why": [
+  {
+   "lab": "Adding equivalent amounts of hydrogen peroxide establishes uniform substrate availability across all conditions."
+  },
+  {
+   "lab": "Enzymatic reaction rate is proportional to catalase concentration in each subcellular fraction."
+  },
+  {
+   "lab": "The intermediate sediment (P2) yields dramatic foam, verifying that catalase is compartmentalized in peroxisomes."
+  }
+ ],
+ "complete": {
+  "hint": "<b>Experiment complete.</b> You have confirmed the subcellular compartmentalization of catalase.",
+  "caption": "P2 produced the highest foam column, confirming catalase localization in peroxisomes.",
+  "toast": "Catalase localized to peroxisomes!"
+ }
+}

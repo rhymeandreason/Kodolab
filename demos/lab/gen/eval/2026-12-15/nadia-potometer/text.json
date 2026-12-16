@@ -1,0 +1,152 @@
+{
+ "title": "Plant Transpiration Rates",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "What drives <em>transpiration</em> in plants?",
+  "body": "Measure the uptake of water by leafy shoots under varied environmental conditions using calibrated tubes. Compare ambient room conditions against intense lamp illumination."
+ },
+ "phases": {
+  "setup": {
+   "title": "Setup and Baselines",
+   "desc": "Label tubes and record initial water meniscus heights."
+  },
+  "treatment": {
+   "title": "Transpiration Incubation",
+   "desc": "Illuminate the experimental shoot and allow transpiration to proceed."
+  },
+  "analysis": {
+   "title": "Final Measurements",
+   "desc": "Measure remaining water column heights to determine uptake."
+  }
+ },
+ "steps": {
+  "labelControl": {
+   "title": "Label Room Tube",
+   "short": "label",
+   "action": "label the control tube",
+   "hint": "Click the <b>marker</b> to label the ambient room tube.",
+   "detail": "Label the first tube 'Room' to mark it as our unlit control.",
+   "captions": {
+    "markRoom": "Label the first test tube 'Room'."
+   }
+  },
+  "labelLight": {
+   "title": "Label Light Tube",
+   "short": "label",
+   "action": "label the illuminated tube",
+   "hint": "Click the <b>marker</b> to label the light tube.",
+   "detail": "Label the second tube 'Light' to distinguish the illuminated condition.",
+   "captions": {
+    "markLight": "Label the second test tube 'Light'."
+   }
+  },
+  "measureInitRoom": {
+   "title": "Measure Initial Room Level",
+   "short": "measure",
+   "action": "measure initial water height in room tube",
+   "hint": "Click the <b>ruler</b> to align with the room tube liquid level.",
+   "detail": "Align the ruler to the liquid level of the control tube and record baseline height.",
+   "captions": {
+    "alignRulerRoom": "Align the ruler to the water level in the Room tube and log the height."
+   }
+  },
+  "measureInitLight": {
+   "title": "Measure Initial Light Level",
+   "short": "measure",
+   "action": "measure initial water height in light tube",
+   "hint": "Click the <b>ruler</b> to measure the light tube baseline.",
+   "detail": "Align the ruler to the liquid level of the light tube and record baseline height.",
+   "captions": {
+    "alignRulerLight": "Align the ruler to the Light tube and record its baseline liquid height."
+   }
+  },
+  "turnOnLamp": {
+   "title": "Turn On Lamp",
+   "short": "light",
+   "action": "switch on the desk lamp",
+   "hint": "Click the <b>lamp</b> to illuminate the experimental shoot.",
+   "detail": "Turn on the lamp facing the 'Light' tube to stimulate stomatal opening and transpiration.",
+   "captions": {
+    "switchLamp": "Switch on the lamp to illuminate the experimental shoot."
+   }
+  },
+  "transpireWait": {
+   "title": "Wait for Transpiration",
+   "short": "wait",
+   "action": "wait for transpiration to proceed",
+   "hint": "Click the <b>timer</b> to let 20 minutes pass.",
+   "detail": "Let both cuttings stand for 20 minutes as water transpires from the leaves and pulls water up the stem.",
+   "captions": {
+    "waitTranspire": "Allow 20 minutes for transpiration to draw water through both stems."
+   }
+  },
+  "measureFinalRoom": {
+   "title": "Measure Final Room Level",
+   "short": "measure",
+   "action": "measure final room water level",
+   "hint": "Click the <b>ruler</b> to measure the control tube liquid level.",
+   "detail": "Measure the new liquid level in the Room tube to determine total water loss.",
+   "captions": {
+    "alignFinalRoom": "Align ruler to the Room tube and record the final meniscus level."
+   }
+  },
+  "measureFinalLight": {
+   "title": "Measure Final Light Level",
+   "short": "measure",
+   "action": "measure final light water level",
+   "hint": "Click the <b>ruler</b> to measure the illuminated tube liquid level.",
+   "detail": "Measure the final liquid height in the Light tube to assess the effect of light exposure.",
+   "captions": {
+    "alignFinalLight": "Align ruler to the Light tube and log the post-exposure liquid level."
+   }
+  }
+ },
+ "objects": {
+  "marker": {
+   "name": "Lab marker",
+   "short": "marker",
+   "desc": "Fine-tip permanent marker for labeling glassware."
+  },
+  "ruler": {
+   "name": "30 cm Ruler",
+   "short": "ruler",
+   "desc": "Transparent ruler calibrated in centimeters and millimeters."
+  },
+  "lamp": {
+   "name": "Desk lamp",
+   "short": "lamp",
+   "desc": "Light source providing illumination to stimulate leaf stomata."
+  },
+  "timer": {
+   "name": "Digital timer",
+   "short": "timer",
+   "desc": "Benchtop digital interval timer."
+  },
+  "tubeRoom": {
+   "name": "Control tube (Room)",
+   "short": "tube",
+   "desc": "Test tube holding a leafy shoot under ambient conditions."
+  },
+  "tubeLight": {
+   "name": "Experimental tube (Light)",
+   "short": "tube",
+   "desc": "Test tube holding a leafy shoot under illumination."
+  }
+ },
+ "why": [
+  {
+   "lab": "Establishing a reliable baseline allows us to track meniscus movement accurately."
+  },
+  {
+   "lab": "Light stimulates stomata to open, promoting transpirational pull via xylem cohesion and adhesion."
+  },
+  {
+   "lab": "Comparing final water column heights demonstrates the increased transpiration rate under intense light."
+  }
+ ],
+ "complete": {
+  "hint": "<b>Done.</b> You have quantified water uptake across environmental conditions.",
+  "caption": "The shoot exposed to lamp light drew significantly more water due to stomatal opening.",
+  "toast": "Experiment complete!"
+ }
+}

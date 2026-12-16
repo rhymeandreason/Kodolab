@@ -1,0 +1,409 @@
+{
+ "theme": "teal",
+ "substitutes": [
+  {
+   "asked": "plastic cups",
+   "used": "beakers with paper tape labels",
+   "why": "plastic cup has no labels capability"
+  },
+  {
+   "asked": "petri dishes for sampling",
+   "used": "50 mL beakers",
+   "why": "petri dishes do not hold liquid in this simulation engine"
+  },
+  {
+   "asked": "brine shrimp eggs",
+   "used": "dry yeast powder",
+   "why": "modelled as dry powder scooped into salt solutions"
+  },
+  {
+   "asked": "counting swimming shrimp under magnifying glass",
+   "used": "observing hatch density",
+   "why": "visual sampling"
+  }
+ ],
+ "substances": [
+  {
+   "id": "eggs",
+   "name": "brine shrimp eggs",
+   "phase": "powder",
+   "color": "#8a6240",
+   "density": 0.6,
+   "blend": "aqueous"
+  }
+ ],
+ "props": [
+  {
+   "id": "benchLamp",
+   "prop": "lamp",
+   "at": [
+    -28,
+    0,
+    -12
+   ]
+  },
+  {
+   "id": "saltJar",
+   "prop": "saltjar",
+   "at": [
+    -18,
+    0,
+    -12
+   ]
+  },
+  {
+   "id": "eggJar",
+   "prop": "jar",
+   "opts": {
+    "powder": "eggs"
+   },
+   "at": [
+    -10,
+    0,
+    -12
+   ]
+  },
+  {
+   "id": "scoopTool",
+   "prop": "scoop",
+   "at": [
+    -2,
+    0,
+    -12
+   ]
+  },
+  {
+   "id": "stirRod",
+   "prop": "rod",
+   "at": [
+    4,
+    0,
+    -12
+   ]
+  },
+  {
+   "id": "waterFlask",
+   "prop": "erlenmeyer125",
+   "at": [
+    14,
+    0,
+    -12
+   ],
+   "contents": {
+    "water": 120
+   }
+  },
+  {
+   "id": "transferPipette",
+   "prop": "pipette",
+   "at": [
+    24,
+    0,
+    -12
+   ]
+  },
+  {
+   "id": "beaker0",
+   "prop": "beaker",
+   "at": [
+    -24,
+    0,
+    4
+   ],
+   "contents": {
+    "water": 100
+   }
+  },
+  {
+   "id": "beaker1",
+   "prop": "beaker",
+   "at": [
+    -8,
+    0,
+    4
+   ],
+   "contents": {
+    "water": 100
+   }
+  },
+  {
+   "id": "beaker2",
+   "prop": "beaker",
+   "at": [
+    8,
+    0,
+    4
+   ],
+   "contents": {
+    "water": 100
+   }
+  },
+  {
+   "id": "beaker3",
+   "prop": "beaker",
+   "at": [
+    24,
+    0,
+    4
+   ],
+   "contents": {
+    "water": 100
+   }
+  },
+  {
+   "id": "sample0",
+   "prop": "beaker50",
+   "at": [
+    -24,
+    0,
+    16
+   ]
+  },
+  {
+   "id": "sample1",
+   "prop": "beaker50",
+   "at": [
+    -8,
+    0,
+    16
+   ]
+  },
+  {
+   "id": "sample2",
+   "prop": "beaker50",
+   "at": [
+    8,
+    0,
+    16
+   ]
+  },
+  {
+   "id": "sample3",
+   "prop": "beaker50",
+   "at": [
+    24,
+    0,
+    16
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "id": "addSalt1",
+   "acts": [
+    {
+     "id": "scoop1",
+     "verb": "scoop",
+     "args": {
+      "obj": "scoopTool",
+      "from": "saltJar",
+      "into": "beaker1",
+      "g": 1.5
+     }
+    }
+   ]
+  },
+  {
+   "id": "addSalt2",
+   "acts": [
+    {
+     "id": "scoop2",
+     "verb": "scoop",
+     "args": {
+      "obj": "scoopTool",
+      "from": "saltJar",
+      "into": "beaker2",
+      "g": 3
+     }
+    }
+   ]
+  },
+  {
+   "id": "addSalt3",
+   "acts": [
+    {
+     "id": "scoop3",
+     "verb": "scoop",
+     "args": {
+      "obj": "scoopTool",
+      "from": "saltJar",
+      "into": "beaker3",
+      "g": 6
+     }
+    }
+   ]
+  },
+  {
+   "id": "dissolveSalts",
+   "acts": [
+    {
+     "id": "stir1",
+     "verb": "stir",
+     "args": {
+      "obj": "stirRod",
+      "at": "beaker1.floor",
+      "turns": 3
+     }
+    },
+    {
+     "id": "stir2",
+     "verb": "stir",
+     "args": {
+      "obj": "stirRod",
+      "at": "beaker2.floor",
+      "turns": 3
+     }
+    },
+    {
+     "id": "stir3",
+     "verb": "stir",
+     "args": {
+      "obj": "stirRod",
+      "at": "beaker3.floor",
+      "turns": 3
+     }
+    }
+   ]
+  },
+  {
+   "id": "inoculateEggs",
+   "acts": [
+    {
+     "id": "egg0",
+     "verb": "scoop",
+     "args": {
+      "obj": "scoopTool",
+      "from": "eggJar",
+      "into": "beaker0",
+      "g": 0.5
+     }
+    },
+    {
+     "id": "egg1",
+     "verb": "scoop",
+     "args": {
+      "obj": "scoopTool",
+      "from": "eggJar",
+      "into": "beaker1",
+      "g": 0.5
+     }
+    },
+    {
+     "id": "egg2",
+     "verb": "scoop",
+     "args": {
+      "obj": "scoopTool",
+      "from": "eggJar",
+      "into": "beaker2",
+      "g": 0.5
+     }
+    },
+    {
+     "id": "egg3",
+     "verb": "scoop",
+     "args": {
+      "obj": "scoopTool",
+      "from": "eggJar",
+      "into": "beaker3",
+      "g": 0.5
+     }
+    }
+   ]
+  },
+  {
+   "id": "turnOnLight",
+   "acts": [
+    {
+     "id": "lightOn",
+     "verb": "run",
+     "args": {
+      "obj": "benchLamp",
+      "on": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "incubate",
+   "acts": [
+    {
+     "id": "waitHatch",
+     "verb": "lapse",
+     "args": {
+      "days": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "takeSamples",
+   "acts": [
+    {
+     "id": "draw0",
+     "verb": "drops",
+     "args": {
+      "obj": "transferPipette",
+      "from": "beaker0",
+      "into": "sample0",
+      "mL": 5
+     }
+    },
+    {
+     "id": "draw1",
+     "verb": "drops",
+     "args": {
+      "obj": "transferPipette",
+      "from": "beaker1",
+      "into": "sample1",
+      "mL": 5
+     }
+    },
+    {
+     "id": "draw2",
+     "verb": "drops",
+     "args": {
+      "obj": "transferPipette",
+      "from": "beaker2",
+      "into": "sample2",
+      "mL": 5
+     }
+    },
+    {
+     "id": "draw3",
+     "verb": "drops",
+     "args": {
+      "obj": "transferPipette",
+      "from": "beaker3",
+      "into": "sample3",
+      "mL": 5
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "solutions",
+   "steps": [
+    "addSalt1",
+    "addSalt2",
+    "addSalt3",
+    "dissolveSalts"
+   ]
+  },
+  {
+   "key": "inoculate",
+   "steps": [
+    "inoculateEggs",
+    "turnOnLight",
+    "incubate"
+   ]
+  },
+  {
+   "key": "sample",
+   "steps": [
+    "takeSamples"
+   ]
+  }
+ ]
+}

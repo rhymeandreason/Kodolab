@@ -1,0 +1,130 @@
+{
+ "title": "Food Colouring Dye Separation Analysis",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "Do food colour dyes separate by <em>molecular</em> properties?",
+  "body": "Compare dye mobility and component separation across prepared sample solutions. Observe how composite formulations such as green resolve into individual pigments."
+ },
+ "phases": {
+  "prep": {
+   "title": "Sample Preparation",
+   "desc": "Prepare dye test tubes"
+  },
+  "analysis": {
+   "title": "Mixing & Measurement",
+   "desc": "Mix solutions and measure column migration"
+  }
+ },
+ "steps": {
+  "addRed": {
+   "title": "Add Red Dye",
+   "short": "Red",
+   "action": "dispense red dye into tube",
+   "hint": "Click the <b>dropper bottle</b> to add dye to the first tube.",
+   "detail": "Dispense 2 drops of dye into the first test tube.",
+   "captions": {
+    "dropRed": "Carefully dispense 2 drops of dye into the first tube."
+   }
+  },
+  "addBlue": {
+   "title": "Add Blue Dye",
+   "short": "Blue",
+   "action": "dispense blue dye into tube",
+   "hint": "Click the <b>dropper bottle</b> to add dye to the second tube.",
+   "detail": "Dispense 2 drops of dye into the second test tube.",
+   "captions": {
+    "dropBlue": "Add 2 drops of dye into the second tube."
+   }
+  },
+  "addGreen": {
+   "title": "Add Green Dye",
+   "short": "Green",
+   "action": "dispense green dye into tube",
+   "hint": "Click the <b>dropper bottle</b> to add dye to the third tube.",
+   "detail": "Dispense 2 drops of dye into the third test tube.",
+   "captions": {
+    "dropGreen": "Add 2 drops of dye into the third tube."
+   }
+  },
+  "addYellow": {
+   "title": "Add Yellow Dye",
+   "short": "Yellow",
+   "action": "dispense yellow dye into tube",
+   "hint": "Click the <b>dropper bottle</b> to add dye to the fourth tube.",
+   "detail": "Dispense 2 drops of dye into the fourth test tube.",
+   "captions": {
+    "dropYellow": "Add 2 drops of dye into the fourth tube."
+   }
+  },
+  "mixDyes": {
+   "title": "Mix Green Mixture",
+   "short": "Mix",
+   "action": "swirl the tube",
+   "hint": "Click <b>tube 3</b> to swirl and mix the solution.",
+   "detail": "Gently swirl the tube to homogenize the mixture.",
+   "captions": {
+    "mixG": "Swirl the green dye tube gently to distribute the solutes."
+   }
+  },
+  "measureMigration": {
+   "title": "Measure Column",
+   "short": "Measure",
+   "action": "align ruler to measure height",
+   "hint": "Click the <b>ruler</b> to measure the tube's meniscus.",
+   "detail": "Align the ruler to measure the meniscus height of the separated fraction.",
+   "captions": {
+    "alignR": "Align the ruler along the tube's measurement axis."
+   }
+  }
+ },
+ "objects": {
+  "beakerBuffer": {
+   "name": "Buffer Beaker",
+   "short": "Buffer",
+   "desc": "Holds running buffer for dilutions."
+  },
+  "tubeRed": {
+   "name": "Tube 1 (Red)",
+   "short": "Red Tube",
+   "desc": "Test tube for red dye analysis."
+  },
+  "tubeBlue": {
+   "name": "Tube 2 (Blue)",
+   "short": "Blue Tube",
+   "desc": "Test tube for blue dye analysis."
+  },
+  "tubeGreen": {
+   "name": "Tube 3 (Green)",
+   "short": "Green Tube",
+   "desc": "Test tube for green dye mixture analysis."
+  },
+  "tubeYellow": {
+   "name": "Tube 4 (Yellow)",
+   "short": "Yellow Tube",
+   "desc": "Test tube for yellow dye analysis."
+  },
+  "dropperDye": {
+   "name": "Dye Dropper Bottle",
+   "short": "Dropper",
+   "desc": "Supplies food colouring reagents."
+  },
+  "rulerTool": {
+   "name": "Plastic Ruler",
+   "short": "Ruler",
+   "desc": "Measures liquid column levels and migration distances."
+  }
+ },
+ "why": [
+  {
+   "lab": "Food dyes consist of distinct ionic compounds with different molecular weights and charges that govern their physical transport rates."
+  },
+  {
+   "lab": "Mixtures like green food colouring are composed of distinct blue and yellow chemical dyes that resolve based on individual physical properties."
+  }
+ ],
+ "complete": {
+  "hint": "<b>Done.</b> Dye migration measurement is complete.",
+  "caption": "All dye columns have been prepared, mixed, and recorded.",
+  "toast": "Dye analysis complete"
+ }
+}

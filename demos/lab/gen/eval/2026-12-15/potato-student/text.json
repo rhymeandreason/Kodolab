@@ -1,0 +1,218 @@
+{
+ "title": "Potato Core Osmosis Lab",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "How does external salt concentration affect <em>osmosis</em>?",
+  "body": "Plant cells gain or lose water depending on the solute concentration of their surroundings. By soaking uniform potato cylinders in varying salt solutions, you will determine the tissue's water potential."
+ },
+ "phases": {
+  "prep": {
+   "title": "Preparation",
+   "desc": "Prepare solutions and potato cylinders."
+  },
+  "soak": {
+   "title": "Initial Mass & Incubation",
+   "desc": "Measure starting masses and incubate cores."
+  },
+  "analyze": {
+   "title": "Final Measurements",
+   "desc": "Measure final masses and compute percentage change."
+  }
+ },
+ "steps": {
+  "prepSolutions": {
+   "title": "Prepare Salt Solutions",
+   "short": "Solutions",
+   "action": "add salt to cups",
+   "hint": "Click the <b>scoop</b> to measure salt into cups B, C, and D, then stir to dissolve.",
+   "detail": "Leave Cup A as pure water (0 g). Add 2.5 g salt to Cup B, 5.0 g to Cup C, and 10.0 g to Cup D. Stir each until clear.",
+   "captions": {
+    "scoopB": "Scoop 2.5 g salt into Cup B.",
+    "scoopC": "Scoop 5.0 g salt into Cup C.",
+    "scoopD": "Scoop 10.0 g salt into Cup D.",
+    "stirB": "Stir Cup B until the salt dissolves.",
+    "stirC": "Stir Cup C thoroughly.",
+    "stirD": "Stir Cup D until fully dissolved."
+   }
+  },
+  "boreCores": {
+   "title": "Bore Potato Cores",
+   "short": "Bore",
+   "action": "bore cylinders from potato",
+   "hint": "Click the <b>cork borer</b> to cut four uniform potato cores.",
+   "detail": "Carefully press the cork borer straight through the potato tuber to extract cylinders of parenchyma tissue.",
+   "captions": {
+    "bore1": "Push the cork borer into the potato and slide core A onto the tile.",
+    "bore2": "Extract core B.",
+    "bore3": "Extract core C.",
+    "bore4": "Extract core D."
+   }
+  },
+  "trimCores": {
+   "title": "Trim Cores to 4 cm",
+   "short": "Trim",
+   "action": "trim cores with scalpel",
+   "hint": "Click the <b>scalpel</b> to cut each cylinder to exactly 4 cm.",
+   "detail": "Use the scalpel to trim off outer skin and equalize all four potato cores to 4.0 cm in length.",
+   "captions": {
+    "cut1": "Trim core A to 4 cm, removing skin ends.",
+    "cut2": "Trim core B to 4 cm.",
+    "cut3": "Trim core C to 4 cm.",
+    "cut4": "Trim core D to 4 cm."
+   }
+  },
+  "initialWeight": {
+   "title": "Blot and Weigh Cores",
+   "short": "Weigh",
+   "action": "blot and weigh core A",
+   "hint": "Click <b>core A</b> to blot it dry, place it on the balance, and record its starting mass.",
+   "detail": "Dab each core gently on paper towel to remove surface moisture, weigh to 0.01 g, and record the mass.",
+   "captions": {
+    "blotA1": "Gently blot core A on paper towel.",
+    "weighA1": "Transfer core A to the balance pan.",
+    "readA1": "Read initial mass of core A.",
+    "recA1": "Record mass for core A.",
+    "blotB1": "Blot core B dry.",
+    "weighB1": "Weigh core B on the pan.",
+    "readB1": "Read initial mass of core B.",
+    "recB1": "Record mass for core B.",
+    "blotC1": "Blot core C dry.",
+    "weighC1": "Weigh core C.",
+    "readC1": "Read initial mass of core C.",
+    "recC1": "Record mass for core C.",
+    "blotD1": "Blot core D dry.",
+    "weighD1": "Weigh core D.",
+    "readD1": "Read initial mass of core D.",
+    "recD1": "Record mass for core D."
+   }
+  },
+  "soakCores": {
+   "title": "Submerge and Incubate",
+   "short": "Soak",
+   "action": "submerge cores in cups",
+   "hint": "Click <b>core A</b> to place each core into its corresponding cup and incubate for 45 minutes.",
+   "detail": "Submerge core A in Cup A (0 g salt), core B in Cup B (2.5 g), core C in Cup C (5 g), and core D in Cup D (10 g). Let osmosis occur.",
+   "captions": {
+    "putA": "Place core A into Cup A (0 g salt).",
+    "putB": "Place core B into Cup B (2.5 g salt).",
+    "putC": "Place core C into Cup C (5 g salt).",
+    "putD": "Place core D into Cup D (10 g salt).",
+    "waitSoak": "Incubate cores for 45 minutes while water flows across cell membranes."
+   }
+  },
+  "finalWeight": {
+   "title": "Blot and Measure Final Mass",
+   "short": "Final",
+   "action": "blot and weigh soaked cores",
+   "hint": "Click <b>core A</b> to blot each core dry and record its final mass on the balance.",
+   "detail": "Remove each core from its solution, blot off adhering liquid, and measure final mass to calculate percentage change.",
+   "captions": {
+    "blotA2": "Remove core A and blot surface liquid on the towel.",
+    "weighA2": "Weigh core A on the balance.",
+    "readA2": "Read final mass for core A.",
+    "recA2": "Record final mass in the table.",
+    "blotB2": "Blot core B dry.",
+    "weighB2": "Weigh core B on the pan.",
+    "readB2": "Read final mass for core B.",
+    "recB2": "Record final mass for core B.",
+    "blotC2": "Blot core C dry.",
+    "weighC2": "Weigh core C on the balance.",
+    "readC2": "Read final mass for core C.",
+    "recC2": "Record final mass for core C.",
+    "blotD2": "Blot core D dry.",
+    "weighD2": "Weigh core D.",
+    "readD2": "Read final mass for core D.",
+    "recD2": "Record final mass for core D."
+   }
+  }
+ },
+ "objects": {
+  "scoop": {
+   "name": "Lab scoop",
+   "short": "Scoop",
+   "desc": "Stainless scoop for measuring dry salt."
+  },
+  "corkborer": {
+   "name": "Cork borer",
+   "short": "Borer",
+   "desc": "Cylindrical cutter to bore uniform tissue cylinders."
+  },
+  "scalpel": {
+   "name": "Scalpel",
+   "short": "Scalpel",
+   "desc": "Precision blade to trim cores to length."
+  },
+  "coreA": {
+   "name": "Potato core A",
+   "short": "Core A",
+   "desc": "Potato cylinder incubated in 0 g salt."
+  },
+  "coreB": {
+   "name": "Potato core B",
+   "short": "Core B",
+   "desc": "Potato cylinder incubated in 2.5 g salt."
+  },
+  "coreC": {
+   "name": "Potato core C",
+   "short": "Core C",
+   "desc": "Potato cylinder incubated in 5.0 g salt."
+  },
+  "coreD": {
+   "name": "Potato core D",
+   "short": "Core D",
+   "desc": "Potato cylinder incubated in 10.0 g salt."
+  },
+  "balance": {
+   "name": "Digital balance",
+   "short": "Balance",
+   "desc": "Top-loading digital balance reading to 0.01 g."
+  },
+  "towel": {
+   "name": "Paper towel",
+   "short": "Towel",
+   "desc": "Absorbent towel to blot excess water from cores."
+  },
+  "cupA": {
+   "name": "Cup A (0 g salt)",
+   "short": "Cup A",
+   "desc": "Pure water control."
+  },
+  "cupB": {
+   "name": "Cup B (2.5 g salt)",
+   "short": "Cup B",
+   "desc": "Hypotonic/mild salt solution."
+  },
+  "cupC": {
+   "name": "Cup C (5.0 g salt)",
+   "short": "Cup C",
+   "desc": "Moderate salt solution."
+  },
+  "cupD": {
+   "name": "Cup D (10.0 g salt)",
+   "short": "Cup D",
+   "desc": "Hypertonic concentrated salt solution."
+  }
+ },
+ "why": [
+  {
+   "lab": "Uniform core dimensions ensure surface-area-to-volume ratio is held constant across all conditions."
+  },
+  {
+   "lab": "Water moves down its potential gradient: hypo-osmotic solutions cause cells to swell, while hyper-osmotic solutions induce plasmolysis and mass loss."
+  },
+  {
+   "lab": "Plotting percent mass change against solute concentration reveals the isotonic point where net water movement is zero."
+  }
+ ],
+ "table": {
+  "salt": "Salt Added",
+  "initial": "Initial Mass",
+  "final": "Final Mass",
+  "change": "% Change"
+ },
+ "complete": {
+  "hint": "<b>Experiment complete.</b> View the table and graph to identify the isotonic point of the potato tuber tissue.",
+  "caption": "Osmosis protocol complete.",
+  "toast": "Potato core data recorded."
+ }
+}

@@ -1,0 +1,143 @@
+{
+ "request": "Luis: Does cooking a potato stop osmosis?\n\n**Hypothesis:** If I boil potato cores before soaking them in sugar water, then they will not lose mass like raw cores, because boiling kills the cells.\n\n**Materials**\n\n* 1 potato\n* Cork borer and knife\n* Pot of boiling water (on a hot plate)\n* 0.4 M sucrose solution\n* 6 cups\n* Balance\n* Paper towels\n\n**Procedure**\n\n1. Cut 6 cores, all 4 cm long.\n2. Boil 3 of the cores for 10 minutes and let them cool. Leave the other 3 raw.\n3. Weigh every core.\n4. Put each core in its own cup of 50 mL of 0.4 M sucrose for 1 hour.\n5. Blot and weigh again, and calculate percent change.\n\n**Variables**\n\n* Independent: raw or boiled\n* Dependent: percent change in mass\n* Constants: core size, sugar concentration, time\n* Control: the raw cores\n\n**Why I think this will happen:** The cell membrane is what makes osmosis happen, because it lets water through but not sugar. Boiling breaks the membranes, so sugar and water can both go through and the mass should barely change.",
+ "from": null,
+ "model": "gemini-3.8-flash",
+ "ms": 33855,
+ "usage": {
+  "input": 269,
+  "output": 6154,
+  "cached": 24669,
+  "written": 24669,
+  "usd": 0.055965675
+ },
+ "retried": false,
+ "first": null,
+ "problems": [
+  {
+   "level": "warn",
+   "where": "substitutes[1].used",
+   "msg": "'scalpel' is an id; write what a student reads (\"scalpel\")"
+  },
+  {
+   "level": "warn",
+   "where": "text.steps.boil_cores.hint",
+   "msg": "names <b>core_b1</b>, a prop id: use its name in text.objects (\"Boiled 1\")"
+  },
+  {
+   "level": "warn",
+   "where": "text.steps.weigh_initial.hint",
+   "msg": "names <b>core_r1</b>, a prop id: use its name in text.objects (\"Raw 1\")"
+  },
+  {
+   "level": "warn",
+   "where": "text.steps.soak_cores.hint",
+   "msg": "names <b>core_r1</b>, a prop id: use its name in text.objects (\"Raw 1\")"
+  },
+  {
+   "level": "warn",
+   "where": "text.steps.weigh_final.hint",
+   "msg": "names <b>core_r1</b>, a prop id: use its name in text.objects (\"Raw 1\")"
+  },
+  {
+   "level": "warn",
+   "where": "text.intro.title",
+   "msg": "says boil, but the tissue never sits in anything past 22 °C: water on a hot plate starts at room temperature and heads for the setpoint, so set to 100 it takes hours to get there. Set the plate to 300 and wait about 13 min (a lapse with it on) before the tissue goes in, or stand the beaker in a water bath (opts { on: true, setpoint: 100 }), which starts hot"
+  },
+  {
+   "level": "warn",
+   "where": "text.intro.title",
+   "msg": "mentions temperature, but no reaction on this bench depends on it: a heat source warms or cools what stands in it and a thermometer reads it, yet every rule runs as at room temperature, so do not caption a difference in what happens"
+  }
+ ],
+ "invented": {
+  "substances": [],
+  "recipes": [],
+  "rules": [],
+  "substitutes": [
+   {
+    "asked": "pot of boiling water",
+    "used": "1000 mL beaker on a hot plate",
+    "why": "Standard laboratory heating setup for boiling water."
+   },
+   {
+    "asked": "knife",
+    "used": "scalpel",
+    "why": "Lab cutting tool for trimming tissue cores."
+   }
+  ]
+ },
+ "score": {
+  "validates": true,
+  "errors": 0,
+  "retried": false,
+  "warnings": {
+   "<id> is an id": 1,
+   "names <b>…</b>, a prop id": 4,
+   "says boil, but the tissue never sits in anything past N °C": 1,
+   "mentions temperature, but no reaction on this bench depends on it": 1
+  },
+  "runs": {
+   "replay": true,
+   "page": {
+    "ok": true,
+    "errors": [],
+    "step": 7
+   }
+  },
+  "rules": {
+   "fired": [
+    {
+     "rule": "osmosis",
+     "declared": false,
+     "in": [
+      "pot",
+      "cup_r1",
+      "cup_r2",
+      "cup_r3",
+      "cup_b1",
+      "cup_b2",
+      "cup_b3"
+     ],
+     "k": 0.89
+    }
+   ],
+   "library": [
+    "osmosis"
+   ],
+   "declared": [],
+   "idle": []
+  },
+  "inert": [],
+  "water": [],
+  "invented": {
+   "substances": [],
+   "recipes": [],
+   "rules": [],
+   "substitutes": [
+    {
+     "asked": "pot of boiling water",
+     "used": "1000 mL beaker on a hot plate",
+     "why": "Standard laboratory heating setup for boiling water."
+    },
+    {
+     "asked": "knife",
+     "used": "scalpel",
+     "why": "Lab cutting tool for trimming tissue cores."
+    }
+   ]
+  },
+  "verbs": {
+   "bore": 6,
+   "cut": 6,
+   "move": 32,
+   "lapse": 2,
+   "pour": 6,
+   "read": 12,
+   "record": 12
+  },
+  "acts": 76,
+  "usd": 0.056,
+  "ms": 33855,
+  "model": "gemini-3.8-flash"
+ }
+}

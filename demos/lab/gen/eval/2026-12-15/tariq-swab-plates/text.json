@@ -1,0 +1,168 @@
+{
+ "title": "Bacterial Swab Comparison: Phone vs. Surfaces",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "Is a phone <em>dirtier</em> than a door handle?",
+  "body": "Sample multiple everyday surfaces using sterile cotton swabs and culture the microbes onto nutrient agar plates. Track colony formation after 48 hours of incubation at 30°C."
+ },
+ "phases": {
+  "inoculate": {
+   "title": "Inoculation",
+   "desc": "Inoculate agar plates with swab samples from each surface"
+  },
+  "incubation": {
+   "title": "Incubation",
+   "desc": "Incubate plates inverted at 30°C for two days"
+  }
+ },
+ "steps": {
+  "swab_phone": {
+   "title": "Inoculate Phone Sample",
+   "short": "Phone",
+   "action": "open the phone plate and streak",
+   "hint": "Click the <b>phone plate</b> to open it, streak the swab, and discard the tool.",
+   "detail": "Open the lid of the phone agar plate slightly, streak the swab across the surface in a gentle zigzag pattern, close the lid, and discard the swab in the waste bin.",
+   "captions": {
+    "open_p": "Lift the lid of the phone plate slightly",
+    "dip_p": "Zigzag the swab across the agar surface",
+    "close_p": "Replace the lid to prevent contamination",
+    "disc_swab1": "Discard the used swab into the waste bin"
+   }
+  },
+  "swab_door": {
+   "title": "Inoculate Door Handle Sample",
+   "short": "Door",
+   "action": "open the door plate and streak",
+   "hint": "Click the <b>door handle plate</b> to streak the door swab.",
+   "detail": "Inoculate the second plate with the door handle swab using a clean zigzag streak, then discard the swab.",
+   "captions": {
+    "open_d": "Open the door handle sample plate",
+    "dip_d": "Streak the swab across the agar surface",
+    "close_d": "Close the plate lid",
+    "disc_swab2": "Dispose of the door handle swab"
+   }
+  },
+  "swab_unwashed": {
+   "title": "Inoculate Unwashed Hands Sample",
+   "short": "Unwashed",
+   "action": "open the unwashed hands plate and streak",
+   "hint": "Click the <b>unwashed hands plate</b> to streak the unwashed sample.",
+   "detail": "Inoculate the third plate with the swab from hands before washing, close the lid, and discard the swab.",
+   "captions": {
+    "open_u": "Open the unwashed hands plate",
+    "dip_u": "Zigzag the swab over the agar",
+    "close_u": "Close the plate lid",
+    "disc_swab3": "Discard the unwashed hands swab"
+   }
+  },
+  "swab_washed": {
+   "title": "Inoculate Washed Hands Sample",
+   "short": "Washed",
+   "action": "open the washed hands plate and streak",
+   "hint": "Click the <b>washed hands plate</b> to streak the washed sample.",
+   "detail": "Inoculate the fourth plate with the swab taken after handwashing, close the lid, and discard the swab.",
+   "captions": {
+    "open_w": "Open the washed hands plate",
+    "dip_w": "Streak gently across the agar",
+    "close_w": "Close the plate lid",
+    "disc_swab4": "Discard the washed hands swab"
+   }
+  },
+  "load_incubator": {
+   "title": "Load Incubator",
+   "short": "Load",
+   "action": "open the incubator and load plates",
+   "hint": "Click the <b>incubator</b> to open it and transfer all plates inside.",
+   "detail": "Open the incubator door and place all four inoculated plates along with the unopened negative control plate inside.",
+   "captions": {
+    "open_inc": "Open the incubator door",
+    "mv_p": "Transfer the phone plate inside",
+    "mv_d": "Transfer the door handle plate inside",
+    "mv_u": "Transfer the unwashed hands plate inside",
+    "mv_w": "Transfer the washed hands plate inside",
+    "mv_c": "Transfer the control plate inside",
+    "close_inc": "Close the incubator door"
+   }
+  },
+  "incubate": {
+   "title": "Incubate Plates",
+   "short": "Incubate",
+   "action": "run the incubator for 2 days",
+   "hint": "Click the <b>incubator</b> to run incubation at 30°C for 2 days.",
+   "detail": "Incubate the plates at 30°C for 48 hours to allow single bacterial cells to multiply into visible colonies.",
+   "captions": {
+    "run_inc": "Incubate at 30°C for 2 days while colonies develop"
+   }
+  }
+ },
+ "objects": {
+  "plate_phone": {
+   "name": "Agar plate (Phone)",
+   "short": "Phone plate",
+   "desc": "Nutrient agar plate designated for the mobile phone swab."
+  },
+  "plate_door": {
+   "name": "Agar plate (Door Handle)",
+   "short": "Door plate",
+   "desc": "Nutrient agar plate designated for the bathroom door handle swab."
+  },
+  "plate_unwashed": {
+   "name": "Agar plate (Unwashed Hands)",
+   "short": "Unwashed plate",
+   "desc": "Nutrient agar plate designated for hands prior to washing."
+  },
+  "plate_washed": {
+   "name": "Agar plate (Washed Hands)",
+   "short": "Washed plate",
+   "desc": "Nutrient agar plate designated for hands after washing with soap."
+  },
+  "plate_ctrl": {
+   "name": "Agar plate (Control)",
+   "short": "Control plate",
+   "desc": "Unopened nutrient agar plate serving as a negative control."
+  },
+  "swab1": {
+   "name": "Swab (Phone)",
+   "short": "Phone swab",
+   "desc": "Cotton swab rubbed on the mobile phone."
+  },
+  "swab2": {
+   "name": "Swab (Door handle)",
+   "short": "Door swab",
+   "desc": "Cotton swab rubbed on the door handle."
+  },
+  "swab3": {
+   "name": "Swab (Unwashed hands)",
+   "short": "Unwashed swab",
+   "desc": "Cotton swab rubbed on unwashed palms."
+  },
+  "swab4": {
+   "name": "Swab (Washed hands)",
+   "short": "Washed swab",
+   "desc": "Cotton swab rubbed on washed palms."
+  },
+  "waste": {
+   "name": "Biohazard waste bin",
+   "short": "Waste bin",
+   "desc": "Receptacle for disposing of used inoculation swabs."
+  },
+  "inc": {
+   "name": "Incubator",
+   "short": "Incubator",
+   "desc": "Temperature-controlled incubator set to 30°C."
+  }
+ },
+ "why": [
+  {
+   "lab": "Swabbing transfers microscopic bacterial and fungal cells from surfaces to nutrient agar. Leaving the control plate sealed tests whether the media or handling introduced accidental contamination."
+  },
+  {
+   "lab": "At 30°C, bacteria undergo rapid binary fission. Each viable cell divides repeatedly over 48 hours, forming an isolated macroscopic colony that can be counted."
+  }
+ ],
+ "complete": {
+  "hint": "<b>Done.</b> The plates have incubated for 2 days and are ready for colony counting.",
+  "caption": "Incubation complete: count visible colonies on each plate.",
+  "toast": "Plates successfully incubated!"
+ }
+}

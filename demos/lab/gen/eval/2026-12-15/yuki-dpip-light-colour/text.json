@@ -1,0 +1,110 @@
+{
+ "title": "Photosynthesis and Light Quality: The Hill Reaction with DPIP",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "Does the <em>color</em> of light govern electron transport in chloroplasts?",
+  "body": "When isolated thylakoids absorb light, electrons split from water reduce the blue indicator dye DPIP to clear. By comparing dark, white, red, and green light conditions, see which wavelengths drive the light reactions."
+ },
+ "phases": {
+  "setup": {
+   "title": "Experimental Setup",
+   "desc": "Shield the dark control and illuminate the treatments."
+  },
+  "reaction": {
+   "title": "Light Exposure",
+   "desc": "Incubate chloroplasts under light and track dye reduction."
+  }
+ },
+ "steps": {
+  "wrapDark": {
+   "title": "Wrap the Dark Control",
+   "short": "Dark control",
+   "action": "wrap the dark control tube with foil",
+   "hint": "Click the <b>foil</b> to shield the dark control tube from light.",
+   "detail": "Cover the control tube completely with foil to ensure no photons reach the chloroplasts.",
+   "captions": {
+    "coverDark": "Wrap the dark control tube with foil to block all incoming light."
+   }
+  },
+  "turnOnLight": {
+   "title": "Switch On the Lamp",
+   "short": "Illuminate",
+   "action": "turn on the light source",
+   "hint": "Click the <b>lamp</b> to turn it on and begin illumination.",
+   "detail": "Switch on the task lamp to bathe the exposed tubes in radiant light.",
+   "captions": {
+    "switchLamp": "Turn on the lamp to illuminate the reaction tubes."
+   }
+  },
+  "exposeTubes": {
+   "title": "Incubate Under Light",
+   "short": "Incubate",
+   "action": "wait for the photochemical reaction to proceed",
+   "hint": "Click the <b>timer</b> to let the tubes incubate under the light.",
+   "detail": "Wait 20 minutes as light-harvesting pigments channel absorbed photon energy into the photosynthetic electron transport chain.",
+   "captions": {
+    "waitIllumination": "Allow 20 minutes for chloroplasts to transfer electrons and reduce blue DPIP."
+   }
+  }
+ },
+ "objects": {
+  "lamp": {
+   "name": "Desk Lamp",
+   "short": "Lamp",
+   "desc": "Illuminates the reaction tubes with full-spectrum light."
+  },
+  "tubeDark": {
+   "name": "Dark Control Tube",
+   "short": "Dark",
+   "desc": "Test tube containing DPIP and chloroplasts, wrapped to prevent light exposure."
+  },
+  "tubeWhite": {
+   "name": "White Light Tube",
+   "short": "White",
+   "desc": "Test tube containing DPIP and active chloroplasts exposed to unfiltered light."
+  },
+  "tubeBoiled": {
+   "name": "Boiled Chloroplasts Tube",
+   "short": "Boiled",
+   "desc": "Test tube with heat-denatured chloroplasts that cannot transport electrons."
+  },
+  "tubeRed": {
+   "name": "Red Light Tube",
+   "short": "Red",
+   "desc": "Test tube containing chloroplasts exposed primarily to red wavelengths."
+  },
+  "tubeGreen": {
+   "name": "Green Light Tube",
+   "short": "Green",
+   "desc": "Test tube containing chloroplasts exposed to green wavelengths."
+  },
+  "foilDark": {
+   "name": "Aluminium Foil",
+   "short": "Foil",
+   "desc": "Used to shield the dark control from ambient and direct light."
+  },
+  "marker": {
+   "name": "Lab Marker",
+   "short": "Marker",
+   "desc": "Permanent marker for labeling tubes."
+  },
+  "timer": {
+   "name": "Lab Timer",
+   "short": "Timer",
+   "desc": "Digital bench timer for tracking incubation intervals."
+  }
+ },
+ "why": [
+  {
+   "lab": "Chloroplasts require absorbed photons to excite photosystem reaction centres; shielding them prevents charge separation."
+  },
+  {
+   "lab": "Chlorophyll a and b absorb blue and red photons strongly while transmitting or reflecting green. Therefore, red light drives vigorous electron flow to reduce DPIP to its colourless form, whereas green light produces minimal reduction, mirroring the dark and denatured controls."
+  }
+ ],
+ "complete": {
+  "hint": "<b>Done.</b> You have tracked DPIP reduction across distinct light conditions.",
+  "caption": "Notice that tubes exposed to effective photosynthetic wavelengths lost their blue color.",
+  "toast": "Experiment finished successfully."
+ }
+}

@@ -1,0 +1,342 @@
+{
+ "theme": "rose",
+ "substances": [
+  {
+   "id": "peroxide6",
+   "name": "6% hydrogen peroxide",
+   "phase": "liquid",
+   "color": "#e8f4f8",
+   "density": 1.02,
+   "blend": "aqueous",
+   "tint": 0.1
+  },
+  {
+   "id": "yeast_slurry",
+   "name": "yeast suspension",
+   "phase": "liquid",
+   "color": "#dfd4b8",
+   "density": 1.05,
+   "blend": "aqueous",
+   "tint": 0.6,
+   "enzyme": {
+    "kind": "catalase",
+    "strength": 2.5
+   }
+  }
+ ],
+ "rules": [
+  {
+   "id": "elephant_foam",
+   "when": [
+    "peroxide6",
+    "yeast_slurry"
+   ],
+   "secs": 20,
+   "makes": "water",
+   "shows": [
+    "foam",
+    "gas",
+    "warming"
+   ]
+  }
+ ],
+ "substitutes": [
+  {
+   "asked": "500 mL plastic bottle",
+   "used": "large 25 x 200 mm reaction tube",
+   "why": "A tube tracks foam height directly and supports ruler alignment."
+  },
+  {
+   "asked": "dish soap squeeze bottle",
+   "used": "reagent bottle of dish soap",
+   "why": "Allows measured pouring by volume in mL."
+  },
+  {
+   "asked": "food colouring dropper",
+   "used": "dropper bottle of food colouring",
+   "why": "Provides squeeze bulb dropper capability."
+  }
+ ],
+ "props": [
+  {
+   "id": "tray",
+   "prop": "tray",
+   "at": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "rxn_tube",
+   "prop": "tube25",
+   "at": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "peroxide_stock",
+   "prop": "reagentbottle100",
+   "at": [
+    -20,
+    0,
+    5
+   ],
+   "contents": {
+    "peroxide6": 100
+   }
+  },
+  {
+   "id": "soap_bottle",
+   "prop": "reagentbottle100",
+   "at": [
+    -12,
+    0,
+    10
+   ],
+   "contents": {
+    "dish-soap": 50
+   }
+  },
+  {
+   "id": "colour_dropper",
+   "prop": "dropperbottle",
+   "at": [
+    -5,
+    0,
+    15
+   ],
+   "contents": {
+    "foodcolour": 20
+   }
+  },
+  {
+   "id": "yeast_beaker",
+   "prop": "beaker50",
+   "at": [
+    15,
+    0,
+    5
+   ],
+   "contents": {
+    "water": 45
+   }
+  },
+  {
+   "id": "yeast_jar",
+   "prop": "yeastjar",
+   "at": [
+    25,
+    0,
+    10
+   ],
+   "contents": {
+    "yeast": 50
+   }
+  },
+  {
+   "id": "yeast_scoop",
+   "prop": "scoop5",
+   "at": [
+    22,
+    0,
+    18
+   ]
+  },
+  {
+   "id": "stir_rod",
+   "prop": "rod",
+   "at": [
+    12,
+    0,
+    18
+   ]
+  },
+  {
+   "id": "ruler",
+   "prop": "ruler",
+   "at": [
+    -15,
+    0,
+    -10
+   ]
+  }
+ ],
+ "table": {
+  "rows": [
+   "rxn_tube"
+  ],
+  "columns": [
+   {
+    "id": "peroxide_pct",
+    "label": "@table.peroxide_pct",
+    "unit": "%"
+   },
+   {
+    "id": "foam_height",
+    "label": "@table.foam_height",
+    "unit": "cm"
+   }
+  ]
+ },
+ "phases": [
+  {
+   "key": "setup",
+   "steps": [
+    "add_peroxide",
+    "add_soap",
+    "add_colour"
+   ]
+  },
+  {
+   "key": "activation",
+   "steps": [
+    "add_yeast",
+    "mix_yeast",
+    "trigger_reaction"
+   ]
+  },
+  {
+   "key": "measurement",
+   "steps": [
+    "measure_foam"
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "id": "add_peroxide",
+   "acts": [
+    {
+     "id": "pour_h2o2",
+     "verb": "pour",
+     "args": {
+      "obj": "peroxide_stock",
+      "into": "rxn_tube",
+      "mL": 30
+     }
+    }
+   ]
+  },
+  {
+   "id": "add_soap",
+   "acts": [
+    {
+     "id": "pour_soap",
+     "verb": "pour",
+     "args": {
+      "obj": "soap_bottle",
+      "into": "rxn_tube",
+      "mL": 5
+     }
+    }
+   ]
+  },
+  {
+   "id": "add_colour",
+   "acts": [
+    {
+     "id": "drop_tint",
+     "verb": "drops",
+     "args": {
+      "obj": "colour_dropper",
+      "into": "rxn_tube",
+      "n": 4
+     }
+    }
+   ]
+  },
+  {
+   "id": "add_yeast",
+   "acts": [
+    {
+     "id": "scoop_yeast",
+     "verb": "scoop",
+     "args": {
+      "obj": "yeast_scoop",
+      "from": "yeast_jar",
+      "into": "yeast_beaker",
+      "g": 5
+     }
+    }
+   ]
+  },
+  {
+   "id": "mix_yeast",
+   "acts": [
+    {
+     "id": "stir_slurry",
+     "verb": "stir",
+     "args": {
+      "obj": "stir_rod",
+      "at": "yeast_beaker.floor",
+      "turns": 5
+     }
+    },
+    {
+     "id": "rehydrate_wait",
+     "verb": "lapse",
+     "args": {
+      "obj": "yeast_beaker",
+      "secs": 30
+     }
+    }
+   ]
+  },
+  {
+   "id": "trigger_reaction",
+   "acts": [
+    {
+     "id": "pour_slurry",
+     "verb": "pour",
+     "args": {
+      "obj": "yeast_beaker",
+      "into": "rxn_tube",
+      "mL": 15
+     }
+    },
+    {
+     "id": "reaction_lapse",
+     "verb": "lapse",
+     "args": {
+      "obj": "rxn_tube",
+      "secs": 20
+     }
+    }
+   ]
+  },
+  {
+   "id": "measure_foam",
+   "acts": [
+    {
+     "id": "place_ruler",
+     "verb": "align",
+     "args": {
+      "obj": "ruler",
+      "to": "rxn_tube",
+      "what": "foam"
+     }
+    },
+    {
+     "id": "read_foam",
+     "verb": "read",
+     "args": {
+      "obj": "ruler",
+      "after": "place_ruler"
+     }
+    },
+    {
+     "id": "record_result",
+     "verb": "record",
+     "args": {
+      "obj": "rxn_tube",
+      "column": "foam_height",
+      "after": "read_foam"
+     }
+    }
+   ]
+  }
+ ]
+}

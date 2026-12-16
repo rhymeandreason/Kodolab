@@ -1,0 +1,311 @@
+{
+ "theme": "indigo",
+ "substances": [
+  {
+   "id": "pcr-mastermix",
+   "name": "2X PCR Master Mix",
+   "phase": "liquid",
+   "color": "#e0f2fe",
+   "density": 1.02,
+   "tint": 0.2
+  },
+  {
+   "id": "primer-fwd",
+   "name": "Forward Primer (10 µM)",
+   "phase": "liquid",
+   "color": "#ffffff",
+   "density": 1,
+   "tint": 0.05
+  },
+  {
+   "id": "primer-rev",
+   "name": "Reverse Primer (10 µM)",
+   "phase": "liquid",
+   "color": "#ffffff",
+   "density": 1,
+   "tint": 0.05
+  },
+  {
+   "id": "template-dna",
+   "name": "Template DNA (10 ng/µL)",
+   "phase": "liquid",
+   "color": "#ffffff",
+   "density": 1,
+   "tint": 0.05
+  }
+ ],
+ "substitutes": [
+  {
+   "asked": "mini centrifuge spin down",
+   "used": "spin tube directly on bench",
+   "why": "minifuge does not take run or play clips in the library"
+  },
+  {
+   "asked": "thermal cycler machine run",
+   "used": "dry heat block",
+   "why": "thermalcycler lacks run/heats clips; heatblock models heated incubation"
+  }
+ ],
+ "props": [
+  {
+   "id": "pcr_strip",
+   "prop": "pcrstrip",
+   "at": [
+    0,
+    0,
+    5
+   ]
+  },
+  {
+   "id": "pipette_p10",
+   "prop": "micropipette",
+   "opts": {
+    "size": "P10"
+   },
+   "at": [
+    -18,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "pipette_p20",
+   "prop": "micropipette",
+   "opts": {
+    "size": "P20"
+   },
+   "at": [
+    -14,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "tips",
+   "prop": "tipbox",
+   "at": [
+    -20,
+    0,
+    10
+   ]
+  },
+  {
+   "id": "bin",
+   "prop": "wastebin",
+   "at": [
+    -25,
+    0,
+    -5
+   ]
+  },
+  {
+   "id": "tube_mm",
+   "prop": "microtube",
+   "at": [
+    -6,
+    0,
+    0
+   ],
+   "contents": {
+    "pcr-mastermix": 0.5
+   }
+  },
+  {
+   "id": "tube_water",
+   "prop": "microtube",
+   "at": [
+    -2,
+    0,
+    0
+   ],
+   "contents": {
+    "water": 1
+   }
+  },
+  {
+   "id": "tube_fwd",
+   "prop": "microtube",
+   "at": [
+    2,
+    0,
+    0
+   ],
+   "contents": {
+    "primer-fwd": 0.1
+   }
+  },
+  {
+   "id": "tube_rev",
+   "prop": "microtube",
+   "at": [
+    6,
+    0,
+    0
+   ],
+   "contents": {
+    "primer-rev": 0.1
+   }
+  },
+  {
+   "id": "tube_dna",
+   "prop": "microtube",
+   "at": [
+    10,
+    0,
+    0
+   ],
+   "contents": {
+    "template-dna": 0.1
+   }
+  },
+  {
+   "id": "block",
+   "prop": "heatblock02",
+   "at": [
+    18,
+    0,
+    0
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "id": "prep_water",
+   "acts": [
+    {
+     "id": "pip_water",
+     "verb": "pipette",
+     "args": {
+      "obj": "pipette_p20",
+      "from": "tube_water",
+      "into": "pcr_strip",
+      "uL": 8.5,
+      "tips": "tips",
+      "bin": "bin"
+     }
+    }
+   ]
+  },
+  {
+   "id": "prep_mm",
+   "acts": [
+    {
+     "id": "pip_mm",
+     "verb": "pipette",
+     "args": {
+      "obj": "pipette_p20",
+      "from": "tube_mm",
+      "into": "pcr_strip",
+      "uL": 12.5,
+      "tips": "tips",
+      "bin": "bin"
+     }
+    }
+   ]
+  },
+  {
+   "id": "add_primers",
+   "acts": [
+    {
+     "id": "pip_fwd",
+     "verb": "pipette",
+     "args": {
+      "obj": "pipette_p10",
+      "from": "tube_fwd",
+      "into": "pcr_strip",
+      "uL": 1,
+      "tips": "tips",
+      "bin": "bin"
+     }
+    },
+    {
+     "id": "pip_rev",
+     "verb": "pipette",
+     "args": {
+      "obj": "pipette_p10",
+      "from": "tube_rev",
+      "into": "pcr_strip",
+      "uL": 1,
+      "tips": "tips",
+      "bin": "bin"
+     }
+    }
+   ]
+  },
+  {
+   "id": "add_template",
+   "acts": [
+    {
+     "id": "pip_dna",
+     "verb": "pipette",
+     "args": {
+      "obj": "pipette_p10",
+      "from": "tube_dna",
+      "into": "pcr_strip",
+      "uL": 2,
+      "tips": "tips",
+      "bin": "bin"
+     }
+    }
+   ]
+  },
+  {
+   "id": "mix_down",
+   "acts": [
+    {
+     "id": "spin_strip",
+     "verb": "spin",
+     "args": {
+      "obj": "pcr_strip",
+      "turns": 3
+     }
+    }
+   ]
+  },
+  {
+   "id": "load_block",
+   "acts": [
+    {
+     "id": "move_to_block",
+     "verb": "move",
+     "args": {
+      "obj": "pcr_strip",
+      "to": "block.top"
+     }
+    },
+    {
+     "id": "run_cycler",
+     "verb": "run",
+     "args": {
+      "obj": "block",
+      "to": 95,
+      "secs": 1800
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "setup",
+   "steps": [
+    "prep_water",
+    "prep_mm"
+   ]
+  },
+  {
+   "key": "reaction",
+   "steps": [
+    "add_primers",
+    "add_template",
+    "mix_down"
+   ]
+  },
+  {
+   "key": "amplify",
+   "steps": [
+    "load_block"
+   ]
+  }
+ ]
+}

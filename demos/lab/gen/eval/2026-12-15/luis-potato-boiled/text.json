@@ -1,0 +1,194 @@
+{
+ "title": "Osmosis in Cooked Plant Tissue",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "Does boiling <em>abolish</em> cellular osmosis?",
+  "body": "Selectively permeable cell membranes drive osmosis by allowing water to pass while restricting solutes. Discover how boiling plant tissue destroys membrane integrity and halts osmotic mass changes."
+ },
+ "phases": {
+  "prep": {
+   "title": "Preparation & Treatment",
+   "desc": "Bore potato cores, trim to length, and boil three to denature membranes."
+  },
+  "assay": {
+   "title": "Osmosis Assay",
+   "desc": "Weigh cores before and after soaking in 0.4 M sucrose to measure water movement."
+  }
+ },
+ "steps": {
+  "bore_cores": {
+   "title": "Bore Potato Cores",
+   "short": "Bore",
+   "action": "bore 6 cores from the potato",
+   "hint": "Click the <b>cork borer</b> to bore out 6 potato cylinders.",
+   "detail": "Use a brass cork borer to extract 6 uniform cylinders of tissue from the russet potato.",
+   "captions": {
+    "b1": "Bore out 6 potato tissue cylinders"
+   }
+  },
+  "trim_cores": {
+   "title": "Trim Cores to 4 cm",
+   "short": "Trim",
+   "action": "trim cores with scalpel",
+   "hint": "Click the <b>scalpel</b> to cut each core to exactly 4 cm.",
+   "detail": "Trim skin and excess tissue from both ends so each cylinder measures 4 cm in length.",
+   "captions": {
+    "c1": "Trim all 6 potato cores to 4 cm using the scalpel"
+   }
+  },
+  "boil_cores": {
+   "title": "Boil 3 Potato Cores",
+   "short": "Boil",
+   "action": "boil three cores",
+   "hint": "Click <b>core_b1</b> to transfer the treatment cores into boiling water.",
+   "detail": "Boil 3 cores in the beaker of water for 10 minutes to denature membrane proteins and rupture lipid bilayers.",
+   "captions": {
+    "m_in1": "Submerge 3 cores into the boiling water",
+    "wait_boil": "Boil for 10 minutes to disrupt all cell membranes",
+    "m_out1": "Remove the boiled cores to cool on the tile"
+   }
+  },
+  "fill_cups": {
+   "title": "Dispense Sucrose Solution",
+   "short": "Fill",
+   "action": "pour 0.4 M sucrose into cups",
+   "hint": "Click the <b>reagent bottle</b> to add 50 mL of 0.4 M sucrose to each cup.",
+   "detail": "Pour 50 mL of 0.4 M sucrose solution into 6 individual plastic cups labelled for raw and boiled trials.",
+   "captions": {
+    "p1": "Pour 50 mL of 0.4 M sucrose into each cup"
+   }
+  },
+  "weigh_initial": {
+   "title": "Weigh Initial Cores",
+   "short": "Weigh",
+   "action": "measure initial mass of all cores",
+   "hint": "Click <b>core_r1</b> to begin weighing each core on the digital balance.",
+   "detail": "Record the baseline mass (g) of every raw and boiled potato core before submersion.",
+   "captions": {
+    "w_r1": "Weigh each raw and boiled core and record initial masses"
+   }
+  },
+  "soak_cores": {
+   "title": "Soak in Sucrose Solution",
+   "short": "Soak",
+   "action": "submerge cores in sucrose cups",
+   "hint": "Click <b>core_r1</b> to place each core into its corresponding cup.",
+   "detail": "Immerse all 6 cores into the 0.4 M sucrose solution and let them soak for 1 hour.",
+   "captions": {
+    "s_r1": "Submerge raw and boiled cores in 0.4 M sucrose",
+    "soak_time": "Incubate cores in solution for 60 minutes"
+   }
+  },
+  "weigh_final": {
+   "title": "Blot and Weigh Final Mass",
+   "short": "Final Mass",
+   "action": "blot and weigh soaked cores",
+   "hint": "Click <b>core_r1</b> to blot and weigh each core after incubation.",
+   "detail": "Blot excess surface liquid gently on paper towels, then weigh each core to calculate percent mass change.",
+   "captions": {
+    "blot_r1": "Blot excess surface solution and record final masses"
+   }
+  }
+ },
+ "objects": {
+  "corkborer": {
+   "name": "Cork borer",
+   "short": "Borer",
+   "desc": "Cuts uniform cylinders from plant specimens."
+  },
+  "scalpel": {
+   "name": "Scalpel",
+   "short": "Scalpel",
+   "desc": "Trims tissue cores to precise lengths."
+  },
+  "sucrose_bottle": {
+   "name": "0.4 M Sucrose Bottle",
+   "short": "Sucrose",
+   "desc": "Stock bottle of 0.4 M sucrose solution."
+  },
+  "core_r1": {
+   "name": "Raw Core 1",
+   "short": "Raw 1",
+   "desc": "Untreated fresh potato core."
+  },
+  "core_r2": {
+   "name": "Raw Core 2",
+   "short": "Raw 2",
+   "desc": "Untreated fresh potato core."
+  },
+  "core_r3": {
+   "name": "Raw Core 3",
+   "short": "Raw 3",
+   "desc": "Untreated fresh potato core."
+  },
+  "core_b1": {
+   "name": "Boiled Core 1",
+   "short": "Boiled 1",
+   "desc": "Potato core boiled to destroy selective permeability."
+  },
+  "core_b2": {
+   "name": "Boiled Core 2",
+   "short": "Boiled 2",
+   "desc": "Potato core boiled to destroy selective permeability."
+  },
+  "core_b3": {
+   "name": "Boiled Core 3",
+   "short": "Boiled 3",
+   "desc": "Potato core boiled to destroy selective permeability."
+  },
+  "cup_r1": {
+   "name": "Raw Cup 1",
+   "short": "R1",
+   "desc": "Holds sucrose solution for Raw Core 1."
+  },
+  "cup_r2": {
+   "name": "Raw Cup 2",
+   "short": "R2",
+   "desc": "Holds sucrose solution for Raw Core 2."
+  },
+  "cup_r3": {
+   "name": "Raw Cup 3",
+   "short": "R3",
+   "desc": "Holds sucrose solution for Raw Core 3."
+  },
+  "cup_b1": {
+   "name": "Boiled Cup 1",
+   "short": "B1",
+   "desc": "Holds sucrose solution for Boiled Core 1."
+  },
+  "cup_b2": {
+   "name": "Boiled Cup 2",
+   "short": "B2",
+   "desc": "Holds sucrose solution for Boiled Core 2."
+  },
+  "cup_b3": {
+   "name": "Boiled Cup 3",
+   "short": "B3",
+   "desc": "Holds sucrose solution for Boiled Core 3."
+  },
+  "balance": {
+   "name": "Digital Balance",
+   "short": "Balance",
+   "desc": "Measures core masses to 0.01 g precision."
+  }
+ },
+ "table": {
+  "title": "Potato Core Masses & Percent Change",
+  "initial": "Initial Mass",
+  "final": "Final Mass",
+  "change": "% Change"
+ },
+ "why": [
+  {
+   "lab": "Boiling exposes plant tissue to high thermal energy, denaturing plasma membrane transport proteins and destabilizing lipid bilayers so selective permeability is lost."
+  },
+  {
+   "lab": "Intact living potato cells lose water via osmosis to the hypertonic 0.4 M sucrose solution, decreasing in mass. In contrast, boiled dead cells are freely permeable to both solute and solvent and cannot generate osmotic potential differences."
+  }
+ ],
+ "complete": {
+  "hint": "<b>Investigation Complete.</b> Review your mass changes and compare the raw and boiled tissue groups.",
+  "caption": "Raw cores lost mass via osmosis in hypertonic sucrose; boiled cores experienced no net osmotic change.",
+  "toast": "Experiment completed successfully!"
+ }
+}

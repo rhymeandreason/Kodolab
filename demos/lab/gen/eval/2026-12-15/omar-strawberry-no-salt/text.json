@@ -1,0 +1,190 @@
+{
+ "title": "Strawberry DNA Extraction: The Role of Salt",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "Do you need <em>salt</em> to precipitate DNA?",
+  "body": "Compare strawberry DNA extraction using an extraction buffer containing sodium chloride versus one containing only detergent and water. Find out whether salt is essential for DNA strands to clump and precipitate at the cold alcohol interface."
+ },
+ "phases": {
+  "prep": {
+   "title": "Preparation",
+   "desc": "Label test tubes and add extraction buffers to the fruit bags."
+  },
+  "lysis": {
+   "title": "Cell Lysis & Mashing",
+   "desc": "Break down cell walls mechanically and dissolve lipid membranes."
+  },
+  "extract": {
+   "title": "Filtration & Precipitation",
+   "desc": "Filter cellular debris and layer cold alcohol to precipitate DNA."
+  }
+ },
+ "steps": {
+  "label_tubes": {
+   "title": "Label test tubes",
+   "short": "Label",
+   "action": "label the test tubes",
+   "hint": "Click the <b>marker</b> to label the test tubes for both treatments.",
+   "detail": "Label tube 1 '+Salt' for the complete extraction buffer and tube 2 '-Salt' for the buffer lacking sodium chloride.",
+   "captions": {
+    "label1": "Label tube 1 '+Salt' with the permanent marker.",
+    "label2": "Label tube 2 '-Salt'."
+   }
+  },
+  "add_buffers": {
+   "title": "Add extraction buffers",
+   "short": "Buffers",
+   "action": "pour extraction buffers",
+   "hint": "Click the <b>salt buffer bottle</b> to add 10 mL to bag 1.",
+   "detail": "Add 10 mL of standard extraction buffer (with detergent and salt) to the first strawberry bag, and 10 mL of no-salt buffer to the second bag.",
+   "captions": {
+    "pour_salt_buf": "Pour 10 mL of extraction buffer with salt into bag 1.",
+    "pour_nosalt_buf": "Pour 10 mL of no-salt extraction buffer into bag 2."
+   }
+  },
+  "mash_berries": {
+   "title": "Seal and mash strawberries",
+   "short": "Mash",
+   "action": "seal and mash strawberries",
+   "hint": "Click <b>bag 1</b> to seal and gently mash the berries in the buffer.",
+   "detail": "Zip the bags shut to trap the liquid and squish thoroughly to homogenize the tissue and expose the cells to detergent.",
+   "captions": {
+    "seal1": "Zip bag 1 closed to prevent leaks.",
+    "squish1": "Gently squish strawberry 1 to lyse the fruit tissue.",
+    "seal2": "Zip bag 2 closed.",
+    "squish2": "Gently squish strawberry 2.",
+    "wait_lysis": "Allow 1 minute for detergent to break open phospholipid membranes."
+   }
+  },
+  "filter_mash": {
+   "title": "Filter strawberry mash",
+   "short": "Filter",
+   "action": "unseal and pour mash into cheesecloth",
+   "hint": "Click <b>bag 1</b> to pour the mash through the cheesecloth filter.",
+   "detail": "Pour the strawberry mixtures through cheesecloth funnels to separate cell debris, seeds, and pulp from the dissolved DNA.",
+   "captions": {
+    "unseal1": "Unseal bag 1.",
+    "pour_filt1": "Pour the mash through cheesecloth into beaker 1.",
+    "unseal2": "Unseal bag 2.",
+    "pour_filt2": "Pour the mash through cheesecloth into beaker 2."
+   }
+  },
+  "transfer_filtrate": {
+   "title": "Transfer filtrate to tubes",
+   "short": "Transfer",
+   "action": "pour liquid into test tubes",
+   "hint": "Click <b>beaker 1</b> to transfer 3 mL of filtrate into tube 1.",
+   "detail": "Transfer 3 mL of each filtered solution into the corresponding labeled test tube.",
+   "captions": {
+    "pour_tube1": "Pour 3 mL of salted filtrate into tube 1 (+Salt).",
+    "pour_tube2": "Pour 3 mL of unsalted filtrate into tube 2 (-Salt)."
+   }
+  },
+  "layer_alcohol": {
+   "title": "Layer cold isopropanol",
+   "short": "Alcohol",
+   "action": "layer cold alcohol",
+   "hint": "Click the <b>alcohol bottle</b> to layer 3 mL of cold isopropanol down the tube walls.",
+   "detail": "Slowly pour 3 mL of ice-cold isopropanol down the inside wall of each tube so it forms a distinct layer over the aqueous filtrate.",
+   "captions": {
+    "pour_alc1": "Gently layer 3 mL of cold isopropanol on top of tube 1.",
+    "pour_alc2": "Gently layer 3 mL of cold isopropanol on top of tube 2.",
+    "wait_precip": "Wait 3 minutes for DNA precipitation at the interface."
+   }
+  },
+  "spool_dna": {
+   "title": "Observe and spool DNA",
+   "short": "Spool",
+   "action": "spool the precipitated DNA",
+   "hint": "Click the <b>wooden skewer</b> to observe and spool the precipitated DNA fibres.",
+   "detail": "Dip and twirl a wooden skewer at the alcohol-filtrate boundary to collect the precipitated DNA fibres.",
+   "captions": {
+    "dip_skewer": "Dip the wooden skewer into the tube 1 interface.",
+    "spin_skewer": "Twirl the skewer to spool the clumped DNA strands."
+   }
+  }
+ },
+ "objects": {
+  "bag1": {
+   "name": "Bag 1 (+Salt)",
+   "short": "Bag 1",
+   "desc": "Zip-top bag containing strawberry 1 and salt extraction buffer."
+  },
+  "bag2": {
+   "name": "Bag 2 (-Salt)",
+   "short": "Bag 2",
+   "desc": "Zip-top bag containing strawberry 2 and no-salt extraction buffer."
+  },
+  "salt_buffer_bottle": {
+   "name": "Extraction buffer (+Salt)",
+   "short": "Buffer (+Salt)",
+   "desc": "Buffer containing dish soap, salt, and water."
+  },
+  "nosalt_buffer_bottle": {
+   "name": "No-salt buffer (-Salt)",
+   "short": "Buffer (-Salt)",
+   "desc": "Buffer containing dish soap and water without sodium chloride."
+  },
+  "cheesecloth1": {
+   "name": "Funnel with cheesecloth 1",
+   "short": "Filter 1",
+   "desc": "Cheesecloth filter set over beaker 1."
+  },
+  "cheesecloth2": {
+   "name": "Funnel with cheesecloth 2",
+   "short": "Filter 2",
+   "desc": "Cheesecloth filter set over beaker 2."
+  },
+  "beaker1": {
+   "name": "Beaker 1 (+Salt)",
+   "short": "Beaker 1",
+   "desc": "Receives the filtrate containing dissolved DNA and salt."
+  },
+  "beaker2": {
+   "name": "Beaker 2 (-Salt)",
+   "short": "Beaker 2",
+   "desc": "Receives the filtrate without added salt."
+  },
+  "tube1": {
+   "name": "Test tube 1 (+Salt)",
+   "short": "Tube 1",
+   "desc": "Test tube labeled '+Salt'."
+  },
+  "tube2": {
+   "name": "Test tube 2 (-Salt)",
+   "short": "Tube 2",
+   "desc": "Test tube labeled '-Salt'."
+  },
+  "alcohol_bottle": {
+   "name": "Cold isopropanol",
+   "short": "Isopropanol",
+   "desc": "Ice-cold 91% isopropyl alcohol for precipitating DNA."
+  },
+  "skewer": {
+   "name": "Wooden skewer",
+   "short": "Skewer",
+   "desc": "Used for spooling precipitated DNA strands at the interface."
+  },
+  "marker": {
+   "name": "Lab marker",
+   "short": "Marker",
+   "desc": "Permanent marker for labeling glassware."
+  }
+ },
+ "why": [
+  {
+   "lab": "Labeling containers and setting precise buffer conditions ensures experimental control between salted and unsalted trials."
+  },
+  {
+   "lab": "Detergent dissolves the lipid bilayers of cell and nuclear membranes, releasing chromosomal DNA into solution."
+  },
+  {
+   "lab": "Na⁺ ions from salt neutralize the negative charges of the DNA phosphate backbone, shielding electrostatic repulsion so the strands can aggregate and precipitate when cold alcohol lowers the solution's dielectric constant."
+  }
+ ],
+ "complete": {
+  "hint": "<b>Done.</b> You have compared strawberry DNA precipitation with and without salt.",
+  "caption": "A thick mucosal mass of DNA precipitates in the salted tube, whereas little to no precipitate forms without salt.",
+  "toast": "DNA extraction complete!"
+ }
+}

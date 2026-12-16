@@ -1,0 +1,244 @@
+{
+ "theme": "green",
+ "props": [
+  {
+   "id": "leaf",
+   "prop": "leaf",
+   "at": [
+    -18,
+    0,
+    8
+   ]
+  },
+  {
+   "id": "strip",
+   "prop": "chromaStrip",
+   "at": [
+    -4,
+    0,
+    8
+   ]
+  },
+  {
+   "id": "pencil",
+   "prop": "pencil",
+   "at": [
+    8,
+    0,
+    10
+   ]
+  },
+  {
+   "id": "coin",
+   "prop": "coin",
+   "at": [
+    15,
+    0,
+    10
+   ]
+  },
+  {
+   "id": "chamber",
+   "prop": "chromaTube",
+   "at": [
+    20,
+    0,
+    -4
+   ]
+  },
+  {
+   "id": "solventBottle",
+   "prop": "reagentbottle100",
+   "at": [
+    8,
+    0,
+    -6
+   ],
+   "contents": {
+    "isopropanol": 80
+   }
+  },
+  {
+   "id": "stopper",
+   "prop": "stopper",
+   "opts": {
+    "number": 4
+   },
+   "at": [
+    26,
+    0,
+    -4
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "id": "mark_origin",
+   "acts": [
+    {
+     "id": "drawPencilLine",
+     "verb": "dip",
+     "args": {
+      "obj": "pencil",
+      "at": "strip.origin"
+     }
+    }
+   ]
+  },
+  {
+   "id": "load_pigment",
+   "acts": [
+    {
+     "id": "placeLeaf",
+     "verb": "move",
+     "args": {
+      "obj": "leaf",
+      "to": "strip.origin"
+     }
+    },
+    {
+     "id": "rollCoin",
+     "verb": "dip",
+     "args": {
+      "obj": "coin",
+      "at": "strip.origin",
+      "wiggle": 1.2
+     }
+    },
+    {
+     "id": "removeLeaf",
+     "verb": "move",
+     "args": {
+      "obj": "leaf",
+      "to": [
+       -18,
+       0,
+       8
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "pour_solvent",
+   "acts": [
+    {
+     "id": "openSolvent",
+     "verb": "lid",
+     "args": {
+      "obj": "solventBottle",
+      "open": true
+     }
+    },
+    {
+     "id": "pourSolventIn",
+     "verb": "pour",
+     "args": {
+      "obj": "solventBottle",
+      "into": "chamber",
+      "mL": 5
+     }
+    },
+    {
+     "id": "closeSolvent",
+     "verb": "lid",
+     "args": {
+      "obj": "solventBottle",
+      "open": false
+     }
+    }
+   ]
+  },
+  {
+   "id": "mount_strip",
+   "acts": [
+    {
+     "id": "hangStrip",
+     "verb": "move",
+     "args": {
+      "obj": "strip",
+      "to": "chamber.seat"
+     }
+    },
+    {
+     "id": "capChamber",
+     "verb": "fit",
+     "args": {
+      "obj": "stopper",
+      "into": "chamber"
+     }
+    }
+   ]
+  },
+  {
+   "id": "develop_chromatogram",
+   "acts": [
+    {
+     "id": "runChroma",
+     "verb": "lapse",
+     "args": {
+      "obj": "chamber",
+      "secs": 900
+     }
+    }
+   ]
+  },
+  {
+   "id": "finish_chromatogram",
+   "acts": [
+    {
+     "id": "uncapChamber",
+     "verb": "fit",
+     "args": {
+      "obj": "stopper",
+      "into": "chamber",
+      "off": true
+     }
+    },
+    {
+     "id": "extractStrip",
+     "verb": "move",
+     "args": {
+      "obj": "strip",
+      "to": [
+       -4,
+       0,
+       8
+      ]
+     }
+    },
+    {
+     "id": "markFront",
+     "verb": "dip",
+     "args": {
+      "obj": "pencil",
+      "at": "strip.top"
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "prep",
+   "steps": [
+    "mark_origin",
+    "load_pigment"
+   ]
+  },
+  {
+   "key": "chamber_setup",
+   "steps": [
+    "pour_solvent",
+    "mount_strip"
+   ]
+  },
+  {
+   "key": "separation",
+   "steps": [
+    "develop_chromatogram",
+    "finish_chromatogram"
+   ]
+  }
+ ]
+}

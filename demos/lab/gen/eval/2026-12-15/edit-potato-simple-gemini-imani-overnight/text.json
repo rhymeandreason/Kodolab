@@ -1,0 +1,240 @@
+{
+ "title": "Potato Osmosis Lab",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "How does external salinity govern water movement across plant <em>membranes</em>?",
+  "body": "Measure the mass of uniform potato cores before and after overnight incubation in varying salt concentrations. Observe net water movement governed by osmosis and calculate the percentage mass change."
+ },
+ "phases": {
+  "prepare": {
+   "title": "Prepare Potato Cores",
+   "desc": "Bore and trim potato cores"
+  },
+  "solutions": {
+   "title": "Prepare Salt Solutions",
+   "desc": "Make 0 g, 3 g, and 6 g salt solutions"
+  },
+  "experiment": {
+   "title": "Osmosis & Weighing",
+   "desc": "Weigh, incubate overnight, blot, and reweigh"
+  }
+ },
+ "steps": {
+  "boreCores": {
+   "title": "Bore Potato Cores",
+   "short": "Bore",
+   "action": "cut cores from the potato",
+   "hint": "Click the <b>cork borer</b> to bore three cylinders from the potato.",
+   "detail": "Press the cork borer into the potato flesh to extract three uniform cores onto the cutting tile.",
+   "captions": {
+    "bore0": "Bore the first core from the potato tissue and slide it onto the tile",
+    "bore1": "Extract a second core with the borer",
+    "bore2": "Extract a third core onto the cutting tile"
+   }
+  },
+  "trimCores": {
+   "title": "Trim Cores to Length",
+   "short": "Trim",
+   "action": "trim cores with scalpel",
+   "hint": "Click the <b>scalpel</b> to cut each core to 4 cm.",
+   "detail": "Use the scalpel to square off the ends and trim all three potato cylinders to an exact 4 cm length.",
+   "captions": {
+    "cut0": "Trim the first core cleanly to exactly 4 cm",
+    "cut1": "Trim the second core to 4 cm",
+    "cut2": "Trim the third core to 4 cm"
+   }
+  },
+  "pourWater": {
+   "title": "Add Water to Beakers",
+   "short": "Water",
+   "action": "pour water into beakers",
+   "hint": "Click the <b>wash bottle</b> to pour 100 mL of water into each beaker.",
+   "detail": "Dispense 100 mL of distilled water into each of the three 250 mL beakers.",
+   "captions": {
+    "pour0": "Pour 100 mL of distilled water into the first beaker",
+    "pour1": "Add 100 mL of water to the second beaker",
+    "pour2": "Add 100 mL of water to the third beaker"
+   }
+  },
+  "addSalt": {
+   "title": "Add Salt to Beakers",
+   "short": "Salt",
+   "action": "scoop salt into beakers",
+   "hint": "Click the <b>scoop</b> to measure salt into the second and third beakers.",
+   "detail": "Leave the first beaker with 0 g salt. Scoop 3 g of salt into the second beaker and 6 g into the third.",
+   "captions": {
+    "scoop1": "Scoop 3 g of table salt into the second beaker",
+    "scoop2": "Scoop 6 g of table salt into the third beaker"
+   }
+  },
+  "stirBeakers": {
+   "title": "Dissolve Salt",
+   "short": "Stir",
+   "action": "stir the salt solutions",
+   "hint": "Click the <b>stirring rod</b> to mix the solutions.",
+   "detail": "Stir the salt into solution in both beakers until fully dissolved.",
+   "captions": {
+    "stir1": "Stir the 3 g salt solution until clear",
+    "stir2": "Stir the 6 g salt solution until the crystals dissolve"
+   }
+  },
+  "weighInitial": {
+   "title": "Measure Initial Masses",
+   "short": "Weigh",
+   "action": "weigh initial potato cores",
+   "hint": "Click the <b>first potato core</b> to weigh it on the balance.",
+   "detail": "Weigh each trimmed potato cylinder on the balance and record its initial mass in the table.",
+   "captions": {
+    "place0": "Place core 1 on the balance pan",
+    "read0": "Note the starting mass of core 1",
+    "place1": "Place core 2 on the balance pan",
+    "read1": "Note the starting mass of core 2",
+    "place2": "Place core 3 on the balance pan",
+    "read2": "Note the starting mass of core 3"
+   }
+  },
+  "soakCores": {
+   "title": "Incubate in Solutions Overnight",
+   "short": "Soak",
+   "action": "incubate cores overnight in beakers",
+   "hint": "Click the <b>first potato core</b> to transfer the cores into the beakers.",
+   "detail": "Submerge one core in each beaker and leave them to incubate overnight (24 hours) until water potential equilibrium is reached.",
+   "captions": {
+    "in0": "Submerge core 1 in beaker 0 (0 g salt)",
+    "in1": "Submerge core 2 in beaker 1 (3 g salt)",
+    "in2": "Submerge core 3 in beaker 2 (6 g salt)",
+    "wait": "Allow the cores to soak overnight (24 hours) to reach full osmotic equilibrium"
+   }
+  },
+  "dryCores": {
+   "title": "Blot Cores Dry",
+   "short": "Blot",
+   "action": "blot cores on paper towel",
+   "hint": "Click the <b>first potato core</b> to remove and blot each core.",
+   "detail": "Remove the cores from the beakers and briefly blot excess surface liquid on a paper towel.",
+   "captions": {
+    "blot0": "Transfer core 1 onto paper towel to gently blot surface moisture",
+    "blot1": "Blot core 2 on the paper towel",
+    "blot2": "Blot core 3 on the paper towel"
+   }
+  },
+  "weighFinal": {
+   "title": "Measure Final Masses",
+   "short": "Reweigh",
+   "action": "weigh final potato cores",
+   "hint": "Click the <b>first potato core</b> to weigh it after incubation.",
+   "detail": "Reweigh each core on the digital balance to record final masses and compute percentage changes.",
+   "captions": {
+    "placeF0": "Place core 1 on the balance pan",
+    "readF0": "Record final mass of core 1 from 0 g salt",
+    "placeF1": "Place core 2 on the balance pan",
+    "readF1": "Record final mass of core 2 from 3 g salt",
+    "placeF2": "Place core 3 on the balance pan",
+    "readF2": "Record final mass of core 3 from 6 g salt"
+   }
+  }
+ },
+ "objects": {
+  "potato": {
+   "name": "Russet potato",
+   "short": "potato",
+   "desc": "Source of plant tissue cells for osmosis testing"
+  },
+  "borer": {
+   "name": "Cork borer",
+   "short": "borer",
+   "desc": "Cored metal cylinder used to extract uniform cylinders of potato"
+  },
+  "tile": {
+   "name": "Cutting tile",
+   "short": "tile",
+   "desc": "Glazed ceramic cutting surface"
+  },
+  "scalpel": {
+   "name": "Scalpel",
+   "short": "scalpel",
+   "desc": "Surgical blade used to trim cores to precise lengths"
+  },
+  "wash": {
+   "name": "Wash bottle",
+   "short": "water",
+   "desc": "Distilled water supply"
+  },
+  "beaker0": {
+   "name": "Beaker 1 (0 g salt)",
+   "short": "0 g",
+   "desc": "250 mL beaker with pure water"
+  },
+  "beaker1": {
+   "name": "Beaker 2 (3 g salt)",
+   "short": "3 g",
+   "desc": "250 mL beaker with 3% salt solution"
+  },
+  "beaker2": {
+   "name": "Beaker 3 (6 g salt)",
+   "short": "6 g",
+   "desc": "250 mL beaker with 6% salt solution"
+  },
+  "saltjar": {
+   "name": "Salt jar",
+   "short": "salt",
+   "desc": "Sodium chloride powder"
+  },
+  "scoop": {
+   "name": "Lab scoop",
+   "short": "scoop",
+   "desc": "Stainless steel scoop for dispensing powders"
+  },
+  "rod": {
+   "name": "Glass stirring rod",
+   "short": "rod",
+   "desc": "Glass rod for mixing solutions"
+  },
+  "balance": {
+   "name": "Top-loading balance",
+   "short": "balance",
+   "desc": "Digital scale accurate to 0.01 g"
+  },
+  "calendar": {
+   "name": "Day calendar",
+   "short": "calendar",
+   "desc": "Tear-off calendar for tracking overnight incubation"
+  },
+  "towel": {
+   "name": "Paper towel",
+   "short": "towel",
+   "desc": "Absorbent towel to blot surface droplets before weighing"
+  },
+  "core0": {
+   "name": "Potato core 1",
+   "short": "core 1",
+   "desc": "Potato cylinder assigned to pure water (0 g salt)"
+  },
+  "core1": {
+   "name": "Potato core 2",
+   "short": "core 2",
+   "desc": "Potato cylinder assigned to 3 g salt solution"
+  },
+  "core2": {
+   "name": "Potato core 3",
+   "short": "core 3",
+   "desc": "Potato cylinder assigned to 6 g salt solution"
+  }
+ },
+ "why": [
+  {
+   "lab": "Plant cell volume depends on cell wall rigidity and turgor pressure. Uniformly sized tissue samples ensure identical starting surface area and geometry."
+  },
+  {
+   "lab": "Dissolving increasing masses of salt lowers the water potential (Ψ) of the external solution relative to pure water."
+  },
+  {
+   "lab": "Over an extended overnight incubation, water moves down its water potential gradient across cell membranes until dynamic equilibrium is reached."
+  }
+ ],
+ "complete": {
+  "hint": "<b>Done.</b> You have tracked water flow across plant membranes.",
+  "caption": "Osmosis data recorded: inspect the percent mass change across varying salt concentrations after overnight equilibration.",
+  "toast": "Potato osmosis complete!"
+ }
+}

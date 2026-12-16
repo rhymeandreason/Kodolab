@@ -1,0 +1,355 @@
+{
+ "theme": "indigo",
+ "substances": [
+  {
+   "id": "crystalviolet",
+   "name": "crystal violet solution",
+   "phase": "liquid",
+   "color": "#4b0082",
+   "density": 1,
+   "tint": 0.9
+  },
+  {
+   "id": "safranin",
+   "name": "safranin solution",
+   "phase": "liquid",
+   "color": "#ff2400",
+   "density": 1,
+   "tint": 0.9
+  },
+  {
+   "id": "ethanol-95",
+   "name": "95% ethanol",
+   "phase": "liquid",
+   "color": "#f0f8ff",
+   "density": 0.81,
+   "tint": 0.1
+  }
+ ],
+ "substitutes": [
+  {
+   "asked": "stain bacterial smear directly on microscope slide",
+   "used": "staining test tubes over staining rack",
+   "why": "microscope slides do not support liquid containers or fluid drops"
+  }
+ ],
+ "props": [
+  {
+   "id": "rack_stain",
+   "prop": "stainingrack",
+   "at": [
+    -15,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "tube_smear",
+   "prop": "tube",
+   "at": [
+    -15,
+    0,
+    0
+   ],
+   "contents": {
+    "water": 2
+   }
+  },
+  {
+   "id": "bunsen",
+   "prop": "bunsen",
+   "at": [
+    0,
+    0,
+    -5
+   ]
+  },
+  {
+   "id": "loop",
+   "prop": "loop",
+   "at": [
+    -5,
+    0,
+    10
+   ]
+  },
+  {
+   "id": "bottle_cv",
+   "prop": "crystalviolet",
+   "at": [
+    -30,
+    0,
+    5
+   ]
+  },
+  {
+   "id": "bottle_iodine",
+   "prop": "lugol",
+   "at": [
+    -22,
+    0,
+    5
+   ]
+  },
+  {
+   "id": "washethanol",
+   "prop": "washethanol",
+   "at": [
+    -10,
+    0,
+    15
+   ],
+   "contents": {
+    "ethanol-95": 300
+   }
+  },
+  {
+   "id": "washwater",
+   "prop": "washbottle",
+   "at": [
+    5,
+    0,
+    15
+   ],
+   "contents": {
+    "water": 400
+   }
+  },
+  {
+   "id": "bottle_safranin",
+   "prop": "safranin",
+   "at": [
+    15,
+    0,
+    5
+   ]
+  },
+  {
+   "id": "waste",
+   "prop": "beaker1000",
+   "at": [
+    30,
+    0,
+    0
+   ],
+   "contents": {
+    "water": 50
+   }
+  },
+  {
+   "id": "microscope",
+   "prop": "microscope",
+   "at": [
+    0,
+    0,
+    -20
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "id": "heatFix",
+   "acts": [
+    {
+     "id": "dipFlame",
+     "verb": "dip",
+     "args": {
+      "obj": "loop",
+      "at": "bunsen.flameTip"
+     }
+    }
+   ]
+  },
+  {
+   "id": "primaryStain",
+   "acts": [
+    {
+     "id": "addCV",
+     "verb": "drops",
+     "args": {
+      "obj": "bottle_cv",
+      "into": "tube_smear",
+      "n": 5,
+      "substance": "crystalviolet"
+     }
+    },
+    {
+     "id": "waitCV",
+     "verb": "lapse",
+     "args": {
+      "obj": "tube_smear",
+      "secs": 60
+     }
+    }
+   ]
+  },
+  {
+   "id": "rinseCV",
+   "acts": [
+    {
+     "id": "washCV",
+     "verb": "pour",
+     "args": {
+      "obj": "washwater",
+      "into": "tube_smear",
+      "mL": 5
+     }
+    }
+   ]
+  },
+  {
+   "id": "mordant",
+   "acts": [
+    {
+     "id": "addIodine",
+     "verb": "drops",
+     "args": {
+      "obj": "bottle_iodine",
+      "into": "tube_smear",
+      "n": 5,
+      "substance": "lugol"
+     }
+    },
+    {
+     "id": "waitIodine",
+     "verb": "lapse",
+     "args": {
+      "obj": "tube_smear",
+      "secs": 60
+     }
+    }
+   ]
+  },
+  {
+   "id": "rinseMordant",
+   "acts": [
+    {
+     "id": "washIodine",
+     "verb": "pour",
+     "args": {
+      "obj": "washwater",
+      "into": "tube_smear",
+      "mL": 5
+     }
+    }
+   ]
+  },
+  {
+   "id": "decolorize",
+   "acts": [
+    {
+     "id": "addEthanol",
+     "verb": "pour",
+     "args": {
+      "obj": "washethanol",
+      "into": "tube_smear",
+      "mL": 5
+     }
+    },
+    {
+     "id": "waitEthanol",
+     "verb": "lapse",
+     "args": {
+      "obj": "tube_smear",
+      "secs": 10
+     }
+    },
+    {
+     "id": "washEthanol",
+     "verb": "pour",
+     "args": {
+      "obj": "washwater",
+      "into": "tube_smear",
+      "mL": 5
+     }
+    }
+   ]
+  },
+  {
+   "id": "counterstain",
+   "acts": [
+    {
+     "id": "addSafranin",
+     "verb": "drops",
+     "args": {
+      "obj": "bottle_safranin",
+      "into": "tube_smear",
+      "n": 5,
+      "substance": "safranin"
+     }
+    },
+    {
+     "id": "waitSafranin",
+     "verb": "lapse",
+     "args": {
+      "obj": "tube_smear",
+      "secs": 60
+     }
+    }
+   ]
+  },
+  {
+   "id": "finalRinse",
+   "acts": [
+    {
+     "id": "washSafranin",
+     "verb": "pour",
+     "args": {
+      "obj": "washwater",
+      "into": "tube_smear",
+      "mL": 5
+     }
+    }
+   ]
+  },
+  {
+   "id": "viewMicroscope",
+   "acts": [
+    {
+     "id": "moveToScope",
+     "verb": "move",
+     "args": {
+      "obj": "tube_smear",
+      "to": "microscope.stage"
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "fixation",
+   "steps": [
+    "heatFix"
+   ]
+  },
+  {
+   "key": "primary",
+   "steps": [
+    "primaryStain",
+    "rinseCV"
+   ]
+  },
+  {
+   "key": "mordantPhase",
+   "steps": [
+    "mordant",
+    "rinseMordant"
+   ]
+  },
+  {
+   "key": "decolorization",
+   "steps": [
+    "decolorize"
+   ]
+  },
+  {
+   "key": "counter",
+   "steps": [
+    "counterstain",
+    "finalRinse",
+    "viewMicroscope"
+   ]
+  }
+ ]
+}

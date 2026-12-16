@@ -1,0 +1,202 @@
+{
+ "title": "Gram Stain: Identifying Bacterial Cell Wall Structure",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "How does cell wall peptidoglycan determine <em>Gram</em> reactivity?",
+  "body": "Differential staining allows microbiologists to classify bacteria into Gram-positive and Gram-negative groups based on their wall architecture. Step through the sequential staining, mordant, solvent wash, and counterstaining procedure."
+ },
+ "phases": {
+  "fixation": {
+   "title": "Heat Fixation",
+   "desc": "Prepare and heat-fix bacterial smear."
+  },
+  "primary": {
+   "title": "Primary Staining",
+   "desc": "Stain with basic dye crystal violet and wash."
+  },
+  "mordantPhase": {
+   "title": "Mordant Complex",
+   "desc": "Apply Gram's iodine to form insoluble complexes."
+  },
+  "decolorization": {
+   "title": "Decolorization",
+   "desc": "Extract dye from lipid-rich outer membranes using 95% ethanol."
+  },
+  "counter": {
+   "title": "Counterstaining & Microscopy",
+   "desc": "Counterstain with safranin and observe cells."
+  }
+ },
+ "steps": {
+  "heatFix": {
+   "title": "Heat-fix smear",
+   "short": "Heat fix",
+   "action": "pass loop over flame",
+   "hint": "Click the <b>loop</b> to sterilize and fix the preparation.",
+   "detail": "Pass the inoculating loop through the Bunsen burner flame to heat-fix bacterial proteins onto the substrate.",
+   "captions": {
+    "dipFlame": "Briefly pass the loop through the flame to heat-fix cells."
+   }
+  },
+  "primaryStain": {
+   "title": "Apply crystal violet",
+   "short": "Crystal violet",
+   "action": "add primary stain",
+   "hint": "Click the <b>bottle_cv</b> to add crystal violet.",
+   "detail": "Dispense 5 drops of crystal violet primary stain into the sample tube and incubate for 1 minute.",
+   "captions": {
+    "addCV": "Add 5 drops of crystal violet to flood the bacterial sample."
+   }
+  },
+  "rinseCV": {
+   "title": "Rinse primary stain",
+   "short": "Water rinse",
+   "action": "rinse with water",
+   "hint": "Click the <b>washwater</b> to wash away excess stain.",
+   "detail": "Gently rinse the tube with 5 mL of deionized water to clear unbound crystal violet.",
+   "captions": {
+    "washCV": "Gently pour 5 mL of water down the side to rinse unbound dye."
+   }
+  },
+  "mordant": {
+   "title": "Apply Gram's iodine",
+   "short": "Iodine mordant",
+   "action": "add iodine mordant",
+   "hint": "Click the <b>bottle_iodine</b> to apply mordant.",
+   "detail": "Add 5 drops of Gram's iodine mordant to promote crystal violet-iodine (CV-I) complex formation. Wait 1 minute.",
+   "captions": {
+    "addIodine": "Add 5 drops of Gram's iodine mordant to form large CV-I complexes."
+   }
+  },
+  "rinseMordant": {
+   "title": "Rinse mordant",
+   "short": "Rinse iodine",
+   "action": "rinse mordant",
+   "hint": "Click the <b>washwater</b> to rinse the mordant.",
+   "detail": "Rinse with 5 mL of deionized water to remove residual iodine solution.",
+   "captions": {
+    "washIodine": "Rinse off residual iodine solution with 5 mL of water."
+   }
+  },
+  "decolorize": {
+   "title": "Decolorize with 95% ethanol",
+   "short": "Decolorize",
+   "action": "wash with ethanol",
+   "hint": "Click the <b>washethanol</b> to begin decolorization.",
+   "detail": "Apply 5 mL of 95% ethanol for 10 seconds, then stop the decolorization immediately with water.",
+   "captions": {
+    "addEthanol": "Apply 95% ethanol for 10 seconds to dissolve lipids in gram-negative outer membranes.",
+    "washEthanol": "Immediately rinse with water to arrest decolorization."
+   }
+  },
+  "counterstain": {
+   "title": "Apply safranin counterstain",
+   "short": "Safranin",
+   "action": "counterstain with safranin",
+   "hint": "Click the <b>bottle_safranin</b> to add counterstain.",
+   "detail": "Dispense 5 drops of safranin counterstain to color colorless Gram-negative cells. Incubate for 1 minute.",
+   "captions": {
+    "addSafranin": "Add 5 drops of safranin counterstain and incubate for 1 minute."
+   }
+  },
+  "finalRinse": {
+   "title": "Final water rinse",
+   "short": "Final rinse",
+   "action": "rinse counterstain",
+   "hint": "Click the <b>washwater</b> for a final wash.",
+   "detail": "Rinse with 5 mL of water to remove excess safranin stain.",
+   "captions": {
+    "washSafranin": "Wash away free safranin with a final 5 mL rinse of water."
+   }
+  },
+  "viewMicroscope": {
+   "title": "Observe under microscope",
+   "short": "Examine",
+   "action": "place on microscope stage",
+   "hint": "Click the <b>tube_smear</b> to transfer it for microscopic viewing.",
+   "detail": "Mount the prepared sample under the 100x oil immersion lens.",
+   "captions": {
+    "moveToScope": "Position the sample on the microscope stage to examine at 1000× magnification."
+   }
+  }
+ },
+ "objects": {
+  "loop": {
+   "name": "Inoculating loop",
+   "short": "loop",
+   "desc": "Metal loop for transferring bacteria and heat fixation."
+  },
+  "bottle_cv": {
+   "name": "Crystal violet bottle",
+   "short": "CV",
+   "desc": "Primary basic dye that binds peptidoglycan."
+  },
+  "bottle_iodine": {
+   "name": "Lugol's iodine bottle",
+   "short": "Iodine",
+   "desc": "Mordant forming insoluble complexes with crystal violet."
+  },
+  "washethanol": {
+   "name": "95% Ethanol wash bottle",
+   "short": "Ethanol",
+   "desc": "Decolorizing solvent that disrupts outer membranes."
+  },
+  "washwater": {
+   "name": "Water wash bottle",
+   "short": "dH₂O",
+   "desc": "Deionized water for rinsing excess stains and stopping decolorization."
+  },
+  "bottle_safranin": {
+   "name": "Safranin dropper bottle",
+   "short": "Safranin",
+   "desc": "Positively charged counterstain highlighting decolorized cells."
+  },
+  "tube_smear": {
+   "name": "Smear preparation tube",
+   "short": "Smear",
+   "desc": "Reaction vessel containing the bacterial sample."
+  },
+  "bunsen": {
+   "name": "Bunsen burner",
+   "short": "Flame",
+   "desc": "Gas burner for heat-fixing bacterial cells."
+  },
+  "rack_stain": {
+   "name": "Staining rack",
+   "short": "Rack",
+   "desc": "Rack holding specimens over the waste basin during staining."
+  },
+  "microscope": {
+   "name": "Compound light microscope",
+   "short": "Microscope",
+   "desc": "High-power bench microscope equipped for oil immersion observation."
+  },
+  "waste": {
+   "name": "Waste beaker",
+   "short": "Waste",
+   "desc": "Collects wash solutions and drained reagents."
+  }
+ },
+ "why": [
+  {
+   "lab": "Heat fixation adheres bacterial cells to the surface and denatures bacterial enzymes to prevent autolysis."
+  },
+  {
+   "lab": "Crystal violet penetrates the peptidoglycan meshwork of both Gram-positive and Gram-negative cell walls."
+  },
+  {
+   "lab": "Iodine acts as a mordant, forming large, water-insoluble crystal violet-iodine (CV-I) complexes within the cells."
+  },
+  {
+   "lab": "Ethanol dissolves the thin, lipid-rich outer membrane of Gram-negative bacteria, washing out CV-I complexes, whereas the thick, highly cross-linked peptidoglycan of Gram-positive cells dehydrates and retains the dye."
+  },
+  {
+   "lab": "Safranin stains the newly transparent Gram-negative cells pink/red without displacing the dark purple CV-I complexes trapped in Gram-positive cells."
+  }
+ ],
+ "complete": {
+  "hint": "<b>Done.</b> The Gram stain procedure is complete.",
+  "caption": "Gram stain complete: purple Gram-positive cocci (S. epidermidis) and pink Gram-negative bacilli (E. coli) distinguished.",
+  "toast": "Gram stain protocol finished"
+ }
+}

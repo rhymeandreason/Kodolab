@@ -1,0 +1,374 @@
+{
+ "theme": "indigo",
+ "props": [
+  {
+   "id": "starch_flask",
+   "prop": "erlenmeyer125",
+   "at": [
+    -28,
+    0,
+    -8
+   ],
+   "contents": {
+    "starch-solution": 60
+   }
+  },
+  {
+   "id": "amylase_bottle",
+   "prop": "reagentbottle100",
+   "at": [
+    -16,
+    0,
+    -8
+   ],
+   "contents": {
+    "amylase-solution": 40
+   }
+  },
+  {
+   "id": "water_wash",
+   "prop": "wash250",
+   "at": [
+    -5,
+    0,
+    -8
+   ],
+   "contents": {
+    "water": 200
+   }
+  },
+  {
+   "id": "iodine_bottle",
+   "prop": "lugol",
+   "at": [
+    8,
+    0,
+    -8
+   ]
+  },
+  {
+   "id": "dropper",
+   "prop": "transferpipette",
+   "at": [
+    16,
+    0,
+    -6
+   ]
+  },
+  {
+   "id": "timer_prop",
+   "prop": "timer",
+   "at": [
+    26,
+    0,
+    -6
+   ]
+  },
+  {
+   "id": "rack_exp",
+   "prop": "rack",
+   "at": [
+    -14,
+    0,
+    10
+   ]
+  },
+  {
+   "id": "tube_exp",
+   "prop": "tube",
+   "seat": "rack_exp.hole0"
+  },
+  {
+   "id": "tube_w0",
+   "prop": "tube10",
+   "seat": "rack_exp.hole1"
+  },
+  {
+   "id": "tube_wEnd",
+   "prop": "tube10",
+   "seat": "rack_exp.hole2"
+  },
+  {
+   "id": "rack_ctrl",
+   "prop": "rack",
+   "at": [
+    14,
+    0,
+    10
+   ]
+  },
+  {
+   "id": "tube_ctrl",
+   "prop": "tube",
+   "seat": "rack_ctrl.hole0"
+  },
+  {
+   "id": "tube_c0",
+   "prop": "tube10",
+   "seat": "rack_ctrl.hole1"
+  },
+  {
+   "id": "tube_cEnd",
+   "prop": "tube10",
+   "seat": "rack_ctrl.hole2"
+  }
+ ],
+ "substitutes": [
+  {
+   "asked": "spot plate",
+   "used": "small test tubes in a rack",
+   "why": "Small test tubes provide distinct test wells that support liquid reactions and color changes."
+  }
+ ],
+ "steps": [
+  {
+   "id": "setup_wells",
+   "acts": [
+    {
+     "id": "iodine_w0",
+     "verb": "drops",
+     "args": {
+      "obj": "iodine_bottle",
+      "into": "tube_w0",
+      "n": 2
+     }
+    },
+    {
+     "id": "iodine_wEnd",
+     "verb": "drops",
+     "args": {
+      "obj": "iodine_bottle",
+      "into": "tube_wEnd",
+      "n": 2
+     }
+    },
+    {
+     "id": "iodine_c0",
+     "verb": "drops",
+     "args": {
+      "obj": "iodine_bottle",
+      "into": "tube_c0",
+      "n": 2
+     }
+    },
+    {
+     "id": "iodine_cEnd",
+     "verb": "drops",
+     "args": {
+      "obj": "iodine_bottle",
+      "into": "tube_cEnd",
+      "n": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "mix_amylase_starch",
+   "acts": [
+    {
+     "id": "pour_starch_exp",
+     "verb": "pour",
+     "args": {
+      "obj": "starch_flask",
+      "into": "tube_exp",
+      "mL": 5
+     }
+    },
+    {
+     "id": "pour_amylase_exp",
+     "verb": "pour",
+     "args": {
+      "obj": "amylase_bottle",
+      "into": "tube_exp",
+      "mL": 1
+     }
+    },
+    {
+     "id": "mix_exp",
+     "verb": "mix",
+     "args": {
+      "obj": "tube_exp",
+      "how": "swirl",
+      "n": 3
+     }
+    }
+   ]
+  },
+  {
+   "id": "test_initial_starch",
+   "acts": [
+    {
+     "id": "sample_t0",
+     "verb": "drops",
+     "args": {
+      "obj": "dropper",
+      "from": "tube_exp",
+      "into": "tube_w0",
+      "n": 2
+     }
+    },
+    {
+     "id": "wait_iodine_t0",
+     "verb": "lapse",
+     "args": {
+      "obj": "tube_w0",
+      "secs": 3
+     }
+    }
+   ]
+  },
+  {
+   "id": "digest_starch",
+   "acts": [
+    {
+     "id": "wait_digestion",
+     "verb": "lapse",
+     "args": {
+      "obj": "tube_exp",
+      "secs": 600
+     }
+    }
+   ]
+  },
+  {
+   "id": "test_digested_starch",
+   "acts": [
+    {
+     "id": "sample_tEnd",
+     "verb": "drops",
+     "args": {
+      "obj": "dropper",
+      "from": "tube_exp",
+      "into": "tube_wEnd",
+      "n": 2
+     }
+    },
+    {
+     "id": "wait_iodine_tEnd",
+     "verb": "lapse",
+     "args": {
+      "obj": "tube_wEnd",
+      "secs": 3
+     }
+    }
+   ]
+  },
+  {
+   "id": "mix_control",
+   "acts": [
+    {
+     "id": "pour_starch_ctrl",
+     "verb": "pour",
+     "args": {
+      "obj": "starch_flask",
+      "into": "tube_ctrl",
+      "mL": 5
+     }
+    },
+    {
+     "id": "pour_water_ctrl",
+     "verb": "pour",
+     "args": {
+      "obj": "water_wash",
+      "into": "tube_ctrl",
+      "mL": 1
+     }
+    },
+    {
+     "id": "mix_ctrl",
+     "verb": "mix",
+     "args": {
+      "obj": "tube_ctrl",
+      "how": "swirl",
+      "n": 3
+     }
+    }
+   ]
+  },
+  {
+   "id": "test_control_initial",
+   "acts": [
+    {
+     "id": "sample_ctrl_0",
+     "verb": "drops",
+     "args": {
+      "obj": "dropper",
+      "from": "tube_ctrl",
+      "into": "tube_c0",
+      "n": 2
+     }
+    },
+    {
+     "id": "wait_iodine_c0",
+     "verb": "lapse",
+     "args": {
+      "obj": "tube_c0",
+      "secs": 3
+     }
+    }
+   ]
+  },
+  {
+   "id": "incubate_control",
+   "acts": [
+    {
+     "id": "wait_ctrl",
+     "verb": "lapse",
+     "args": {
+      "obj": "tube_ctrl",
+      "secs": 600
+     }
+    }
+   ]
+  },
+  {
+   "id": "test_control_end",
+   "acts": [
+    {
+     "id": "sample_ctrl_End",
+     "verb": "drops",
+     "args": {
+      "obj": "dropper",
+      "from": "tube_ctrl",
+      "into": "tube_cEnd",
+      "n": 2
+     }
+    },
+    {
+     "id": "wait_iodine_cEnd",
+     "verb": "lapse",
+     "args": {
+      "obj": "tube_cEnd",
+      "secs": 3
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "preparation",
+   "steps": [
+    "setup_wells"
+   ]
+  },
+  {
+   "key": "experimental",
+   "steps": [
+    "mix_amylase_starch",
+    "test_initial_starch",
+    "digest_starch",
+    "test_digested_starch"
+   ]
+  },
+  {
+   "key": "control",
+   "steps": [
+    "mix_control",
+    "test_control_initial",
+    "incubate_control",
+    "test_control_end"
+   ]
+  }
+ ]
+}

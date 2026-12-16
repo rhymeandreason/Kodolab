@@ -1,0 +1,116 @@
+{
+ "request": "Potato Osmosis Lab. \n\nMake 3 potato cores and trim them all to 4 cm with a scalpel. \n\nPut 100 mL of water in 3 beakers and add 0 g, 3 g and 6 g of salt, then stir. \n\nWeigh each core, put one in each beaker for 30 minutes, then dry them on a paper towel and weigh them again. \n\nMake a table with the starting mass, the ending mass and the percent change.",
+ "from": null,
+ "model": "gemini-3.8-flash",
+ "ms": 30319,
+ "usage": {
+  "input": 110,
+  "output": 5067,
+  "cached": 24669,
+  "written": 24669,
+  "usd": 0.051770175
+ },
+ "retried": false,
+ "first": null,
+ "problems": [
+  {
+   "level": "warn",
+   "where": "steps[2] (prep_solutions).acts[0] (add_salt_b1)",
+   "msg": "scoops 3 g straight into 'b1' with a balance on the bench: weigh it (verb weigh), so the balance shows the grams"
+  },
+  {
+   "level": "warn",
+   "where": "steps[2] (prep_solutions).acts[1] (add_salt_b2)",
+   "msg": "scoops 6 g straight into 'b2' with a balance on the bench: weigh it (verb weigh), so the balance shows the grams"
+  },
+  {
+   "level": "warn",
+   "where": "props (b0)",
+   "msg": "'b0' is called \"Beaker 1 (0 g salt)\" but holds water: no rule will run on it. Use the substance it is, declare it in spec.substances, or name it as water"
+  },
+  {
+   "level": "warn",
+   "where": "props (b1)",
+   "msg": "'b1' is called \"Beaker 2 (3 g salt)\" but holds water: no rule will run on it. Use the substance it is, declare it in spec.substances, or name it as water"
+  },
+  {
+   "level": "warn",
+   "where": "props (b2)",
+   "msg": "'b2' is called \"Beaker 3 (6 g salt)\" but holds water: no rule will run on it. Use the substance it is, declare it in spec.substances, or name it as water"
+  }
+ ],
+ "invented": {
+  "substances": [],
+  "recipes": [],
+  "rules": [],
+  "substitutes": []
+ },
+ "score": {
+  "validates": true,
+  "errors": 0,
+  "retried": false,
+  "warnings": {
+   "scoops N g straight into <id> with a balance on the bench": 2,
+   "<id> is called \"…\" but holds water": 3
+  },
+  "runs": {
+   "replay": true,
+   "page": {
+    "ok": true,
+    "errors": [],
+    "step": 7
+   }
+  },
+  "rules": {
+   "fired": [
+    {
+     "rule": "dissolve",
+     "declared": false,
+     "in": [
+      "b1",
+      "b2"
+     ],
+     "k": 1
+    },
+    {
+     "rule": "osmosis",
+     "declared": false,
+     "in": [
+      "b0",
+      "b1",
+      "b2"
+     ],
+     "k": 0.59
+    }
+   ],
+   "library": [
+    "dissolve",
+    "osmosis"
+   ],
+   "declared": [],
+   "idle": []
+  },
+  "inert": [],
+  "water": [],
+  "invented": {
+   "substances": [],
+   "recipes": [],
+   "rules": [],
+   "substitutes": []
+  },
+  "verbs": {
+   "bore": 3,
+   "cut": 3,
+   "scoop": 2,
+   "stir": 2,
+   "lapse": 2,
+   "move": 13,
+   "read": 6,
+   "record": 6
+  },
+  "acts": 37,
+  "usd": 0.0518,
+  "ms": 30319,
+  "model": "gemini-3.8-flash"
+ }
+}

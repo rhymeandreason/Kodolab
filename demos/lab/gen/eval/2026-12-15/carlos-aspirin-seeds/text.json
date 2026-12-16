@@ -1,0 +1,120 @@
+{
+ "title": "Aspirin and Seed Germination",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "Does aspirin affect seed <em>germination</em>?",
+  "body": "Test whether acetylsalicylic acid influences the rate and emergence of plant seeds. Compare germination under control, low-dose, and high-dose conditions."
+ },
+ "phases": {
+  "setup": {
+   "title": "Treatment Setup",
+   "desc": "Add solutions to the germination chambers and seal them."
+  },
+  "incubation": {
+   "title": "Incubation and Observation",
+   "desc": "Track seedling development over seven days."
+  }
+ },
+ "steps": {
+  "moisten_ctrl": {
+   "title": "Hydrate Control Chamber",
+   "short": "Control",
+   "action": "hydrate control chamber",
+   "hint": "Click the <b>transfer pipette</b> to add 3 mL of plain water to the control bag.",
+   "detail": "Use the clean transfer pipette to deliver 3.0 mL of pure water from the control cup into the control chamber.",
+   "captions": {
+    "draw_c": "Deliver 3.0 mL of control water into the control germination bag."
+   }
+  },
+  "moisten_low": {
+   "title": "Hydrate Low-Dose Chamber",
+   "short": "Low Dose",
+   "action": "hydrate low-dose chamber",
+   "hint": "Click the <b>transfer pipette</b> to add 3 mL of low-dose aspirin solution to the low-dose bag.",
+   "detail": "Transfer 3.0 mL of dilute aspirin solution into the low-dose treatment bag.",
+   "captions": {
+    "draw_l": "Deliver 3.0 mL of low-dose aspirin solution into the low-dose bag."
+   }
+  },
+  "moisten_high": {
+   "title": "Hydrate High-Dose Chamber",
+   "short": "High Dose",
+   "action": "hydrate high-dose chamber",
+   "hint": "Click the <b>transfer pipette</b> to add 3 mL of high-dose aspirin solution to the high-dose bag.",
+   "detail": "Transfer 3.0 mL of concentrated aspirin solution into the high-dose treatment bag.",
+   "captions": {
+    "draw_h": "Deliver 3.0 mL of high-dose aspirin solution into the high-dose bag."
+   }
+  },
+  "seal_bags": {
+   "title": "Seal Germination Chambers",
+   "short": "Seal",
+   "action": "seal chamber bags",
+   "hint": "Click the <b>control bag</b> to seal all chambers to retain moisture.",
+   "detail": "Seal the zip-top bags to maintain a humid environment for seed imbibition and sprouting.",
+   "captions": {
+    "seal_c": "Seal the germination chambers to preserve humidity."
+   }
+  },
+  "germinate": {
+   "title": "Incubate for 7 Days",
+   "short": "Incubate",
+   "action": "incubate seeds",
+   "hint": "Click the <b>calendar</b> to advance through the 7-day incubation period.",
+   "detail": "Allow the seeds to incubate over seven days, monitoring radicle emergence each day.",
+   "captions": {
+    "wait_days": "Incubate the setups for 7 days in stable conditions."
+   }
+  }
+ },
+ "objects": {
+  "pipette_ctrl": {
+   "name": "Transfer Pipette (Control)",
+   "short": "Pipette (Ctrl)",
+   "desc": "Graduated transfer pipette dedicated to plain water."
+  },
+  "pipette_low": {
+   "name": "Transfer Pipette (Low Dose)",
+   "short": "Pipette (Low)",
+   "desc": "Graduated transfer pipette dedicated to the low-dose aspirin solution."
+  },
+  "pipette_high": {
+   "name": "Transfer Pipette (High Dose)",
+   "short": "Pipette (High)",
+   "desc": "Graduated transfer pipette dedicated to the high-dose aspirin solution."
+  },
+  "bag_ctrl": {
+   "name": "Control Bag",
+   "short": "Bag (Ctrl)",
+   "desc": "Zip-top germination bag for untreated seeds."
+  },
+  "bag_low": {
+   "name": "Low-Dose Bag",
+   "short": "Bag (Low)",
+   "desc": "Zip-top germination bag for low-dose aspirin treatment."
+  },
+  "bag_high": {
+   "name": "High-Dose Bag",
+   "short": "Bag (High)",
+   "desc": "Zip-top germination bag for high-dose aspirin treatment."
+  },
+  "cal": {
+   "name": "Tear-off Calendar",
+   "short": "Calendar",
+   "desc": "Tracks daily progress across the incubation period."
+  }
+ },
+ "why": [
+  {
+   "lab": "Moisture initiates seed imbibition, activating metabolic enzymes and cell expansion to rupture the seed coat."
+  },
+  {
+   "lab": "Salicylic acid acts as an endogenous plant hormone. At low concentrations it can modulate stress resilience, but higher concentrations often trigger inhibitory signaling pathways that delay or arrest radicle emergence."
+  }
+ ],
+ "complete": {
+  "hint": "<b>Experiment complete.</b> Compare the daily germination tallies across treatments.",
+  "caption": "All seeds tracked across the 7-day trial.",
+  "toast": "Germination trial finished!"
+ }
+}

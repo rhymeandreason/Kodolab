@@ -1,0 +1,214 @@
+{
+ "title": "Proteolytic Enzymes and Gelatin Degradation",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "Can fruit enzymes <em>digest</em> solid gelatin?",
+  "body": "Gelatin forms a semi-solid matrix held together by cross-linked collagen protein strands. In this lab, test how fresh, heated, and alternate fruit extracts affect the stability of the gelatin network."
+ },
+ "phases": {
+  "labeling": {
+   "title": "Label Tubes",
+   "desc": "Identify experimental and control tubes"
+  },
+  "treatment": {
+   "title": "Add Fruit Extracts",
+   "desc": "Apply fruit juices onto set gelatin"
+  },
+  "digestion": {
+   "title": "Incubation",
+   "desc": "Allow enzymatic proteolysis to occur"
+  },
+  "testing": {
+   "title": "Gel Integrity Test",
+   "desc": "Invert tubes to observe liquefaction"
+  }
+ },
+ "steps": {
+  "label_tubes": {
+   "title": "Label the gelatin tubes",
+   "short": "label",
+   "action": "label each gelatin tube",
+   "hint": "Click the <b>marker</b> to label all five tubes.",
+   "detail": "Label the tubes: Fresh, Canned, Cooked, Kiwi, and Control.",
+   "captions": {
+    "lbl_fresh": "Label the test tubes to identify each fruit treatment"
+   }
+  },
+  "add_fresh": {
+   "title": "Add fresh pineapple juice",
+   "short": "pipette",
+   "action": "pipette fresh pineapple extract",
+   "hint": "Click the <b>pipette</b> to transfer fresh pineapple juice.",
+   "detail": "Draw 2 mL of fresh pineapple juice and dispense it directly over the gelatin in the 'Fresh' tube.",
+   "captions": {
+    "pip_fresh": "Layer 2 mL of fresh pineapple juice onto the gelatin"
+   }
+  },
+  "add_canned": {
+   "title": "Add canned pineapple juice",
+   "short": "pipette",
+   "action": "pipette canned pineapple extract",
+   "hint": "Click the <b>pipette</b> to transfer canned pineapple juice.",
+   "detail": "Add 2 mL of canned pineapple juice onto the gelatin in the 'Canned' tube.",
+   "captions": {
+    "pip_canned": "Layer 2 mL of commercial canned pineapple juice"
+   }
+  },
+  "add_cooked": {
+   "title": "Add microwaved pineapple juice",
+   "short": "pipette",
+   "action": "pipette heated pineapple extract",
+   "hint": "Click the <b>pipette</b> to transfer cooked pineapple juice.",
+   "detail": "Add 2 mL of microwaved/heated pineapple juice onto the gelatin in the 'Cooked' tube.",
+   "captions": {
+    "pip_cooked": "Layer 2 mL of boiled and cooled pineapple juice"
+   }
+  },
+  "add_kiwi": {
+   "title": "Add fresh kiwi juice",
+   "short": "pipette",
+   "action": "pipette fresh kiwi extract",
+   "hint": "Click the <b>pipette</b> to transfer kiwi juice.",
+   "detail": "Add 2 mL of fresh kiwi juice to the 'Kiwi' tube to evaluate another source of plant protease.",
+   "captions": {
+    "pip_kiwi": "Layer 2 mL of fresh kiwi juice containing actinidin"
+   }
+  },
+  "add_water_ctrl": {
+   "title": "Add water control",
+   "short": "pour",
+   "action": "add water to control tube",
+   "hint": "Click the <b>wash bottle</b> to add water to the control tube.",
+   "detail": "Add 2 mL of distilled water to the 'Control' tube as a negative control.",
+   "captions": {
+    "pour_ctrl": "Add 2 mL of water to confirm plain liquid does not liquefy gelatin"
+   }
+  },
+  "incubate": {
+   "title": "Incubate samples",
+   "short": "wait",
+   "action": "wait for incubation period",
+   "hint": "Click the <b>timer</b> to let the enzymes react with the gelatin.",
+   "detail": "Allow the proteases to act on the gelatin collagen proteins.",
+   "captions": {
+    "wait_soak": "Incubate the tubes to allow enzymatic cleavage of gelatin"
+   }
+  },
+  "test_fresh": {
+   "title": "Check fresh pineapple tube",
+   "short": "tilt",
+   "action": "tilt the fresh pineapple tube",
+   "hint": "Click the <b>fresh tube</b> to test whether the gel liquefies.",
+   "detail": "Tip the tube to observe whether the gelatin has liquefied.",
+   "captions": {
+    "spin_fresh": "Invert the tube: the gelatin layer has turned runny and flows"
+   }
+  },
+  "test_canned": {
+   "title": "Check canned pineapple tube",
+   "short": "tilt",
+   "action": "tilt the canned pineapple tube",
+   "hint": "Click the <b>canned tube</b> to test whether the gel remains set.",
+   "detail": "Tip the tube to observe gel firmness.",
+   "captions": {
+    "spin_canned": "Invert the tube: the gelatin remains firmly set"
+   }
+  },
+  "test_cooked": {
+   "title": "Check heated pineapple tube",
+   "short": "tilt",
+   "action": "tilt the cooked pineapple tube",
+   "hint": "Click the <b>cooked tube</b> to check the heated sample.",
+   "detail": "Tip the tube to verify if thermal denaturation prevented digestion.",
+   "captions": {
+    "spin_cooked": "Invert the tube: gelatin remains firm; heat denatured the bromelain"
+   }
+  },
+  "test_kiwi": {
+   "title": "Check kiwi tube",
+   "short": "tilt",
+   "action": "tilt the kiwi tube",
+   "hint": "Click the <b>kiwi tube</b> to evaluate kiwi protease activity.",
+   "detail": "Tip the tube to see if kiwi enzyme degraded the gelatin.",
+   "captions": {
+    "spin_kiwi": "Invert the tube: kiwi actinidin also liquefied the gelatin"
+   }
+  },
+  "test_ctrl": {
+   "title": "Check control tube",
+   "short": "tilt",
+   "action": "tilt the water control tube",
+   "hint": "Click the <b>control tube</b> to verify intact gel.",
+   "detail": "Tip the tube to confirm the negative control retained solid structure.",
+   "captions": {
+    "spin_ctrl": "Invert the tube: control gelatin is completely solid under water"
+   }
+  }
+ },
+ "objects": {
+  "marker": {
+   "name": "Lab marker",
+   "short": "Marker",
+   "desc": "Used to write treatment labels onto the test tube patches."
+  },
+  "pipette": {
+   "name": "Transfer pipette",
+   "short": "Pipette",
+   "desc": "Polyethylene pipette for adding fruit extracts onto gelatin."
+  },
+  "bottle_water": {
+   "name": "Wash bottle",
+   "short": "Water",
+   "desc": "Contains distilled water for the control trial."
+  },
+  "timer": {
+   "name": "Digital timer",
+   "short": "Timer",
+   "desc": "Tracks incubation duration for proteolysis."
+  },
+  "tube_fresh": {
+   "name": "Fresh pineapple tube",
+   "short": "Fresh",
+   "desc": "Test tube containing gelatin treated with fresh pineapple juice."
+  },
+  "tube_canned": {
+   "name": "Canned pineapple tube",
+   "short": "Canned",
+   "desc": "Test tube containing gelatin treated with canned pineapple juice."
+  },
+  "tube_cooked": {
+   "name": "Cooked pineapple tube",
+   "short": "Cooked",
+   "desc": "Test tube containing gelatin treated with heated pineapple juice."
+  },
+  "tube_kiwi": {
+   "name": "Kiwi tube",
+   "short": "Kiwi",
+   "desc": "Test tube containing gelatin treated with fresh kiwi juice."
+  },
+  "tube_ctrl": {
+   "name": "Control tube",
+   "short": "Control",
+   "desc": "Test tube containing gelatin treated with distilled water."
+  }
+ },
+ "why": [
+  {
+   "lab": "Proper labeling ensures clear identification of experimental treatments and controls."
+  },
+  {
+   "lab": "Fresh pineapple contains bromelain, and fresh kiwi contains actinidin; both are proteases that hydrolyze peptide bonds in collagen gelatin."
+  },
+  {
+   "lab": "Incubation gives the active protease enzymes time to cleave structural polypeptide chains into short peptides."
+  },
+  {
+   "lab": "Active proteases in fresh pineapple and kiwi break down gelatin's cross-links into liquid, while heating (canning or boiling) denatures the enzymes, leaving gelatin solid."
+  }
+ ],
+ "complete": {
+  "hint": "<b>Done!</b> You have shown how proteases degrade gelatin and how heat denatures them.",
+  "caption": "Fresh fruit proteases liquefy gelatin, while heat denatures enzymes to preserve the gel.",
+  "toast": "Experiment Complete"
+ }
+}

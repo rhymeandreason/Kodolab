@@ -1,0 +1,87 @@
+{
+ "request": "add a second tube with yeast I boiled for 5 min next to it so I can compare. I think the boiled one won't foam because the catalase gets denatured",
+ "edit": "catalase-yeast",
+ "from": null,
+ "model": "gemini-3.8-flash",
+ "ms": 14696,
+ "usage": {
+  "input": 1260,
+  "output": 2282,
+  "cached": 24669,
+  "written": 24669,
+  "usd": 0.042188925
+ },
+ "retried": false,
+ "first": null,
+ "problems": [
+  {
+   "level": "warn",
+   "where": "text.why",
+   "msg": "1 notes for 2 phases"
+  }
+ ],
+ "invented": {
+  "substances": [
+   "yeast-boiled"
+  ],
+  "recipes": [],
+  "rules": [],
+  "substitutes": []
+ },
+ "score": {
+  "validates": true,
+  "errors": 0,
+  "retried": false,
+  "warnings": {
+   "N notes for N phases": 1
+  },
+  "runs": {
+   "replay": true,
+   "page": {
+    "ok": true,
+    "errors": [],
+    "step": 7
+   }
+  },
+  "rules": {
+   "fired": [
+    {
+     "rule": "catalase",
+     "declared": false,
+     "in": [
+      "rxn_tube",
+      "boiled_tube"
+     ],
+     "k": 0.99
+    }
+   ],
+   "library": [
+    "catalase"
+   ],
+   "declared": [],
+   "idle": []
+  },
+  "inert": [],
+  "water": [],
+  "invented": {
+   "substances": [
+    "yeast-boiled"
+   ],
+   "recipes": [],
+   "rules": [],
+   "substitutes": []
+  },
+  "verbs": {
+   "pour": 2,
+   "scoop": 2,
+   "lapse": 1,
+   "align": 2,
+   "read": 2,
+   "record": 2
+  },
+  "acts": 11,
+  "usd": 0.0422,
+  "ms": 14696,
+  "model": "gemini-3.8-flash"
+ }
+}

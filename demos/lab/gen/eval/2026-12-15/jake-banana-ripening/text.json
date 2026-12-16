@@ -1,0 +1,150 @@
+{
+ "title": "Ethylene and Fruit Ripening",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "Does a ripe banana accelerate the ripening of other <em>fruit</em>?",
+  "body": "Climacteric fruit release ethylene gas, a plant hormone that coordinates fruit softening and color change. By enclosing hard fruit with ripe or unripe companions, we can quantify how gaseous ethylene speeds ripening over time."
+ },
+ "phases": {
+  "setup": {
+   "title": "Setup & Day 0",
+   "desc": "Prepare treatment bags and take initial firmness ratings."
+  },
+  "incubation": {
+   "title": "Mid-week Progress",
+   "desc": "Allow ethylene gas to accumulate and assess mid-point firmness."
+  },
+  "finalCheck": {
+   "title": "Day 7 Assessment",
+   "desc": "Complete the 7-day incubation and measure final softness."
+  }
+ },
+ "steps": {
+  "sealBags": {
+   "title": "Seal Treatment Bags",
+   "short": "Seal",
+   "action": "seal the bags",
+   "hint": "Click <b>bag1</b> to seal all experimental chambers.",
+   "detail": "Seal each paper treatment bag to contain ambient ethylene gas inside the chamber.",
+   "captions": {
+    "close1": "Seal the ripe banana treatment bag.",
+    "close2": "Seal the green banana bag.",
+    "close3": "Seal the control bag with fruit alone."
+   }
+  },
+  "checkDay0": {
+   "title": "Test Day 0 Firmness",
+   "short": "Test Day 0",
+   "action": "gently press the fruit",
+   "hint": "Click <b>bag1</b> to test the initial firmness of each sample.",
+   "detail": "Gently press each fruit through the bag to evaluate initial firmness on a 1–5 scale (1 = rock hard).",
+   "captions": {
+    "test1": "Check the firmness of fruit in bag 1 (ripe banana).",
+    "test2": "Check the firmness in bag 2 (green banana).",
+    "test3": "Check the firmness in bag 3 (alone). All score 1 (rock hard)."
+   }
+  },
+  "waitDays1to3": {
+   "title": "Incubate for 3 Days",
+   "short": "Wait 3 Days",
+   "action": "advance the bench calendar",
+   "hint": "Click the <b>timer</b> to wait 3 days at room temperature.",
+   "detail": "Keep the sealed treatment bags together at room temperature away from direct sunlight for 3 days.",
+   "captions": {
+    "pass3": "Incubating bags at room temperature for 3 days as ethylene accumulates."
+   }
+  },
+  "checkDay3": {
+   "title": "Test Day 3 Firmness",
+   "short": "Test Day 3",
+   "action": "gently press the fruit",
+   "hint": "Click <b>bag1</b> to assess softening across all treatments.",
+   "detail": "Feel the fruit gently to record mid-incubation firmness ratings.",
+   "captions": {
+    "testDay3_1": "Test bag 1 (ripe banana): noticeable yielding and softening.",
+    "testDay3_2": "Test bag 2 (green banana): slight giving under pressure.",
+    "testDay3_3": "Test bag 3 (alone): still firm."
+   }
+  },
+  "waitDays4to7": {
+   "title": "Incubate to Day 7",
+   "short": "Wait 4 Days",
+   "action": "advance the bench calendar",
+   "hint": "Click the <b>timer</b> to complete the remaining 4 days of the week.",
+   "detail": "Allow the treatments to continue incubating under identical environmental conditions through day 7.",
+   "captions": {
+    "pass4": "Advancing incubation through day 7."
+   }
+  },
+  "checkDay7": {
+   "title": "Test Final Firmness",
+   "short": "Test Day 7",
+   "action": "evaluate final ripeness",
+   "hint": "Click <b>bag1</b> to record final ripeness across all three bags.",
+   "detail": "Perform a final squeeze assessment to compare the overall effect of ripe banana companion fruit.",
+   "captions": {
+    "testDay7_1": "Bag 1 (ripe banana) is fully ripe, yieldingly soft (rating 5).",
+    "testDay7_2": "Bag 2 (green banana) has begun ripening moderately (rating 3).",
+    "testDay7_3": "Bag 3 (control) remains largely firm (rating 2)."
+   }
+  }
+ },
+ "objects": {
+  "bag1": {
+   "name": "Bag 1 (Ripe Banana)",
+   "short": "Ripe Banana",
+   "desc": "Paper bag containing avocados with a ripe banana."
+  },
+  "bag2": {
+   "name": "Bag 2 (Green Banana)",
+   "short": "Green Banana",
+   "desc": "Paper bag containing avocados with an unripe green banana."
+  },
+  "bag3": {
+   "name": "Bag 3 (Control)",
+   "short": "Alone",
+   "desc": "Paper bag containing avocados alone with no companion fruit."
+  },
+  "card1": {
+   "name": "Bench Card 1",
+   "short": "Label 1",
+   "desc": "Designation card for the ripe banana condition."
+  },
+  "card2": {
+   "name": "Bench Card 2",
+   "short": "Label 2",
+   "desc": "Designation card for the green banana condition."
+  },
+  "card3": {
+   "name": "Bench Card 3",
+   "short": "Label 3",
+   "desc": "Designation card for the control condition."
+  },
+  "calendar": {
+   "name": "Bench Calendar",
+   "short": "Calendar",
+   "desc": "Day calendar tracking the 7-day incubation period."
+  },
+  "notebook": {
+   "name": "Lab Notebook",
+   "short": "Notebook",
+   "desc": "Notebook for recording softness ratings and daily observations."
+  }
+ },
+ "why": [
+  {
+   "lab": "Placing ripe climacteric fruit in an enclosed space traps volatile ethylene gas (C₂H₄), an autocrine and paracrine plant hormone that binds to ethylene receptors (ETR1), triggering downstream ripening cascades."
+  },
+  {
+   "lab": "Ethylene upregulates genes encoding pectinases, cellulases, and polygalacturonase, which systematically break down the structural polysaccharides of the plant cell wall, producing characteristic fruit softening."
+  },
+  {
+   "lab": "The fruit stored with the ripe banana ripened substantially faster than those stored with an unripe banana or alone, confirming that ambient ethylene gas acts non-cell-autonomously to coordinate ripening."
+  }
+ ],
+ "complete": {
+  "hint": "<b>Done.</b> The ethylene ripening experiment is complete.",
+  "caption": "The avocados stored with a ripe banana ripened fastest due to trapped ethylene gas.",
+  "toast": "Experiment finished"
+ }
+}

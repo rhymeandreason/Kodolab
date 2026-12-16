@@ -1,0 +1,178 @@
+{
+ "request": "Leilani: Why does fresh pineapple ruin jello?\n\n**Hypothesis:** If I put fresh pineapple and kiwi on jello, then the jello will turn runny under them, but canned and microwaved pineapple won't, because heating ruins the enzyme.\n\n**Materials**\n\n* 5 cups of set jello (made the night before)\n* Fresh pineapple, canned pineapple, kiwi\n* Microwave\n* Knife and cutting board\n* Fridge\n\n**Procedure**\n\n1. Cut 2 cm chunks of fresh pineapple, canned pineapple and kiwi.\n2. Microwave one fresh pineapple chunk for 1 minute and let it cool.\n3. Put one chunk on top of each jello cup: fresh pineapple, canned, microwaved, kiwi, and one cup with nothing.\n4. Put them in the fridge overnight.\n5. The next day, tip each cup and write down which ones went runny and how deep.\n\n**Variables**\n\n* Independent: type of fruit and whether it was heated\n* Dependent: how runny the jello got\n* Constants: jello recipe, chunk size, time in fridge\n* Control: the cup with nothing on it\n\n**Why I think this will happen:** Jello is made of gelatin, which is a protein. Pineapple has an enzyme called bromelain that cuts proteins apart, so the gel can't hold together. Canning heats the fruit, which denatures the enzyme.",
+ "from": null,
+ "model": "gemini-3.8-flash",
+ "ms": 33818,
+ "usage": {
+  "input": 300,
+  "output": 5244,
+  "cached": 24669,
+  "written": 24669,
+  "usd": 0.052576425
+ },
+ "retried": false,
+ "first": null,
+ "problems": [
+  {
+   "level": "warn",
+   "where": "substances[1] (kiwi-juice).enzyme.kind",
+   "msg": "no library rule acts on protease yet (gelatin, and a set or liquid state on a container): name it in a declared rule's when, or expect nothing to happen"
+  },
+  {
+   "level": "warn",
+   "where": "substances[2] (cooked-pineapple-juice).enzyme.kind",
+   "msg": "no library rule acts on protease yet (gelatin, and a set or liquid state on a container): name it in a declared rule's when, or expect nothing to happen"
+  }
+ ],
+ "invented": {
+  "substances": [
+   "gelatin-gel",
+   "kiwi-juice",
+   "cooked-pineapple-juice",
+   "digested-gelatin"
+  ],
+  "recipes": [],
+  "rules": [
+   "proteolysis"
+  ],
+  "substitutes": [
+   {
+    "asked": "cups of set jello",
+    "used": "test tubes of set gelatin",
+    "why": "standard bench lab vessels for precise visual assessment and mixing"
+   },
+   {
+    "asked": "fruit chunks (fresh pineapple, canned, microwaved, kiwi)",
+    "used": "prepared fruit juices added by transfer pipette",
+    "why": "liquid enzyme extracts interact uniformly with gelatin in lab tubes"
+   },
+   {
+    "asked": "microwave 1 fresh chunk for 1 minute",
+    "used": "pre-heated and denatured cooked pineapple juice",
+    "why": "bench procedure focuses on enzyme testing without kitchen appliances"
+   },
+   {
+    "asked": "fridge overnight",
+    "used": "lapse wait on the bench with digital timer",
+    "why": "models the incubation interval directly"
+   }
+  ]
+ },
+ "score": {
+  "validates": true,
+  "errors": 0,
+  "retried": false,
+  "warnings": {
+   "no library rule acts on protease yet": 2
+  },
+  "runs": {
+   "replay": true,
+   "page": {
+    "ok": true,
+    "errors": [],
+    "step": 12
+   }
+  },
+  "rules": {
+   "fired": [
+    {
+     "rule": "proteolysis",
+     "declared": true,
+     "in": [
+      "tube_fresh",
+      "tube_canned",
+      "tube_cooked",
+      "tube_kiwi",
+      "tube_ctrl"
+     ],
+     "k": 1
+    }
+   ],
+   "library": [],
+   "declared": [
+    "proteolysis"
+   ],
+   "idle": []
+  },
+  "inert": [
+   {
+    "substance": "pineapple-juice",
+    "declared": false,
+    "in": [
+     "bottle_fresh",
+     "tube_fresh"
+    ]
+   },
+   {
+    "substance": "pineapple-juice-canned",
+    "declared": false,
+    "in": [
+     "bottle_canned",
+     "tube_canned"
+    ]
+   },
+   {
+    "substance": "cooked-pineapple-juice",
+    "declared": true,
+    "in": [
+     "bottle_cooked",
+     "tube_cooked"
+    ]
+   },
+   {
+    "substance": "kiwi-juice",
+    "declared": true,
+    "in": [
+     "bottle_kiwi",
+     "tube_kiwi"
+    ]
+   }
+  ],
+  "water": [],
+  "invented": {
+   "substances": [
+    "gelatin-gel",
+    "kiwi-juice",
+    "cooked-pineapple-juice",
+    "digested-gelatin"
+   ],
+   "recipes": [],
+   "rules": [
+    "proteolysis"
+   ],
+   "substitutes": [
+    {
+     "asked": "cups of set jello",
+     "used": "test tubes of set gelatin",
+     "why": "standard bench lab vessels for precise visual assessment and mixing"
+    },
+    {
+     "asked": "fruit chunks (fresh pineapple, canned, microwaved, kiwi)",
+     "used": "prepared fruit juices added by transfer pipette",
+     "why": "liquid enzyme extracts interact uniformly with gelatin in lab tubes"
+    },
+    {
+     "asked": "microwave 1 fresh chunk for 1 minute",
+     "used": "pre-heated and denatured cooked pineapple juice",
+     "why": "bench procedure focuses on enzyme testing without kitchen appliances"
+    },
+    {
+     "asked": "fridge overnight",
+     "used": "lapse wait on the bench with digital timer",
+     "why": "models the incubation interval directly"
+    }
+   ]
+  },
+  "verbs": {
+   "label": 5,
+   "drops": 4,
+   "pour": 1,
+   "lapse": 1,
+   "spin": 5
+  },
+  "acts": 16,
+  "usd": 0.0526,
+  "ms": 33818,
+  "model": "gemini-3.8-flash"
+ }
+}

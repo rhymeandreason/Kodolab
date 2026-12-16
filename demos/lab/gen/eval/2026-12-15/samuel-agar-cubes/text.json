@@ -1,0 +1,215 @@
+{
+ "title": "Diffusion and Surface Area to Volume Ratio",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "Why must cells stay <em>small</em>?",
+  "body": "Substances move into cells by diffusion, which proceeds at a steady rate regardless of cell volume. Measure diffusion depths in varying cube sizes to determine how surface area to volume ratio limits cell size."
+ },
+ "phases": {
+  "prep": {
+   "title": "Cube Preparation",
+   "desc": "Trim and measure the initial dimensions of the agar cubes."
+  },
+  "soak": {
+   "title": "Vinegar Soak",
+   "desc": "Immerse cubes in acetic acid to allow diffusion toward the center."
+  },
+  "analysis": {
+   "title": "Cross-Section Analysis",
+   "desc": "Halve each cube and measure the depth of the diffused layer."
+  }
+ },
+ "steps": {
+  "trimCubes": {
+   "title": "Trim the cubes",
+   "short": "Trim",
+   "action": "cut the agar blocks to size",
+   "hint": "Click the <b>scalpel</b> to cut the three blocks to 1 cm, 2 cm, and 3 cm.",
+   "detail": "Carefully trim each agar block to uniform edge lengths of 1 cm, 2 cm, and 3 cm using the scalpel.",
+   "captions": {
+    "cut1": "Trim block 1 to 1 cm",
+    "cut2": "Trim block 2 to 2 cm",
+    "cut3": "Trim block 3 to 3 cm"
+   }
+  },
+  "measureSize": {
+   "title": "Measure cube lengths",
+   "short": "Measure",
+   "action": "measure edge length",
+   "hint": "Click the <b>ruler</b> to measure and record each cube's initial dimension.",
+   "detail": "Align the 30 cm ruler to each block to confirm edge lengths and record them in the data table.",
+   "captions": {
+    "alignRuler1": "Align ruler to the 1 cm cube",
+    "alignRuler2": "Align ruler to the 2 cm cube",
+    "alignRuler3": "Align ruler to the 3 cm cube"
+   }
+  },
+  "placeCubes": {
+   "title": "Place cubes in beaker",
+   "short": "Transfer",
+   "action": "place cubes into the soaking beaker",
+   "hint": "Click the <b>1 cm block</b> to place the agar blocks into the beaker.",
+   "detail": "Transfer all three trimmed agar blocks into the bottom of the clean 250 mL beaker.",
+   "captions": {
+    "moveCube1": "Place the 1 cm block into the beaker",
+    "moveCube2": "Place the 2 cm block into the beaker",
+    "moveCube3": "Place the 3 cm block into the beaker"
+   }
+  },
+  "addVinegar": {
+   "title": "Add vinegar",
+   "short": "Pour",
+   "action": "pour vinegar over the cubes",
+   "hint": "Click the <b>vinegar beaker</b> to submerge the cubes in 150 mL of vinegar.",
+   "detail": "Pour 150 mL of white vinegar into the beaker, fully immersing all three agar blocks.",
+   "captions": {
+    "pourVinegar": "Pour 150 mL of white vinegar over the blocks"
+   }
+  },
+  "soakStart": {
+   "title": "Soak for five minutes",
+   "short": "Soak",
+   "action": "wait for the first soak interval",
+   "hint": "Click the <b>soak beaker</b> to begin the 5-minute diffusion wait.",
+   "detail": "Allow the cubes to sit undisturbed in the acid solution for 5 minutes.",
+   "captions": {
+    "waitFirstHalf": "Let cubes soak for 5 minutes"
+   }
+  },
+  "turnCubes": {
+   "title": "Turn cubes",
+   "short": "Turn",
+   "action": "turn the cubes with the rod",
+   "hint": "Click the <b>stir rod</b> to gently turn the cubes for even exposure.",
+   "detail": "Use the glass stirring rod to gently rotate the blocks so all faces receive equal exposure to the acid.",
+   "captions": {
+    "stirGently": "Gently roll the cubes to expose all faces"
+   }
+  },
+  "soakFinish": {
+   "title": "Complete 10-minute soak",
+   "short": "Wait",
+   "action": "finish the remaining soak time",
+   "hint": "Click the <b>soak beaker</b> to complete the second 5-minute interval.",
+   "detail": "Allow the blocks to soak for the final 5 minutes to reach the full 10-minute treatment time.",
+   "captions": {
+    "waitSecondHalf": "Complete the remaining 5 minutes of soaking"
+   }
+  },
+  "blotCubes": {
+   "title": "Blot cubes dry",
+   "short": "Blot",
+   "action": "transfer cubes to paper towels",
+   "hint": "Click the <b>1 cm block</b> to remove the blocks and blot excess vinegar.",
+   "detail": "Remove each block from the acid bath and set onto the paper towel to absorb surface liquid.",
+   "captions": {
+    "blot1": "Blot the 1 cm cube on the paper towel",
+    "blot2": "Blot the 2 cm cube on the paper towel",
+    "blot3": "Blot the 3 cm cube on the paper towel"
+   }
+  },
+  "sliceCubes": {
+   "title": "Slice cubes in half",
+   "short": "Halve",
+   "action": "slice cubes across the middle",
+   "hint": "Click the <b>1 cm block</b> to return blocks to the tile and cut them in half.",
+   "detail": "Transfer the blocks to the cutting tile and use the scalpel to halve each cube crosswise.",
+   "captions": {
+    "moveBack1": "Place blocks on the cutting tile",
+    "halve1": "Slice the 1 cm cube in half",
+    "halve2": "Slice the 2 cm cube in half",
+    "halve3": "Slice the 3 cm cube in half"
+   }
+  },
+  "measureDiffusion": {
+   "title": "Measure diffusion depth",
+   "short": "Measure",
+   "action": "measure the penetration depth",
+   "hint": "Click the <b>ruler</b> to measure the inward diffusion depth on each cross-section.",
+   "detail": "Align the ruler to each cut surface to measure the depth of acid penetration from the exterior margin.",
+   "captions": {
+    "alignDiff1": "Measure diffusion depth in the 1 cm cube",
+    "alignDiff2": "Measure diffusion depth in the 2 cm cube",
+    "alignDiff3": "Measure diffusion depth in the 3 cm cube"
+   }
+  }
+ },
+ "objects": {
+  "scalpel": {
+   "name": "Scalpel",
+   "short": "scalpel",
+   "desc": "Surgical blade for precise cutting of agar blocks."
+  },
+  "ruler": {
+   "name": "Plastic Ruler",
+   "short": "ruler",
+   "desc": "Graduated metric ruler for measuring edge lengths and diffusion margins."
+  },
+  "block1": {
+   "name": "1 cm Cube",
+   "short": "cube 1",
+   "desc": "Small agar cube with high surface area to volume ratio."
+  },
+  "block2": {
+   "name": "2 cm Cube",
+   "short": "cube 2",
+   "desc": "Medium agar cube."
+  },
+  "block3": {
+   "name": "3 cm Cube",
+   "short": "cube 3",
+   "desc": "Large agar cube with low surface area to volume ratio."
+  },
+  "vinegarBeaker": {
+   "name": "Vinegar Stock",
+   "short": "vinegar",
+   "desc": "Beaker containing 5% acetic acid solution."
+  },
+  "soakBeaker": {
+   "name": "Soaking Beaker",
+   "short": "beaker",
+   "desc": "250 mL beaker used for submerging cubes during diffusion."
+  },
+  "spoon": {
+   "name": "Stirring Rod",
+   "short": "rod",
+   "desc": "Glass rod used to rotate blocks during soaking."
+  },
+  "towel": {
+   "name": "Paper Towel",
+   "short": "towel",
+   "desc": "Absorbent paper for removing excess vinegar from cube surfaces."
+  },
+  "tile": {
+   "name": "Cutting Tile",
+   "short": "tile",
+   "desc": "Ceramic surface for cleanly cutting agar specimens."
+  },
+  "timer": {
+   "name": "Digital Timer",
+   "short": "timer",
+   "desc": "Lab timer for tracking soaking intervals."
+  }
+ },
+ "why": [
+  {
+   "lab": "Preparing precise cube dimensions establishes the independent variable: initial cube size and corresponding surface area to volume ratio."
+  },
+  {
+   "lab": "Submerging cubes in vinegar allows hydrogen ions to diffuse across the concentration gradient inward from all exposed outer surfaces."
+  },
+  {
+   "lab": "Because the diffusion rate depends on molecular kinetics rather than cell size, penetration depth is identical across all cubes, leaving the center of larger volumes unreached."
+  }
+ ],
+ "complete": {
+  "hint": "<b>Done.</b> You have analyzed how surface area to volume ratio constrains diffusion efficiency.",
+  "caption": "Diffusion depth is independent of cube size, proving smaller cells exchange materials more efficiently.",
+  "toast": "Diffusion complete"
+ },
+ "table": {
+  "title": "Agar Cube Diffusion Data",
+  "side": "Cube Side (cm)",
+  "depth": "Diffusion Depth (cm)"
+ }
+}

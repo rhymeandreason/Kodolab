@@ -1,0 +1,152 @@
+{
+ "title": "Osmosis and Plasmolysis in Plant Tissue",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "How does surrounding salinity alter plant cell <em>turgor</em> and mass?",
+  "body": "Plant cell membranes allow water to flow freely down its water potential gradient via osmosis. In this experiment, observe how hypotonic and hypertonic solutions cause tissue swelling or plasmolysis."
+ },
+ "phases": {
+  "prep": {
+   "title": "Tissue Preparation",
+   "desc": "Bore and trim standardized plant tissue cores."
+  },
+  "initial": {
+   "title": "Initial Mass",
+   "desc": "Record initial baseline masses before incubation."
+  },
+  "treatment": {
+   "title": "Solution Incubation",
+   "desc": "Submerge tissue samples in hypotonic and hypertonic baths."
+  },
+  "analysis": {
+   "title": "Mass Change & Plasmolysis",
+   "desc": "Determine net water gain or loss across treatments."
+  }
+ },
+ "steps": {
+  "bore_cores": {
+   "title": "Extract plant tissue cylinders",
+   "short": "Bore",
+   "action": "bore two cylinders of potato tissue",
+   "hint": "Click the <b>cork borer</b> to cut tissue cores from the tuber.",
+   "detail": "Drive the cork borer straight through the potato tuber to cut two uniform cylinders of tissue and deposit them onto the cutting tile.",
+   "captions": {
+    "bore_first": "Drive the brass cork borer into the potato to bore the first core.",
+    "bore_second": "Bore a second identical cylinder of tissue and slide it out onto the tile."
+   }
+  },
+  "trim_cores": {
+   "title": "Trim cylinders to uniform length",
+   "short": "Trim",
+   "action": "trim both cores with the scalpel",
+   "hint": "Click the <b>scalpel</b> to square off each core to exactly 3 cm.",
+   "detail": "Use the scalpel to cleanly cut off skin and trim both cores to a standardized 3.0 cm length.",
+   "captions": {
+    "cut_first": "Trim the first core squarely to 3.0 cm.",
+    "cut_second": "Trim the second core to 3.0 cm to ensure identical initial surface area."
+   }
+  },
+  "weigh_initial": {
+   "title": "Record initial mass",
+   "short": "Weigh",
+   "action": "tare the balance and weigh each core",
+   "hint": "Click the <b>balance</b> to tare and measure initial masses.",
+   "detail": "Zero the balance with the weigh boat, weigh core 1 and record its mass, then repeat for core 2.",
+   "captions": {
+    "tare_bal": "Tare the balance with the weigh boat on the pan.",
+    "move_c1_bal": "Transfer core 1 onto the weigh boat.",
+    "read_c1_init": "Read the initial mass of core 1.",
+    "move_c2_bal": "Transfer core 2 onto the balance.",
+    "read_c2_init": "Read the initial mass of core 2."
+   }
+  },
+  "soak_cores": {
+   "title": "Incubate in treatment solutions",
+   "short": "Soak",
+   "action": "place cores in water and salt solutions",
+   "hint": "Click <b>core 1</b> to transfer the samples into the cups and let osmosis proceed.",
+   "detail": "Place core 1 into distilled water (hypotonic) and core 2 into 1 M salt water (hypertonic). Incubate for 60 minutes.",
+   "captions": {
+    "put_c1_water": "Place core 1 into pure water (0 M NaCl).",
+    "put_c2_salt": "Place core 2 into the 1 M salt water solution.",
+    "wait_osmosis": "Incubate for 1 hour to allow water to equilibrate across the plasma membranes."
+   }
+  },
+  "weigh_final": {
+   "title": "Measure post-incubation mass",
+   "short": "Analyze",
+   "action": "weigh the soaked cores to measure mass change",
+   "hint": "Click <b>core 1</b> to weigh each sample after incubation.",
+   "detail": "Remove the cores from their treatment baths, transfer each back to the balance, and record the final mass to calculate percent change.",
+   "captions": {
+    "move_c1_out": "Transfer core 1 from the pure water onto the balance.",
+    "read_c1_final": "Read the final mass of core 1: water uptake has increased tissue turgor.",
+    "move_c2_out": "Transfer core 2 from the salt water onto the balance.",
+    "read_c2_final": "Read the final mass of core 2: plasmolysis has caused net water loss."
+   }
+  }
+ },
+ "objects": {
+  "borer": {
+   "name": "Cork borer",
+   "short": "Borer",
+   "desc": "Hollow brass punch for taking tissue cores."
+  },
+  "scalpel": {
+   "name": "Scalpel",
+   "short": "Scalpel",
+   "desc": "Surgical blade for trimming cores to equal length."
+  },
+  "balance": {
+   "name": "Balance",
+   "short": "Balance",
+   "desc": "Top-loading digital balance reading to 0.01 g."
+  },
+  "core1": {
+   "name": "Plant core 1",
+   "short": "Core 1",
+   "desc": "Plant tissue cylinder assigned to pure water treatment."
+  },
+  "core2": {
+   "name": "Plant core 2",
+   "short": "Core 2",
+   "desc": "Plant tissue cylinder assigned to hypertonic salt treatment."
+  },
+  "cup_water": {
+   "name": "Distilled water cup",
+   "short": "Water",
+   "desc": "Cup containing 100 mL of pure water (0 M NaCl)."
+  },
+  "cup_salt": {
+   "name": "Salt water cup",
+   "short": "Salt solution",
+   "desc": "Cup containing 100 mL of 1 M NaCl solution."
+  }
+ },
+ "table": {
+  "title": "Plant Tissue Osmosis Data",
+  "sol": "NaCl Concentration",
+  "m_init": "Initial Mass",
+  "m_final": "Final Mass",
+  "pct_change": "Change in Mass"
+ },
+ "why": [
+  {
+   "lab": "Standardizing the diameter and length of the tissue cores controls for initial volume and surface area across treatments."
+  },
+  {
+   "lab": "Recording initial baseline mass allows normalized comparison of relative water movement across cells."
+  },
+  {
+   "lab": "In hypotonic water, cell water potential is lower than the bath, driving net water influx until cell walls exert turgor pressure. In hypertonic salt water, water leaves the central vacuoles down its potential gradient, causing plasmolysis."
+  },
+  {
+   "lab": "A positive percent mass change confirms cellular turgor swelling, whereas a negative mass change quantifies water lost from plasmolyzed cells."
+  }
+ ],
+ "complete": {
+  "hint": "<b>Investigation complete.</b> Notice the stark divergence in mass and firmness between the hypotonic and plasmolyzed plant tissues.",
+  "caption": "Osmosis across plant cell membranes completed.",
+  "toast": "Experiment finished"
+ }
+}

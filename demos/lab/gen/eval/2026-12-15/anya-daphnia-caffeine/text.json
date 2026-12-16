@@ -1,0 +1,329 @@
+{
+ "title": "Caffeine and Daphnia Heart Rate",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "Does caffeine <em>accelerate</em> the heart rate of Daphnia?",
+  "body": "Daphnia magna are translucent crustaceans whose beating hearts can be directly observed under low magnification. You will measure baseline beats in pond water, then monitor physiological changes across increasing caffeine concentrations."
+ },
+ "phases": {
+  "baseline": {
+   "title": "Baseline Control",
+   "desc": "Measure heart rate in pond water"
+  },
+  "dose_01": {
+   "title": "0.1% Caffeine",
+   "desc": "Expose to low concentration and count beats"
+  },
+  "dose_05": {
+   "title": "0.5% Caffeine",
+   "desc": "Step up to medium concentration"
+  },
+  "dose_10": {
+   "title": "1.0% Caffeine",
+   "desc": "Expose to high concentration and record response"
+  }
+ },
+ "steps": {
+  "mount_pond": {
+   "title": "Add pond water",
+   "short": "Pond water",
+   "action": "add pond water drops",
+   "hint": "Click the <b>pipette</b> to drop pond water into the observation dish.",
+   "detail": "Transfer 4 drops of pond water into the dish holding the Daphnia.",
+   "captions": {
+    "trans_pond": "Drop pond water gently over the specimen"
+   }
+  },
+  "view_baseline": {
+   "title": "Place on microscope",
+   "short": "Mount",
+   "action": "place dish on microscope",
+   "hint": "Click the <b>dish</b> to place it onto the microscope stage.",
+   "detail": "Transfer the dish to the stage and center the translucent carapace under 40x.",
+   "captions": {
+    "move_scope_base": "Center the specimen on the stage under low power"
+   }
+  },
+  "count_baseline": {
+   "title": "Count baseline beats",
+   "short": "Count",
+   "action": "count beats",
+   "hint": "Click the <b>timer</b> to time heartbeats for 15 seconds.",
+   "detail": "Count heartbeats over a 15-second interval and multiply by 4 to determine baseline beats per minute.",
+   "captions": {
+    "wait_base_count": "Count heart contractions across 15 seconds"
+   }
+  },
+  "return_dish_base": {
+   "title": "Return to bench",
+   "short": "Return",
+   "action": "return dish to bench",
+   "hint": "Click the <b>dish</b> to return it to the bench.",
+   "detail": "Set the observation dish back on the bench to exchange fluids.",
+   "captions": {
+    "bench_dish_base": "Place the observation dish back on the bench"
+   }
+  },
+  "wick_pond": {
+   "title": "Wick away pond water",
+   "short": "Wick",
+   "action": "wick fluid",
+   "hint": "Click the <b>dish</b> to wick the pond water away.",
+   "detail": "Carefully draw off the fluid to the waste beaker without aspirating the Daphnia.",
+   "captions": {
+    "wick_pond_waste": "Draw off excess fluid to prepare for caffeine exposure"
+   }
+  },
+  "add_caf01": {
+   "title": "Add 0.1% caffeine",
+   "short": "0.1% Caf",
+   "action": "add 0.1% caffeine",
+   "hint": "Click the <b>0.1% caffeine pipette</b> to add drops.",
+   "detail": "Add 4 drops of 0.1% caffeine solution to bathe the organism.",
+   "captions": {
+    "trans_c01": "Bathe the Daphnia in 0.1% caffeine solution"
+   }
+  },
+  "acclimate_caf01": {
+   "title": "Acclimate for 2 minutes",
+   "short": "Acclimate",
+   "action": "wait for diffusion",
+   "hint": "Click the <b>timer</b> to allow 2 minutes for drug absorption.",
+   "detail": "Wait 2 minutes for caffeine to diffuse through the gills and hemolymph.",
+   "captions": {
+    "wait_accl_01": "Allow 2 minutes for physiological equilibration"
+   }
+  },
+  "view_caf01": {
+   "title": "Mount on microscope",
+   "short": "Mount",
+   "action": "place dish on microscope",
+   "hint": "Click the <b>dish</b> to place it onto the microscope stage.",
+   "detail": "Move the dish onto the stage to visualize the heart under the objective.",
+   "captions": {
+    "move_scope_01": "Reposition specimen under 40x"
+   }
+  },
+  "count_caf01": {
+   "title": "Count beats at 0.1%",
+   "short": "Count",
+   "action": "count beats",
+   "hint": "Click the <b>timer</b> to time heartbeats for 15 seconds.",
+   "detail": "Count heartbeats over 15 seconds to calculate beats per minute in 0.1% caffeine.",
+   "captions": {
+    "wait_c01_count": "Count beats over 15 seconds"
+   }
+  },
+  "return_dish_01": {
+   "title": "Return to bench",
+   "short": "Return",
+   "action": "return dish to bench",
+   "hint": "Click the <b>dish</b> to set it back on the bench.",
+   "detail": "Move the dish to the bench to prepare for the next concentration.",
+   "captions": {
+    "bench_dish_01": "Transfer dish back to bench"
+   }
+  },
+  "wick_caf01": {
+   "title": "Wick 0.1% caffeine",
+   "short": "Wick",
+   "action": "wick fluid",
+   "hint": "Click the <b>dish</b> to wick fluid into waste.",
+   "detail": "Remove the 0.1% solution carefully.",
+   "captions": {
+    "wick_c01_waste": "Aspirate solution into waste beaker"
+   }
+  },
+  "add_caf05": {
+   "title": "Add 0.5% caffeine",
+   "short": "0.5% Caf",
+   "action": "add 0.5% caffeine",
+   "hint": "Click the <b>0.5% caffeine pipette</b> to add drops.",
+   "detail": "Dispense 4 drops of 0.5% caffeine solution over the specimen.",
+   "captions": {
+    "trans_c05": "Dispense 4 drops of 0.5% caffeine solution"
+   }
+  },
+  "acclimate_caf05": {
+   "title": "Acclimate for 2 minutes",
+   "short": "Acclimate",
+   "action": "wait for diffusion",
+   "hint": "Click the <b>timer</b> to wait 2 minutes.",
+   "detail": "Allow 2 minutes for uptake of 0.5% caffeine.",
+   "captions": {
+    "wait_accl_05": "Equilibrate for 2 minutes in 0.5% caffeine"
+   }
+  },
+  "view_caf05": {
+   "title": "Mount on microscope",
+   "short": "Mount",
+   "action": "place dish on microscope",
+   "hint": "Click the <b>dish</b> to mount it on the stage.",
+   "detail": "Mount the specimen under the microscope objective.",
+   "captions": {
+    "move_scope_05": "Align heart in the field of view"
+   }
+  },
+  "count_caf05": {
+   "title": "Count beats at 0.5%",
+   "short": "Count",
+   "action": "count beats",
+   "hint": "Click the <b>timer</b> to time 15 seconds.",
+   "detail": "Record the number of contractions in 15 seconds.",
+   "captions": {
+    "wait_c05_count": "Count heart contractions across 15 seconds"
+   }
+  },
+  "return_dish_05": {
+   "title": "Return to bench",
+   "short": "Return",
+   "action": "return dish to bench",
+   "hint": "Click the <b>dish</b> to return it to the bench.",
+   "detail": "Set dish on the work surface for the final dose.",
+   "captions": {
+    "bench_dish_05": "Return observation dish to bench"
+   }
+  },
+  "wick_caf05": {
+   "title": "Wick 0.5% caffeine",
+   "short": "Wick",
+   "action": "wick fluid",
+   "hint": "Click the <b>dish</b> to wick fluid into waste.",
+   "detail": "Aspirate the 0.5% caffeine solution.",
+   "captions": {
+    "wick_c05_waste": "Wick fluid away into the waste beaker"
+   }
+  },
+  "add_caf10": {
+   "title": "Add 1.0% caffeine",
+   "short": "1.0% Caf",
+   "action": "add 1.0% caffeine",
+   "hint": "Click the <b>1.0% caffeine pipette</b> to add drops.",
+   "detail": "Add 4 drops of 1.0% caffeine solution to the dish.",
+   "captions": {
+    "trans_c10": "Add 4 drops of 1.0% caffeine solution"
+   }
+  },
+  "acclimate_caf10": {
+   "title": "Acclimate for 2 minutes",
+   "short": "Acclimate",
+   "action": "wait for diffusion",
+   "hint": "Click the <b>timer</b> to wait 2 minutes.",
+   "detail": "Allow 2 minutes for maximum caffeine exposure.",
+   "captions": {
+    "wait_accl_10": "Equilibrate for 2 minutes in 1.0% caffeine"
+   }
+  },
+  "view_caf10": {
+   "title": "Mount on microscope",
+   "short": "Mount",
+   "action": "place dish on microscope",
+   "hint": "Click the <b>dish</b> to mount it on the stage.",
+   "detail": "Place on stage for the final rate measurement.",
+   "captions": {
+    "move_scope_10": "Align heart under low power"
+   }
+  },
+  "count_caf10": {
+   "title": "Count beats at 1.0%",
+   "short": "Count",
+   "action": "count beats",
+   "hint": "Click the <b>timer</b> to time 15 seconds.",
+   "detail": "Count heart contractions over 15 seconds.",
+   "captions": {
+    "wait_c10_count": "Count beats over 15 seconds"
+   }
+  },
+  "return_dish_10": {
+   "title": "Return to bench",
+   "short": "Return",
+   "action": "return dish to bench",
+   "hint": "Click the <b>dish</b> to return it to the bench.",
+   "detail": "Return specimen to the work surface.",
+   "captions": {
+    "bench_dish_10": "Set dish safely back on the bench"
+   }
+  }
+ },
+ "objects": {
+  "daphnia_dish": {
+   "name": "Observation dish",
+   "short": "Dish",
+   "desc": "Small Petri dish holding Daphnia specimen and cotton fibers."
+  },
+  "beaker_pond": {
+   "name": "Pond water beaker",
+   "short": "Pond",
+   "desc": "Pond water supply."
+  },
+  "beaker_c01": {
+   "name": "0.1% Caffeine beaker",
+   "short": "0.1% Caf",
+   "desc": "0.1% caffeine solution."
+  },
+  "beaker_c05": {
+   "name": "0.5% Caffeine beaker",
+   "short": "0.5% Caf",
+   "desc": "0.5% caffeine solution."
+  },
+  "beaker_c10": {
+   "name": "1.0% Caffeine beaker",
+   "short": "1.0% Caf",
+   "desc": "1.0% caffeine solution."
+  },
+  "pipette_pond": {
+   "name": "Pond water pipette",
+   "short": "Pond Pipette",
+   "desc": "Transfer pipette for pond water."
+  },
+  "pipette_c01": {
+   "name": "0.1% Caffeine pipette",
+   "short": "0.1% Pipette",
+   "desc": "Transfer pipette for 0.1% caffeine."
+  },
+  "pipette_c05": {
+   "name": "0.5% Caffeine pipette",
+   "short": "0.5% Pipette",
+   "desc": "Transfer pipette for 0.5% caffeine."
+  },
+  "pipette_c10": {
+   "name": "1.0% Caffeine pipette",
+   "short": "1.0% Pipette",
+   "desc": "Transfer pipette for 1.0% caffeine."
+  },
+  "microscope": {
+   "name": "Compound microscope",
+   "short": "Scope",
+   "desc": "Used to observe the beating heart at 40x."
+  },
+  "timer": {
+   "name": "Digital timer",
+   "short": "Timer",
+   "desc": "Lab timer for timing heart rate counts and acclimation periods."
+  },
+  "waste": {
+   "name": "Waste beaker",
+   "short": "Waste",
+   "desc": "Beaker for wicked solutions."
+  }
+ },
+ "why": [
+  {
+   "lab": "Pond water maintains normal osmotic balance and physiological homeostasis, serving as the negative control."
+  },
+  {
+   "lab": "Caffeine functions as an adenosine receptor antagonist and phosphodiesterase inhibitor, elevating intracellular cAMP and increasing pacemaker firing rate."
+  },
+  {
+   "lab": "Higher concentrations increase receptor occupancy and stimulate elevated intracellular calcium release, accelerating heart rate in a dose-dependent manner."
+  },
+  {
+   "lab": "At 1.0%, caffeine saturation reaches near-maximal stimulation of myogenic cardiac pacemakers."
+  }
+ ],
+ "complete": {
+  "hint": "<b>Done.</b> You have recorded Daphnia heart rates across all concentrations.",
+  "caption": "Dose-response curve complete: caffeine significantly elevates myogenic heart rate.",
+  "toast": "Experiment completed successfully"
+ }
+}

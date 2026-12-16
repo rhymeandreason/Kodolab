@@ -1,0 +1,532 @@
+{
+ "theme": "rose",
+ "substances": [
+  {
+   "id": "vinegar",
+   "name": "white vinegar",
+   "phase": "liquid",
+   "color": "#fbfbf8",
+   "density": 1.01,
+   "pH": 2.4,
+   "tint": 0.05
+  }
+ ],
+ "props": [
+  {
+   "id": "tile",
+   "prop": "cuttingtile",
+   "at": [
+    -15,
+    0,
+    5
+   ]
+  },
+  {
+   "id": "block1",
+   "prop": "potatocore",
+   "at": [
+    -19,
+    0.7,
+    5
+   ]
+  },
+  {
+   "id": "block2",
+   "prop": "potatocore",
+   "at": [
+    -15,
+    0.7,
+    5
+   ]
+  },
+  {
+   "id": "block3",
+   "prop": "potatocore",
+   "at": [
+    -10,
+    0.7,
+    5
+   ]
+  },
+  {
+   "id": "scalpel",
+   "prop": "scalpel",
+   "at": [
+    -25,
+    0,
+    15
+   ]
+  },
+  {
+   "id": "ruler",
+   "prop": "ruler",
+   "at": [
+    -20,
+    0,
+    22
+   ]
+  },
+  {
+   "id": "vinegarBeaker",
+   "prop": "beaker",
+   "at": [
+    15,
+    0,
+    -5
+   ],
+   "contents": {
+    "vinegar": 180
+   }
+  },
+  {
+   "id": "soakBeaker",
+   "prop": "beaker",
+   "at": [
+    5,
+    0,
+    5
+   ]
+  },
+  {
+   "id": "spoon",
+   "prop": "rod",
+   "at": [
+    18,
+    0,
+    18
+   ]
+  },
+  {
+   "id": "towel",
+   "prop": "towel",
+   "at": [
+    25,
+    0,
+    5
+   ]
+  },
+  {
+   "id": "timer",
+   "prop": "timer",
+   "at": [
+    30,
+    0,
+    -15
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "id": "trimCubes",
+   "acts": [
+    {
+     "id": "cut1",
+     "verb": "cut",
+     "args": {
+      "obj": "scalpel",
+      "into": "block1",
+      "length": 1
+     }
+    },
+    {
+     "id": "cut2",
+     "verb": "cut",
+     "args": {
+      "obj": "scalpel",
+      "into": "block2",
+      "length": 2
+     }
+    },
+    {
+     "id": "cut3",
+     "verb": "cut",
+     "args": {
+      "obj": "scalpel",
+      "into": "block3",
+      "length": 3
+     }
+    }
+   ]
+  },
+  {
+   "id": "measureSize",
+   "acts": [
+    {
+     "id": "alignRuler1",
+     "verb": "align",
+     "args": {
+      "obj": "ruler",
+      "to": "block1"
+     }
+    },
+    {
+     "id": "readRuler1",
+     "verb": "read",
+     "args": {
+      "obj": "ruler"
+     }
+    },
+    {
+     "id": "recordSize1",
+     "verb": "record",
+     "args": {
+      "obj": "block1",
+      "column": "side"
+     }
+    },
+    {
+     "id": "alignRuler2",
+     "verb": "align",
+     "args": {
+      "obj": "ruler",
+      "to": "block2"
+     }
+    },
+    {
+     "id": "readRuler2",
+     "verb": "read",
+     "args": {
+      "obj": "ruler"
+     }
+    },
+    {
+     "id": "recordSize2",
+     "verb": "record",
+     "args": {
+      "obj": "block2",
+      "column": "side"
+     }
+    },
+    {
+     "id": "alignRuler3",
+     "verb": "align",
+     "args": {
+      "obj": "ruler",
+      "to": "block3"
+     }
+    },
+    {
+     "id": "readRuler3",
+     "verb": "read",
+     "args": {
+      "obj": "ruler"
+     }
+    },
+    {
+     "id": "recordSize3",
+     "verb": "record",
+     "args": {
+      "obj": "block3",
+      "column": "side"
+     }
+    }
+   ]
+  },
+  {
+   "id": "placeCubes",
+   "acts": [
+    {
+     "id": "moveCube1",
+     "verb": "move",
+     "args": {
+      "obj": "block1",
+      "to": "soakBeaker.floor"
+     }
+    },
+    {
+     "id": "moveCube2",
+     "verb": "move",
+     "args": {
+      "obj": "block2",
+      "to": "soakBeaker.floor"
+     }
+    },
+    {
+     "id": "moveCube3",
+     "verb": "move",
+     "args": {
+      "obj": "block3",
+      "to": "soakBeaker.floor"
+     }
+    }
+   ]
+  },
+  {
+   "id": "addVinegar",
+   "acts": [
+    {
+     "id": "pourVinegar",
+     "verb": "pour",
+     "args": {
+      "obj": "vinegarBeaker",
+      "into": "soakBeaker",
+      "mL": 150
+     }
+    }
+   ]
+  },
+  {
+   "id": "soakStart",
+   "acts": [
+    {
+     "id": "waitFirstHalf",
+     "verb": "lapse",
+     "args": {
+      "obj": "soakBeaker",
+      "secs": 300
+     }
+    }
+   ]
+  },
+  {
+   "id": "turnCubes",
+   "acts": [
+    {
+     "id": "stirGently",
+     "verb": "stir",
+     "args": {
+      "obj": "spoon",
+      "at": "soakBeaker.floor",
+      "turns": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "soakFinish",
+   "acts": [
+    {
+     "id": "waitSecondHalf",
+     "verb": "lapse",
+     "args": {
+      "obj": "soakBeaker",
+      "secs": 300
+     }
+    }
+   ]
+  },
+  {
+   "id": "blotCubes",
+   "acts": [
+    {
+     "id": "blot1",
+     "verb": "move",
+     "args": {
+      "obj": "block1",
+      "to": "towel.top"
+     }
+    },
+    {
+     "id": "blot2",
+     "verb": "move",
+     "args": {
+      "obj": "block2",
+      "to": "towel.top"
+     }
+    },
+    {
+     "id": "blot3",
+     "verb": "move",
+     "args": {
+      "obj": "block3",
+      "to": "towel.top"
+     }
+    }
+   ]
+  },
+  {
+   "id": "sliceCubes",
+   "acts": [
+    {
+     "id": "moveBack1",
+     "verb": "move",
+     "args": {
+      "obj": "block1",
+      "to": "tile.top"
+     }
+    },
+    {
+     "id": "moveBack2",
+     "verb": "move",
+     "args": {
+      "obj": "block2",
+      "to": "tile.top"
+     }
+    },
+    {
+     "id": "moveBack3",
+     "verb": "move",
+     "args": {
+      "obj": "block3",
+      "to": "tile.top"
+     }
+    },
+    {
+     "id": "halve1",
+     "verb": "cut",
+     "args": {
+      "obj": "scalpel",
+      "into": "block1",
+      "length": 0.5
+     }
+    },
+    {
+     "id": "halve2",
+     "verb": "cut",
+     "args": {
+      "obj": "scalpel",
+      "into": "block2",
+      "length": 1
+     }
+    },
+    {
+     "id": "halve3",
+     "verb": "cut",
+     "args": {
+      "obj": "scalpel",
+      "into": "block3",
+      "length": 1.5
+     }
+    }
+   ]
+  },
+  {
+   "id": "measureDiffusion",
+   "acts": [
+    {
+     "id": "alignDiff1",
+     "verb": "align",
+     "args": {
+      "obj": "ruler",
+      "to": "block1"
+     }
+    },
+    {
+     "id": "readDiff1",
+     "verb": "read",
+     "args": {
+      "obj": "ruler"
+     }
+    },
+    {
+     "id": "recordDiff1",
+     "verb": "record",
+     "args": {
+      "obj": "block1",
+      "column": "depth"
+     }
+    },
+    {
+     "id": "alignDiff2",
+     "verb": "align",
+     "args": {
+      "obj": "ruler",
+      "to": "block2"
+     }
+    },
+    {
+     "id": "readDiff2",
+     "verb": "read",
+     "args": {
+      "obj": "ruler"
+     }
+    },
+    {
+     "id": "recordDiff2",
+     "verb": "record",
+     "args": {
+      "obj": "block2",
+      "column": "depth"
+     }
+    },
+    {
+     "id": "alignDiff3",
+     "verb": "align",
+     "args": {
+      "obj": "ruler",
+      "to": "block3"
+     }
+    },
+    {
+     "id": "readDiff3",
+     "verb": "read",
+     "args": {
+      "obj": "ruler"
+     }
+    },
+    {
+     "id": "recordDiff3",
+     "verb": "record",
+     "args": {
+      "obj": "block3",
+      "column": "depth"
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "prep",
+   "steps": [
+    "trimCubes",
+    "measureSize"
+   ]
+  },
+  {
+   "key": "soak",
+   "steps": [
+    "placeCubes",
+    "addVinegar",
+    "soakStart",
+    "turnCubes",
+    "soakFinish"
+   ]
+  },
+  {
+   "key": "analysis",
+   "steps": [
+    "blotCubes",
+    "sliceCubes",
+    "measureDiffusion"
+   ]
+  }
+ ],
+ "table": {
+  "rows": [
+   "block1",
+   "block2",
+   "block3"
+  ],
+  "columns": [
+   {
+    "id": "side",
+    "label": "@table.side",
+    "unit": "cm"
+   },
+   {
+    "id": "depth",
+    "label": "@table.depth",
+    "unit": "cm"
+   }
+  ]
+ },
+ "graph": {
+  "kind": "scatter",
+  "x": "side",
+  "y": "depth",
+  "fit": "linear"
+ },
+ "substitutes": [
+  {
+   "asked": "phenolphthalein agar block",
+   "used": "agar core block",
+   "why": "Modeled using customizable core blocks"
+  },
+  {
+   "asked": "spoon",
+   "used": "glass stirring rod",
+   "why": "Standard laboratory mixing tool"
+  }
+ ]
+}

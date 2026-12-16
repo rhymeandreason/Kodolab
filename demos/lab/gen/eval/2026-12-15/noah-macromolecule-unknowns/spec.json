@@ -1,0 +1,340 @@
+{
+ "theme": "indigo",
+ "props": [
+  {
+   "id": "rackStarch",
+   "prop": "rack",
+   "at": [
+    -20,
+    0,
+    5
+   ]
+  },
+  {
+   "id": "tubeA_starch",
+   "prop": "tube",
+   "seat": "rackStarch.hole0",
+   "contents": {
+    "glucose-solution": 2
+   }
+  },
+  {
+   "id": "tubeB_starch",
+   "prop": "tube",
+   "seat": "rackStarch.hole1",
+   "contents": {
+    "egg-white": 2
+   }
+  },
+  {
+   "id": "tubeC_starch",
+   "prop": "tube",
+   "seat": "rackStarch.hole2",
+   "contents": {
+    "starch-solution": 2
+   }
+  },
+  {
+   "id": "lugolBottle",
+   "prop": "lugol",
+   "at": [
+    -20,
+    0,
+    18
+   ]
+  },
+  {
+   "id": "rackProtein",
+   "prop": "rack",
+   "at": [
+    0,
+    0,
+    5
+   ]
+  },
+  {
+   "id": "tubeA_protein",
+   "prop": "tube",
+   "seat": "rackProtein.hole0",
+   "contents": {
+    "glucose-solution": 2
+   }
+  },
+  {
+   "id": "tubeB_protein",
+   "prop": "tube",
+   "seat": "rackProtein.hole1",
+   "contents": {
+    "egg-white": 2
+   }
+  },
+  {
+   "id": "tubeC_protein",
+   "prop": "tube",
+   "seat": "rackProtein.hole2",
+   "contents": {
+    "starch-solution": 2
+   }
+  },
+  {
+   "id": "biuretBottle",
+   "prop": "biuret",
+   "at": [
+    0,
+    0,
+    18
+   ],
+   "contents": {
+    "biuret": 100
+   }
+  },
+  {
+   "id": "rackSugar",
+   "prop": "rack",
+   "at": [
+    20,
+    0,
+    5
+   ]
+  },
+  {
+   "id": "tubeA_sugar",
+   "prop": "tube",
+   "seat": "rackSugar.hole0",
+   "contents": {
+    "glucose-solution": 2
+   }
+  },
+  {
+   "id": "tubeB_sugar",
+   "prop": "tube",
+   "seat": "rackSugar.hole1",
+   "contents": {
+    "egg-white": 2
+   }
+  },
+  {
+   "id": "tubeC_sugar",
+   "prop": "tube",
+   "seat": "rackSugar.hole2",
+   "contents": {
+    "starch-solution": 2
+   }
+  },
+  {
+   "id": "benedictsBottle",
+   "prop": "benedicts",
+   "at": [
+    20,
+    0,
+    18
+   ],
+   "contents": {
+    "benedicts": 100
+   }
+  },
+  {
+   "id": "bath",
+   "prop": "waterbath",
+   "at": [
+    36,
+    0,
+    10
+   ],
+   "opts": {
+    "setpoint": 100,
+    "on": true
+   }
+  }
+ ],
+ "steps": [
+  {
+   "id": "addLugolA",
+   "acts": [
+    {
+     "id": "dropA",
+     "verb": "drops",
+     "args": {
+      "obj": "lugolBottle",
+      "into": "tubeA_starch",
+      "n": 3
+     }
+    }
+   ]
+  },
+  {
+   "id": "addLugolB",
+   "acts": [
+    {
+     "id": "dropB",
+     "verb": "drops",
+     "args": {
+      "obj": "lugolBottle",
+      "into": "tubeB_starch",
+      "n": 3
+     }
+    }
+   ]
+  },
+  {
+   "id": "addLugolC",
+   "acts": [
+    {
+     "id": "dropC",
+     "verb": "drops",
+     "args": {
+      "obj": "lugolBottle",
+      "into": "tubeC_starch",
+      "n": 3
+     }
+    }
+   ]
+  },
+  {
+   "id": "addBiuretA",
+   "acts": [
+    {
+     "id": "pourBiuretA",
+     "verb": "pour",
+     "args": {
+      "obj": "biuretBottle",
+      "into": "tubeA_protein",
+      "mL": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "addBiuretB",
+   "acts": [
+    {
+     "id": "pourBiuretB",
+     "verb": "pour",
+     "args": {
+      "obj": "biuretBottle",
+      "into": "tubeB_protein",
+      "mL": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "addBiuretC",
+   "acts": [
+    {
+     "id": "pourBiuretC",
+     "verb": "pour",
+     "args": {
+      "obj": "biuretBottle",
+      "into": "tubeC_protein",
+      "mL": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "addBenedictsA",
+   "acts": [
+    {
+     "id": "pourBenA",
+     "verb": "pour",
+     "args": {
+      "obj": "benedictsBottle",
+      "into": "tubeA_sugar",
+      "mL": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "addBenedictsB",
+   "acts": [
+    {
+     "id": "pourBenB",
+     "verb": "pour",
+     "args": {
+      "obj": "benedictsBottle",
+      "into": "tubeB_sugar",
+      "mL": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "addBenedictsC",
+   "acts": [
+    {
+     "id": "pourBenC",
+     "verb": "pour",
+     "args": {
+      "obj": "benedictsBottle",
+      "into": "tubeC_sugar",
+      "mL": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "moveTubesToBath",
+   "acts": [
+    {
+     "id": "moveA",
+     "verb": "move",
+     "args": {
+      "obj": "tubeA_sugar",
+      "to": "bath.slot0"
+     }
+    },
+    {
+     "id": "moveB",
+     "verb": "move",
+     "args": {
+      "obj": "tubeB_sugar",
+      "to": "bath.slot1"
+     }
+    }
+   ]
+  },
+  {
+   "id": "heatBenedicts",
+   "acts": [
+    {
+     "id": "waitHeat",
+     "verb": "lapse",
+     "args": {
+      "obj": "tubeA_sugar",
+      "secs": 180
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "iodineTest",
+   "steps": [
+    "addLugolA",
+    "addLugolB",
+    "addLugolC"
+   ]
+  },
+  {
+   "key": "biuretTest",
+   "steps": [
+    "addBiuretA",
+    "addBiuretB",
+    "addBiuretC"
+   ]
+  },
+  {
+   "key": "benedictsTest",
+   "steps": [
+    "addBenedictsA",
+    "addBenedictsB",
+    "addBenedictsC",
+    "moveTubesToBath",
+    "heatBenedicts"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,133 @@
+{
+ "title": "Yeast Fermentation and Sugar Specificity",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "Which sugars can yeast <em>metabolize</em>?",
+  "body": "Compare anaerobic fermentation across glucose, sucrose, and lactose. Measure carbon dioxide production to test enzyme specificity."
+ },
+ "phases": {
+  "setup": {
+   "title": "Setup and Inoculation",
+   "desc": "Label tubes, add yeast, and deliver each sugar treatment."
+  },
+  "reaction": {
+   "title": "Fermentation and Measurement",
+   "desc": "Incubate the mixtures and measure gas/foam production."
+  }
+ },
+ "steps": {
+  "label_tubes": {
+   "title": "Label Reaction Tubes",
+   "short": "label",
+   "action": "label the tubes",
+   "hint": "Click the <b>marker</b> to label all four tubes.",
+   "detail": "Label the tubes: Glucose, Sucrose, Lactose, and Control.",
+   "captions": {
+    "mark_g": "Label tube 1: Glucose",
+    "mark_s": "Label tube 2: Sucrose",
+    "mark_l": "Label tube 3: Lactose",
+    "mark_c": "Label tube 4: Control"
+   }
+  },
+  "add_yeast": {
+   "title": "Add Yeast Suspension",
+   "short": "yeast",
+   "action": "scoop yeast into tubes",
+   "hint": "Click the <b>scoop</b> to transfer yeast to each tube.",
+   "detail": "Add 2 g of dry yeast to each tube of warm water.",
+   "captions": {
+    "y_g": "Add 2 g dry yeast to the glucose tube",
+    "y_s": "Add 2 g dry yeast to the sucrose tube",
+    "y_l": "Add 2 g dry yeast to the lactose tube",
+    "y_c": "Add 2 g dry yeast to the control tube"
+   }
+  },
+  "add_sugars": {
+   "title": "Add Sugars",
+   "short": "sugars",
+   "action": "add sugar treatments",
+   "hint": "Click the <b>scoop</b> to add glucose, sucrose, and lactose.",
+   "detail": "Add 2 g of glucose to tube 1, 2 g of sucrose to tube 2, and 2 g of lactose to tube 3. Leave the control without sugar.",
+   "captions": {
+    "add_g": "Add 2 g glucose to tube 1",
+    "add_s": "Add 2 g sucrose to tube 2",
+    "add_l": "Add 2 g lactose to tube 3"
+   }
+  },
+  "mix_tubes": {
+   "title": "Swirl to Mix",
+   "short": "mix",
+   "action": "swirl the tubes",
+   "hint": "Click <b>tube_glu</b> to swirl each reaction mixture.",
+   "detail": "Swirl each tube gently to suspend the yeast and dissolve the sugars.",
+   "captions": {
+    "swirl_g": "Swirl the glucose mixture",
+    "swirl_s": "Swirl the sucrose mixture",
+    "swirl_l": "Swirl the lactose mixture",
+    "swirl_c": "Swirl the control mixture"
+   }
+  },
+  "incubate": {
+   "title": "Incubate Fermentation",
+   "short": "incubate",
+   "action": "allow fermentation to proceed",
+   "hint": "Click the <b>timer</b> to let fermentation run.",
+   "detail": "Allow yeast to metabolize carbohydrates and produce carbon dioxide gas.",
+   "captions": {
+    "wait_ferm": "Incubating at warm temperature as carbon dioxide forms"
+   }
+  },
+  "measure_tubes": {
+   "title": "Measure Foam and Gas Height",
+   "short": "measure",
+   "action": "measure foam column",
+   "hint": "Click the <b>ruler</b> to measure foam production in each tube.",
+   "detail": "Align the ruler to the foam layer in each tube and record the height.",
+   "captions": {
+    "meas_g": "Align ruler to the glucose tube foam",
+    "read_g": "Read foam height in glucose tube",
+    "meas_s": "Align ruler to the sucrose tube foam",
+    "read_s": "Read foam height in sucrose tube",
+    "meas_l": "Align ruler to the lactose tube foam",
+    "read_l": "Read foam height in lactose tube",
+    "meas_c": "Align ruler to the control tube",
+    "read_c": "Read foam height in control tube"
+   }
+  }
+ },
+ "objects": {
+  "marker": {
+   "name": "Lab Marker",
+   "short": "marker",
+   "desc": "Permanent marker for labeling tubes."
+  },
+  "scoop": {
+   "name": "5 mL Scoop",
+   "short": "scoop",
+   "desc": "Measures and transfers dry reagents."
+  },
+  "tube_glu": {
+   "name": "Glucose Tube",
+   "short": "Glucose",
+   "desc": "Test tube containing water, yeast, and glucose."
+  },
+  "ruler": {
+   "name": "Metric Ruler",
+   "short": "ruler",
+   "desc": "Measures the height of fermentation foam."
+  }
+ },
+ "why": [
+  {
+   "lab": "Yeast (Saccharomyces cerevisiae) readily ferments glucose and possesses invertase to cleave sucrose into fermentable hexoses, but lacks lactase (beta-galactosidase) to utilize lactose."
+  },
+  {
+   "lab": "Carbon dioxide evolved during glycolysis and ethanolic fermentation creates gas bubbles and foam. Active fermentation yields substantial foam in glucose and sucrose, but none in lactose or sugar-free controls."
+  }
+ ],
+ "complete": {
+  "hint": "<b>Experiment complete.</b> Compare the gas and foam heights across the different sugar treatments.",
+  "caption": "Measurements complete: glucose and sucrose show strong fermentation, while lactose shows none.",
+  "toast": "Fermentation analysis complete!"
+ }
+}

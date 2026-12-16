@@ -1,0 +1,238 @@
+{
+ "theme": "sky",
+ "props": [
+  {
+   "id": "loop",
+   "prop": "loop",
+   "at": [
+    -14,
+    0,
+    10
+   ]
+  },
+  {
+   "id": "burner",
+   "prop": "bunsen",
+   "at": [
+    -14,
+    0,
+    -4
+   ]
+  },
+  {
+   "id": "culture",
+   "prop": "tube",
+   "at": [
+    -2,
+    0,
+    0
+   ],
+   "contents": {
+    "water": 10
+   }
+  },
+  {
+   "id": "plate",
+   "prop": "streakplate",
+   "at": [
+    14,
+    0,
+    4
+   ]
+  },
+  {
+   "id": "incubator",
+   "prop": "incubator",
+   "at": [
+    36,
+    0,
+    -10
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "id": "flame_initial",
+   "acts": [
+    {
+     "id": "flame1",
+     "verb": "dip",
+     "args": {
+      "obj": "loop",
+      "at": "burner.flameTip"
+     }
+    }
+   ]
+  },
+  {
+   "id": "sample_culture",
+   "acts": [
+    {
+     "id": "dipSample",
+     "verb": "dip",
+     "args": {
+      "obj": "loop",
+      "at": "culture.floor",
+      "wiggle": 0.5
+     }
+    }
+   ]
+  },
+  {
+   "id": "streak_q1",
+   "acts": [
+    {
+     "id": "streak1",
+     "verb": "dip",
+     "args": {
+      "obj": "loop",
+      "at": "plate.floor",
+      "wiggle": 1.2
+     }
+    }
+   ]
+  },
+  {
+   "id": "flame_q1",
+   "acts": [
+    {
+     "id": "flame2",
+     "verb": "dip",
+     "args": {
+      "obj": "loop",
+      "at": "burner.flameTip"
+     }
+    }
+   ]
+  },
+  {
+   "id": "streak_q2",
+   "acts": [
+    {
+     "id": "streak2",
+     "verb": "dip",
+     "args": {
+      "obj": "loop",
+      "at": "plate.floor",
+      "wiggle": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "flame_q2",
+   "acts": [
+    {
+     "id": "flame3",
+     "verb": "dip",
+     "args": {
+      "obj": "loop",
+      "at": "burner.flameTip"
+     }
+    }
+   ]
+  },
+  {
+   "id": "streak_q3",
+   "acts": [
+    {
+     "id": "streak3",
+     "verb": "dip",
+     "args": {
+      "obj": "loop",
+      "at": "plate.floor",
+      "wiggle": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "flame_q3",
+   "acts": [
+    {
+     "id": "flame4",
+     "verb": "dip",
+     "args": {
+      "obj": "loop",
+      "at": "burner.flameTip"
+     }
+    }
+   ]
+  },
+  {
+   "id": "streak_q4",
+   "acts": [
+    {
+     "id": "streak4",
+     "verb": "dip",
+     "args": {
+      "obj": "loop",
+      "at": "plate.floor",
+      "wiggle": 0.8
+     }
+    }
+   ]
+  },
+  {
+   "id": "flame_final",
+   "acts": [
+    {
+     "id": "flame5",
+     "verb": "dip",
+     "args": {
+      "obj": "loop",
+      "at": "burner.flameTip"
+     }
+    }
+   ]
+  },
+  {
+   "id": "incubate_plate",
+   "acts": [
+    {
+     "id": "movePlate",
+     "verb": "move",
+     "args": {
+      "obj": "plate",
+      "to": "incubator.floor"
+     }
+    },
+    {
+     "id": "waitIncubate",
+     "verb": "lapse",
+     "args": {
+      "days": 1
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "inoculation",
+   "steps": [
+    "flame_initial",
+    "sample_culture",
+    "streak_q1"
+   ]
+  },
+  {
+   "key": "dilution",
+   "steps": [
+    "flame_q1",
+    "streak_q2",
+    "flame_q2",
+    "streak_q3",
+    "flame_q3",
+    "streak_q4",
+    "flame_final"
+   ]
+  },
+  {
+   "key": "incubation",
+   "steps": [
+    "incubate_plate"
+   ]
+  }
+ ]
+}

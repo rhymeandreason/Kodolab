@@ -1,0 +1,91 @@
+{
+ "request": "weighing every core one at a time takes forever, can I just weigh them all in one step at the start and one at the end",
+ "edit": "osmosis-gemini",
+ "from": null,
+ "model": "gemini-3.8-flash",
+ "ms": 19077,
+ "usage": {
+  "input": 3205,
+  "output": 3295,
+  "cached": 24669,
+  "written": 24669,
+  "usd": 0.047446425
+ },
+ "retried": false,
+ "first": null,
+ "problems": [
+  {
+   "level": "warn",
+   "where": "text.steps.incubation.hint",
+   "msg": "names <b>tube1</b>, a prop id: use its name in text.objects (\"0.4 M\")"
+  },
+  {
+   "level": "warn",
+   "where": "text.objects.balance.desc",
+   "msg": "says \"to 0.1 g\", but the balance reads to 0.01 g: leave the resolution out; the display shows it"
+  }
+ ],
+ "invented": {
+  "substances": [],
+  "recipes": [],
+  "rules": [],
+  "substitutes": []
+ },
+ "score": {
+  "validates": true,
+  "errors": 0,
+  "retried": false,
+  "warnings": {
+   "names <b>…</b>, a prop id": 1,
+   "says \"…\", but the balance reads to N g": 1
+  },
+  "runs": {
+   "replay": true,
+   "page": {
+    "ok": true,
+    "errors": [],
+    "step": 7
+   }
+  },
+  "rules": {
+   "fired": [
+    {
+     "rule": "osmosis",
+     "declared": false,
+     "in": [
+      "tube0",
+      "tube1",
+      "tube2"
+     ],
+     "k": 0.84
+    }
+   ],
+   "library": [
+    "osmosis"
+   ],
+   "declared": [],
+   "idle": []
+  },
+  "inert": [],
+  "water": [],
+  "invented": {
+   "substances": [],
+   "recipes": [],
+   "rules": [],
+   "substitutes": []
+  },
+  "verbs": {
+   "bore": 3,
+   "align": 1,
+   "cut": 3,
+   "move": 15,
+   "read": 6,
+   "record": 6,
+   "lapse": 1
+  },
+  "acts": 35,
+  "usd": 0.0474,
+  "ms": 19077,
+  "model": "gemini-3.8-flash"
+ }
+}

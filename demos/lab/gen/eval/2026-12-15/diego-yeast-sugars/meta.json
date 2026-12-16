@@ -1,0 +1,291 @@
+{
+ "request": "Diego: Which sugar can yeast use?\n\n**Hypothesis:** If I give yeast glucose, sucrose or lactose, then the glucose balloon will get biggest and the lactose balloon will stay flat, because yeast can't break down lactose.\n\n**Materials**\n\n* 4 water bottles (500 mL)\n* 4 balloons\n* Dry yeast (28 g)\n* Glucose, sucrose (table sugar) and lactose powder\n* Warm water (about 40°C)\n* Kitchen scale\n* String and ruler\n\n**Procedure**\n\n1. Put 100 mL of warm water and 7 g of yeast in each bottle.\n2. Add 10 g of glucose to bottle 1, 10 g of sucrose to bottle 2, 10 g of lactose to bottle 3, and nothing to bottle 4.\n3. Swirl and stretch a balloon over each neck.\n4. Every 10 minutes for 40 minutes, wrap the string around the widest part of each balloon and measure it with the ruler.\n\n**Variables**\n\n* Independent: type of sugar\n* Dependent: balloon circumference\n* Constants: yeast, water amount and temperature, sugar mass\n* Control: the bottle with no sugar\n\n**Why I think this will happen:** Yeast do fermentation and make CO2 gas that blows up the balloon. Glucose goes straight into glycolysis. Sucrose has to be split first so it might be a bit slower. Yeast don't have lactase, so they can't use lactose at all.",
+ "from": null,
+ "model": "gemini-3.8-flash",
+ "ms": 46933,
+ "usage": {
+  "input": 1544,
+  "output": 7452,
+  "cached": 49338,
+  "written": 24669,
+  "usd": 0.0636396
+ },
+ "retried": true,
+ "first": [
+  {
+   "level": "error",
+   "where": "rules[0] (ferm-glucose)",
+   "msg": "id must be letters, digits and _, starting with a letter"
+  },
+  {
+   "level": "error",
+   "where": "rules[1] (ferm-sucrose)",
+   "msg": "id must be letters, digits and _, starting with a letter"
+  },
+  {
+   "level": "error",
+   "where": "props[0] (flask_glu)",
+   "msg": "contents: 'erlenmeyer125' is not a container. Containers: props marked [holds]"
+  },
+  {
+   "level": "error",
+   "where": "props[1] (flask_suc)",
+   "msg": "contents: 'erlenmeyer125' is not a container. Containers: props marked [holds]"
+  },
+  {
+   "level": "error",
+   "where": "props[2] (flask_lac)",
+   "msg": "contents: 'erlenmeyer125' is not a container. Containers: props marked [holds]"
+  },
+  {
+   "level": "error",
+   "where": "props[3] (flask_ctrl)",
+   "msg": "contents: 'erlenmeyer125' is not a container. Containers: props marked [holds]"
+  },
+  {
+   "level": "error",
+   "where": "steps[0] (add_yeast).acts[0] (scoop_y1).args.into",
+   "msg": "scoop tips into a container that keeps a ledger; 'flask_glu' (erlenmeyer125) does not: use a beaker, cup or tube"
+  },
+  {
+   "level": "error",
+   "where": "steps[0] (add_yeast).acts[1] (scoop_y2).args.into",
+   "msg": "scoop tips into a container that keeps a ledger; 'flask_suc' (erlenmeyer125) does not: use a beaker, cup or tube"
+  },
+  {
+   "level": "error",
+   "where": "steps[0] (add_yeast).acts[2] (scoop_y3).args.into",
+   "msg": "scoop tips into a container that keeps a ledger; 'flask_lac' (erlenmeyer125) does not: use a beaker, cup or tube"
+  },
+  {
+   "level": "error",
+   "where": "steps[0] (add_yeast).acts[3] (scoop_y4).args.into",
+   "msg": "scoop tips into a container that keeps a ledger; 'flask_ctrl' (erlenmeyer125) does not: use a beaker, cup or tube"
+  },
+  {
+   "level": "error",
+   "where": "steps[1] (add_sugars).acts[0] (scoop_g).args.into",
+   "msg": "scoop tips into a container that keeps a ledger; 'flask_glu' (erlenmeyer125) does not: use a beaker, cup or tube"
+  },
+  {
+   "level": "error",
+   "where": "steps[1] (add_sugars).acts[1] (scoop_s).args.into",
+   "msg": "scoop tips into a container that keeps a ledger; 'flask_suc' (erlenmeyer125) does not: use a beaker, cup or tube"
+  },
+  {
+   "level": "error",
+   "where": "steps[1] (add_sugars).acts[2] (scoop_l).args.into",
+   "msg": "scoop tips into a container that keeps a ledger; 'flask_lac' (erlenmeyer125) does not: use a beaker, cup or tube"
+  },
+  {
+   "level": "error",
+   "where": "steps[2] (seal_flasks).acts[0] (fit1).args.into",
+   "msg": "'flask_glu' is not a container"
+  },
+  {
+   "level": "error",
+   "where": "steps[2] (seal_flasks).acts[1] (fit2).args.into",
+   "msg": "'flask_suc' is not a container"
+  },
+  {
+   "level": "error",
+   "where": "steps[2] (seal_flasks).acts[2] (fit3).args.into",
+   "msg": "'flask_lac' is not a container"
+  },
+  {
+   "level": "error",
+   "where": "steps[2] (seal_flasks).acts[3] (fit4).args.into",
+   "msg": "'flask_ctrl' is not a container"
+  },
+  {
+   "level": "error",
+   "where": "steps[3] (mix_flasks).acts[0] (swirl1)",
+   "msg": "mix is on a container; 'flask_glu' is not one"
+  },
+  {
+   "level": "error",
+   "where": "steps[3] (mix_flasks).acts[1] (swirl2)",
+   "msg": "mix is on a container; 'flask_suc' is not one"
+  },
+  {
+   "level": "error",
+   "where": "steps[3] (mix_flasks).acts[2] (swirl3)",
+   "msg": "mix is on a container; 'flask_lac' is not one"
+  },
+  {
+   "level": "error",
+   "where": "steps[3] (mix_flasks).acts[3] (swirl4)",
+   "msg": "mix is on a container; 'flask_ctrl' is not one"
+  },
+  {
+   "level": "warn",
+   "where": "text.why",
+   "msg": "1 notes for 2 phases"
+  }
+ ],
+ "problems": [
+  {
+   "level": "error",
+   "where": "steps[0] (label_tubes).acts[0] (mark_g).args.obj",
+   "msg": "'marker' is not a declared prop id"
+  },
+  {
+   "level": "error",
+   "where": "steps[0] (label_tubes).acts[1] (mark_s).args.obj",
+   "msg": "'marker' is not a declared prop id"
+  },
+  {
+   "level": "error",
+   "where": "steps[0] (label_tubes).acts[2] (mark_l).args.obj",
+   "msg": "'marker' is not a declared prop id"
+  },
+  {
+   "level": "error",
+   "where": "steps[0] (label_tubes).acts[3] (mark_c).args.obj",
+   "msg": "'marker' is not a declared prop id"
+  },
+  {
+   "level": "error",
+   "where": "text.objects.marker",
+   "msg": "no prop 'marker': objects are keyed by prop id"
+  },
+  {
+   "level": "warn",
+   "where": "text.steps.mix_tubes.hint",
+   "msg": "names <b>tube_glu</b>, a prop id: use its name in text.objects (\"Glucose\")"
+  },
+  {
+   "level": "warn",
+   "where": "props (glu_jar)",
+   "msg": "a bare jar holds baking-soda: give contents, or pick a jar the catalog fills with the powder you mean"
+  },
+  {
+   "level": "warn",
+   "where": "props (suc_jar)",
+   "msg": "a bare jar holds baking-soda: give contents, or pick a jar the catalog fills with the powder you mean"
+  },
+  {
+   "level": "warn",
+   "where": "props (lac_jar)",
+   "msg": "a bare jar holds baking-soda: give contents, or pick a jar the catalog fills with the powder you mean"
+  },
+  {
+   "level": "warn",
+   "where": "props (tube_glu)",
+   "msg": "'tube_glu' is called \"Glucose Tube\" but holds water: no rule will run on it. Use the substance it is, declare it in spec.substances, or name it as water"
+  }
+ ],
+ "invented": {
+  "substances": [
+   "lactose",
+   "glucose-powder"
+  ],
+  "recipes": [],
+  "rules": [
+   "ferm_glucose",
+   "ferm_sucrose"
+  ],
+  "substitutes": [
+   {
+    "asked": "4 water bottles (500 mL) and balloons",
+    "used": "4 large test tubes (tube25)",
+    "why": "tube25 holds liquid, keeps contents ledger, takes stoppers and shows fermentation froth and gas"
+   },
+   {
+    "asked": "string and ruler around balloon",
+    "used": "ruler aligned against foam height in tube",
+    "why": "Fermentation volume in tubes is tracked by height of foam/gas layer"
+   }
+  ]
+ },
+ "score": {
+  "validates": false,
+  "errors": 5,
+  "retried": true,
+  "warnings": {
+   "names <b>…</b>, a prop id": 1,
+   "a bare jar holds baking-soda": 3,
+   "<id> is called \"…\" but holds water": 1
+  },
+  "runs": {
+   "replay": true,
+   "page": {
+    "ok": false,
+    "errors": [
+     "PAGEERROR spec: no prop 'marker'"
+    ],
+    "step": null
+   }
+  },
+  "rules": {
+   "fired": [],
+   "library": [],
+   "declared": [],
+   "idle": [
+    "ferm_glucose",
+    "ferm_sucrose"
+   ]
+  },
+  "inert": [
+   {
+    "substance": "yeast",
+    "declared": false,
+    "in": [
+     "yeast_jar",
+     "tube_glu",
+     "tube_suc",
+     "tube_lac",
+     "tube_ctrl"
+    ]
+   },
+   {
+    "substance": "baking-soda",
+    "declared": false,
+    "in": [
+     "glu_jar",
+     "suc_jar",
+     "lac_jar",
+     "tube_glu",
+     "tube_suc",
+     "tube_lac"
+    ]
+   }
+  ],
+  "water": [],
+  "invented": {
+   "substances": [
+    "lactose",
+    "glucose-powder"
+   ],
+   "recipes": [],
+   "rules": [
+    "ferm_glucose",
+    "ferm_sucrose"
+   ],
+   "substitutes": [
+    {
+     "asked": "4 water bottles (500 mL) and balloons",
+     "used": "4 large test tubes (tube25)",
+     "why": "tube25 holds liquid, keeps contents ledger, takes stoppers and shows fermentation froth and gas"
+    },
+    {
+     "asked": "string and ruler around balloon",
+     "used": "ruler aligned against foam height in tube",
+     "why": "Fermentation volume in tubes is tracked by height of foam/gas layer"
+    }
+   ]
+  },
+  "verbs": {
+   "label": 4,
+   "scoop": 7,
+   "mix": 4,
+   "lapse": 1,
+   "align": 4,
+   "read": 4
+  },
+  "acts": 24,
+  "usd": 0.0636,
+  "ms": 46933,
+  "model": "gemini-3.8-flash"
+ }
+}

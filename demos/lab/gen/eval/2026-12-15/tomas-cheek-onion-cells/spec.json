@@ -1,0 +1,277 @@
+{
+ "theme": "teal",
+ "substitutes": [
+  {
+   "asked": "Peel a thin layer of onion epidermis and stain directly on a flat glass slide",
+   "used": "Dip the tissue and smear samples into small watch glasses with stain before mounting",
+   "why": "Glass slides cannot hold liquid volumes directly in the simulation engine"
+  }
+ ],
+ "props": [
+  {
+   "id": "microscope",
+   "prop": "microscope",
+   "at": [
+    25,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "onion",
+   "prop": "onion",
+   "at": [
+    -28,
+    0,
+    5
+   ]
+  },
+  {
+   "id": "toothpick",
+   "prop": "toothpick",
+   "at": [
+    -18,
+    0,
+    15
+   ]
+  },
+  {
+   "id": "forceps",
+   "prop": "forceps",
+   "at": [
+    -22,
+    0,
+    15
+   ]
+  },
+  {
+   "id": "blueBottle",
+   "prop": "dropperbottle",
+   "opts": {
+    "ml": 30
+   },
+   "at": [
+    -12,
+    0,
+    -5
+   ],
+   "contents": {
+    "water": 29
+   }
+  },
+  {
+   "id": "iodineBottle",
+   "prop": "lugol",
+   "at": [
+    -4,
+    0,
+    -5
+   ],
+   "contents": {
+    "lugol": 50
+   }
+  },
+  {
+   "id": "dishCheek",
+   "prop": "watchglass",
+   "at": [
+    -12,
+    0,
+    8
+   ]
+  },
+  {
+   "id": "dishOnion",
+   "prop": "watchglass",
+   "at": [
+    -3,
+    0,
+    8
+   ]
+  },
+  {
+   "id": "slide1",
+   "prop": "slide",
+   "at": [
+    8,
+    0,
+    5
+   ]
+  },
+  {
+   "id": "slide2",
+   "prop": "slide",
+   "at": [
+    15,
+    0,
+    5
+   ]
+  },
+  {
+   "id": "coverslip1",
+   "prop": "coverslip",
+   "at": [
+    8,
+    0,
+    12
+   ]
+  },
+  {
+   "id": "coverslip2",
+   "prop": "coverslip",
+   "at": [
+    15,
+    0,
+    12
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "id": "prepCheekStain",
+   "acts": [
+    {
+     "id": "addBlue",
+     "verb": "drops",
+     "args": {
+      "obj": "blueBottle",
+      "into": "dishCheek",
+      "n": 2,
+      "substance": "water"
+     }
+    }
+   ]
+  },
+  {
+   "id": "scrapeCheek",
+   "acts": [
+    {
+     "id": "dipCheek",
+     "verb": "dip",
+     "args": {
+      "obj": "toothpick",
+      "at": "dishCheek.floor",
+      "wiggle": 0.5
+     }
+    }
+   ]
+  },
+  {
+   "id": "mountCheek",
+   "acts": [
+    {
+     "id": "placeCoverslip1",
+     "verb": "move",
+     "args": {
+      "obj": "coverslip1",
+      "to": "slide1.top",
+      "arc": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "prepOnionStain",
+   "acts": [
+    {
+     "id": "addIodine",
+     "verb": "drops",
+     "args": {
+      "obj": "iodineBottle",
+      "into": "dishOnion",
+      "n": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "peelOnion",
+   "acts": [
+    {
+     "id": "pluckOnion",
+     "verb": "dip",
+     "args": {
+      "obj": "forceps",
+      "at": "onion.cut"
+     }
+    },
+    {
+     "id": "dipOnionStain",
+     "verb": "dip",
+     "args": {
+      "obj": "forceps",
+      "at": "dishOnion.floor",
+      "wiggle": 0.3
+     }
+    }
+   ]
+  },
+  {
+   "id": "mountOnion",
+   "acts": [
+    {
+     "id": "placeCoverslip2",
+     "verb": "move",
+     "args": {
+      "obj": "coverslip2",
+      "to": "slide2.top",
+      "arc": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "viewCheek",
+   "acts": [
+    {
+     "id": "stageCheek",
+     "verb": "move",
+     "args": {
+      "obj": "slide1",
+      "to": "microscope.stage",
+      "arc": 5
+     }
+    }
+   ]
+  },
+  {
+   "id": "viewOnion",
+   "acts": [
+    {
+     "id": "stageOnion",
+     "verb": "move",
+     "args": {
+      "obj": "slide2",
+      "to": "microscope.stage",
+      "arc": 5
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "cheekPhase",
+   "steps": [
+    "prepCheekStain",
+    "scrapeCheek",
+    "mountCheek"
+   ]
+  },
+  {
+   "key": "onionPhase",
+   "steps": [
+    "prepOnionStain",
+    "peelOnion",
+    "mountOnion"
+   ]
+  },
+  {
+   "key": "microscopyPhase",
+   "steps": [
+    "viewCheek",
+    "viewOnion"
+   ]
+  }
+ ]
+}

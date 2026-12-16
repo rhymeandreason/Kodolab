@@ -1,0 +1,435 @@
+{
+ "theme": "amber",
+ "substances": [
+  {
+   "id": "lactose",
+   "name": "lactose powder",
+   "phase": "powder",
+   "color": "#f8f7f0",
+   "density": 0.8,
+   "has": [
+    "reducing-sugar"
+   ]
+  },
+  {
+   "id": "glucose-powder",
+   "name": "dextrose powder",
+   "phase": "powder",
+   "color": "#faf9f5",
+   "density": 0.7,
+   "has": [
+    "reducing-sugar"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "id": "ferm_glucose",
+   "when": [
+    "yeast",
+    "glucose-powder"
+   ],
+   "secs": 60,
+   "makes": "water",
+   "keeps": [
+    "yeast"
+   ],
+   "shows": [
+    "gas",
+    "foam"
+   ]
+  },
+  {
+   "id": "ferm_sucrose",
+   "when": [
+    "yeast",
+    "sucrose"
+   ],
+   "secs": 90,
+   "makes": "water",
+   "keeps": [
+    "yeast"
+   ],
+   "shows": [
+    "gas",
+    "foam"
+   ]
+  }
+ ],
+ "substitutes": [
+  {
+   "asked": "4 water bottles (500 mL) and balloons",
+   "used": "4 large test tubes (tube25)",
+   "why": "tube25 holds liquid, keeps contents ledger, takes stoppers and shows fermentation froth and gas"
+  },
+  {
+   "asked": "string and ruler around balloon",
+   "used": "ruler aligned against foam height in tube",
+   "why": "Fermentation volume in tubes is tracked by height of foam/gas layer"
+  }
+ ],
+ "props": [
+  {
+   "id": "rack",
+   "prop": "rack",
+   "at": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "tube_glu",
+   "prop": "tube25",
+   "seat": "rack.hole0",
+   "contents": {
+    "water": 20
+   }
+  },
+  {
+   "id": "tube_suc",
+   "prop": "tube25",
+   "seat": "rack.hole1",
+   "contents": {
+    "water": 20
+   }
+  },
+  {
+   "id": "tube_lac",
+   "prop": "tube25",
+   "seat": "rack.hole2",
+   "contents": {
+    "water": 20
+   }
+  },
+  {
+   "id": "tube_ctrl",
+   "prop": "tube25",
+   "at": [
+    12,
+    0,
+    0
+   ],
+   "contents": {
+    "water": 20
+   }
+  },
+  {
+   "id": "yeast_jar",
+   "prop": "yeastjar",
+   "at": [
+    -24,
+    0,
+    10
+   ]
+  },
+  {
+   "id": "glu_jar",
+   "prop": "jar",
+   "at": [
+    -15,
+    0,
+    10
+   ]
+  },
+  {
+   "id": "suc_jar",
+   "prop": "jar",
+   "at": [
+    -6,
+    0,
+    10
+   ]
+  },
+  {
+   "id": "lac_jar",
+   "prop": "jar",
+   "at": [
+    3,
+    0,
+    10
+   ]
+  },
+  {
+   "id": "scoop",
+   "prop": "scoop5",
+   "at": [
+    12,
+    0,
+    10
+   ]
+  },
+  {
+   "id": "ruler",
+   "prop": "ruler",
+   "at": [
+    20,
+    0,
+    5
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "id": "label_tubes",
+   "acts": [
+    {
+     "id": "mark_g",
+     "verb": "label",
+     "args": {
+      "obj": "marker",
+      "on": "tube_glu",
+      "text": "Glucose"
+     }
+    },
+    {
+     "id": "mark_s",
+     "verb": "label",
+     "args": {
+      "obj": "marker",
+      "on": "tube_suc",
+      "text": "Sucrose"
+     }
+    },
+    {
+     "id": "mark_l",
+     "verb": "label",
+     "args": {
+      "obj": "marker",
+      "on": "tube_lac",
+      "text": "Lactose"
+     }
+    },
+    {
+     "id": "mark_c",
+     "verb": "label",
+     "args": {
+      "obj": "marker",
+      "on": "tube_ctrl",
+      "text": "Control"
+     }
+    }
+   ]
+  },
+  {
+   "id": "add_yeast",
+   "acts": [
+    {
+     "id": "y_g",
+     "verb": "scoop",
+     "args": {
+      "obj": "scoop",
+      "from": "yeast_jar",
+      "into": "tube_glu",
+      "g": 2
+     }
+    },
+    {
+     "id": "y_s",
+     "verb": "scoop",
+     "args": {
+      "obj": "scoop",
+      "from": "yeast_jar",
+      "into": "tube_suc",
+      "g": 2
+     }
+    },
+    {
+     "id": "y_l",
+     "verb": "scoop",
+     "args": {
+      "obj": "scoop",
+      "from": "yeast_jar",
+      "into": "tube_lac",
+      "g": 2
+     }
+    },
+    {
+     "id": "y_c",
+     "verb": "scoop",
+     "args": {
+      "obj": "scoop",
+      "from": "yeast_jar",
+      "into": "tube_ctrl",
+      "g": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "add_sugars",
+   "acts": [
+    {
+     "id": "add_g",
+     "verb": "scoop",
+     "args": {
+      "obj": "scoop",
+      "from": "glu_jar",
+      "into": "tube_glu",
+      "g": 2
+     }
+    },
+    {
+     "id": "add_s",
+     "verb": "scoop",
+     "args": {
+      "obj": "scoop",
+      "from": "suc_jar",
+      "into": "tube_suc",
+      "g": 2
+     }
+    },
+    {
+     "id": "add_l",
+     "verb": "scoop",
+     "args": {
+      "obj": "scoop",
+      "from": "lac_jar",
+      "into": "tube_lac",
+      "g": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "mix_tubes",
+   "acts": [
+    {
+     "id": "swirl_g",
+     "verb": "mix",
+     "args": {
+      "obj": "tube_glu",
+      "how": "swirl",
+      "n": 3
+     }
+    },
+    {
+     "id": "swirl_s",
+     "verb": "mix",
+     "args": {
+      "obj": "tube_suc",
+      "how": "swirl",
+      "n": 3
+     }
+    },
+    {
+     "id": "swirl_l",
+     "verb": "mix",
+     "args": {
+      "obj": "tube_lac",
+      "how": "swirl",
+      "n": 3
+     }
+    },
+    {
+     "id": "swirl_c",
+     "verb": "mix",
+     "args": {
+      "obj": "tube_ctrl",
+      "how": "swirl",
+      "n": 3
+     }
+    }
+   ]
+  },
+  {
+   "id": "incubate",
+   "acts": [
+    {
+     "id": "wait_ferm",
+     "verb": "lapse",
+     "args": {
+      "secs": 120
+     }
+    }
+   ]
+  },
+  {
+   "id": "measure_tubes",
+   "acts": [
+    {
+     "id": "meas_g",
+     "verb": "align",
+     "args": {
+      "obj": "ruler",
+      "to": "tube_glu",
+      "what": "foam"
+     }
+    },
+    {
+     "id": "read_g",
+     "verb": "read",
+     "args": {
+      "obj": "ruler"
+     }
+    },
+    {
+     "id": "meas_s",
+     "verb": "align",
+     "args": {
+      "obj": "ruler",
+      "to": "tube_suc",
+      "what": "foam"
+     }
+    },
+    {
+     "id": "read_s",
+     "verb": "read",
+     "args": {
+      "obj": "ruler"
+     }
+    },
+    {
+     "id": "meas_l",
+     "verb": "align",
+     "args": {
+      "obj": "ruler",
+      "to": "tube_lac",
+      "what": "foam"
+     }
+    },
+    {
+     "id": "read_l",
+     "verb": "read",
+     "args": {
+      "obj": "ruler"
+     }
+    },
+    {
+     "id": "meas_c",
+     "verb": "align",
+     "args": {
+      "obj": "ruler",
+      "to": "tube_ctrl",
+      "what": "foam"
+     }
+    },
+    {
+     "id": "read_c",
+     "verb": "read",
+     "args": {
+      "obj": "ruler"
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "setup",
+   "steps": [
+    "label_tubes",
+    "add_yeast",
+    "add_sugars",
+    "mix_tubes"
+   ]
+  },
+  {
+   "key": "reaction",
+   "steps": [
+    "incubate",
+    "measure_tubes"
+   ]
+  }
+ ]
+}

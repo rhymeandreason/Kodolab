@@ -1,0 +1,926 @@
+{
+ "theme": "teal",
+ "props": [
+  {
+   "id": "potato",
+   "prop": "potato",
+   "at": [
+    -25,
+    0,
+    10
+   ]
+  },
+  {
+   "id": "corkborer",
+   "prop": "corkborer",
+   "at": [
+    -15,
+    0,
+    15
+   ]
+  },
+  {
+   "id": "scalpel",
+   "prop": "scalpel",
+   "at": [
+    -10,
+    0,
+    15
+   ]
+  },
+  {
+   "id": "cuttingtile",
+   "prop": "cuttingtile",
+   "at": [
+    -20,
+    0,
+    -5
+   ]
+  },
+  {
+   "id": "hotplate",
+   "prop": "hotplate",
+   "at": [
+    -30,
+    0,
+    -20
+   ],
+   "opts": {
+    "on": true,
+    "setpoint": 100
+   }
+  },
+  {
+   "id": "pot",
+   "prop": "beaker1000",
+   "at": [
+    -30,
+    5,
+    -20
+   ],
+   "contents": {
+    "water": 500
+   }
+  },
+  {
+   "id": "sucrose_bottle",
+   "prop": "reagentbottle1000",
+   "at": [
+    30,
+    0,
+    -20
+   ],
+   "contents": {
+    "sucrose-0.4M": 500
+   }
+  },
+  {
+   "id": "cup_r1",
+   "prop": "cup",
+   "at": [
+    -15,
+    0,
+    -10
+   ]
+  },
+  {
+   "id": "cup_r2",
+   "prop": "cup",
+   "at": [
+    -5,
+    0,
+    -10
+   ]
+  },
+  {
+   "id": "cup_r3",
+   "prop": "cup",
+   "at": [
+    5,
+    0,
+    -10
+   ]
+  },
+  {
+   "id": "cup_b1",
+   "prop": "cup",
+   "at": [
+    15,
+    0,
+    -10
+   ]
+  },
+  {
+   "id": "cup_b2",
+   "prop": "cup",
+   "at": [
+    25,
+    0,
+    -10
+   ]
+  },
+  {
+   "id": "cup_b3",
+   "prop": "cup",
+   "at": [
+    35,
+    0,
+    -10
+   ]
+  },
+  {
+   "id": "balance",
+   "prop": "balance",
+   "at": [
+    5,
+    0,
+    15
+   ]
+  },
+  {
+   "id": "towel",
+   "prop": "towel",
+   "at": [
+    25,
+    0,
+    15
+   ]
+  },
+  {
+   "id": "timer",
+   "prop": "timer",
+   "at": [
+    0,
+    0,
+    -25
+   ]
+  },
+  {
+   "id": "core_r1",
+   "prop": "potatocore"
+  },
+  {
+   "id": "core_r2",
+   "prop": "potatocore"
+  },
+  {
+   "id": "core_r3",
+   "prop": "potatocore"
+  },
+  {
+   "id": "core_b1",
+   "prop": "potatocore"
+  },
+  {
+   "id": "core_b2",
+   "prop": "potatocore"
+  },
+  {
+   "id": "core_b3",
+   "prop": "potatocore"
+  }
+ ],
+ "table": {
+  "rows": [
+   "core_r1",
+   "core_r2",
+   "core_r3",
+   "core_b1",
+   "core_b2",
+   "core_b3"
+  ],
+  "columns": [
+   {
+    "id": "m_initial",
+    "label": "@table.initial",
+    "unit": "g"
+   },
+   {
+    "id": "m_final",
+    "label": "@table.final",
+    "unit": "g"
+   },
+   {
+    "id": "change",
+    "label": "@table.change",
+    "unit": "%",
+    "from": [
+     "m_initial",
+     "m_final"
+    ],
+    "calc": "percent"
+   }
+  ],
+  "groups": [
+   {
+    "name": "Raw",
+    "rows": [
+     "core_r1",
+     "core_r2",
+     "core_r3"
+    ]
+   },
+   {
+    "name": "Boiled",
+    "rows": [
+     "core_b1",
+     "core_b2",
+     "core_b3"
+    ]
+   }
+  ]
+ },
+ "graph": {
+  "kind": "bar",
+  "x": "group",
+  "y": "change",
+  "error": "sd"
+ },
+ "substitutes": [
+  {
+   "asked": "pot of boiling water",
+   "used": "1000 mL beaker on a hot plate",
+   "why": "Standard laboratory heating setup for boiling water."
+  },
+  {
+   "asked": "knife",
+   "used": "scalpel",
+   "why": "Lab cutting tool for trimming tissue cores."
+  }
+ ],
+ "steps": [
+  {
+   "id": "bore_cores",
+   "acts": [
+    {
+     "id": "b1",
+     "verb": "bore",
+     "args": {
+      "obj": "corkborer",
+      "into": "potato",
+      "core": "core_r1",
+      "to": "cuttingtile.top"
+     }
+    },
+    {
+     "id": "b2",
+     "verb": "bore",
+     "args": {
+      "obj": "corkborer",
+      "into": "potato",
+      "core": "core_r2",
+      "to": "cuttingtile.top"
+     }
+    },
+    {
+     "id": "b3",
+     "verb": "bore",
+     "args": {
+      "obj": "corkborer",
+      "into": "potato",
+      "core": "core_r3",
+      "to": "cuttingtile.top"
+     }
+    },
+    {
+     "id": "b4",
+     "verb": "bore",
+     "args": {
+      "obj": "corkborer",
+      "into": "potato",
+      "core": "core_b1",
+      "to": "cuttingtile.top"
+     }
+    },
+    {
+     "id": "b5",
+     "verb": "bore",
+     "args": {
+      "obj": "corkborer",
+      "into": "potato",
+      "core": "core_b2",
+      "to": "cuttingtile.top"
+     }
+    },
+    {
+     "id": "b6",
+     "verb": "bore",
+     "args": {
+      "obj": "corkborer",
+      "into": "potato",
+      "core": "core_b3",
+      "to": "cuttingtile.top"
+     }
+    }
+   ]
+  },
+  {
+   "id": "trim_cores",
+   "acts": [
+    {
+     "id": "c1",
+     "verb": "cut",
+     "args": {
+      "obj": "scalpel",
+      "into": "core_r1",
+      "length": 4
+     }
+    },
+    {
+     "id": "c2",
+     "verb": "cut",
+     "args": {
+      "obj": "scalpel",
+      "into": "core_r2",
+      "length": 4
+     }
+    },
+    {
+     "id": "c3",
+     "verb": "cut",
+     "args": {
+      "obj": "scalpel",
+      "into": "core_r3",
+      "length": 4
+     }
+    },
+    {
+     "id": "c4",
+     "verb": "cut",
+     "args": {
+      "obj": "scalpel",
+      "into": "core_b1",
+      "length": 4
+     }
+    },
+    {
+     "id": "c5",
+     "verb": "cut",
+     "args": {
+      "obj": "scalpel",
+      "into": "core_b2",
+      "length": 4
+     }
+    },
+    {
+     "id": "c6",
+     "verb": "cut",
+     "args": {
+      "obj": "scalpel",
+      "into": "core_b3",
+      "length": 4
+     }
+    }
+   ]
+  },
+  {
+   "id": "boil_cores",
+   "acts": [
+    {
+     "id": "m_in1",
+     "verb": "move",
+     "args": {
+      "obj": "core_b1",
+      "to": "pot.floor"
+     }
+    },
+    {
+     "id": "m_in2",
+     "verb": "move",
+     "args": {
+      "obj": "core_b2",
+      "to": "pot.floor"
+     }
+    },
+    {
+     "id": "m_in3",
+     "verb": "move",
+     "args": {
+      "obj": "core_b3",
+      "to": "pot.floor"
+     }
+    },
+    {
+     "id": "wait_boil",
+     "verb": "lapse",
+     "args": {
+      "obj": "pot",
+      "secs": 600
+     }
+    },
+    {
+     "id": "m_out1",
+     "verb": "move",
+     "args": {
+      "obj": "core_b1",
+      "to": "cuttingtile.top"
+     }
+    },
+    {
+     "id": "m_out2",
+     "verb": "move",
+     "args": {
+      "obj": "core_b2",
+      "to": "cuttingtile.top"
+     }
+    },
+    {
+     "id": "m_out3",
+     "verb": "move",
+     "args": {
+      "obj": "core_b3",
+      "to": "cuttingtile.top"
+     }
+    }
+   ]
+  },
+  {
+   "id": "fill_cups",
+   "acts": [
+    {
+     "id": "p1",
+     "verb": "pour",
+     "args": {
+      "obj": "sucrose_bottle",
+      "into": "cup_r1",
+      "mL": 50
+     }
+    },
+    {
+     "id": "p2",
+     "verb": "pour",
+     "args": {
+      "obj": "sucrose_bottle",
+      "into": "cup_r2",
+      "mL": 50
+     }
+    },
+    {
+     "id": "p3",
+     "verb": "pour",
+     "args": {
+      "obj": "sucrose_bottle",
+      "into": "cup_r3",
+      "mL": 50
+     }
+    },
+    {
+     "id": "p4",
+     "verb": "pour",
+     "args": {
+      "obj": "sucrose_bottle",
+      "into": "cup_b1",
+      "mL": 50
+     }
+    },
+    {
+     "id": "p5",
+     "verb": "pour",
+     "args": {
+      "obj": "sucrose_bottle",
+      "into": "cup_b2",
+      "mL": 50
+     }
+    },
+    {
+     "id": "p6",
+     "verb": "pour",
+     "args": {
+      "obj": "sucrose_bottle",
+      "into": "cup_b3",
+      "mL": 50
+     }
+    }
+   ]
+  },
+  {
+   "id": "weigh_initial",
+   "acts": [
+    {
+     "id": "w_r1",
+     "verb": "move",
+     "args": {
+      "obj": "core_r1",
+      "to": "balance.pan"
+     }
+    },
+    {
+     "id": "r_r1",
+     "verb": "read",
+     "args": {
+      "obj": "balance"
+     }
+    },
+    {
+     "id": "rec_r1",
+     "verb": "record",
+     "args": {
+      "obj": "core_r1",
+      "column": "m_initial"
+     }
+    },
+    {
+     "id": "w_r2",
+     "verb": "move",
+     "args": {
+      "obj": "core_r2",
+      "to": "balance.pan"
+     }
+    },
+    {
+     "id": "r_r2",
+     "verb": "read",
+     "args": {
+      "obj": "balance"
+     }
+    },
+    {
+     "id": "rec_r2",
+     "verb": "record",
+     "args": {
+      "obj": "core_r2",
+      "column": "m_initial"
+     }
+    },
+    {
+     "id": "w_r3",
+     "verb": "move",
+     "args": {
+      "obj": "core_r3",
+      "to": "balance.pan"
+     }
+    },
+    {
+     "id": "r_r3",
+     "verb": "read",
+     "args": {
+      "obj": "balance"
+     }
+    },
+    {
+     "id": "rec_r3",
+     "verb": "record",
+     "args": {
+      "obj": "core_r3",
+      "column": "m_initial"
+     }
+    },
+    {
+     "id": "w_b1",
+     "verb": "move",
+     "args": {
+      "obj": "core_b1",
+      "to": "balance.pan"
+     }
+    },
+    {
+     "id": "r_b1",
+     "verb": "read",
+     "args": {
+      "obj": "balance"
+     }
+    },
+    {
+     "id": "rec_b1",
+     "verb": "record",
+     "args": {
+      "obj": "core_b1",
+      "column": "m_initial"
+     }
+    },
+    {
+     "id": "w_b2",
+     "verb": "move",
+     "args": {
+      "obj": "core_b2",
+      "to": "balance.pan"
+     }
+    },
+    {
+     "id": "r_b2",
+     "verb": "read",
+     "args": {
+      "obj": "balance"
+     }
+    },
+    {
+     "id": "rec_b2",
+     "verb": "record",
+     "args": {
+      "obj": "core_b2",
+      "column": "m_initial"
+     }
+    },
+    {
+     "id": "w_b3",
+     "verb": "move",
+     "args": {
+      "obj": "core_b3",
+      "to": "balance.pan"
+     }
+    },
+    {
+     "id": "r_b3",
+     "verb": "read",
+     "args": {
+      "obj": "balance"
+     }
+    },
+    {
+     "id": "rec_b3",
+     "verb": "record",
+     "args": {
+      "obj": "core_b3",
+      "column": "m_initial"
+     }
+    },
+    {
+     "id": "back_b3",
+     "verb": "move",
+     "args": {
+      "obj": "core_b3",
+      "to": "cuttingtile.top"
+     }
+    }
+   ]
+  },
+  {
+   "id": "soak_cores",
+   "acts": [
+    {
+     "id": "s_r1",
+     "verb": "move",
+     "args": {
+      "obj": "core_r1",
+      "to": "cup_r1.floor"
+     }
+    },
+    {
+     "id": "s_r2",
+     "verb": "move",
+     "args": {
+      "obj": "core_r2",
+      "to": "cup_r2.floor"
+     }
+    },
+    {
+     "id": "s_r3",
+     "verb": "move",
+     "args": {
+      "obj": "core_r3",
+      "to": "cup_r3.floor"
+     }
+    },
+    {
+     "id": "s_b1",
+     "verb": "move",
+     "args": {
+      "obj": "core_b1",
+      "to": "cup_b1.floor"
+     }
+    },
+    {
+     "id": "s_b2",
+     "verb": "move",
+     "args": {
+      "obj": "core_b2",
+      "to": "cup_b2.floor"
+     }
+    },
+    {
+     "id": "s_b3",
+     "verb": "move",
+     "args": {
+      "obj": "core_b3",
+      "to": "cup_b3.floor"
+     }
+    },
+    {
+     "id": "soak_time",
+     "verb": "lapse",
+     "args": {
+      "secs": 3600
+     }
+    }
+   ]
+  },
+  {
+   "id": "weigh_final",
+   "acts": [
+    {
+     "id": "blot_r1",
+     "verb": "move",
+     "args": {
+      "obj": "core_r1",
+      "to": "towel.top"
+     }
+    },
+    {
+     "id": "wf_r1",
+     "verb": "move",
+     "args": {
+      "obj": "core_r1",
+      "to": "balance.pan"
+     }
+    },
+    {
+     "id": "rf_r1",
+     "verb": "read",
+     "args": {
+      "obj": "balance"
+     }
+    },
+    {
+     "id": "recf_r1",
+     "verb": "record",
+     "args": {
+      "obj": "core_r1",
+      "column": "m_final"
+     }
+    },
+    {
+     "id": "blot_r2",
+     "verb": "move",
+     "args": {
+      "obj": "core_r2",
+      "to": "towel.top"
+     }
+    },
+    {
+     "id": "wf_r2",
+     "verb": "move",
+     "args": {
+      "obj": "core_r2",
+      "to": "balance.pan"
+     }
+    },
+    {
+     "id": "rf_r2",
+     "verb": "read",
+     "args": {
+      "obj": "balance"
+     }
+    },
+    {
+     "id": "recf_r2",
+     "verb": "record",
+     "args": {
+      "obj": "core_r2",
+      "column": "m_final"
+     }
+    },
+    {
+     "id": "blot_r3",
+     "verb": "move",
+     "args": {
+      "obj": "core_r3",
+      "to": "towel.top"
+     }
+    },
+    {
+     "id": "wf_r3",
+     "verb": "move",
+     "args": {
+      "obj": "core_r3",
+      "to": "balance.pan"
+     }
+    },
+    {
+     "id": "rf_r3",
+     "verb": "read",
+     "args": {
+      "obj": "balance"
+     }
+    },
+    {
+     "id": "recf_r3",
+     "verb": "record",
+     "args": {
+      "obj": "core_r3",
+      "column": "m_final"
+     }
+    },
+    {
+     "id": "blot_b1",
+     "verb": "move",
+     "args": {
+      "obj": "core_b1",
+      "to": "towel.top"
+     }
+    },
+    {
+     "id": "wf_b1",
+     "verb": "move",
+     "args": {
+      "obj": "core_b1",
+      "to": "balance.pan"
+     }
+    },
+    {
+     "id": "rf_b1",
+     "verb": "read",
+     "args": {
+      "obj": "balance"
+     }
+    },
+    {
+     "id": "recf_b1",
+     "verb": "record",
+     "args": {
+      "obj": "core_b1",
+      "column": "m_final"
+     }
+    },
+    {
+     "id": "blot_b2",
+     "verb": "move",
+     "args": {
+      "obj": "core_b2",
+      "to": "towel.top"
+     }
+    },
+    {
+     "id": "wf_b2",
+     "verb": "move",
+     "args": {
+      "obj": "core_b2",
+      "to": "balance.pan"
+     }
+    },
+    {
+     "id": "rf_b2",
+     "verb": "read",
+     "args": {
+      "obj": "balance"
+     }
+    },
+    {
+     "id": "recf_b2",
+     "verb": "record",
+     "args": {
+      "obj": "core_b2",
+      "column": "m_final"
+     }
+    },
+    {
+     "id": "blot_b3",
+     "verb": "move",
+     "args": {
+      "obj": "core_b3",
+      "to": "towel.top"
+     }
+    },
+    {
+     "id": "wf_b3",
+     "verb": "move",
+     "args": {
+      "obj": "core_b3",
+      "to": "balance.pan"
+     }
+    },
+    {
+     "id": "rf_b3",
+     "verb": "read",
+     "args": {
+      "obj": "balance"
+     }
+    },
+    {
+     "id": "recf_b3",
+     "verb": "record",
+     "args": {
+      "obj": "core_b3",
+      "column": "m_final"
+     }
+    },
+    {
+     "id": "done_b3",
+     "verb": "move",
+     "args": {
+      "obj": "core_b3",
+      "to": "towel.top"
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "prep",
+   "steps": [
+    "bore_cores",
+    "trim_cores",
+    "boil_cores",
+    "fill_cups"
+   ]
+  },
+  {
+   "key": "assay",
+   "steps": [
+    "weigh_initial",
+    "soak_cores",
+    "weigh_final"
+   ]
+  }
+ ]
+}

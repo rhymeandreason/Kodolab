@@ -1,0 +1,321 @@
+{
+ "theme": "indigo",
+ "props": [
+  {
+   "id": "rack",
+   "prop": "rack",
+   "at": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "tubeIce",
+   "prop": "tube",
+   "seat": "rack.hole0",
+   "contents": {
+    "water": 2
+   }
+  },
+  {
+   "id": "tubeRoom",
+   "prop": "tube",
+   "seat": "rack.hole1",
+   "contents": {
+    "water": 2
+   }
+  },
+  {
+   "id": "tubeWarm",
+   "prop": "tube",
+   "seat": "rack.hole2",
+   "contents": {
+    "water": 2
+   }
+  },
+  {
+   "id": "yeastjar",
+   "prop": "yeastjar",
+   "at": [
+    -24,
+    0,
+    0
+   ],
+   "contents": {
+    "yeast": 80
+   }
+  },
+  {
+   "id": "scoop",
+   "prop": "scoop",
+   "at": [
+    -17,
+    0,
+    5
+   ]
+  },
+  {
+   "id": "peroxideBottle",
+   "prop": "peroxide",
+   "at": [
+    24,
+    0,
+    -2
+   ],
+   "contents": {
+    "peroxide": 300
+   }
+  },
+  {
+   "id": "ruler",
+   "prop": "ruler",
+   "at": [
+    18,
+    0,
+    10
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "id": "addYeastIce",
+   "acts": [
+    {
+     "id": "scoop1",
+     "verb": "scoop",
+     "args": {
+      "obj": "scoop",
+      "from": "yeastjar",
+      "into": "tubeIce",
+      "g": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "addYeastRoom",
+   "acts": [
+    {
+     "id": "scoop2",
+     "verb": "scoop",
+     "args": {
+      "obj": "scoop",
+      "from": "yeastjar",
+      "into": "tubeRoom",
+      "g": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "addYeastWarm",
+   "acts": [
+    {
+     "id": "scoop3",
+     "verb": "scoop",
+     "args": {
+      "obj": "scoop",
+      "from": "yeastjar",
+      "into": "tubeWarm",
+      "g": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "addPeroxideIce",
+   "acts": [
+    {
+     "id": "pour1",
+     "verb": "pour",
+     "args": {
+      "obj": "peroxideBottle",
+      "into": "tubeIce",
+      "mL": 5
+     }
+    }
+   ]
+  },
+  {
+   "id": "addPeroxideRoom",
+   "acts": [
+    {
+     "id": "pour2",
+     "verb": "pour",
+     "args": {
+      "obj": "peroxideBottle",
+      "into": "tubeRoom",
+      "mL": 5
+     }
+    }
+   ]
+  },
+  {
+   "id": "addPeroxideWarm",
+   "acts": [
+    {
+     "id": "pour3",
+     "verb": "pour",
+     "args": {
+      "obj": "peroxideBottle",
+      "into": "tubeWarm",
+      "mL": 5
+     }
+    }
+   ]
+  },
+  {
+   "id": "waitReaction",
+   "acts": [
+    {
+     "id": "waitBench",
+     "verb": "lapse",
+     "args": {
+      "secs": 180
+     }
+    }
+   ]
+  },
+  {
+   "id": "measureIce",
+   "acts": [
+    {
+     "id": "alignIce",
+     "verb": "align",
+     "args": {
+      "obj": "ruler",
+      "to": "tubeIce",
+      "what": "foam"
+     }
+    },
+    {
+     "id": "readIce",
+     "verb": "read",
+     "args": {
+      "obj": "ruler"
+     }
+    },
+    {
+     "id": "recIce",
+     "verb": "record",
+     "args": {
+      "obj": "tubeIce",
+      "column": "foamHeight"
+     }
+    }
+   ]
+  },
+  {
+   "id": "measureRoom",
+   "acts": [
+    {
+     "id": "alignRoom",
+     "verb": "align",
+     "args": {
+      "obj": "ruler",
+      "to": "tubeRoom",
+      "what": "foam"
+     }
+    },
+    {
+     "id": "readRoom",
+     "verb": "read",
+     "args": {
+      "obj": "ruler"
+     }
+    },
+    {
+     "id": "recRoom",
+     "verb": "record",
+     "args": {
+      "obj": "tubeRoom",
+      "column": "foamHeight"
+     }
+    }
+   ]
+  },
+  {
+   "id": "measureWarm",
+   "acts": [
+    {
+     "id": "alignWarm",
+     "verb": "align",
+     "args": {
+      "obj": "ruler",
+      "to": "tubeWarm",
+      "what": "foam"
+     }
+    },
+    {
+     "id": "readWarm",
+     "verb": "read",
+     "args": {
+      "obj": "ruler"
+     }
+    },
+    {
+     "id": "recWarm",
+     "verb": "record",
+     "args": {
+      "obj": "tubeWarm",
+      "column": "foamHeight"
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "setup",
+   "steps": [
+    "addYeastIce",
+    "addYeastRoom",
+    "addYeastWarm"
+   ]
+  },
+  {
+   "key": "reaction",
+   "steps": [
+    "addPeroxideIce",
+    "addPeroxideRoom",
+    "addPeroxideWarm",
+    "waitReaction"
+   ]
+  },
+  {
+   "key": "measure",
+   "steps": [
+    "measureIce",
+    "measureRoom",
+    "measureWarm"
+   ]
+  }
+ ],
+ "table": {
+  "rows": [
+   "tubeIce",
+   "tubeRoom",
+   "tubeWarm"
+  ],
+  "columns": [
+   {
+    "id": "temp",
+    "label": "Temperature",
+    "unit": "°C",
+    "of": "temp",
+    "in": "row"
+   },
+   {
+    "id": "foamHeight",
+    "label": "Foam Column",
+    "unit": "cm"
+   }
+  ]
+ },
+ "graph": {
+  "kind": "bar",
+  "x": "temp",
+  "y": "foamHeight"
+ }
+}

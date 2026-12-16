@@ -1,0 +1,102 @@
+{
+ "request": "Arjun: How much protein is in my unknown?\n\n**Hypothesis:** If I make a standard curve with BSA, then I can read the unknown's protein concentration from its absorbance, because absorbance goes up in a straight line with protein concentration.\n\n**Materials**\n\n* BSA stock (1 mg/mL)\n* Water\n* Bradford reagent\n* Unknown protein sample\n* Micropipettes (P20, P1000) and tips\n* 6 microtubes\n* Cuvettes\n* Spectrophotometer\n\n**Procedure**\n\n1. Make BSA standards at 0, 0.25, 0.5, 0.75 and 1.0 mg/mL in 100 uL each.\n2. Add 1 mL of Bradford reagent to 6 cuvettes.\n3. Add 20 uL of each standard, and 20 uL of the unknown, to its own cuvette. Mix by pipetting.\n4. Wait 5 minutes.\n5. Blank the spectrophotometer with the 0 mg/mL tube and read absorbance at 595 nm.\n6. Plot absorbance vs concentration and use the line to find the unknown.\n\n**Variables**\n\n* Independent: protein concentration\n* Dependent: absorbance at 595 nm\n* Constants: volumes, wait time, wavelength\n* Control: the 0 mg/mL blank\n\n**Why I think this will happen:** The dye in Bradford reagent sticks to proteins and turns from brown to blue. More protein means more blue, so more light at 595 nm gets absorbed.",
+ "from": null,
+ "model": "gemini-3.8-flash",
+ "ms": 19858,
+ "usage": {
+  "input": 344,
+  "output": 2607,
+  "cached": 24669,
+  "written": 24669,
+  "usd": 0.042720675
+ },
+ "retried": false,
+ "first": null,
+ "problems": [],
+ "invented": {
+  "substances": [
+   "bsa-stock",
+   "unknown-protein",
+   "biuret-unknown"
+  ],
+  "recipes": [],
+  "rules": [],
+  "substitutes": [
+   {
+    "asked": "Bradford reagent (Coomassie G-250)",
+    "used": "Biuret reagent",
+    "why": "Biuret is the standard colorimetric protein quantification reagent in the library."
+   },
+   {
+    "asked": "6 cuvettes in spectrophotometer",
+    "used": "Test tubes in rack",
+    "why": "Tubes allow direct benchtop color development and qualitative/semi-quantitative comparison."
+   }
+  ]
+ },
+ "score": {
+  "validates": true,
+  "errors": 0,
+  "retried": false,
+  "warnings": {},
+  "runs": {
+   "replay": true,
+   "page": {
+    "ok": true,
+    "errors": [],
+    "step": 6
+   }
+  },
+  "rules": {
+   "fired": [
+    {
+     "rule": "biuret",
+     "declared": false,
+     "in": [
+      "tubeStd",
+      "tubeUnk"
+     ],
+     "k": 1
+    }
+   ],
+   "library": [
+    "biuret"
+   ],
+   "declared": [],
+   "idle": []
+  },
+  "inert": [],
+  "water": [],
+  "invented": {
+   "substances": [
+    "bsa-stock",
+    "unknown-protein",
+    "biuret-unknown"
+   ],
+   "recipes": [],
+   "rules": [],
+   "substitutes": [
+    {
+     "asked": "Bradford reagent (Coomassie G-250)",
+     "used": "Biuret reagent",
+     "why": "Biuret is the standard colorimetric protein quantification reagent in the library."
+    },
+    {
+     "asked": "6 cuvettes in spectrophotometer",
+     "used": "Test tubes in rack",
+     "why": "Tubes allow direct benchtop color development and qualitative/semi-quantitative comparison."
+    }
+   ]
+  },
+  "verbs": {
+   "label": 3,
+   "pour": 3,
+   "mix": 3,
+   "lapse": 1
+  },
+  "acts": 10,
+  "usd": 0.0427,
+  "ms": 19858,
+  "model": "gemini-3.8-flash"
+ }
+}

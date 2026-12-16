@@ -1,0 +1,272 @@
+{
+ "theme": "indigo",
+ "substances": [
+  {
+   "id": "glucose-starch-mix",
+   "name": "15% glucose and 1% starch solution",
+   "phase": "liquid",
+   "color": "#f8f9fa",
+   "density": 1.06,
+   "has": [
+    "starch",
+    "reducing-sugar"
+   ],
+   "tint": 0.2
+  }
+ ],
+ "substitutes": [
+  {
+   "asked": "15 cm dialysis tubing tied with string",
+   "used": "zip-top dialysis model bag",
+   "why": "Modeled using the sealable bag container"
+  },
+  {
+   "asked": "glucose test strip dipped in beaker",
+   "used": "Benedict's test on beaker liquid sample",
+   "why": "The library tests reducing sugars via Benedict's reagent"
+  }
+ ],
+ "props": [
+  {
+   "id": "stock_mix",
+   "prop": "reagentbottle100",
+   "at": [
+    -24,
+    0,
+    -10
+   ],
+   "contents": {
+    "glucose-starch-mix": 80
+   }
+  },
+  {
+   "id": "model_bag",
+   "prop": "bag",
+   "at": [
+    -10,
+    0,
+    10
+   ]
+  },
+  {
+   "id": "scale",
+   "prop": "balance",
+   "at": [
+    18,
+    0,
+    -12
+   ]
+  },
+  {
+   "id": "beaker_bath",
+   "prop": "beaker",
+   "at": [
+    -6,
+    0,
+    -10
+   ],
+   "contents": {
+    "water": 200
+   }
+  },
+  {
+   "id": "iodine_dropper",
+   "prop": "lugol",
+   "at": [
+    8,
+    0,
+    -10
+   ]
+  },
+  {
+   "id": "timer_clock",
+   "prop": "timer",
+   "at": [
+    30,
+    0,
+    5
+   ]
+  }
+ ],
+ "table": {
+  "rows": [
+   "model_bag"
+  ],
+  "columns": [
+   {
+    "id": "m_initial",
+    "label": "Initial Mass",
+    "unit": "g"
+   },
+   {
+    "id": "m_final",
+    "label": "Final Mass",
+    "unit": "g"
+   },
+   {
+    "id": "change",
+    "label": "Mass Change",
+    "unit": "g",
+    "from": [
+     "m_initial",
+     "m_final"
+    ],
+    "calc": "difference"
+   }
+  ]
+ },
+ "steps": [
+  {
+   "id": "fill_bag",
+   "acts": [
+    {
+     "id": "pourStock",
+     "verb": "pour",
+     "args": {
+      "obj": "stock_mix",
+      "into": "model_bag",
+      "mL": 15
+     }
+    },
+    {
+     "id": "sealBag",
+     "verb": "play",
+     "args": {
+      "obj": "model_bag",
+      "clip": "seal"
+     }
+    }
+   ]
+  },
+  {
+   "id": "weigh_initial",
+   "acts": [
+    {
+     "id": "moveBagToPan",
+     "verb": "move",
+     "args": {
+      "obj": "model_bag",
+      "to": "scale.pan"
+     }
+    },
+    {
+     "id": "readInitMass",
+     "verb": "read",
+     "args": {
+      "obj": "scale"
+     }
+    },
+    {
+     "id": "recordInitMass",
+     "verb": "record",
+     "args": {
+      "obj": "model_bag",
+      "column": "m_initial"
+     }
+    },
+    {
+     "id": "returnBag",
+     "verb": "move",
+     "args": {
+      "obj": "model_bag",
+      "to": [
+       -10,
+       0,
+       10
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prep_beaker",
+   "acts": [
+    {
+     "id": "addLugol",
+     "verb": "drops",
+     "args": {
+      "obj": "iodine_dropper",
+      "into": "beaker_bath",
+      "n": 20
+     }
+    }
+   ]
+  },
+  {
+   "id": "place_in_bath",
+   "acts": [
+    {
+     "id": "submergeBag",
+     "verb": "move",
+     "args": {
+      "obj": "model_bag",
+      "to": "beaker_bath.floor"
+     }
+    }
+   ]
+  },
+  {
+   "id": "diffuse_wait",
+   "acts": [
+    {
+     "id": "waitDiffusion",
+     "verb": "lapse",
+     "args": {
+      "secs": 1800
+     }
+    }
+   ]
+  },
+  {
+   "id": "weigh_final",
+   "acts": [
+    {
+     "id": "retrieveBag",
+     "verb": "move",
+     "args": {
+      "obj": "model_bag",
+      "to": "scale.pan"
+     }
+    },
+    {
+     "id": "readFinalMass",
+     "verb": "read",
+     "args": {
+      "obj": "scale"
+     }
+    },
+    {
+     "id": "recordFinalMass",
+     "verb": "record",
+     "args": {
+      "obj": "model_bag",
+      "column": "m_final"
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "setup",
+   "steps": [
+    "fill_bag",
+    "weigh_initial",
+    "prep_beaker"
+   ]
+  },
+  {
+   "key": "diffusion",
+   "steps": [
+    "place_in_bath",
+    "diffuse_wait"
+   ]
+  },
+  {
+   "key": "analysis",
+   "steps": [
+    "weigh_final"
+   ]
+  }
+ ]
+}

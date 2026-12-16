@@ -1,0 +1,136 @@
+{
+ "title": "Lactase and Milk Sugar Breakdown",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "Does lactase break down milk sugar into <em>glucose</em> over time?",
+  "body": "Lactose is a disaccharide found in milk that cannot be absorbed without first being cleaved. We will monitor glucose formation in milk treated with lactase drops over thirty minutes."
+ },
+ "phases": {
+  "setup": {
+   "title": "Setup & Baseline",
+   "desc": "Dispense milk into test vessels and verify initial glucose concentration."
+  },
+  "reaction": {
+   "title": "Enzymatic Digestion",
+   "desc": "Add lactase enzyme, incubate at room temperature, and test for glucose."
+  }
+ },
+ "steps": {
+  "pourMilkCtrl": {
+   "title": "Fill Control Tube",
+   "short": "Control",
+   "action": "pour milk into the control tube",
+   "hint": "Click the <b>pitcher of milk</b> to pour into the control tube.",
+   "detail": "Pour 30 mL of fresh whole milk into the control tube.",
+   "captions": {
+    "pourCtrl": "Carefully pour 30 mL of milk into the control tube."
+   }
+  },
+  "pourMilkExp": {
+   "title": "Fill Reaction Tube",
+   "short": "Reaction",
+   "action": "pour milk into the reaction tube",
+   "hint": "Click the <b>pitcher of milk</b> to pour into the experimental tube.",
+   "detail": "Pour 30 mL of whole milk into the tube marked for lactase treatment.",
+   "captions": {
+    "pourExp": "Pour 30 mL of milk into the second tube."
+   }
+  },
+  "testBaseline": {
+   "title": "Dip Baseline Strip",
+   "short": "Test T=0",
+   "action": "dip strip to check baseline glucose",
+   "hint": "Click the <b>test strip</b> to check the baseline glucose level at time zero.",
+   "detail": "Briefly immerse a strip into the fresh milk to determine initial free glucose.",
+   "captions": {
+    "dipBase": "Dip the indicator strip into the milk to check initial glucose levels."
+   }
+  },
+  "addEnzyme": {
+   "title": "Add Lactase Drops",
+   "short": "Add Enzyme",
+   "action": "add lactase drops to the reaction tube",
+   "hint": "Click the <b>lactase dropper bottle</b> to dispense enzyme drops.",
+   "detail": "Add 5 drops of lactase enzyme solution and stir gently with the glass rod.",
+   "captions": {
+    "dropEnz": "Dispense 5 drops of lactase enzyme into the tube.",
+    "mixEnz": "Gently swirl with the glass stirring rod to distribute the enzyme."
+   }
+  },
+  "waitForDigestion": {
+   "title": "Incubate 30 Minutes",
+   "short": "Wait",
+   "action": "incubate reaction at room temperature",
+   "hint": "Click the <b>experimental tube</b> to let the enzyme reaction incubate for 30 minutes.",
+   "detail": "Allow lactase to hydrolyze lactose into glucose and galactose over 30 minutes.",
+   "captions": {
+    "wait30": "Incubating at room temperature for 30 minutes while lactase cleaves lactose."
+   }
+  },
+  "testFinal": {
+   "title": "Dip Final Strip",
+   "short": "Test T=30",
+   "action": "dip second test strip",
+   "hint": "Click the <b>second test strip</b> to measure final glucose concentration.",
+   "detail": "Dip a fresh test strip into the digested milk to observe the color change indicating elevated glucose.",
+   "captions": {
+    "dipFinal": "Dip a fresh strip into the milk; notice the deep color change reflecting free glucose."
+   }
+  }
+ },
+ "objects": {
+  "pitcherMilk": {
+   "name": "Milk Beaker",
+   "short": "Milk",
+   "desc": "Whole cow's milk containing natural lactose disaccharides."
+  },
+  "tubeCtrl": {
+   "name": "Control Tube",
+   "short": "Control",
+   "desc": "Negative control tube receiving no enzyme."
+  },
+  "tubeExp": {
+   "name": "Reaction Tube",
+   "short": "Lactase Tube",
+   "desc": "Experimental tube receiving active lactase drops."
+  },
+  "dropLactase": {
+   "name": "Lactase Dropper Bottle",
+   "short": "Lactase",
+   "desc": "Concentrated liquid lactase enzyme solution."
+  },
+  "glassRod": {
+   "name": "Glass Stirring Rod",
+   "short": "Rod",
+   "desc": "Used for gentle mixing without splashing."
+  },
+  "timer": {
+   "name": "Lab Timer",
+   "short": "Timer",
+   "desc": "Monitors digestion incubation time."
+  },
+  "strip0": {
+   "name": "Initial Test Strip",
+   "short": "Strip T=0",
+   "desc": "Indicator strip for time zero measurement."
+  },
+  "strip30": {
+   "name": "Final Test Strip",
+   "short": "Strip T=30",
+   "desc": "Indicator strip for 30-minute digestion measurement."
+  }
+ },
+ "why": [
+  {
+   "lab": "Milk disaccharides like lactose do not show strong glucose indicator reactions until hydrolyzed into free monosaccharides."
+  },
+  {
+   "lab": "Lactase (a beta-galactosidase) breaks the beta-1,4-glycosidic bond in lactose, producing free glucose and galactose that turn the test strip dark."
+  }
+ ],
+ "complete": {
+  "hint": "<b>Complete!</b> Lactase successfully cleaved milk lactose into detectable glucose.",
+  "caption": "The dramatic color change on the strip confirms lactose hydrolysis into free glucose over time.",
+  "toast": "Experiment completed"
+ }
+}

@@ -1,0 +1,127 @@
+{
+ "title": "Denaturing Egg White Without Heat",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "Can you <em>cook</em> an egg without heat?",
+  "body": "Proteins rely on hydrogen bonding and electrostatic interactions to maintain their folded shapes. Discover how acids and alcohols disrupt these bonds to coagulate albumin at room temperature."
+ },
+ "phases": {
+  "setup": {
+   "title": "Sample Preparation",
+   "desc": "Label tubes and dispense egg white and treatments"
+  },
+  "observe": {
+   "title": "Denaturation & Coagulation",
+   "desc": "Track protein aggregation over time"
+  }
+ },
+ "steps": {
+  "label_tubes": {
+   "title": "Label the tubes",
+   "short": "label",
+   "action": "label each tube",
+   "hint": "Click the <b>marker</b> to label the tubes.",
+   "detail": "Label the tubes: Water, Lemon, Vinegar, and Alcohol.",
+   "captions": {
+    "lbl_w": "Label the four tubes: Water, Lemon, Vinegar, and Alcohol."
+   }
+  },
+  "add_egg": {
+   "title": "Dispense raw egg white",
+   "short": "egg white",
+   "action": "pour egg white",
+   "hint": "Click the <b>egg beaker</b> to dispense egg white into each tube.",
+   "detail": "Add 15 mL (approx. 1 tablespoon) of raw liquid egg white into each tube.",
+   "captions": {
+    "pour_egg1": "Pour 15 mL of raw egg white into each tube."
+   }
+  },
+  "add_treatments": {
+   "title": "Add treatment liquids",
+   "short": "treatments",
+   "action": "pour treatments",
+   "hint": "Click the <b>water beaker</b> to add the liquids.",
+   "detail": "Add 30 mL (approx. 2 tablespoons) of water, lemon juice, vinegar, and rubbing alcohol to their respective tubes without stirring.",
+   "captions": {
+    "pour_wat": "Gently add 30 mL of each treatment over the egg white without stirring."
+   }
+  },
+  "wait_coagulate": {
+   "title": "Observe protein coagulation",
+   "short": "wait",
+   "action": "wait for reaction",
+   "hint": "Click the <b>timer</b> to observe the tubes over 30 minutes.",
+   "detail": "Allow the treatments to interact with egg white for 30 minutes, watching for cloudiness and firming.",
+   "captions": {
+    "wait_denature": "Observe as acid and alcohol alter protein structure over 30 minutes."
+   }
+  }
+ },
+ "objects": {
+  "marker": {
+   "name": "Lab Marker",
+   "short": "marker",
+   "desc": "Used for labelling sample tubes"
+  },
+  "tube_water": {
+   "name": "Water Tube",
+   "short": "water tube",
+   "desc": "Negative control tube"
+  },
+  "tube_lemon": {
+   "name": "Lemon Juice Tube",
+   "short": "lemon tube",
+   "desc": "Acid treatment tube (citric acid)"
+  },
+  "tube_vinegar": {
+   "name": "Vinegar Tube",
+   "short": "vinegar tube",
+   "desc": "Acid treatment tube (acetic acid)"
+  },
+  "tube_alcohol": {
+   "name": "Alcohol Tube",
+   "short": "alcohol tube",
+   "desc": "Alcohol treatment tube (isopropyl alcohol)"
+  },
+  "egg_beaker": {
+   "name": "Raw Egg White Beaker",
+   "short": "egg white",
+   "desc": "Contains separated raw egg white (albumin)"
+  },
+  "water_beaker": {
+   "name": "Water Beaker",
+   "short": "water",
+   "desc": "Distilled water for the negative control"
+  },
+  "lemon_beaker": {
+   "name": "Lemon Juice Beaker",
+   "short": "lemon juice",
+   "desc": "Acidic citrus juice"
+  },
+  "vinegar_beaker": {
+   "name": "Vinegar Beaker",
+   "short": "vinegar",
+   "desc": "Acetic acid solution"
+  },
+  "alcohol_beaker": {
+   "name": "Rubbing Alcohol Beaker",
+   "short": "alcohol",
+   "desc": "70% isopropyl alcohol"
+  },
+  "timer": {
+   "name": "Timer",
+   "short": "timer",
+   "desc": "Tracks incubation elapsed time"
+  }
+ },
+ "why": [
+  {
+   "lab": "Egg white is largely ovalbumin, a globular protein held together by hydrogen bonds, hydrophobic interactions, and ionic bridges. Acids donate protons, neutralising carboxylate groups and disrupting salt bridges, while alcohols disrupt hydrophobic cores. Both force the proteins to unfold and tangle into an opaque, solid network identical to thermal cooking."
+  }
+ ],
+ "complete": {
+  "hint": "<b>Done.</b> You have demonstrated chemical denaturation of proteins.",
+  "caption": "Acids and alcohols unravelled the albumin proteins, forming an opaque white curd without any heat applied.",
+  "toast": "Proteins chemically denatured!"
+ }
+}

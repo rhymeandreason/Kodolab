@@ -1,0 +1,141 @@
+{
+ "request": "Hannah: How much salt does it take to shrink a potato?\n\n**Hypothesis:** If I put potato cores in saltier and saltier water, then they will keep losing more mass, because more salt pulls out more water.\n\n**Materials**\n\n* Potato\n* Apple corer\n* 4 beakers\n* Table salt\n* Kitchen scale\n* Ruler\n\n**Procedure**\n\n1. Put 100 mL of water in each beaker and add 0 g, 10 g, 25 g and 50 g of salt.\n2. Stir until the salt dissolves.\n3. Cut 4 cores 4 cm long and weigh them.\n4. Put one core in each beaker for 30 minutes.\n5. Weigh them again.\n\n**Variables**\n\n* Independent: grams of salt\n* Dependent: mass change\n* Constants: core length, time\n\n**Why I think this will happen:** Salt water is hypertonic so water leaves the potato cells. The more salt, the more water leaves, so the 50 g core should be the smallest.",
+ "from": null,
+ "model": "gemini-3.8-flash",
+ "ms": 31406,
+ "usage": {
+  "input": 233,
+  "output": 5286,
+  "cached": 24669,
+  "written": 24669,
+  "usd": 0.052683675000000006
+ },
+ "retried": false,
+ "first": null,
+ "problems": [
+  {
+   "level": "warn",
+   "where": "steps[0] (prepSolutions).acts[2] (scoop3).args.g",
+   "msg": "50 g of salt is 9 trips of 'scoop5' (6 g a heaped scoop): use a bigger scoop (scoop30, 30 mL)"
+  },
+  {
+   "level": "warn",
+   "where": "props (beaker0)",
+   "msg": "'beaker0' is called \"Beaker 1 (0 g Salt)\" but holds water: no rule will run on it. Use the substance it is, declare it in spec.substances, or name it as water"
+  },
+  {
+   "level": "warn",
+   "where": "props (beaker1)",
+   "msg": "'beaker1' is called \"Beaker 2 (10 g Salt)\" but holds water: no rule will run on it. Use the substance it is, declare it in spec.substances, or name it as water"
+  },
+  {
+   "level": "warn",
+   "where": "props (beaker2)",
+   "msg": "'beaker2' is called \"Beaker 3 (25 g Salt)\" but holds water: no rule will run on it. Use the substance it is, declare it in spec.substances, or name it as water"
+  },
+  {
+   "level": "warn",
+   "where": "props (beaker3)",
+   "msg": "'beaker3' is called \"Beaker 4 (50 g Salt)\" but holds water: no rule will run on it. Use the substance it is, declare it in spec.substances, or name it as water"
+  }
+ ],
+ "invented": {
+  "substances": [],
+  "recipes": [],
+  "rules": [],
+  "substitutes": [
+   {
+    "asked": "apple corer",
+    "used": "cork borer",
+    "why": "Produces uniform cylindrical cores for precise osmometry."
+   },
+   {
+    "asked": "kitchen scale",
+    "used": "top-loading balance",
+    "why": "Provides 0.01 g precision for tissue mass changes."
+   }
+  ]
+ },
+ "score": {
+  "validates": true,
+  "errors": 0,
+  "retried": false,
+  "warnings": {
+   "N g of salt is N trips of <id>": 1,
+   "<id> is called \"…\" but holds water": 4
+  },
+  "runs": {
+   "replay": true,
+   "page": {
+    "ok": true,
+    "errors": [],
+    "step": 10
+   }
+  },
+  "rules": {
+   "fired": [
+    {
+     "rule": "dissolve",
+     "declared": false,
+     "in": [
+      "beaker1",
+      "beaker2",
+      "beaker3"
+     ],
+     "k": 1
+    },
+    {
+     "rule": "osmosis",
+     "declared": false,
+     "in": [
+      "beaker0",
+      "beaker1",
+      "beaker2",
+      "beaker3"
+     ],
+     "k": 0.6
+    }
+   ],
+   "library": [
+    "dissolve",
+    "osmosis"
+   ],
+   "declared": [],
+   "idle": []
+  },
+  "inert": [],
+  "water": [],
+  "invented": {
+   "substances": [],
+   "recipes": [],
+   "rules": [],
+   "substitutes": [
+    {
+     "asked": "apple corer",
+     "used": "cork borer",
+     "why": "Produces uniform cylindrical cores for precise osmometry."
+    },
+    {
+     "asked": "kitchen scale",
+     "used": "top-loading balance",
+     "why": "Provides 0.01 g precision for tissue mass changes."
+    }
+   ]
+  },
+  "verbs": {
+   "weigh": 3,
+   "stir": 3,
+   "lapse": 2,
+   "bore": 4,
+   "cut": 4,
+   "align": 1,
+   "read": 9,
+   "move": 16,
+   "record": 8
+  },
+  "acts": 50,
+  "usd": 0.0527,
+  "ms": 31406,
+  "model": "gemini-3.8-flash"
+ }
+}

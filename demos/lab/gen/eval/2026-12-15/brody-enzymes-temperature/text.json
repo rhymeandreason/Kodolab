@@ -1,0 +1,172 @@
+{
+ "title": "Enzyme Activity and Temperature",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "Does hotter always mean <em>faster</em>?",
+  "body": "Compare how temperature influences catalase enzyme activity across chilled, room temperature, and boiled conditions. Observe oxygen gas froth formation to discover how heat denaturation affects biological catalysts."
+ },
+ "phases": {
+  "prep": {
+   "title": "Temperature Pre-treatment",
+   "desc": "Prepare cold substrate and heat-denatured enzyme"
+  },
+  "catalysis": {
+   "title": "Catalase Reactions",
+   "desc": "Add enzyme to hydrogen peroxide under each condition"
+  },
+  "measure": {
+   "title": "Quantification",
+   "desc": "Measure and record oxygen foam column heights"
+  }
+ },
+ "steps": {
+  "chillTube": {
+   "title": "Chill hydrogen peroxide",
+   "short": "chill",
+   "action": "place tube in ice bath",
+   "hint": "Click the <b>first test tube</b> to chill it in the ice bath.",
+   "detail": "Place tube 1 into the 0 °C ice bath for 5 minutes so the substrate equilibrates to freezing temperatures.",
+   "captions": {
+    "moveCold": "Transfer the first test tube into the ice water bath",
+    "waitCold": "Allow the hydrogen peroxide solution to chill to near 0 °C"
+   }
+  },
+  "boilYeast": {
+   "title": "Boil yeast suspension",
+   "short": "boil",
+   "action": "add yeast to boiling water",
+   "hint": "Click the <b>scoop</b> to add yeast into the boiling water.",
+   "detail": "Add 1.0 g of yeast to boiling water on the hot plate to expose catalase to extreme heat.",
+   "captions": {
+    "scoopToBoil": "Scoop 1.0 g of active dry yeast into the beaker of boiling water",
+    "boilLapse": "Boil the yeast for 5 minutes to denature cellular enzymes"
+   }
+  },
+  "testCold": {
+   "title": "Chilled reaction",
+   "short": "cold",
+   "action": "add yeast to chilled peroxide",
+   "hint": "Click the <b>scoop</b> to add yeast to the chilled tube.",
+   "detail": "Add 0.5 g of yeast to the cold peroxide and observe oxygen froth production over 3 minutes.",
+   "captions": {
+    "scoopCold": "Add 0.5 g of yeast to the chilled hydrogen peroxide tube",
+    "reactCold": "Monitor the cold reaction; low kinetic energy slows enzyme-substrate collisions"
+   }
+  },
+  "testWarm": {
+   "title": "Room temperature reaction",
+   "short": "warm",
+   "action": "add yeast to room temperature tube",
+   "hint": "Click the <b>scoop</b> to add yeast to the room temperature tube.",
+   "detail": "Add 0.5 g of yeast to tube 2 at room temperature (~22 °C) and allow the catalase reaction to proceed.",
+   "captions": {
+    "scoopWarm": "Add 0.5 g of yeast to the room temperature test tube",
+    "reactWarm": "Vigorous oxygen bubbling creates a towering foam column"
+   }
+  },
+  "testBoiled": {
+   "title": "Boiled enzyme test",
+   "short": "boiled",
+   "action": "add boiled yeast to peroxide",
+   "hint": "Click the <b>beaker</b> to pour boiled yeast into tube 3.",
+   "detail": "Pour 5 mL of the boiled yeast suspension into tube 3 containing hydrogen peroxide.",
+   "captions": {
+    "pourBoiled": "Pour 5 mL of boiled yeast suspension into the third peroxide tube",
+    "reactBoiled": "Observe the mixture; note the absence of oxygen bubbles"
+   }
+  },
+  "measureResults": {
+   "title": "Measure foam height",
+   "short": "measure",
+   "action": "measure foam columns",
+   "hint": "Click the <b>ruler</b> to measure the foam height in each tube.",
+   "detail": "Align the ruler against each tube to measure and log the oxygen foam column produced.",
+   "captions": {
+    "alignCold": "Measure the foam column of the chilled tube",
+    "recordCold": "Record chilled foam height",
+    "alignWarm": "Measure the foam column of the room temperature tube",
+    "recordWarm": "Record room temperature foam height",
+    "alignBoiled": "Measure the foam column of the boiled tube",
+    "recordBoiled": "Record boiled enzyme foam height"
+   }
+  }
+ },
+ "objects": {
+  "tubeCold": {
+   "name": "Test Tube 1 (Cold)",
+   "short": "Tube 1",
+   "desc": "5 mL hydrogen peroxide 3%, chilled on ice"
+  },
+  "tubeWarm": {
+   "name": "Test Tube 2 (Room Temp)",
+   "short": "Tube 2",
+   "desc": "5 mL hydrogen peroxide 3% at room temperature"
+  },
+  "tubeBoiled": {
+   "name": "Test Tube 3 (Boiled)",
+   "short": "Tube 3",
+   "desc": "5 mL hydrogen peroxide 3% for boiled yeast test"
+  },
+  "yeastJar": {
+   "name": "Active Dry Yeast Jar",
+   "short": "Yeast",
+   "desc": "Powdered active dry yeast containing catalase"
+  },
+  "scoop": {
+   "name": "Measuring Scoop",
+   "short": "Scoop",
+   "desc": "Stainless steel scoop for transferring powders"
+  },
+  "beakerBoil": {
+   "name": "Boiling Water Beaker",
+   "short": "Beaker",
+   "desc": "Water on a digital hot plate for boiling enzyme"
+  },
+  "icebath": {
+   "name": "Ice Bath",
+   "short": "Ice Bath",
+   "desc": "Container of ice water holding near 0 °C"
+  },
+  "hotplate": {
+   "name": "Digital Hot Plate",
+   "short": "Hot Plate",
+   "desc": "Heat source heating the water bath"
+  },
+  "ruler": {
+   "name": "30 cm Ruler",
+   "short": "Ruler",
+   "desc": "Metric ruler for measuring foam column height"
+  },
+  "timer": {
+   "name": "Lab Timer",
+   "short": "Timer",
+   "desc": "Digital benchtop timer"
+  },
+  "rack": {
+   "name": "Test Tube Rack",
+   "short": "Rack",
+   "desc": "Rack holding the reaction tubes"
+  }
+ },
+ "why": [
+  {
+   "lab": "Enzyme molecules and substrate particles require sufficient thermal kinetic energy to encounter each other, but thermal stability has strict structural limits."
+  },
+  {
+   "lab": "While room temperature allows active catalytic turnover, boiling breaks noncovalent bonds stabilizing catalase's tertiary structure, permanently destroying the active site."
+  },
+  {
+   "lab": "Comparing foam volumes quantitatively proves that reaction velocity drops at low temperatures due to sluggish collisions and drops to zero at high temperatures due to irreversible denaturation."
+  }
+ ],
+ "table": {
+  "title": "Effect of Temperature on Catalase Activity",
+  "tempCondition": "Temperature (°C)",
+  "foam": "Foam Column (cm)"
+ },
+ "complete": {
+  "hint": "<b>Investigation complete.</b> Review the recorded foam heights across all three temperature treatments.",
+  "caption": "Hotter is only faster up to an optimum; excessive heat permanently denatures enzymes.",
+  "toast": "Temperature experiment complete!"
+ }
+}

@@ -1,0 +1,162 @@
+{
+ "title": "Catalase Activity in Yeast",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "How does enzyme concentration affect <em>catalase</em> activity?",
+  "body": "Catalase accelerates the breakdown of toxic hydrogen peroxide into water and oxygen gas. In this lab, you will add varying amounts of yeast to hydrogen peroxide across three tubes to examine how enzyme concentration influences oxygen foam production."
+ },
+ "phases": {
+  "setup": {
+   "title": "Setting Up Reactions",
+   "desc": "Fill three tubes with peroxide and add increasing amounts of yeast."
+  },
+  "measure": {
+   "title": "Reaction & Measurement",
+   "desc": "Allow the reactions to proceed and measure the foam height in each tube."
+  }
+ },
+ "steps": {
+  "add_peroxide": {
+   "title": "Add hydrogen peroxide",
+   "short": "Peroxide",
+   "action": "pour hydrogen peroxide",
+   "hint": "Click the <b>peroxide bottle</b> to fill all three tubes.",
+   "detail": "Pour 10 mL of 3% hydrogen peroxide into Tube 1, Tube 2, and Tube 3.",
+   "captions": {
+    "pour_h2o2_1": "Pour 10 mL of 3% hydrogen peroxide into each test tube."
+   }
+  },
+  "add_yeast_tube1": {
+   "title": "Add small scoop to Tube 1",
+   "short": "Tube 1",
+   "action": "transfer small scoop of yeast",
+   "hint": "Click the <b>scoop</b> to add a small amount of yeast to Tube 1.",
+   "detail": "Scoop 0.2 g of dry yeast into the first tube.",
+   "captions": {
+    "scoop_yeast_1": "Add a small scoop (0.2 g) of yeast to Tube 1."
+   }
+  },
+  "add_yeast_tube2": {
+   "title": "Add medium scoop to Tube 2",
+   "short": "Tube 2",
+   "action": "transfer medium scoop of yeast",
+   "hint": "Click the <b>scoop</b> to add a medium amount of yeast to Tube 2.",
+   "detail": "Scoop 0.5 g of dry yeast into the second tube.",
+   "captions": {
+    "scoop_yeast_2": "Add a medium scoop (0.5 g) of yeast to Tube 2."
+   }
+  },
+  "add_yeast_tube3": {
+   "title": "Add large scoop to Tube 3",
+   "short": "Tube 3",
+   "action": "transfer large scoop of yeast",
+   "hint": "Click the <b>scoop</b> to add a large amount of yeast to Tube 3.",
+   "detail": "Scoop 1.0 g of dry yeast into the third tube.",
+   "captions": {
+    "scoop_yeast_3": "Add a large scoop (1.0 g) of yeast to Tube 3."
+   }
+  },
+  "observe_reaction": {
+   "title": "Observe catalytic bubbling",
+   "short": "React",
+   "action": "wait for reactions to complete",
+   "hint": "Click the <b>timer</b> to let the enzyme reactions run.",
+   "detail": "Allow yeast catalase across all three tubes to decompose peroxide into water and oxygen gas.",
+   "captions": {
+    "reaction_wait": "Observe oxygen foam rise across the tubes as catalase decomposes hydrogen peroxide."
+   }
+  },
+  "measure_foam_1": {
+   "title": "Measure foam in Tube 1",
+   "short": "Measure 1",
+   "action": "measure foam height in Tube 1",
+   "hint": "Click the <b>ruler</b> to measure the foam in Tube 1.",
+   "detail": "Align the ruler to the foam column in Tube 1 and record its height.",
+   "captions": {
+    "align_ruler_1": "Measure the height of oxygen foam in Tube 1 from the liquid's surface."
+   }
+  },
+  "measure_foam_2": {
+   "title": "Measure foam in Tube 2",
+   "short": "Measure 2",
+   "action": "measure foam height in Tube 2",
+   "hint": "Click the <b>ruler</b> to measure the foam in Tube 2.",
+   "detail": "Align the ruler to the foam column in Tube 2 and record its height.",
+   "captions": {
+    "align_ruler_2": "Measure the height of oxygen foam in Tube 2."
+   }
+  },
+  "measure_foam_3": {
+   "title": "Measure foam in Tube 3",
+   "short": "Measure 3",
+   "action": "measure foam height in Tube 3",
+   "hint": "Click the <b>ruler</b> to measure the foam in Tube 3.",
+   "detail": "Align the ruler to the foam column in Tube 3 and record its height.",
+   "captions": {
+    "align_ruler_3": "Measure the height of oxygen foam in Tube 3."
+   }
+  }
+ },
+ "objects": {
+  "h2o2_bottle": {
+   "name": "Hydrogen Peroxide (3%)",
+   "short": "H2O2",
+   "desc": "Substrate solution that releases oxygen gas when degraded by catalase."
+  },
+  "yeast_jar": {
+   "name": "Yeast Jar",
+   "short": "Yeast",
+   "desc": "Active dry yeast containing intracellular catalase enzyme."
+  },
+  "scoop": {
+   "name": "Lab Scoop",
+   "short": "Scoop",
+   "desc": "Stainless scoop used to measure dry yeast."
+  },
+  "tube1": {
+   "name": "Reaction Tube 1 (Low Yeast)",
+   "short": "Tube 1",
+   "desc": "Test tube with 0.2 g yeast."
+  },
+  "tube2": {
+   "name": "Reaction Tube 2 (Medium Yeast)",
+   "short": "Tube 2",
+   "desc": "Test tube with 0.5 g yeast."
+  },
+  "tube3": {
+   "name": "Reaction Tube 3 (High Yeast)",
+   "short": "Tube 3",
+   "desc": "Test tube with 1.0 g yeast."
+  },
+  "ruler": {
+   "name": "Metric Ruler",
+   "short": "Ruler",
+   "desc": "Clear plastic ruler used to measure the height of foam produced."
+  },
+  "rack": {
+   "name": "Test Tube Rack",
+   "short": "Rack",
+   "desc": "Holds the three test tubes upright."
+  }
+ },
+ "why": [
+  {
+   "lab": "Varying the amount of dry yeast changes the initial concentration of active catalase enzyme available to bind substrate."
+  },
+  {
+   "lab": "Higher enzyme concentrations provide more active sites, speeding up substrate cleavage and generating a taller column of oxygen foam within the same timeframe."
+  }
+ ],
+ "complete": {
+  "hint": "<b>Done.</b> You have measured foam heights across all three enzyme concentrations.",
+  "caption": "Catalase experiment complete.",
+  "toast": "Experiment finished"
+ },
+ "table": {
+  "title": "Foam Height by Enzyme Amount",
+  "tube1": "Tube 1 (0.2 g)",
+  "tube2": "Tube 2 (0.5 g)",
+  "tube3": "Tube 3 (1.0 g)",
+  "foam": "Foam Height"
+ }
+}

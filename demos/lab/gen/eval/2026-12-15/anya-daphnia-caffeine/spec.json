@@ -1,0 +1,533 @@
+{
+ "theme": "rose",
+ "substances": [
+  {
+   "id": "pond-water",
+   "name": "pond water",
+   "phase": "liquid",
+   "color": "#d9ecd0",
+   "density": 1,
+   "tint": 0.2
+  },
+  {
+   "id": "caffeine-01",
+   "name": "0.1% caffeine solution",
+   "phase": "liquid",
+   "color": "#fbfbf8",
+   "density": 1,
+   "tint": 0.1
+  },
+  {
+   "id": "caffeine-05",
+   "name": "0.5% caffeine solution",
+   "phase": "liquid",
+   "color": "#fbfbf8",
+   "density": 1,
+   "tint": 0.1
+  },
+  {
+   "id": "caffeine-10",
+   "name": "1.0% caffeine solution",
+   "phase": "liquid",
+   "color": "#fbfbf8",
+   "density": 1,
+   "tint": 0.1
+  }
+ ],
+ "substitutes": [
+  {
+   "asked": "depression slide",
+   "used": "dish60",
+   "why": "depressionslide has no liquid capability to hold solutions"
+  },
+  {
+   "asked": "dropper bottle",
+   "used": "beaker50 and transfer pipette",
+   "why": "dropperbottle cannot hold custom declared contents in contents map"
+  }
+ ],
+ "props": [
+  {
+   "id": "daphnia_dish",
+   "prop": "dish60",
+   "at": [
+    -2,
+    0,
+    10
+   ]
+  },
+  {
+   "id": "beaker_pond",
+   "prop": "beaker50",
+   "at": [
+    -28,
+    0,
+    -8
+   ],
+   "contents": {
+    "pond-water": 35
+   }
+  },
+  {
+   "id": "beaker_c01",
+   "prop": "beaker50",
+   "at": [
+    -14,
+    0,
+    -8
+   ],
+   "contents": {
+    "caffeine-01": 35
+   }
+  },
+  {
+   "id": "beaker_c05",
+   "prop": "beaker50",
+   "at": [
+    0,
+    0,
+    -8
+   ],
+   "contents": {
+    "caffeine-05": 35
+   }
+  },
+  {
+   "id": "beaker_c10",
+   "prop": "beaker50",
+   "at": [
+    14,
+    0,
+    -8
+   ],
+   "contents": {
+    "caffeine-10": 35
+   }
+  },
+  {
+   "id": "pipette_pond",
+   "prop": "transferpipette",
+   "at": [
+    -28,
+    0,
+    8
+   ]
+  },
+  {
+   "id": "pipette_c01",
+   "prop": "transferpipette",
+   "at": [
+    -14,
+    0,
+    8
+   ]
+  },
+  {
+   "id": "pipette_c05",
+   "prop": "transferpipette",
+   "at": [
+    0,
+    0,
+    8
+   ]
+  },
+  {
+   "id": "pipette_c10",
+   "prop": "transferpipette",
+   "at": [
+    14,
+    0,
+    8
+   ]
+  },
+  {
+   "id": "waste",
+   "prop": "beaker",
+   "at": [
+    28,
+    0,
+    -8
+   ],
+   "contents": {}
+  },
+  {
+   "id": "towel_pad",
+   "prop": "towel",
+   "at": [
+    25,
+    0,
+    10
+   ]
+  },
+  {
+   "id": "microscope",
+   "prop": "microscope",
+   "at": [
+    -12,
+    0,
+    -22
+   ]
+  },
+  {
+   "id": "timer",
+   "prop": "timer",
+   "at": [
+    28,
+    0,
+    -20
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "id": "mount_pond",
+   "acts": [
+    {
+     "id": "trans_pond",
+     "verb": "drops",
+     "args": {
+      "obj": "pipette_pond",
+      "from": "beaker_pond",
+      "into": "daphnia_dish",
+      "n": 4
+     }
+    }
+   ]
+  },
+  {
+   "id": "view_baseline",
+   "acts": [
+    {
+     "id": "move_scope_base",
+     "verb": "move",
+     "args": {
+      "obj": "daphnia_dish",
+      "to": "microscope.stage"
+     }
+    }
+   ]
+  },
+  {
+   "id": "count_baseline",
+   "acts": [
+    {
+     "id": "wait_base_count",
+     "verb": "lapse",
+     "args": {
+      "secs": 15
+     }
+    }
+   ]
+  },
+  {
+   "id": "return_dish_base",
+   "acts": [
+    {
+     "id": "bench_dish_base",
+     "verb": "move",
+     "args": {
+      "obj": "daphnia_dish",
+      "to": [
+       -2,
+       0,
+       10
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "wick_pond",
+   "acts": [
+    {
+     "id": "wick_pond_waste",
+     "verb": "transfer",
+     "args": {
+      "from": "daphnia_dish",
+      "into": "waste",
+      "mL": 0.2
+     }
+    }
+   ]
+  },
+  {
+   "id": "add_caf01",
+   "acts": [
+    {
+     "id": "trans_c01",
+     "verb": "drops",
+     "args": {
+      "obj": "pipette_c01",
+      "from": "beaker_c01",
+      "into": "daphnia_dish",
+      "n": 4
+     }
+    }
+   ]
+  },
+  {
+   "id": "acclimate_caf01",
+   "acts": [
+    {
+     "id": "wait_accl_01",
+     "verb": "lapse",
+     "args": {
+      "secs": 120
+     }
+    }
+   ]
+  },
+  {
+   "id": "view_caf01",
+   "acts": [
+    {
+     "id": "move_scope_01",
+     "verb": "move",
+     "args": {
+      "obj": "daphnia_dish",
+      "to": "microscope.stage"
+     }
+    }
+   ]
+  },
+  {
+   "id": "count_caf01",
+   "acts": [
+    {
+     "id": "wait_c01_count",
+     "verb": "lapse",
+     "args": {
+      "secs": 15
+     }
+    }
+   ]
+  },
+  {
+   "id": "return_dish_01",
+   "acts": [
+    {
+     "id": "bench_dish_01",
+     "verb": "move",
+     "args": {
+      "obj": "daphnia_dish",
+      "to": [
+       -2,
+       0,
+       10
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "wick_caf01",
+   "acts": [
+    {
+     "id": "wick_c01_waste",
+     "verb": "transfer",
+     "args": {
+      "from": "daphnia_dish",
+      "into": "waste",
+      "mL": 0.2
+     }
+    }
+   ]
+  },
+  {
+   "id": "add_caf05",
+   "acts": [
+    {
+     "id": "trans_c05",
+     "verb": "drops",
+     "args": {
+      "obj": "pipette_c05",
+      "from": "beaker_c05",
+      "into": "daphnia_dish",
+      "n": 4
+     }
+    }
+   ]
+  },
+  {
+   "id": "acclimate_caf05",
+   "acts": [
+    {
+     "id": "wait_accl_05",
+     "verb": "lapse",
+     "args": {
+      "secs": 120
+     }
+    }
+   ]
+  },
+  {
+   "id": "view_caf05",
+   "acts": [
+    {
+     "id": "move_scope_05",
+     "verb": "move",
+     "args": {
+      "obj": "daphnia_dish",
+      "to": "microscope.stage"
+     }
+    }
+   ]
+  },
+  {
+   "id": "count_caf05",
+   "acts": [
+    {
+     "id": "wait_c05_count",
+     "verb": "lapse",
+     "args": {
+      "secs": 15
+     }
+    }
+   ]
+  },
+  {
+   "id": "return_dish_05",
+   "acts": [
+    {
+     "id": "bench_dish_05",
+     "verb": "move",
+     "args": {
+      "obj": "daphnia_dish",
+      "to": [
+       -2,
+       0,
+       10
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "wick_caf05",
+   "acts": [
+    {
+     "id": "wick_c05_waste",
+     "verb": "transfer",
+     "args": {
+      "from": "daphnia_dish",
+      "into": "waste",
+      "mL": 0.2
+     }
+    }
+   ]
+  },
+  {
+   "id": "add_caf10",
+   "acts": [
+    {
+     "id": "trans_c10",
+     "verb": "drops",
+     "args": {
+      "obj": "pipette_c10",
+      "from": "beaker_c10",
+      "into": "daphnia_dish",
+      "n": 4
+     }
+    }
+   ]
+  },
+  {
+   "id": "acclimate_caf10",
+   "acts": [
+    {
+     "id": "wait_accl_10",
+     "verb": "lapse",
+     "args": {
+      "secs": 120
+     }
+    }
+   ]
+  },
+  {
+   "id": "view_caf10",
+   "acts": [
+    {
+     "id": "move_scope_10",
+     "verb": "move",
+     "args": {
+      "obj": "daphnia_dish",
+      "to": "microscope.stage"
+     }
+    }
+   ]
+  },
+  {
+   "id": "count_caf10",
+   "acts": [
+    {
+     "id": "wait_c10_count",
+     "verb": "lapse",
+     "args": {
+      "secs": 15
+     }
+    }
+   ]
+  },
+  {
+   "id": "return_dish_10",
+   "acts": [
+    {
+     "id": "bench_dish_10",
+     "verb": "move",
+     "args": {
+      "obj": "daphnia_dish",
+      "to": [
+       -2,
+       0,
+       10
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "baseline",
+   "steps": [
+    "mount_pond",
+    "view_baseline",
+    "count_baseline",
+    "return_dish_base",
+    "wick_pond"
+   ]
+  },
+  {
+   "key": "dose_01",
+   "steps": [
+    "add_caf01",
+    "acclimate_caf01",
+    "view_caf01",
+    "count_caf01",
+    "return_dish_01",
+    "wick_caf01"
+   ]
+  },
+  {
+   "key": "dose_05",
+   "steps": [
+    "add_caf05",
+    "acclimate_caf05",
+    "view_caf05",
+    "count_caf05",
+    "return_dish_05",
+    "wick_caf05"
+   ]
+  },
+  {
+   "key": "dose_10",
+   "steps": [
+    "add_caf10",
+    "acclimate_caf10",
+    "view_caf10",
+    "count_caf10",
+    "return_dish_10"
+   ]
+  }
+ ]
+}

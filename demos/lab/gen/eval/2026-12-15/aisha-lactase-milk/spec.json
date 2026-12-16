@@ -1,0 +1,261 @@
+{
+ "theme": "blue",
+ "props": [
+  {
+   "id": "pitcherMilk",
+   "prop": "beaker1000",
+   "at": [
+    -28,
+    0,
+    -10
+   ],
+   "contents": {
+    "milk": 500
+   }
+  },
+  {
+   "id": "tubeCtrl",
+   "prop": "tube25",
+   "at": [
+    -10,
+    0,
+    0
+   ],
+   "contents": {}
+  },
+  {
+   "id": "tubeExp",
+   "prop": "tube25",
+   "at": [
+    6,
+    0,
+    0
+   ],
+   "contents": {}
+  },
+  {
+   "id": "rack",
+   "prop": "rack",
+   "at": [
+    -2,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "dropLactase",
+   "prop": "dropperbottle125",
+   "at": [
+    22,
+    0,
+    -8
+   ]
+  },
+  {
+   "id": "glassRod",
+   "prop": "rod",
+   "at": [
+    28,
+    0,
+    5
+   ]
+  },
+  {
+   "id": "timer",
+   "prop": "timer",
+   "at": [
+    -25,
+    0,
+    10
+   ]
+  },
+  {
+   "id": "stripVial",
+   "prop": "phstrips",
+   "at": [
+    16,
+    0,
+    10
+   ]
+  },
+  {
+   "id": "strip0",
+   "prop": "phstrip",
+   "at": [
+    8,
+    0,
+    15
+   ]
+  },
+  {
+   "id": "strip30",
+   "prop": "phstrip",
+   "at": [
+    20,
+    0,
+    15
+   ]
+  }
+ ],
+ "substances": [
+  {
+   "id": "lactose_milk",
+   "name": "milk with lactose",
+   "phase": "liquid",
+   "color": "#f8f8f4",
+   "density": 1.03,
+   "has": [
+    "reducing-sugar"
+   ],
+   "tint": 0.8
+  },
+  {
+   "id": "digested_milk",
+   "name": "glucose and galactose milk",
+   "phase": "liquid",
+   "color": "#f4f4ec",
+   "density": 1.03,
+   "has": [
+    "reducing-sugar"
+   ],
+   "tint": 0.8
+  }
+ ],
+ "rules": [
+  {
+   "id": "lactase_digestion",
+   "when": [
+    "milk",
+    "lactase-drops"
+   ],
+   "secs": 1800,
+   "makes": "digested_milk",
+   "shows": [
+    "colour"
+   ]
+  }
+ ],
+ "substitutes": [
+  {
+   "asked": "2 clear cups",
+   "used": "large test tubes in a rack",
+   "why": "tubes support label marking and exact measurement"
+  },
+  {
+   "asked": "glucose test strips",
+   "used": "test indicator strips with color chart",
+   "why": "closest bench paper test tool"
+  }
+ ],
+ "steps": [
+  {
+   "id": "pourMilkCtrl",
+   "acts": [
+    {
+     "id": "pourCtrl",
+     "verb": "pour",
+     "args": {
+      "obj": "pitcherMilk",
+      "into": "tubeCtrl",
+      "mL": 30
+     }
+    }
+   ]
+  },
+  {
+   "id": "pourMilkExp",
+   "acts": [
+    {
+     "id": "pourExp",
+     "verb": "pour",
+     "args": {
+      "obj": "pitcherMilk",
+      "into": "tubeExp",
+      "mL": 30
+     }
+    }
+   ]
+  },
+  {
+   "id": "testBaseline",
+   "acts": [
+    {
+     "id": "dipBase",
+     "verb": "dip",
+     "args": {
+      "obj": "strip0",
+      "at": "tubeExp.floor"
+     }
+    }
+   ]
+  },
+  {
+   "id": "addEnzyme",
+   "acts": [
+    {
+     "id": "dropEnz",
+     "verb": "drops",
+     "args": {
+      "obj": "dropLactase",
+      "into": "tubeExp",
+      "n": 5,
+      "substance": "lactase-drops"
+     }
+    },
+    {
+     "id": "mixEnz",
+     "verb": "stir",
+     "args": {
+      "obj": "glassRod",
+      "at": "tubeExp.floor",
+      "turns": 3
+     }
+    }
+   ]
+  },
+  {
+   "id": "waitForDigestion",
+   "acts": [
+    {
+     "id": "wait30",
+     "verb": "lapse",
+     "args": {
+      "obj": "tubeExp",
+      "secs": 1800
+     }
+    }
+   ]
+  },
+  {
+   "id": "testFinal",
+   "acts": [
+    {
+     "id": "dipFinal",
+     "verb": "dip",
+     "args": {
+      "obj": "strip30",
+      "at": "tubeExp.floor"
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "setup",
+   "steps": [
+    "pourMilkCtrl",
+    "pourMilkExp",
+    "testBaseline"
+   ]
+  },
+  {
+   "key": "reaction",
+   "steps": [
+    "addEnzyme",
+    "waitForDigestion",
+    "testFinal"
+   ]
+  }
+ ]
+}

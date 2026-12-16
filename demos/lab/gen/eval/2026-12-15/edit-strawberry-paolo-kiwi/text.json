@@ -1,0 +1,211 @@
+{
+ "title": "Kiwi DNA Extraction",
+ "icon": "ph-dna",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "Pull <em>DNA</em> out of a kiwi",
+  "body": "Like strawberries, ripe kiwi fruit is soft, rich in DNA, and ideal for extraction. You will break open the plant cells, dissolve the membranes with buffer, and precipitate the long DNA strands using ice-cold alcohol."
+ },
+ "phases": {
+  "prep": {
+   "title": "Prepare the kiwi",
+   "desc": "Place the kiwi slice into the bag"
+  },
+  "mash": {
+   "title": "Mash",
+   "desc": "Squish thoroughly in the bag"
+  },
+  "buffer": {
+   "title": "Extraction buffer",
+   "desc": "Detergent and salt dissolve membranes"
+  },
+  "filter": {
+   "title": "Filter",
+   "desc": "Strain out seeds and fiber"
+  },
+  "alcohol": {
+   "title": "Cold alcohol",
+   "desc": "Float alcohol on the filtrate"
+  },
+  "spool": {
+   "title": "Spool the DNA",
+   "desc": "Wind it onto a skewer"
+  }
+ },
+ "steps": {
+  "bagFruit": {
+   "title": "Bag the kiwi slice",
+   "short": "Bag",
+   "action": "place the kiwi piece into the bag",
+   "hint": "Click the <b>kiwi slice</b> to place it in the bag",
+   "detail": "Transfer the peeled kiwi slice into the zip-top bag and seal it tightly, pressing out excess air.",
+   "captions": {
+    "bagIt": "Place the kiwi slice into the zip-top bag",
+    "seal": "Seal the bag tightly"
+   }
+  },
+  "mash": {
+   "title": "Mash the kiwi",
+   "short": "Mash",
+   "action": "squish the bag",
+   "hint": "Click the <b>bag</b> to squish the kiwi",
+   "hintMore": "Click the <b>bag</b> to keep squishing · <b>{n}/{total}</b>",
+   "detail": "Squish the kiwi piece thoroughly through the bag for about two minutes. Kiwi fruit is soft and mashes easily, but thorough mashing is needed to break open tough plant cell walls without crushing the seeds.",
+   "captions": {
+    "squishFruit": "Thoroughly mash the kiwi flesh to break open the cell walls"
+   }
+  },
+  "pour": {
+   "title": "Add extraction buffer",
+   "short": "Buffer",
+   "action": "pour in extraction buffer",
+   "hint": "Click the <b>buffer beaker</b> to pour it into the bag",
+   "detail": "Add about 15 mL of extraction buffer (detergent, salt, and water) to lyse the membranes.",
+   "captions": {
+    "pourBuffer": "Pour 15 mL of extraction buffer into the bag"
+   }
+  },
+  "mix": {
+   "title": "Mix gently",
+   "short": "Mix",
+   "action": "mix the buffer into the fruit",
+   "hint": "Click the <b>bag</b> to mix it gently",
+   "detail": "Gently massage the bag for 1 minute to distribute the detergent and salt without frothing.",
+   "captions": {
+    "mixing": "Mix gently to release DNA without shearing the long strands"
+   }
+  },
+  "filter": {
+   "title": "Filter the pulp",
+   "short": "Filter",
+   "action": "pour the mixture into the filter",
+   "hint": "Click the <b>bag</b> to pour it through the filter",
+   "detail": "Pour the mixture into the coffee filter to separate solid pulp and black seeds from the soluble DNA solution.",
+   "captions": {
+    "pourBag": "Pour the kiwi mixture into the filter",
+    "drip": "Filtrate containing dissolved DNA drips into the test tube"
+   }
+  },
+  "funnel": {
+   "title": "Remove the funnel",
+   "short": "Funnel",
+   "action": "discard the funnel and pulp",
+   "hint": "Click the <b>funnel</b> to set it in the waste bin",
+   "detail": "Remove the funnel containing the trapped pulp and seeds, leaving the green filtrate in the tube.",
+   "captions": {
+    "lift": "Lift the funnel with used pulp and set it aside"
+   }
+  },
+  "alcohol": {
+   "title": "Add ice-cold alcohol",
+   "short": "Alcohol",
+   "action": "pour cold alcohol down the side",
+   "hint": "Click the <b>alcohol bottle</b> to layer it on top",
+   "detail": "Slowly pour 15 mL of ice-cold isopropyl alcohol down the inside wall of the tube to form a clear layer over the filtrate.",
+   "captions": {
+    "pourAlcohol": "Carefully layer cold isopropanol over the filtrate",
+    "wait": "Wait as white DNA precipitates at the liquid interface"
+   }
+  },
+  "spool": {
+   "title": "Spool the DNA",
+   "short": "Spool",
+   "action": "twirl the skewer",
+   "hint": "Click the <b>skewer</b> to wind up the DNA",
+   "detail": "Insert a wooden skewer to the interface between the alcohol and filtrate, slowly twirl it, and spool the white DNA strands.",
+   "captions": {
+    "lower": "Lower the skewer to the interface",
+    "twirl": "Twirl the skewer slowly to wind up the precipitated DNA",
+    "liftOut": "Lift the spooled DNA out of the tube"
+   }
+  }
+ },
+ "objects": {
+  "fruit": {
+   "name": "Kiwi slice",
+   "short": "Kiwi",
+   "desc": "Peeled kiwi fruit, rich in DNA and natural proteases."
+  },
+  "bag": {
+   "name": "Zip-top bag",
+   "short": "Bag",
+   "desc": "Holds the fruit during mechanical mashing."
+  },
+  "beaker": {
+   "name": "Extraction buffer",
+   "short": "Buffer",
+   "desc": "Contains detergent to dissolve lipids and salt to shield DNA charges."
+  },
+  "funnel": {
+   "name": "Funnel + coffee filter",
+   "short": "Funnel",
+   "desc": "Retains insoluble seeds and cell walls while allowing DNA through."
+  },
+  "bottle": {
+   "name": "Isopropyl alcohol",
+   "short": "Alcohol",
+   "desc": "Ice-cold isopropanol; decreases solubility to precipitate DNA."
+  },
+  "skewer": {
+   "name": "Wooden skewer",
+   "short": "Skewer",
+   "desc": "Twirled at the interface to collect long DNA fibers."
+  },
+  "soap": {
+   "name": "Dish soap",
+   "desc": "Surfactant that disrupts phospholipid membranes."
+  },
+  "salt": {
+   "name": "Salt (NaCl)",
+   "desc": "Provides Na⁺ ions to neutralise negatively charged phosphate backbones."
+  },
+  "tube": {
+   "name": "Test tube",
+   "desc": "Holds the filtrate and layered alcohol during precipitation."
+  },
+  "cup": {
+   "name": "Waste bin",
+   "desc": "Receptacle for used filter and fruit pulp."
+  },
+  "ice": {
+   "name": "Ice bath",
+   "desc": "Maintains the alcohol at near-freezing temperatures."
+  },
+  "bowl": {
+   "name": "Kiwi fruit bowl",
+   "desc": "Bowl holding prepared fresh fruit slices."
+  }
+ },
+ "why": [
+  {
+   "lab": "Kiwi is an exceptional source for DNA extraction: it is soft, easy to mash, and hexaploid or octoploid depending on the cultivar, giving abundant DNA per cell."
+  },
+  {
+   "lab": "Mechanical mashing breaks apart the kiwi tissue and shears rigid plant cell walls, while avoiding breaking small seeds."
+  },
+  {
+   "lab": "Detergent in the buffer disrupts lipid bilayers of the cell and nuclear membranes. Salt provides sodium ions that shield negatively charged phosphate groups."
+  },
+  {
+   "lab": "Filtration separates coarse cellular debris, pectins, and seeds from the soluble fraction containing nucleic acids."
+  },
+  {
+   "lab": "DNA is insoluble in cold isopropyl alcohol. Adding alcohol lowers the dielectric constant of the solvent, causing DNA polymers to aggregate and precipitate at the interface."
+  },
+  {
+   "lab": "Twirling the skewer mechanically winds the aggregated macromolecular strands into a visible spool."
+  }
+ ],
+ "complete": {
+  "hint": "<b>Done.</b> You successfully extracted and spooled DNA from kiwi fruit.",
+  "caption": "Kiwi DNA spooled on the wooden skewer.",
+  "toast": "DNA spooled successfully!"
+ },
+ "props": {
+  "beaker": {
+   "label": "Buffer",
+   "sub": "water · soap · salt"
+  },
+  "waste": "WASTE"
+ }
+}

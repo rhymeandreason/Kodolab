@@ -1,0 +1,135 @@
+{
+ "title": "Pond Water Microorganisms",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "What lives in a drop of <em>pond</em> water?",
+  "body": "Sample organic sediment from pond water to prepare a wet mount depression slide. Observe living unicellular protists under compound magnification and identify cellular structures."
+ },
+ "phases": {
+  "prep": {
+   "title": "Slide Preparation",
+   "desc": "Prepare a depression wet mount of benthic pond water."
+  },
+  "microscopy": {
+   "title": "Microscopic Examination",
+   "desc": "Mount the specimen and focus under scanning objectives."
+  },
+  "analysis": {
+   "title": "Identification and Recording",
+   "desc": "Compare observed specimens with reference slides and record motility."
+  }
+ },
+ "steps": {
+  "sample_water": {
+   "title": "Collect Pond Sample",
+   "short": "Sample",
+   "action": "sample pond sediment",
+   "hint": "Click the <b>pipette</b> to take a sample from the bottom sediment and transfer it to the depression slide.",
+   "detail": "Lower the transfer pipette to the bottom of the pond water jar to collect benthic detritus where protozoans congregate, then deliver a drop onto the depression slide.",
+   "captions": {
+    "dip_pipette": "Draw a drop from near the bottom sediment of the pond water jar.",
+    "drop_water": "Carefully dispense a drop into the depression of the well slide."
+   }
+  },
+  "apply_coverslip": {
+   "title": "Mount Coverslip",
+   "short": "Cover",
+   "action": "place coverslip",
+   "hint": "Click the <b>forceps</b> to place the coverslip over the depression slide.",
+   "detail": "Use forceps to set the glass coverslip over the specimen well at an angle to avoid trapping air bubbles.",
+   "captions": {
+    "pick_coverslip": "Grasp the coverslip carefully with forceps.",
+    "place_coverslip": "Lower the coverslip gently over the well to enclose the water drop without air bubbles."
+   }
+  },
+  "mount_slide": {
+   "title": "Mount on Stage",
+   "short": "Mount",
+   "action": "mount slide on stage",
+   "hint": "Click the <b>depression slide</b> to place it onto the microscope stage.",
+   "detail": "Transfer the prepared depression wet mount onto the mechanical stage of the compound microscope.",
+   "captions": {
+    "move_to_stage": "Place the depression slide securely onto the microscope stage under the clips."
+   }
+  },
+  "observe_low": {
+   "title": "Scan Specimen",
+   "short": "Scan",
+   "action": "observe through microscope",
+   "hint": "Click the <b>microscope</b> to examine organisms in the field of view.",
+   "detail": "Focus using the coarse adjustment on low power (40x), then increase magnification up to 400x to observe moving protists.",
+   "captions": {
+    "read_scope_low": "Scan the sample to locate motile microorganisms such as paramecia and amoebae."
+   }
+  },
+  "record_observations": {
+   "title": "Identify and Record",
+   "short": "Record",
+   "action": "record findings in notebook",
+   "hint": "Click the <b>slide box</b> to reference prepared slides and record observations.",
+   "detail": "Compare observed cellular movement and morphology against reference slides of paramecia and amoebae, then sketch findings in the notebook.",
+   "captions": {
+    "examine_ref": "Open the reference slide box to compare morphology with known specimens.",
+    "sketch_findings": "Sketch the observed protists and record their distinctive methods of motility."
+   }
+  }
+ },
+ "objects": {
+  "pond_jar": {
+   "name": "Pond Water Jar",
+   "short": "Pond Water",
+   "desc": "Glass jar filled with pond water and bottom sediment."
+  },
+  "pipette": {
+   "name": "Transfer Pipette",
+   "short": "Pipette",
+   "desc": "Polyethylene transfer pipette for sampling pond water drops."
+  },
+  "dep_slide": {
+   "name": "Depression Slide",
+   "short": "Slide",
+   "desc": "Glass slide with a concave depression well for living aquatic specimens."
+  },
+  "coverslip": {
+   "name": "Coverslip",
+   "short": "Coverslip",
+   "desc": "Thin square glass slip to cover the depression well."
+  },
+  "forceps": {
+   "name": "Forceps",
+   "short": "Forceps",
+   "desc": "Precision stainless steel forceps for handling delicate coverslips."
+  },
+  "scope": {
+   "name": "Compound Microscope",
+   "short": "Microscope",
+   "desc": "Binocular light microscope with scanning and high-power objectives."
+  },
+  "slide_box": {
+   "name": "Slide Box",
+   "short": "Reference Slides",
+   "desc": "Prepared reference slides containing labeled paramecium and amoeba specimens."
+  },
+  "notebook": {
+   "name": "Lab Notebook",
+   "short": "Notebook",
+   "desc": "Lab notebook for sketching organism structures and noting locomotion."
+  }
+ },
+ "why": [
+  {
+   "lab": "Depression slides provide depth so motile microscopic organisms are not crushed by the coverslip while remaining within focal range."
+  },
+  {
+   "lab": "Compound illumination allows light to transmit through transparent protist bodies, revealing nuclei, vacuoles, and cilia."
+  },
+  {
+   "lab": "Paramecia move rapidly via coordinated ciliary beating, whereas amoebae extend pseudopodia through actin-driven cytoplasmic streaming."
+  }
+ ],
+ "complete": {
+  "hint": "<b>Done.</b> You have successfully observed and documented living protists from pond water.",
+  "caption": "Living protists identified: ciliates and amoeboid cells documented under 400x magnification.",
+  "toast": "Microscopy complete!"
+ }
+}

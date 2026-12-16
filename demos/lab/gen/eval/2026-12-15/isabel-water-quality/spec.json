@@ -1,0 +1,322 @@
+{
+ "theme": "teal",
+ "substances": [
+  {
+   "id": "water-tap",
+   "name": "tap water",
+   "phase": "liquid",
+   "color": "#eaf4f4",
+   "density": 1,
+   "pH": 7.4,
+   "tint": 0.05
+  },
+  {
+   "id": "water-bottled",
+   "name": "bottled water",
+   "phase": "liquid",
+   "color": "#f0f8ff",
+   "density": 1,
+   "pH": 7,
+   "tint": 0.05
+  },
+  {
+   "id": "water-pond",
+   "name": "pond water",
+   "phase": "liquid",
+   "color": "#c2d6b2",
+   "density": 1.01,
+   "pH": 8.1,
+   "tint": 0.3
+  },
+  {
+   "id": "water-rain",
+   "name": "rain water",
+   "phase": "liquid",
+   "color": "#e6f0fa",
+   "density": 1,
+   "pH": 6.2,
+   "tint": 0.05
+  }
+ ],
+ "substitutes": [
+  {
+   "asked": "Dissolved oxygen test kit, nitrate test strips, hardness strips",
+   "used": "Broad-range pH test strips",
+   "why": "The lab inventory models universal pH strips with color chart"
+  }
+ ],
+ "props": [
+  {
+   "id": "beaker_tap",
+   "prop": "beaker",
+   "at": [
+    -24,
+    0,
+    -10
+   ],
+   "contents": {
+    "water-tap": 150
+   }
+  },
+  {
+   "id": "beaker_bottled",
+   "prop": "beaker",
+   "at": [
+    -8,
+    0,
+    -10
+   ],
+   "contents": {
+    "water-bottled": 150
+   }
+  },
+  {
+   "id": "beaker_pond",
+   "prop": "beaker",
+   "at": [
+    8,
+    0,
+    -10
+   ],
+   "contents": {
+    "water-pond": 150
+   }
+  },
+  {
+   "id": "beaker_rain",
+   "prop": "beaker",
+   "at": [
+    24,
+    0,
+    -10
+   ],
+   "contents": {
+    "water-rain": 150
+   }
+  },
+  {
+   "id": "cup_tap",
+   "prop": "cup",
+   "at": [
+    -24,
+    0,
+    8
+   ]
+  },
+  {
+   "id": "cup_bottled",
+   "prop": "cup",
+   "at": [
+    -8,
+    0,
+    8
+   ]
+  },
+  {
+   "id": "cup_pond",
+   "prop": "cup",
+   "at": [
+    8,
+    0,
+    8
+   ]
+  },
+  {
+   "id": "cup_rain",
+   "prop": "cup",
+   "at": [
+    24,
+    0,
+    8
+   ]
+  },
+  {
+   "id": "strips_vial",
+   "prop": "phstrips",
+   "at": [
+    34,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "strip_tap",
+   "prop": "phstrip",
+   "at": [
+    -24,
+    0,
+    18
+   ]
+  },
+  {
+   "id": "strip_bottled",
+   "prop": "phstrip",
+   "at": [
+    -8,
+    0,
+    18
+   ]
+  },
+  {
+   "id": "strip_pond",
+   "prop": "phstrip",
+   "at": [
+    8,
+    0,
+    18
+   ]
+  },
+  {
+   "id": "strip_rain",
+   "prop": "phstrip",
+   "at": [
+    24,
+    0,
+    18
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "id": "pour_tap",
+   "acts": [
+    {
+     "id": "pour1",
+     "verb": "pour",
+     "args": {
+      "obj": "beaker_tap",
+      "into": "cup_tap",
+      "mL": 100
+     }
+    }
+   ]
+  },
+  {
+   "id": "pour_bottled",
+   "acts": [
+    {
+     "id": "pour2",
+     "verb": "pour",
+     "args": {
+      "obj": "beaker_bottled",
+      "into": "cup_bottled",
+      "mL": 100
+     }
+    }
+   ]
+  },
+  {
+   "id": "pour_pond",
+   "acts": [
+    {
+     "id": "pour3",
+     "verb": "pour",
+     "args": {
+      "obj": "beaker_pond",
+      "into": "cup_pond",
+      "mL": 100
+     }
+    }
+   ]
+  },
+  {
+   "id": "pour_rain",
+   "acts": [
+    {
+     "id": "pour4",
+     "verb": "pour",
+     "args": {
+      "obj": "beaker_rain",
+      "into": "cup_rain",
+      "mL": 100
+     }
+    }
+   ]
+  },
+  {
+   "id": "test_tap",
+   "acts": [
+    {
+     "id": "dip1",
+     "verb": "dip",
+     "args": {
+      "obj": "strip_tap",
+      "at": "cup_tap.floor"
+     }
+    }
+   ]
+  },
+  {
+   "id": "test_bottled",
+   "acts": [
+    {
+     "id": "dip2",
+     "verb": "dip",
+     "args": {
+      "obj": "strip_bottled",
+      "at": "cup_bottled.floor"
+     }
+    }
+   ]
+  },
+  {
+   "id": "test_pond",
+   "acts": [
+    {
+     "id": "dip3",
+     "verb": "dip",
+     "args": {
+      "obj": "strip_pond",
+      "at": "cup_pond.floor"
+     }
+    }
+   ]
+  },
+  {
+   "id": "test_rain",
+   "acts": [
+    {
+     "id": "dip4",
+     "verb": "dip",
+     "args": {
+      "obj": "strip_rain",
+      "at": "cup_rain.floor"
+     }
+    }
+   ]
+  },
+  {
+   "id": "wait_strips",
+   "acts": [
+    {
+     "id": "lapse1",
+     "verb": "lapse",
+     "args": {
+      "secs": 60
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "dispense",
+   "steps": [
+    "pour_tap",
+    "pour_bottled",
+    "pour_pond",
+    "pour_rain"
+   ]
+  },
+  {
+   "key": "measure",
+   "steps": [
+    "test_tap",
+    "test_bottled",
+    "test_pond",
+    "test_rain",
+    "wait_strips"
+   ]
+  }
+ ]
+}

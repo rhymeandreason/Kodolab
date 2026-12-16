@@ -1,0 +1,196 @@
+{
+ "request": "Potato Core Lab\nMaterials\n\n* 1 big potato\n* Apple corer (or a knife, with a parent's help)\n* Ruler\n* Paper towels\n* Scale\n* 4 labeled cups\n* Distilled water\n* Salt\n\nSteps\n\n1. Make 4 cups with 100 mL of water each. Add 0 g, 2.5 g, 5 g, and 10 g of salt, one amount per cup. Stir.\n2. Peel the potato and cut cores that are all the same size (about 4 cm).\n3. Dab each core dry, weigh it, and write it down.\n4. Put 1 or 2 cores in each cup, totally under the water.\n5. Wait 30 to 60 minutes.\n6. Dab them dry and weigh them again.\n7. Do the math: (final − starting) ÷ starting × 100\n8. Graph salt on the bottom and percent change on the side.",
+ "from": null,
+ "model": "gemini-3.8-flash",
+ "ms": 62000,
+ "usage": {
+  "input": 862,
+  "output": 11299,
+  "cached": 49338,
+  "written": 24669,
+  "usd": 0.07755435
+ },
+ "retried": true,
+ "first": [
+  {
+   "level": "error",
+   "where": "steps[0] (labelCups).acts[0] (markA).args.obj",
+   "msg": "'marker' is not a declared prop id"
+  },
+  {
+   "level": "error",
+   "where": "steps[0] (labelCups).acts[0] (markA).args.on",
+   "msg": "'cupA' (cup) cannot be the prop written on: it has no 'labels' (props with it include tube, tube10, tube25, microtube)"
+  },
+  {
+   "level": "error",
+   "where": "steps[0] (labelCups).acts[1] (markB).args.obj",
+   "msg": "'marker' is not a declared prop id"
+  },
+  {
+   "level": "error",
+   "where": "steps[0] (labelCups).acts[1] (markB).args.on",
+   "msg": "'cupB' (cup) cannot be the prop written on: it has no 'labels' (props with it include tube, tube10, tube25, microtube)"
+  },
+  {
+   "level": "error",
+   "where": "steps[0] (labelCups).acts[2] (markC).args.obj",
+   "msg": "'marker' is not a declared prop id"
+  },
+  {
+   "level": "error",
+   "where": "steps[0] (labelCups).acts[2] (markC).args.on",
+   "msg": "'cupC' (cup) cannot be the prop written on: it has no 'labels' (props with it include tube, tube10, tube25, microtube)"
+  },
+  {
+   "level": "error",
+   "where": "steps[0] (labelCups).acts[3] (markD).args.obj",
+   "msg": "'marker' is not a declared prop id"
+  },
+  {
+   "level": "error",
+   "where": "steps[0] (labelCups).acts[3] (markD).args.on",
+   "msg": "'cupD' (cup) cannot be the prop written on: it has no 'labels' (props with it include tube, tube10, tube25, microtube)"
+  },
+  {
+   "level": "warn",
+   "where": "steps[2] (addSalt).acts[2] (weighD).args.g",
+   "msg": "10 g of salt is 9 trips of 'scoop' (1.2 g a heaped scoop): use a bigger scoop (scoop15, 15 mL)"
+  },
+  {
+   "level": "error",
+   "where": "steps (addSalt)",
+   "msg": "nothing to click: name its first act's prop 'scoop' in text.objects"
+  },
+  {
+   "level": "error",
+   "where": "text.objects.marker",
+   "msg": "no prop 'marker': objects are keyed by prop id"
+  }
+ ],
+ "problems": [
+  {
+   "level": "warn",
+   "where": "steps[0] (prepSolutions).acts[0] (scoopB)",
+   "msg": "scoops 2.5 g straight into 'cupB' with a balance on the bench: weigh it (verb weigh), so the balance shows the grams"
+  },
+  {
+   "level": "warn",
+   "where": "steps[0] (prepSolutions).acts[1] (scoopC)",
+   "msg": "scoops 5 g straight into 'cupC' with a balance on the bench: weigh it (verb weigh), so the balance shows the grams"
+  },
+  {
+   "level": "warn",
+   "where": "steps[0] (prepSolutions).acts[2] (scoopD)",
+   "msg": "scoops 10 g straight into 'cupD' with a balance on the bench: weigh it (verb weigh), so the balance shows the grams"
+  },
+  {
+   "level": "warn",
+   "where": "props (cupA)",
+   "msg": "'cupA' is called \"Cup A (0 g salt)\" but holds water: no rule will run on it. Use the substance it is, declare it in spec.substances, or name it as water"
+  },
+  {
+   "level": "warn",
+   "where": "props (cupB)",
+   "msg": "'cupB' is called \"Cup B (2.5 g salt)\" but holds water: no rule will run on it. Use the substance it is, declare it in spec.substances, or name it as water"
+  },
+  {
+   "level": "warn",
+   "where": "props (cupC)",
+   "msg": "'cupC' is called \"Cup C (5.0 g salt)\" but holds water: no rule will run on it. Use the substance it is, declare it in spec.substances, or name it as water"
+  },
+  {
+   "level": "warn",
+   "where": "props (cupD)",
+   "msg": "'cupD' is called \"Cup D (10.0 g salt)\" but holds water: no rule will run on it. Use the substance it is, declare it in spec.substances, or name it as water"
+  }
+ ],
+ "invented": {
+  "substances": [],
+  "recipes": [],
+  "rules": [],
+  "substitutes": [
+   {
+    "asked": "apple corer",
+    "used": "cork borer",
+    "why": "Standard laboratory coring tool."
+   }
+  ]
+ },
+ "score": {
+  "validates": true,
+  "errors": 0,
+  "retried": true,
+  "warnings": {
+   "scoops N g straight into <id> with a balance on the bench": 3,
+   "<id> is called \"…\" but holds water": 4
+  },
+  "runs": {
+   "replay": true,
+   "page": {
+    "ok": true,
+    "errors": [],
+    "step": 6
+   }
+  },
+  "rules": {
+   "fired": [
+    {
+     "rule": "dissolve",
+     "declared": false,
+     "in": [
+      "cupB",
+      "cupC",
+      "cupD"
+     ],
+     "k": 1
+    },
+    {
+     "rule": "osmosis",
+     "declared": false,
+     "in": [
+      "cupA",
+      "cupB",
+      "cupC",
+      "cupD"
+     ],
+     "k": 0.74
+    }
+   ],
+   "library": [
+    "dissolve",
+    "osmosis"
+   ],
+   "declared": [],
+   "idle": []
+  },
+  "inert": [],
+  "water": [],
+  "invented": {
+   "substances": [],
+   "recipes": [],
+   "rules": [],
+   "substitutes": [
+    {
+     "asked": "apple corer",
+     "used": "cork borer",
+     "why": "Standard laboratory coring tool."
+    }
+   ]
+  },
+  "verbs": {
+   "scoop": 3,
+   "stir": 3,
+   "bore": 4,
+   "cut": 4,
+   "move": 20,
+   "read": 8,
+   "record": 8,
+   "lapse": 1
+  },
+  "acts": 51,
+  "usd": 0.0776,
+  "ms": 62000,
+  "model": "gemini-3.8-flash"
+ }
+}

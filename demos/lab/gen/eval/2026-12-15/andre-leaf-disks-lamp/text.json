@@ -1,0 +1,130 @@
+{
+ "title": "Floating Leaf Disk Photosynthesis Assay",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "Does light distance change how fast leaf disks <em>float</em>?",
+  "body": "Measure how irradiance affects the rate of oxygen evolution in infiltrated spinach leaf disks. Observe how distance from the light source governs photosynthetic rate."
+ },
+ "phases": {
+  "setup": {
+   "title": "Bench Setup & Preparation",
+   "desc": "Set distances and fill the reaction cups with bicarbonate solution."
+  },
+  "experiment": {
+   "title": "Illumination & Float Assay",
+   "desc": "Illuminate the samples and track oxygen generation over time."
+  }
+ },
+ "steps": {
+  "measure_distance": {
+   "title": "Check Distance from Light",
+   "short": "Measure",
+   "action": "align ruler along the lamp axis",
+   "hint": "Click the <b>ruler</b> to verify the positions of the cups relative to the lamp.",
+   "detail": "Align the 30 cm ruler to establish the distances from the lamp reflector: Cup 1 at 10 cm, Cup 2 at 20 cm, and Cup 3 at 40 cm.",
+   "captions": {
+    "alignRuler": "Align the ruler to confirm light treatment distances."
+   }
+  },
+  "pour_cup1": {
+   "title": "Fill Cup 1 (10 cm)",
+   "short": "Fill Cup 1",
+   "action": "pour bicarbonate buffer into Cup 1",
+   "hint": "Click the <b>beaker</b> to add 50 mL of bicarbonate solution to Cup 1.",
+   "detail": "Pour 50 mL of 0.2% sodium bicarbonate solution with surfactant into Cup 1.",
+   "captions": {
+    "pourCup1": "Pour 50 mL of bicarbonate buffer into Cup 1 (10 cm distance)."
+   }
+  },
+  "pour_cup2": {
+   "title": "Fill Cup 2 (20 cm)",
+   "short": "Fill Cup 2",
+   "action": "pour bicarbonate buffer into Cup 2",
+   "hint": "Click the <b>beaker</b> to add 50 mL of bicarbonate solution to Cup 2.",
+   "detail": "Pour 50 mL of bicarbonate buffer into Cup 2.",
+   "captions": {
+    "pourCup2": "Pour 50 mL of bicarbonate buffer into Cup 2 (20 cm distance)."
+   }
+  },
+  "pour_cup3": {
+   "title": "Fill Cup 3 (40 cm)",
+   "short": "Fill Cup 3",
+   "action": "pour bicarbonate buffer into Cup 3",
+   "hint": "Click the <b>beaker</b> to add 50 mL of bicarbonate solution to Cup 3.",
+   "detail": "Pour 50 mL of bicarbonate buffer into Cup 3.",
+   "captions": {
+    "pourCup3": "Pour 50 mL of bicarbonate buffer into Cup 3 (40 cm distance)."
+   }
+  },
+  "switch_light": {
+   "title": "Turn on Light Source",
+   "short": "Illuminate",
+   "action": "turn on the lamp",
+   "hint": "Click the <b>lamp</b> to switch on illumination.",
+   "detail": "Turn on the lamp to supply light energy for the light-dependent reactions of photosynthesis.",
+   "captions": {
+    "turnLampOn": "Switch on the lamp to initiate photosynthesis."
+   }
+  },
+  "incubate_and_time": {
+   "title": "Run Assay for 15 Minutes",
+   "short": "Time",
+   "action": "start 15-minute assay timer",
+   "hint": "Click the <b>timer</b> to run the 15-minute incubation.",
+   "detail": "Observe the assay over 15 minutes as photosystem II photolysis evolves O2 gas inside the spongy mesophyll spaces.",
+   "captions": {
+    "waitPhotosynthesis": "Incubate for 15 minutes as photolysis evolves oxygen and increases leaf disk buoyancy."
+   }
+  }
+ },
+ "objects": {
+  "lamp": {
+   "name": "Desk Lamp",
+   "short": "Lamp",
+   "desc": "Incandescent/LED light source providing photon flux for photosynthesis."
+  },
+  "ruler": {
+   "name": "Ruler",
+   "short": "Ruler",
+   "desc": "30 cm metric ruler used to gauge spacing from the light source."
+  },
+  "beaker_stock": {
+   "name": "Bicarbonate Buffer Beaker",
+   "short": "Buffer Beaker",
+   "desc": "Stock beaker containing 0.2% sodium bicarbonate solution with dilute dish soap."
+  },
+  "cup1": {
+   "name": "Cup 1 (10 cm)",
+   "short": "Cup 1",
+   "desc": "Clear cup placed 10 cm from the light source."
+  },
+  "cup2": {
+   "name": "Cup 2 (20 cm)",
+   "short": "Cup 2",
+   "desc": "Clear cup placed 20 cm from the light source."
+  },
+  "cup3": {
+   "name": "Cup 3 (40 cm)",
+   "short": "Cup 3",
+   "desc": "Clear cup placed 40 cm from the light source."
+  },
+  "timer": {
+   "name": "Digital Lab Timer",
+   "short": "Timer",
+   "desc": "Tracks elapsed incubation time during the photosynthesis assay."
+  }
+ },
+ "why": [
+  {
+   "lab": "Sodium bicarbonate supplies dissolved carbon dioxide (bicarbonate ions) as an inorganic carbon source, while dilute surfactant breaks surface tension to allow solution to enter stomata."
+  },
+  {
+   "lab": "Photons absorbed by chlorophyll drive photolysis of water in Photosystem II, releasing O2 gas into intercellular air spaces. Light intensity drops with the square of the distance (inverse-square law), causing disks closer to the lamp to produce oxygen faster and float sooner."
+  }
+ ],
+ "complete": {
+  "hint": "<b>Assay complete.</b> Leaf disks closest to the lamp evolved oxygen most rapidly.",
+  "caption": "The inverse-square law dictates light intensity: closer leaf disks float significantly faster.",
+  "toast": "Photosynthesis assay complete!"
+ }
+}

@@ -1,0 +1,258 @@
+{
+ "theme": "teal",
+ "props": [
+  {
+   "id": "card1",
+   "prop": "benchcard",
+   "at": [
+    -24,
+    0,
+    -12
+   ]
+  },
+  {
+   "id": "card2",
+   "prop": "benchcard",
+   "at": [
+    0,
+    0,
+    -12
+   ]
+  },
+  {
+   "id": "card3",
+   "prop": "benchcard",
+   "at": [
+    24,
+    0,
+    -12
+   ]
+  },
+  {
+   "id": "bag1",
+   "prop": "bag",
+   "at": [
+    -24,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "bag2",
+   "prop": "bag",
+   "at": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "bag3",
+   "prop": "bag",
+   "at": [
+    24,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "calendar",
+   "prop": "calendarDay",
+   "at": [
+    34,
+    0,
+    -18
+   ]
+  },
+  {
+   "id": "notebook",
+   "prop": "labnotebook",
+   "at": [
+    0,
+    0,
+    16
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "id": "sealBags",
+   "acts": [
+    {
+     "id": "close1",
+     "verb": "play",
+     "args": {
+      "obj": "bag1",
+      "clip": "seal"
+     }
+    },
+    {
+     "id": "close2",
+     "verb": "play",
+     "args": {
+      "obj": "bag2",
+      "clip": "seal"
+     }
+    },
+    {
+     "id": "close3",
+     "verb": "play",
+     "args": {
+      "obj": "bag3",
+      "clip": "seal"
+     }
+    }
+   ]
+  },
+  {
+   "id": "checkDay0",
+   "acts": [
+    {
+     "id": "test1",
+     "verb": "play",
+     "args": {
+      "obj": "bag1",
+      "clip": "squish",
+      "n": 1
+     }
+    },
+    {
+     "id": "test2",
+     "verb": "play",
+     "args": {
+      "obj": "bag2",
+      "clip": "squish",
+      "n": 1
+     }
+    },
+    {
+     "id": "test3",
+     "verb": "play",
+     "args": {
+      "obj": "bag3",
+      "clip": "squish",
+      "n": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "waitDays1to3",
+   "acts": [
+    {
+     "id": "pass3",
+     "verb": "lapse",
+     "args": {
+      "days": 3
+     }
+    }
+   ]
+  },
+  {
+   "id": "checkDay3",
+   "acts": [
+    {
+     "id": "testDay3_1",
+     "verb": "play",
+     "args": {
+      "obj": "bag1",
+      "clip": "squish",
+      "n": 1
+     }
+    },
+    {
+     "id": "testDay3_2",
+     "verb": "play",
+     "args": {
+      "obj": "bag2",
+      "clip": "squish",
+      "n": 1
+     }
+    },
+    {
+     "id": "testDay3_3",
+     "verb": "play",
+     "args": {
+      "obj": "bag3",
+      "clip": "squish",
+      "n": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "waitDays4to7",
+   "acts": [
+    {
+     "id": "pass4",
+     "verb": "lapse",
+     "args": {
+      "days": 4
+     }
+    }
+   ]
+  },
+  {
+   "id": "checkDay7",
+   "acts": [
+    {
+     "id": "testDay7_1",
+     "verb": "play",
+     "args": {
+      "obj": "bag1",
+      "clip": "squish",
+      "n": 1
+     }
+    },
+    {
+     "id": "testDay7_2",
+     "verb": "play",
+     "args": {
+      "obj": "bag2",
+      "clip": "squish",
+      "n": 1
+     }
+    },
+    {
+     "id": "testDay7_3",
+     "verb": "play",
+     "args": {
+      "obj": "bag3",
+      "clip": "squish",
+      "n": 1
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "setup",
+   "steps": [
+    "sealBags",
+    "checkDay0"
+   ]
+  },
+  {
+   "key": "incubation",
+   "steps": [
+    "waitDays1to3",
+    "checkDay3"
+   ]
+  },
+  {
+   "key": "finalCheck",
+   "steps": [
+    "waitDays4to7",
+    "checkDay7"
+   ]
+  }
+ ],
+ "substitutes": [
+  {
+   "asked": "avocados and bananas",
+   "used": "treatment bags with cards",
+   "why": "The catalog models ripening treatments and firmness in soft enclosed containers with cards for condition labelling."
+  }
+ ]
+}

@@ -1,0 +1,147 @@
+{
+ "title": "Serial Dilution and Viable Plate Count of Yeast",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "How many living yeast cells are in <em>culture</em>?",
+  "body": "Perform a tenfold serial dilution across six dilution tubes to systematically reduce bacterial and fungal cell densities. Plate the most diluted samples and incubate to yield countable single-cell colonies."
+ },
+ "phases": {
+  "setup": {
+   "title": "Label Dilution Tubes",
+   "desc": "Identify tenfold dilution tubes from 10^-1 to 10^-6."
+  },
+  "serial_dilution": {
+   "title": "Tenfold Serial Dilution",
+   "desc": "Transfer 1.0 mL sequentially into 9.0 mL sterile diluent."
+  },
+  "plating": {
+   "title": "Plating and Incubation",
+   "desc": "Spread 0.1 mL of chosen dilutions and incubate for colony counts."
+  }
+ },
+ "steps": {
+  "label_tubes": {
+   "title": "Label tubes 10^-1 through 10^-6",
+   "short": "Label",
+   "action": "label the dilution tubes",
+   "hint": "Click the <b>marker</b> to label the tubes.",
+   "detail": "Label the six test tubes containing 9 mL sterile saline as 10^-1 through 10^-6.",
+   "captions": {
+    "lbl1": "Label tube 1 as 10^-1"
+   }
+  },
+  "dilute_tube1": {
+   "title": "Dilute culture into 10^-1",
+   "short": "10^-1",
+   "action": "pipette 1 mL culture into tube 1",
+   "hint": "Click the <b>pipette</b> to transfer 1 mL from the culture into tube 1.",
+   "detail": "Transfer 1 mL of the stock culture into 9 mL of sterile saline, then mix thoroughly.",
+   "captions": {
+    "pip1": "Pipette 1.0 mL of culture into tube 10^-1"
+   }
+  },
+  "dilute_tube2": {
+   "title": "Dilute 10^-1 into 10^-2",
+   "short": "10^-2",
+   "action": "pipette 1 mL from tube 1 into tube 2",
+   "hint": "Click the <b>pipette</b> to transfer 1 mL from tube 1 into tube 2.",
+   "detail": "With a fresh tip, transfer 1 mL of tube 1 into 9 mL of saline in tube 2 and mix.",
+   "captions": {
+    "pip2": "Transfer 1.0 mL from tube 10^-1 to 10^-2"
+   }
+  },
+  "dilute_tube3": {
+   "title": "Dilute 10^-2 into 10^-3",
+   "short": "10^-3",
+   "action": "pipette 1 mL from tube 2 into tube 3",
+   "hint": "Click the <b>pipette</b> to transfer 1 mL from tube 2 into tube 3.",
+   "detail": "Transfer 1 mL from tube 2 into 9 mL of saline in tube 3 and mix.",
+   "captions": {
+    "pip3": "Transfer 1.0 mL from tube 10^-2 to 10^-3"
+   }
+  },
+  "dilute_tube4": {
+   "title": "Dilute 10^-3 into 10^-4",
+   "short": "10^-4",
+   "action": "pipette 1 mL from tube 3 into tube 4",
+   "hint": "Click the <b>pipette</b> to transfer 1 mL from tube 3 into tube 4.",
+   "detail": "Transfer 1 mL from tube 3 into 9 mL of saline in tube 4 and mix.",
+   "captions": {
+    "pip4": "Transfer 1.0 mL from tube 10^-3 to 10^-4"
+   }
+  },
+  "dilute_tube5": {
+   "title": "Dilute 10^-4 into 10^-5",
+   "short": "10^-5",
+   "action": "pipette 1 mL from tube 4 into tube 5",
+   "hint": "Click the <b>pipette</b> to transfer 1 mL from tube 4 into tube 5.",
+   "detail": "Transfer 1 mL from tube 4 into 9 mL of saline in tube 5 and mix.",
+   "captions": {
+    "pip5": "Transfer 1.0 mL from tube 10^-4 to 10^-5"
+   }
+  },
+  "dilute_tube6": {
+   "title": "Dilute 10^-5 into 10^-6",
+   "short": "10^-6",
+   "action": "pipette 1 mL from tube 5 into tube 6",
+   "hint": "Click the <b>pipette</b> to transfer 1 mL from tube 5 into tube 6.",
+   "detail": "Transfer 1 mL from tube 5 into 9 mL of saline in tube 6 and mix.",
+   "captions": {
+    "pip6": "Transfer 1.0 mL from tube 10^-5 to 10^-6"
+   }
+  },
+  "plate_samples": {
+   "title": "Inoculate and spread plates",
+   "short": "Plate",
+   "action": "plate 0.1 mL onto dishes",
+   "hint": "Click the <b>pipette</b> to dispense 0.1 mL from tubes 4, 5, and 6 and spread each.",
+   "detail": "Aspirate 0.1 mL from tubes 10^-4, 10^-5, and 10^-6 onto corresponding plates and spread with the sterile spreader.",
+   "captions": {
+    "pip_p4": "Dispense 0.1 mL from tube 10^-4 onto plate 1"
+   }
+  },
+  "incubate_plates": {
+   "title": "Incubate plates for 2 days",
+   "short": "Incubate",
+   "action": "run the incubator",
+   "hint": "Click the <b>incubator</b> to incubate plates at 30°C for 2 days.",
+   "detail": "Incubate the plates at 30°C for 2 days until distinct colony-forming units emerge.",
+   "captions": {
+    "run_inc": "Incubate plates at 30°C for 2 days"
+   }
+  }
+ },
+ "objects": {
+  "marker": {
+   "name": "Permanent Marker",
+   "short": "Marker",
+   "desc": "Used to label dilution tubes."
+  },
+  "pipette": {
+   "name": "Micropipette",
+   "short": "Pipette",
+   "desc": "P1000 micropipette for measuring liquid aliquots."
+  },
+  "incubator": {
+   "name": "Incubator",
+   "short": "Incubator",
+   "desc": "Holds plates at controlled temperature."
+  }
+ },
+ "why": [
+  {
+   "lab": "Accurate labelling ensures every tenfold step can be traced back to calculate the original titer."
+  },
+  {
+   "lab": "Each 1 mL into 9 mL step yields a 1:10 dilution, dropping viable cell concentration exponentially."
+  },
+  {
+   "lab": "Plates with 30-300 colonies provide statistically reliable counts while avoiding overcrowding."
+  }
+ ],
+ "complete": {
+  "hint": "<b>Done.</b> The plates are incubated and ready for CFU colony counting.",
+  "caption": "Incubation complete: count plates with 30-300 colonies.",
+  "toast": "Dilution series plated and incubated!"
+ }
+}

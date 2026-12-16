@@ -1,0 +1,173 @@
+{
+ "title": "Comparing Plant and Animal Cells",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "How do plant and animal cells <em>differ</em> under the microscope?",
+  "body": "Prepare stained wet mounts of human cheek epithelium and onion epidermal tissue. Observe structural differences including rigid cell walls and regular tiling in plant cells versus flexible, irregular animal cells."
+ },
+ "phases": {
+  "cheekPhase": {
+   "title": "Cheek Cell Wet Mount",
+   "desc": "Prepare and stain human cheek epithelial cells."
+  },
+  "onionPhase": {
+   "title": "Onion Epidermis Wet Mount",
+   "desc": "Peel and stain a thin layer of onion tissue."
+  },
+  "microscopyPhase": {
+   "title": "Microscopic Examination",
+   "desc": "Examine both specimens under high magnification."
+  }
+ },
+ "steps": {
+  "prepCheekStain": {
+   "title": "Add Methylene Blue",
+   "short": "Stain",
+   "action": "dispense methylene blue",
+   "hint": "Click the <b>blue dropper bottle</b> to add stain to the watch glass.",
+   "detail": "Dispense 2 drops of methylene blue into the watch glass to prepare the staining bath.",
+   "captions": {
+    "addBlue": "Add 2 drops of methylene blue stain to the watch glass."
+   }
+  },
+  "scrapeCheek": {
+   "title": "Sample Cheek Cells",
+   "short": "Cheek",
+   "action": "mix cheek swab into stain",
+   "hint": "Click the <b>toothpick</b> to stir your cheek scrape into the dye.",
+   "detail": "Swirl the toothpick carrying cheek epithelial cells into the drop of methylene blue to disperse them.",
+   "captions": {
+    "dipCheek": "Swirl the cell sample into the methylene blue stain."
+   }
+  },
+  "mountCheek": {
+   "title": "Apply Coverslip to Cheek Slide",
+   "short": "Cover",
+   "action": "place coverslip on slide 1",
+   "hint": "Click the <b>coverslip</b> to place it onto slide 1.",
+   "detail": "Carefully place the coverslip over the prepared slide to prevent air bubbles.",
+   "captions": {
+    "placeCoverslip1": "Lower the coverslip gently over the prepared slide."
+   }
+  },
+  "prepOnionStain": {
+   "title": "Add Lugol's Iodine",
+   "short": "Iodine",
+   "action": "dispense Lugol's iodine",
+   "hint": "Click the <b>iodine bottle</b> to dispense iodine into the second watch glass.",
+   "detail": "Add 2 drops of Lugol's iodine into the second watch glass to prepare the plant tissue stain.",
+   "captions": {
+    "addIodine": "Add 2 drops of Lugol's iodine stain to the watch glass."
+   }
+  },
+  "peelOnion": {
+   "title": "Peel and Stain Onion Epidermis",
+   "short": "Peel",
+   "action": "peel onion skin with forceps",
+   "hint": "Click the <b>forceps</b> to peel a transparent layer from the onion.",
+   "detail": "Peel a thin epidermal layer from the concave scale of the onion and transfer it into the iodine stain.",
+   "captions": {
+    "pluckOnion": "Peel a single-cell-thick epidermal membrane from the onion scale.",
+    "dipOnionStain": "Submerge the translucent membrane into the iodine stain."
+   }
+  },
+  "mountOnion": {
+   "title": "Apply Coverslip to Onion Slide",
+   "short": "Cover",
+   "action": "place coverslip on slide 2",
+   "hint": "Click the <b>coverslip</b> to mount the onion specimen.",
+   "detail": "Lower the coverslip flat over the stained onion tissue on slide 2.",
+   "captions": {
+    "placeCoverslip2": "Mount the coverslip smoothly over the stained onion tissue."
+   }
+  },
+  "viewCheek": {
+   "title": "Examine Cheek Cells",
+   "short": "View",
+   "action": "mount cheek slide on microscope",
+   "hint": "Click <b>slide 1</b> to transfer it to the microscope stage.",
+   "detail": "Place the cheek cell slide onto the microscope stage. View at 100x then 400x to identify the nucleus, cytoplasm, and flexible cell membrane.",
+   "captions": {
+    "stageCheek": "Place the cheek cell slide on the stage and focus at 400x."
+   }
+  },
+  "viewOnion": {
+   "title": "Examine Onion Cells",
+   "short": "View",
+   "action": "mount onion slide on microscope",
+   "hint": "Click <b>slide 2</b> to transfer it to the microscope stage.",
+   "detail": "Place the onion skin slide onto the stage. Observe the rigid rectangular cellulose cell walls, nucleus, and organized layout.",
+   "captions": {
+    "stageOnion": "Place the onion slide on the stage and examine the cell walls at 400x."
+   }
+  }
+ },
+ "objects": {
+  "blueBottle": {
+   "name": "Methylene Blue Dropper",
+   "short": "blue dye",
+   "desc": "Dropper bottle of methylene blue stain for animal cells."
+  },
+  "iodineBottle": {
+   "name": "Lugol's Iodine Dropper",
+   "short": "iodine",
+   "desc": "Dropper bottle of Lugol's iodine solution for staining plant cell walls and nuclei."
+  },
+  "toothpick": {
+   "name": "Toothpick",
+   "short": "toothpick",
+   "desc": "Flat wooden toothpick with cheek scrapings."
+  },
+  "forceps": {
+   "name": "Forceps",
+   "short": "forceps",
+   "desc": "Fine stainless forceps for peeling onion epidermis."
+  },
+  "coverslip1": {
+   "name": "Coverslip 1",
+   "short": "coverslip",
+   "desc": "Square glass coverslip for cheek mount."
+  },
+  "coverslip2": {
+   "name": "Coverslip 2",
+   "short": "coverslip",
+   "desc": "Square glass coverslip for onion mount."
+  },
+  "slide1": {
+   "name": "Cheek Cell Slide",
+   "short": "slide 1",
+   "desc": "Glass microscope slide for cheek epithelial cells."
+  },
+  "slide2": {
+   "name": "Onion Cell Slide",
+   "short": "slide 2",
+   "desc": "Glass microscope slide for onion epidermal tissue."
+  },
+  "onion": {
+   "name": "Onion Bulb",
+   "short": "onion",
+   "desc": "Fresh onion bulb showing layered flesh."
+  },
+  "microscope": {
+   "name": "Compound Light Microscope",
+   "short": "microscope",
+   "desc": "Compound microscope with revolving nosepiece up to 400x."
+  }
+ },
+ "why": [
+  {
+   "lab": "Methylene blue binds negatively charged nucleic acids, highlighting the nucleus of animal cells whose outer boundary is a pliable plasma membrane."
+  },
+  {
+   "lab": "Lugol's iodine binds polysaccharides and proteins in onion tissue, making the nucleus and rigid cellulose cell wall distinctly visible under brightfield illumination."
+  },
+  {
+   "lab": "Plant cells maintain rigid geometric shapes and brick-like tiling due to structural cell walls and turgor pressure, whereas animal cells exhibit rounded, irregular profiles without a wall."
+  }
+ ],
+ "complete": {
+  "hint": "<b>Done.</b> You have mounted and observed both animal and plant cells.",
+  "caption": "Both specimens have been prepared, stained, and examined under the microscope.",
+  "toast": "Microscopy comparison complete!"
+ }
+}

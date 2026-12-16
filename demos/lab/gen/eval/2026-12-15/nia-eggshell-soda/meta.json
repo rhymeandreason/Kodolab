@@ -1,0 +1,177 @@
+{
+ "request": "Nia: Does soda dissolve eggshells (and teeth)?\n\n**Hypothesis:** If I soak eggs in coke, diet coke, orange juice, water and vinegar for 3 days, then the vinegar egg will lose the most mass and the coke egg will lose more than water, because acids dissolve the calcium in the shell.\n\n**Materials**\n\n* 5 raw eggs\n* Coke, diet coke, orange juice, water, white vinegar\n* 5 cups\n* Kitchen scale\n* Spoon\n\n**Procedure**\n\n1. Weigh each egg.\n2. Put each egg in its own cup and cover it with one of the liquids.\n3. Leave them for 3 days.\n4. Take them out with the spoon, rinse, dry and weigh them again.\n5. Describe what the shells look and feel like.\n\n**Variables**\n\n* Independent: type of liquid\n* Dependent: change in mass, shell look\n* Constants: egg size, amount of liquid, time\n* Control: water\n\n**Why I think this will happen:** Eggshells are calcium carbonate, like tooth enamel. Acid reacts with calcium carbonate and makes CO2 bubbles. Coke has phosphoric acid in it.",
+ "from": null,
+ "model": "gemini-3.8-flash",
+ "ms": 79057,
+ "usage": {
+  "input": 544,
+  "output": 14238,
+  "cached": 49338,
+  "written": 24669,
+  "usd": 0.0883371
+ },
+ "retried": true,
+ "first": [
+  {
+   "level": "warn",
+   "where": "substitutes[1].used",
+   "msg": "'forceps' is an id; write what a student reads (\"forceps\")"
+  },
+  {
+   "level": "error",
+   "where": "table.columns[0] (liquid).unit",
+   "msg": "a setup column of water reads mL, g, mg; give one as unit"
+  },
+  {
+   "level": "warn",
+   "where": "text.steps.weigh_initial_vin.hint",
+   "msg": "names <b>egg_vin</b>, a prop id: use its name in text.objects (\"egg (vinegar)\")"
+  },
+  {
+   "level": "warn",
+   "where": "text.steps.place_vin.hint",
+   "msg": "names <b>egg_vin</b>, a prop id: use its name in text.objects (\"egg (vinegar)\")"
+  },
+  {
+   "level": "warn",
+   "where": "text.steps.soak_eggs.hint",
+   "msg": "names <b>cal</b>, a prop id: use its name in text.objects (\"calendar\")"
+  },
+  {
+   "level": "warn",
+   "where": "text.steps.weigh_final_vin.hint",
+   "msg": "names <b>egg_vin</b>, a prop id: use its name in text.objects (\"egg (vinegar)\")"
+  }
+ ],
+ "problems": [
+  {
+   "level": "warn",
+   "where": "substitutes[1].used",
+   "msg": "'forceps' is an id; write what a student reads (\"forceps\")"
+  },
+  {
+   "level": "warn",
+   "where": "spec.steps",
+   "msg": "the lab waits, but no reaction rule runs anywhere on this bench: nothing changes while it waits. Check each rule's needs against the containers' contents"
+  },
+  {
+   "level": "warn",
+   "where": "text.why[2].lab",
+   "msg": "says 2H, but wait_days stands for 259200 s: give the lapse that secs, or say no number"
+  }
+ ],
+ "invented": {
+  "substances": [
+   "coke",
+   "diet-coke",
+   "orange-juice",
+   "vinegar"
+  ],
+  "recipes": [],
+  "rules": [],
+  "substitutes": [
+   {
+    "asked": "kitchen scale",
+    "used": "top-loading balance",
+    "why": "Digital benchtop balance reads mass directly."
+   },
+   {
+    "asked": "spoon",
+    "used": "forceps",
+    "why": "Forceps allow handling eggs safely in the lab simulation."
+   }
+  ]
+ },
+ "score": {
+  "validates": true,
+  "errors": 0,
+  "retried": true,
+  "warnings": {
+   "<id> is an id": 1,
+   "the lab waits, but no reaction rule runs anywhere on this bench": 1,
+   "says NH, but wait_days stands for N s": 1
+  },
+  "runs": {
+   "replay": true,
+   "page": {
+    "ok": true,
+    "errors": [],
+    "step": 16
+   }
+  },
+  "rules": {
+   "fired": [],
+   "library": [],
+   "declared": [],
+   "idle": []
+  },
+  "inert": [
+   {
+    "substance": "coke",
+    "declared": true,
+    "in": [
+     "bottle_coke",
+     "cup2"
+    ]
+   },
+   {
+    "substance": "diet-coke",
+    "declared": true,
+    "in": [
+     "bottle_diet",
+     "cup3"
+    ]
+   },
+   {
+    "substance": "orange-juice",
+    "declared": true,
+    "in": [
+     "bottle_oj",
+     "cup4"
+    ]
+   },
+   {
+    "substance": "vinegar",
+    "declared": true,
+    "in": [
+     "bottle_vinegar",
+     "cup5"
+    ]
+   }
+  ],
+  "water": [],
+  "invented": {
+   "substances": [
+    "coke",
+    "diet-coke",
+    "orange-juice",
+    "vinegar"
+   ],
+   "recipes": [],
+   "rules": [],
+   "substitutes": [
+    {
+     "asked": "kitchen scale",
+     "used": "top-loading balance",
+     "why": "Digital benchtop balance reads mass directly."
+    },
+    {
+     "asked": "spoon",
+     "used": "forceps",
+     "why": "Forceps allow handling eggs safely in the lab simulation."
+    }
+   ]
+  },
+  "verbs": {
+   "move": 20,
+   "read": 10,
+   "record": 10,
+   "pour": 5,
+   "lapse": 1
+  },
+  "acts": 46,
+  "usd": 0.0883,
+  "ms": 79057,
+  "model": "gemini-3.8-flash"
+ }
+}

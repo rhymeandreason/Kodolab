@@ -1,0 +1,125 @@
+{
+ "title": "Heart Rate Recovery After Exercise",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "How fast does heart rate <em>recover</em> after exercise?",
+  "body": "Cardiovascular response adjusts cardiac output to meet muscle oxygen demands during exertion. In this lab, you will monitor pulse rate before, immediately after, and throughout recovery from aerobic exercise."
+ },
+ "phases": {
+  "baseline": {
+   "title": "Resting Baseline",
+   "desc": "Establish resting baseline heart rate"
+  },
+  "exercise": {
+   "title": "Exercise Bout",
+   "desc": "Perform jumping jacks and capture peak heart rate"
+  },
+  "recovery": {
+   "title": "Recovery Period",
+   "desc": "Track cardiovascular recovery per minute"
+  }
+ },
+ "steps": {
+  "rest_wait": {
+   "title": "Rest Quietly",
+   "short": "rest",
+   "action": "wait at rest",
+   "hint": "Click the <b>timer</b> to rest quietly for 2 minutes.",
+   "detail": "Sit calmly in a chair without speaking for 2 minutes to establish a stable basal state.",
+   "captions": {
+    "rest_lapse": "Sit quietly for 2 minutes to stabilize your basal heart rate."
+   }
+  },
+  "measure_rest": {
+   "title": "Count Resting Pulse",
+   "short": "pulse",
+   "action": "count resting pulse",
+   "hint": "Click the <b>timer</b> to count your pulse for 15 seconds.",
+   "detail": "Locate the radial pulse at the wrist with two fingers and count beats over 15 seconds, then multiply by 4 to get bpm.",
+   "captions": {
+    "count_rest_pulse": "Locate your radial artery and count pulse beats for 15 seconds (multiply by 4 for resting bpm)."
+   }
+  },
+  "exercise_bout": {
+   "title": "Perform Exercise",
+   "short": "exercise",
+   "action": "perform jumping jacks",
+   "hint": "Click the <b>timer</b> to complete 1 minute of jumping jacks.",
+   "detail": "Exercise vigorously for 60 seconds at a steady, rhythmic pace.",
+   "captions": {
+    "exercise_lapse": "Perform jumping jacks continuously for 1 minute at a steady pace."
+   }
+  },
+  "measure_immediate": {
+   "title": "Immediate Post-Exercise Pulse",
+   "short": "peak",
+   "action": "count peak pulse",
+   "hint": "Click the <b>timer</b> to count your pulse immediately after exercise.",
+   "detail": "Immediately locate your pulse and count beats for 15 seconds to determine peak exercise heart rate.",
+   "captions": {
+    "count_immediate_pulse": "Immediately count pulse beats for 15 seconds to calculate peak exertion heart rate."
+   }
+  },
+  "recover_min1": {
+   "title": "1-Minute Recovery",
+   "short": "recover 1",
+   "action": "track 1 min recovery",
+   "hint": "Click the <b>timer</b> to track pulse at 1 minute post-exercise.",
+   "detail": "Rest seated for 45 seconds, then count pulse for 15 seconds to evaluate minute 1 of recovery.",
+   "captions": {
+    "wait_min1": "Remain seated as cardiovascular demand begins to decrease.",
+    "count_min1_pulse": "Count pulse beats for 15 seconds at the 1-minute recovery mark."
+   }
+  },
+  "recover_min2": {
+   "title": "2-Minute Recovery",
+   "short": "recover 2",
+   "action": "track 2 min recovery",
+   "hint": "Click the <b>timer</b> to track pulse at 2 minutes post-exercise.",
+   "detail": "Continue resting for 45 seconds, then count beats for 15 seconds to evaluate minute 2 of recovery.",
+   "captions": {
+    "wait_min2": "Sit quietly as parasympathetic tone reactivates.",
+    "count_min2_pulse": "Count pulse beats for 15 seconds at the 2-minute recovery mark."
+   }
+  },
+  "recover_min3": {
+   "title": "3-Minute Recovery",
+   "short": "recover 3",
+   "action": "track 3 min recovery",
+   "hint": "Click the <b>timer</b> to track pulse at 3 minutes post-exercise.",
+   "detail": "Rest for 45 seconds, then count beats for 15 seconds to see whether heart rate has returned to baseline.",
+   "captions": {
+    "wait_min3": "Continue resting quietly during minute 3.",
+    "count_min3_pulse": "Count pulse beats for 15 seconds to assess return to baseline resting rate."
+   }
+  }
+ },
+ "objects": {
+  "notebook": {
+   "name": "Lab Notebook",
+   "short": "notebook",
+   "desc": "Bound notebook for recording heart rate measurements over time."
+  },
+  "stopwatch": {
+   "name": "Stopwatch",
+   "short": "stopwatch",
+   "desc": "Handheld timer used to coordinate rest, exercise, and pulse counting intervals."
+  }
+ },
+ "why": [
+  {
+   "lab": "Resting heart rate reflects basal cardiac output required to maintain tissue homeostasis and gas exchange at rest."
+  },
+  {
+   "lab": "During vigorous exertion, contracting muscles demand increased ATP from cellular respiration; sympathetic stimulation raises heart rate to deliver oxygen and clear carbon dioxide."
+  },
+  {
+   "lab": "Post-exercise recovery rate is mediated by parasympathetic reactivation; individuals with higher aerobic fitness clear excess post-exercise oxygen debt (EPOC) faster and return to baseline quicker."
+  }
+ ],
+ "complete": {
+  "hint": "<b>Done.</b> You have recorded the full exercise and recovery cardiovascular profile.",
+  "caption": "Heart rate monitoring complete: recovery trajectory recorded across 3 minutes.",
+  "toast": "Recovery profile complete!"
+ }
+}

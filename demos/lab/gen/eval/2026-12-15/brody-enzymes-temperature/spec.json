@@ -1,0 +1,347 @@
+{
+ "theme": "rose",
+ "props": [
+  {
+   "id": "rack",
+   "prop": "rack",
+   "at": [
+    -2,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "tubeCold",
+   "prop": "tube",
+   "seat": "rack.hole0",
+   "contents": {
+    "peroxide": 5
+   }
+  },
+  {
+   "id": "tubeWarm",
+   "prop": "tube",
+   "seat": "rack.hole1",
+   "contents": {
+    "peroxide": 5
+   }
+  },
+  {
+   "id": "tubeBoiled",
+   "prop": "tube",
+   "seat": "rack.hole2",
+   "contents": {
+    "peroxide": 5
+   }
+  },
+  {
+   "id": "icebath",
+   "prop": "icebath",
+   "at": [
+    -24,
+    0,
+    10
+   ]
+  },
+  {
+   "id": "hotplate",
+   "prop": "hotplate",
+   "at": [
+    24,
+    0,
+    10
+   ],
+   "opts": {
+    "setpoint": 90,
+    "on": true
+   }
+  },
+  {
+   "id": "beakerBoil",
+   "prop": "beaker",
+   "seat": "hotplate.plate",
+   "contents": {
+    "water": 100
+   }
+  },
+  {
+   "id": "yeastJar",
+   "prop": "yeastjar",
+   "at": [
+    -14,
+    0,
+    -12
+   ],
+   "contents": {
+    "yeast": 50
+   }
+  },
+  {
+   "id": "scoop",
+   "prop": "scoop",
+   "at": [
+    -6,
+    0,
+    -14
+   ]
+  },
+  {
+   "id": "ruler",
+   "prop": "ruler",
+   "at": [
+    12,
+    0,
+    -14
+   ]
+  },
+  {
+   "id": "timer",
+   "prop": "timer",
+   "at": [
+    0,
+    0,
+    -14
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "id": "chillTube",
+   "acts": [
+    {
+     "id": "moveCold",
+     "verb": "move",
+     "args": {
+      "obj": "tubeCold",
+      "to": "icebath.floor"
+     }
+    },
+    {
+     "id": "waitCold",
+     "verb": "lapse",
+     "args": {
+      "obj": "tubeCold",
+      "secs": 300
+     }
+    }
+   ]
+  },
+  {
+   "id": "boilYeast",
+   "acts": [
+    {
+     "id": "scoopToBoil",
+     "verb": "scoop",
+     "args": {
+      "obj": "scoop",
+      "from": "yeastJar",
+      "into": "beakerBoil",
+      "g": 1
+     }
+    },
+    {
+     "id": "boilLapse",
+     "verb": "lapse",
+     "args": {
+      "obj": "beakerBoil",
+      "secs": 300
+     }
+    }
+   ]
+  },
+  {
+   "id": "testCold",
+   "acts": [
+    {
+     "id": "scoopCold",
+     "verb": "scoop",
+     "args": {
+      "obj": "scoop",
+      "from": "yeastJar",
+      "into": "tubeCold",
+      "g": 0.5
+     }
+    },
+    {
+     "id": "reactCold",
+     "verb": "lapse",
+     "args": {
+      "obj": "tubeCold",
+      "secs": 180
+     }
+    }
+   ]
+  },
+  {
+   "id": "testWarm",
+   "acts": [
+    {
+     "id": "scoopWarm",
+     "verb": "scoop",
+     "args": {
+      "obj": "scoop",
+      "from": "yeastJar",
+      "into": "tubeWarm",
+      "g": 0.5
+     }
+    },
+    {
+     "id": "reactWarm",
+     "verb": "lapse",
+     "args": {
+      "obj": "tubeWarm",
+      "secs": 180
+     }
+    }
+   ]
+  },
+  {
+   "id": "testBoiled",
+   "acts": [
+    {
+     "id": "pourBoiled",
+     "verb": "pour",
+     "args": {
+      "obj": "beakerBoil",
+      "into": "tubeBoiled",
+      "mL": 5
+     }
+    },
+    {
+     "id": "reactBoiled",
+     "verb": "lapse",
+     "args": {
+      "obj": "tubeBoiled",
+      "secs": 180
+     }
+    }
+   ]
+  },
+  {
+   "id": "measureResults",
+   "acts": [
+    {
+     "id": "alignCold",
+     "verb": "align",
+     "args": {
+      "obj": "ruler",
+      "to": "tubeCold",
+      "what": "foam"
+     }
+    },
+    {
+     "id": "readCold",
+     "verb": "read",
+     "args": {
+      "obj": "ruler"
+     }
+    },
+    {
+     "id": "recordCold",
+     "verb": "record",
+     "args": {
+      "obj": "tubeCold",
+      "column": "foam"
+     }
+    },
+    {
+     "id": "alignWarm",
+     "verb": "align",
+     "args": {
+      "obj": "ruler",
+      "to": "tubeWarm",
+      "what": "foam"
+     }
+    },
+    {
+     "id": "readWarm",
+     "verb": "read",
+     "args": {
+      "obj": "ruler"
+     }
+    },
+    {
+     "id": "recordWarm",
+     "verb": "record",
+     "args": {
+      "obj": "tubeWarm",
+      "column": "foam"
+     }
+    },
+    {
+     "id": "alignBoiled",
+     "verb": "align",
+     "args": {
+      "obj": "ruler",
+      "to": "tubeBoiled",
+      "what": "foam"
+     }
+    },
+    {
+     "id": "readBoiled",
+     "verb": "read",
+     "args": {
+      "obj": "ruler"
+     }
+    },
+    {
+     "id": "recordBoiled",
+     "verb": "record",
+     "args": {
+      "obj": "tubeBoiled",
+      "column": "foam"
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "prep",
+   "steps": [
+    "chillTube",
+    "boilYeast"
+   ]
+  },
+  {
+   "key": "catalysis",
+   "steps": [
+    "testCold",
+    "testWarm",
+    "testBoiled"
+   ]
+  },
+  {
+   "key": "measure",
+   "steps": [
+    "measureResults"
+   ]
+  }
+ ],
+ "table": {
+  "rows": [
+   "tubeCold",
+   "tubeWarm",
+   "tubeBoiled"
+  ],
+  "columns": [
+   {
+    "id": "tempCondition",
+    "label": "@table.tempCondition",
+    "unit": "°C",
+    "of": "temp",
+    "in": "row"
+   },
+   {
+    "id": "foam",
+    "label": "@table.foam",
+    "unit": "cm"
+   }
+  ]
+ },
+ "graph": {
+  "kind": "bar",
+  "x": "tempCondition",
+  "y": "foam"
+ }
+}

@@ -1,0 +1,194 @@
+{
+ "title": "Potato Osmosis and Sucrose Concentration",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "What is the solute concentration <em>inside</em> a plant cell?",
+  "body": "Plant cells gain mass in hypotonic solutions and lose mass in hypertonic environments. By identifying the external sucrose concentration where net mass change is zero, you determine the tissue's internal osmolarity."
+ },
+ "phases": {
+  "prepare": {
+   "title": "Sample Preparation",
+   "desc": "Bore, cut, blot, and weigh uniform potato cores."
+  },
+  "incubate": {
+   "title": "Osmotic Incubation",
+   "desc": "Submerge the cylinders in sucrose gradients and wait."
+  },
+  "measure": {
+   "title": "Final Weighing & Analysis",
+   "desc": "Blot excess solution, weigh cores, and compute percent mass change."
+  }
+ },
+ "steps": {
+  "boreCores": {
+   "title": "Bore potato cores",
+   "short": "Bore",
+   "action": "bore cylinders from the potato",
+   "hint": "Click the <b>cork borer</b> to bore cylindrical tissue samples from the potato.",
+   "detail": "Use a cork borer to cut smooth, uniform tissue cores from the russet potato.",
+   "captions": {
+    "bore0": "Bore the first tissue cylinder and place it on the cutting tile.",
+    "bore1": "Extract a second core from the potato.",
+    "bore2": "Extract a third potato core onto the cutting tile."
+   }
+  },
+  "trimCores": {
+   "title": "Trim cores to uniform length",
+   "short": "Trim",
+   "action": "trim cores with scalpel",
+   "hint": "Click the <b>ruler</b> to measure and trim each core to 3.0 cm with the scalpel.",
+   "detail": "Align the ruler against each cylinder and use the scalpel to trim all cores to exactly 3 cm, removing skin ends.",
+   "captions": {
+    "alignRuler": "Align the ruler against the potato cores on the cutting tile.",
+    "cut0": "Trim the first core to exactly 3.0 cm.",
+    "cut1": "Trim the second core to 3.0 cm.",
+    "cut2": "Trim the third core to 3.0 cm."
+   }
+  },
+  "weighInitial": {
+   "title": "Blot and record initial mass",
+   "short": "Weigh",
+   "action": "blot and weigh initial cores",
+   "hint": "Click <b>core0</b> to blot surface moisture and record initial mass on the balance.",
+   "detail": "Gently roll each tissue core on a paper towel to remove surface moisture, then weigh to the nearest 0.01 g on the balance.",
+   "captions": {
+    "blot0": "Blot the first core gently on paper towel and place on the balance.",
+    "read0": "Record initial mass for the first core.",
+    "blot1": "Blot and weigh the second potato core.",
+    "read1": "Record initial mass for the second core.",
+    "blot2": "Blot and weigh the third potato core.",
+    "read2": "Record initial mass for the third core."
+   }
+  },
+  "placeInTubes": {
+   "title": "Submerge cores into sucrose solutions",
+   "short": "Submerge",
+   "action": "place cores into sucrose tubes",
+   "hint": "Click <b>core0</b> to insert the cores into the test tubes of sucrose solution.",
+   "detail": "Transfer one potato core into each test tube: 0 M (distilled water), 0.4 M sucrose, and 0.8 M sucrose.",
+   "captions": {
+    "place0": "Transfer the first core into tube 1 (0 M distilled water).",
+    "place1": "Transfer the second core into tube 2 (0.4 M sucrose).",
+    "place2": "Transfer the third core into tube 3 (0.8 M sucrose)."
+   }
+  },
+  "soakWait": {
+   "title": "Incubate for 40 minutes",
+   "short": "Incubate",
+   "action": "wait for osmotic equilibrium",
+   "hint": "Click the <b>timer</b> to let water diffuse across cell membranes for 40 minutes.",
+   "detail": "Allow net osmosis to take place between the potato tissue and bathing solutions over 40 minutes.",
+   "captions": {
+    "soakLapse": "Incubate for 40 minutes while water moves down its water potential gradient."
+   }
+  },
+  "weighFinal": {
+   "title": "Blot and record final mass",
+   "short": "Final Mass",
+   "action": "blot and weigh incubated cores",
+   "hint": "Click <b>core0</b> to remove each core from its solution, blot, and weigh on the balance.",
+   "detail": "Carefully remove each core, blot excess solution from the exterior, and record its final mass to determine percent change.",
+   "captions": {
+    "out0": "Blot the 0 M core on paper towel and place it on the balance.",
+    "readF0": "Record final mass for the core incubated in 0 M solution.",
+    "out1": "Blot and weigh the core soaked in 0.4 M sucrose.",
+    "readF1": "Record final mass for the 0.4 M sucrose core.",
+    "out2": "Blot and weigh the core soaked in 0.8 M sucrose.",
+    "readF2": "Record final mass for the 0.8 M sucrose core."
+   }
+  }
+ },
+ "objects": {
+  "potato": {
+   "name": "Russet potato",
+   "short": "Potato",
+   "desc": "Fresh tuber tissue source for osmometry cores."
+  },
+  "corkborer": {
+   "name": "Cork borer",
+   "short": "Borer",
+   "desc": "Bores cylindrical cores of uniform diameter from tissue."
+  },
+  "tile": {
+   "name": "Cutting tile",
+   "short": "Tile",
+   "desc": "Clean ceramic tile for cutting and trimming specimens."
+  },
+  "scalpel": {
+   "name": "Scalpel",
+   "short": "Scalpel",
+   "desc": "Surgical blade for squaring core ends to length."
+  },
+  "ruler": {
+   "name": "Ruler",
+   "short": "Ruler",
+   "desc": "Measures core length in millimetres and centimetres."
+  },
+  "balance": {
+   "name": "Analytical balance",
+   "short": "Balance",
+   "desc": "Measures tissue mass to 0.01 g."
+  },
+  "towel": {
+   "name": "Paper towel",
+   "short": "Towel",
+   "desc": "Absorbs excess surface moisture without squeezing tissue."
+  },
+  "rack": {
+   "name": "Test tube rack",
+   "short": "Rack",
+   "desc": "Holds the incubation tubes upright."
+  },
+  "timer": {
+   "name": "Lab timer",
+   "short": "Timer",
+   "desc": "Tracks elapsed incubation time."
+  },
+  "tube0": {
+   "name": "Tube 1 (0 M sucrose)",
+   "short": "0 M",
+   "desc": "Contains 10 mL distilled water."
+  },
+  "tube1": {
+   "name": "Tube 2 (0.4 M sucrose)",
+   "short": "0.4 M",
+   "desc": "Contains 10 mL 0.4 M sucrose solution."
+  },
+  "tube2": {
+   "name": "Tube 3 (0.8 M sucrose)",
+   "short": "0.8 M",
+   "desc": "Contains 10 mL 0.8 M sucrose solution."
+  },
+  "core0": {
+   "name": "Potato core 1",
+   "short": "Core 1",
+   "desc": "Tissue cylinder assigned to 0 M sucrose."
+  },
+  "core1": {
+   "name": "Potato core 2",
+   "short": "Core 2",
+   "desc": "Tissue cylinder assigned to 0.4 M sucrose."
+  },
+  "core2": {
+   "name": "Potato core 3",
+   "short": "Core 3",
+   "desc": "Tissue cylinder assigned to 0.8 M sucrose."
+  }
+ },
+ "why": [
+  {
+   "lab": "Uniform length and diameter ensure consistent surface-area-to-volume ratios across all test samples, isolating solute concentration as the only variable."
+  },
+  {
+   "lab": "Water potential differences drive water molecules across the selectively permeable cell membranes until equilibrium is reached."
+  },
+  {
+   "lab": "The x-intercept on the percent change versus sucrose concentration graph corresponds to zero net water flux, identifying the internal osmolarity of the potato cells."
+  }
+ ],
+ "complete": {
+  "hint": "<b>Experiment complete.</b> Inspect the trend line to find where percent mass change is zero.",
+  "caption": "Linear regression reveals the isotonic sucrose concentration matching the internal osmolarity of the potato.",
+  "toast": "Osmolarity determined"
+ }
+}

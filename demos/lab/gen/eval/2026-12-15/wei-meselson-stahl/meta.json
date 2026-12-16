@@ -1,0 +1,166 @@
+{
+ "request": "Wei: How does DNA copy itself?\n\n**Hypothesis:** If I grow E. coli in heavy nitrogen and then move them to light nitrogen, then after one generation all the DNA will be in a middle band, because DNA replication is semiconservative.\n\n**Materials**\n\n* E. coli\n* 15N medium and 14N medium\n* Lysis buffer\n* CsCl solution\n* Ultracentrifuge and tubes\n* UV light to see the bands\n\n**Procedure**\n\n1. Grow E. coli in 15N medium for many generations.\n2. Move them to 14N medium.\n3. Take samples at 0, 1 and 2 generations.\n4. Lyse the cells and mix the DNA with CsCl.\n5. Spin in the ultracentrifuge for 20 hours.\n6. Draw where the DNA bands are in each tube and decide which model fits: conservative, semiconservative or dispersive.\n\n**Variables**\n\n* Independent: number of generations in 14N\n* Dependent: band position\n* Constants: spin time and speed, CsCl concentration\n* Control: generation 0\n\n**Why I think this will happen:** Each new DNA molecule keeps one old strand and makes one new one. So after one generation every molecule is half heavy, half light. After two, half are hybrid and half are light.",
+ "from": null,
+ "model": "gemini-3.8-flash",
+ "ms": 36313,
+ "usage": {
+  "input": 803,
+  "output": 5936,
+  "cached": 49338,
+  "written": 24669,
+  "usd": 0.05739885
+ },
+ "retried": true,
+ "first": [
+  {
+   "level": "error",
+   "where": "rules[0] (band-gen0)",
+   "msg": "id must be letters, digits and _, starting with a letter"
+  },
+  {
+   "level": "error",
+   "where": "rules[1] (band-gen1)",
+   "msg": "id must be letters, digits and _, starting with a letter"
+  },
+  {
+   "level": "error",
+   "where": "rules[2] (band-gen2)",
+   "msg": "id must be letters, digits and _, starting with a letter"
+  },
+  {
+   "level": "warn",
+   "where": "substitutes[0].used",
+   "msg": "'microfuge' is an id; write what a student reads (\"microcentrifuge\")"
+  },
+  {
+   "level": "warn",
+   "where": "substitutes[1].used",
+   "msg": "'uvlamp' is an id; write what a student reads (\"uv lamp\")"
+  },
+  {
+   "level": "error",
+   "where": "steps[2] (spin_samples).acts[0] (run_spin).args.obj",
+   "msg": "'centrifuge' (microfuge) cannot be the container the rules run in; leave it out to wait for the whole bench: it has no 'liquid' (props with it include beaker, beaker50, beaker1000, cup, jar, saltjar, yeastjar, tube)"
+  },
+  {
+   "level": "error",
+   "where": "steps[2] (spin_samples).acts[0] (run_spin)",
+   "msg": "lapse is on a container; 'centrifuge' is not one"
+  }
+ ],
+ "problems": [
+  {
+   "level": "warn",
+   "where": "text.steps.load_tubes.hint",
+   "msg": "names <b>tube_gen0</b>, a prop id: use its name in text.objects (\"Gen 0\")"
+  }
+ ],
+ "invented": {
+  "substances": [
+   "cscl-dna-gen0",
+   "cscl-dna-gen1",
+   "cscl-dna-gen2",
+   "heavy-dna-band",
+   "hybrid-dna-band",
+   "light-dna-band"
+  ],
+  "recipes": [],
+  "rules": [
+   "band_gen0",
+   "band_gen1",
+   "band_gen2"
+  ],
+  "substitutes": [
+   {
+    "asked": "ultracentrifuge and tubes",
+    "used": "microcentrifuge and tubes",
+    "why": "closest available benchtop equipment"
+   }
+  ]
+ },
+ "score": {
+  "validates": true,
+  "errors": 0,
+  "retried": true,
+  "warnings": {
+   "names <b>…</b>, a prop id": 1
+  },
+  "runs": {
+   "replay": true,
+   "page": {
+    "ok": true,
+    "errors": [],
+    "step": 5
+   }
+  },
+  "rules": {
+   "fired": [
+    {
+     "rule": "band_gen0",
+     "declared": true,
+     "in": [
+      "tube_gen0"
+     ],
+     "k": 1
+    },
+    {
+     "rule": "band_gen1",
+     "declared": true,
+     "in": [
+      "tube_gen1"
+     ],
+     "k": 1
+    },
+    {
+     "rule": "band_gen2",
+     "declared": true,
+     "in": [
+      "tube_gen2"
+     ],
+     "k": 1
+    }
+   ],
+   "library": [],
+   "declared": [
+    "band_gen0",
+    "band_gen1",
+    "band_gen2"
+   ],
+   "idle": []
+  },
+  "inert": [],
+  "water": [],
+  "invented": {
+   "substances": [
+    "cscl-dna-gen0",
+    "cscl-dna-gen1",
+    "cscl-dna-gen2",
+    "heavy-dna-band",
+    "hybrid-dna-band",
+    "light-dna-band"
+   ],
+   "recipes": [],
+   "rules": [
+    "band_gen0",
+    "band_gen1",
+    "band_gen2"
+   ],
+   "substitutes": [
+    {
+     "asked": "ultracentrifuge and tubes",
+     "used": "microcentrifuge and tubes",
+     "why": "closest available benchtop equipment"
+    }
+   ]
+  },
+  "verbs": {
+   "lid": 3,
+   "move": 7,
+   "lapse": 1
+  },
+  "acts": 11,
+  "usd": 0.0574,
+  "ms": 36313,
+  "model": "gemini-3.8-flash"
+ }
+}

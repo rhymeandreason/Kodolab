@@ -1,0 +1,192 @@
+{
+ "request": "Priya: Can I \"cook\" an egg white without heat?\n\n**Hypothesis:** If I put raw egg white in acid or alcohol, then it will turn white and firm like cooked egg, because heat isn't the only thing that can change proteins.\n\n**Materials**\n\n* 2 raw eggs (I only need the whites)\n\n* 4 small clear cups\n\n* Lemon juice, white vinegar, rubbing alcohol (70% isopropyl), and water\n\n* Spoons and measuring spoons\n\n* Phone camera\n\n* A sheet of white paper to put behind the cups\n\n* Gloves\n\n**Procedure**\n\n1. Separate the eggs and pour 1 tablespoon of raw egg white into each cup.\n\n2. Label the cups: water, lemon juice, vinegar, alcohol.\n\n3. Add 2 tablespoons of each liquid to its cup. Do NOT stir.\n\n4. Take a picture of each cup in front of the white paper at 0, 10, 20, and 30 minutes.\n\n5. Rate how cloudy each one is from 1 (clear) to 5 (solid white) and write down whether the egg white is still runny or firming up.\n\n6. Throw it all away and wash hands when done. Do not taste any of it.\n\n**Variables**\n\n* Independent: type of liquid\n\n* Dependent: cloudiness rating and firmness\n\n* Constants: amount of egg white, amount of liquid, cup size, temperature\n\n* Control: the water cup\n\n**Why I think this will happen:** Egg white is mostly proteins that are folded into certain shapes. Acid or alcohol should break the bonds that hold the shapes, and then the unfolded proteins stick together. That is called denaturing, and it's why cooked egg white looks white.",
+ "from": null,
+ "model": "gemini-3.8-flash",
+ "ms": 40437,
+ "usage": {
+  "input": 1064,
+  "output": 5327,
+  "cached": 49338,
+  "written": 24669,
+  "usd": 0.055310849999999995
+ },
+ "retried": true,
+ "first": [
+  {
+   "level": "warn",
+   "where": "substances[0] (vinegar).has",
+   "msg": "no rule reads 'acid'; the properties rules read: detergent, salt, catalase, amylase, chymosin, protease, lactase, electron-transport, starch, reducing-sugar, protein, lipid, iodine, benedicts, biuret, sudan. Declare a rule that names it in when"
+  },
+  {
+   "level": "warn",
+   "where": "substances[1] (lemon-juice).has",
+   "msg": "no rule reads 'acid'; the properties rules read: detergent, salt, catalase, amylase, chymosin, protease, lactase, electron-transport, starch, reducing-sugar, protein, lipid, iodine, benedicts, biuret, sudan. Declare a rule that names it in when"
+  },
+  {
+   "level": "warn",
+   "where": "substances[2] (rubbing-alcohol).has",
+   "msg": "no rule reads 'denaturant'; the properties rules read: detergent, salt, catalase, amylase, chymosin, protease, lactase, electron-transport, starch, reducing-sugar, protein, lipid, iodine, benedicts, biuret, sudan. Declare a rule that names it in when"
+  },
+  {
+   "level": "error",
+   "where": "rules[0] (acid-denature)",
+   "msg": "id must be letters, digits and _, starting with a letter"
+  },
+  {
+   "level": "error",
+   "where": "rules[1] (alcohol-denature)",
+   "msg": "id must be letters, digits and _, starting with a letter"
+  },
+  {
+   "level": "error",
+   "where": "steps[0] (label_cups).acts[0] (lbl_w).args.on",
+   "msg": "'cup_water' (cup) cannot be the prop written on: it has no 'labels' (props with it include tube, tube10, tube25, microtube)"
+  },
+  {
+   "level": "error",
+   "where": "steps[0] (label_cups).acts[1] (lbl_l).args.on",
+   "msg": "'cup_lemon' (cup) cannot be the prop written on: it has no 'labels' (props with it include tube, tube10, tube25, microtube)"
+  },
+  {
+   "level": "error",
+   "where": "steps[0] (label_cups).acts[2] (lbl_v).args.on",
+   "msg": "'cup_vinegar' (cup) cannot be the prop written on: it has no 'labels' (props with it include tube, tube10, tube25, microtube)"
+  },
+  {
+   "level": "error",
+   "where": "steps[0] (label_cups).acts[3] (lbl_a).args.on",
+   "msg": "'cup_alcohol' (cup) cannot be the prop written on: it has no 'labels' (props with it include tube, tube10, tube25, microtube)"
+  }
+ ],
+ "problems": [
+  {
+   "level": "warn",
+   "where": "substances[0] (lemon-juice).has",
+   "msg": "no rule reads 'acid'; the properties rules read: detergent, salt, catalase, amylase, chymosin, protease, lactase, electron-transport, starch, reducing-sugar, protein, lipid, iodine, benedicts, biuret, sudan. Declare a rule that names it in when"
+  },
+  {
+   "level": "warn",
+   "where": "substances[1] (vinegar).has",
+   "msg": "no rule reads 'acid'; the properties rules read: detergent, salt, catalase, amylase, chymosin, protease, lactase, electron-transport, starch, reducing-sugar, protein, lipid, iodine, benedicts, biuret, sudan. Declare a rule that names it in when"
+  },
+  {
+   "level": "warn",
+   "where": "substances[2] (denatured-egg)",
+   "msg": "blend and tint are for liquids"
+  },
+  {
+   "level": "error",
+   "where": "text.objects.timer",
+   "msg": "no prop 'timer': objects are keyed by prop id"
+  },
+  {
+   "level": "warn",
+   "where": "text.why",
+   "msg": "1 notes for 2 phases"
+  }
+ ],
+ "invented": {
+  "substances": [
+   "lemon-juice",
+   "vinegar",
+   "denatured-egg"
+  ],
+  "recipes": [],
+  "rules": [
+   "acid_denature",
+   "alcohol_denature"
+  ],
+  "substitutes": [
+   {
+    "asked": "4 small clear cups",
+    "used": "4 test tubes in a rack",
+    "why": "test tubes support labels and show protein coagulation clearly"
+   },
+   {
+    "asked": "tablespoons",
+    "used": "beakers with measured aliquots",
+    "why": "accurate liquid pouring"
+   }
+  ]
+ },
+ "score": {
+  "validates": false,
+  "errors": 1,
+  "retried": true,
+  "warnings": {
+   "no rule reads <id>": 2,
+   "blend and tint are for liquids": 1,
+   "N notes for N phases": 1
+  },
+  "runs": {
+   "replay": true,
+   "page": {
+    "ok": true,
+    "errors": [],
+    "step": 4
+   }
+  },
+  "rules": {
+   "fired": [
+    {
+     "rule": "acid_denature",
+     "declared": true,
+     "in": [
+      "tube_lemon",
+      "tube_vinegar"
+     ],
+     "k": 1
+    },
+    {
+     "rule": "alcohol_denature",
+     "declared": true,
+     "in": [
+      "tube_alcohol"
+     ],
+     "k": 1
+    }
+   ],
+   "library": [],
+   "declared": [
+    "acid_denature",
+    "alcohol_denature"
+   ],
+   "idle": []
+  },
+  "inert": [],
+  "water": [],
+  "invented": {
+   "substances": [
+    "lemon-juice",
+    "vinegar",
+    "denatured-egg"
+   ],
+   "recipes": [],
+   "rules": [
+    "acid_denature",
+    "alcohol_denature"
+   ],
+   "substitutes": [
+    {
+     "asked": "4 small clear cups",
+     "used": "4 test tubes in a rack",
+     "why": "test tubes support labels and show protein coagulation clearly"
+    },
+    {
+     "asked": "tablespoons",
+     "used": "beakers with measured aliquots",
+     "why": "accurate liquid pouring"
+    }
+   ]
+  },
+  "verbs": {
+   "label": 4,
+   "pour": 8,
+   "lapse": 1
+  },
+  "acts": 13,
+  "usd": 0.0553,
+  "ms": 40437,
+  "model": "gemini-3.8-flash"
+ }
+}

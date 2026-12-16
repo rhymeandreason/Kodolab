@@ -1,0 +1,334 @@
+{
+ "theme": "rose",
+ "substances": [
+  {
+   "id": "lemon-juice",
+   "name": "lemon juice",
+   "phase": "liquid",
+   "color": "#f5ee98",
+   "density": 1.03,
+   "pH": 2.3,
+   "has": [
+    "acid"
+   ],
+   "tint": 0.4
+  },
+  {
+   "id": "vinegar",
+   "name": "white vinegar",
+   "phase": "liquid",
+   "color": "#f8f9fa",
+   "density": 1.01,
+   "pH": 2.5,
+   "has": [
+    "acid"
+   ],
+   "tint": 0.1
+  },
+  {
+   "id": "denatured-egg",
+   "name": "coagulated egg white",
+   "phase": "solid",
+   "color": "#ffffff",
+   "density": 1.04,
+   "tint": 0.95
+  }
+ ],
+ "rules": [
+  {
+   "id": "acid_denature",
+   "when": [
+    "egg-white",
+    "acid"
+   ],
+   "secs": 600,
+   "makes": "denatured-egg",
+   "shows": [
+    "precipitate",
+    "colour"
+   ]
+  },
+  {
+   "id": "alcohol_denature",
+   "when": [
+    "egg-white",
+    "isopropanol"
+   ],
+   "secs": 600,
+   "makes": "denatured-egg",
+   "shows": [
+    "precipitate",
+    "colour"
+   ]
+  }
+ ],
+ "substitutes": [
+  {
+   "asked": "4 small clear cups",
+   "used": "4 test tubes in a rack",
+   "why": "test tubes support labels and show protein coagulation clearly"
+  },
+  {
+   "asked": "tablespoons",
+   "used": "beakers with measured aliquots",
+   "why": "accurate liquid pouring"
+  }
+ ],
+ "props": [
+  {
+   "id": "rack",
+   "prop": "rack",
+   "at": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "tube_water",
+   "prop": "tube",
+   "seat": "rack.hole0"
+  },
+  {
+   "id": "tube_lemon",
+   "prop": "tube",
+   "seat": "rack.hole1"
+  },
+  {
+   "id": "tube_vinegar",
+   "prop": "tube",
+   "seat": "rack.hole2"
+  },
+  {
+   "id": "marker",
+   "prop": "marker",
+   "at": [
+    -22,
+    0,
+    10
+   ]
+  },
+  {
+   "id": "tube_alcohol",
+   "prop": "tube",
+   "at": [
+    14,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "egg_beaker",
+   "prop": "beaker",
+   "at": [
+    -18,
+    0,
+    0
+   ],
+   "contents": {
+    "egg-white": 80
+   }
+  },
+  {
+   "id": "water_beaker",
+   "prop": "beaker50",
+   "at": [
+    -28,
+    0,
+    -10
+   ],
+   "contents": {
+    "water": 40
+   }
+  },
+  {
+   "id": "lemon_beaker",
+   "prop": "beaker50",
+   "at": [
+    -20,
+    0,
+    -10
+   ],
+   "contents": {
+    "lemon-juice": 40
+   }
+  },
+  {
+   "id": "vinegar_beaker",
+   "prop": "beaker50",
+   "at": [
+    20,
+    0,
+    -10
+   ],
+   "contents": {
+    "vinegar": 40
+   }
+  },
+  {
+   "id": "alcohol_beaker",
+   "prop": "beaker50",
+   "at": [
+    28,
+    0,
+    -10
+   ],
+   "contents": {
+    "isopropanol": 40
+   }
+  }
+ ],
+ "steps": [
+  {
+   "id": "label_tubes",
+   "acts": [
+    {
+     "id": "lbl_w",
+     "verb": "label",
+     "args": {
+      "obj": "marker",
+      "on": "tube_water",
+      "text": "Water"
+     }
+    },
+    {
+     "id": "lbl_l",
+     "verb": "label",
+     "args": {
+      "obj": "marker",
+      "on": "tube_lemon",
+      "text": "Lemon"
+     }
+    },
+    {
+     "id": "lbl_v",
+     "verb": "label",
+     "args": {
+      "obj": "marker",
+      "on": "tube_vinegar",
+      "text": "Vinegar"
+     }
+    },
+    {
+     "id": "lbl_a",
+     "verb": "label",
+     "args": {
+      "obj": "marker",
+      "on": "tube_alcohol",
+      "text": "Alcohol"
+     }
+    }
+   ]
+  },
+  {
+   "id": "add_egg",
+   "acts": [
+    {
+     "id": "pour_egg1",
+     "verb": "pour",
+     "args": {
+      "obj": "egg_beaker",
+      "into": "tube_water",
+      "mL": 15
+     }
+    },
+    {
+     "id": "pour_egg2",
+     "verb": "pour",
+     "args": {
+      "obj": "egg_beaker",
+      "into": "tube_lemon",
+      "mL": 15
+     }
+    },
+    {
+     "id": "pour_egg3",
+     "verb": "pour",
+     "args": {
+      "obj": "egg_beaker",
+      "into": "tube_vinegar",
+      "mL": 15
+     }
+    },
+    {
+     "id": "pour_egg4",
+     "verb": "pour",
+     "args": {
+      "obj": "egg_beaker",
+      "into": "tube_alcohol",
+      "mL": 15
+     }
+    }
+   ]
+  },
+  {
+   "id": "add_treatments",
+   "acts": [
+    {
+     "id": "pour_wat",
+     "verb": "pour",
+     "args": {
+      "obj": "water_beaker",
+      "into": "tube_water",
+      "mL": 30
+     }
+    },
+    {
+     "id": "pour_lem",
+     "verb": "pour",
+     "args": {
+      "obj": "lemon_beaker",
+      "into": "tube_lemon",
+      "mL": 30
+     }
+    },
+    {
+     "id": "pour_vin",
+     "verb": "pour",
+     "args": {
+      "obj": "vinegar_beaker",
+      "into": "tube_vinegar",
+      "mL": 30
+     }
+    },
+    {
+     "id": "pour_alc",
+     "verb": "pour",
+     "args": {
+      "obj": "alcohol_beaker",
+      "into": "tube_alcohol",
+      "mL": 30
+     }
+    }
+   ]
+  },
+  {
+   "id": "wait_coagulate",
+   "acts": [
+    {
+     "id": "wait_denature",
+     "verb": "lapse",
+     "args": {
+      "secs": 1800
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "setup",
+   "steps": [
+    "label_tubes",
+    "add_egg",
+    "add_treatments"
+   ]
+  },
+  {
+   "key": "observe",
+   "steps": [
+    "wait_coagulate"
+   ]
+  }
+ ]
+}

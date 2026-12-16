@@ -1,0 +1,13 @@
+{
+ "request": "Daniela: Which food has the most catalase?\n\n**Hypothesis:** If I drop the same size piece of liver, potato, apple and carrot into hydrogen peroxide, then the liver will make the most foam, because the liver breaks down toxins and should need the most catalase.\n\n**Materials**\n\n* Raw chicken liver\n* 1 raw potato, 1 apple, 1 carrot\n* 3% hydrogen peroxide (from the drugstore)\n* 5 test tubes and a rack\n* 10 mL graduated cylinder\n* Knife and cutting board\n* Ruler\n* Timer\n\n**Procedure**\n\n1. Cut a 1 cm cube of each food.\n2. Pour 10 mL of hydrogen peroxide into each of 5 test tubes.\n3. Drop one cube into each tube. Leave the fifth tube with just peroxide.\n4. After 2 minutes, measure the height of the foam above the liquid in mm.\n5. Repeat 3 times with fresh cubes and average.\n\n**Variables**\n\n* Independent: type of food\n* Dependent: foam height after 2 minutes\n* Constants: cube size, amount and strength of peroxide, time\n* Control: the tube with peroxide only\n\n**Why I think this will happen:** Catalase breaks hydrogen peroxide into water and oxygen gas, and the gas makes the foam. Liver cells make a lot of peroxide when they break things down, so they need a lot of catalase to protect themselves. Plants have less of it.",
+ "failed": "Expected ':' after property name in JSON at position 10165",
+ "ms": 40522,
+ "score": {
+  "validates": false,
+  "runs": {
+   "replay": false,
+   "threw": "Expected ':' after property name in JSON at position 10165"
+  },
+  "failed": "Expected ':' after property name in JSON at position 10165"
+ }
+}

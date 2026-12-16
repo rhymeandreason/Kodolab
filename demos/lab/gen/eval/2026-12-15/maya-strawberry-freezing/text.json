@@ -1,0 +1,219 @@
+{
+ "title": "Cryoprotection in Strawberries",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "Can sugar syrup protect plant tissue from <em>freeze damage</em>?",
+  "body": "Freezing causes ice crystals to expand and tear delicate plant cell membranes, causing liquid exudate to leak upon thawing. Explore how pre-soaking strawberries in varying sucrose syrups affects fluid leakage."
+ },
+ "phases": {
+  "solutions": {
+   "title": "Syrup Preparation",
+   "desc": "Prepare control water and sugar solutions."
+  },
+  "infusion": {
+   "title": "Pre-treatment",
+   "desc": "Soak strawberry samples in treatment solutions."
+  },
+  "freezing": {
+   "title": "Freeze-Thaw Cycle",
+   "desc": "Freeze samples overnight and thaw on the bench."
+  },
+  "analysis": {
+   "title": "Drip Loss Analysis",
+   "desc": "Measure leaked juice using high-precision mass."
+  }
+ },
+ "steps": {
+  "prep_water": {
+   "title": "Dispense Water",
+   "short": "Water",
+   "action": "pour water into the cups",
+   "hint": "Click the <b>water beaker</b> to dispense water into the three treatment cups.",
+   "detail": "Add 100 mL of water to cup 0 (control), 90 mL to cup 10, and 70 mL to cup 30.",
+   "captions": {
+    "p0": "Pour 100 mL of pure water into the control cup",
+    "p10": "Pour 90 mL of water into the 10% cup",
+    "p30": "Pour 70 mL of water into the 30% cup"
+   }
+  },
+  "prep_syrups": {
+   "title": "Dissolve Sugar",
+   "short": "Sugar",
+   "action": "weigh and mix sucrose",
+   "hint": "Click the <b>sugar jar</b> to weigh sucrose and prepare the syrups.",
+   "detail": "Weigh 10 g of sugar into cup 10 and 30 g into cup 30, then swirl to dissolve.",
+   "captions": {
+    "w10": "Weigh 10 g of sucrose and transfer to the 10% syrup cup",
+    "w30": "Weigh 30 g of sucrose and transfer to the 30% syrup cup",
+    "mix10": "Swirl cup 10 to dissolve the sucrose crystals",
+    "mix30": "Swirl cup 30 until completely dissolved"
+   }
+  },
+  "soak_berries": {
+   "title": "Soak Strawberries",
+   "short": "Soak",
+   "action": "soak strawberries in solutions",
+   "hint": "Click <b>strawberry 0</b> to begin the 10-minute soaking period.",
+   "detail": "Place strawberries into each respective treatment cup and soak for 10 minutes.",
+   "captions": {
+    "m0": "Transfer strawberry into control water",
+    "m10": "Transfer strawberry into 10% syrup",
+    "m30": "Transfer strawberry into 30% syrup",
+    "soak_wait": "Allow tissue to equilibrate in solutions for 10 minutes"
+   }
+  },
+  "tare_dishes": {
+   "title": "Weigh Empty Collection Vessels",
+   "short": "Tare",
+   "action": "weigh empty collection beakers",
+   "hint": "Click <b>beaker 0</b> to measure initial container masses.",
+   "detail": "Record the baseline dry mass of each exudate collection vessel on the balance.",
+   "captions": {
+    "mv_d0": "Place collection beaker 0 on the balance",
+    "mv_d10": "Record mass and place collection beaker 10 on the balance",
+    "mv_d30": "Record mass and place collection beaker 30 on the balance",
+    "ret_d30": "Return beaker 30 to the bench"
+   }
+  },
+  "freeze_thaw": {
+   "title": "Freeze and Thaw",
+   "short": "Freeze",
+   "action": "transfer berries to freeze and thaw",
+   "hint": "Click <b>strawberry 0</b> to initiate the freeze-thaw sequence.",
+   "detail": "Transfer soaked berries to collection beakers, freeze overnight, and thaw for 1 hour.",
+   "captions": {
+    "take0": "Transfer control strawberry to its collection beaker",
+    "take10": "Transfer 10% treated strawberry to collection beaker",
+    "take30": "Transfer 30% treated strawberry to collection beaker",
+    "freeze_time": "Freeze overnight at -20 °C",
+    "thaw_time": "Thaw at room temperature for 1 hour"
+   }
+  },
+  "collect_juice": {
+   "title": "Drain Leaked Juice",
+   "short": "Drain",
+   "action": "remove strawberries to let juice collect",
+   "hint": "Click <b>strawberry 0</b> to remove fruit tissue from the leaked juice.",
+   "detail": "Lift the thawed berries out of the collection beakers so only leaked fluid remains.",
+   "captions": {
+    "rem0": "Remove control strawberry from the collection vessel",
+    "rem10": "Remove 10% strawberry from the collection vessel",
+    "rem30": "Remove 30% strawberry from the collection vessel",
+    "drip_wait": "Allow residual exudate to settle for 10 minutes"
+   }
+  },
+  "weigh_juice": {
+   "title": "Weigh Exudate",
+   "short": "Weigh",
+   "action": "weigh beakers containing leaked juice",
+   "hint": "Click <b>beaker 0</b> to determine total leaked juice mass.",
+   "detail": "Weigh each collection vessel with exudate to calculate total drip loss.",
+   "captions": {
+    "w_fin0": "Measure mass of beaker 0 plus leaked exudate",
+    "w_fin10": "Measure mass of beaker 10 plus leaked exudate",
+    "w_fin30": "Measure mass of beaker 30 plus leaked exudate"
+   }
+  }
+ },
+ "objects": {
+  "water_beaker": {
+   "name": "Distilled Water",
+   "short": "Water",
+   "desc": "Stock distilled water for preparing solutions"
+  },
+  "sugar_jar": {
+   "name": "Sucrose Crystals",
+   "short": "Sugar",
+   "desc": "Granulated sugar used as a cryoprotective solute"
+  },
+  "scoop": {
+   "name": "Scoop",
+   "short": "Scoop",
+   "desc": "Stainless laboratory scoop"
+  },
+  "balance": {
+   "name": "Top-Loading Balance",
+   "short": "Balance",
+   "desc": "Digital balance measuring mass to 0.01 g"
+  },
+  "weighboat": {
+   "name": "Weigh Boat",
+   "short": "Boat",
+   "desc": "Tare container for measuring dry powders"
+  },
+  "timer": {
+   "name": "Digital Timer",
+   "short": "Timer",
+   "desc": "Monitors soak and thaw durations"
+  },
+  "cal_freeze": {
+   "name": "Freezer Calendar",
+   "short": "Calendar",
+   "desc": "Tracks overnight freezer duration"
+  },
+  "cup0": {
+   "name": "Cup 0% (Water)",
+   "short": "Cup 0%",
+   "desc": "Soaking vessel for 0% sugar control"
+  },
+  "cup10": {
+   "name": "Cup 10% Syrup",
+   "short": "Cup 10%",
+   "desc": "Soaking vessel for 10% sugar syrup"
+  },
+  "cup30": {
+   "name": "Cup 30% Syrup",
+   "short": "Cup 30%",
+   "desc": "Soaking vessel for 30% sugar syrup"
+  },
+  "berry0": {
+   "name": "Control Strawberry",
+   "short": "Berry 0%",
+   "desc": "Strawberry sample soaked in pure water"
+  },
+  "berry10": {
+   "name": "10% Strawberry",
+   "short": "Berry 10%",
+   "desc": "Strawberry sample soaked in 10% syrup"
+  },
+  "berry30": {
+   "name": "30% Strawberry",
+   "short": "Berry 30%",
+   "desc": "Strawberry sample soaked in 30% syrup"
+  },
+  "dish0": {
+   "name": "Collection Beaker 0%",
+   "short": "Dish 0%",
+   "desc": "Collection vessel for control drip loss"
+  },
+  "dish10": {
+   "name": "Collection Beaker 10%",
+   "short": "Dish 10%",
+   "desc": "Collection vessel for 10% drip loss"
+  },
+  "dish30": {
+   "name": "Collection Beaker 30%",
+   "short": "Dish 30%",
+   "desc": "Collection vessel for 30% drip loss"
+  }
+ },
+ "why": [
+  {
+   "lab": "Preparing known mass-to-volume percentage solutions establishes a controlled solute gradient."
+  },
+  {
+   "lab": "Hypertonic sugar solutions draw free cellular water out and infuse sucrose, reducing internal free water."
+  },
+  {
+   "lab": "Freezing expands pure water into large, jagged ice crystals that rupture plasma membranes; cryoprotectants lower the freezing point and minimize intracellular ice damage."
+  },
+  {
+   "lab": "Quantifying post-thaw drip loss measures the extent of membrane rupturing across the different pre-treatments."
+  }
+ ],
+ "complete": {
+  "hint": "<b>Experiment complete.</b> Review the graph comparing sucrose concentration to leaked juice mass.",
+  "caption": "Higher sucrose concentration protected cellular integrity, resulting in markedly reduced drip loss.",
+  "toast": "Freeze damage experiment finished"
+ }
+}

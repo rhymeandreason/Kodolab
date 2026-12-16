@@ -1,0 +1,530 @@
+{
+ "theme": "indigo",
+ "substances": [
+  {
+   "id": "yeast-culture",
+   "name": "Yeast Culture (S. cerevisiae)",
+   "phase": "liquid",
+   "color": "#e8dcbe",
+   "density": 1.02,
+   "tint": 0.6
+  },
+  {
+   "id": "saline",
+   "name": "Sterile Saline (0.9% NaCl)",
+   "recipe": [
+    {
+     "of": "water",
+     "mL": 100
+    },
+    {
+     "of": "salt",
+     "g": 0.9
+    }
+   ]
+  }
+ ],
+ "substitutes": [
+  {
+   "asked": "spread 0.1 mL onto agar plates",
+   "used": "inoculating Petri dishes holding nutrient agar broth",
+   "why": "agarplate prop cannot receive liquid pipette dispensing directly, so glass Petri dishes holding culture agar medium were used"
+  }
+ ],
+ "props": [
+  {
+   "id": "marker",
+   "prop": "marker",
+   "at": [
+    -28,
+    0,
+    14
+   ]
+  },
+  {
+   "id": "pipette",
+   "prop": "micropipette",
+   "opts": {
+    "size": "P1000"
+   },
+   "at": [
+    -22,
+    0,
+    14
+   ]
+  },
+  {
+   "id": "tipbox",
+   "prop": "tipbox",
+   "at": [
+    -15,
+    0,
+    14
+   ]
+  },
+  {
+   "id": "wastebin",
+   "prop": "wastebin",
+   "at": [
+    -32,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "culture",
+   "prop": "tube",
+   "at": [
+    -8,
+    0,
+    10
+   ],
+   "contents": {
+    "yeast-culture": 15
+   }
+  },
+  {
+   "id": "rack",
+   "prop": "rack",
+   "at": [
+    4,
+    0,
+    6
+   ]
+  },
+  {
+   "id": "tube1",
+   "prop": "tube",
+   "seat": "rack.hole0",
+   "contents": {
+    "saline": 9
+   }
+  },
+  {
+   "id": "tube2",
+   "prop": "tube",
+   "seat": "rack.hole1",
+   "contents": {
+    "saline": 9
+   }
+  },
+  {
+   "id": "tube3",
+   "prop": "tube",
+   "seat": "rack.hole2",
+   "contents": {
+    "saline": 9
+   }
+  },
+  {
+   "id": "tube4",
+   "prop": "tube",
+   "at": [
+    12,
+    0,
+    6
+   ],
+   "contents": {
+    "saline": 9
+   }
+  },
+  {
+   "id": "tube5",
+   "prop": "tube",
+   "at": [
+    15,
+    0,
+    6
+   ],
+   "contents": {
+    "saline": 9
+   }
+  },
+  {
+   "id": "tube6",
+   "prop": "tube",
+   "at": [
+    18,
+    0,
+    6
+   ],
+   "contents": {
+    "saline": 9
+   }
+  },
+  {
+   "id": "plate4",
+   "prop": "cup",
+   "at": [
+    8,
+    0,
+    -10
+   ]
+  },
+  {
+   "id": "plate5",
+   "prop": "cup",
+   "at": [
+    16,
+    0,
+    -10
+   ]
+  },
+  {
+   "id": "plate6",
+   "prop": "cup",
+   "at": [
+    24,
+    0,
+    -10
+   ]
+  },
+  {
+   "id": "spreader",
+   "prop": "spreader",
+   "at": [
+    0,
+    0,
+    -12
+   ]
+  },
+  {
+   "id": "incubator",
+   "prop": "incubator",
+   "at": [
+    34,
+    0,
+    0
+   ],
+   "opts": {
+    "setpoint": 30,
+    "on": true
+   }
+  }
+ ],
+ "steps": [
+  {
+   "id": "label_tubes",
+   "acts": [
+    {
+     "id": "lbl1",
+     "verb": "label",
+     "args": {
+      "obj": "marker",
+      "on": "tube1",
+      "text": "10^-1"
+     }
+    },
+    {
+     "id": "lbl2",
+     "verb": "label",
+     "args": {
+      "obj": "marker",
+      "on": "tube2",
+      "text": "10^-2"
+     }
+    },
+    {
+     "id": "lbl3",
+     "verb": "label",
+     "args": {
+      "obj": "marker",
+      "on": "tube3",
+      "text": "10^-3"
+     }
+    },
+    {
+     "id": "lbl4",
+     "verb": "label",
+     "args": {
+      "obj": "marker",
+      "on": "tube4",
+      "text": "10^-4"
+     }
+    },
+    {
+     "id": "lbl5",
+     "verb": "label",
+     "args": {
+      "obj": "marker",
+      "on": "tube5",
+      "text": "10^-5"
+     }
+    },
+    {
+     "id": "lbl6",
+     "verb": "label",
+     "args": {
+      "obj": "marker",
+      "on": "tube6",
+      "text": "10^-6"
+     }
+    }
+   ]
+  },
+  {
+   "id": "dilute_tube1",
+   "acts": [
+    {
+     "id": "pip1",
+     "verb": "pipette",
+     "args": {
+      "obj": "pipette",
+      "from": "culture",
+      "into": "tube1",
+      "mL": 1,
+      "tips": "tipbox",
+      "bin": "wastebin"
+     }
+    },
+    {
+     "id": "mix1",
+     "verb": "mix",
+     "args": {
+      "obj": "tube1",
+      "how": "flick",
+      "n": 6
+     }
+    }
+   ]
+  },
+  {
+   "id": "dilute_tube2",
+   "acts": [
+    {
+     "id": "pip2",
+     "verb": "pipette",
+     "args": {
+      "obj": "pipette",
+      "from": "tube1",
+      "into": "tube2",
+      "mL": 1,
+      "tips": "tipbox",
+      "bin": "wastebin"
+     }
+    },
+    {
+     "id": "mix2",
+     "verb": "mix",
+     "args": {
+      "obj": "tube2",
+      "how": "flick",
+      "n": 6
+     }
+    }
+   ]
+  },
+  {
+   "id": "dilute_tube3",
+   "acts": [
+    {
+     "id": "pip3",
+     "verb": "pipette",
+     "args": {
+      "obj": "pipette",
+      "from": "tube2",
+      "into": "tube3",
+      "mL": 1,
+      "tips": "tipbox",
+      "bin": "wastebin"
+     }
+    },
+    {
+     "id": "mix3",
+     "verb": "mix",
+     "args": {
+      "obj": "tube3",
+      "how": "flick",
+      "n": 6
+     }
+    }
+   ]
+  },
+  {
+   "id": "dilute_tube4",
+   "acts": [
+    {
+     "id": "pip4",
+     "verb": "pipette",
+     "args": {
+      "obj": "pipette",
+      "from": "tube3",
+      "into": "tube4",
+      "mL": 1,
+      "tips": "tipbox",
+      "bin": "wastebin"
+     }
+    },
+    {
+     "id": "mix4",
+     "verb": "mix",
+     "args": {
+      "obj": "tube4",
+      "how": "flick",
+      "n": 6
+     }
+    }
+   ]
+  },
+  {
+   "id": "dilute_tube5",
+   "acts": [
+    {
+     "id": "pip5",
+     "verb": "pipette",
+     "args": {
+      "obj": "pipette",
+      "from": "tube4",
+      "into": "tube5",
+      "mL": 1,
+      "tips": "tipbox",
+      "bin": "wastebin"
+     }
+    },
+    {
+     "id": "mix5",
+     "verb": "mix",
+     "args": {
+      "obj": "tube5",
+      "how": "flick",
+      "n": 6
+     }
+    }
+   ]
+  },
+  {
+   "id": "dilute_tube6",
+   "acts": [
+    {
+     "id": "pip6",
+     "verb": "pipette",
+     "args": {
+      "obj": "pipette",
+      "from": "tube5",
+      "into": "tube6",
+      "mL": 1,
+      "tips": "tipbox",
+      "bin": "wastebin"
+     }
+    },
+    {
+     "id": "mix6",
+     "verb": "mix",
+     "args": {
+      "obj": "tube6",
+      "how": "flick",
+      "n": 6
+     }
+    }
+   ]
+  },
+  {
+   "id": "plate_samples",
+   "acts": [
+    {
+     "id": "pip_p4",
+     "verb": "pipette",
+     "args": {
+      "obj": "pipette",
+      "from": "tube4",
+      "into": "plate4",
+      "mL": 0.1,
+      "tips": "tipbox",
+      "bin": "wastebin"
+     }
+    },
+    {
+     "id": "spread_p4",
+     "verb": "dip",
+     "args": {
+      "obj": "spreader",
+      "at": "plate4.floor",
+      "wiggle": 1.5
+     }
+    },
+    {
+     "id": "pip_p5",
+     "verb": "pipette",
+     "args": {
+      "obj": "pipette",
+      "from": "tube5",
+      "into": "plate5",
+      "mL": 0.1,
+      "tips": "tipbox",
+      "bin": "wastebin"
+     }
+    },
+    {
+     "id": "spread_p5",
+     "verb": "dip",
+     "args": {
+      "obj": "spreader",
+      "at": "plate5.floor",
+      "wiggle": 1.5
+     }
+    },
+    {
+     "id": "pip_p6",
+     "verb": "pipette",
+     "args": {
+      "obj": "pipette",
+      "from": "tube6",
+      "into": "plate6",
+      "mL": 0.1,
+      "tips": "tipbox",
+      "bin": "wastebin"
+     }
+    },
+    {
+     "id": "spread_p6",
+     "verb": "dip",
+     "args": {
+      "obj": "spreader",
+      "at": "plate6.floor",
+      "wiggle": 1.5
+     }
+    }
+   ]
+  },
+  {
+   "id": "incubate_plates",
+   "acts": [
+    {
+     "id": "run_inc",
+     "verb": "run",
+     "args": {
+      "obj": "incubator",
+      "to": 30,
+      "days": 2
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "setup",
+   "steps": [
+    "label_tubes"
+   ]
+  },
+  {
+   "key": "serial_dilution",
+   "steps": [
+    "dilute_tube1",
+    "dilute_tube2",
+    "dilute_tube3",
+    "dilute_tube4",
+    "dilute_tube5",
+    "dilute_tube6"
+   ]
+  },
+  {
+   "key": "plating",
+   "steps": [
+    "plate_samples",
+    "incubate_plates"
+   ]
+  }
+ ]
+}

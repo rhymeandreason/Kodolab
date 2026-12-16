@@ -1,0 +1,159 @@
+{
+ "title": "Polymerase Chain Reaction (PCR) Amplification",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "How does DNA amplify <em>exponentially</em>?",
+  "body": "Assemble a 25 µL PCR reaction mixture containing master mix, forward and reverse primers, template DNA, and nuclease-free water. Discover how repeated thermal cycling doubles targeted DNA segments to generate billions of copies."
+ },
+ "phases": {
+  "setup": {
+   "title": "Master Mix & Water Setup",
+   "desc": "Pipette water and 2X master mix into the reaction strip."
+  },
+  "reaction": {
+   "title": "Oligos & Template Assembly",
+   "desc": "Add specific primers and template DNA, then collect droplets."
+  },
+  "amplify": {
+   "title": "Thermal Incubation",
+   "desc": "Transfer to the heat block to initiate thermal denaturation."
+  }
+ },
+ "steps": {
+  "prep_water": {
+   "title": "Add nuclease-free water",
+   "short": "Water",
+   "action": "pipette water into tube",
+   "hint": "Click the <b>P20 micropipette</b> to transfer sterile water.",
+   "detail": "Using a fresh tip on the P20 micropipette, transfer 8.5 µL of sterile water into the first well of the PCR tube strip.",
+   "captions": {
+    "pip_water": "Pipette 8.5 µL nuclease-free water into the PCR tube"
+   }
+  },
+  "prep_mm": {
+   "title": "Add 2X master mix",
+   "short": "MasterMix",
+   "action": "pipette master mix into tube",
+   "hint": "Click the <b>P20 micropipette</b> to add Taq master mix.",
+   "detail": "Transfer 12.5 µL of 2X PCR master mix containing Taq polymerase, dNTPs, and reaction buffer into the tube.",
+   "captions": {
+    "pip_mm": "Pipette 12.5 µL of 2X PCR master mix into the tube"
+   }
+  },
+  "add_primers": {
+   "title": "Add forward and reverse primers",
+   "short": "Primers",
+   "action": "pipette primers into tube",
+   "hint": "Click the <b>P10 micropipette</b> to add forward and reverse primers.",
+   "detail": "Use the P10 micropipette to add 1.0 µL of forward primer and 1.0 µL of reverse primer to supply flanking hybridization sites.",
+   "captions": {
+    "pip_fwd": "Pipette 1.0 µL of forward primer (10 µM) into the mix",
+    "pip_rev": "Change tips and pipette 1.0 µL of reverse primer (10 µM)"
+   }
+  },
+  "add_template": {
+   "title": "Add DNA template",
+   "short": "Template",
+   "action": "pipette DNA template into tube",
+   "hint": "Click the <b>P10 micropipette</b> to add target template DNA.",
+   "detail": "Pipette 2.0 µL of template DNA into the mixture to reach a total reaction volume of 25.0 µL.",
+   "captions": {
+    "pip_dna": "Pipette 2.0 µL template DNA to complete the 25 µL reaction volume"
+   }
+  },
+  "mix_down": {
+   "title": "Collect droplets",
+   "short": "Mix",
+   "action": "spin PCR strip down",
+   "hint": "Click the <b>PCR tube strip</b> to settle reaction components.",
+   "detail": "Briefly flick and spin the tube strip so all droplets pool together at the bottom.",
+   "captions": {
+    "spin_strip": "Spin down the PCR strip to gather all liquid at the base"
+   }
+  },
+  "load_block": {
+   "title": "Place on thermal block",
+   "short": "Incubate",
+   "action": "place tubes in heat block",
+   "hint": "Click the <b>PCR tube strip</b> to move it to the heat block.",
+   "detail": "Transfer the sealed reaction tubes to the digital heating block and run at denaturation temperature.",
+   "captions": {
+    "move_to_block": "Place reaction tubes into the 0.2 mL heating block",
+    "run_cycler": "Run denaturation and thermal cycling program"
+   }
+  }
+ },
+ "objects": {
+  "pipette_p20": {
+   "name": "P20 Micropipette",
+   "short": "P20",
+   "desc": "Adjustable volume pipette for 2 to 20 µL measurements."
+  },
+  "pipette_p10": {
+   "name": "P10 Micropipette",
+   "short": "P10",
+   "desc": "Precision micropipette calibrated for 0.5 to 10 µL volumes."
+  },
+  "pcr_strip": {
+   "name": "0.2 mL PCR Tube Strip",
+   "short": "PCR Tubes",
+   "desc": "Thin-walled polypropylene strip designed for rapid thermal transfer."
+  },
+  "tube_mm": {
+   "name": "2X PCR Master Mix",
+   "short": "Master Mix",
+   "desc": "Contains Taq DNA polymerase, dNTPs, MgCl2, and optimized buffer."
+  },
+  "tube_water": {
+   "name": "Nuclease-Free Water",
+   "short": "H2O",
+   "desc": "Pure molecular biology grade water."
+  },
+  "tube_fwd": {
+   "name": "Forward Primer",
+   "short": "Fwd Primer",
+   "desc": "Single-stranded oligonucleotide complementary to the 5' end of sense strand."
+  },
+  "tube_rev": {
+   "name": "Reverse Primer",
+   "short": "Rev Primer",
+   "desc": "Single-stranded oligonucleotide complementary to the 5' end of antisense strand."
+  },
+  "tube_dna": {
+   "name": "Template DNA",
+   "short": "Template",
+   "desc": "Genomic or plasmid DNA containing the target amplicon sequence."
+  },
+  "block": {
+   "name": "0.2 mL Dry Heat Block",
+   "short": "Heat Block",
+   "desc": "Digital dry bath incubator fitted for 0.2 mL PCR tubes."
+  },
+  "tips": {
+   "name": "Pipette Tip Box",
+   "short": "Tips",
+   "desc": "Sterile filter tips preventing cross-contamination."
+  },
+  "bin": {
+   "name": "Waste Bin",
+   "short": "Waste",
+   "desc": "Disposal bin for ejected pipette tips."
+  }
+ },
+ "why": [
+  {
+   "lab": "Water and master mix form the reaction foundation, ensuring enzyme and ion concentrations are diluted to 1X."
+  },
+  {
+   "lab": "Primers provide free 3'-OH ends required by Taq polymerase, defining the precise boundary of the target sequence."
+  },
+  {
+   "lab": "Thermal cycles alternately separate strands (95 °C), anneal primers (55 °C), and synthesize new strands (72 °C), producing up to 2^n target copies."
+  }
+ ],
+ "complete": {
+  "hint": "<b>Done.</b> The PCR amplification mixture has undergone thermal cycling.",
+  "caption": "Amplified DNA fragments are ready for agarose gel electrophoresis.",
+  "toast": "PCR mixture prepared and amplified!"
+ }
+}

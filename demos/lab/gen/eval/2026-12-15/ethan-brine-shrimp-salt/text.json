@@ -1,0 +1,155 @@
+{
+ "title": "Brine Shrimp Hatching & Salinity",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "What salinity do brine shrimp eggs <em>hatch</em> best in?",
+  "body": "Brine shrimp (Artemia) cysts are adapted to extreme saline lakes, but embryo development requires a specific osmotic environment. In this experiment, you will incubate cysts across freshwater and saline solutions to evaluate hatching success."
+ },
+ "phases": {
+  "solutions": {
+   "title": "Prepare Salinity Gradients",
+   "desc": "Add measured masses of salt into each culture beaker."
+  },
+  "inoculate": {
+   "title": "Inoculate & Incubate",
+   "desc": "Add cysts and incubate under light for 48 hours."
+  },
+  "sample": {
+   "title": "Sample Nauplii",
+   "desc": "Collect liquid samples into observation beakers."
+  }
+ },
+ "steps": {
+  "addSalt1": {
+   "title": "Add Salt to 1.5% Vessel",
+   "short": "Salt 1",
+   "action": "scoop salt into Beaker 1",
+   "hint": "Click the <b>scoop</b> to measure salt into Beaker 1.",
+   "detail": "Scoop 1.5 g of non-iodized aquarium salt into Beaker 1.",
+   "captions": {
+    "scoop1": "Add 1.5 g of salt into Beaker 1"
+   }
+  },
+  "addSalt2": {
+   "title": "Add Salt to 3.0% Vessel",
+   "short": "Salt 2",
+   "action": "scoop salt into Beaker 2",
+   "hint": "Click the <b>scoop</b> to measure salt into Beaker 2.",
+   "detail": "Scoop 3.0 g of salt into Beaker 2 (equivalent to standard seawater salinity).",
+   "captions": {
+    "scoop2": "Add 3.0 g of salt into Beaker 2"
+   }
+  },
+  "addSalt3": {
+   "title": "Add Salt to 6.0% Vessel",
+   "short": "Salt 3",
+   "action": "scoop salt into Beaker 3",
+   "hint": "Click the <b>scoop</b> to measure salt into Beaker 3.",
+   "detail": "Scoop 6.0 g of salt into Beaker 3 (hypersaline condition).",
+   "captions": {
+    "scoop3": "Add 6.0 g of salt into Beaker 3"
+   }
+  },
+  "dissolveSalts": {
+   "title": "Stir Solutions",
+   "short": "Dissolve",
+   "action": "dissolve the salt",
+   "hint": "Click the <b>glass stirring rod</b> to dissolve the salts.",
+   "detail": "Stir each beaker thoroughly until the crystals have fully dissolved.",
+   "captions": {
+    "stir1": "Stir the salt in Beaker 1 until dissolved",
+    "stir2": "Stir Beaker 2",
+    "stir3": "Stir Beaker 3"
+   }
+  },
+  "inoculateEggs": {
+   "title": "Inoculate Cysts",
+   "short": "Inoculate",
+   "action": "add cysts to each beaker",
+   "hint": "Click the <b>scoop</b> to deliver brine shrimp cysts to all beakers.",
+   "detail": "Add an equal mass (0.5 g) of brine shrimp eggs to each beaker.",
+   "captions": {
+    "egg0": "Add 0.5 g of brine shrimp cysts to Beaker 0 (0% salt)",
+    "egg1": "Add cysts to Beaker 1 (1.5% salt)",
+    "egg2": "Add cysts to Beaker 2 (3% salt)",
+    "egg3": "Add cysts to Beaker 3 (6% salt)"
+   }
+  },
+  "turnOnLight": {
+   "title": "Provide Constant Light",
+   "short": "Illuminate",
+   "action": "turn on the lamp",
+   "hint": "Click the <b>lamp</b> to illuminate the cultures.",
+   "detail": "Switch on the desk lamp to maintain steady illumination and temperature.",
+   "captions": {
+    "lightOn": "Switch on the lamp to trigger hatching metabolism"
+   }
+  },
+  "incubate": {
+   "title": "Incubate for 48 Hours",
+   "short": "Incubate",
+   "action": "incubate cultures",
+   "hint": "Click the <b>bench timer</b> to wait 48 hours for hatching.",
+   "detail": "Allow cysts to hydrate, break dormancy, and emerge as swimming nauplii over two days.",
+   "captions": {
+    "waitHatch": "Incubating cultures under continuous light for 48 hours"
+   }
+  },
+  "takeSamples": {
+   "title": "Sample Hatched Nauplii",
+   "short": "Sample",
+   "action": "sample culture fluid",
+   "hint": "Click the <b>transfer pipette</b> to draw samples from each culture.",
+   "detail": "Collect 5 mL of solution from each beaker into small 50 mL observation beakers.",
+   "captions": {
+    "draw0": "Transfer a 5 mL aliquot from Beaker 0 into Sample Beaker 0",
+    "draw1": "Transfer 5 mL from Beaker 1 into Sample Beaker 1",
+    "draw2": "Transfer 5 mL from Beaker 2 into Sample Beaker 2",
+    "draw3": "Transfer 5 mL from Beaker 3 into Sample Beaker 3"
+   }
+  }
+ },
+ "objects": {
+  "scoopTool": {
+   "name": "Scoop",
+   "short": "Scoop",
+   "desc": "Stainless steel scoop for powders and cysts."
+  },
+  "stirRod": {
+   "name": "Stirring rod",
+   "short": "Stir rod",
+   "desc": "Glass rod to stir and dissolve solutes."
+  },
+  "benchLamp": {
+   "name": "Desk lamp",
+   "short": "Lamp",
+   "desc": "Light source providing illumination and gentle warmth."
+  },
+  "transferPipette": {
+   "name": "Transfer pipette",
+   "short": "Pipette",
+   "desc": "Graduated plastic bulb pipette for sampling liquid aliquots."
+  },
+  "timer": {
+   "name": "Lab timer",
+   "short": "Timer",
+   "desc": "Digital bench timer."
+  }
+ },
+ "why": [
+  {
+   "lab": "Water molecules surround ionic sodium and chloride crystal lattices, rapidly dissolving salt into an aqueous saline solution."
+  },
+  {
+   "lab": "Dormant encysted gastrulae absorb water (imbibition) to resume cellular respiration, but extreme osmotic pressure differences impede development."
+  },
+  {
+   "lab": "In freshwater (0%), cells take in excess water and burst or stall; in standard marine salinity (~3%), isotonicity allows viable hatching of free-swimming nauplii."
+  }
+ ],
+ "complete": {
+  "hint": "<b>Done.</b> You have successfully prepared salinity gradients, inoculated cysts, and sampled hatched nauplii.",
+  "caption": "The 3.0% salinity condition supported maximal hatching viability.",
+  "toast": "Experiment complete!"
+ }
+}

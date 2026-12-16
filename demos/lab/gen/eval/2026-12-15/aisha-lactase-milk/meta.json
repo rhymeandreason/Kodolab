@@ -1,0 +1,141 @@
+{
+ "request": "Aisha: Does lactase break milk sugar into glucose over time?\n\n**Hypothesis:** If I add lactase to milk, then the glucose test strips will get darker as time goes on, because lactase should split the milk sugar into glucose.\n\n**Materials**\n\n* Regular milk (not lactose-free)\n\n* Lactase enzyme drops or tablets (the kind sold for lactose intolerance)\n\n* Glucose test strips (from a pharmacy, or I'll ask my teacher)\n\n* 2 clear cups\n\n* Measuring spoons\n\n* Timer\n\n* Marker\n\n**Procedure**\n\n1. Pour 100 mL of milk into each of two cups. Label one \"lactase\" and the other \"control.\"\n\n2. Dip a test strip into each cup and write down the color. That is the time 0 reading.\n\n3. Add the recommended dose of lactase to the \"lactase\" cup and stir gently. Add nothing to the control.\n\n4. Leave both cups at room temperature and dip a new strip in each at 10, 20, and 30 minutes.\n\n5. Match each strip to the color chart on the package and record the glucose level.\n\n6. Graph the glucose reading over time for both cups.\n\n**Variables**\n\n* Independent: time, with and without lactase\n\n* Dependent: strip color (glucose level)\n\n* Constants: amount of milk, temperature, brand of milk\n\n* Control: the cup with no lactase\n\n**Why I think this will happen:** Lactase is an enzyme that cuts the sugar lactose in half, into glucose and galactose. The strips only react to glucose, so a darker strip means more of the lactose got split.",
+ "from": null,
+ "model": "gemini-3.8-flash",
+ "ms": 38543,
+ "usage": {
+  "input": 909,
+  "output": 5892,
+  "cached": 49338,
+  "written": 24669,
+  "usd": 0.05731335
+ },
+ "retried": true,
+ "first": [
+  {
+   "level": "error",
+   "where": "rules[0] (lactase-digestion)",
+   "msg": "id must be letters, digits and _, starting with a letter"
+  },
+  {
+   "level": "error",
+   "where": "props[4] (bottleLactase)",
+   "msg": "contents: 'dropperbottle' is not a container. Containers: props marked [holds]"
+  },
+  {
+   "level": "error",
+   "where": "steps[0] (labelCups).acts[0] (lbl1).args.on",
+   "msg": "'cupCtrl' (cup) cannot be the prop written on: it has no 'labels' (props with it include tube, tube10, tube25, microtube)"
+  },
+  {
+   "level": "error",
+   "where": "steps[0] (labelCups).acts[1] (lbl2).args.on",
+   "msg": "'cupExp' (cup) cannot be the prop written on: it has no 'labels' (props with it include tube, tube10, tube25, microtube)"
+  }
+ ],
+ "problems": [
+  {
+   "level": "error",
+   "where": "substances[0] (lactose_milk)",
+   "msg": "id is lowercase letters, digits and -, starting with a letter"
+  },
+  {
+   "level": "error",
+   "where": "substances[1] (digested_milk)",
+   "msg": "id is lowercase letters, digits and -, starting with a letter"
+  },
+  {
+   "level": "error",
+   "where": "rules[0] (lactase_digestion).makes",
+   "msg": "no substance 'digested_milk'; declare it in spec.substances"
+  }
+ ],
+ "invented": {
+  "substances": [
+   "lactose_milk",
+   "digested_milk"
+  ],
+  "recipes": [],
+  "rules": [
+   "lactase_digestion"
+  ],
+  "substitutes": [
+   {
+    "asked": "2 clear cups",
+    "used": "large test tubes in a rack",
+    "why": "tubes support label marking and exact measurement"
+   },
+   {
+    "asked": "glucose test strips",
+    "used": "test indicator strips with color chart",
+    "why": "closest bench paper test tool"
+   }
+  ]
+ },
+ "score": {
+  "validates": false,
+  "errors": 3,
+  "retried": true,
+  "warnings": {},
+  "runs": {
+   "replay": true,
+   "page": {
+    "ok": true,
+    "errors": [],
+    "step": 6
+   }
+  },
+  "rules": {
+   "fired": [
+    {
+     "rule": "lactase_digestion",
+     "declared": true,
+     "in": [
+      "tubeExp"
+     ],
+     "k": 1
+    }
+   ],
+   "library": [],
+   "declared": [
+    "lactase_digestion"
+   ],
+   "idle": []
+  },
+  "inert": [],
+  "water": [],
+  "invented": {
+   "substances": [
+    "lactose_milk",
+    "digested_milk"
+   ],
+   "recipes": [],
+   "rules": [
+    "lactase_digestion"
+   ],
+   "substitutes": [
+    {
+     "asked": "2 clear cups",
+     "used": "large test tubes in a rack",
+     "why": "tubes support label marking and exact measurement"
+    },
+    {
+     "asked": "glucose test strips",
+     "used": "test indicator strips with color chart",
+     "why": "closest bench paper test tool"
+    }
+   ]
+  },
+  "verbs": {
+   "pour": 2,
+   "dip": 2,
+   "drops": 1,
+   "stir": 1,
+   "lapse": 1
+  },
+  "acts": 7,
+  "usd": 0.0573,
+  "ms": 38543,
+  "model": "gemini-3.8-flash"
+ }
+}

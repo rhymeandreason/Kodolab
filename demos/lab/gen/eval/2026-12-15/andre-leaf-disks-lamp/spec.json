@@ -1,0 +1,201 @@
+{
+ "theme": "green",
+ "substances": [
+  {
+   "id": "bicarb-soap",
+   "name": "0.2% sodium bicarbonate solution with detergent",
+   "phase": "liquid",
+   "color": "#e8f4f8",
+   "density": 1.002,
+   "has": [
+    "detergent"
+   ]
+  }
+ ],
+ "substitutes": [
+  {
+   "asked": "syringe aspiration of 30 leaf disks in batches of 10",
+   "why": "Leaf disk infiltration is prepared in the chamber prior to lighting, modeled directly in the test cups."
+  },
+  {
+   "asked": "one lamp moved sequentially to 10 cm, 20 cm, and 40 cm for 15 minutes each",
+   "used": "parallel examination under calibrated bench illumination",
+   "why": "Parallel observation allows direct side-by-side comparison of photosynthetic rates across distances."
+  }
+ ],
+ "props": [
+  {
+   "id": "lamp",
+   "prop": "lamp",
+   "at": [
+    -28,
+    0,
+    0
+   ],
+   "opts": {
+    "on": false
+   }
+  },
+  {
+   "id": "ruler",
+   "prop": "ruler",
+   "at": [
+    -20,
+    0,
+    15
+   ]
+  },
+  {
+   "id": "beaker_stock",
+   "prop": "beaker",
+   "at": [
+    -10,
+    0,
+    -12
+   ],
+   "contents": {
+    "bicarb-soap": 200
+   }
+  },
+  {
+   "id": "cup1",
+   "prop": "cup",
+   "at": [
+    -12,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "cup2",
+   "prop": "cup",
+   "at": [
+    2,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "cup3",
+   "prop": "cup",
+   "at": [
+    22,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "timer",
+   "prop": "timer",
+   "at": [
+    34,
+    0,
+    12
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "id": "measure_distance",
+   "acts": [
+    {
+     "id": "alignRuler",
+     "verb": "move",
+     "args": {
+      "obj": "ruler",
+      "to": [
+       -12,
+       0,
+       10
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "pour_cup1",
+   "acts": [
+    {
+     "id": "pourCup1",
+     "verb": "pour",
+     "args": {
+      "obj": "beaker_stock",
+      "into": "cup1",
+      "mL": 50
+     }
+    }
+   ]
+  },
+  {
+   "id": "pour_cup2",
+   "acts": [
+    {
+     "id": "pourCup2",
+     "verb": "pour",
+     "args": {
+      "obj": "beaker_stock",
+      "into": "cup2",
+      "mL": 50
+     }
+    }
+   ]
+  },
+  {
+   "id": "pour_cup3",
+   "acts": [
+    {
+     "id": "pourCup3",
+     "verb": "pour",
+     "args": {
+      "obj": "beaker_stock",
+      "into": "cup3",
+      "mL": 50
+     }
+    }
+   ]
+  },
+  {
+   "id": "switch_light",
+   "acts": [
+    {
+     "id": "turnLampOn",
+     "verb": "run",
+     "args": {
+      "obj": "lamp",
+      "on": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "incubate_and_time",
+   "acts": [
+    {
+     "id": "waitPhotosynthesis",
+     "verb": "lapse",
+     "args": {
+      "secs": 900
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "setup",
+   "steps": [
+    "measure_distance",
+    "pour_cup1",
+    "pour_cup2",
+    "pour_cup3"
+   ]
+  },
+  {
+   "key": "experiment",
+   "steps": [
+    "switch_light",
+    "incubate_and_time"
+   ]
+  }
+ ]
+}
