@@ -36,6 +36,7 @@ import { makeLiquid } from '../core/liquid.js';
 import { seeded } from '../core/random.js';
 import { toLinear } from '../materials.js';
 import { texCache } from './shapes.js';
+import { prop, container, openable } from './behaviours.js';
 
 const lin = (hex, out = new THREE.Color()) => out.set(hex).convertSRGBToLinear();
 const ss = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -292,10 +293,15 @@ export function makeChromaTube(mat, { solvent = 1.2, liquidColor = 0xeef0d8 } = 
   const cork = makeCork(mat);
   cork.group.position.set(0, CORK.seat, 0);
   g.add(cork.group);
-  return {
+  const api = {
     group: g, glass, liquid, cork, capacity: liquid.volumeAt(liquid.max), radius: ri, outerRadius: r, height: h,
     anchors: { top: V3(0, h, 0), mouth: V3(0, h, 0), floor: V3(0, wall, 0), seat: V3(0, CORK.seat, 0) },
   };
+  // the cork is its cap: open lifts it 4 cm by 0.98 and sets it aside at 1
+  return prop(api, [
+    container({ capacity: api.capacity, liquid, clear: liquidColor }),
+    openable({ style: 'lift', apply: (k) => { cork.group.position.y = CORK.seat + Math.min(1, k / 0.98) * 4; cork.group.visible = k < 1; } }),
+  ]);
 }
 
 /* ------------------------------------------------------------------ coin */

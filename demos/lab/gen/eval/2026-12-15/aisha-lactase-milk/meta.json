@@ -74,7 +74,7 @@
  },
  "score": {
   "validates": false,
-  "errors": 3,
+  "errors": 1,
   "retried": true,
   "warnings": {},
   "runs": {
@@ -86,28 +86,29 @@
    }
   },
   "rules": {
-   "fired": [
-    {
-     "rule": "lactase_digestion",
-     "declared": true,
-     "in": [
-      "tubeExp"
-     ],
-     "k": 1
-    }
-   ],
+   "fired": [],
    "library": [],
-   "declared": [
+   "declared": [],
+   "idle": [
     "lactase_digestion"
-   ],
-   "idle": []
+   ]
   },
-  "inert": [],
+  "inert": [
+   {
+    "substance": "milk",
+    "declared": false,
+    "in": [
+     "pitcherMilk",
+     "tubeCtrl",
+     "tubeExp"
+    ]
+   }
+  ],
   "water": [],
   "invented": {
    "substances": [
-    "lactose_milk",
-    "digested_milk"
+    "lactose-milk",
+    "digested-milk"
    ],
    "recipes": [],
    "rules": [

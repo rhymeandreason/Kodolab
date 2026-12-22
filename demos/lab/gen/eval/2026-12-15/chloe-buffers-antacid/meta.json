@@ -101,21 +101,21 @@
  },
  "score": {
   "validates": false,
-  "errors": 5,
+  "errors": 4,
   "retried": true,
   "warnings": {
    "<id> is called \"…\" but holds water": 1
   },
   "runs": {
    "replay": false,
+   "threw": "substances: no substance 'acid-drop'",
    "page": {
     "ok": false,
     "errors": [
      "PAGEERROR substances: no substance 'acid-drop'"
     ],
     "step": null
-   },
-   "threw": "substances: no substance 'acid-drop'"
+   }
   },
   "rules": {
    "fired": [],
@@ -136,10 +136,10 @@
    ],
    "recipes": [],
    "rules": [
-    "make-slurry",
-    "acidify-water",
-    "buffer-resist",
-    "antacid-neutralize"
+    "make_slurry",
+    "acidify_water",
+    "buffer_resist",
+    "antacid_neutralize"
    ],
    "substitutes": [
     {

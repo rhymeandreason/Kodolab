@@ -243,13 +243,16 @@ function dropperBottle(mat, { ml = 30, title = '1 M HCl', line = 'HYDROCHLORIC A
   fluid.position.y = -PIPE + 0.05; fluid.renderOrder = 2; fluid.visible = false;
   dropper.add(collar, bulb, pipe, fluid);
   g.add(dropper);
-  return {
+  const api = {
     group: g, dropper, bulb, liquid, ml: DROPPER[ml] ? ml : 30, reagent, capacity: DROPPER[ml] ? ml : 30, height: NECK,
     dropML: 0.05,   // mL a squeeze lets fall: a glass dropper's drop, about 20 to the mL
     anchors: { tip: V3(0, -PIPE, 0), neck: V3(0, NECK, 0), top: V3(0, NECK, 0), floor: V3(0, 0.18, 0) },
     setSqueeze(a) { bulb.scale.set(1 + 0.15 * a, 1.6 - 0.45 * a, 1 + 0.15 * a); },
     setFill(f) { fluid.visible = f > 0.01; fluid.scale.y = Math.max(0.001, f * (PIPE - 0.6)); },
   };
+  // a container, so drops take from its contents. setSqueeze stays a plain setter, not squeezable:
+  // the drops verb squeezes the bulb, and a squash state replayed after it would undo the press
+  return prop(api, [container({ capacity: api.capacity, liquid, clear: liquidColor })]);
 }
 
 /** Squeeze dropper bottle with a pointed nozzle, from BloodType: the antisera and the

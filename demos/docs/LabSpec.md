@@ -50,7 +50,7 @@ One JSON object: `{ "title": "...", "spec": {...}, "text": {...} }`. `spec` is t
 - `complete`: optional { icon }: a Phosphor icon name (ph-flask) for the last toast
 - `table`: optional { rows, columns, groups }: the data table shown beside the bench, filled by record acts as the procedure reaches them. rows: prop ids, in order (default: the order records name them). columns: [{ id, label, unit, from, calc, of, in }]. label: its words ("@table.key" reads text.table.key; default text.table.<id>); unit: "g", "cm", "%"; the unit of what fills it (a ruler reads cm, a balance g). A derived column has from: [a, b], two column ids, and calc: "percent" ((b - a) / a x 100), "difference" (b - a) or "ratio" (b / a): it is computed, never recorded. A setup column has of and in, and reads the bench, never recorded: what each row was given, the independent variable a graph puts on x. of: a substance or solute ("salt" or "nacl", "sucrose", "water"), or "temp", the container's temperature (unit "°C"); unit: what it reads, "g", "mg", "M" or "mM" for a solute (dissolved and undissolved for g, dissolved per litre for M), "mL", "g" or "mg" for anything else. in: "row", the row's prop is the container (rows are cups); "holder", the container the row's prop was put in (rows are cores, each soaked in a cup), read while it sits there. groups: optional, for repeated trials, the rows that repeat one condition, each shown as its mean ± SD under the rows (the class average a procedure asks for, never a column you compute): a column id, rows sharing its value (three cores in each concentration: the setup column), or [{ name, rows }] for a condition no column reads (raw and boiled cores: [{ "name": "Raw", "rows": [...] }, { "name": "Boiled", "rows": [...] }]), whose names a graph may put on x as the column "group"
 - `graph`: optional { kind, x, y, color, fit, error }: a graph under the data table, filled as the table is. kind: "scatter" (default), "line" or "bar". x, y: column ids, axis words and units from the columns (x the setup column, y the result: salt against percent change). color: optional column id that splits the points into series. fit: "linear" draws the least-squares line (scatter or line). error: "sd" (or "sem") plots each x's repeats as their mean with an error bar; give it with table.groups. Needs spec.table
-- `substances`: optional [{ id, name, phase, color, density, pH, has, enzyme, blend, tint } | { id, name, recipe }]: substances the list below lacks, declared for this lab, usable in contents and rules like a listed one. id: lowercase letters, digits and -, not a listed key. phase: "liquid", "solid" (pieces) or "powder" (scooped, in g; density is its bulk density). color: "#hex". density: g/mL. pH: optional; an enzyme reads it (none: as at its optimum). has: properties the reaction rules read (listed below). enzyme: optional { kind, strength, Topt, Tm, pHopt, active }, the enzyme it carries (kinds listed below), so a student's potato juice is a catalase source: kind is required; strength, its activity per gram against the kind's reference source (1); Topt, Tm and pHopt (°C, °C, pH) only where this source differs from the kind; active 0 for one already denatured (canned, cooked). blend: liquids sharing one mix into a layer (default "aqueous"; give another, with its density, for a liquid that floats or sinks as its own layer). tint: how strongly a liquid colours its layer, 0 clear to 1 (0.5). Shown as student-defined: nothing checks it. A reagent made up before the lab (a buffer, a salt solution, a student's own mix) is declared by its recipe instead, and nothing else: recipe: [{ of, mL | g }], each a listed (or earlier declared) liquid in mL, or a powder that dissolves or a solute in g. Its density, colour, properties (has) and molarity follow from the ingredients, the powders as if dissolved in its water on the bench, up to their solubility (table salt about 36 g per 100 mL); pH is not derived. It starts in a container labelled with its name. A recipe of listed substances is checked by the library, so it is not student-defined; one holding a declared substance is
+- `substances`: optional [{ id, name, phase, color, density, pH, has, enzyme, blend, tint } | { id, name, recipe }]: substances the list below lacks, declared for this lab, usable in contents and rules like a listed one. id: lowercase letters, digits and - (or _, the same id), not a listed key. phase: "liquid", "solid" (pieces) or "powder" (scooped, in g; density is its bulk density). color: "#hex". density: g/mL. pH: optional; an enzyme reads it (none: as at its optimum). has: properties the reaction rules read (listed below). enzyme: optional { kind, strength, Topt, Tm, pHopt, active }, the enzyme it carries (kinds listed below), so a student's potato juice is a catalase source: kind is required; strength, its activity per gram against the kind's reference source (1); Topt, Tm and pHopt (°C, °C, pH) only where this source differs from the kind; active 0 for one already denatured (canned, cooked). blend: liquids sharing one mix into a layer (default "aqueous"; give another, with its density, for a liquid that floats or sinks as its own layer). tint: how strongly a liquid colours its layer, 0 clear to 1 (0.5). Shown as student-defined: nothing checks it. A reagent made up before the lab (a buffer, a salt solution, a student's own mix) is declared by its recipe instead, and nothing else: recipe: [{ of, mL | g }], each a listed (or earlier declared) liquid in mL, or a powder that dissolves or a solute in g. Its density, colour, properties (has) and molarity follow from the ingredients, the powders as if dissolved in its water on the bench, up to their solubility (table salt about 36 g per 100 mL); pH is not derived. It starts in a container labelled with its name. A recipe of listed substances is checked by the library, so it is not student-defined; one holding a declared substance is
 - `rules`: optional [{ id, when, if, secs, makes, keeps, shows }]: reactions the rules below lack, declared for this lab, run like a listed rule in any container that meets them. when: [substance or property, ...], all present in one container. if: optional conditions (listed below). secs: real seconds it takes (60). makes: the substance the used inputs turn into, volume for volume, or { substance: share } to split them. keeps: when entries it does not use up (an enzyme, a catalyst). shows: effect presets (listed below). Shown as student-defined: nothing checks its science
 - `substitutes`: optional [{ asked, used, why }]: one for everything the request names that this lab does not model as asked: a tool, step or substance swapped for the nearest listed one, or left out. asked: the request's words ("apple corer", "peel the potato"). used: what the lab does instead, in words a student reads ("cork borer"); leave it out for something left out. why: optional, a few words. The page lists them, so the student sees what changed
 
@@ -242,9 +242,9 @@ Every prop, `key`: name. What it is. Tags: `[holds N mL]` a container whose `con
 - `beaker`: Beaker 250 mL. Griffin low-form glass beaker. [holds 250 mL] pours @spout,top,floor,mouth
 - `beaker50`: Beaker 50 mL. [holds 50 mL] pours @spout,top,floor,mouth
 - `beaker1000`: Beaker 1000 mL. [holds 1000 mL] pours @spout,top,floor,mouth
-- `dish`: Petri dish. Glass Petri dish base. @floor,top
-- `dish60`: Petri dish 60 mm. @floor,top
-- `dish150`: Petri dish 150 mm. @floor,top
+- `dish`: Petri dish. Glass Petri dish base. [holds 73 mL] pours @spout,floor,top,mouth
+- `dish60`: Petri dish 60 mm. [holds 26 mL] pours @spout,floor,top,mouth
+- `dish150`: Petri dish 150 mm. [holds 234 mL] pours @spout,floor,top,mouth
 - `rod`: Stirring rod. Glass stirring rod, 18 cm. @tip,end
 - `tube`: Test tube. Glass test tube. [holds 51 mL] measures: liquid (the height of the liquid, from the inside of its floor); foam (the height of the foam, from the surface of the liquid) labels @top,floor,mouth,label
 - `tube10`: Test tube 10 x 75. [holds 4.1 mL] measures: liquid (the height of the liquid, from the inside of its floor); foam (the height of the foam, from the surface of the liquid) labels @top,floor,mouth,label
@@ -253,11 +253,11 @@ Every prop, `key`: name. What it is. Tags: `[holds N mL]` a container whose `con
 - `funnel`: Funnel + coffee filter. Glass funnel with a pleated coffee filter. [holds 36 mL] @stem,cone,top,floor,mouth
 - `cheesecloth`: Funnel + cheesecloth. [holds 36 mL] @stem,cone,top,floor,mouth
 - `watchglass`: Watch glass. Shallow 9 cm watch glass, from OnionRoot. [34 mL] @floor,top
-- `erlenmeyer`: Erlenmeyer flask 250 mL. [250 mL] pours @top,floor,spout
-- `erlenmeyer125`: Erlenmeyer flask 125 mL. [125 mL] pours @top,floor,spout
-- `erlenmeyer500`: Erlenmeyer flask 500 mL. [500 mL] pours @top,floor,spout
-- `erlenmeyer50`: Erlenmeyer flask 50 mL. [50 mL] pours @top,floor,spout
-- `erlenmeyer2000`: Erlenmeyer flask 2000 mL. [2000 mL] pours @top,floor,spout
+- `erlenmeyer`: Erlenmeyer flask 250 mL. [holds 250 mL] pours @top,floor,spout,mouth
+- `erlenmeyer125`: Erlenmeyer flask 125 mL. [holds 125 mL] pours opens clips: open, close @top,floor,spout,mouth
+- `erlenmeyer500`: Erlenmeyer flask 500 mL. [holds 500 mL] pours opens clips: open, close @top,floor,spout,mouth
+- `erlenmeyer50`: Erlenmeyer flask 50 mL. [holds 50 mL] pours opens clips: open, close @top,floor,spout,mouth
+- `erlenmeyer2000`: Erlenmeyer flask 2000 mL. [holds 2000 mL] pours opens clips: open, close @top,floor,spout,mouth
 - `volflask`: Volumetric flask 100 mL. [100 mL] pours @top,floor,spout,mark
 - `volflask250`: Volumetric flask 250 mL. [250 mL] pours @top,floor,spout,mark
 - `volflask10`: Volumetric flask 10 mL. [10 mL] pours @top,floor,spout,mark
@@ -284,7 +284,7 @@ Every prop, `key`: name. What it is. Tags: `[holds N mL]` a container whose `con
 
 ### Plastic
 
-- `cup`: Plastic cup. Clear tapered cup with a tape label. [holds 322 mL] @top,floor,mouth
+- `cup`: Plastic cup. Clear tapered cup with a tape label. [holds 322 mL] pours @spout,top,floor,mouth
 - `wastebin`: Waste bin. Red plastic waste bin (from BloodType). @top,floor
 - `syringe`: Syringe 10 mL. Plastic syringe with a printed mL scale, a removable plunger and a tip cap. opens @tip,top
 - `pipette`: Transfer pipette. LDPE transfer pipette. @tip
@@ -326,14 +326,14 @@ Every prop, `key`: name. What it is. Tags: `[holds N mL]` a container whose `con
 - `reagentbottle`: Reagent bottle. Narrow-neck bottle with a printed label and a cap (isopropyl alcohol by default). [holds 60 mL] pours opens clips: open, close @neck,top,floor,mouth
 - `reagentbottle100`: Reagent bottle 100 mL. [holds 100 mL] pours opens clips: open, close @neck,top,floor,mouth
 - `reagentbottle1000`: Reagent bottle 1000 mL. [holds 1000 mL] pours opens clips: open, close @neck,top,floor,mouth
-- `dropperbottle`: Dropper bottle. Glass dropper bottle, ml 30 (default, from OnionRoot) / 60 / 125. [30 mL] pours drop 0.05 mL @tip,neck,top,floor
-- `dropperbottle125`: Dropper bottle 125 mL. [125 mL] pours drop 0.05 mL @tip,neck,top,floor
+- `dropperbottle`: Dropper bottle. Glass dropper bottle, ml 30 (default, from OnionRoot) / 60 / 125. [holds 30 mL] pours drop 0.05 mL @tip,neck,top,floor,mouth
+- `dropperbottle125`: Dropper bottle 125 mL. [holds 125 mL] pours drop 0.05 mL @tip,neck,top,floor,mouth
 - `benedicts`: Benedict's reagent. [holds 250 mL] pours opens clips: open, close @neck,top,floor,mouth
 - `biuret`: Biuret reagent. [holds 250 mL] pours opens clips: open, close @neck,top,floor,mouth
-- `lugol`: Lugol's iodine. [60 mL] pours drop 0.05 mL @tip,neck,top,floor
-- `methyleneblue`: Methylene blue. [30 mL] pours drop 0.05 mL @tip,neck,top,floor
-- `crystalviolet`: Crystal violet. [30 mL] pours drop 0.05 mL @tip,neck,top,floor
-- `safranin`: Safranin. [30 mL] pours drop 0.05 mL @tip,neck,top,floor
+- `lugol`: Lugol's iodine. [holds 60 mL] pours drop 0.05 mL @tip,neck,top,floor,mouth
+- `methyleneblue`: Methylene blue. [holds 30 mL] pours drop 0.05 mL @tip,neck,top,floor,mouth
+- `crystalviolet`: Crystal violet. [holds 30 mL] pours drop 0.05 mL @tip,neck,top,floor,mouth
+- `safranin`: Safranin. [holds 30 mL] pours drop 0.05 mL @tip,neck,top,floor,mouth
 - `peroxide`: Hydrogen peroxide 3%. [holds 500 mL] pours opens clips: open, close @neck,top,floor,mouth
 - `foodcolour`: Food colouring. [37 mL] @tip,top,floor
 - `nozzlebottle`: Nozzle dropper bottle. Squeeze bottle with a pointed nozzle, from BloodType: antisera and blood samples. [37 mL] @tip,top,floor
@@ -535,7 +535,7 @@ Every prop, `key`: name. What it is. Tags: `[holds N mL]` a container whose `con
 ### Chromatography
 
 - `chromaStrip`: Chromatography strip. Chromatography paper, 16 × 1.8 cm, the bottom 1 cm cut to a point. @tip,origin,top,clip
-- `chromaTube`: Chromatography tube. Round-bottomed glass tube, 25 × 200 mm, standing in makeTubeRack(mat) (shown). [77 mL] @top,mouth,floor,seat
+- `chromaTube`: Chromatography tube. Round-bottomed glass tube, 25 × 200 mm, standing in makeTubeRack(mat) (shown). [holds 77 mL] opens clips: open, close @top,mouth,floor,seat
 - `coin`: Coin. Generic silver coin, 2.4 cm: raised rim, a leaf on one face and a star on the other, reeded edge. @center,top
 - `ruler`: Ruler 30 cm. Clear plastic ruler printed in mm and cm. scale @zero,end,center
 
@@ -577,14 +577,14 @@ Every prop, `key`: name. What it is. Tags: `[holds N mL]` a container whose `con
 
 The props whose state the acts drive: their behaviours, state and clips. A clip's stages name `actId.stage` captions on a `play` act; a clip whose only stage is its own name has none listed.
 
-- `beaker`, `beaker50`, `beaker1000`: container, pourable. State: contents.
-- `cup`, `jar`, `saltjar`, `yeastjar`, `weighboat`, `weighboatSmall`: container. State: contents.
+- `beaker`, `beaker50`, `beaker1000`, `dish`, `dish60`, `dish150`, `cup`, `erlenmeyer`: container, pourable. State: contents.
+- `jar`, `saltjar`, `yeastjar`, `dropperbottle`, `dropperbottle125`, `lugol`, `methyleneblue`, `crystalviolet`, `safranin`, `weighboat`, `weighboatSmall`: container. State: contents.
 - `lamp`, `ledlamp`, `ledbar`, `clamplamp`: lights. State: on. Clips: on (stages switch); off (stages switch).
 - `timer`: . State: .
 - `tube`, `tube10`, `tube25`: container, labelled. State: froth, contents, label, ink.
 - `funnel`, `cheesecloth`: container, filters. State: contents.
 - `bag`: inflates, container, pourable, squeezable, sealable. State: foam, puff, contents, squash, sealed, air. Clips: squish {"n":"presses, 0.8 s each (1)","strength":"0..1 (1)","vent":"share of a sealed bag's trapped air pressed out (0.65)"}; seal; unseal.
-- `reagentbottle`, `reagentbottle100`, `reagentbottle1000`, `benedicts`, `biuret`, `peroxide`: container, pourable, openable. State: contents, open. Clips: open; close.
+- `reagentbottle`, `reagentbottle100`, `reagentbottle1000`, `benedicts`, `biuret`, `peroxide`, `erlenmeyer125`, `erlenmeyer500`, `erlenmeyer50`, `erlenmeyer2000`: container, pourable, openable. State: contents, open. Clips: open; close.
 - `icebath`: heats. State: on, setpoint.
 - `strawberry`: becomes. State: whole, mashed, pressed.
 - `balance`, `balanceFine`: weighs. State: load, tare. Clips: tare.
@@ -592,6 +592,7 @@ The props whose state the acts drive: their behaviours, state and clips. A clip'
 - `microtube`: container, openable, labelled. State: contents, open, label, ink. Clips: open; close.
 - `waterbath`: heats. State: on, setpoint, temp. Clips: on (stages switch); off (stages switch).
 - `hotplate`, `incubator`: heats. State: on, setpoint. Clips: on (stages switch); off (stages switch).
+- `chromaTube`: container, openable. State: contents, open. Clips: open; close.
 - `thermometer`, `thermometer-digital`: senses. State: temp.
 - `washbottle`, `washethanol`, `wash250`, `wash1000`: container, pourable, squeezable, openable. State: contents, squash, open. Clips: squish {"n":"presses, 0.8 s each (1)","strength":"0..1 (1)","vent":"share of a sealed bag's trapped air pressed out (0.65)"}; open; close.
 - `potato`: . State: holes. Clips: bore {"at":"local [x, y, z] where the borer went in","r":"cm, the borer's outer radius","depth":"cm"}.

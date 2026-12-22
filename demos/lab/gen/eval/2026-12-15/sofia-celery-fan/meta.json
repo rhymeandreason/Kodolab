@@ -101,8 +101,8 @@
   ]
  },
  "score": {
-  "validates": false,
-  "errors": 1,
+  "validates": true,
+  "errors": 0,
   "retried": true,
   "warnings": {
    "no record act fills this column": 1
@@ -134,7 +134,18 @@
    "declared": [],
    "idle": []
   },
-  "inert": [],
+  "inert": [
+   {
+    "substance": "blue-dye",
+    "declared": true,
+    "in": [
+     "dye_bottle",
+     "tube_fan",
+     "tube_bag",
+     "tube_ctrl"
+    ]
+   }
+  ],
   "water": [],
   "invented": {
    "substances": [

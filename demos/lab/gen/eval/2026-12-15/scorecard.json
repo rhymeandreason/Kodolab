@@ -1,16 +1,16 @@
 {
  "run": "2026-12-15",
- "at": "2026-12-16T07:28:55.093Z",
+ "at": "2026-12-22T06:41:50.792Z",
  "totals": {
   "requests": 61,
   "failed": 3,
   "usd": 3.3579,
   "secs": 2339,
-  "validates": 61,
-  "replays": 93,
+  "validates": 64,
+  "replays": 92,
   "page": 81,
   "anyRule": 54,
-  "libraryRule": 43,
+  "libraryRule": 44,
   "retried": 66
  },
  "gaps": {
@@ -51,23 +51,6 @@
      "nia-eggshell-soda"
     ],
     "declared": true
-   },
-   {
-    "key": "yeast",
-    "n": 2,
-    "labs": [
-     "diego-yeast-sugars",
-     "dylan-elephant-toothpaste"
-    ],
-    "declared": false
-   },
-   {
-    "key": "amylase-solution",
-    "n": 1,
-    "labs": [
-     "fatima-amylase-saliva"
-    ],
-    "declared": false
    },
    {
     "key": "aspirin-high",
@@ -122,6 +105,14 @@
     "n": 1,
     "labs": [
      "tyler-bean-seed-coat"
+    ],
+    "declared": true
+   },
+   {
+    "key": "blue-dye",
+    "n": 1,
+    "labs": [
+     "sofia-celery-fan"
     ],
     "declared": true
    },
@@ -254,6 +245,22 @@
     "declared": true
    },
    {
+    "key": "lugol",
+    "n": 1,
+    "labs": [
+     "tomas-cheek-onion-cells"
+    ],
+    "declared": false
+   },
+   {
+    "key": "milk",
+    "n": 1,
+    "labs": [
+     "aisha-lactase-milk"
+    ],
+    "declared": false
+   },
+   {
     "key": "orange-juice",
     "n": 1,
     "labs": [
@@ -266,14 +273,6 @@
     "n": 1,
     "labs": [
      "minh-pcr"
-    ],
-    "declared": true
-   },
-   {
-    "key": "peroxide6",
-    "n": 1,
-    "labs": [
-     "dylan-elephant-toothpaste"
     ],
     "declared": true
    },
@@ -382,6 +381,14 @@
     "declared": true
    },
    {
+    "key": "yeast",
+    "n": 1,
+    "labs": [
+     "diego-yeast-sugars"
+    ],
+    "declared": false
+   },
+   {
     "key": "yeast-culture",
     "n": 1,
     "labs": [
@@ -390,22 +397,7 @@
     "declared": true
    }
   ],
-  "water": [
-   {
-    "key": "Erlenmeyer flask 125 mL",
-    "n": 1,
-    "labs": [
-     "fatima-amylase-saliva"
-    ]
-   },
-   {
-    "key": "Petri dish 60 mm",
-    "n": 1,
-    "labs": [
-     "anya-daphnia-caffeine"
-    ]
-   }
-  ],
+  "water": [],
   "substitutes": [
    {
     "key": "apple corer",
@@ -1123,20 +1115,36 @@
     "key": "the lab waits, but no reaction rule runs anywhere on this bench",
     "n": 12,
     "labs": [
+     "anya-daphnia-caffeine",
      "carlos-aspirin-seeds",
+     "diego-yeast-sugars",
      "elena-serial-dilution",
      "grace-pea-respiration",
-     "ingrid-gram-stain",
      "isabel-water-quality",
      "jake-banana-ripening",
      "jamal-exercise-heart-rate",
      "jordan-streak-plate",
      "nia-eggshell-soda",
-     "rafael-dialysis-tubing",
      "tariq-swab-plates",
      "tyler-bean-seed-coat"
     ],
     "total": 12
+   },
+   {
+    "key": "<id> is called \"…\" but holds water",
+    "n": 9,
+    "labs": [
+     "chloe-buffers-antacid",
+     "diego-yeast-sugars",
+     "dylan-elephant-toothpaste",
+     "hannah-potato-salt",
+     "ingrid-gram-stain",
+     "malik-gel-food-dye",
+     "potato-simple",
+     "potato-student",
+     "tomas-cheek-onion-cells"
+    ],
+    "total": 22
    },
    {
     "key": "names <b>…</b>, a prop id",
@@ -1153,21 +1161,6 @@
      "wei-meselson-stahl"
     ],
     "total": 38
-   },
-   {
-    "key": "<id> is called \"…\" but holds water",
-    "n": 8,
-    "labs": [
-     "chloe-buffers-antacid",
-     "diego-yeast-sugars",
-     "dylan-elephant-toothpaste",
-     "hannah-potato-salt",
-     "ingrid-gram-stain",
-     "malik-gel-food-dye",
-     "potato-simple",
-     "potato-student"
-    ],
-    "total": 21
    },
    {
     "key": "mentions temperature, but no reaction on this bench depends on it",
@@ -1217,6 +1210,17 @@
     "total": 10
    },
    {
+    "key": "the Lugol's iodine bottle starts empty, so nothing pours from it",
+    "n": 4,
+    "labs": [
+     "fatima-amylase-saliva",
+     "ingrid-gram-stain",
+     "noah-macromolecule-unknowns",
+     "rafael-dialysis-tubing"
+    ],
+    "total": 4
+   },
+   {
     "key": "a bare jar holds baking-soda",
     "n": 3,
     "labs": [
@@ -1225,6 +1229,15 @@
      "ethan-brine-shrimp-salt"
     ],
     "total": 5
+   },
+   {
+    "key": "<id> is N cm long",
+    "n": 2,
+    "labs": [
+     "rafael-dialysis-tubing",
+     "tyler-bean-seed-coat"
+    ],
+    "total": 4
    },
    {
     "key": "blend and tint are for liquids",
@@ -1245,12 +1258,22 @@
     "total": 2
    },
    {
-    "key": "<id> is N cm long",
-    "n": 1,
+    "key": "never runs",
+    "n": 2,
     "labs": [
-     "rafael-dialysis-tubing"
+     "diego-yeast-sugars",
+     "nadia-potometer"
     ],
-    "total": 1
+    "total": 3
+   },
+   {
+    "key": "no prop on a generated bench sets <id> yet, so this rule never runs",
+    "n": 2,
+    "labs": [
+     "nadia-potometer",
+     "yuki-dpip-light-colour"
+    ],
+    "total": 3
    },
    {
     "key": "a step with times wants hintMore",
@@ -1297,14 +1320,6 @@
     "n": 1,
     "labs": [
      "leilani-pineapple-gelatin"
-    ],
-    "total": 2
-   },
-   {
-    "key": "no prop on a generated bench sets <id> yet, so this rule never runs",
-    "n": 1,
-    "labs": [
-     "yuki-dpip-light-colour"
     ],
     "total": 2
    },
@@ -1381,18 +1396,18 @@
     "total": 1
    },
    {
-    "key": "the Benedict<id>tubeA_sugar') is heated too briefly to finish",
+    "key": "the Crystal violet bottle starts empty, so nothing pours from it",
     "n": 1,
     "labs": [
-     "noah-macromolecule-unknowns"
+     "ingrid-gram-stain"
     ],
     "total": 1
    },
    {
-    "key": "the Benedict<id>tubeB_sugar' is heated too briefly to finish",
+    "key": "the Safranin bottle starts empty, so nothing pours from it",
     "n": 1,
     "labs": [
-     "noah-macromolecule-unknowns"
+     "ingrid-gram-stain"
     ],
     "total": 1
    }
@@ -1703,17 +1718,17 @@
     ]
    },
    {
-    "key": "digested_milk",
-    "n": 1,
-    "labs": [
-     "aisha-lactase-milk"
-    ]
-   },
-   {
     "key": "digested-gelatin",
     "n": 1,
     "labs": [
      "leilani-pineapple-gelatin"
+    ]
+   },
+   {
+    "key": "digested-milk",
+    "n": 1,
+    "labs": [
+     "aisha-lactase-milk"
     ]
    },
    {
@@ -1829,7 +1844,7 @@
     ]
    },
    {
-    "key": "lactose_milk",
+    "key": "lactose-milk",
     "n": 1,
     "labs": [
      "aisha-lactase-milk"
@@ -1976,13 +1991,6 @@
     ]
    },
    {
-    "key": "yeast_slurry",
-    "n": 1,
-    "labs": [
-     "dylan-elephant-toothpaste"
-    ]
-   },
-   {
     "key": "yeast-boiled",
     "n": 1,
     "labs": [
@@ -1995,6 +2003,13 @@
     "labs": [
      "elena-serial-dilution"
     ]
+   },
+   {
+    "key": "yeast-slurry",
+    "n": 1,
+    "labs": [
+     "dylan-elephant-toothpaste"
+    ]
    }
   ],
   "rules": [
@@ -2006,7 +2021,7 @@
     ]
    },
    {
-    "key": "acidify-water",
+    "key": "acidify_water",
     "n": 1,
     "labs": [
      "chloe-buffers-antacid"
@@ -2020,7 +2035,7 @@
     ]
    },
    {
-    "key": "antacid-neutralize",
+    "key": "antacid_neutralize",
     "n": 1,
     "labs": [
      "chloe-buffers-antacid"
@@ -2048,7 +2063,7 @@
     ]
    },
    {
-    "key": "buffer-resist",
+    "key": "buffer_resist",
     "n": 1,
     "labs": [
      "chloe-buffers-antacid"
@@ -2167,7 +2182,7 @@
     ]
    },
    {
-    "key": "make-slurry",
+    "key": "make_slurry",
     "n": 1,
     "labs": [
      "chloe-buffers-antacid"
@@ -2181,14 +2196,14 @@
     ]
    },
    {
-    "key": "transpire-light",
+    "key": "transpire_light",
     "n": 1,
     "labs": [
      "nadia-potometer"
     ]
    },
    {
-    "key": "transpire-room",
+    "key": "transpire_room",
     "n": 1,
     "labs": [
      "nadia-potometer"
@@ -2290,6 +2305,13 @@
      "destiny-banana-dna",
      "edit-strawberry-paolo-kiwi"
     ]
+   },
+   {
+    "key": "amylase",
+    "n": 1,
+    "labs": [
+     "fatima-amylase-saliva"
+    ]
    }
   ]
  },
@@ -2301,20 +2323,26 @@
    "row": "Household: kitchen enzymes (lactase)",
    "failed": null,
    "validates": false,
-   "errors": 3,
+   "errors": 1,
    "retried": true,
    "replay": true,
    "threw": null,
    "page": true,
-   "rules": [
+   "rules": [],
+   "idle": [
+    "lactase_digestion"
+   ],
+   "inert": [
     {
-     "rule": "lactase_digestion",
-     "declared": true,
-     "k": 1
+     "substance": "milk",
+     "declared": false,
+     "in": [
+      "pitcherMilk",
+      "tubeCtrl",
+      "tubeExp"
+     ]
     }
    ],
-   "idle": [],
-   "inert": [],
    "water": [],
    "substitutes": [
     {
@@ -2330,8 +2358,8 @@
    ],
    "invented": {
     "substances": [
-     "lactose_milk",
-     "digested_milk"
+     "lactose-milk",
+     "digested-milk"
     ],
     "rules": [
      "lactase_digestion"
@@ -2454,8 +2482,8 @@
    "bucket": "stretch",
    "row": "Daphnia heart rate",
    "failed": null,
-   "validates": false,
-   "errors": 7,
+   "validates": true,
+   "errors": 0,
    "retried": true,
    "replay": true,
    "threw": null,
@@ -2467,51 +2495,39 @@
      "substance": "pond-water",
      "declared": true,
      "in": [
-      "beaker_pond"
+      "daphnia_dish",
+      "beaker_pond",
+      "waste"
      ]
     },
     {
      "substance": "caffeine-01",
      "declared": true,
      "in": [
-      "beaker_c01"
+      "beaker_c01",
+      "daphnia_dish",
+      "waste"
      ]
     },
     {
      "substance": "caffeine-05",
      "declared": true,
      "in": [
-      "beaker_c05"
+      "beaker_c05",
+      "daphnia_dish",
+      "waste"
      ]
     },
     {
      "substance": "caffeine-10",
      "declared": true,
      "in": [
-      "beaker_c10"
+      "beaker_c10",
+      "daphnia_dish"
      ]
     }
    ],
-   "water": [
-    {
-     "act": "wick_pond_waste",
-     "prop": "daphnia_dish",
-     "name": "Petri dish 60 mm",
-     "said": false
-    },
-    {
-     "act": "wick_c01_waste",
-     "prop": "daphnia_dish",
-     "name": "Petri dish 60 mm",
-     "said": false
-    },
-    {
-     "act": "wick_c05_waste",
-     "prop": "daphnia_dish",
-     "name": "Petri dish 60 mm",
-     "said": false
-    }
-   ],
+   "water": [],
    "substitutes": [
     {
      "asked": "depression slide",
@@ -2534,7 +2550,8 @@
     "rules": []
    },
    "warnings": {
-    "<id> is an id": 1
+    "<id> is an id": 1,
+    "the lab waits, but no reaction rule runs anywhere on this bench": 1
    },
    "verbs": {
     "drops": 4,
@@ -2856,7 +2873,7 @@
    "row": "Buffers and pH",
    "failed": null,
    "validates": false,
-   "errors": 5,
+   "errors": 4,
    "retried": true,
    "replay": false,
    "threw": "substances: no substance 'acid-drop'",
@@ -2887,10 +2904,10 @@
      "antacid-neutralized"
     ],
     "rules": [
-     "make-slurry",
-     "acidify-water",
-     "buffer-resist",
-     "antacid-neutralize"
+     "make_slurry",
+     "acidify_water",
+     "buffer_resist",
+     "antacid_neutralize"
     ]
    },
    "warnings": {
@@ -3004,8 +3021,8 @@
    "bucket": "core",
    "row": "Yeast fermentation, guided",
    "failed": null,
-   "validates": false,
-   "errors": 5,
+   "validates": true,
+   "errors": 0,
    "retried": true,
    "replay": true,
    "threw": null,
@@ -3066,7 +3083,9 @@
    "warnings": {
     "names <b>…</b>, a prop id": 1,
     "a bare jar holds baking-soda": 3,
-    "<id> is called \"…\" but holds water": 1
+    "<id> is called \"…\" but holds water": 1,
+    "the lab waits, but no reaction rule runs anywhere on this bench": 1,
+    "never runs": 2
    },
    "verbs": {
     "label": 4,
@@ -3087,40 +3106,14 @@
    "row": "Catalase (Household: kitchen enzymes)",
    "failed": null,
    "validates": false,
-   "errors": 4,
+   "errors": 1,
    "retried": true,
-   "replay": true,
-   "threw": null,
+   "replay": false,
+   "threw": "substances: no substance 'foodcolour'",
    "page": false,
-   "rules": [
-    {
-     "rule": "lather",
-     "declared": false,
-     "k": 0
-    }
-   ],
-   "idle": [
-    "elephant_foam"
-   ],
-   "inert": [
-    {
-     "substance": "peroxide6",
-     "declared": true,
-     "in": [
-      "rxn_tube",
-      "peroxide_stock"
-     ]
-    },
-    {
-     "substance": "yeast",
-     "declared": false,
-     "in": [
-      "yeast_jar",
-      "yeast_beaker",
-      "rxn_tube"
-     ]
-    }
-   ],
+   "rules": [],
+   "idle": [],
+   "inert": [],
    "water": [],
    "substitutes": [
     {
@@ -3142,7 +3135,7 @@
    "invented": {
     "substances": [
      "peroxide6",
-     "yeast_slurry"
+     "yeast-slurry"
     ],
     "rules": [
      "elephant_foam"
@@ -3652,7 +3645,7 @@
    "row": "Household: small animals (brine shrimp)",
    "failed": null,
    "validates": false,
-   "errors": 6,
+   "errors": 1,
    "retried": true,
    "replay": true,
    "threw": null,
@@ -3733,39 +3726,21 @@
    "row": "Amylase and starch",
    "failed": null,
    "validates": false,
-   "errors": 1,
+   "errors": 4,
    "retried": true,
    "replay": true,
    "threw": null,
    "page": true,
-   "rules": [],
-   "idle": [],
-   "inert": [
+   "rules": [
     {
-     "substance": "amylase-solution",
+     "rule": "amylase",
      "declared": false,
-     "in": [
-      "amylase_bottle",
-      "tube_exp",
-      "tube_w0",
-      "tube_wEnd"
-     ]
+     "k": 1
     }
    ],
-   "water": [
-    {
-     "act": "pour_starch_exp",
-     "prop": "starch_flask",
-     "name": "Erlenmeyer flask 125 mL",
-     "said": false
-    },
-    {
-     "act": "pour_starch_ctrl",
-     "prop": "starch_flask",
-     "name": "Erlenmeyer flask 125 mL",
-     "said": false
-    }
-   ],
+   "idle": [],
+   "inert": [],
+   "water": [],
    "substitutes": [
     {
      "asked": "spot plate",
@@ -3777,7 +3752,9 @@
     "substances": [],
     "rules": []
    },
-   "warnings": {},
+   "warnings": {
+    "the Lugol's iodine bottle starts empty, so nothing pours from it": 1
+   },
    "verbs": {
     "drops": 8,
     "pour": 4,
@@ -3939,8 +3916,8 @@
    "bucket": "core",
    "row": "Gram stain",
    "failed": null,
-   "validates": true,
-   "errors": 0,
+   "validates": false,
+   "errors": 3,
    "retried": true,
    "replay": true,
    "threw": null,
@@ -3975,8 +3952,10 @@
    },
    "warnings": {
     "names <b>…</b>, a prop id": 8,
-    "<id> is called \"…\" but holds water": 2,
-    "the lab waits, but no reaction rule runs anywhere on this bench": 1
+    "the Crystal violet bottle starts empty, so nothing pours from it": 1,
+    "the Lugol's iodine bottle starts empty, so nothing pours from it": 1,
+    "the Safranin bottle starts empty, so nothing pours from it": 1,
+    "<id> is called \"…\" but holds water": 2
    },
    "verbs": {
     "dip": 1,
@@ -4573,8 +4552,8 @@
    "bucket": "variation",
    "row": "Gel electrophoresis",
    "failed": null,
-   "validates": true,
-   "errors": 0,
+   "validates": false,
+   "errors": 4,
    "retried": true,
    "replay": true,
    "threw": null,
@@ -4618,8 +4597,8 @@
    "bucket": "core",
    "row": "Household: kitchen enzymes (cheese)",
    "failed": null,
-   "validates": false,
-   "errors": 3,
+   "validates": true,
+   "errors": 0,
    "retried": true,
    "replay": true,
    "threw": null,
@@ -4902,21 +4881,21 @@
    "bucket": "core",
    "row": "Transpiration",
    "failed": null,
-   "validates": false,
-   "errors": 2,
+   "validates": true,
+   "errors": 0,
    "retried": true,
    "replay": true,
    "threw": null,
    "page": true,
    "rules": [
     {
-     "rule": "transpire-room",
+     "rule": "transpire_room",
      "declared": true,
      "k": 1
     }
    ],
    "idle": [
-    "transpire-light"
+    "transpire_light"
    ],
    "inert": [],
    "water": [],
@@ -4947,11 +4926,14 @@
      "plant-cut"
     ],
     "rules": [
-     "transpire-light",
-     "transpire-room"
+     "transpire_light",
+     "transpire_room"
     ]
    },
-   "warnings": {},
+   "warnings": {
+    "no prop on a generated bench sets <id> yet, so this rule never runs": 1,
+    "never runs": 1
+   },
    "verbs": {
     "label": 2,
     "align": 4,
@@ -5056,8 +5038,8 @@
    "bucket": "core",
    "row": "Food tests",
    "failed": null,
-   "validates": true,
-   "errors": 0,
+   "validates": false,
+   "errors": 3,
    "retried": false,
    "replay": true,
    "threw": null,
@@ -5093,8 +5075,7 @@
     "rules": []
    },
    "warnings": {
-    "the Benedict<id>tubeA_sugar') is heated too briefly to finish": 1,
-    "the Benedict<id>tubeB_sugar' is heated too briefly to finish": 1
+    "the Lugol's iodine bottle starts empty, so nothing pours from it": 1
    },
    "verbs": {
     "drops": 3,
@@ -5408,8 +5389,8 @@
    "bucket": "variation",
    "row": "Dialysis tubing",
    "failed": null,
-   "validates": true,
-   "errors": 0,
+   "validates": false,
+   "errors": 1,
    "retried": false,
    "replay": true,
    "threw": null,
@@ -5448,7 +5429,7 @@
    "warnings": {
     "<id> is N cm long": 1,
     "names <b>…</b>, a prop id": 6,
-    "the lab waits, but no reaction rule runs anywhere on this bench": 1
+    "the Lugol's iodine bottle starts empty, so nothing pours from it": 1
    },
    "verbs": {
     "pour": 1,
@@ -5470,7 +5451,7 @@
    "row": "Plant pigments (built)",
    "failed": null,
    "validates": false,
-   "errors": 3,
+   "errors": 2,
    "retried": true,
    "replay": true,
    "threw": null,
@@ -5482,7 +5463,8 @@
      "substance": "isopropanol",
      "declared": false,
      "in": [
-      "solventBottle"
+      "solventBottle",
+      "chamber"
      ]
     }
    ],
@@ -5566,8 +5548,8 @@
    "bucket": "core",
    "row": "Household: plants and water",
    "failed": null,
-   "validates": false,
-   "errors": 1,
+   "validates": true,
+   "errors": 0,
    "retried": true,
    "replay": true,
    "threw": null,
@@ -5580,7 +5562,18 @@
     }
    ],
    "idle": [],
-   "inert": [],
+   "inert": [
+    {
+     "substance": "blue-dye",
+     "declared": true,
+     "in": [
+      "dye_bottle",
+      "tube_fan",
+      "tube_bag",
+      "tube_ctrl"
+     ]
+    }
+   ],
    "water": [],
    "substitutes": [
     {
@@ -5681,15 +5674,23 @@
    "bucket": "core",
    "row": "Cheek and onion skin cells",
    "failed": null,
-   "validates": false,
-   "errors": 2,
+   "validates": true,
+   "errors": 0,
    "retried": true,
    "replay": true,
    "threw": null,
    "page": true,
    "rules": [],
    "idle": [],
-   "inert": [],
+   "inert": [
+    {
+     "substance": "lugol",
+     "declared": false,
+     "in": [
+      "iodineBottle"
+     ]
+    }
+   ],
    "water": [],
    "substitutes": [
     {
@@ -5702,7 +5703,9 @@
     "substances": [],
     "rules": []
    },
-   "warnings": {},
+   "warnings": {
+    "<id> is called \"…\" but holds water": 1
+   },
    "verbs": {
     "drops": 2,
     "dip": 3,
@@ -5776,6 +5779,7 @@
     "rules": []
    },
    "warnings": {
+    "<id> is N cm long": 3,
     "reads an empty pan": 6,
     "the lab waits, but no reaction rule runs anywhere on this bench": 1
    },

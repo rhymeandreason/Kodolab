@@ -11,7 +11,8 @@
  *   const t = makeConicalTube(mat, { capacity: 50, skirted: true, label: 'A1' });
  *   t.setOpen(1)                       // 0 closed, 0..0.6 unscrews, 1 lifted clear (true/false work)
  *
- * Each has capacity (mL, nominal) and height (rim height, cm).
+ * Each has capacity (mL, nominal) and height (rim height, cm). makeFlask is v2: container and
+ * pourable from its spout, and openable when made with a closure (open lifts it off).
  *
  * Origins: centre of the base. An unskirted conical tube's origin is its tip: it does not stand
  * by itself, so it goes in a rack. Anchors: top (centre of the opening), floor (inner floor, or
@@ -24,6 +25,7 @@ import { FONT } from '../core/canvas.js';
 import { mesh, wrapLabel, lathe } from '../core/geometry.js';
 import { makeLiquid } from '../core/liquid.js';
 import { toLinear } from '../materials.js';
+import { prop, container, pourable, openable } from './behaviours.js';
 
 const WHITE = 'rgba(255,255,255,0.97)', BLACK = 'rgba(28,34,44,0.92)', BLUE = 'rgba(29,72,160,0.95)';
 const WATER = toLinear('#8cc4ee');
@@ -164,6 +166,7 @@ export function makeFlask(mat, { capacity: cap = 250, closure = null, label, liq
       const m = mesh(lathe(rounded([[0.001, 0], [bot / 2, 0], [top / 2, L], [0.001, L]], [0, 0.08, 0.1], 3), 48), mat.make.solid(toLinear(stopperColor), 0.8));
       m.position.y = H - seat;
       m.userData.size = s[0];
+      m.userData.y0 = m.position.y;
       return m;
     },
     foil() {
@@ -193,18 +196,31 @@ export function makeFlask(mat, { capacity: cap = 250, closure = null, label, liq
       return mesh(geo, mat.make.standard({ color: toLinear('#f3f1ea'), roughness: 1 }));
     },
   };
+  // open k: the closure lifts 3 cm by 0.98 and is set aside at 1
+  const lift = (k) => {
+    const m = kinds[api.closure];
+    if (!m) return;
+    m.position.y = (m.userData.y0 ?? 0) + Math.min(1, k / 0.98) * 3;
+    m.visible = k < 1;
+  };
   const api = {
-    group: g, liquid, capacity: cap, height: H, closure: null,
+    group: g, liquid, capacity: cap, radius: rn - t, outerRadius: rn, height: H, closure: null,
     anchors: { top: V3(0, H, 0), floor: V3(0, floor, 0), spout: V3(rn + 0.1, H, 0) },
     /** 'stopper', 'foil', 'cotton' or null. */
     setClosure(kind) {
       if (kind && !kinds[kind] && build[kind]) g.add((kinds[kind] = build[kind]()));
       for (const k in kinds) kinds[k].visible = k === kind;
       this.closure = kind || null;
+      if (this.state?.open) lift(this.state.open);
       return this;
     },
   };
-  return api.setClosure(closure);
+  // made closed, it opens: a pour from it lifts the closure first, and fit goes to a flask made open
+  return prop(api, [
+    container({ capacity: cap, liquid, clear: liquidColor }),
+    pourable({ spout: api.anchors.spout }),
+    ...(closure ? [openable({ style: 'lift', apply: lift })] : []),
+  ]).setClosure(closure);
 }
 
 /* ----- volumetric flask ----- */

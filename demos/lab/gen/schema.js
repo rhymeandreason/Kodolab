@@ -24,7 +24,7 @@ export const FIELDS = {
   complete: 'optional { icon }: a Phosphor icon name (ph-flask) for the last toast',
   table: 'optional { rows, columns, groups }: the data table shown beside the bench, filled by record acts as the procedure reaches them. rows: prop ids, in order (default: the order records name them). columns: [{ id, label, unit, from, calc, of, in }]. label: its words ("@table.key" reads text.table.key; default text.table.<id>); unit: "g", "cm", "%"; the unit of what fills it (a ruler reads cm, a balance g). A derived column has from: [a, b], two column ids, and calc: "percent" ((b - a) / a x 100), "difference" (b - a) or "ratio" (b / a): it is computed, never recorded. A setup column has of and in, and reads the bench, never recorded: what each row was given, the independent variable a graph puts on x. of: a substance or solute ("salt" or "nacl", "sucrose", "water"), or "temp", the container\'s temperature (unit "°C"); unit: what it reads, "g", "mg", "M" or "mM" for a solute (dissolved and undissolved for g, dissolved per litre for M), "mL", "g" or "mg" for anything else. in: "row", the row\'s prop is the container (rows are cups); "holder", the container the row\'s prop was put in (rows are cores, each soaked in a cup), read while it sits there. groups: optional, for repeated trials, the rows that repeat one condition, each shown as its mean ± SD under the rows (the class average a procedure asks for, never a column you compute): a column id, rows sharing its value (three cores in each concentration: the setup column), or [{ name, rows }] for a condition no column reads (raw and boiled cores: [{ "name": "Raw", "rows": [...] }, { "name": "Boiled", "rows": [...] }]), whose names a graph may put on x as the column "group"',
   graph: 'optional { kind, x, y, color, fit, error }: a graph under the data table, filled as the table is. kind: "scatter" (default), "line" or "bar". x, y: column ids, axis words and units from the columns (x the setup column, y the result: salt against percent change). color: optional column id that splits the points into series. fit: "linear" draws the least-squares line (scatter or line). error: "sd" (or "sem") plots each x\'s repeats as their mean with an error bar; give it with table.groups. Needs spec.table',
-  substances: 'optional [{ id, name, phase, color, density, pH, has, enzyme, blend, tint } | { id, name, recipe }]: substances the list below lacks, declared for this lab, usable in contents and rules like a listed one. id: lowercase letters, digits and -, not a listed key. phase: "liquid", "solid" (pieces) or "powder" (scooped, in g; density is its bulk density). color: "#hex". density: g/mL. pH: optional; an enzyme reads it (none: as at its optimum). has: properties the reaction rules read (listed below). enzyme: optional { kind, strength, Topt, Tm, pHopt, active }, the enzyme it carries (kinds listed below), so a student\'s potato juice is a catalase source: kind is required; strength, its activity per gram against the kind\'s reference source (1); Topt, Tm and pHopt (°C, °C, pH) only where this source differs from the kind; active 0 for one already denatured (canned, cooked). blend: liquids sharing one mix into a layer (default "aqueous"; give another, with its density, for a liquid that floats or sinks as its own layer). tint: how strongly a liquid colours its layer, 0 clear to 1 (0.5). Shown as student-defined: nothing checks it. A reagent made up before the lab (a buffer, a salt solution, a student\'s own mix) is declared by its recipe instead, and nothing else: recipe: [{ of, mL | g }], each a listed (or earlier declared) liquid in mL, or a powder that dissolves or a solute in g. Its density, colour, properties (has) and molarity follow from the ingredients, the powders as if dissolved in its water on the bench, up to their solubility (table salt about 36 g per 100 mL); pH is not derived. It starts in a container labelled with its name. A recipe of listed substances is checked by the library, so it is not student-defined; one holding a declared substance is',
+  substances: 'optional [{ id, name, phase, color, density, pH, has, enzyme, blend, tint } | { id, name, recipe }]: substances the list below lacks, declared for this lab, usable in contents and rules like a listed one. id: lowercase letters, digits and - (or _, the same id), not a listed key. phase: "liquid", "solid" (pieces) or "powder" (scooped, in g; density is its bulk density). color: "#hex". density: g/mL. pH: optional; an enzyme reads it (none: as at its optimum). has: properties the reaction rules read (listed below). enzyme: optional { kind, strength, Topt, Tm, pHopt, active }, the enzyme it carries (kinds listed below), so a student\'s potato juice is a catalase source: kind is required; strength, its activity per gram against the kind\'s reference source (1); Topt, Tm and pHopt (°C, °C, pH) only where this source differs from the kind; active 0 for one already denatured (canned, cooked). blend: liquids sharing one mix into a layer (default "aqueous"; give another, with its density, for a liquid that floats or sinks as its own layer). tint: how strongly a liquid colours its layer, 0 clear to 1 (0.5). Shown as student-defined: nothing checks it. A reagent made up before the lab (a buffer, a salt solution, a student\'s own mix) is declared by its recipe instead, and nothing else: recipe: [{ of, mL | g }], each a listed (or earlier declared) liquid in mL, or a powder that dissolves or a solute in g. Its density, colour, properties (has) and molarity follow from the ingredients, the powders as if dissolved in its water on the bench, up to their solubility (table salt about 36 g per 100 mL); pH is not derived. It starts in a container labelled with its name. A recipe of listed substances is checked by the library, so it is not student-defined; one holding a declared substance is',
   rules: 'optional [{ id, when, if, secs, makes, keeps, shows }]: reactions the rules below lack, declared for this lab, run like a listed rule in any container that meets them. when: [substance or property, ...], all present in one container. if: optional conditions (listed below). secs: real seconds it takes (60). makes: the substance the used inputs turn into, volume for volume, or { substance: share } to split them. keeps: when entries it does not use up (an enzyme, a catalyst). shows: effect presets (listed below). Shown as student-defined: nothing checks its science',
   substitutes: 'optional [{ asked, used, why }]: one for everything the request names that this lab does not model as asked: a tool, step or substance swapped for the nearest listed one, or left out. asked: the request\'s words ("apple corer", "peel the potato"). used: what the lab does instead, in words a student reads ("cork borer"); leave it out for something left out. why: optional, a few words. The page lists them, so the student sees what changed',
 };
@@ -72,8 +72,79 @@ function pointRad(p) {
 
 export const DEFAULT_VIEWS = { overview: { t: [0, 3, 0], p: [0, 44, 66] } };
 
+/** The generated spec as the library reads it: its declared ids in one form, and the marker a label
+ *  act names supplied. check, toSpec, inventions, replay and score all read it, so they cannot
+ *  disagree; a spec that needs neither comes back as it was. */
+export function normalized(g) {
+  return isObj(g) ? withMarkers(canonIds(g)) : g;
+}
+
+/* A declared substance or rule id may join its words with _ or -, and either spelling is the same
+   id. A substance's is written with - as the library's keys are (dish-soap), a rule's with _ as an
+   act's is, so a spec that already passes is unchanged. Two ids that differ only so are declared
+   twice. */
+const subKey = (s) => s.replace(/_/g, '-');
+const ruleKey = (s) => s.replace(/-/g, '_');
+function canonIds(g) {
+  const D = Array.isArray(g.substances) ? g.substances : null, Rs = Array.isArray(g.rules) ? g.rules : null;
+  const mine = new Set((D || []).filter((d) => isObj(d) && typeof d.id === 'string').map((d) => subKey(d.id)));
+  const needs = (D || []).some((d) => isObj(d) && typeof d.id === 'string' && d.id.includes('_')) || (Rs || []).some((r) => isObj(r) && typeof r.id === 'string' && r.id.includes('-'));
+  if (!needs) return g;
+  const sub = (k) => (typeof k === 'string' && k.includes('_') && mine.has(subKey(k)) ? subKey(k) : k);
+  const keys = (o) => (isObj(o) ? Object.fromEntries(Object.entries(o).map(([k, v]) => [sub(k), v])) : o);
+  const list = (xs) => (Array.isArray(xs) ? xs.map(sub) : xs);
+  const out = { ...g };
+  if (D) out.substances = D.map((d) => (!isObj(d) ? d : { ...d, ...(typeof d.id === 'string' ? { id: subKey(d.id) } : {}), ...(Array.isArray(d.recipe) ? { recipe: d.recipe.map((r) => (isObj(r) ? { ...r, of: sub(r.of) } : r)) } : {}) }));
+  if (Rs) out.rules = Rs.map((r) => {
+    if (!isObj(r)) return r;
+    const o = { ...r };
+    if (typeof r.id === 'string') o.id = ruleKey(r.id);
+    if (r.when != null) o.when = list(r.when);
+    if (r.keeps != null) o.keeps = list(r.keeps);
+    if (r.makes != null) o.makes = typeof r.makes === 'string' ? sub(r.makes) : keys(r.makes);
+    return o;
+  });
+  if (Array.isArray(g.props)) out.props = g.props.map((d) => (isObj(d) && isObj(d.contents) ? { ...d, contents: keys(d.contents) } : d));
+  if (isObj(g.table) && Array.isArray(g.table.columns)) out.table = { ...g.table, columns: g.table.columns.map((c) => (isObj(c) && c.of != null ? { ...c, of: sub(c.of) } : c)) };
+  if (Array.isArray(g.steps)) out.steps = g.steps.map((s) => (!isObj(s) || !Array.isArray(s.acts) ? s : { ...s, acts: s.acts.map((a) => (isObj(a) && isObj(a.args) && a.args.substance != null ? { ...a, args: { ...a.args, substance: sub(a.args.substance) } } : a)) }));
+  return out;
+}
+
+/** Catalog keys of the markers a label act writes with (props marked marks; check-lab.mjs holds them equal). */
+export const MARKERS = ['marker', 'markerRed'];
+/* A label act names its marker, and a bench that lacks the one it names gets it, as a bench that
+   weighs gets a weigh boat (lab/ledger.js withWeighing): an act naming no marker takes the bench's
+   first, else one added as 'marker'; one naming an id no prop has gets a marker of that id. */
+function withMarkers(g) {
+  if (!Array.isArray(g.steps) || !Array.isArray(g.props)) return g;
+  const ids = new Set(g.props.filter(isObj).map((d) => d.id));
+  const add = [];
+  let first = g.props.find((d) => isObj(d) && MARKERS.includes(d.prop))?.id;
+  const markerFor = (id) => {
+    if (id == null) {
+      if (first == null) { first = 'marker'; while (ids.has(first)) first = '_' + first; }
+      id = first;
+    }
+    if (!ids.has(id)) { ids.add(id); add.push({ id, prop: 'marker' }); }
+    return id;
+  };
+  const supply = (a) => {
+    if (!isObj(a) || a.verb !== 'label' || !isObj(a.args)) return a;
+    const id = a.args.obj;
+    if (id != null && (typeof id !== 'string' || !ID.test(id) || ids.has(id))) return a;
+    return { ...a, args: { ...a.args, obj: markerFor(id) } };
+  };
+  const steps = g.steps.map((s) => {
+    if (!isObj(s) || !Array.isArray(s.acts)) return s;
+    const acts = s.acts.map(supply);
+    return acts.some((a, i) => a !== s.acts[i]) ? { ...s, acts } : s;
+  });
+  return steps.some((s, i) => s !== g.steps[i]) ? { ...g, props: [...g.props, ...add], steps } : g;
+}
+
 /** The generated spec → runLab's spec. */
 export function toSpec(g) {
+  g = normalized(g);
   const props = (g.props || []).map((d) => {
     const o = { ...d };
     for (const k of ['ry', 'rot', 'orient']) if (o[k] != null) o[k] = deg(o[k]);
@@ -107,6 +178,7 @@ export function check(spec, text, lib) {
   const err = (where, msg) => out.push({ level: 'error', where, msg });
   const warn = (where, msg) => out.push({ level: 'warn', where, msg });
   if (!isObj(spec)) { err('spec', 'must be an object'); return out; }
+  spec = normalized(spec);
   if (!isObj(text)) { err('text', 'must be an object'); text = {}; }
 
   for (const k of Object.keys(spec)) {
@@ -507,7 +579,8 @@ export function check(spec, text, lib) {
       if (args.from != null && !P[args.from]) err(`${aw}.args.from`, `'${args.from}' is not a declared prop id`);
       if (src == null && i && !i.dropper) err(aw, `'${args.obj}' (${P[args.obj].d.prop}) draws before it drops: give from, the container it draws from`);
       if (args.substance != null && !substanceIn(lib, args.substance)) err(`${aw}.args.substance`, `no substance '${args.substance}'`);
-      if (args.from != null && i && i.capacity && mL > i.capacity * 1.001) err(aw, `draws ${round3(mL)} mL, more than '${args.obj}' holds (${i.capacity} mL)`);
+      // past one bulbful the bench draws again (lab/ledger.js expand), up to MAX_TRIPS draws
+      if (args.from != null && i && i.capacity && trips(mL, i.capacity) > MAX_TRIPS) err(aw, `draws ${round3(mL)} mL, ${trips(mL, i.capacity)} bulbfuls of '${args.obj}' (${i.capacity} mL each): pour it, or draw at most ${MAX_TRIPS * i.capacity} mL`);
       stoppered('from'); stoppered('into');
       take(src, mL); give(args.into, mL);
     } else if (verb === 'mix') {
@@ -648,7 +721,7 @@ function declarations(spec, lib, err, warn) {
     const where = `substances[${i}]${d && d.id ? ` (${d.id})` : ''}`;
     if (!isObj(d)) return err(where, 'must be an object');
     for (const k of Object.keys(d)) if (!SUB_KEYS.includes(k)) err(where, `unknown field '${k}'; a substance has ${SUB_KEYS.join(', ')}`);
-    if (!SUB_ID.test(d.id || '')) return err(where, 'id is lowercase letters, digits and -, starting with a letter');
+    if (!SUB_ID.test(d.id || '')) return err(where, 'id is lowercase letters, digits and - or _, starting with a letter');
     if (lib.substances[d.id]) return err(where, `'${d.id}' is already a substance: use it in contents as it is, or give yours another id`);
     if (/^[a-z]+-\d*\.?\d+M$/.test(d.id)) return err(where, `'${d.id}' reads as a solution by molarity; give it another id`);
     if (subs[d.id]) return err(where, `id '${d.id}' is declared twice`);
@@ -714,7 +787,7 @@ function declarations(spec, lib, err, warn) {
     const where = `rules[${i}]${r && r.id ? ` (${r.id})` : ''}`;
     if (!isObj(r)) return err(where, 'must be an object');
     for (const k of Object.keys(r)) if (!RULE_KEYS.includes(k)) err(where, `unknown field '${k}'; a rule has ${RULE_KEYS.join(', ')}`);
-    if (!ID.test(r.id || '')) return err(where, 'id must be letters, digits and _, starting with a letter');
+    if (!ID.test(r.id || '')) return err(where, 'id must be letters, digits and _ or -, starting with a letter');
     if ((lib.rules || []).includes(r.id)) return err(where, `'${r.id}' is a library rule, which runs by itself; give yours another id`);
     if (ruleIds.has(r.id)) err(where, `rule id '${r.id}' is used twice`);
     ruleIds.add(r.id);
@@ -763,6 +836,7 @@ function declarations(spec, lib, err, warn) {
 
 /** What a generated spec invented or swapped, for the page's notes and the generation log. */
 export function inventions(spec) {
+  spec = normalized(spec);
   const ids = (xs) => (Array.isArray(xs) ? xs.filter(isObj).map((x) => x.id).filter(Boolean) : []);
   const swaps = Array.isArray(spec && spec.substitutes) ? spec.substitutes.filter((x) => isObj(x) && typeof x.asked === 'string' && x.asked) : [];
   /* student-defined: stated properties, or a recipe holding something student-defined; a recipe of

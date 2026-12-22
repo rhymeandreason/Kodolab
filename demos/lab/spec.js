@@ -960,8 +960,8 @@ function bench(spec, mat, root, local = {}) {
     holdsSample: (id) => isBox(props[id]) || !!props[id]?.anchors?.floor,
     home: homeOf,
   });
-  /* A weigh written out as the acts it stands for, and a scoop past one heaped load as several trips
-     (lab/ledger.js expand, which lab/gen/replay.js runs too). */
+  /* A weigh written out as the acts it stands for, a scoop past one heaped load as several trips,
+     and a pipette's drops past its bulb as several draws (lab/ledger.js expand, which lab/gen/replay.js runs too). */
   const expandActs = expand({
     heaped: (tool, jar) => {
       const sc = props[tool], src = props[jar];
@@ -969,6 +969,7 @@ function bench(spec, mat, root, local = {}) {
       return key ? sc.capacity * substance(key).density : 0;
     },
     home: (id) => homeOf.get(id) ?? (() => { const b = bornBox.get(props[id]); return [(b.min.x + b.max.x) / 2, 0, (b.min.z + b.max.z) / 2]; })(),
+    bulb: (id) => (props[id]?.capacity ? { capacity: props[id].capacity, drop: props[id].dropML } : null),
   });
   /* Landing (layout.js land): a sample carried into or onto something rests by the centre of its
      own base, inside a container's wall or on a surface, clear of what already rests there. A bare

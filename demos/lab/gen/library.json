@@ -128,71 +128,107 @@
   },
   "dish": {
    "name": "Petri dish",
-   "caps": [],
+   "caps": [
+    "pours",
+    "liquid",
+    "volume",
+    "clips"
+   ],
    "anchors": [
+    "spout",
     "floor",
-    "top"
+    "top",
+    "mouth"
    ],
    "clips": {},
-   "container": false,
+   "container": true,
    "capacity": 73,
    "box": [
     -5,
-    0,
+    -1,
     -5,
     5,
     1.15,
     5
    ],
+   "radius": 4.9,
+   "state": [
+    "contents"
+   ],
    "opts": [
     "d",
-    "r"
+    "r",
+    "liquidColor"
    ]
   },
   "dish60": {
    "name": "Petri dish 60 mm",
-   "caps": [],
+   "caps": [
+    "pours",
+    "liquid",
+    "volume",
+    "clips"
+   ],
    "anchors": [
+    "spout",
     "floor",
-    "top"
+    "top",
+    "mouth"
    ],
    "clips": {},
-   "container": false,
+   "container": true,
    "capacity": 26,
    "box": [
     -3,
-    0,
+    -1,
     -3,
     3,
     1.14,
     3
    ],
+   "radius": 2.9,
+   "state": [
+    "contents"
+   ],
    "opts": [
     "d",
-    "r"
+    "r",
+    "liquidColor"
    ]
   },
   "dish150": {
    "name": "Petri dish 150 mm",
-   "caps": [],
+   "caps": [
+    "pours",
+    "liquid",
+    "volume",
+    "clips"
+   ],
    "anchors": [
+    "spout",
     "floor",
-    "top"
+    "top",
+    "mouth"
    ],
    "clips": {},
-   "container": false,
+   "container": true,
    "capacity": 234,
    "box": [
     -7.5,
-    0,
+    -1,
     -7.5,
     7.5,
     1.56,
     7.5
    ],
+   "radius": 7.4,
+   "state": [
+    "contents"
+   ],
    "opts": [
     "d",
-    "r"
+    "r",
+    "liquidColor"
    ]
   },
   "rod": {
@@ -220,11 +256,13 @@
   "cup": {
    "name": "Plastic cup",
    "caps": [
+    "pours",
     "liquid",
     "volume",
     "clips"
    ],
    "anchors": [
+    "spout",
     "top",
     "floor",
     "mouth"
@@ -1450,16 +1488,18 @@
     "pours",
     "liquid",
     "volume",
-    "bulb"
+    "bulb",
+    "clips"
    ],
    "anchors": [
     "tip",
     "neck",
     "top",
-    "floor"
+    "floor",
+    "mouth"
    ],
    "clips": {},
-   "container": false,
+   "container": true,
    "capacity": 30,
    "box": [
     -1.67,
@@ -1468,6 +1508,9 @@
     1.67,
     8.2,
     1.69
+   ],
+   "state": [
+    "contents"
    ],
    "drop": 0.05,
    "dropper": true
@@ -1478,16 +1521,18 @@
     "pours",
     "liquid",
     "volume",
-    "bulb"
+    "bulb",
+    "clips"
    ],
    "anchors": [
     "tip",
     "neck",
     "top",
-    "floor"
+    "floor",
+    "mouth"
    ],
    "clips": {},
-   "container": false,
+   "container": true,
    "capacity": 125,
    "box": [
     -2.6,
@@ -1496,6 +1541,9 @@
     2.6,
     11.73,
     2.62
+   ],
+   "state": [
+    "contents"
    ],
    "drop": 0.05,
    "dropper": true
@@ -1590,16 +1638,18 @@
     "pours",
     "liquid",
     "volume",
-    "bulb"
+    "bulb",
+    "clips"
    ],
    "anchors": [
     "tip",
     "neck",
     "top",
-    "floor"
+    "floor",
+    "mouth"
    ],
    "clips": {},
-   "container": false,
+   "container": true,
    "capacity": 60,
    "box": [
     -2.05,
@@ -1608,6 +1658,9 @@
     2.05,
     9.78,
     2.07
+   ],
+   "state": [
+    "contents"
    ],
    "drop": 0.05,
    "dropper": true
@@ -1618,16 +1671,18 @@
     "pours",
     "liquid",
     "volume",
-    "bulb"
+    "bulb",
+    "clips"
    ],
    "anchors": [
     "tip",
     "neck",
     "top",
-    "floor"
+    "floor",
+    "mouth"
    ],
    "clips": {},
-   "container": false,
+   "container": true,
    "capacity": 30,
    "box": [
     -1.67,
@@ -1636,6 +1691,9 @@
     1.67,
     8.2,
     1.69
+   ],
+   "state": [
+    "contents"
    ],
    "drop": 0.05,
    "dropper": true
@@ -1646,16 +1704,18 @@
     "pours",
     "liquid",
     "volume",
-    "bulb"
+    "bulb",
+    "clips"
    ],
    "anchors": [
     "tip",
     "neck",
     "top",
-    "floor"
+    "floor",
+    "mouth"
    ],
    "clips": {},
-   "container": false,
+   "container": true,
    "capacity": 30,
    "box": [
     -1.67,
@@ -1664,6 +1724,9 @@
     1.67,
     8.2,
     1.69
+   ],
+   "state": [
+    "contents"
    ],
    "drop": 0.05,
    "dropper": true
@@ -1674,16 +1737,18 @@
     "pours",
     "liquid",
     "volume",
-    "bulb"
+    "bulb",
+    "clips"
    ],
    "anchors": [
     "tip",
     "neck",
     "top",
-    "floor"
+    "floor",
+    "mouth"
    ],
    "clips": {},
-   "container": false,
+   "container": true,
    "capacity": 30,
    "box": [
     -1.67,
@@ -1692,6 +1757,9 @@
     1.67,
     8.2,
     1.69
+   ],
+   "state": [
+    "contents"
    ],
    "drop": 0.05,
    "dropper": true
@@ -3446,7 +3514,9 @@
    "name": "Chromatography tube",
    "caps": [
     "liquid",
-    "volume"
+    "volume",
+    "opens",
+    "clips"
    ],
    "anchors": [
     "top",
@@ -3454,8 +3524,19 @@
     "floor",
     "seat"
    ],
-   "clips": {},
-   "container": false,
+   "clips": {
+    "open": {
+     "stages": [
+      "open"
+     ]
+    },
+    "close": {
+     "stages": [
+      "close"
+     ]
+    }
+   },
+   "container": true,
    "capacity": 77.42581425178429,
    "box": [
     -1.4,
@@ -3464,6 +3545,11 @@
     1.4,
     21.45,
     1.4
+   ],
+   "radius": 1.13,
+   "state": [
+    "contents",
+    "open"
    ],
    "opts": [
     "solvent",
@@ -3816,15 +3902,17 @@
    "caps": [
     "pours",
     "liquid",
-    "volume"
+    "volume",
+    "clips"
    ],
    "anchors": [
     "top",
     "floor",
-    "spout"
+    "spout",
+    "mouth"
    ],
    "clips": {},
-   "container": false,
+   "container": true,
    "capacity": 250,
    "box": [
     -4.15,
@@ -3833,6 +3921,10 @@
     4.15,
     14.5,
     4.15
+   ],
+   "radius": 1.62,
+   "state": [
+    "contents"
    ],
    "opts": [
     "capacity",
@@ -3847,15 +3939,29 @@
    "caps": [
     "pours",
     "liquid",
-    "volume"
+    "volume",
+    "opens",
+    "clips"
    ],
    "anchors": [
     "top",
     "floor",
-    "spout"
+    "spout",
+    "mouth"
    ],
-   "clips": {},
-   "container": false,
+   "clips": {
+    "open": {
+     "stages": [
+      "open"
+     ]
+    },
+    "close": {
+     "stages": [
+      "close"
+     ]
+    }
+   },
+   "container": true,
    "capacity": 125,
    "box": [
     -3.1,
@@ -3864,6 +3970,11 @@
     3.1,
     12.8,
     3.1
+   ],
+   "radius": 1.27,
+   "state": [
+    "contents",
+    "open"
    ],
    "opts": [
     "capacity",
@@ -3878,15 +3989,29 @@
    "caps": [
     "pours",
     "liquid",
-    "volume"
+    "volume",
+    "opens",
+    "clips"
    ],
    "anchors": [
     "top",
     "floor",
-    "spout"
+    "spout",
+    "mouth"
    ],
-   "clips": {},
-   "container": false,
+   "clips": {
+    "open": {
+     "stages": [
+      "open"
+     ]
+    },
+    "close": {
+     "stages": [
+      "close"
+     ]
+    }
+   },
+   "container": true,
    "capacity": 500,
    "box": [
     -5.15,
@@ -3895,6 +4020,11 @@
     5.15,
     17.7,
     5.15
+   ],
+   "radius": 1.62,
+   "state": [
+    "contents",
+    "open"
    ],
    "opts": [
     "capacity",
@@ -3909,15 +4039,29 @@
    "caps": [
     "pours",
     "liquid",
-    "volume"
+    "volume",
+    "opens",
+    "clips"
    ],
    "anchors": [
     "top",
     "floor",
-    "spout"
+    "spout",
+    "mouth"
    ],
-   "clips": {},
-   "container": false,
+   "clips": {
+    "open": {
+     "stages": [
+      "open"
+     ]
+    },
+    "close": {
+     "stages": [
+      "close"
+     ]
+    }
+   },
+   "container": true,
    "capacity": 50,
    "box": [
     -2.45,
@@ -3926,6 +4070,11 @@
     2.45,
     9.75,
     2.45
+   ],
+   "radius": 0.99,
+   "state": [
+    "contents",
+    "open"
    ],
    "opts": [
     "capacity",
@@ -3940,15 +4089,29 @@
    "caps": [
     "pours",
     "liquid",
-    "volume"
+    "volume",
+    "opens",
+    "clips"
    ],
    "anchors": [
     "top",
     "floor",
-    "spout"
+    "spout",
+    "mouth"
    ],
-   "clips": {},
-   "container": false,
+   "clips": {
+    "open": {
+     "stages": [
+      "open"
+     ]
+    },
+    "close": {
+     "stages": [
+      "close"
+     ]
+    }
+   },
+   "container": true,
    "capacity": 2000,
    "box": [
     -8.2,
@@ -3957,6 +4120,11 @@
     8.2,
     29.12,
     8.2
+   ],
+   "radius": 2.3,
+   "state": [
+    "contents",
+    "open"
    ],
    "opts": [
     "capacity",

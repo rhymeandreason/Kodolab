@@ -118,7 +118,7 @@ export const PROPS = [
     make: (mat) => { const b = makeBeaker(mat, { capacity: 1000 }); b.liquid.setVolume(600); return b; },
     controls: [slider('Volume', 0, 1100, 10, 600, 'mL', (p, v) => p.liquid.setVolume(v))] },
   { key: 'dish', group: 'Glassware', name: 'Petri dish', file: 'glassware.js', call: 'makeDish(mat, { d: 100 })',
-    desc: 'Glass Petri dish base. d (mm): 60, 90, 100 or 150 sets the real size; r (cm) overrides. anchors.floor is where samples go.', make: (mat) => makeDish(mat), controls: [] },
+    desc: 'Glass Petri dish base. d (mm): 60, 90, 100 or 150 sets the real size; r (cm) overrides. anchors.floor is where samples go. v2 (container, pours from the rim): holds a shallow liquid, capacity from its inner wall.', make: (mat) => makeDish(mat), controls: [] },
   { key: 'dish60', group: 'Glassware', name: 'Petri dish 60 mm', file: 'glassware.js', call: 'makeDish(mat, { d: 60 })',
     desc: 'The smallest Petri dish, 60 x 15.', make: (mat) => makeDish(mat, { d: 60 }), controls: [] },
   { key: 'dish150', group: 'Glassware', name: 'Petri dish 150 mm', file: 'glassware.js', call: 'makeDish(mat, { d: 150 })',
@@ -127,7 +127,7 @@ export const PROPS = [
     desc: 'Glass stirring rod, 18 cm. Built standing up; shown here lying on the bench.',
     make: (mat) => { const r = makeRod(mat); r.group.rotation.z = Math.PI / 2; r.group.position.y = 0.24; return r; }, controls: [] },
   { key: 'cup', group: 'Plastic', name: 'Plastic cup', file: 'glassware.js', call: "makeCup(mat, { label: 'Cup A', sub: 'sample' })",
-    desc: 'Clear tapered cup with a tape label. liquid.setVolume(mL) solves for the height in the taper. v2 (container): contents, so a spec fills it and soaks things in it.',
+    desc: 'Clear tapered cup with a tape label. liquid.setVolume(mL) solves for the height in the taper. v2 (container, pours from the rim): contents, so a spec fills it, soaks things in it and pours from it.',
     make: (mat) => { const c = makeCup(mat, { label: 'Cup A', sub: 'sample', color: '#16a34a' }); c.liquid.setVolume(150); return c; },
     controls: [slider('Volume', 0, 300, 1, 150, 'mL', (p, v) => p.liquid.setVolume(v))] },
   { key: 'wastebin', group: 'Plastic', name: 'Waste bin', file: 'surfaces.js', call: "makeWasteBin(mat, { label: 'WASTE', symbol: null })",
@@ -253,7 +253,7 @@ export const PROPS = [
     desc: '103 × 210 mm to the lip.',
     make: (mat) => makeReagentBottle(mat, { ml: 1000, title: 'TAE', line: '1× BUFFER', note: 'room temp', color: '#0284c7' }), controls: [slider('Level', 0, 1000, 10, 852, 'mL', (p, v) => p.liquid.setVolume(v))] },
   { key: 'dropperbottle', group: 'Reagents', name: 'Dropper bottle', file: 'bottles.js', call: "makeDropperBottle(mat, { title: '1 M HCl' })",
-    desc: 'Glass dropper bottle, ml 30 (default, from OnionRoot) / 60 / 125. dropper lifts out as its own group; setSqueeze() squeezes the bulb, setFill() fills the pipe.',
+    desc: 'Glass dropper bottle, ml 30 (default, from OnionRoot) / 60 / 125. dropper lifts out as its own group; setSqueeze() squeezes the bulb, setFill() fills the pipe. v2 (container): give it contents, and drops take from them.',
     make: (mat) => makeDropperBottle(mat), controls: [slider('Level', 0, 30, 0.5, 23.5, 'mL', (p, v) => p.liquid.setVolume(v)), slider('Squeeze', 0, 1, 0.01, 0, '', (p, v) => p.setSqueeze(v)), slider('Lift', 0, 8, 0.1, 0, 'cm', (p, v) => { p.dropper.position.y = 5.88 + v; p.setFill(v > 0 ? 0.8 : 0); })] },
   { key: 'dropperbottle125', group: 'Reagents', name: 'Dropper bottle 125 mL', file: 'bottles.js', call: "makeDropperBottle(mat, { ml: 125, title: 'IODINE' })",
     desc: '125 mL Boston round, 52 mm across, with a longer pipette.',
@@ -559,13 +559,13 @@ export const PROPS = [
       slider('Dry', 0, 1, 0.01, 0, '', (p, v) => p.setDry(v)),
     ] },
   { key: 'chromaTube', group: 'Chromatography', name: 'Chromatography tube', file: 'chromatography.js', call: 'makeChromaTube(mat)',
-    desc: 'Round-bottomed glass tube, 25 × 200 mm, standing in makeTubeRack(mat) (shown). Origin at the lowest point; anchors mouth, floor, seat (the cork\'s seated position). liquid is the solvent (setLevel cm, default 1.2). cork is a removable #4 stopper { group, anchors: { clip, bottom, top } } with a bent paper clip: a strip at cork.anchors.clip − strip.anchors.clip hangs centred, tip 0.6 cm under 1.2 cm of solvent.',
+    desc: 'Round-bottomed glass tube, 25 × 200 mm, standing in makeTubeRack(mat) (shown). Origin at the lowest point; anchors mouth, floor, seat (the cork\'s seated position). liquid is the solvent (setLevel cm, default 1.2). v2 (container); the cork is its cap (openable: open lifts it off). cork is a removable #4 stopper { group, anchors: { clip, bottom, top } } with a bent paper clip: a strip at cork.anchors.clip − strip.anchors.clip hangs centred, tip 0.6 cm under 1.2 cm of solvent.',
     make: (mat) => {
       const rack = makeTubeRack(mat, { holes: 1 }), t = makeChromaTube(mat), s = makeChromaStrip(mat);
       t.group.position.copy(rack.holes[0]); rack.group.add(t.group);
       s.group.position.copy(t.cork.anchors.clip).sub(s.anchors.clip); t.cork.group.add(s.group);
       s.setPencil(1);
-      return { ...t, strip: s, group: rack.group };
+      return Object.assign(t, { strip: s, group: rack.group });   // the same api, so its open getter still reads
     },
     controls: [
       slider('Solvent', 0, 77, 0.5, 3.3, 'mL', (p, v) => p.liquid.setVolume(v)),
@@ -673,7 +673,7 @@ export const PROPS = [
     make: (mat) => makeMorgue(mat),
     controls: [slider('Oil', 0, 150, 1, 104, 'mL', (p, v) => p.liquid.setVolume(v)), slider('Dead flies', 0, 60, 1, 14, '', (p, v) => p.setDead(v))] },
   { key: 'erlenmeyer', group: 'Glassware', name: 'Erlenmeyer flask 250 mL', file: 'flasks.js', call: "makeFlask(mat, { capacity: 250, label: 'A' })",
-    desc: 'Narrow-mouth borosilicate Erlenmeyer, 85 × 145 mm: white enamel graduations (approximate, ±5%) and marking patch. capacity 50 / 125 / 250 / 500 / 1000 / 2000 sets real dimensions, graduations and the stopper size. setClosure(\'stopper\' | \'foil\' | \'cotton\' | null): the stopper is the rubber size that seats in this neck. Anchors top, floor, spout.',
+    desc: 'Narrow-mouth borosilicate Erlenmeyer, 85 × 145 mm: white enamel graduations (approximate, ±5%) and marking patch. capacity 50 / 125 / 250 / 500 / 1000 / 2000 sets real dimensions, graduations and the stopper size. setClosure(\'stopper\' | \'foil\' | \'cotton\' | null): the stopper is the rubber size that seats in this neck. Anchors top, floor, spout. v2 (container, pours from the spout); made with a closure it is openable, and open lifts the closure off.',
     make: (mat) => { const f = makeFlask(mat, { capacity: 250, label: 'A' }); f.liquid.setVolume(150); return f; },
     controls: [
       slider('Volume', 0, 300, 1, 150, 'mL', (p, v) => p.liquid.setVolume(v)),

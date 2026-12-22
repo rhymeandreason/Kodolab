@@ -167,13 +167,15 @@
   ]
  },
  "score": {
-  "validates": true,
-  "errors": 0,
+  "validates": false,
+  "errors": 3,
   "retried": true,
   "warnings": {
    "names <b>…</b>, a prop id": 8,
-   "<id> is called \"…\" but holds water": 2,
-   "the lab waits, but no reaction rule runs anywhere on this bench": 1
+   "the Crystal violet bottle starts empty, so nothing pours from it": 1,
+   "the Lugol's iodine bottle starts empty, so nothing pours from it": 1,
+   "the Safranin bottle starts empty, so nothing pours from it": 1,
+   "<id> is called \"…\" but holds water": 2
   },
   "runs": {
    "replay": true,

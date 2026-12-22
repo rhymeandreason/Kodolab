@@ -171,6 +171,7 @@
   "errors": 6,
   "retried": true,
   "warnings": {
+   "<id> is N cm long": 3,
    "reads an empty pan": 6,
    "the lab waits, but no reaction rule runs anywhere on this bench": 1
   },

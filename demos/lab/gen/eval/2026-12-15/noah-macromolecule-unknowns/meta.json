@@ -31,12 +31,11 @@
   "substitutes": []
  },
  "score": {
-  "validates": true,
-  "errors": 0,
+  "validates": false,
+  "errors": 3,
   "retried": false,
   "warnings": {
-   "the Benedict<id>tubeA_sugar') is heated too briefly to finish": 1,
-   "the Benedict<id>tubeB_sugar' is heated too briefly to finish": 1
+   "the Lugol's iodine bottle starts empty, so nothing pours from it": 1
   },
   "runs": {
    "replay": true,

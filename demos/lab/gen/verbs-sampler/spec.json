@@ -41,6 +41,9 @@
    "opts": {
     "title": "BUFFER",
     "line": "EXTRACTION BUFFER"
+   },
+   "contents": {
+    "extraction-buffer": 25
    }
   },
   {

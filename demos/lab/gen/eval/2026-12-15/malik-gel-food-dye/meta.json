@@ -113,8 +113,8 @@
   ]
  },
  "score": {
-  "validates": true,
-  "errors": 0,
+  "validates": false,
+  "errors": 4,
   "retried": true,
   "warnings": {
    "<id> is called \"…\" but holds water": 5

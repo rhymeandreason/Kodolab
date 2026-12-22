@@ -74,13 +74,13 @@
   ]
  },
  "score": {
-  "validates": true,
-  "errors": 0,
+  "validates": false,
+  "errors": 1,
   "retried": false,
   "warnings": {
    "<id> is N cm long": 1,
    "names <b>…</b>, a prop id": 6,
-   "the lab waits, but no reaction rule runs anywhere on this bench": 1
+   "the Lugol's iodine bottle starts empty, so nothing pours from it": 1
   },
   "runs": {
    "replay": true,

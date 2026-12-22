@@ -108,10 +108,13 @@
   ]
  },
  "score": {
-  "validates": false,
-  "errors": 2,
+  "validates": true,
+  "errors": 0,
   "retried": true,
-  "warnings": {},
+  "warnings": {
+   "no prop on a generated bench sets <id> yet, so this rule never runs": 1,
+   "never runs": 1
+  },
   "runs": {
    "replay": true,
    "page": {
@@ -123,7 +126,7 @@
   "rules": {
    "fired": [
     {
-     "rule": "transpire-room",
+     "rule": "transpire_room",
      "declared": true,
      "in": [
       "tubeRoom",
@@ -134,10 +137,10 @@
    ],
    "library": [],
    "declared": [
-    "transpire-room"
+    "transpire_room"
    ],
    "idle": [
-    "transpire-light"
+    "transpire_light"
    ]
   },
   "inert": [],
@@ -148,8 +151,8 @@
    ],
    "recipes": [],
    "rules": [
-    "transpire-light",
-    "transpire-room"
+    "transpire_light",
+    "transpire_room"
    ],
    "substitutes": [
     {

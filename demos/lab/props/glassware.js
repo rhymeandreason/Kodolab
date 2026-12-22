@@ -29,9 +29,9 @@
  * Origins: centre of the base, except the test tube and the microcentrifuge tube
  * (lowest point of the bottom) and the funnel (the tip of its stem, so it sits in a tube's mouth).
  *
- * v2 props (props/behaviours.js): the beaker, tube, funnel and microtube are containers, so
- * set({ contents }) draws them; the tube stacks its contents in layers by density, the funnel
- * filters (holds solids), the microtube opens on its hinge.
+ * v2 props (props/behaviours.js): the beaker, cup, dish, tube, funnel and microtube are containers, so
+ * set({ contents }) draws them; the beaker, cup and dish pour from the rim; the tube stacks its
+ * contents in layers by density, the funnel filters (holds solids), the microtube opens on its hinge.
  */
 import * as THREE from 'three';
 import { V2, V3, worldOf, clamp, lerp, smooth } from '../core/math.js';
@@ -145,10 +145,11 @@ export function makeCup(mat, { label, sub, color = '#94a3b8', liquidColor = 0x5a
   const rWall = (y) => rb - w - 0.02 + (rt - rb) * (y / h);
   const wall = [[rWall(base), base], [rWall(h), h]];
   const liquid = makeLiquid(mat, g, { wall, inset: 0.03, color: liquidColor });
+  const spout = V3(rt, h, 0);
   return prop({
     group: g, rb, rt, base, rAt, liquid, capacity: Math.round(wallML(wall)), height: h,
-    anchors: { top: V3(0, h, 0), floor: V3(0, base, 0) },
-  }, [container({ liquid, clear: liquidColor })]);
+    anchors: { spout, top: V3(0, h, 0), floor: V3(0, base, 0) },
+  }, [container({ liquid, clear: liquidColor }), pourable({ spout })]);
 }
 
 /** Glass Petri dish bases by nominal diameter (mm): outer radius r, height h, wall w (cm).
@@ -160,8 +161,9 @@ export const DISH_SIZES = {
   150: { r: 7.5, h: 1.5, w: 0.15 },
 };
 
-/** Glass Petri dish (base only). d: nominal diameter in mm (DISH_SIZES); r (outer radius, cm) wins. */
-export function makeDish(mat, { d = 100, r } = {}) {
+/** Glass Petri dish (base only). d: nominal diameter in mm (DISH_SIZES); r (outer radius, cm) wins.
+ *  v2: holds a shallow liquid (a culture's medium, a sample in water) and pours off its rim. */
+export function makeDish(mat, { d = 100, r, liquidColor = 0xcfe6ff } = {}) {
   const S = r === undefined ? DISH_SIZES[nearestSize(DISH_SIZES, d)] : { ...DISH_SIZES[100], r };
   r = S.r;
   const { h, w } = S;
@@ -169,10 +171,12 @@ export function makeDish(mat, { d = 100, r } = {}) {
   const m = mesh(new THREE.LatheGeometry([V2(0.001, 0), V2(r - 0.1, 0), V2(r, 0.06), V2(r, h), V2(r - w, h), V2(r - w, 0.12), V2(0.001, 0.12)], 64), mat.wideGlass, { cast: false });
   m.renderOrder = 3;
   g.add(m, edgeRing(mat, r - w / 2 + 0.005, h, 0.055 * w / 0.13), edgeRing(mat, r - 0.05, 0.05, 0.05));
-  return {
-    group: g, anchors: { floor: V3(0, 0.12, 0), top: V3(0, h, 0) }, radius: r - 0.1, height: h,
-    capacity: Math.round(wallML([[r - w, 0.12], [r - w, h]])),
-  };
+  const wall = [[r - w, 0.12], [r - w, h]], spout = V3(r, h, 0);
+  const liquid = makeLiquid(mat, g, { wall, inset: 0.02, lip: spout, color: liquidColor, opacity: 0.45 });
+  const capacity = Math.round(wallML(wall));
+  return prop({
+    group: g, liquid, anchors: { spout, floor: V3(0, 0.12, 0), top: V3(0, h, 0) }, radius: r - 0.1, height: h, capacity,
+  }, [container({ capacity, liquid, clear: liquidColor, depth: 0.5 }), pourable({ spout })]);
 }
 
 /** Test tubes by outer diameter (mm): standard lengths (mm, first is the default) and wall (cm). */

@@ -156,7 +156,7 @@
  },
  "score": {
   "validates": false,
-  "errors": 6,
+  "errors": 1,
   "retried": true,
   "warnings": {
    "blend and tint are for liquids": 1,

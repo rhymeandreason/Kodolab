@@ -19,9 +19,11 @@
  *   expand({ heaped, home, key })   → expand(acts): a step's acts with each weigh written out as the
  *       acts it stands for (WEIGH_STAGES: the boat onto the pan, tare, scoops into it, read, pour it
  *       into the target, the boat home and the balance zeroed again), and a scoop of more grams than
- *       one heaped load as several trips, the last part full. heaped(scoop, jar): grams one heaped
- *       load carries (capacity x the powder's bulk density), 0 if unknown; home(id): the point the
- *       boat goes back to; key: the field an act's name is in ('name' in spec.js, 'id' in replay.js).
+ *       one heaped load as several trips, the last part full, and drops a transfer pipette draws
+ *       (from) past its bulb as full draws and the rest. heaped(scoop, jar): grams one heaped load
+ *       carries (capacity x the powder's bulk density), 0 if unknown; bulb(tool): { capacity, drop }
+ *       mL, or null; home(id): the point the boat goes back to; key: the field an act's name is in
+ *       ('name' in spec.js, 'id' in replay.js).
  *       A run for secs or days is written out as the device switched on, a lapse that long on the
  *       whole bench, and the device switched off.
  *       Each act written carries part: { of, verb, stage, act }, act the one it stands for; an act
@@ -96,10 +98,11 @@ export function withWeighing(spec, kind) {
 }
 
 const TIMED = ['span', 'start', 'after', 'delay', 'with'];   // what the first act written keeps of the one it stands for
-export function expand({ heaped, home, key = 'name' }) {
+export function expand({ heaped, home, bulb = () => null, key = 'name' }) {
   return (acts) => acts.flatMap((a) => {
     if (a.verb === 'weigh') return weigh(a);
     if (a.verb === 'run' && (a.secs != null || a.days != null)) return timed(a);
+    if (a.verb === 'drops' && a.from != null && typeof a.obj === 'string') return draws(a);
     if (a.verb !== 'scoop' || typeof a.obj !== 'string') return [a];
     const n = trips(a.g, heaped(a.obj, a.from));
     return n > 1 ? scoops(a, a.into, n, { of: a[key], verb: 'scoop', stage: 'scoop', act: a }, true) : [a];
@@ -113,6 +116,19 @@ export function expand({ heaped, home, key = 'name' }) {
       out.push({ ...own, [key]: `${part.of}~${part.stage}${i + 1}`, into, g, part });
     }
     return out;
+  }
+  /** A transfer pipette's drops of more than its bulb holds, as full draws and the rest. */
+  function draws(a) {
+    const b = bulb(a.obj), mL = b && dropsOf(a, b.drop ?? DROP_ML).mL;
+    const n = b && b.capacity > 0 && mL > 0 ? trips(mL, b.capacity) : 1;
+    if (n <= 1) return [a];
+    const part = { of: a[key], verb: 'drops', stage: 'drops', act: a };
+    const rest = { ...a };
+    delete rest.n;
+    return Array.from({ length: n }, (_, i) => ({
+      ...Object.fromEntries(Object.entries(rest).filter(([k]) => !TIMED.includes(k) || i === 0)),
+      [key]: `${part.of}~drops${i + 1}`, mL: i < n - 1 ? b.capacity : mL - b.capacity * (n - 1), part,
+    }));
   }
   function timed(a) {
     const nm = a[key], { secs, days, ...on } = a;

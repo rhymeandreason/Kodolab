@@ -123,11 +123,12 @@
   ]
  },
  "score": {
-  "validates": false,
-  "errors": 7,
+  "validates": true,
+  "errors": 0,
   "retried": true,
   "warnings": {
-   "<id> is an id": 1
+   "<id> is an id": 1,
+   "the lab waits, but no reaction rule runs anywhere on this bench": 1
   },
   "runs": {
    "replay": true,
@@ -150,51 +151,39 @@
     "substance": "pond-water",
     "declared": true,
     "in": [
-     "beaker_pond"
+     "daphnia_dish",
+     "beaker_pond",
+     "waste"
     ]
    },
    {
     "substance": "caffeine-01",
     "declared": true,
     "in": [
-     "beaker_c01"
+     "beaker_c01",
+     "daphnia_dish",
+     "waste"
     ]
    },
    {
     "substance": "caffeine-05",
     "declared": true,
     "in": [
-     "beaker_c05"
+     "beaker_c05",
+     "daphnia_dish",
+     "waste"
     ]
    },
    {
     "substance": "caffeine-10",
     "declared": true,
     "in": [
-     "beaker_c10"
+     "beaker_c10",
+     "daphnia_dish"
     ]
    }
   ],
-  "water": [
-   {
-    "act": "wick_pond_waste",
-    "prop": "daphnia_dish",
-    "name": "Petri dish 60 mm",
-    "said": false
-   },
-   {
-    "act": "wick_c01_waste",
-    "prop": "daphnia_dish",
-    "name": "Petri dish 60 mm",
-    "said": false
-   },
-   {
-    "act": "wick_c05_waste",
-    "prop": "daphnia_dish",
-    "name": "Petri dish 60 mm",
-    "said": false
-   }
-  ],
+  "water": [],
   "invented": {
    "substances": [
     "pond-water",

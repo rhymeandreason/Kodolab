@@ -1277,12 +1277,12 @@ ok(Object.keys(B.BEHAVIOURS).every((k) => typeof B[k] === 'function'), 'every de
     ok(['dissolve', 'osmosis'].every((r) => s.rules.library.includes(r)) && s.rules.declared.join() === 'fizz', `score: salt-fizz fires dissolve, osmosis and its declared fizz (${s.rules.library}; ${s.rules.declared})`);
     ok(!s.inert.length && !s.water.length, `score: salt-fizz has nothing inert (${s.inert.map((x) => x.substance)})`);
     spec.substances.push({ id: 'dye', name: 'food dye', phase: 'liquid', color: '#3050d0', density: 1 });
-    spec.props.push({ id: 'dyecup', prop: 'beaker50', contents: { dye: 20 } }, { id: 'iod', prop: 'lugol' });
+    spec.props.push({ id: 'dyecup', prop: 'beaker50', contents: { dye: 20 } }, { id: 'iod', prop: 'foodcolour' });
     spec.rules.push({ id: 'never', when: ['vinegar', 'salt'], makes: 'acetate' });
     spec.steps.at(-1).acts.push({ id: 'pd', verb: 'pour', args: { obj: 'iod', into: 'dyecup', mL: 5 } });
     s = score(spec, text, lib);
     ok(s.inert.length === 1 && s.inert[0].substance === 'dye' && s.inert[0].declared && s.inert[0].in.join() === 'dyecup', `score: a declared dye no rule reads is inert (${JSON.stringify(s.inert)})`);
-    ok(s.water.length === 1 && s.water[0].prop === 'iod' && /lugol/i.test(s.water[0].name) && !s.water[0].said, `score: Lugol's poured with no substance is plain water (${JSON.stringify(s.water)})`);
+    ok(s.water.length === 1 && s.water[0].prop === 'iod' && /food/i.test(s.water[0].name) && !s.water[0].said, `score: food colouring (no container) poured with no substance is plain water (${JSON.stringify(s.water)})`);
     ok(s.rules.idle.join() === 'never' && s.verbs.pour === 1 && s.verbs.scoop === 2, `score: an idle declared rule, acts by verb (${s.rules.idle}; ${JSON.stringify(s.verbs)})`);
     ok(warnClass({ msg: "says \"to 3 g\", but the balance reads to 0.01 g: leave it out" }) === 'says "…", but the balance reads to N g' && warnClass({ msg: "names <b>cup2</b>, a prop id" }) === warnClass({ msg: "names <b>tubeA</b>, a prop id" }), 'score: a warning class drops numbers, quotes and ids');
   }
@@ -1297,7 +1297,7 @@ ok(Object.keys(B.BEHAVIOURS).every((k) => typeof B[k] === 'function'), 'every de
     const A = (id) => B.acts.find((a) => a.id === id);
     near(liq(0, 'buf') - liq(B.end, 'buf'), 1, 'hands: the pipette takes 1000 µL from the beaker, to the µL', 1e-9);
     near(liq(B.end, 't1') - liq(0, 't1'), 1.5, 'hands: the tube gains the pipette\'s 1 mL and ten 0.05 mL drops', 1e-9);
-    near(all(B.end) - all(0), 0.5, 'hands: the ledger conserves what the pipette moves; only the dropper bottle\'s drops come from off the bench', 1e-9);
+    near(all(B.end) - all(0), 0, 'hands: the ledger conserves what the pipette and the dropper bottle move', 1e-9);
     near((B.at(B.end, 't1')['extraction-buffer'] || 0), 1.5, 'hands: what arrives is the source\'s substance, buffer');
     ok(B.mixedAt('t1', A('plug').t0) === 0 && B.mixedAt('buf', B.end) === undefined, 'hands: a container a mix act works starts unmixed; one none works has no mixed state');
     ok(B.mixedAt('t1', A('invert').t0) > 0 && B.mixedAt('t1', A('invert').t0) < 0.01, 'hands: mixed is under way the instant the mix picks the tube up');
@@ -1336,6 +1336,57 @@ ok(Object.keys(B.BEHAVIOURS).every((k) => typeof B[k] === 'function'), 'every de
     bad((s, t) => { s.props.push({ id: 'mt', prop: 'microtube' }); actOf(s, 'plug').args.into = 'mt'; }, /has its own cap/, 'a stopper into a capped microtube');
     bad((s) => { actOf(s, 'code').args.text = 'SAMPLE-ONE-A1'; }, /label needs text: 1 to 12 characters/, 'a label too long for the tape');
     bad((s) => { actOf(s, 'code').args.on = 'buf'; }, /'buf' \(beaker50\) cannot be the prop written on: it has no 'labels'/, 'a label on a prop with no tape');
+  }
+  {   // a label act's marker the bench lacks is supplied (schema.js withMarkers), as a weigh's boat is
+    const { normalized, toSpec, MARKERS } = await import(modURL('./gen/schema.js'));
+    const { spec, text } = sampler();
+    spec.props = spec.props.filter((d) => d.id !== 'mk'); actOf(spec, 'code').args.obj = 'marker';
+    text.objects.marker = text.objects.mk; delete text.objects.mk;
+    const ps = run(spec, text);
+    ok(!ps.some((p) => p.level === 'error'), `markers: a label naming an undeclared 'marker' checks and replays (${ps.filter((p) => p.level === 'error').map((p) => p.msg).join('; ')})`);
+    ok(toSpec(spec).props.some((d) => d.id === 'marker' && d.prop === 'marker'), 'markers: runLab\'s spec gets the marker');
+    const bare = sampler(); delete actOf(bare.spec, 'code').args.obj;
+    ok(actOf(normalized(bare.spec), 'code').args.obj === 'mk' && normalized(bare.spec).props.length === bare.spec.props.length, 'markers: a label naming no marker takes the bench\'s own');
+    bare.spec.props = bare.spec.props.filter((d) => d.id !== 'mk');
+    const n2 = normalized(bare.spec);
+    ok(actOf(n2, 'code').args.obj === 'marker' && n2.props.some((d) => d.id === 'marker'), 'markers: and with none on the bench, one is added');
+    const marks = Object.keys(lib.props).filter((k) => lib.props[k].caps.includes('marks'));
+    ok(marks.join() === MARKERS.join(), `markers: schema.js MARKERS are the catalog's props that mark (${marks})`);
+  }
+  {   // drops past a transfer pipette's bulb are drawn in trips (ledger.js expand)
+    const ex = LG.expand({ heaped: () => 0, home: () => [0, 0, 0], bulb: () => ({ capacity: 3 }), key: 'id' });
+    const xs = ex([{ id: 'd', verb: 'drops', obj: 'tp', from: 'b', into: 't', mL: 7, after: 'x' }]);
+    ok(xs.map((a) => a.mL).join() === '3,3,1' && xs.every((a) => a.part.of === 'd' && a.from === 'b') && xs[0].after === 'x' && xs[1].after == null, `trips: 7 mL through a 3 mL bulb is three draws, the first keeping its timing (${xs.map((a) => a.mL)})`);
+    ok(ex([{ id: 'e', verb: 'drops', obj: 'tp', from: 'b', into: 't', mL: 2 }]).length === 1, 'trips: a draw the bulb holds stays one act');
+    const { spec, text } = sampler();
+    spec.props.push({ id: 'tp', prop: 'transferpipette' }); text.objects.tp = { name: 'Pipette' };
+    Object.assign(actOf(spec, 'drip').args, { obj: 'tp', from: 'buf', mL: 5 }); delete actOf(spec, 'drip').args.n; delete actOf(spec, 'drip').args.substance;
+    const ps = run(spec, text);
+    ok(!ps.some((p) => p.level === 'error'), `trips: 5 mL through a 3.5 mL transfer pipette checks and replays (${ps.filter((p) => p.level === 'error').map((p) => p.msg).join('; ')})`);
+    if (ps.bench) {
+      ok(ps.bench.acts.filter((a) => a.part?.of === 'drip').length === 2, 'trips: replayed as two draws');
+      near(S.liquidML(ps.bench.at(0, 'buf')) - S.liquidML(ps.bench.at(ps.bench.end, 'buf')), 6, 'trips: the beaker gives the 5 mL and the pipette\'s 1 mL', 1e-9);
+    }
+    actOf(spec, 'drip').args.mL = 30;
+    ok(says(check(spec, text, lib), 'error', /draws 30 mL, 9 bulbfuls of 'tp' \(3\.5 mL each\): pour it, or draw at most 21 mL/), 'trips: past six draws is refused, with the most it may draw');
+  }
+  {   // a declared substance or rule id takes _ or -, the same id either way (schema.js canonIds)
+    const { normalized, toSpec } = await import(modURL('./gen/schema.js'));
+    const fizz = () => ({ spec: JSON.parse(src('./gen/salt-fizz/spec.json')), text: JSON.parse(src('./gen/salt-fizz/text.json')) });
+    { const f = fizz().spec; ok(normalized(f) === f, 'ids: a spec already in canonical form comes back as it was'); }
+    const { spec, text } = fizz();
+    spec.substances[0].id = 'white_vinegar'; spec.props.find((d) => d.id === 'vin').contents = { 'white_vinegar': 30 };
+    spec.rules[0].id = 'fizz-up'; spec.rules[0].when = ['white-vinegar', 'baking-soda'];
+    let I = null;
+    const ps = [...check(spec, text, lib), ...replay(spec, text, lib, { inspect: (x) => { I = x; } })];
+    ok(!ps.some((p) => p.level === 'error'), `ids: white_vinegar and fizz-up check and replay (${ps.filter((p) => p.level === 'error').map((p) => p.msg).join('; ')})`);
+    ok(I && I.rx.occurrences().some((o) => o.key === 'fizz_up' && o.box === 'vin'), 'ids: the rule runs, keyed fizz_up, where white-vinegar is');
+    const T2 = toSpec(spec);
+    ok(T2.substances[0].id === 'white-vinegar' && T2.props.find((d) => d.id === 'vin').contents['white-vinegar'] === 30 && T2.rules[0].id === 'fizz_up', 'ids: runLab\'s spec has one spelling of each');
+    const dup = fizz(); dup.spec.substances.push({ ...dup.spec.substances[1], id: 'acetate' }, { ...dup.spec.substances[0], id: 'my_acid' }, { ...dup.spec.substances[0], id: 'my-acid' });
+    ok(says(check(dup.spec, dup.text, lib), 'error', /id 'my-acid' is declared twice/), 'ids: my_acid and my-acid are one substance, declared twice');
+    const dr = fizz(); dr.spec.rules.push({ ...dr.spec.rules[0], id: 'fizz_2' }, { ...dr.spec.rules[0], id: 'fizz-2' });
+    ok(says(check(dr.spec, dr.text, lib), 'error', /rule id 'fizz_2' is used twice/), 'ids: fizz_2 and fizz-2 are one rule, used twice');
   }
   {   // swirling needs no closure, and lysis with nothing mixing it warns
     const { spec, text } = sampler();

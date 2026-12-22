@@ -23,7 +23,7 @@
  * every row; a recipe with more powder than its water dissolves; lysis in a container nothing mixes;
  * a Benedict's test never heated, or heated too briefly to finish.
  * Declared substances and rules run as spec.js runs them, and
- * weigh acts and scoops past one heaped load are written out as spec.js writes them (ledger.js expand).
+ * weigh acts, scoops past one heaped load and drops past a pipette's bulb are written out as spec.js writes them (ledger.js expand).
  * Pipettes and droppers move liquid in the ledger, and a mix act sets the container's mixed state a
  * rule may wait for, as spec.js's do.
  *
@@ -38,6 +38,7 @@ import { realClock, putBack, withWeighing, expand, DROP_ML, dropsOf, MIXING, unm
 import { waitSecs } from '../days.js';
 import { thermal, setting, standIn, stateAt, lightAt, isLit, beamWorld, HEAT_CLIPS, LIGHT_CLIPS, runOf, tauOf, BOIL_C, HEATED_C, ROOM_C } from '../thermal.js';
 import { benchItems, layout, withClocks } from '../layout.js';
+import { normalized } from './schema.js';
 
 const ACT = 2;   // clock seconds an act takes here
 const idOf = (ref) => (typeof ref === 'string' ? ref : ref && typeof ref.at === 'string' ? ref.at : null)?.split('.')[0];
@@ -47,7 +48,7 @@ const round = (x, dp = 1) => Math.round(x * 10 ** dp) / 10 ** dp;
 
 export function replay(spec, text, lib, { inspect = null } = {}) {
   const out = [];
-  spec = withWeighing(spec, (d) => { const p = lib.props[d.prop]; return !p ? null : p.caps.includes('scoops') ? 'scoop' : p.caps.includes('weighs') ? 'balance' : /weigh boat/i.test(p.name) ? 'boat' : null; });
+  spec = withWeighing(normalized(spec), (d) => { const p = lib.props[d.prop]; return !p ? null : p.caps.includes('scoops') ? 'scoop' : p.caps.includes('weighs') ? 'balance' : /weigh boat/i.test(p.name) ? 'boat' : null; });
   const err = (where, msg) => out.push({ level: 'error', where, msg });
   const warn = (where, msg) => out.push({ level: 'warn', where, msg });
   const T = isObj(text) ? text : {};
@@ -79,6 +80,7 @@ export function replay(spec, text, lib, { inspect = null } = {}) {
   const expandActs = expand({
     heaped: (tool, jar) => { const cap = info(tool)?.capacity, k = powderOf(jar); return cap && k ? cap * (lib.substances[k].density || 1) : 0; },
     home: (id) => home.get(id) ?? [0, 0, 0],   // positions are not modelled: the bench
+    bulb: (id) => (info(id)?.capacity ? { capacity: info(id).capacity, drop: info(id).drop } : null),
     key: 'id',
   });
   const acts = [], byId = {};

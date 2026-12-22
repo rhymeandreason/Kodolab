@@ -73,7 +73,7 @@
  },
  "score": {
   "validates": false,
-  "errors": 3,
+  "errors": 2,
   "retried": true,
   "warnings": {},
   "runs": {
@@ -97,7 +97,8 @@
     "substance": "isopropanol",
     "declared": false,
     "in": [
-     "solventBottle"
+     "solventBottle",
+     "chamber"
     ]
    }
   ],

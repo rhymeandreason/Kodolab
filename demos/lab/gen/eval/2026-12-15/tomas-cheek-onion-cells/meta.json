@@ -48,10 +48,12 @@
   ]
  },
  "score": {
-  "validates": false,
-  "errors": 2,
+  "validates": true,
+  "errors": 0,
   "retried": true,
-  "warnings": {},
+  "warnings": {
+   "<id> is called \"…\" but holds water": 1
+  },
   "runs": {
    "replay": true,
    "page": {
@@ -66,7 +68,15 @@
    "declared": [],
    "idle": []
   },
-  "inert": [],
+  "inert": [
+   {
+    "substance": "lugol",
+    "declared": false,
+    "in": [
+     "iodineBottle"
+    ]
+   }
+  ],
   "water": [],
   "invented": {
    "substances": [],

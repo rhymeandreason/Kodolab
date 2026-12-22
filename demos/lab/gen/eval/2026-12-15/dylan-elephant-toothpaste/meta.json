@@ -139,14 +139,15 @@
  },
  "score": {
   "validates": false,
-  "errors": 4,
+  "errors": 1,
   "retried": true,
   "warnings": {
    "no record act fills this column": 1,
    "<id> is called \"…\" but holds water": 1
   },
   "runs": {
-   "replay": true,
+   "replay": false,
+   "threw": "substances: no substance 'foodcolour'",
    "page": {
     "ok": false,
     "errors": [
@@ -156,49 +157,17 @@
    }
   },
   "rules": {
-   "fired": [
-    {
-     "rule": "lather",
-     "declared": false,
-     "in": [
-      "rxn_tube",
-      "soap_bottle"
-     ],
-     "k": 0
-    }
-   ],
-   "library": [
-    "lather"
-   ],
+   "fired": [],
+   "library": [],
    "declared": [],
-   "idle": [
-    "elephant_foam"
-   ]
+   "idle": []
   },
-  "inert": [
-   {
-    "substance": "peroxide6",
-    "declared": true,
-    "in": [
-     "rxn_tube",
-     "peroxide_stock"
-    ]
-   },
-   {
-    "substance": "yeast",
-    "declared": false,
-    "in": [
-     "yeast_jar",
-     "yeast_beaker",
-     "rxn_tube"
-    ]
-   }
-  ],
+  "inert": [],
   "water": [],
   "invented": {
    "substances": [
     "peroxide6",
-    "yeast_slurry"
+    "yeast-slurry"
    ],
    "recipes": [],
    "rules": [

@@ -125,8 +125,8 @@
   ]
  },
  "score": {
-  "validates": false,
-  "errors": 3,
+  "validates": true,
+  "errors": 0,
   "retried": true,
   "warnings": {
    "no record act fills this column": 1

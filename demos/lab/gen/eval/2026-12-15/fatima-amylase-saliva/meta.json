@@ -54,9 +54,11 @@
  },
  "score": {
   "validates": false,
-  "errors": 1,
+  "errors": 4,
   "retried": true,
-  "warnings": {},
+  "warnings": {
+   "the Lugol's iodine bottle starts empty, so nothing pours from it": 1
+  },
   "runs": {
    "replay": true,
    "page": {
@@ -66,37 +68,25 @@
    }
   },
   "rules": {
-   "fired": [],
-   "library": [],
+   "fired": [
+    {
+     "rule": "amylase",
+     "declared": false,
+     "in": [
+      "tube_exp",
+      "tube_w0"
+     ],
+     "k": 1
+    }
+   ],
+   "library": [
+    "amylase"
+   ],
    "declared": [],
    "idle": []
   },
-  "inert": [
-   {
-    "substance": "amylase-solution",
-    "declared": false,
-    "in": [
-     "amylase_bottle",
-     "tube_exp",
-     "tube_w0",
-     "tube_wEnd"
-    ]
-   }
-  ],
-  "water": [
-   {
-    "act": "pour_starch_exp",
-    "prop": "starch_flask",
-    "name": "Erlenmeyer flask 125 mL",
-    "said": false
-   },
-   {
-    "act": "pour_starch_ctrl",
-    "prop": "starch_flask",
-    "name": "Erlenmeyer flask 125 mL",
-    "said": false
-   }
-  ],
+  "inert": [],
+  "water": [],
   "invented": {
    "substances": [],
    "recipes": [],

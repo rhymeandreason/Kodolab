@@ -23,7 +23,7 @@
  * A substance is read when an occurrence depends on it at some act's end: taking it out of the
  * container fails the rule's inputs, or changes its product or the state it sets. */
 import { replay } from './replay.js';
-import { inventions } from './schema.js';
+import { inventions, normalized } from './schema.js';
 
 const isObj = (x) => x && typeof x === 'object' && !Array.isArray(x);
 const round = (x, dp = 2) => Math.round(x * 10 ** dp) / 10 ** dp;
@@ -113,6 +113,7 @@ function bench({ at, acts, end, rx, boxes, init, isBox }, spec, lib) {
 }
 
 export function score(spec, text, lib, { problems = [], retried = false, usage = null, ms = null, model = null, page = null } = {}) {
+  spec = normalized(spec);
   const errs = problems.filter((p) => p.level === 'error');
   const warnings = {};
   for (const p of problems) if (p.level !== 'error') warnings[warnClass(p)] = (warnings[warnClass(p)] || 0) + 1;
