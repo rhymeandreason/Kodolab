@@ -1,0 +1,126 @@
+{
+ "title": "Plant Pigment Chromatography",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "How many pigments are hidden inside a <em>leaf</em>?",
+  "body": "Separate the photosynthetic pigments from fresh spinach using paper chromatography. Observe how differential solubility and affinity resolve individual chlorophylls and carotenoids."
+ },
+ "phases": {
+  "setup": {
+   "title": "Sample Preparation",
+   "desc": "Mark origin and load leaf extract"
+  },
+  "run": {
+   "title": "Development",
+   "desc": "Separate pigments in chamber"
+  }
+ },
+ "steps": {
+  "mark_origin": {
+   "title": "Mark the Origin Line",
+   "short": "Mark",
+   "action": "draw origin line with pencil",
+   "hint": "Click the <b>pencil</b> to rule a light origin line near the bottom of the strip.",
+   "detail": "Use a graphite pencil to draw a faint origin line 2 cm from the tapered tip. Ink cannot be used because it dissolves in organic solvents.",
+   "captions": {
+    "draw_line": "Draw a faint pencil line across the chromatography strip 2 cm above the bottom point"
+   }
+  },
+  "extract_pigment": {
+   "title": "Transfer Leaf Pigments",
+   "short": "Extract",
+   "action": "press pigments with coin",
+   "hint": "Click the <b>leaf</b> to position it over the strip origin line.",
+   "detail": "Press the spinach leaf against the pencil line and roll the edge of a coin repeatedly over it to deposit a dense band of pigment.",
+   "captions": {
+    "place_leaf": "Place the spinach leaf over the origin line on the chromatography paper",
+    "roll_coin": "Press and roll the edge of the coin along the line to crush cells and deposit pigment",
+    "remove_leaf": "Remove the spent spinach leaf, leaving a concentrated green pigment line"
+   }
+  },
+  "prepare_tube": {
+   "title": "Add Developing Solvent",
+   "short": "Solvent",
+   "action": "pour chromatography solvent into tube",
+   "hint": "Click the <b>solvent bottle</b> to add solvent to the chromatography tube.",
+   "detail": "Pour approximately 5 mL of chromatography solvent into the bottom of the tall tube, filling it to roughly 1 cm deep.",
+   "captions": {
+    "pour_solvent": "Pour 5 mL of developing solvent into the chromatography tube"
+   }
+  },
+  "develop_strip": {
+   "title": "Develop the Chromatogram",
+   "short": "Develop",
+   "action": "suspend strip in chamber",
+   "hint": "Click the <b>chromatography strip</b> to hang it in the tube.",
+   "detail": "Lower the paper strip into the tube so the tapered tip touches the solvent while keeping the pigment line above the surface, then seal with the stopper.",
+   "captions": {
+    "insert_strip": "Carefully suspend the strip inside the tube with the pigment line above the solvent",
+    "cap_tube": "Stopper the tube tightly to saturate the chamber atmosphere with solvent vapour",
+    "wait_chromatography": "Allow capillary action to draw solvent and resolved pigments up the paper"
+   }
+  },
+  "finish_run": {
+   "title": "Mark Solvent Front",
+   "short": "Finish",
+   "action": "mark solvent front with pencil",
+   "hint": "Click the <b>stopper</b> to open the tube and extract the chromatogram.",
+   "detail": "Uncap the chamber, remove the developed paper strip, and immediately score the highest reach of the solvent front before it dries.",
+   "captions": {
+    "uncap_tube": "Remove the rubber stopper from the chromatography tube",
+    "take_out_strip": "Lift the paper strip out of the tube onto the bench",
+    "mark_solvent_front": "Immediately mark the wet solvent front with a pencil"
+   }
+  }
+ },
+ "objects": {
+  "pencil": {
+   "name": "Graphite pencil",
+   "short": "Pencil",
+   "desc": "Draws solvent-insoluble reference markings on chromatography paper."
+  },
+  "leaf": {
+   "name": "Spinach leaf",
+   "short": "Spinach",
+   "desc": "Fresh spinach leaf containing chlorophylls, xanthophylls, and carotenes."
+  },
+  "coin": {
+   "name": "Extraction coin",
+   "short": "Coin",
+   "desc": "Crushes plant cell walls and transfers pigments to the paper strip."
+  },
+  "solvent_bottle": {
+   "name": "Chromatography solvent",
+   "short": "Solvent",
+   "desc": "Organic mobile phase that dissolves and separates leaf pigments."
+  },
+  "strip": {
+   "name": "Chromatography strip",
+   "short": "Strip",
+   "desc": "Cellulose stationary phase for paper chromatography."
+  },
+  "tube": {
+   "name": "Chromatography tube",
+   "short": "Chamber",
+   "desc": "Glass tube serving as an enclosed chromatography chamber."
+  },
+  "stopper": {
+   "name": "Rubber stopper",
+   "short": "Stopper",
+   "desc": "Seals the tube chamber to keep vapor pressure saturated."
+  }
+ },
+ "why": [
+  {
+   "lab": "Mechanical shearing by the coin ruptures the cellulose cell walls and chloroplast thylakoid membranes, releasing pigment complexes onto the polar cellulose paper fibres."
+  },
+  {
+   "lab": "Capillary action pulls nonpolar solvent up the paper. Pigments partition between the polar stationary cellulose and the nonpolar solvent: highly soluble carotenes travel fastest near the front, followed by xanthophylls, chlorophyll a, and chlorophyll b."
+  }
+ ],
+ "complete": {
+  "hint": "<b>Done.</b> You have successfully resolved spinach pigments by paper chromatography.",
+  "caption": "Chromatogram complete: distinct bands of chlorophyll b, chlorophyll a, xanthophyll, and carotene are clearly visible.",
+  "toast": "Chromatography complete"
+ }
+}

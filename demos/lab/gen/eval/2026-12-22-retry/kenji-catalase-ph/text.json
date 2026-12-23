@@ -1,0 +1,192 @@
+{
+ "title": "Effect of pH on Catalase Activity",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "Does pH change how fast <em>catalase</em> works?",
+  "body": "Catalase breaks down toxic hydrogen peroxide into water and oxygen gas. In this lab, observe how acidic, neutral, and basic environments affect enzymatic activity by measuring foam column height."
+ },
+ "phases": {
+  "setup": {
+   "title": "Substrate Addition",
+   "desc": "Add hydrogen peroxide substrate to each pH treatment."
+  },
+  "reaction": {
+   "title": "Enzyme Reaction",
+   "desc": "Inoculate with yeast catalase and allow foam generation."
+  },
+  "measurement": {
+   "title": "Data Collection",
+   "desc": "Measure and record foam height in each tube."
+  }
+ },
+ "steps": {
+  "add_peroxide_t1": {
+   "title": "Add peroxide to tube 1",
+   "short": "peroxide",
+   "action": "pour 5 mL peroxide into tube 1",
+   "hint": "Click the <b>peroxide bottle</b> to add substrate to the vinegar tube.",
+   "detail": "Pour 5 mL of 3% hydrogen peroxide into Tube 1 (acidic condition).",
+   "captions": {
+    "p1": "Pour 5 mL hydrogen peroxide into Tube 1 (vinegar)"
+   }
+  },
+  "add_peroxide_t2": {
+   "title": "Add peroxide to tube 2",
+   "short": "peroxide",
+   "action": "pour 5 mL peroxide into tube 2",
+   "hint": "Click the <b>peroxide bottle</b> to add substrate to the baking soda tube.",
+   "detail": "Pour 5 mL of 3% hydrogen peroxide into Tube 2 (basic condition).",
+   "captions": {
+    "p2": "Pour 5 mL hydrogen peroxide into Tube 2 (baking soda)"
+   }
+  },
+  "add_peroxide_t3": {
+   "title": "Add peroxide to tube 3",
+   "short": "peroxide",
+   "action": "pour 5 mL peroxide into tube 3",
+   "hint": "Click the <b>peroxide bottle</b> to add substrate to the water tube.",
+   "detail": "Pour 5 mL of 3% hydrogen peroxide into Tube 3 (neutral condition).",
+   "captions": {
+    "p3": "Pour 5 mL hydrogen peroxide into Tube 3 (water)"
+   }
+  },
+  "add_yeast_t1": {
+   "title": "Add yeast to tube 1",
+   "short": "yeast",
+   "action": "add yeast to tube 1",
+   "hint": "Click the <b>scoop</b> to deliver yeast to Tube 1.",
+   "detail": "Scoop 1 g of dry yeast into Tube 1.",
+   "captions": {
+    "y1": "Add 1 g yeast to Tube 1"
+   }
+  },
+  "add_yeast_t2": {
+   "title": "Add yeast to tube 2",
+   "short": "yeast",
+   "action": "add yeast to tube 2",
+   "hint": "Click the <b>scoop</b> to deliver yeast to Tube 2.",
+   "detail": "Scoop 1 g of dry yeast into Tube 2.",
+   "captions": {
+    "y2": "Add 1 g yeast to Tube 2"
+   }
+  },
+  "add_yeast_t3": {
+   "title": "Add yeast to tube 3",
+   "short": "yeast",
+   "action": "add yeast to tube 3",
+   "hint": "Click the <b>scoop</b> to deliver yeast to Tube 3.",
+   "detail": "Scoop 1 g of dry yeast into Tube 3.",
+   "captions": {
+    "y3": "Add 1 g yeast to Tube 3"
+   }
+  },
+  "wait_reaction": {
+   "title": "Wait for reaction",
+   "short": "wait",
+   "action": "start the timer",
+   "hint": "Click the <b>timer</b> to let the enzyme generate oxygen foam for 1 minute.",
+   "detail": "Allow the catalase reaction to proceed for 60 seconds across all tubes.",
+   "captions": {
+    "wait": "Incubate for 1 minute as oxygen foam accumulates"
+   }
+  },
+  "measure_t1": {
+   "title": "Measure tube 1 foam",
+   "short": "measure",
+   "action": "measure foam in tube 1",
+   "hint": "Click the <b>ruler</b> to measure the foam in Tube 1.",
+   "detail": "Align the ruler to Tube 1, read the foam height, and record it.",
+   "captions": {
+    "al1": "Align ruler with the foam in Tube 1",
+    "rd1": "Read foam height in Tube 1",
+    "rc1": "Record foam height for vinegar condition"
+   }
+  },
+  "measure_t2": {
+   "title": "Measure tube 2 foam",
+   "short": "measure",
+   "action": "measure foam in tube 2",
+   "hint": "Click the <b>ruler</b> to measure the foam in Tube 2.",
+   "detail": "Align the ruler to Tube 2, read the foam height, and record it.",
+   "captions": {
+    "al2": "Align ruler with the foam in Tube 2",
+    "rd2": "Read foam height in Tube 2",
+    "rc2": "Record foam height for baking soda condition"
+   }
+  },
+  "measure_t3": {
+   "title": "Measure tube 3 foam",
+   "short": "measure",
+   "action": "measure foam in tube 3",
+   "hint": "Click the <b>ruler</b> to measure the foam in Tube 3.",
+   "detail": "Align the ruler to Tube 3, read the foam height, and record it.",
+   "captions": {
+    "al3": "Align ruler with the foam in Tube 3",
+    "rd3": "Read foam height in Tube 3",
+    "rc3": "Record foam height for water condition"
+   }
+  }
+ },
+ "objects": {
+  "tube1": {
+   "name": "Tube 1 (Vinegar, pH ~2.5)",
+   "short": "Tube 1",
+   "desc": "Test tube containing vinegar (acidic environment)."
+  },
+  "tube2": {
+   "name": "Tube 2 (Baking Soda, pH ~8.5)",
+   "short": "Tube 2",
+   "desc": "Test tube containing dissolved baking soda (basic environment)."
+  },
+  "tube3": {
+   "name": "Tube 3 (Water, pH ~7.0)",
+   "short": "Tube 3",
+   "desc": "Test tube containing plain water (neutral control)."
+  },
+  "peroxide_bottle": {
+   "name": "Hydrogen Peroxide (3%)",
+   "short": "Peroxide",
+   "desc": "3% hydrogen peroxide solution, the catalase substrate."
+  },
+  "yeast_jar": {
+   "name": "Dry Yeast Jar",
+   "short": "Yeast",
+   "desc": "Dry baker's yeast containing the active enzyme catalase."
+  },
+  "scoop": {
+   "name": "Measuring Scoop",
+   "short": "Scoop",
+   "desc": "Scoop for delivering 1 g of dry yeast powder."
+  },
+  "timer": {
+   "name": "Digital Lab Timer",
+   "short": "Timer",
+   "desc": "Timer to track the 1-minute incubation."
+  },
+  "ruler": {
+   "name": "Metric Ruler",
+   "short": "Ruler",
+   "desc": "Clear metric ruler to measure foam column height."
+  }
+ },
+ "why": [
+  {
+   "lab": "Substrate is provided in equal concentrations and volumes across all pH treatments."
+  },
+  {
+   "lab": "Catalase splits hydrogen peroxide into water and oxygen gas (2 H₂O₂ → 2 H₂O + O₂), which gets trapped in the liquid as foam."
+  },
+  {
+   "lab": "Enzyme tertiary structure depends on ionic bonds sensitive to pH. Extreme pH levels alter charge distribution, partially denaturing catalase and lowering activity compared to neutral water."
+  }
+ ],
+ "table": {
+  "condition": "Treatment",
+  "foam_height": "Foam Height (cm)"
+ },
+ "complete": {
+  "hint": "<b>Done!</b> You compared catalase activity across acidic, basic, and neutral conditions.",
+  "caption": "Foam height recorded for all three tubes.",
+  "toast": "Lab complete!"
+ }
+}

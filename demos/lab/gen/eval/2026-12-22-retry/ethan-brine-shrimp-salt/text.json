@@ -1,0 +1,162 @@
+{
+ "title": "Brine Shrimp Salinity and Hatching",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "What salinity do brine shrimp eggs <em>hatch</em> best in?",
+  "body": "Brine shrimp embryos enter cysts that hatch only within an optimum osmotic environment. Test hatching success across a gradient of salt concentrations from freshwater to hypersaline water."
+ },
+ "phases": {
+  "prep": {
+   "title": "Salinity Gradients",
+   "desc": "Label containers and prepare precise salt solutions."
+  },
+  "inoculate": {
+   "title": "Egg Inoculation & Incubation",
+   "desc": "Add cysts to all containers and incubate under constant light."
+  },
+  "observe": {
+   "title": "Hatching Observation",
+   "desc": "Sample the culture and inspect swimming nauplii."
+  }
+ },
+ "steps": {
+  "label_cups": {
+   "title": "Label containers",
+   "short": "label",
+   "action": "label the test cups",
+   "hint": "Click the <b>marker</b> to label the cups.",
+   "detail": "Label the four 250 mL cups: 0g, 4g, 8g, and 15g.",
+   "captions": {
+    "lbl0": "Label the four water cups with their target salt masses: 0g, 4g, 8g, and 15g."
+   }
+  },
+  "salt_cup1": {
+   "title": "Weigh 4 g salt",
+   "short": "weigh",
+   "action": "weigh salt for cup 1",
+   "hint": "Click the <b>salt jar</b> to weigh 4 g for the 4g cup.",
+   "detail": "Weigh 4 g of non-iodized salt on the balance and dissolve it in cup 1.",
+   "captions": {
+    "w1": "Weigh out 4 g of aquarium salt on the balance and transfer to the 4g cup."
+   }
+  },
+  "salt_cup2": {
+   "title": "Weigh 8 g salt",
+   "short": "weigh",
+   "action": "weigh salt for cup 2",
+   "hint": "Click the <b>salt jar</b> to weigh 8 g for the 8g cup.",
+   "detail": "Weigh 8 g of non-iodized salt and dissolve it into cup 2.",
+   "captions": {
+    "w2": "Weigh out 8 g of aquarium salt and transfer to the 8g cup."
+   }
+  },
+  "salt_cup3": {
+   "title": "Weigh 15 g salt",
+   "short": "weigh",
+   "action": "weigh salt for cup 3",
+   "hint": "Click the <b>salt jar</b> to weigh 15 g for the 15g cup.",
+   "detail": "Weigh 15 g of non-iodized salt and dissolve it into cup 3.",
+   "captions": {
+    "w3": "Weigh out 15 g of aquarium salt and transfer to the 15g cup."
+   }
+  },
+  "add_eggs": {
+   "title": "Add eggs",
+   "short": "eggs",
+   "action": "add brine shrimp eggs to all cups",
+   "hint": "Click the <b>scoop</b> to inoculate each cup with eggs.",
+   "detail": "Add equal amounts of brine shrimp cysts (~0.5 g) to each cup.",
+   "captions": {
+    "e0": "Add 0.5 g of dry brine shrimp cysts to each of the four treatment cups."
+   }
+  },
+  "incubate_light": {
+   "title": "Incubate with lamp",
+   "short": "incubate",
+   "action": "turn on the lamp and incubate",
+   "hint": "Click the <b>lamp</b> to switch on light and incubate for 48 hours.",
+   "detail": "Switch on the lamp to maintain light and warmth (~25°C), allowing cysts 48 hours to hatch.",
+   "captions": {
+    "light_on": "Switch on the illumination lamp and allow cysts to incubate for 48 hours."
+   }
+  },
+  "sample_observe": {
+   "title": "Sample and examine",
+   "short": "observe",
+   "action": "sample and examine under lens",
+   "hint": "Click the <b>pipette</b> to draw a 5 mL sample into the petri dish.",
+   "detail": "Transfer a 5 mL aliquot to a petri dish and inspect with the hand lens.",
+   "captions": {
+    "take_sample": "Aspirate 5 mL of culture into the petri dish and observe actively swimming nauplii with the hand lens."
+   }
+  }
+ },
+ "objects": {
+  "marker": {
+   "name": "Lab Marker",
+   "short": "marker",
+   "desc": "Permanent marker for labelling containers."
+  },
+  "saltjar": {
+   "name": "Salt Jar",
+   "short": "salt",
+   "desc": "Aquarium non-iodized salt for mixing saline solutions."
+  },
+  "eggjar": {
+   "name": "Brine Shrimp Eggs",
+   "short": "cysts",
+   "desc": "Dried Artemia cysts ready for hatching."
+  },
+  "scoop": {
+   "name": "Measuring Scoop",
+   "short": "scoop",
+   "desc": "Steel scoop for transferring measured powders."
+  },
+  "lamp": {
+   "name": "Incubation Lamp",
+   "short": "lamp",
+   "desc": "Provides continuous warmth and photoperiod stimulation."
+  },
+  "pipette": {
+   "name": "Transfer Pipette",
+   "short": "pipette",
+   "desc": "Pipette for drawing representative culture samples."
+  },
+  "cup0": {
+   "name": "0g Salt Cup",
+   "short": "0g cup",
+   "desc": "Freshwater control container."
+  },
+  "cup1": {
+   "name": "4g Salt Cup",
+   "short": "4g cup",
+   "desc": "16 g/L low salinity test cup."
+  },
+  "cup2": {
+   "name": "8g Salt Cup",
+   "short": "8g cup",
+   "desc": "32 g/L standard seawater salinity cup."
+  },
+  "cup3": {
+   "name": "15g Salt Cup",
+   "short": "15g cup",
+   "desc": "60 g/L hypersaline test cup."
+  }
+ },
+ "why": [
+  {
+   "lab": "Salinity directly affects the osmotic gradient across dormant Artemia cyst shells."
+  },
+  {
+   "lab": "Light and temperatures near 25°C stimulate metabolic reactivation in rehydrated cysts."
+  },
+  {
+   "lab": "Extreme hypo- or hypertonic environments prevent proper osmoregulation, maximizing hatch rates at intermediate seawater-like concentrations (~30 g/L)."
+  }
+ ],
+ "complete": {
+  "hint": "<b>Done.</b> You have tested brine shrimp viability across multiple salinities.",
+  "caption": "Observation complete: viable swimming nauplii are most abundant in the intermediate salinity cup.",
+  "toast": "Experiment finished successfully!"
+ }
+}

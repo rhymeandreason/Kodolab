@@ -1,0 +1,237 @@
+{
+ "title": "Cryoprotection in Strawberries",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "Can sugar syrup <em>protect</em> fruit cells from freezing damage?",
+  "body": "Freezing causes intracellular water to expand and form sharp ice crystals that puncture delicate cell membranes. By infusing strawberry tissue with varying concentrations of sugar, we can lower the freezing point and assess membrane damage through juice leakage upon thawing."
+ },
+ "phases": {
+  "prep": {
+   "title": "Syrup Preparation",
+   "desc": "Prepare control and sugar solutions"
+  },
+  "treat": {
+   "title": "Soaking & Freezing",
+   "desc": "Infuse strawberries with syrup and freeze"
+  },
+  "measure": {
+   "title": "Leakage Assay",
+   "desc": "Measure mass of leaked juice on paper towels"
+  }
+ },
+ "steps": {
+  "prep_water": {
+   "title": "Prepare Control Bath",
+   "short": "Water",
+   "action": "pour 100 mL water into the control beaker",
+   "hint": "Click the <b>wash bottle</b> to fill the 0% control beaker.",
+   "detail": "Pour 100 mL distilled water into the first beaker to serve as the 0% sugar control.",
+   "captions": {
+    "pourWater0": "Pour 100 mL of distilled water into the control beaker"
+   }
+  },
+  "prep_10pct": {
+   "title": "Prepare 10% Sugar Syrup",
+   "short": "10% Syrup",
+   "action": "weigh 10 g sugar and add 90 mL water",
+   "hint": "Click the <b>sugar jar</b> to weigh 10 g sugar into the second beaker.",
+   "detail": "Weigh out 10 g sucrose on the balance, transfer it to beaker 2, and add 90 mL water to create a 10% w/v syrup.",
+   "captions": {
+    "weighSugar10": "Weigh 10 g sucrose into the 10% treatment beaker",
+    "pourWater10": "Add 90 mL distilled water and dissolve"
+   }
+  },
+  "prep_30pct": {
+   "title": "Prepare 30% Sugar Syrup",
+   "short": "30% Syrup",
+   "action": "weigh 30 g sugar and add 70 mL water",
+   "hint": "Click the <b>sugar jar</b> to weigh 30 g sugar into the third beaker.",
+   "detail": "Weigh out 30 g sucrose on the balance, transfer it to beaker 3, and add 70 mL water to create a 30% w/v syrup.",
+   "captions": {
+    "weighSugar30": "Weigh 30 g sucrose into the 30% treatment beaker",
+    "pourWater30": "Add 70 mL distilled water and dissolve"
+   }
+  },
+  "soak_berries": {
+   "title": "Soak Strawberry Samples",
+   "short": "Soak",
+   "action": "place strawberries into the treatment beakers",
+   "hint": "Click the <b>strawberry</b> to place each sample into its solution.",
+   "detail": "Submerge the strawberry samples into the 0%, 10%, and 30% syrups for 10 minutes to allow solute penetration.",
+   "captions": {
+    "moveBerry0": "Place the strawberry sample into the plain water control",
+    "moveBerry10": "Place the strawberry sample into the 10% sugar syrup",
+    "moveBerry30": "Place the strawberry sample into the 30% sugar syrup",
+    "waitSoak": "Let the tissues soak for 10 minutes"
+   }
+  },
+  "freeze_thaw": {
+   "title": "Freeze and Thaw Samples",
+   "short": "Freeze",
+   "action": "wait for the freeze and thaw cycle",
+   "hint": "Click the <b>timer</b> to freeze overnight and thaw for 1 hour.",
+   "detail": "Incubate the fruit samples below freezing overnight, then allow them to thaw on the bench for 1 hour.",
+   "captions": {
+    "waitFreezeThaw": "Freeze overnight to form ice crystals, then thaw at room temperature for 1 hour"
+   }
+  },
+  "weigh_towels_init": {
+   "title": "Record Initial Towel Mass",
+   "short": "Dry Mass",
+   "action": "weigh each dry paper towel",
+   "hint": "Click the <b>paper towel</b> to measure its baseline dry mass.",
+   "detail": "Weigh each labeled paper towel on the precision balance before collecting any leaked juices.",
+   "captions": {
+    "moveTowel0Dry": "Place the control paper towel on the balance",
+    "readTowel0Dry": "Read the baseline mass of the control paper towel",
+    "recTowel0Dry": "Record the baseline mass",
+    "returnTowel0": "Return the paper towel to the bench",
+    "moveTowel10Dry": "Place the 10% paper towel on the balance",
+    "readTowel10Dry": "Read the baseline mass of the 10% paper towel",
+    "recTowel10Dry": "Record the baseline mass",
+    "returnTowel10": "Return the paper towel to the bench",
+    "moveTowel30Dry": "Place the 30% paper towel on the balance",
+    "readTowel30Dry": "Read the baseline mass of the 30% paper towel",
+    "recTowel30Dry": "Record the baseline mass",
+    "returnTowel30": "Return the paper towel to the bench"
+   }
+  },
+  "blot_berries": {
+   "title": "Collect Leaked Juice",
+   "short": "Blot",
+   "action": "set thawed strawberries on the towels",
+   "hint": "Click the <b>strawberry</b> to transfer it to its paper towel.",
+   "detail": "Transfer each thawed strawberry onto its corresponding paper towel and allow juice to seep for 10 minutes.",
+   "captions": {
+    "blot0": "Transfer the thawed control strawberry onto its paper towel",
+    "blot10": "Transfer the thawed 10% syrup strawberry onto its paper towel",
+    "blot30": "Transfer the thawed 30% syrup strawberry onto its paper towel",
+    "waitDrip": "Allow leaked fluid to absorb into each towel for 10 minutes"
+   }
+  },
+  "weigh_towels_final": {
+   "title": "Record Final Towel Mass",
+   "short": "Wet Mass",
+   "action": "weigh the damp towels without the fruit",
+   "hint": "Click the <b>strawberry</b> to remove it and weigh the soaked towel.",
+   "detail": "Lift the fruit off each towel and weigh the absorbed juice to determine fluid loss from cell lysis.",
+   "captions": {
+    "removeBerry0": "Remove the control strawberry from the towel",
+    "moveTowel0Wet": "Weigh the wet towel on the balance",
+    "readTowel0Wet": "Read the wet mass of the control towel",
+    "recTowel0Wet": "Record the wet mass to calculate juice leaked",
+    "returnTowel0Wet": "Return the towel to the bench",
+    "removeBerry10": "Remove the 10% strawberry from the towel",
+    "moveTowel10Wet": "Weigh the wet 10% towel on the balance",
+    "readTowel10Wet": "Read the wet mass of the 10% towel",
+    "recTowel10Wet": "Record the wet mass to calculate juice leaked",
+    "returnTowel10Wet": "Return the towel to the bench",
+    "removeBerry30": "Remove the 30% strawberry from the towel",
+    "moveTowel30Wet": "Weigh the wet 30% towel on the balance",
+    "readTowel30Wet": "Read the wet mass of the 30% towel",
+    "recTowel30Wet": "Record the wet mass to calculate juice leaked",
+    "returnTowel30Wet": "Return the towel to the bench"
+   }
+  }
+ },
+ "objects": {
+  "wash": {
+   "name": "Wash bottle",
+   "short": "Water",
+   "desc": "Distilled water wash bottle for preparing solutions"
+  },
+  "sugarJar": {
+   "name": "Sucrose jar",
+   "short": "Sugar",
+   "desc": "Granulated table sugar (sucrose) used as a cryoprotectant"
+  },
+  "balance": {
+   "name": "Top-loading balance",
+   "short": "Balance",
+   "desc": "Digital balance reading in grams"
+  },
+  "boat": {
+   "name": "Weigh boat",
+   "short": "Boat",
+   "desc": "Weigh boat for taring and massing solid sucrose"
+  },
+  "scoop": {
+   "name": "Scoop",
+   "short": "Scoop",
+   "desc": "Laboratory scoop for transferring dry reagents"
+  },
+  "beaker0": {
+   "name": "Beaker (0% Sugar)",
+   "short": "0% Control",
+   "desc": "250 mL beaker with pure water control bath"
+  },
+  "beaker10": {
+   "name": "Beaker (10% Sugar)",
+   "short": "10% Syrup",
+   "desc": "250 mL beaker with 10% sucrose syrup"
+  },
+  "beaker30": {
+   "name": "Beaker (30% Sugar)",
+   "short": "30% Syrup",
+   "desc": "250 mL beaker with 30% sucrose syrup"
+  },
+  "berry0": {
+   "name": "Strawberry (Control)",
+   "short": "Control Berry",
+   "desc": "Strawberry tissue soaked in 0% sugar control"
+  },
+  "berry10": {
+   "name": "Strawberry (10%)",
+   "short": "10% Berry",
+   "desc": "Strawberry tissue soaked in 10% syrup"
+  },
+  "berry30": {
+   "name": "Strawberry (30%)",
+   "short": "30% Berry",
+   "desc": "Strawberry tissue soaked in 30% syrup"
+  },
+  "towel0": {
+   "name": "Paper towel (0%)",
+   "short": "0% Towel",
+   "desc": "Absorbent paper towel collecting juice from the control sample"
+  },
+  "towel10": {
+   "name": "Paper towel (10%)",
+   "short": "10% Towel",
+   "desc": "Absorbent paper towel collecting juice from the 10% sample"
+  },
+  "towel30": {
+   "name": "Paper towel (30%)",
+   "short": "30% Towel",
+   "desc": "Absorbent paper towel collecting juice from the 30% sample"
+  },
+  "timer": {
+   "name": "Lab timer",
+   "short": "Timer",
+   "desc": "Bench timer tracking freezing and thawing intervals"
+  }
+ },
+ "why": [
+  {
+   "lab": "Sucrose acts as a colligative solute, depressing the freezing point of water and promoting vitrification rather than large ice crystal nucleation."
+  },
+  {
+   "lab": "Rapid ice crystal formation pierces plant cell walls and protoplast membranes, causing cell collapse and massive electrolyte/juice leakage upon thawing."
+  },
+  {
+   "lab": "Measuring juice loss quantifies the membrane integrity preserved by cryoprotective sugar concentrations."
+  }
+ ],
+ "table": {
+  "title": "Strawberry Juice Leakage Assay",
+  "sugar_pct": "Sugar Conc. (%)",
+  "dry_mass": "Dry Towel Mass (g)",
+  "wet_mass": "Wet Towel Mass (g)",
+  "juice_mass": "Leaked Juice Mass (g)"
+ },
+ "complete": {
+  "hint": "<b>Experiment complete.</b> Compare the mass of leaked juice across the sugar concentrations.",
+  "caption": "The 30% sugar syrup significantly minimized juice leakage by reducing freeze-induced membrane lysis.",
+  "toast": "Assay completed"
+ }
+}

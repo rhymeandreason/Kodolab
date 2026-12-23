@@ -1,0 +1,331 @@
+{
+ "theme": "indigo",
+ "substances": [
+  {
+   "id": "pcr-master-mix",
+   "name": "2X PCR Master Mix",
+   "phase": "liquid",
+   "color": "#e0f2fe",
+   "density": 1.02,
+   "tint": 0.2
+  },
+  {
+   "id": "primer-fwd",
+   "name": "Forward Primer (10 µM)",
+   "phase": "liquid",
+   "color": "#f8fafc",
+   "density": 1,
+   "tint": 0.05
+  },
+  {
+   "id": "primer-rev",
+   "name": "Reverse Primer (10 µM)",
+   "phase": "liquid",
+   "color": "#f8fafc",
+   "density": 1,
+   "tint": 0.05
+  },
+  {
+   "id": "template-dna",
+   "name": "Template DNA",
+   "phase": "liquid",
+   "color": "#f8fafc",
+   "density": 1,
+   "tint": 0.05
+  },
+  {
+   "id": "pcr-product",
+   "name": "Amplified DNA",
+   "phase": "liquid",
+   "color": "#e0f2fe",
+   "density": 1.01,
+   "tint": 0.2
+  }
+ ],
+ "rules": [
+  {
+   "id": "pcr-amplification",
+   "when": [
+    "pcr-master-mix",
+    "primer-fwd",
+    "primer-rev",
+    "template-dna"
+   ],
+   "secs": 120,
+   "makes": "pcr-product",
+   "shows": [
+    "warming"
+   ]
+  }
+ ],
+ "substitutes": [
+  {
+   "asked": "spin in mini centrifuge",
+   "used": "pulse flick mix",
+   "why": "The mini centrifuge cannot run programmatic spins in this engine; flicking and tapping settles the droplet."
+  },
+  {
+   "asked": "run thermalcycler for 30 cycles",
+   "used": "reaction incubation lapse",
+   "why": "Thermal cycler hardware is not an active heat device in this catalog; incubation simulates thermocycling."
+  },
+  {
+   "asked": "run on agarose gel",
+   "used": "completed PCR reaction preparation",
+   "why": "Gel electrophoresis is performed in a follow-up visualization lab."
+  }
+ ],
+ "props": [
+  {
+   "id": "p10",
+   "prop": "micropipette",
+   "opts": {
+    "size": "P10"
+   },
+   "at": [
+    -25,
+    0,
+    10
+   ]
+  },
+  {
+   "id": "p20",
+   "prop": "micropipette",
+   "opts": {
+    "size": "P20"
+   },
+   "at": [
+    -20,
+    0,
+    10
+   ]
+  },
+  {
+   "id": "tips",
+   "prop": "tipbox",
+   "at": [
+    -22,
+    0,
+    -5
+   ]
+  },
+  {
+   "id": "bin",
+   "prop": "wastebin",
+   "at": [
+    30,
+    0,
+    -10
+   ]
+  },
+  {
+   "id": "rxn_tube",
+   "prop": "microtube",
+   "at": [
+    0,
+    0,
+    10
+   ]
+  },
+  {
+   "id": "tube_water",
+   "prop": "microtube",
+   "at": [
+    -10,
+    0,
+    0
+   ],
+   "contents": {
+    "water": 1
+   }
+  },
+  {
+   "id": "tube_mm",
+   "prop": "microtube",
+   "at": [
+    -5,
+    0,
+    0
+   ],
+   "contents": {
+    "pcr-master-mix": 0.5
+   }
+  },
+  {
+   "id": "tube_fwd",
+   "prop": "microtube",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "contents": {
+    "primer-fwd": 0.2
+   }
+  },
+  {
+   "id": "tube_rev",
+   "prop": "microtube",
+   "at": [
+    5,
+    0,
+    0
+   ],
+   "contents": {
+    "primer-rev": 0.2
+   }
+  },
+  {
+   "id": "tube_dna",
+   "prop": "microtube",
+   "at": [
+    10,
+    0,
+    0
+   ],
+   "contents": {
+    "template-dna": 0.2
+   }
+  }
+ ],
+ "steps": [
+  {
+   "id": "add_water",
+   "acts": [
+    {
+     "id": "pip_water",
+     "verb": "pipette",
+     "args": {
+      "obj": "p10",
+      "from": "tube_water",
+      "into": "rxn_tube",
+      "uL": 8.5,
+      "tips": "tips",
+      "bin": "bin"
+     }
+    }
+   ]
+  },
+  {
+   "id": "add_master_mix",
+   "acts": [
+    {
+     "id": "pip_mm",
+     "verb": "pipette",
+     "args": {
+      "obj": "p20",
+      "from": "tube_mm",
+      "into": "rxn_tube",
+      "uL": 12.5,
+      "tips": "tips",
+      "bin": "bin"
+     }
+    }
+   ]
+  },
+  {
+   "id": "add_primer_f",
+   "acts": [
+    {
+     "id": "pip_fwd",
+     "verb": "pipette",
+     "args": {
+      "obj": "p10",
+      "from": "tube_fwd",
+      "into": "rxn_tube",
+      "uL": 1,
+      "tips": "tips",
+      "bin": "bin"
+     }
+    }
+   ]
+  },
+  {
+   "id": "add_primer_r",
+   "acts": [
+    {
+     "id": "pip_rev",
+     "verb": "pipette",
+     "args": {
+      "obj": "p10",
+      "from": "tube_rev",
+      "into": "rxn_tube",
+      "uL": 1,
+      "tips": "tips",
+      "bin": "bin"
+     }
+    }
+   ]
+  },
+  {
+   "id": "add_dna",
+   "acts": [
+    {
+     "id": "pip_dna",
+     "verb": "pipette",
+     "args": {
+      "obj": "p10",
+      "from": "tube_dna",
+      "into": "rxn_tube",
+      "uL": 2,
+      "tips": "tips",
+      "bin": "bin"
+     }
+    }
+   ]
+  },
+  {
+   "id": "mix_rxn",
+   "acts": [
+    {
+     "id": "close_rxn",
+     "verb": "lid",
+     "args": {
+      "obj": "rxn_tube",
+      "open": false
+     }
+    },
+    {
+     "id": "flick_rxn",
+     "verb": "mix",
+     "args": {
+      "obj": "rxn_tube",
+      "how": "flick",
+      "n": 3
+     }
+    }
+   ]
+  },
+  {
+   "id": "run_pcr",
+   "acts": [
+    {
+     "id": "pcr_wait",
+     "verb": "lapse",
+     "args": {
+      "obj": "rxn_tube"
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "setup",
+   "steps": [
+    "add_water",
+    "add_master_mix",
+    "add_primer_f",
+    "add_primer_r",
+    "add_dna"
+   ]
+  },
+  {
+   "key": "amplify",
+   "steps": [
+    "mix_rxn",
+    "run_pcr"
+   ]
+  }
+ ]
+}

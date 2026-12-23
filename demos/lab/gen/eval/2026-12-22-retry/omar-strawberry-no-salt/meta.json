@@ -1,0 +1,13 @@
+{
+ "request": "Omar: Do you need salt to extract DNA?\n\n**Hypothesis:** If I leave the salt out of the extraction buffer, then I will get less DNA, because the salt helps the DNA come out of the solution.\n\n**Materials**\n\n* 2 strawberries\n* 2 zip-top bags\n* Dish soap, salt, water\n* Cheesecloth and 2 beakers\n* Cold isopropyl alcohol\n* 2 test tubes\n* Wooden skewer\n\n**Procedure**\n\n1. Make two buffers: normal (10 mL dish soap, 1.5 g salt, 90 mL water) and no salt (10 mL dish soap, 90 mL water).\n2. Mash one strawberry in each bag with 10 mL of its buffer.\n3. Filter each through cheesecloth into its own beaker.\n4. Pour 3 mL of each filtrate into a test tube.\n5. Layer 3 mL of cold alcohol on top of each.\n6. Compare how much white DNA appears in each tube after 3 minutes.\n\n**Variables**\n\n* Independent: salt or no salt in the buffer\n* Dependent: amount of DNA\n* Constants: strawberry size, soap amount, alcohol amount\n* Control: the normal buffer\n\n**Why I think this will happen:** My group forgot the salt last time and still got a little bit. DNA is negatively charged, and the salt's positive ions cover up the charge so the strands can stick together when the alcohol is added.",
+ "failed": "Expected ',' or '}' after property value in JSON at position 10239",
+ "ms": 27682,
+ "score": {
+  "validates": false,
+  "runs": {
+   "replay": false,
+   "threw": "Expected ',' or '}' after property value in JSON at position 10239"
+  },
+  "failed": "Expected ',' or '}' after property value in JSON at position 10239"
+ }
+}

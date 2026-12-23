@@ -1,0 +1,164 @@
+{
+ "request": "Priya: Can I \"cook\" an egg white without heat?\n\n**Hypothesis:** If I put raw egg white in acid or alcohol, then it will turn white and firm like cooked egg, because heat isn't the only thing that can change proteins.\n\n**Materials**\n\n* 2 raw eggs (I only need the whites)\n\n* 4 small clear cups\n\n* Lemon juice, white vinegar, rubbing alcohol (70% isopropyl), and water\n\n* Spoons and measuring spoons\n\n* Phone camera\n\n* A sheet of white paper to put behind the cups\n\n* Gloves\n\n**Procedure**\n\n1. Separate the eggs and pour 1 tablespoon of raw egg white into each cup.\n\n2. Label the cups: water, lemon juice, vinegar, alcohol.\n\n3. Add 2 tablespoons of each liquid to its cup. Do NOT stir.\n\n4. Take a picture of each cup in front of the white paper at 0, 10, 20, and 30 minutes.\n\n5. Rate how cloudy each one is from 1 (clear) to 5 (solid white) and write down whether the egg white is still runny or firming up.\n\n6. Throw it all away and wash hands when done. Do not taste any of it.\n\n**Variables**\n\n* Independent: type of liquid\n\n* Dependent: cloudiness rating and firmness\n\n* Constants: amount of egg white, amount of liquid, cup size, temperature\n\n* Control: the water cup\n\n**Why I think this will happen:** Egg white is mostly proteins that are folded into certain shapes. Acid or alcohol should break the bonds that hold the shapes, and then the unfolded proteins stick together. That is called denaturing, and it's why cooked egg white looks white.",
+ "from": null,
+ "model": "gemini-3.8-flash",
+ "ms": 51166,
+ "usage": {
+  "input": 1042,
+  "output": 7135,
+  "cached": 49802,
+  "written": 24901,
+  "usd": 0.062399149999999994
+ },
+ "retried": true,
+ "first": [
+  {
+   "level": "error",
+   "where": "props[9] (bottle_alcohol)",
+   "msg": "contents total 100 mL, over its 60 mL capacity"
+  },
+  {
+   "level": "error",
+   "where": "steps[0] (label_cups).acts[0] (lbl_w).args.on",
+   "msg": "'cup_water' (cup) cannot be the prop written on: it has no 'labels' (props with it include tube, tube10, tube25, microtube)"
+  },
+  {
+   "level": "error",
+   "where": "steps[0] (label_cups).acts[1] (lbl_l).args.on",
+   "msg": "'cup_lemon' (cup) cannot be the prop written on: it has no 'labels' (props with it include tube, tube10, tube25, microtube)"
+  },
+  {
+   "level": "error",
+   "where": "steps[0] (label_cups).acts[2] (lbl_v).args.on",
+   "msg": "'cup_vinegar' (cup) cannot be the prop written on: it has no 'labels' (props with it include tube, tube10, tube25, microtube)"
+  },
+  {
+   "level": "error",
+   "where": "steps[0] (label_cups).acts[3] (lbl_a).args.on",
+   "msg": "'cup_alcohol' (cup) cannot be the prop written on: it has no 'labels' (props with it include tube, tube10, tube25, microtube)"
+  }
+ ],
+ "problems": [],
+ "invented": {
+  "substances": [
+   "lemon-juice",
+   "vinegar",
+   "coagulated-egg-acid",
+   "coagulated-egg-alcohol"
+  ],
+  "recipes": [],
+  "rules": [
+   "denature_acid_vinegar",
+   "denature_acid_lemon",
+   "denature_alcohol"
+  ],
+  "substitutes": [
+   {
+    "asked": "4 small clear cups",
+    "used": "4 test tubes in a rack",
+    "why": "test tubes support permanent lab labels"
+   },
+   {
+    "asked": "tablespoon measuring spoons",
+    "used": "beakers and graduated cylinders",
+    "why": "standard volumetric lab glassware"
+   },
+   {
+    "asked": "phone camera and white paper",
+    "used": "visual observation at bench",
+    "why": "direct bench inspection"
+   }
+  ]
+ },
+ "score": {
+  "validates": true,
+  "errors": 0,
+  "retried": true,
+  "warnings": {},
+  "runs": {
+   "replay": true,
+   "page": {
+    "ok": true,
+    "errors": [],
+    "step": 7
+   }
+  },
+  "rules": {
+   "fired": [
+    {
+     "rule": "denature_acid_vinegar",
+     "declared": true,
+     "in": [
+      "tube_vinegar"
+     ],
+     "k": 1
+    },
+    {
+     "rule": "denature_acid_lemon",
+     "declared": true,
+     "in": [
+      "tube_lemon"
+     ],
+     "k": 1
+    },
+    {
+     "rule": "denature_alcohol",
+     "declared": true,
+     "in": [
+      "tube_alcohol"
+     ],
+     "k": 1
+    }
+   ],
+   "library": [],
+   "declared": [
+    "denature_acid_vinegar",
+    "denature_acid_lemon",
+    "denature_alcohol"
+   ],
+   "idle": []
+  },
+  "inert": [],
+  "water": [],
+  "invented": {
+   "substances": [
+    "lemon-juice",
+    "vinegar",
+    "coagulated-egg-acid",
+    "coagulated-egg-alcohol"
+   ],
+   "recipes": [],
+   "rules": [
+    "denature_acid_vinegar",
+    "denature_acid_lemon",
+    "denature_alcohol"
+   ],
+   "substitutes": [
+    {
+     "asked": "4 small clear cups",
+     "used": "4 test tubes in a rack",
+     "why": "test tubes support permanent lab labels"
+    },
+    {
+     "asked": "tablespoon measuring spoons",
+     "used": "beakers and graduated cylinders",
+     "why": "standard volumetric lab glassware"
+    },
+    {
+     "asked": "phone camera and white paper",
+     "used": "visual observation at bench",
+     "why": "direct bench inspection"
+    }
+   ]
+  },
+  "verbs": {
+   "label": 4,
+   "pour": 8,
+   "lapse": 1
+  },
+  "acts": 13,
+  "usd": 0.0624,
+  "ms": 51166,
+  "model": "gemini-3.8-flash"
+ }
+}

@@ -1,0 +1,196 @@
+{
+ "title": "Gram Stain: E. coli and S. epidermidis",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "Can bacterial cell walls differentiate species under <em>differential staining</em>?",
+  "body": "Perform a classic four-step Gram stain on a mixed smear of Escherichia coli and Staphylococcus epidermidis. Examine how cell wall structure governs dye retention during decolorization."
+ },
+ "phases": {
+  "prep": {
+   "title": "Fixation",
+   "desc": "Heat-fix bacterial smear to adhere cells."
+  },
+  "primary_and_mordant": {
+   "title": "Primary Stain & Mordant",
+   "desc": "Apply crystal violet and iodine complex."
+  },
+  "decolorizing": {
+   "title": "Decolorization",
+   "desc": "Wash with ethanol to extract outer membrane lipids."
+  },
+  "counterstaining": {
+   "title": "Counterstain & Microscopy",
+   "desc": "Stain with safranin and mount on microscope stage."
+  }
+ },
+ "steps": {
+  "heat_fix": {
+   "title": "Heat-Fix Smear",
+   "short": "Fix",
+   "action": "flame loop and heat-fix the smear",
+   "hint": "Click the <b>wire_loop</b> to flame sterilize and heat-fix the slide smear.",
+   "detail": "Pass the slide through the Bunsen burner flame three times to fix bacterial proteins without charring the cells.",
+   "captions": {
+    "loop_flame": "Flame the inoculation loop until red hot to sterilize.",
+    "pass_slide": "Pass the air-dried smear briefly through the upper flame cone to heat-fix cells.",
+    "slide_back": "Place the slide into the staining dish ready for staining."
+   }
+  },
+  "crystal_violet": {
+   "title": "Apply Crystal Violet",
+   "short": "Violet",
+   "action": "add crystal violet primary stain",
+   "hint": "Click the <b>cv_bottle</b> to apply primary stain.",
+   "detail": "Cover the bacterial smear with crystal violet and let it stand for 1 minute.",
+   "captions": {
+    "add_cv": "Add 5 drops of crystal violet to completely flood the bacterial smear.",
+    "wait_cv": "Incubate with crystal violet for 60 seconds."
+   }
+  },
+  "rinse_cv_step": {
+   "title": "Rinse Crystal Violet",
+   "short": "Rinse",
+   "action": "rinse excess primary stain",
+   "hint": "Click the <b>stain_dish</b> to pour off stain into the waste beaker.",
+   "detail": "Decant the dye and wash gently with deionized water.",
+   "captions": {
+    "pour_cv_waste": "Decant excess crystal violet into the waste beaker.",
+    "wash_cv": "Gently rinse the smear with deionized water from the wash bottle.",
+    "dump_wash1": "Pour rinse water into the waste container."
+   }
+  },
+  "gram_iodine": {
+   "title": "Apply Gram's Iodine",
+   "short": "Iodine",
+   "action": "apply iodine mordant",
+   "hint": "Click the <b>iodine_bottle</b> to apply Lugol's iodine mordant.",
+   "detail": "Flood the smear with Gram's iodine for 1 minute to form insoluble crystal violet-iodine (CV-I) complexes.",
+   "captions": {
+    "add_iodine": "Add 5 drops of Gram's iodine mordant over the smear.",
+    "wait_iodine": "Allow iodine mordant to react for 60 seconds."
+   }
+  },
+  "rinse_iodine_step": {
+   "title": "Rinse Iodine",
+   "short": "Rinse",
+   "action": "rinse mordant",
+   "hint": "Click the <b>stain_dish</b> to pour off excess iodine.",
+   "detail": "Pour off excess mordant and rinse briefly with deionized water.",
+   "captions": {
+    "pour_iodine_waste": "Decant excess iodine into waste.",
+    "wash_iodine": "Rinse gently with deionized water.",
+    "dump_wash2": "Decant rinse water into waste."
+   }
+  },
+  "decolorize_step": {
+   "title": "Decolorize with Ethanol",
+   "short": "Decolorize",
+   "action": "decolorize with 95% ethanol",
+   "hint": "Click the <b>etoh_bottle</b> to add ethanol decolorizer.",
+   "detail": "Add 95% ethanol for 10 seconds, then immediately rinse with water to stop decolorization.",
+   "captions": {
+    "add_etoh": "Add 95% ethanol to dissolve lipid-rich outer membranes of gram-negative cells.",
+    "wait_etoh": "Let ethanol decolorize for exactly 10 seconds.",
+    "dump_etoh": "Promptly decant ethanol into waste to prevent over-decolorization.",
+    "wash_etoh": "Immediately rinse with water to halt solvent action.",
+    "dump_wash3": "Decant rinse water into waste."
+   }
+  },
+  "counterstain_step": {
+   "title": "Apply Safranin Counterstain",
+   "short": "Safranin",
+   "action": "apply safranin counterstain",
+   "hint": "Click the <b>safranin_bottle</b> to flood with safranin.",
+   "detail": "Flood the smear with safranin counterstain for 1 minute to stain decolorized gram-negative cells pink.",
+   "captions": {
+    "add_safranin": "Add 5 drops of safranin counterstain.",
+    "wait_safranin": "Incubate with safranin for 60 seconds."
+   }
+  },
+  "final_rinse_and_mount": {
+   "title": "Rinse, Blot, and Mount",
+   "short": "Mount",
+   "action": "rinse slide and mount on microscope",
+   "hint": "Click the <b>stain_dish</b> to complete final rinse and blot dry.",
+   "detail": "Rinse off excess safranin, blot gently with bibulous paper, and place on the microscope stage.",
+   "captions": {
+    "pour_saf_waste": "Decant safranin into waste.",
+    "wash_saf": "Rinse with deionized water.",
+    "dump_wash4": "Decant final rinse into waste.",
+    "blot_dry": "Blot slide dry using bibulous filter paper without wiping.",
+    "mount_scope": "Mount slide onto the microscope stage for oil immersion viewing at 1000x."
+   }
+  }
+ },
+ "objects": {
+  "wire_loop": {
+   "name": "Inoculation Loop",
+   "short": "Loop",
+   "desc": "Used for bacterial transfer and heat sterilization."
+  },
+  "smear_slide": {
+   "name": "Smear Slide",
+   "short": "Slide",
+   "desc": "Microscope slide carrying mixed E. coli and S. epidermidis."
+  },
+  "stain_dish": {
+   "name": "Staining Dish",
+   "short": "Dish",
+   "desc": "Glass vessel supporting the slide during staining steps."
+  },
+  "cv_bottle": {
+   "name": "Crystal Violet Dropper",
+   "short": "CV",
+   "desc": "Primary basic dye that binds peptidoglycan."
+  },
+  "iodine_bottle": {
+   "name": "Lugol's Iodine Dropper",
+   "short": "Iodine",
+   "desc": "Mordant that complexes with crystal violet."
+  },
+  "etoh_bottle": {
+   "name": "95% Ethanol Wash Bottle",
+   "short": "Ethanol",
+   "desc": "Decolorizing solvent."
+  },
+  "wash_bottle": {
+   "name": "DI Water Wash Bottle",
+   "short": "Water",
+   "desc": "Pure water for rinsing residual stains."
+  },
+  "safranin_bottle": {
+   "name": "Safranin Dropper",
+   "short": "Safranin",
+   "desc": "Counterstain providing contrast for gram-negative bacteria."
+  },
+  "waste": {
+   "name": "Waste Beaker",
+   "short": "Waste",
+   "desc": "Collects hazardous liquid dye run-off."
+  },
+  "scope": {
+   "name": "Compound Microscope",
+   "short": "Scope",
+   "desc": "Examines cell morphology and Gram reaction under oil immersion."
+  }
+ },
+ "why": [
+  {
+   "lab": "Heat fixing coagulates bacterial surface proteins, adhering cells firmly to the glass so they do not wash off during repeated rinses."
+  },
+  {
+   "lab": "Crystal violet penetrates all bacterial walls; iodine forms large crystal violet-iodine (CV-I) complexes within the cell wall lattice."
+  },
+  {
+   "lab": "Ethanol dissolves the thin, lipid-rich outer membrane of E. coli and extracts CV-I complexes, whereas the thick, multi-layered peptidoglycan of S. epidermidis dehydrates, trapping the purple dye."
+  },
+  {
+   "lab": "Safranin directly stains the newly decolorized E. coli pink/red, leaving S. epidermidis purple, distinguishing Gram-negative rods from Gram-positive cocci."
+  }
+ ],
+ "complete": {
+  "hint": "<b>Done.</b> The smear is stained and mounted for microscopic identification.",
+  "caption": "Gram stain complete: purple S. epidermidis cocci and pink E. coli bacilli are resolved.",
+  "toast": "Gram stain complete!"
+ }
+}

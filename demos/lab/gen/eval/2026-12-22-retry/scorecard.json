@@ -1,0 +1,2057 @@
+{
+ "run": "2026-12-22-retry",
+ "at": "2026-12-23T03:31:01.032Z",
+ "totals": {
+  "requests": 19,
+  "failed": 1,
+  "usd": 1.0838,
+  "secs": 827,
+  "validates": 68,
+  "replays": 95,
+  "page": 50,
+  "anyRule": 42,
+  "libraryRule": 26,
+  "retried": 79
+ },
+ "gaps": {
+  "inert": [
+   {
+    "key": "lugol",
+    "n": 2,
+    "labs": [
+     "ingrid-gram-stain",
+     "rafael-dialysis-tubing"
+    ],
+    "declared": false
+   },
+   {
+    "key": "baking-soda-sol",
+    "n": 1,
+    "labs": [
+     "kenji-catalase-ph"
+    ],
+    "declared": true
+   },
+   {
+    "key": "brine-eggs",
+    "n": 1,
+    "labs": [
+     "ethan-brine-shrimp-salt"
+    ],
+    "declared": true
+   },
+   {
+    "key": "chloroplasts",
+    "n": 1,
+    "labs": [
+     "yuki-dpip-light-colour"
+    ],
+    "declared": false
+   },
+   {
+    "key": "chloroplasts-boiled",
+    "n": 1,
+    "labs": [
+     "yuki-dpip-light-colour"
+    ],
+    "declared": false
+   },
+   {
+    "key": "chroma-solvent",
+    "n": 1,
+    "labs": [
+     "ravi-spinach-pigments"
+    ],
+    "declared": true
+   },
+   {
+    "key": "crystal-violet-sol",
+    "n": 1,
+    "labs": [
+     "ingrid-gram-stain"
+    ],
+    "declared": true
+   },
+   {
+    "key": "dpip",
+    "n": 1,
+    "labs": [
+     "yuki-dpip-light-colour"
+    ],
+    "declared": false
+   },
+   {
+    "key": "ethanol95",
+    "n": 1,
+    "labs": [
+     "ingrid-gram-stain"
+    ],
+    "declared": true
+   },
+   {
+    "key": "glucose-starch-mix",
+    "n": 1,
+    "labs": [
+     "rafael-dialysis-tubing"
+    ],
+    "declared": true
+   },
+   {
+    "key": "hcl-01m",
+    "n": 1,
+    "labs": [
+     "chloe-buffers-antacid"
+    ],
+    "declared": true
+   },
+   {
+    "key": "lactase-drops",
+    "n": 1,
+    "labs": [
+     "aisha-lactase-milk"
+    ],
+    "declared": false
+   },
+   {
+    "key": "milk",
+    "n": 1,
+    "labs": [
+     "aisha-lactase-milk"
+    ],
+    "declared": false
+   },
+   {
+    "key": "phosphate-buffer",
+    "n": 1,
+    "labs": [
+     "chloe-buffers-antacid"
+    ],
+    "declared": true
+   },
+   {
+    "key": "pond-water",
+    "n": 1,
+    "labs": [
+     "zoe-pond-water"
+    ],
+    "declared": true
+   },
+   {
+    "key": "safranin-sol",
+    "n": 1,
+    "labs": [
+     "ingrid-gram-stain"
+    ],
+    "declared": true
+   },
+   {
+    "key": "vegetable-oil",
+    "n": 1,
+    "labs": [
+     "noah-macromolecule-unknowns"
+    ],
+    "declared": false
+   },
+   {
+    "key": "vinegar",
+    "n": 1,
+    "labs": [
+     "kenji-catalase-ph"
+    ],
+    "declared": true
+   }
+  ],
+  "water": [],
+  "substitutes": [
+   {
+    "key": "glucose test strips",
+    "n": 2,
+    "labs": [
+     "aisha-lactase-milk",
+     "rafael-dialysis-tubing"
+    ],
+    "used": "pH indicator strips for dipping"
+   },
+   {
+    "key": "1/4 teaspoon",
+    "n": 1,
+    "labs": [
+     "kenji-catalase-ph"
+    ],
+    "used": "1 g yeast scoop"
+   },
+   {
+    "key": "1/8 teaspoon of eggs",
+    "n": 1,
+    "labs": [
+     "ethan-brine-shrimp-salt"
+    ],
+    "used": "0.5 g scoop of eggs"
+   },
+   {
+    "key": "12 strawberry halves",
+    "n": 1,
+    "labs": [
+     "maya-strawberry-freezing"
+    ],
+    "used": "representative strawberry samples in 3 treatment beakers"
+   },
+   {
+    "key": "15 cm dialysis tubing tied with string",
+    "n": 1,
+    "labs": [
+     "rafael-dialysis-tubing"
+    ],
+    "used": "zip-top bag"
+   },
+   {
+    "key": "2 clear cups",
+    "n": 1,
+    "labs": [
+     "aisha-lactase-milk"
+    ],
+    "used": "large test tubes (tube25)"
+   },
+   {
+    "key": "30 dry beans (split into 3 groups of 10)",
+    "n": 1,
+    "labs": [
+     "tyler-bean-seed-coat"
+    ],
+    "used": "3 dry pea seeds (intact, sanded, and nicked)"
+   },
+   {
+    "key": "4 small clear cups",
+    "n": 1,
+    "labs": [
+     "priya-egg-white-acid"
+    ],
+    "used": "4 test tubes in a rack"
+   },
+   {
+    "key": "500 ml plastic bottle",
+    "n": 1,
+    "labs": [
+     "dylan-elephant-toothpaste"
+    ],
+    "used": "500 mL Erlenmeyer flask (tube25)"
+   },
+   {
+    "key": "agarose gel electrophoresis with a gel box and power supply",
+    "n": 1,
+    "labs": [
+     "malik-gel-food-dye"
+    ],
+    "used": "paper chromatography in a development chamber"
+   },
+   {
+    "key": "bowls or cups labeled with marker",
+    "n": 1,
+    "labs": [
+     "tyler-bean-seed-coat"
+    ],
+    "used": "labeled test tubes (tube)"
+   },
+   {
+    "key": "check each tube with ph paper and write down the ph",
+    "n": 1,
+    "labs": [
+     "kenji-catalase-ph"
+    ],
+    "used": "Set fixed pH conditions (vinegar pH ~2.5, baking soda pH ~8.5, water pH 7)"
+   },
+   {
+    "key": "cuvette",
+    "n": 1,
+    "labs": [
+     "yuki-dpip-light-colour"
+    ],
+    "used": "culturetube"
+   },
+   {
+    "key": "depression slide",
+    "n": 1,
+    "labs": [
+     "zoe-pond-water"
+    ],
+    "used": "Petri dish"
+   },
+   {
+    "key": "direct smear on microscope slide",
+    "n": 1,
+    "labs": [
+     "ingrid-gram-stain"
+    ],
+    "used": "Petri dish preparation vessel and slide transfer"
+   },
+   {
+    "key": "e. coli broth culture in culture tube",
+    "n": 1,
+    "labs": [
+     "kwame-antibiotic-disks"
+    ],
+    "used": "microtube holding liquid culture"
+   },
+   {
+    "key": "feel if the bottle gets warm",
+    "n": 1,
+    "labs": [
+     "dylan-elephant-toothpaste"
+    ],
+    "used": "Thermometer"
+   },
+   {
+    "key": "fine sandpaper and nail file / knife scarification",
+    "n": 1,
+    "labs": [
+     "tyler-bean-seed-coat"
+    ],
+    "used": "pre-scarified test seeds"
+   },
+   {
+    "key": "freeze overnight in freezer",
+    "n": 1,
+    "labs": [
+     "maya-strawberry-freezing"
+    ],
+    "used": "ice bath incubation with lapse"
+   },
+   {
+    "key": "green and red optical filters",
+    "n": 1,
+    "labs": [
+     "yuki-dpip-light-colour"
+    ],
+    "used": "unfiltered light, dark, and boiled controls"
+   },
+   {
+    "key": "hourly measurements for 6 hours",
+    "n": 1,
+    "labs": [
+     "tyler-bean-seed-coat"
+    ],
+    "used": "initial and 6-hour post-imbibition weighing"
+   },
+   {
+    "key": "immersion oil applicator rod on slide",
+    "n": 1,
+    "labs": [
+     "ingrid-gram-stain"
+    ],
+    "used": "transfer pipette from immersion oil bottle"
+   },
+   {
+    "key": "magnifying glass",
+    "n": 1,
+    "labs": [
+     "ethan-brine-shrimp-salt"
+    ],
+    "used": "hand lens"
+   },
+   {
+    "key": "measuring clear zone on paper disks with ruler and recording to table",
+    "n": 1,
+    "labs": [
+     "kwame-antibiotic-disks"
+    ],
+    "used": "observation and visual comparison after incubation"
+   },
+   {
+    "key": "measuring cup and spoons",
+    "n": 1,
+    "labs": [
+     "maya-strawberry-freezing"
+    ],
+    "used": "graduated cylinder and top-loading balance"
+   },
+   {
+    "key": "ph meter",
+    "n": 1,
+    "labs": [
+     "chloe-buffers-antacid"
+    ],
+    "used": "qualitative observations with stirring and titration"
+   },
+   {
+    "key": "phone camera and white paper",
+    "n": 1,
+    "labs": [
+     "priya-egg-white-acid"
+    ],
+    "used": "visual observation at bench"
+   },
+   {
+    "key": "pipette broth directly onto agar plate",
+    "n": 1,
+    "labs": [
+     "kwame-antibiotic-disks"
+    ],
+    "used": "Petri dish holding agar to receive broth"
+   },
+   {
+    "key": "run on agarose gel",
+    "n": 1,
+    "labs": [
+     "minh-pcr"
+    ],
+    "used": "completed PCR reaction preparation"
+   },
+   {
+    "key": "run thermalcycler for 30 cycles",
+    "n": 1,
+    "labs": [
+     "minh-pcr"
+    ],
+    "used": "reaction incubation lapse"
+   },
+   {
+    "key": "spectrophotometer reading at 605 nm",
+    "n": 1,
+    "labs": [
+     "yuki-dpip-light-colour"
+    ],
+    "used": "visual observation of DPIP reduction under light"
+   },
+   {
+    "key": "spin in mini centrifuge",
+    "n": 1,
+    "labs": [
+     "minh-pcr"
+    ],
+    "used": "pulse flick mix"
+   },
+   {
+    "key": "spot plate",
+    "n": 1,
+    "labs": [
+     "fatima-amylase-saliva"
+    ],
+    "used": "small Petri dishes (dish60)"
+   },
+   {
+    "key": "squeeze bottle dish soap",
+    "n": 1,
+    "labs": [
+     "dylan-elephant-toothpaste"
+    ],
+    "used": "50 mL beaker of dish soap"
+   },
+   {
+    "key": "staining rack for rinsing slides directly",
+    "n": 1,
+    "labs": [
+     "ingrid-gram-stain"
+    ],
+    "used": "waste beaker under slide transfers"
+   },
+   {
+    "key": "tablespoon measuring spoons",
+    "n": 1,
+    "labs": [
+     "priya-egg-white-acid"
+    ],
+    "used": "beakers and graduated cylinders"
+   }
+  ],
+  "warnings": [
+   {
+    "key": "the lab waits, but no reaction rule runs anywhere on this bench",
+    "n": 6,
+    "labs": [
+     "aisha-lactase-milk",
+     "ingrid-gram-stain",
+     "kwame-antibiotic-disks",
+     "malik-gel-food-dye",
+     "rafael-dialysis-tubing",
+     "yuki-dpip-light-colour"
+    ],
+    "total": 6
+   },
+   {
+    "key": "<id> is called \"…\" but holds water",
+    "n": 5,
+    "labs": [
+     "chloe-buffers-antacid",
+     "ethan-brine-shrimp-salt",
+     "ingrid-gram-stain",
+     "kwame-antibiotic-disks",
+     "malik-gel-food-dye"
+    ],
+    "total": 9
+   },
+   {
+    "key": "names <b>…</b>, a prop id",
+    "n": 5,
+    "labs": [
+     "dylan-elephant-toothpaste",
+     "fatima-amylase-saliva",
+     "ingrid-gram-stain",
+     "malik-gel-food-dye",
+     "ravi-spinach-pigments"
+    ],
+    "total": 19
+   },
+   {
+    "key": "mentions temperature, but no reaction on this bench depends on it",
+    "n": 3,
+    "labs": [
+     "kwame-antibiotic-disks",
+     "minh-pcr",
+     "yuki-dpip-light-colour"
+    ],
+    "total": 3
+   },
+   {
+    "key": "<id> is N cm long",
+    "n": 2,
+    "labs": [
+     "ingrid-gram-stain",
+     "rafael-dialysis-tubing"
+    ],
+    "total": 2
+   },
+   {
+    "key": "never runs",
+    "n": 2,
+    "labs": [
+     "aisha-lactase-milk",
+     "rafael-dialysis-tubing"
+    ],
+    "total": 2
+   },
+   {
+    "key": "no record act fills this column",
+    "n": 2,
+    "labs": [
+     "kenji-catalase-ph",
+     "maya-strawberry-freezing"
+    ],
+    "total": 2
+   },
+   {
+    "key": "<id> is an id",
+    "n": 1,
+    "labs": [
+     "yuki-dpip-light-colour"
+    ],
+    "total": 1
+   },
+   {
+    "key": "N g of salt is N trips of <id>",
+    "n": 1,
+    "labs": [
+     "ethan-brine-shrimp-salt"
+    ],
+    "total": 2
+   },
+   {
+    "key": "N g of sucrose is N trips of <id>",
+    "n": 1,
+    "labs": [
+     "maya-strawberry-freezing"
+    ],
+    "total": 2
+   },
+   {
+    "key": "no library rule acts on lactase yet",
+    "n": 1,
+    "labs": [
+     "aisha-lactase-milk"
+    ],
+    "total": 1
+   },
+   {
+    "key": "says N H, but wait stands for N s",
+    "n": 1,
+    "labs": [
+     "kenji-catalase-ph"
+    ],
+    "total": 1
+   },
+   {
+    "key": "says N minutes, but waitIncubation stands for N s",
+    "n": 1,
+    "labs": [
+     "aisha-lactase-milk"
+    ],
+    "total": 1
+   },
+   {
+    "key": "scoops N g straight into <id> with a balance on the bench",
+    "n": 1,
+    "labs": [
+     "ethan-brine-shrimp-salt"
+    ],
+    "total": 4
+   }
+  ],
+  "substances": [
+   {
+    "key": "vinegar",
+    "n": 2,
+    "labs": [
+     "kenji-catalase-ph",
+     "priya-egg-white-acid"
+    ]
+   },
+   {
+    "key": "activated-yeast",
+    "n": 1,
+    "labs": [
+     "dylan-elephant-toothpaste"
+    ]
+   },
+   {
+    "key": "antacid-mix",
+    "n": 1,
+    "labs": [
+     "chloe-buffers-antacid"
+    ]
+   },
+   {
+    "key": "baking-soda-sol",
+    "n": 1,
+    "labs": [
+     "kenji-catalase-ph"
+    ]
+   },
+   {
+    "key": "brine-eggs",
+    "n": 1,
+    "labs": [
+     "ethan-brine-shrimp-salt"
+    ]
+   },
+   {
+    "key": "chroma-solvent",
+    "n": 1,
+    "labs": [
+     "ravi-spinach-pigments"
+    ]
+   },
+   {
+    "key": "coagulated-egg-acid",
+    "n": 1,
+    "labs": [
+     "priya-egg-white-acid"
+    ]
+   },
+   {
+    "key": "coagulated-egg-alcohol",
+    "n": 1,
+    "labs": [
+     "priya-egg-white-acid"
+    ]
+   },
+   {
+    "key": "crystal-violet-sol",
+    "n": 1,
+    "labs": [
+     "ingrid-gram-stain"
+    ]
+   },
+   {
+    "key": "dilute-iodine",
+    "n": 1,
+    "labs": [
+     "rafael-dialysis-tubing"
+    ]
+   },
+   {
+    "key": "ethanol95",
+    "n": 1,
+    "labs": [
+     "ingrid-gram-stain"
+    ]
+   },
+   {
+    "key": "glucose-starch-mix",
+    "n": 1,
+    "labs": [
+     "rafael-dialysis-tubing"
+    ]
+   },
+   {
+    "key": "hcl-01m",
+    "n": 1,
+    "labs": [
+     "chloe-buffers-antacid"
+    ]
+   },
+   {
+    "key": "lactase-liquid",
+    "n": 1,
+    "labs": [
+     "aisha-lactase-milk"
+    ]
+   },
+   {
+    "key": "lemon-juice",
+    "n": 1,
+    "labs": [
+     "priya-egg-white-acid"
+    ]
+   },
+   {
+    "key": "milk-digested",
+    "n": 1,
+    "labs": [
+     "aisha-lactase-milk"
+    ]
+   },
+   {
+    "key": "pcr-master-mix",
+    "n": 1,
+    "labs": [
+     "minh-pcr"
+    ]
+   },
+   {
+    "key": "pcr-product",
+    "n": 1,
+    "labs": [
+     "minh-pcr"
+    ]
+   },
+   {
+    "key": "peroxide-6pct",
+    "n": 1,
+    "labs": [
+     "dylan-elephant-toothpaste"
+    ]
+   },
+   {
+    "key": "phosphate-buffer",
+    "n": 1,
+    "labs": [
+     "chloe-buffers-antacid"
+    ]
+   },
+   {
+    "key": "pond-water",
+    "n": 1,
+    "labs": [
+     "zoe-pond-water"
+    ]
+   },
+   {
+    "key": "primer-fwd",
+    "n": 1,
+    "labs": [
+     "minh-pcr"
+    ]
+   },
+   {
+    "key": "primer-rev",
+    "n": 1,
+    "labs": [
+     "minh-pcr"
+    ]
+   },
+   {
+    "key": "safranin-sol",
+    "n": 1,
+    "labs": [
+     "ingrid-gram-stain"
+    ]
+   },
+   {
+    "key": "template-dna",
+    "n": 1,
+    "labs": [
+     "minh-pcr"
+    ]
+   },
+   {
+    "key": "tums-powder",
+    "n": 1,
+    "labs": [
+     "chloe-buffers-antacid"
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "key": "denature_acid_lemon",
+    "n": 1,
+    "labs": [
+     "priya-egg-white-acid"
+    ]
+   },
+   {
+    "key": "denature_acid_vinegar",
+    "n": 1,
+    "labs": [
+     "priya-egg-white-acid"
+    ]
+   },
+   {
+    "key": "denature_alcohol",
+    "n": 1,
+    "labs": [
+     "priya-egg-white-acid"
+    ]
+   },
+   {
+    "key": "dissolve_antacid",
+    "n": 1,
+    "labs": [
+     "chloe-buffers-antacid"
+    ]
+   },
+   {
+    "key": "elephant_toothpaste",
+    "n": 1,
+    "labs": [
+     "dylan-elephant-toothpaste"
+    ]
+   },
+   {
+    "key": "lactase_action",
+    "n": 1,
+    "labs": [
+     "aisha-lactase-milk"
+    ]
+   },
+   {
+    "key": "membrane_diffusion",
+    "n": 1,
+    "labs": [
+     "rafael-dialysis-tubing"
+    ]
+   },
+   {
+    "key": "pcr_amplification",
+    "n": 1,
+    "labs": [
+     "minh-pcr"
+    ]
+   }
+  ],
+  "fired": [
+   {
+    "key": "dissolve",
+    "n": 2,
+    "labs": [
+     "ethan-brine-shrimp-salt",
+     "maya-strawberry-freezing"
+    ]
+   },
+   {
+    "key": "iodine",
+    "n": 2,
+    "labs": [
+     "fatima-amylase-saliva",
+     "noah-macromolecule-unknowns"
+    ]
+   },
+   {
+    "key": "amylase",
+    "n": 1,
+    "labs": [
+     "fatima-amylase-saliva"
+    ]
+   },
+   {
+    "key": "benedicts",
+    "n": 1,
+    "labs": [
+     "noah-macromolecule-unknowns"
+    ]
+   },
+   {
+    "key": "biuret",
+    "n": 1,
+    "labs": [
+     "noah-macromolecule-unknowns"
+    ]
+   },
+   {
+    "key": "catalase",
+    "n": 1,
+    "labs": [
+     "kenji-catalase-ph"
+    ]
+   }
+  ]
+ },
+ "rows": [
+  {
+   "request": "aisha-lactase-milk",
+   "lab": "eval/2026-12-22-retry/aisha-lactase-milk",
+   "bucket": "core",
+   "row": "Household: kitchen enzymes (lactase)",
+   "failed": null,
+   "validates": true,
+   "errors": 0,
+   "retried": true,
+   "replay": true,
+   "threw": null,
+   "page": false,
+   "rules": [],
+   "idle": [
+    "lactase_action"
+   ],
+   "inert": [
+    {
+     "substance": "milk",
+     "declared": false,
+     "in": [
+      "milk_flask",
+      "tube_exp",
+      "tube_ctrl"
+     ]
+    },
+    {
+     "substance": "lactase-drops",
+     "declared": false,
+     "in": [
+      "lactase_dropper",
+      "tube_exp"
+     ]
+    }
+   ],
+   "water": [],
+   "substitutes": [
+    {
+     "asked": "2 clear cups",
+     "used": "large test tubes (tube25)",
+     "why": "Test tubes accept labels with permanent marker and fit bench tube racks."
+    },
+    {
+     "asked": "glucose test strips",
+     "used": "pH indicator strips for dipping",
+     "why": "Substitute paper strip dipped into test solutions over time."
+    }
+   ],
+   "invented": {
+    "substances": [
+     "lactase-liquid",
+     "milk-digested"
+    ],
+    "rules": [
+     "lactase_action"
+    ]
+   },
+   "warnings": {
+    "no library rule acts on lactase yet": 1,
+    "the lab waits, but no reaction rule runs anywhere on this bench": 1,
+    "never runs": 1,
+    "says N minutes, but waitIncubation stands for N s": 1
+   },
+   "verbs": {
+    "label": 2,
+    "pour": 2,
+    "dip": 4,
+    "drops": 1,
+    "stir": 1,
+    "lapse": 1
+   },
+   "usd": 0.0544,
+   "ms": 34068,
+   "outcomes": null
+  },
+  {
+   "request": "chloe-buffers-antacid",
+   "lab": "eval/2026-12-22-retry/chloe-buffers-antacid",
+   "bucket": "variation",
+   "row": "Buffers and pH",
+   "failed": null,
+   "validates": false,
+   "errors": 1,
+   "retried": true,
+   "replay": true,
+   "threw": null,
+   "page": false,
+   "rules": [],
+   "idle": [
+    "dissolve_antacid"
+   ],
+   "inert": [
+    {
+     "substance": "phosphate-buffer",
+     "declared": true,
+     "in": [
+      "beaker_buffer"
+     ]
+    },
+    {
+     "substance": "hcl-01m",
+     "declared": true,
+     "in": [
+      "acid_bottle",
+      "beaker_water",
+      "beaker_buffer",
+      "beaker_antacid"
+     ]
+    }
+   ],
+   "water": [],
+   "substitutes": [
+    {
+     "asked": "pH meter",
+     "used": "qualitative observations with stirring and titration",
+     "why": "phmeter prop does not support numerical readout in current system"
+    }
+   ],
+   "invented": {
+    "substances": [
+     "hcl-01m",
+     "phosphate-buffer",
+     "tums-powder",
+     "antacid-mix"
+    ],
+    "rules": [
+     "dissolve_antacid"
+    ]
+   },
+   "warnings": {
+    "<id> is called \"…\" but holds water": 1
+   },
+   "verbs": {
+    "scoop": 1,
+    "stir": 4,
+    "lapse": 1,
+    "drops": 3
+   },
+   "usd": 0.0649,
+   "ms": 49209,
+   "outcomes": null
+  },
+  {
+   "request": "dylan-elephant-toothpaste",
+   "lab": "eval/2026-12-22-retry/dylan-elephant-toothpaste",
+   "bucket": "stretch",
+   "row": "Catalase (Household: kitchen enzymes)",
+   "failed": null,
+   "validates": true,
+   "errors": 0,
+   "retried": true,
+   "replay": true,
+   "threw": null,
+   "page": true,
+   "rules": [
+    {
+     "rule": "lather",
+     "declared": false,
+     "k": 0
+    },
+    {
+     "rule": "elephant_toothpaste",
+     "declared": true,
+     "k": 1
+    }
+   ],
+   "idle": [],
+   "inert": [],
+   "water": [],
+   "substitutes": [
+    {
+     "asked": "500 mL plastic bottle",
+     "used": "500 mL Erlenmeyer flask (tube25)",
+     "why": "Using large test tube tube25 which models foam column height and supports ruler measurement"
+    },
+    {
+     "asked": "squeeze bottle dish soap",
+     "used": "50 mL beaker of dish soap",
+     "why": "Allows measured pouring in mL from a container with volume"
+    },
+    {
+     "asked": "feel if the bottle gets warm",
+     "used": "Thermometer",
+     "why": "Thermometer allows quantitative measurement of exothermic temperature change"
+    }
+   ],
+   "invented": {
+    "substances": [
+     "peroxide-6pct",
+     "activated-yeast"
+    ],
+    "rules": [
+     "elephant_toothpaste"
+    ]
+   },
+   "warnings": {
+    "names <b>…</b>, a prop id": 2
+   },
+   "verbs": {
+    "pour": 3,
+    "lapse": 1,
+    "align": 1,
+    "read": 2,
+    "move": 1
+   },
+   "usd": 0.056,
+   "ms": 38715,
+   "outcomes": null
+  },
+  {
+   "request": "ethan-brine-shrimp-salt",
+   "lab": "eval/2026-12-22-retry/ethan-brine-shrimp-salt",
+   "bucket": "stretch",
+   "row": "Household: small animals (brine shrimp)",
+   "failed": null,
+   "validates": false,
+   "errors": 4,
+   "retried": true,
+   "replay": true,
+   "threw": null,
+   "page": false,
+   "rules": [
+    {
+     "rule": "dissolve",
+     "declared": false,
+     "k": 1
+    }
+   ],
+   "idle": [],
+   "inert": [
+    {
+     "substance": "brine-eggs",
+     "declared": true,
+     "in": [
+      "eggjar",
+      "cup0",
+      "cup1",
+      "cup2",
+      "cup3",
+      "dish"
+     ]
+    }
+   ],
+   "water": [],
+   "substitutes": [
+    {
+     "asked": "magnifying glass",
+     "used": "hand lens",
+     "why": "standard bench hand lens prop"
+    },
+    {
+     "asked": "1/8 teaspoon of eggs",
+     "used": "0.5 g scoop of eggs",
+     "why": "lab scale scoop dispensing"
+    }
+   ],
+   "invented": {
+    "substances": [
+     "brine-eggs"
+    ],
+    "rules": []
+   },
+   "warnings": {
+    "N g of salt is N trips of <id>": 2,
+    "scoops N g straight into <id> with a balance on the bench": 4,
+    "<id> is called \"…\" but holds water": 4
+   },
+   "verbs": {
+    "label": 4,
+    "weigh": 3,
+    "scoop": 4,
+    "run": 1,
+    "lapse": 1,
+    "drops": 1,
+    "move": 1
+   },
+   "usd": 0.066,
+   "ms": 52792,
+   "outcomes": null
+  },
+  {
+   "request": "fatima-amylase-saliva",
+   "lab": "eval/2026-12-22-retry/fatima-amylase-saliva",
+   "bucket": "variation",
+   "row": "Amylase and starch",
+   "failed": null,
+   "validates": false,
+   "errors": 2,
+   "retried": true,
+   "replay": true,
+   "threw": null,
+   "page": false,
+   "rules": [
+    {
+     "rule": "amylase",
+     "declared": false,
+     "k": 0.99
+    },
+    {
+     "rule": "iodine",
+     "declared": false,
+     "k": 1
+    }
+   ],
+   "idle": [],
+   "inert": [],
+   "water": [],
+   "substitutes": [
+    {
+     "asked": "spot plate",
+     "used": "small Petri dishes (dish60)",
+     "why": "The spot plate lacks liquid container capability, so 60 mm Petri dishes are used as individual sampling wells."
+    }
+   ],
+   "invented": {
+    "substances": [],
+    "rules": []
+   },
+   "warnings": {
+    "names <b>…</b>, a prop id": 7
+   },
+   "verbs": {
+    "label": 2,
+    "drops": 6,
+    "pour": 4,
+    "mix": 2,
+    "lapse": 1
+   },
+   "usd": 0.0623,
+   "ms": 41470,
+   "outcomes": null
+  },
+  {
+   "request": "ingrid-gram-stain",
+   "lab": "eval/2026-12-22-retry/ingrid-gram-stain",
+   "bucket": "core",
+   "row": "Gram stain",
+   "failed": null,
+   "validates": true,
+   "errors": 0,
+   "retried": true,
+   "replay": true,
+   "threw": null,
+   "page": true,
+   "rules": [],
+   "idle": [],
+   "inert": [
+    {
+     "substance": "crystal-violet-sol",
+     "declared": true,
+     "in": [
+      "cv_bottle",
+      "stain_dish",
+      "waste"
+     ]
+    },
+    {
+     "substance": "lugol",
+     "declared": false,
+     "in": [
+      "iodine_bottle",
+      "stain_dish",
+      "waste"
+     ]
+    },
+    {
+     "substance": "ethanol95",
+     "declared": true,
+     "in": [
+      "etoh_bottle",
+      "stain_dish",
+      "waste"
+     ]
+    },
+    {
+     "substance": "safranin-sol",
+     "declared": true,
+     "in": [
+      "safranin_bottle",
+      "stain_dish",
+      "waste"
+     ]
+    }
+   ],
+   "water": [],
+   "substitutes": [
+    {
+     "asked": "staining rack for rinsing slides directly",
+     "used": "waste beaker under slide transfers",
+     "why": "Staining rack does not hold liquids in the bench engine; slide staining rinses catch in a waste beaker."
+    },
+    {
+     "asked": "direct smear on microscope slide",
+     "used": "Petri dish preparation vessel and slide transfer",
+     "why": "Flat glass slides do not hold liquid volumes for pouring and dropping verbs."
+    },
+    {
+     "asked": "immersion oil applicator rod on slide",
+     "used": "transfer pipette from immersion oil bottle",
+     "why": "Dropping actions require a bulb tool."
+    }
+   ],
+   "invented": {
+    "substances": [
+     "crystal-violet-sol",
+     "safranin-sol",
+     "ethanol95"
+    ],
+    "rules": []
+   },
+   "warnings": {
+    "<id> is N cm long": 1,
+    "names <b>…</b>, a prop id": 8,
+    "<id> is called \"…\" but holds water": 1,
+    "the lab waits, but no reaction rule runs anywhere on this bench": 1
+   },
+   "verbs": {
+    "dip": 1,
+    "move": 4,
+    "drops": 3,
+    "lapse": 4,
+    "pour": 13
+   },
+   "usd": 0.0698,
+   "ms": 55341,
+   "outcomes": null
+  },
+  {
+   "request": "kenji-catalase-ph",
+   "lab": "eval/2026-12-22-retry/kenji-catalase-ph",
+   "bucket": "variation",
+   "row": "Catalase: temperature, pH, amount",
+   "failed": null,
+   "validates": true,
+   "errors": 0,
+   "retried": true,
+   "replay": true,
+   "threw": null,
+   "page": true,
+   "rules": [
+    {
+     "rule": "catalase",
+     "declared": false,
+     "k": 1
+    }
+   ],
+   "idle": [],
+   "inert": [
+    {
+     "substance": "vinegar",
+     "declared": true,
+     "in": [
+      "tube1"
+     ]
+    },
+    {
+     "substance": "baking-soda-sol",
+     "declared": true,
+     "in": [
+      "tube2"
+     ]
+    }
+   ],
+   "water": [],
+   "substitutes": [
+    {
+     "asked": "Check each tube with pH paper and write down the pH",
+     "used": "Set fixed pH conditions (vinegar pH ~2.5, baking soda pH ~8.5, water pH 7)",
+     "why": "pH paper strips cannot be read numerically into data tables"
+    },
+    {
+     "asked": "1/4 teaspoon",
+     "used": "1 g yeast scoop",
+     "why": "Mass scoop equivalent to a level quarter teaspoon"
+    }
+   ],
+   "invented": {
+    "substances": [
+     "vinegar",
+     "baking-soda-sol"
+    ],
+    "rules": []
+   },
+   "warnings": {
+    "no record act fills this column": 1,
+    "says N H, but wait stands for N s": 1
+   },
+   "verbs": {
+    "pour": 3,
+    "scoop": 3,
+    "lapse": 1,
+    "align": 3,
+    "read": 3,
+    "record": 3
+   },
+   "usd": 0.068,
+   "ms": 57632,
+   "outcomes": null
+  },
+  {
+   "request": "kwame-antibiotic-disks",
+   "lab": "eval/2026-12-22-retry/kwame-antibiotic-disks",
+   "bucket": "core",
+   "row": "Antibiotic disks",
+   "failed": null,
+   "validates": true,
+   "errors": 0,
+   "retried": true,
+   "replay": true,
+   "threw": null,
+   "page": true,
+   "rules": [],
+   "idle": [],
+   "inert": [],
+   "water": [],
+   "substitutes": [
+    {
+     "asked": "E. coli broth culture in culture tube",
+     "used": "microtube holding liquid culture",
+     "why": "culturetube does not hold liquid in this library, microtube does"
+    },
+    {
+     "asked": "pipette broth directly onto agar plate",
+     "used": "Petri dish holding agar to receive broth",
+     "why": "agarplate/lawnplate lacks liquid capability; dish holds liquid"
+    },
+    {
+     "asked": "measuring clear zone on paper disks with ruler and recording to table",
+     "used": "observation and visual comparison after incubation",
+     "why": "paper disks do not support the measures capability for the digital ruler"
+    }
+   ],
+   "invented": {
+    "substances": [],
+    "rules": []
+   },
+   "warnings": {
+    "<id> is called \"…\" but holds water": 1,
+    "the lab waits, but no reaction rule runs anywhere on this bench": 1,
+    "mentions temperature, but no reaction on this bench depends on it": 1
+   },
+   "verbs": {
+    "pipette": 2,
+    "dip": 6,
+    "move": 6,
+    "run": 1
+   },
+   "usd": 0.069,
+   "ms": 55917,
+   "outcomes": null
+  },
+  {
+   "request": "malik-gel-food-dye",
+   "lab": "eval/2026-12-22-retry/malik-gel-food-dye",
+   "bucket": "variation",
+   "row": "Gel electrophoresis",
+   "failed": null,
+   "validates": true,
+   "errors": 0,
+   "retried": true,
+   "replay": true,
+   "threw": null,
+   "page": true,
+   "rules": [],
+   "idle": [],
+   "inert": [],
+   "water": [],
+   "substitutes": [
+    {
+     "asked": "agarose gel electrophoresis with a gel box and power supply",
+     "used": "paper chromatography in a development chamber",
+     "why": "The lab catalog does not support loading liquids into gel wells, running electrophoresis power supplies, or measuring gel bands directly; paper chromatography separates food dye molecules by mobility and charge/polarity using catalog chromatography props."
+    }
+   ],
+   "invented": {
+    "substances": [],
+    "rules": []
+   },
+   "warnings": {
+    "names <b>…</b>, a prop id": 1,
+    "<id> is called \"…\" but holds water": 2,
+    "the lab waits, but no reaction rule runs anywhere on this bench": 1
+   },
+   "verbs": {
+    "pipette": 1,
+    "move": 1,
+    "lapse": 1
+   },
+   "usd": 0.0517,
+   "ms": 31445,
+   "outcomes": null
+  },
+  {
+   "request": "maya-strawberry-freezing",
+   "lab": "eval/2026-12-22-retry/maya-strawberry-freezing",
+   "bucket": "stretch",
+   "row": "Household: plants and water (tissue ψ)",
+   "failed": null,
+   "validates": true,
+   "errors": 0,
+   "retried": false,
+   "replay": true,
+   "threw": null,
+   "page": true,
+   "rules": [
+    {
+     "rule": "dissolve",
+     "declared": false,
+     "k": 1
+    },
+    {
+     "rule": "mash",
+     "declared": false,
+     "k": 0
+    }
+   ],
+   "idle": [],
+   "inert": [],
+   "water": [],
+   "substitutes": [
+    {
+     "asked": "measuring cup and spoons",
+     "used": "graduated cylinder and top-loading balance",
+     "why": "standard lab measuring tools"
+    },
+    {
+     "asked": "freeze overnight in freezer",
+     "used": "ice bath incubation with lapse",
+     "why": "simulates sub-zero freezing and thawing on the bench"
+    },
+    {
+     "asked": "12 strawberry halves",
+     "used": "representative strawberry samples in 3 treatment beakers",
+     "why": "bench scale and prop layout"
+    }
+   ],
+   "invented": {
+    "substances": [],
+    "rules": []
+   },
+   "warnings": {
+    "N g of sucrose is N trips of <id>": 2,
+    "no record act fills this column": 1
+   },
+   "verbs": {
+    "pour": 3,
+    "weigh": 2,
+    "move": 21,
+    "lapse": 3,
+    "read": 6,
+    "record": 6
+   },
+   "usd": 0.0549,
+   "ms": 37202,
+   "outcomes": null
+  },
+  {
+   "request": "minh-pcr",
+   "lab": "eval/2026-12-22-retry/minh-pcr",
+   "bucket": "stretch",
+   "row": "PCR",
+   "failed": null,
+   "validates": true,
+   "errors": 0,
+   "retried": true,
+   "replay": true,
+   "threw": null,
+   "page": true,
+   "rules": [
+    {
+     "rule": "pcr_amplification",
+     "declared": true,
+     "k": 1
+    }
+   ],
+   "idle": [],
+   "inert": [],
+   "water": [],
+   "substitutes": [
+    {
+     "asked": "spin in mini centrifuge",
+     "used": "pulse flick mix",
+     "why": "The mini centrifuge cannot run programmatic spins in this engine; flicking and tapping settles the droplet."
+    },
+    {
+     "asked": "run thermalcycler for 30 cycles",
+     "used": "reaction incubation lapse",
+     "why": "Thermal cycler hardware is not an active heat device in this catalog; incubation simulates thermocycling."
+    },
+    {
+     "asked": "run on agarose gel",
+     "used": "completed PCR reaction preparation",
+     "why": "Gel electrophoresis is performed in a follow-up visualization lab."
+    }
+   ],
+   "invented": {
+    "substances": [
+     "pcr-master-mix",
+     "primer-fwd",
+     "primer-rev",
+     "template-dna",
+     "pcr-product"
+    ],
+    "rules": [
+     "pcr_amplification"
+    ]
+   },
+   "warnings": {
+    "mentions temperature, but no reaction on this bench depends on it": 1
+   },
+   "verbs": {
+    "pipette": 5,
+    "lid": 1,
+    "mix": 1,
+    "lapse": 1
+   },
+   "usd": 0.0617,
+   "ms": 51477,
+   "outcomes": null
+  },
+  {
+   "request": "noah-macromolecule-unknowns",
+   "lab": "eval/2026-12-22-retry/noah-macromolecule-unknowns",
+   "bucket": "core",
+   "row": "Food tests",
+   "failed": null,
+   "validates": true,
+   "errors": 0,
+   "retried": false,
+   "replay": true,
+   "threw": null,
+   "page": false,
+   "rules": [
+    {
+     "rule": "iodine",
+     "declared": false,
+     "k": 1
+    },
+    {
+     "rule": "biuret",
+     "declared": false,
+     "k": 1
+    },
+    {
+     "rule": "benedicts",
+     "declared": false,
+     "k": 0.82
+    }
+   ],
+   "idle": [],
+   "inert": [
+    {
+     "substance": "vegetable-oil",
+     "declared": false,
+     "in": [
+      "sample_d",
+      "t_s_d",
+      "t_b_d",
+      "t_p_d"
+     ]
+    }
+   ],
+   "water": [],
+   "substitutes": [],
+   "invented": {
+    "substances": [],
+    "rules": []
+   },
+   "warnings": {},
+   "verbs": {
+    "drops": 30,
+    "move": 10,
+    "lapse": 2
+   },
+   "usd": 0.0491,
+   "ms": 30738,
+   "outcomes": null
+  },
+  {
+   "request": "omar-strawberry-no-salt",
+   "lab": "eval/2026-12-22-retry/omar-strawberry-no-salt",
+   "bucket": "variation",
+   "row": "Strawberry DNA",
+   "failed": "Expected ',' or '}' after property value in JSON at position 10239",
+   "validates": false,
+   "errors": null,
+   "retried": false,
+   "replay": false,
+   "threw": "Expected ',' or '}' after property value in JSON at position 10239",
+   "page": null,
+   "rules": [],
+   "idle": [],
+   "inert": [],
+   "water": [],
+   "substitutes": [],
+   "invented": {
+    "substances": [],
+    "rules": []
+   },
+   "warnings": {},
+   "verbs": {},
+   "usd": null,
+   "ms": 27682,
+   "outcomes": null
+  },
+  {
+   "request": "priya-egg-white-acid",
+   "lab": "eval/2026-12-22-retry/priya-egg-white-acid",
+   "bucket": "core",
+   "row": "Household: kitchen enzymes; Historic: Anfinsen (denat)",
+   "failed": null,
+   "validates": true,
+   "errors": 0,
+   "retried": true,
+   "replay": true,
+   "threw": null,
+   "page": true,
+   "rules": [
+    {
+     "rule": "denature_acid_vinegar",
+     "declared": true,
+     "k": 1
+    },
+    {
+     "rule": "denature_acid_lemon",
+     "declared": true,
+     "k": 1
+    },
+    {
+     "rule": "denature_alcohol",
+     "declared": true,
+     "k": 1
+    }
+   ],
+   "idle": [],
+   "inert": [],
+   "water": [],
+   "substitutes": [
+    {
+     "asked": "4 small clear cups",
+     "used": "4 test tubes in a rack",
+     "why": "test tubes support permanent lab labels"
+    },
+    {
+     "asked": "tablespoon measuring spoons",
+     "used": "beakers and graduated cylinders",
+     "why": "standard volumetric lab glassware"
+    },
+    {
+     "asked": "phone camera and white paper",
+     "used": "visual observation at bench",
+     "why": "direct bench inspection"
+    }
+   ],
+   "invented": {
+    "substances": [
+     "lemon-juice",
+     "vinegar",
+     "coagulated-egg-acid",
+     "coagulated-egg-alcohol"
+    ],
+    "rules": [
+     "denature_acid_vinegar",
+     "denature_acid_lemon",
+     "denature_alcohol"
+    ]
+   },
+   "warnings": {},
+   "verbs": {
+    "label": 4,
+    "pour": 8,
+    "lapse": 1
+   },
+   "usd": 0.0624,
+   "ms": 51166,
+   "outcomes": null
+  },
+  {
+   "request": "rafael-dialysis-tubing",
+   "lab": "eval/2026-12-22-retry/rafael-dialysis-tubing",
+   "bucket": "variation",
+   "row": "Dialysis tubing",
+   "failed": null,
+   "validates": true,
+   "errors": 0,
+   "retried": false,
+   "replay": true,
+   "threw": null,
+   "page": true,
+   "rules": [],
+   "idle": [
+    "membrane_diffusion"
+   ],
+   "inert": [
+    {
+     "substance": "lugol",
+     "declared": false,
+     "in": [
+      "iodine_bottle",
+      "beaker"
+     ]
+    },
+    {
+     "substance": "glucose-starch-mix",
+     "declared": true,
+     "in": [
+      "mix_flask",
+      "dialysis_bag"
+     ]
+    }
+   ],
+   "water": [],
+   "substitutes": [
+    {
+     "asked": "15 cm dialysis tubing tied with string",
+     "used": "zip-top bag",
+     "why": "Closest bench container representing a sealed semi-permeable membrane"
+    },
+    {
+     "asked": "glucose test strips",
+     "used": "Benedict's reagent test in a test tube",
+     "why": "Standard bench indicator for reducing sugars"
+    }
+   ],
+   "invented": {
+    "substances": [
+     "glucose-starch-mix",
+     "dilute-iodine"
+    ],
+    "rules": [
+     "membrane_diffusion"
+    ]
+   },
+   "warnings": {
+    "<id> is N cm long": 1,
+    "the lab waits, but no reaction rule runs anywhere on this bench": 1,
+    "never runs": 1
+   },
+   "verbs": {
+    "play": 2,
+    "pour": 1,
+    "move": 3,
+    "read": 2,
+    "record": 2,
+    "drops": 1,
+    "lapse": 1
+   },
+   "usd": 0.0446,
+   "ms": 21485,
+   "outcomes": null
+  },
+  {
+   "request": "ravi-spinach-pigments",
+   "lab": "eval/2026-12-22-retry/ravi-spinach-pigments",
+   "bucket": "core",
+   "row": "Plant pigments (built)",
+   "failed": null,
+   "validates": false,
+   "errors": 2,
+   "retried": true,
+   "replay": true,
+   "threw": null,
+   "page": false,
+   "rules": [],
+   "idle": [],
+   "inert": [
+    {
+     "substance": "chroma-solvent",
+     "declared": true,
+     "in": [
+      "solvent_bottle",
+      "tube"
+     ]
+    }
+   ],
+   "water": [],
+   "substitutes": [],
+   "invented": {
+    "substances": [
+     "chroma-solvent"
+    ],
+    "rules": []
+   },
+   "warnings": {
+    "names <b>…</b>, a prop id": 1
+   },
+   "verbs": {
+    "dip": 3,
+    "move": 4,
+    "pour": 1,
+    "fit": 2,
+    "lapse": 1
+   },
+   "usd": 0.0535,
+   "ms": 44293,
+   "outcomes": null
+  },
+  {
+   "request": "tyler-bean-seed-coat",
+   "lab": "eval/2026-12-22-retry/tyler-bean-seed-coat",
+   "bucket": "core",
+   "row": "Seed germination",
+   "failed": null,
+   "validates": false,
+   "errors": 1,
+   "retried": true,
+   "replay": true,
+   "threw": null,
+   "page": false,
+   "rules": [],
+   "idle": [],
+   "inert": [],
+   "water": [],
+   "substitutes": [
+    {
+     "asked": "30 dry beans (split into 3 groups of 10)",
+     "used": "3 dry pea seeds (intact, sanded, and nicked)",
+     "why": "The catalog models single seeds (pea) representing each treatment condition"
+    },
+    {
+     "asked": "fine sandpaper and nail file / knife scarification",
+     "used": "pre-scarified test seeds",
+     "why": "Simulated mechanical scarification treatments on separate seed specimens"
+    },
+    {
+     "asked": "bowls or cups labeled with marker",
+     "used": "labeled test tubes (tube)",
+     "why": "Test tubes support labeling with markers and liquid immersion"
+    },
+    {
+     "asked": "hourly measurements for 6 hours",
+     "used": "initial and 6-hour post-imbibition weighing",
+     "why": "Focuses on net water absorption across treatments over the full incubation"
+    }
+   ],
+   "invented": {
+    "substances": [],
+    "rules": []
+   },
+   "warnings": {},
+   "verbs": {
+    "label": 3,
+    "move": 15,
+    "read": 6,
+    "record": 6,
+    "pour": 3,
+    "lapse": 1
+   },
+   "usd": 0.0827,
+   "ms": 70882,
+   "outcomes": null
+  },
+  {
+   "request": "yuki-dpip-light-colour",
+   "lab": "eval/2026-12-22-retry/yuki-dpip-light-colour",
+   "bucket": "variation",
+   "row": "DPIP photosynthesis",
+   "failed": null,
+   "validates": true,
+   "errors": 0,
+   "retried": true,
+   "replay": true,
+   "threw": null,
+   "page": false,
+   "rules": [],
+   "idle": [],
+   "inert": [
+    {
+     "substance": "dpip",
+     "declared": false,
+     "in": [
+      "tube_light",
+      "tube_dark",
+      "tube_boiled"
+     ]
+    },
+    {
+     "substance": "chloroplasts",
+     "declared": false,
+     "in": [
+      "tube_light",
+      "tube_dark"
+     ]
+    },
+    {
+     "substance": "chloroplasts-boiled",
+     "declared": false,
+     "in": [
+      "tube_boiled"
+     ]
+    }
+   ],
+   "water": [],
+   "substitutes": [
+    {
+     "asked": "cuvette",
+     "used": "culturetube",
+     "why": "The cuvette prop cannot hold contents or participate in reaction rules; culture tubes hold liquids and fit reactions cleanly."
+    },
+    {
+     "asked": "spectrophotometer reading at 605 nm",
+     "used": "visual observation of DPIP reduction under light",
+     "why": "The spectro prop lacks a readable display/sensor capability in the simulator."
+    },
+    {
+     "asked": "green and red optical filters",
+     "used": "unfiltered light, dark, and boiled controls",
+     "why": "Optical color filters are not supported props or rule modifiers in the reaction library."
+    }
+   ],
+   "invented": {
+    "substances": [],
+    "rules": []
+   },
+   "warnings": {
+    "<id> is an id": 1,
+    "the lab waits, but no reaction rule runs anywhere on this bench": 1,
+    "mentions temperature, but no reaction on this bench depends on it": 1
+   },
+   "verbs": {
+    "label": 3,
+    "fit": 1,
+    "run": 1,
+    "lapse": 1
+   },
+   "usd": 0.0624,
+   "ms": 45876,
+   "outcomes": null
+  },
+  {
+   "request": "zoe-pond-water",
+   "lab": "eval/2026-12-22-retry/zoe-pond-water",
+   "bucket": "core",
+   "row": "Pond water, prepared slides",
+   "failed": null,
+   "validates": true,
+   "errors": 0,
+   "retried": true,
+   "replay": true,
+   "threw": null,
+   "page": false,
+   "rules": [],
+   "idle": [],
+   "inert": [
+    {
+     "substance": "pond-water",
+     "declared": true,
+     "in": [
+      "pondjar",
+      "sample_dish"
+     ]
+    }
+   ],
+   "water": [],
+   "substitutes": [
+    {
+     "asked": "depression slide",
+     "used": "Petri dish",
+     "why": "Depression slide cannot receive liquid directly; a shallow Petri dish allows sampling pond water on the bench."
+    }
+   ],
+   "invented": {
+    "substances": [
+     "pond-water"
+    ],
+    "rules": []
+   },
+   "warnings": {},
+   "verbs": {
+    "drops": 1,
+    "dip": 1,
+    "move": 2
+   },
+   "usd": 0.0504,
+   "ms": 29165,
+   "outcomes": null
+  }
+ ]
+}

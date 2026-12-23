@@ -1,0 +1,105 @@
+{
+ "title": "Pond Water Microorganisms",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "What lives in a drop of <em>pond water</em>?",
+  "body": "Pond water contains rich communities of single-celled eukaryotic microorganisms such as ciliates and amoebae. In this lab, observe live pond water samples and compare them against prepared reference specimens under the microscope."
+ },
+ "phases": {
+  "preparation": {
+   "title": "Sample Preparation",
+   "desc": "Sample benthic pond water"
+  },
+  "observation": {
+   "title": "Microscopic Comparison",
+   "desc": "Examine live and prepared protist specimens"
+  }
+ },
+ "steps": {
+  "transfer_sample": {
+   "title": "Sample the Pond Water",
+   "short": "sample",
+   "action": "draw pond water",
+   "hint": "Click the <b>pipette</b> to sample pond water from the jar into the dish.",
+   "detail": "Use a transfer pipette to draw water and organic sediment from the bottom of the pond jar, dispensing 4 drops into the dish.",
+   "captions": {
+    "draw_and_drop": "Draw settled sediment and pond water from the jar and transfer drops into the observation dish."
+   }
+  },
+  "observe_dish": {
+   "title": "Prepare Sample Field",
+   "short": "prepare",
+   "action": "position the sample",
+   "hint": "Click the <b>pipette</b> to finish preparing the sample field.",
+   "detail": "Inspect the droplet field in the sample dish to ensure viable debris and microorganisms are present.",
+   "captions": {
+    "view_dish": "Verify the pond droplet contains visible organic debris and suspended microfauna."
+   }
+  },
+  "examine_slide1": {
+   "title": "Mount Paramecium Reference",
+   "short": "reference",
+   "action": "mount Paramecium slide",
+   "hint": "Click the <b>Paramecium slide</b> to place it onto the microscope stage.",
+   "detail": "Transfer the prepared Paramecium slide onto the microscope stage to examine its cilia, pellicle, and rapid swimming movement.",
+   "captions": {
+    "move_para": "Place the prepared Paramecium reference slide onto the microscope mechanical stage."
+   }
+  },
+  "examine_slide2": {
+   "title": "Mount Amoeba Reference",
+   "short": "amoeba",
+   "action": "mount Amoeba slide",
+   "hint": "Click the <b>Amoeba slide</b> to view it under the microscope.",
+   "detail": "Place the prepared Amoeba proteus slide on the stage to observe pseudopodia and cytoplasmic streaming.",
+   "captions": {
+    "move_amoeba": "Position the Amoeba reference slide on the microscope stage for structural comparison."
+   }
+  }
+ },
+ "objects": {
+  "pipette_tool": {
+   "name": "Transfer Pipette",
+   "short": "pipette",
+   "desc": "Plastic transfer pipette for drawing water from the pond sediment."
+  },
+  "pondjar": {
+   "name": "Pond Water Jar",
+   "short": "pond water",
+   "desc": "Jar containing pond water and organic benthic sediment."
+  },
+  "sample_dish": {
+   "name": "Observation Dish",
+   "short": "dish",
+   "desc": "Petri dish holding drops of sampled pond water."
+  },
+  "microscope": {
+   "name": "Compound Microscope",
+   "short": "microscope",
+   "desc": "Compound light microscope for examining slide mounts."
+  },
+  "paramecium_slide": {
+   "name": "Paramecium Slide",
+   "short": "Paramecium",
+   "desc": "Prepared reference slide of Paramecium caudatum."
+  },
+  "amoeba_slide": {
+   "name": "Amoeba Slide",
+   "short": "Amoeba",
+   "desc": "Prepared reference slide of Amoeba proteus."
+  }
+ },
+ "why": [
+  {
+   "lab": "Benthic pond sediment concentrates protists and ciliates feeding on bacteria and decaying organic matter."
+  },
+  {
+   "lab": "Comparing live motile specimens to stained reference slides distinguishes rapid ciliary propulsion from amoeboid pseudopodial extension."
+  }
+ ],
+ "complete": {
+  "hint": "<b>Done.</b> You have sampled pond water and compared key protist reference specimens under the microscope.",
+  "caption": "Pond water sampling and microscopic analysis complete.",
+  "toast": "Microscopy complete"
+ }
+}

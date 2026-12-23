@@ -1,0 +1,228 @@
+{
+ "title": "Seed Coat Permeability and Imbibition",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "Does damaging the seed coat speed up <em>imbibition</em>?",
+  "body": "Compare initial dry seed masses to post-soak masses under varying degrees of scarification. Determine whether the testa functions as an impermeable physical barrier to water absorption."
+ },
+ "phases": {
+  "setup": {
+   "title": "Preparation & Initial Mass",
+   "desc": "Label tubes, record dry seed weights, and place seeds in water."
+  },
+  "incubation": {
+   "title": "Imbibition Period",
+   "desc": "Incubate seeds in water for hydration."
+  },
+  "measurement": {
+   "title": "Final Weighing",
+   "desc": "Blot seeds and measure post-soak masses to determine water gain."
+  }
+ },
+ "steps": {
+  "label_tubes": {
+   "title": "Label Test Tubes",
+   "short": "label",
+   "action": "label each tube",
+   "hint": "Click the <b>marker</b> to label the three tubes.",
+   "detail": "Label the test tubes Intact, Sanded, and Nicked to identify the treatments.",
+   "captions": {
+    "lbl1": "Label the test tubes Intact, Sanded, and Nicked."
+   }
+  },
+  "weigh_intact_init": {
+   "title": "Weigh Intact Seed",
+   "short": "weigh",
+   "action": "weigh the intact seed",
+   "hint": "Click the <b>untouched seed</b> to weigh it on the balance.",
+   "detail": "Transfer the intact seed to the weigh boat, read the balance, and record its dry mass.",
+   "captions": {
+    "mv_intact_boat": "Weigh the intact dry seed on the balance."
+   }
+  },
+  "weigh_sanded_init": {
+   "title": "Weigh Sanded Seed",
+   "short": "weigh",
+   "action": "weigh the sanded seed",
+   "hint": "Click the <b>sanded seed</b> to weigh it on the balance.",
+   "detail": "Transfer the sanded seed to the weigh boat, read the balance, and record its dry mass.",
+   "captions": {
+    "mv_sanded_boat": "Weigh the sanded dry seed on the balance."
+   }
+  },
+  "weigh_nicked_init": {
+   "title": "Weigh Nicked Seed",
+   "short": "weigh",
+   "action": "weigh the nicked seed",
+   "hint": "Click the <b>nicked seed</b> to weigh it on the balance.",
+   "detail": "Transfer the nicked seed to the weigh boat, read the balance, and record its dry mass.",
+   "captions": {
+    "mv_nicked_boat": "Weigh the nicked dry seed on the balance."
+   }
+  },
+  "fill_tubes": {
+   "title": "Add Water to Tubes",
+   "short": "pour",
+   "action": "pour water into the tubes",
+   "hint": "Click the <b>beaker</b> of water to fill each test tube.",
+   "detail": "Pour 20 mL of distilled water into each of the three tubes.",
+   "captions": {
+    "pour_t1": "Pour 20 mL of water into each test tube."
+   }
+  },
+  "add_seeds": {
+   "title": "Submerge Seeds",
+   "short": "submerge",
+   "action": "place the intact seed into its tube",
+   "hint": "Click the <b>untouched seed</b> to submerge the seeds in water.",
+   "detail": "Place each seed into its corresponding labeled test tube to begin soaking.",
+   "captions": {
+    "seed1_in": "Place each seed into its matching water-filled tube."
+   }
+  },
+  "imbibe_wait": {
+   "title": "Incubate for 6 Hours",
+   "short": "soak",
+   "action": "advance the incubation timer",
+   "hint": "Click the <b>timer</b> to wait 6 hours for imbibition.",
+   "detail": "Allow the seeds to soak undisturbed for 6 hours as water diffuses into the cotyledons.",
+   "captions": {
+    "soak_bench": "Soak seeds undisturbed for 6 hours."
+   }
+  },
+  "blot_intact": {
+   "title": "Blot Intact Seed",
+   "short": "blot",
+   "action": "remove and blot the intact seed",
+   "hint": "Click the <b>untouched seed</b> to blot surface water.",
+   "detail": "Remove the intact seed and gently blot excess surface moisture on the paper towel.",
+   "captions": {
+    "mv_intact_blot": "Remove the intact seed and blot excess moisture on paper towel."
+   }
+  },
+  "weigh_intact_final": {
+   "title": "Weigh Final Intact Seed",
+   "short": "weigh",
+   "action": "weigh the blotted intact seed",
+   "hint": "Click the <b>untouched seed</b> to measure its soaked mass.",
+   "detail": "Place the blotted intact seed on the balance to record its final soaked mass.",
+   "captions": {
+    "mv_intact_boat_f": "Measure the final soaked mass of the intact seed."
+   }
+  },
+  "blot_sanded": {
+   "title": "Blot Sanded Seed",
+   "short": "blot",
+   "action": "remove and blot the sanded seed",
+   "hint": "Click the <b>sanded seed</b> to blot surface water.",
+   "detail": "Remove the sanded seed and blot off surface moisture.",
+   "captions": {
+    "mv_sanded_blot": "Remove the sanded seed and blot gently on the paper towel."
+   }
+  },
+  "weigh_sanded_final": {
+   "title": "Weigh Final Sanded Seed",
+   "short": "weigh",
+   "action": "weigh the blotted sanded seed",
+   "hint": "Click the <b>sanded seed</b> to measure its soaked mass.",
+   "detail": "Place the blotted sanded seed on the balance to record its final mass.",
+   "captions": {
+    "mv_sanded_boat_f": "Measure the final soaked mass of the sanded seed."
+   }
+  },
+  "blot_nicked": {
+   "title": "Blot Nicked Seed",
+   "short": "blot",
+   "action": "remove and blot the nicked seed",
+   "hint": "Click the <b>nicked seed</b> to blot surface water.",
+   "detail": "Remove the nicked seed and blot off excess moisture.",
+   "captions": {
+    "mv_nicked_blot": "Remove the nicked seed and blot gently on paper towel."
+   }
+  },
+  "weigh_nicked_final": {
+   "title": "Weigh Final Nicked Seed",
+   "short": "weigh",
+   "action": "weigh the blotted nicked seed",
+   "hint": "Click the <b>nicked seed</b> to measure its soaked mass.",
+   "detail": "Place the blotted nicked seed on the balance to record its final mass.",
+   "captions": {
+    "mv_nicked_boat_f": "Measure the final soaked mass of the nicked seed."
+   }
+  }
+ },
+ "objects": {
+  "marker": {
+   "name": "Lab marker",
+   "short": "marker",
+   "desc": "Permanent marker for labeling tubes."
+  },
+  "seed_intact": {
+   "name": "Intact dry seed",
+   "short": "intact",
+   "desc": "Seed with an undisturbed, intact testa."
+  },
+  "seed_sanded": {
+   "name": "Sanded seed",
+   "short": "sanded",
+   "desc": "Seed with a lightly abraded outer coat."
+  },
+  "seed_nicked": {
+   "name": "Nicked seed",
+   "short": "nicked",
+   "desc": "Seed with a small cut breaching the testa."
+  },
+  "beaker_water": {
+   "name": "Distilled water beaker",
+   "short": "water",
+   "desc": "Beaker holding distilled water for soaking."
+  },
+  "balance": {
+   "name": "Digital balance",
+   "short": "balance",
+   "desc": "Balance measuring mass to 0.01 g."
+  },
+  "towel": {
+   "name": "Paper towel",
+   "short": "towel",
+   "desc": "Paper towel for blotting surface moisture off seeds."
+  },
+  "tube_intact": {
+   "name": "Intact tube",
+   "short": "tube 1",
+   "desc": "Tube for the intact seed treatment."
+  },
+  "tube_sanded": {
+   "name": "Sanded tube",
+   "short": "tube 2",
+   "desc": "Tube for the sanded seed treatment."
+  },
+  "tube_nicked": {
+   "name": "Nicked tube",
+   "short": "tube 3",
+   "desc": "Tube for the nicked seed treatment."
+  }
+ },
+ "why": [
+  {
+   "lab": "Seeds initially possess a low matric water potential and absorb water rapidly via imbibition once moisture contacts internal hydrophilic polymers."
+  },
+  {
+   "lab": "Scarification through abrading or nicking breaches the hydrophobic cuticle and suberized layers of the seed coat, lowering resistance to hydraulic flow."
+  },
+  {
+   "lab": "Calculating percent mass gain normalizes for slight natural variances in initial seed dry mass."
+  }
+ ],
+ "table": {
+  "title": "Seed Imbibition Data",
+  "m_init": "Initial Mass (g)",
+  "m_final": "Final Mass (g)",
+  "pct_gain": "% Mass Gain"
+ },
+ "complete": {
+  "hint": "<b>Done.</b> You have quantified how coat scarification accelerates seed hydration.",
+  "caption": "Scarified seeds show significantly faster water uptake than intact controls.",
+  "toast": "Seed imbibition experiment complete"
+ }
+}

@@ -1,0 +1,117 @@
+{
+ "title": "Photosynthesis and Light Quality: The Hill Reaction with DPIP",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "Does photosynthesis require <em>light</em> to drive electron transport?",
+  "body": "In the Hill reaction, DPIP acts as an artificial electron acceptor in place of NADP+, turning from deep blue to colorless when reduced. Track how illumination and chloroplast viability govern the light reactions of photosynthesis."
+ },
+ "phases": {
+  "setup": {
+   "title": "Preparation",
+   "desc": "Label reaction tubes and protect the dark control from illumination."
+  },
+  "experiment": {
+   "title": "Illumination & Reaction",
+   "desc": "Illuminate the samples and observe electron transport in active chloroplasts."
+  }
+ },
+ "steps": {
+  "label_tubes": {
+   "title": "Label the reaction tubes",
+   "short": "Label",
+   "action": "label the test tubes",
+   "hint": "Click the <b>marker</b> to label the three experimental tubes.",
+   "detail": "Label the tubes: LGT for illuminated chloroplasts, DRK for dark control, and BLD for boiled chloroplasts.",
+   "captions": {
+    "lbl_light": "Label the first tube LGT for the illuminated test condition.",
+    "lbl_dark": "Label the second tube DRK for the dark control.",
+    "lbl_boiled": "Label the third tube BLD for the denatured boiled chloroplast control."
+   }
+  },
+  "wrap_dark": {
+   "title": "Shield the dark control",
+   "short": "Cover",
+   "action": "cover the dark control tube",
+   "hint": "Click the <b>parafilm</b> to seal and shield the dark control tube.",
+   "detail": "Cover the dark control tube to prevent ambient light from reaching its chloroplasts.",
+   "captions": {
+    "cover_dark": "Cover the DRK tube tightly to isolate it from light."
+   }
+  },
+  "turn_on_lamp": {
+   "title": "Turn on the light source",
+   "short": "Light",
+   "action": "turn on the bench lamp",
+   "hint": "Click the <b>lamp</b> to turn on the illumination.",
+   "detail": "Turn on the bench lamp to provide light energy for Photosystem II in the exposed tubes.",
+   "captions": {
+    "switch_lamp": "Turn on the lamp to illuminate the chloroplast suspensions."
+   }
+  },
+  "illuminate": {
+   "title": "Incubate under light",
+   "short": "Incubate",
+   "action": "incubate the tubes",
+   "hint": "Click the <b>timer</b> to wait 20 minutes under the lamp.",
+   "detail": "Allow 20 minutes for electron transport to reduce blue DPIP to clear DPIP-reduced.",
+   "captions": {
+    "wait_reaction": "Allow 20 minutes of illumination; light excites Photosystem II, passing electrons to reduce blue DPIP into a colorless form."
+   }
+  }
+ },
+ "objects": {
+  "marker1": {
+   "name": "Lab marker",
+   "short": "Marker",
+   "desc": "Permanent marker for labeling tubes."
+  },
+  "foil1": {
+   "name": "Parafilm wrap",
+   "short": "Wrap",
+   "desc": "Shielding film used to protect the dark control tube."
+  },
+  "lamp1": {
+   "name": "Bench lamp",
+   "short": "Lamp",
+   "desc": "Light source providing photons to drive the Hill reaction."
+  },
+  "timer1": {
+   "name": "Lab timer",
+   "short": "Timer",
+   "desc": "Digital bench timer to monitor incubation duration."
+  },
+  "tube_light": {
+   "name": "Light reaction tube",
+   "short": "LGT Tube",
+   "desc": "Test tube containing DPIP and live chloroplasts exposed to light."
+  },
+  "tube_dark": {
+   "name": "Dark control tube",
+   "short": "DRK Tube",
+   "desc": "Test tube containing DPIP and live chloroplasts shielded from light."
+  },
+  "tube_boiled": {
+   "name": "Boiled control tube",
+   "short": "BLD Tube",
+   "desc": "Test tube containing DPIP and heat-denatured chloroplasts."
+  },
+  "rack1": {
+   "name": "Test tube rack",
+   "short": "Rack",
+   "desc": "Rack holding reaction tubes."
+  }
+ },
+ "why": [
+  {
+   "lab": "Proper controls isolate light and functional thylakoid membranes as the true causes of reduction."
+  },
+  {
+   "lab": "Illumination excites electrons in photosystem II, splitting water and reducing blue DPIP to colorless reduced DPIP. Without light or with boiled (denatured) chloroplasts, no electron flow occurs."
+  }
+ ],
+ "complete": {
+  "hint": "<b>Done.</b> The illuminated tube has reduced DPIP and cleared, while the dark and boiled controls remain blue.",
+  "caption": "The Hill reaction demonstrates light-driven electron transport in functional chloroplasts.",
+  "toast": "Photosynthesis Hill reaction complete!"
+ }
+}

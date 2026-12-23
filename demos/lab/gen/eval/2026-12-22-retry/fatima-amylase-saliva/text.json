@@ -1,0 +1,184 @@
+{
+ "title": "Starch Digestion by Amylase",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "How fast does amylase <em>break down</em> starch?",
+  "body": "Amylase hydrolyzes starch into maltose, eliminating the helical structure that complexes with iodine. By sampling the reaction mixture over time, you can determine when the starch has been completely digested."
+ },
+ "phases": {
+  "setup": {
+   "title": "Preparation",
+   "desc": "Label reaction vessels and prepare iodine test wells."
+  },
+  "reactions": {
+   "title": "Prepare Mixtures",
+   "desc": "Mix starch with active amylase and prepare the negative control."
+  },
+  "testing": {
+   "title": "Iodine Assays",
+   "desc": "Test samples before, during, and after enzymatic digestion."
+  }
+ },
+ "steps": {
+  "label_tubes": {
+   "title": "Label Reaction Tubes",
+   "short": "Label",
+   "action": "label the test tubes",
+   "hint": "Click <b>tube_amylase</b> to label both tubes.",
+   "detail": "Label one tube 'Amylase' for the active enzyme assay and the other 'Control'.",
+   "captions": {
+    "lbl_a": "Label the experimental tube 'Amylase'.",
+    "lbl_c": "Label the control tube 'Control'."
+   }
+  },
+  "add_iodine": {
+   "title": "Dispense Iodine Indicator",
+   "short": "Iodine",
+   "action": "dispense Lugol's iodine into sampling wells",
+   "hint": "Click the <b>iodine_dropper</b> to add indicator to the wells.",
+   "detail": "Add 2 drops of Lugol's iodine to each shallow sampling well.",
+   "captions": {
+    "drop_i0": "Add 2 drops of Lugol's iodine to Well 1.",
+    "drop_i1": "Add 2 drops of Lugol's iodine to Well 2.",
+    "drop_ic": "Add 2 drops of Lugol's iodine to the Control Well."
+   }
+  },
+  "prep_amylase_tube": {
+   "title": "Combine Starch and Amylase",
+   "short": "Amylase",
+   "action": "mix starch and amylase in the experimental tube",
+   "hint": "Click the <b>starch_bottle</b> to begin preparing the enzyme mixture.",
+   "detail": "Add 5 mL of 1% starch solution and 1 mL of 1% amylase solution, then flick to mix.",
+   "captions": {
+    "pour_starch_a": "Pour 5 mL of starch solution into the 'Amylase' tube.",
+    "pour_amylase": "Add 1 mL of amylase solution.",
+    "mix_a": "Flick the tube gently to mix the enzyme and substrate."
+   }
+  },
+  "prep_control_tube": {
+   "title": "Prepare Control Mixture",
+   "short": "Control",
+   "action": "mix starch and water in the control tube",
+   "hint": "Click the <b>starch_bottle</b> to prepare the control tube.",
+   "detail": "Add 5 mL of 1% starch solution and 1 mL of water to the control tube.",
+   "captions": {
+    "pour_starch_c": "Pour 5 mL of starch solution into the 'Control' tube.",
+    "pour_water_c": "Add 1 mL of water as the negative control.",
+    "mix_c": "Flick the tube gently to mix."
+   }
+  },
+  "test_t0": {
+   "title": "Initial Timepoint Assay (t = 0)",
+   "short": "Sample",
+   "action": "sample the reaction immediately at t = 0",
+   "hint": "Click the <b>dropper</b> to sample the amylase mixture into Well 1.",
+   "detail": "Transfer 2 drops of the amylase reaction mix to Well 1 immediately to test initial starch presence.",
+   "captions": {
+    "samp_0": "Transfer 2 drops into Well 1; unhydrolyzed starch turns the iodine dark blue-black."
+   }
+  },
+  "wait_digestion": {
+   "title": "Enzyme Incubation",
+   "short": "Digest",
+   "action": "allow amylase to digest the starch",
+   "hint": "Click the <b>timer</b> to let amylase hydrolyze the starch chains.",
+   "detail": "Allow amylase to cut starch polymers into maltose units at room temperature.",
+   "captions": {
+    "digesting": "Wait as amylase cuts the long starch polymers into maltose."
+   }
+  },
+  "test_tend": {
+   "title": "Digested Timepoint Assay",
+   "short": "Sample",
+   "action": "sample the digested mixture",
+   "hint": "Click the <b>dropper</b> to test the digested mixture in Well 2.",
+   "detail": "Transfer 2 drops of the digested mixture into Well 2. The solution remains amber, showing starch is depleted.",
+   "captions": {
+    "samp_end": "Transfer 2 drops into Well 2; the iodine remains amber because starch is digested."
+   }
+  },
+  "test_control": {
+   "title": "Control Assay",
+   "short": "Control",
+   "action": "sample the control tube",
+   "hint": "Click the <b>dropper</b> to sample the control tube into the Control Well.",
+   "detail": "Transfer 2 drops from the control tube into the Control Well to confirm starch remains intact without enzyme.",
+   "captions": {
+    "samp_ctrl": "Transfer 2 drops from the control tube; the iodine turns blue-black, proving enzyme activity is required."
+   }
+  }
+ },
+ "objects": {
+  "tube_amylase": {
+   "name": "Amylase Reaction Tube",
+   "short": "Amylase Tube",
+   "desc": "Reaction tube containing starch and active amylase."
+  },
+  "tube_control": {
+   "name": "Control Tube",
+   "short": "Control Tube",
+   "desc": "Negative control tube containing starch and water."
+  },
+  "iodine_dropper": {
+   "name": "Lugol's Iodine Dropper Bottle",
+   "short": "Iodine",
+   "desc": "Dropper bottle of Lugol's iodine reagent."
+  },
+  "starch_bottle": {
+   "name": "1% Starch Solution",
+   "short": "Starch",
+   "desc": "Stock solution of 1% soluble starch."
+  },
+  "amylase_bottle": {
+   "name": "1% Amylase Solution",
+   "short": "Amylase",
+   "desc": "Enzyme solution that catalyzes starch hydrolysis."
+  },
+  "water_bottle": {
+   "name": "Wash Bottle (Water)",
+   "short": "Water",
+   "desc": "Purified water for negative control preparation."
+  },
+  "dropper": {
+   "name": "Transfer Pipette",
+   "short": "Pipette",
+   "desc": "Plastic transfer pipette for sampling reaction mixtures."
+  },
+  "timer": {
+   "name": "Lab Timer",
+   "short": "Timer",
+   "desc": "Timer tracking incubation and digestion time."
+  },
+  "well0": {
+   "name": "Sampling Well 1 (t = 0)",
+   "short": "Well 1",
+   "desc": "Dish containing iodine to test initial reaction mixture."
+  },
+  "well1": {
+   "name": "Sampling Well 2 (Digested)",
+   "short": "Well 2",
+   "desc": "Dish containing iodine to test digested reaction mixture."
+  },
+  "well_ctrl": {
+   "name": "Control Sampling Well",
+   "short": "Control Well",
+   "desc": "Dish containing iodine to test the negative control mixture."
+  }
+ },
+ "why": [
+  {
+   "lab": "Lugol's iodine (I₃⁻) detects helical amylose structures in starch, producing an intense blue-black complex. Setting up individual test wells allows rapid visual sampling of digestive progress."
+  },
+  {
+   "lab": "Combining amylase with starch begins enzymatic cleavage of α-1,4-glycosidic bonds, while the water control accounts for any spontaneous or non-enzymatic starch breakdown."
+  },
+  {
+   "lab": "As amylase hydrolyzes starch into disaccharides like maltose, the coils unravel. When starch is completely digested, iodine no longer forms the complex and remains its native yellow-brown amber color."
+  }
+ ],
+ "complete": {
+  "hint": "<b>Complete!</b> You have tracked starch hydrolysis by amylase over time.",
+  "caption": "Amylase successfully hydrolyzed starch to maltose, reaching the achromic point.",
+  "toast": "Starch digestion confirmed!"
+ }
+}

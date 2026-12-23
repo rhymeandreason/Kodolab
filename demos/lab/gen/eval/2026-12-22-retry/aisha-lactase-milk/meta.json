@@ -1,0 +1,153 @@
+{
+ "request": "Aisha: Does lactase break milk sugar into glucose over time?\n\n**Hypothesis:** If I add lactase to milk, then the glucose test strips will get darker as time goes on, because lactase should split the milk sugar into glucose.\n\n**Materials**\n\n* Regular milk (not lactose-free)\n\n* Lactase enzyme drops or tablets (the kind sold for lactose intolerance)\n\n* Glucose test strips (from a pharmacy, or I'll ask my teacher)\n\n* 2 clear cups\n\n* Measuring spoons\n\n* Timer\n\n* Marker\n\n**Procedure**\n\n1. Pour 100 mL of milk into each of two cups. Label one \"lactase\" and the other \"control.\"\n\n2. Dip a test strip into each cup and write down the color. That is the time 0 reading.\n\n3. Add the recommended dose of lactase to the \"lactase\" cup and stir gently. Add nothing to the control.\n\n4. Leave both cups at room temperature and dip a new strip in each at 10, 20, and 30 minutes.\n\n5. Match each strip to the color chart on the package and record the glucose level.\n\n6. Graph the glucose reading over time for both cups.\n\n**Variables**\n\n* Independent: time, with and without lactase\n\n* Dependent: strip color (glucose level)\n\n* Constants: amount of milk, temperature, brand of milk\n\n* Control: the cup with no lactase\n\n**Why I think this will happen:** Lactase is an enzyme that cuts the sugar lactose in half, into glucose and galactose. The strips only react to glucose, so a darker strip means more of the lactose got split.",
+ "from": null,
+ "model": "gemini-3.8-flash",
+ "ms": 34068,
+ "usage": {
+  "input": 857,
+  "output": 5029,
+  "cached": 49802,
+  "written": 24901,
+  "usd": 0.0543629
+ },
+ "retried": true,
+ "first": [
+  {
+   "level": "error",
+   "where": "steps[0] (label_cups).acts[0] (labelExp).args.on",
+   "msg": "'cup_exp' (cup) cannot be the prop written on: it has no 'labels' (props with it include tube, tube10, tube25, microtube)"
+  },
+  {
+   "level": "error",
+   "where": "steps[0] (label_cups).acts[1] (labelCtrl).args.on",
+   "msg": "'cup_ctrl' (cup) cannot be the prop written on: it has no 'labels' (props with it include tube, tube10, tube25, microtube)"
+  }
+ ],
+ "problems": [
+  {
+   "level": "warn",
+   "where": "substances[0] (lactase-liquid).enzyme.kind",
+   "msg": "no library rule acts on lactase yet (milk, and a glucose test strip that reads it): name it in a declared rule's when, or expect nothing to happen"
+  },
+  {
+   "level": "warn",
+   "where": "spec.steps",
+   "msg": "the lab waits, but no reaction rule runs anywhere on this bench: nothing changes while it waits. Check each rule's needs against the containers' contents"
+  },
+  {
+   "level": "warn",
+   "where": "rules (lactase_action)",
+   "msg": "never runs: no container holds milk and lactase-liquid at once"
+  },
+  {
+   "level": "warn",
+   "where": "text.steps.initial_dip.captions.dipExp0",
+   "msg": "says 0 minutes, but waitIncubation stands for 1800 s: give the lapse that secs, or say no number"
+  }
+ ],
+ "invented": {
+  "substances": [
+   "lactase-liquid",
+   "milk-digested"
+  ],
+  "recipes": [],
+  "rules": [
+   "lactase_action"
+  ],
+  "substitutes": [
+   {
+    "asked": "2 clear cups",
+    "used": "large test tubes (tube25)",
+    "why": "Test tubes accept labels with permanent marker and fit bench tube racks."
+   },
+   {
+    "asked": "glucose test strips",
+    "used": "pH indicator strips for dipping",
+    "why": "Substitute paper strip dipped into test solutions over time."
+   }
+  ]
+ },
+ "score": {
+  "validates": true,
+  "errors": 0,
+  "retried": true,
+  "warnings": {
+   "no library rule acts on lactase yet": 1,
+   "the lab waits, but no reaction rule runs anywhere on this bench": 1,
+   "never runs": 1,
+   "says N minutes, but waitIncubation stands for N s": 1
+  },
+  "runs": {
+   "replay": true,
+   "page": {
+    "ok": false,
+    "errors": [
+     "the lab never started (no LAB.lesson)"
+    ],
+    "step": null
+   }
+  },
+  "rules": {
+   "fired": [],
+   "library": [],
+   "declared": [],
+   "idle": [
+    "lactase_action"
+   ]
+  },
+  "inert": [
+   {
+    "substance": "milk",
+    "declared": false,
+    "in": [
+     "milk_flask",
+     "tube_exp",
+     "tube_ctrl"
+    ]
+   },
+   {
+    "substance": "lactase-drops",
+    "declared": false,
+    "in": [
+     "lactase_dropper",
+     "tube_exp"
+    ]
+   }
+  ],
+  "water": [],
+  "invented": {
+   "substances": [
+    "lactase-liquid",
+    "milk-digested"
+   ],
+   "recipes": [],
+   "rules": [
+    "lactase_action"
+   ],
+   "substitutes": [
+    {
+     "asked": "2 clear cups",
+     "used": "large test tubes (tube25)",
+     "why": "Test tubes accept labels with permanent marker and fit bench tube racks."
+    },
+    {
+     "asked": "glucose test strips",
+     "used": "pH indicator strips for dipping",
+     "why": "Substitute paper strip dipped into test solutions over time."
+    }
+   ]
+  },
+  "verbs": {
+   "label": 2,
+   "pour": 2,
+   "dip": 4,
+   "drops": 1,
+   "stir": 1,
+   "lapse": 1
+  },
+  "acts": 11,
+  "usd": 0.0544,
+  "ms": 34068,
+  "model": "gemini-3.8-flash"
+ }
+}

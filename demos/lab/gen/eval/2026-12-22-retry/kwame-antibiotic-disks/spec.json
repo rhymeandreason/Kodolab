@@ -1,0 +1,348 @@
+{
+ "theme": "indigo",
+ "substitutes": [
+  {
+   "asked": "E. coli broth culture in culture tube",
+   "used": "microtube holding liquid culture",
+   "why": "culturetube does not hold liquid in this library, microtube does"
+  },
+  {
+   "asked": "pipette broth directly onto agar plate",
+   "used": "Petri dish holding agar to receive broth",
+   "why": "agarplate/lawnplate lacks liquid capability; dish holds liquid"
+  },
+  {
+   "asked": "measuring clear zone on paper disks with ruler and recording to table",
+   "used": "observation and visual comparison after incubation",
+   "why": "paper disks do not support the measures capability for the digital ruler"
+  }
+ ],
+ "props": [
+  {
+   "id": "broth",
+   "prop": "microtube",
+   "at": [
+    -20,
+    0,
+    0
+   ],
+   "contents": {
+    "water": 1
+   }
+  },
+  {
+   "id": "p200",
+   "prop": "micropipette",
+   "opts": {
+    "size": "P200"
+   },
+   "at": [
+    -28,
+    0,
+    -5
+   ]
+  },
+  {
+   "id": "tips",
+   "prop": "tipbox",
+   "at": [
+    -28,
+    0,
+    10
+   ]
+  },
+  {
+   "id": "plate1",
+   "prop": "dish",
+   "at": [
+    -8,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "plate2",
+   "prop": "dish",
+   "at": [
+    8,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "spreader",
+   "prop": "spreader",
+   "at": [
+    -15,
+    0,
+    12
+   ]
+  },
+  {
+   "id": "forceps",
+   "prop": "forceps",
+   "at": [
+    0,
+    0,
+    15
+   ]
+  },
+  {
+   "id": "disk_ctrl",
+   "prop": "paperdisk",
+   "at": [
+    20,
+    0,
+    -10
+   ]
+  },
+  {
+   "id": "disk_pen",
+   "prop": "paperdisk",
+   "at": [
+    24,
+    0,
+    -10
+   ]
+  },
+  {
+   "id": "disk_amp",
+   "prop": "paperdisk",
+   "at": [
+    20,
+    0,
+    -5
+   ]
+  },
+  {
+   "id": "disk_tet",
+   "prop": "paperdisk",
+   "at": [
+    24,
+    0,
+    -5
+   ]
+  },
+  {
+   "id": "incubator",
+   "prop": "incubator",
+   "opts": {
+    "setpoint": 37,
+    "on": true
+   },
+   "at": [
+    34,
+    0,
+    0
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "id": "inoculate1",
+   "acts": [
+    {
+     "id": "pip_draw1",
+     "verb": "pipette",
+     "args": {
+      "obj": "p200",
+      "from": "broth",
+      "into": "plate1",
+      "uL": 100,
+      "tips": "tips"
+     }
+    }
+   ]
+  },
+  {
+   "id": "spread1",
+   "acts": [
+    {
+     "id": "spread_act1",
+     "verb": "dip",
+     "args": {
+      "obj": "spreader",
+      "at": "plate1.floor",
+      "wiggle": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "inoculate2",
+   "acts": [
+    {
+     "id": "pip_draw2",
+     "verb": "pipette",
+     "args": {
+      "obj": "p200",
+      "from": "broth",
+      "into": "plate2",
+      "uL": 100,
+      "tips": "tips"
+     }
+    }
+   ]
+  },
+  {
+   "id": "spread2",
+   "acts": [
+    {
+     "id": "spread_act2",
+     "verb": "dip",
+     "args": {
+      "obj": "spreader",
+      "at": "plate2.floor",
+      "wiggle": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "place_ctrl",
+   "acts": [
+    {
+     "id": "move_f_ctrl",
+     "verb": "dip",
+     "args": {
+      "obj": "forceps",
+      "at": "disk_ctrl.top"
+     }
+    },
+    {
+     "id": "carry_ctrl",
+     "verb": "move",
+     "args": {
+      "obj": "disk_ctrl",
+      "to": "plate1.floor"
+     }
+    }
+   ]
+  },
+  {
+   "id": "place_pen",
+   "acts": [
+    {
+     "id": "move_f_pen",
+     "verb": "dip",
+     "args": {
+      "obj": "forceps",
+      "at": "disk_pen.top"
+     }
+    },
+    {
+     "id": "carry_pen",
+     "verb": "move",
+     "args": {
+      "obj": "disk_pen",
+      "to": "plate1.floor"
+     }
+    }
+   ]
+  },
+  {
+   "id": "place_amp",
+   "acts": [
+    {
+     "id": "move_f_amp",
+     "verb": "dip",
+     "args": {
+      "obj": "forceps",
+      "at": "disk_amp.top"
+     }
+    },
+    {
+     "id": "carry_amp",
+     "verb": "move",
+     "args": {
+      "obj": "disk_amp",
+      "to": "plate1.floor"
+     }
+    }
+   ]
+  },
+  {
+   "id": "place_tet",
+   "acts": [
+    {
+     "id": "move_f_tet",
+     "verb": "dip",
+     "args": {
+      "obj": "forceps",
+      "at": "disk_tet.top"
+     }
+    },
+    {
+     "id": "carry_tet",
+     "verb": "move",
+     "args": {
+      "obj": "disk_tet",
+      "to": "plate1.floor"
+     }
+    }
+   ]
+  },
+  {
+   "id": "load_plates",
+   "acts": [
+    {
+     "id": "inc_plate1",
+     "verb": "move",
+     "args": {
+      "obj": "plate1",
+      "to": "incubator.chamber"
+     }
+    },
+    {
+     "id": "inc_plate2",
+     "verb": "move",
+     "args": {
+      "obj": "plate2",
+      "to": "incubator.chamber"
+     }
+    }
+   ]
+  },
+  {
+   "id": "incubate_plates",
+   "acts": [
+    {
+     "id": "wait_inc",
+     "verb": "run",
+     "args": {
+      "obj": "incubator",
+      "to": 37,
+      "days": 1
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "inoculation",
+   "steps": [
+    "inoculate1",
+    "spread1",
+    "inoculate2",
+    "spread2"
+   ]
+  },
+  {
+   "key": "disks",
+   "steps": [
+    "place_ctrl",
+    "place_pen",
+    "place_amp",
+    "place_tet"
+   ]
+  },
+  {
+   "key": "incubation",
+   "steps": [
+    "load_plates",
+    "incubate_plates"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,127 @@
+{
+ "title": "Macromolecule Identification Lab",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "Which macromolecules do the unknown solutions <em>contain</em>?",
+  "body": "Test four unknown samples and a negative control with standard chemical indicators. Compare color reactions to identify starch, reducing sugars, and proteins."
+ },
+ "phases": {
+  "aliquot": {
+   "title": "Sample Setup",
+   "desc": "Aliquot unknown solutions and water control"
+  },
+  "starch_phase": {
+   "title": "Starch Test",
+   "desc": "Lugol's iodine indicator test"
+  },
+  "sugar_phase": {
+   "title": "Reducing Sugar Test",
+   "desc": "Benedict's test with heat"
+  },
+  "protein_phase": {
+   "title": "Protein Test",
+   "desc": "Biuret test"
+  }
+ },
+ "steps": {
+  "dispense_samples": {
+   "title": "Aliquot Samples",
+   "short": "Aliquot",
+   "action": "dispense 2 mL of each solution into test tubes",
+   "hint": "Click the <b>pipette</b> to dispense samples into the testing tubes.",
+   "detail": "Transfer 2 mL of water and unknowns A, B, C, and D into their respective tubes for the starch, Benedict's, and Biuret series.",
+   "captions": {
+    "w_s": "Dispense 2 mL of water and unknowns into the starch, sugar, and protein test tubes."
+   }
+  },
+  "test_iodine": {
+   "title": "Lugol's Iodine Test",
+   "short": "Iodine",
+   "action": "add Lugol's iodine to the starch series",
+   "hint": "Click the <b>Lugol's bottle</b> to add 3 drops of iodine to each tube.",
+   "detail": "Add 3 drops of Lugol's iodine solution to each tube in the starch series and observe any color change.",
+   "captions": {
+    "drop_lugol_w": "Add 3 drops of Lugol's iodine to each sample tube and observe."
+   }
+  },
+  "add_benedicts": {
+   "title": "Add Benedict's Reagent",
+   "short": "Benedict's",
+   "action": "dispense Benedict's reagent",
+   "hint": "Click the <b>transfer pipette</b> to add 2 mL Benedict's reagent to each sugar tube.",
+   "detail": "Add 2 mL of Benedict's reagent to the five tubes designated for the reducing sugar test.",
+   "captions": {
+    "ben_w": "Add 2 mL of blue Benedict's reagent to each tube."
+   }
+  },
+  "heat_benedicts": {
+   "title": "Heat in Boiling Water Bath",
+   "short": "Boil",
+   "action": "place tubes into the water bath",
+   "hint": "Click the <b>water bath</b> or test tube to transfer tubes and incubate for 3 minutes.",
+   "detail": "Incubate all five Benedict's tubes in a 100 °C boiling water bath for 3 minutes to develop color.",
+   "captions": {
+    "move_bw": "Transfer the Benedict's test tubes into the boiling water bath.",
+    "boil_lapse": "Incubate in boiling water for 3 minutes.",
+    "return_bw": "Remove tubes from the water bath and place them back on the rack."
+   }
+  },
+  "test_biuret": {
+   "title": "Biuret Protein Test",
+   "short": "Biuret",
+   "action": "add Biuret reagent to the protein series",
+   "hint": "Click the <b>transfer pipette</b> to add 2 mL Biuret reagent to each tube.",
+   "detail": "Add 2 mL of Biuret reagent to the protein series tubes and wait 5 minutes for the violet peptide complex to develop.",
+   "captions": {
+    "biu_w": "Add 2 mL of Biuret reagent to each sample tube.",
+    "biu_lapse": "Allow 5 minutes for the violet copper-peptide complex to develop."
+   }
+  }
+ },
+ "objects": {
+  "pipette_w": {
+   "name": "Water Transfer Pipette",
+   "short": "Pipette W",
+   "desc": "Dispenses distilled water control."
+  },
+  "lugol_bottle": {
+   "name": "Lugol's Iodine Dropper Bottle",
+   "short": "Lugol's",
+   "desc": "Reagent containing I2-KI to detect starch coils."
+  },
+  "pipette_ben": {
+   "name": "Benedict's Transfer Pipette",
+   "short": "Pipette Ben",
+   "desc": "Dispenses Benedict's alkaline copper reagent."
+  },
+  "pipette_biu": {
+   "name": "Biuret Transfer Pipette",
+   "short": "Pipette Biu",
+   "desc": "Dispenses alkaline Biuret reagent for protein peptide bonds."
+  },
+  "t_b_w": {
+   "name": "Benedict's Control Tube",
+   "short": "Tube B-W",
+   "desc": "Water blank with Benedict's reagent."
+  }
+ },
+ "why": [
+  {
+   "lab": "Aqueous samples are partitioned to ensure controls and unknowns are tested under identical reagent conditions."
+  },
+  {
+   "lab": "Lugol's iodine slips inside amylose helical coils in starch to produce an intense blue-black complex; unknowns without starch remain amber."
+  },
+  {
+   "lab": "Boiling reduces copper(II) to insoluble cuprous oxide in the presence of free aldehyde/ketone reducing sugars, yielding a brick-red precipitate."
+  },
+  {
+   "lab": "Alkaline copper(II) ions chelate with peptide bonds in proteins to form a characteristic purple/violet coordination complex."
+  }
+ ],
+ "complete": {
+  "hint": "<b>Done.</b> Compare the tube colors against your known controls to identify Unknowns A–D.",
+  "caption": "Macromolecule assays complete. Record colors in your notebook.",
+  "toast": "Assays complete!"
+ }
+}

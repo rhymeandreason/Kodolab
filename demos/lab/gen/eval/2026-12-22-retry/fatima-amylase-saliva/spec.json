@@ -1,0 +1,340 @@
+{
+ "theme": "teal",
+ "substitutes": [
+  {
+   "asked": "spot plate",
+   "used": "small Petri dishes (dish60)",
+   "why": "The spot plate lacks liquid container capability, so 60 mm Petri dishes are used as individual sampling wells."
+  }
+ ],
+ "props": [
+  {
+   "id": "timer",
+   "prop": "timer",
+   "at": [
+    -28,
+    0,
+    -10
+   ]
+  },
+  {
+   "id": "starch_bottle",
+   "prop": "reagentbottle100",
+   "at": [
+    -20,
+    0,
+    -15
+   ],
+   "contents": {
+    "starch-solution": 80
+   }
+  },
+  {
+   "id": "amylase_bottle",
+   "prop": "reagentbottle",
+   "at": [
+    -10,
+    0,
+    -15
+   ],
+   "contents": {
+    "amylase-solution": 40
+   }
+  },
+  {
+   "id": "water_bottle",
+   "prop": "washbottle",
+   "at": [
+    0,
+    0,
+    -15
+   ],
+   "contents": {
+    "water": 200
+   }
+  },
+  {
+   "id": "iodine_dropper",
+   "prop": "lugol",
+   "at": [
+    12,
+    0,
+    -15
+   ],
+   "contents": {
+    "lugol": 50
+   }
+  },
+  {
+   "id": "dropper",
+   "prop": "pipette",
+   "at": [
+    22,
+    0,
+    -15
+   ]
+  },
+  {
+   "id": "rack",
+   "prop": "rack",
+   "at": [
+    -15,
+    0,
+    5
+   ]
+  },
+  {
+   "id": "tube_amylase",
+   "prop": "tube",
+   "at": [
+    -15,
+    0,
+    5
+   ],
+   "seat": "rack.hole0"
+  },
+  {
+   "id": "tube_control",
+   "prop": "tube",
+   "at": [
+    -10,
+    0,
+    5
+   ],
+   "seat": "rack.hole1"
+  },
+  {
+   "id": "well0",
+   "prop": "dish60",
+   "at": [
+    5,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "well1",
+   "prop": "dish60",
+   "at": [
+    15,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "well_ctrl",
+   "prop": "dish60",
+   "at": [
+    25,
+    0,
+    0
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "id": "label_tubes",
+   "acts": [
+    {
+     "id": "lbl_a",
+     "verb": "label",
+     "args": {
+      "obj": "tube_amylase",
+      "on": "tube_amylase",
+      "text": "Amylase"
+     }
+    },
+    {
+     "id": "lbl_c",
+     "verb": "label",
+     "args": {
+      "obj": "tube_control",
+      "on": "tube_control",
+      "text": "Control"
+     }
+    }
+   ]
+  },
+  {
+   "id": "add_iodine",
+   "acts": [
+    {
+     "id": "drop_i0",
+     "verb": "drops",
+     "args": {
+      "obj": "iodine_dropper",
+      "into": "well0",
+      "n": 2,
+      "substance": "lugol"
+     }
+    },
+    {
+     "id": "drop_i1",
+     "verb": "drops",
+     "args": {
+      "obj": "iodine_dropper",
+      "into": "well1",
+      "n": 2,
+      "substance": "lugol"
+     }
+    },
+    {
+     "id": "drop_ic",
+     "verb": "drops",
+     "args": {
+      "obj": "iodine_dropper",
+      "into": "well_ctrl",
+      "n": 2,
+      "substance": "lugol"
+     }
+    }
+   ]
+  },
+  {
+   "id": "prep_amylase_tube",
+   "acts": [
+    {
+     "id": "pour_starch_a",
+     "verb": "pour",
+     "args": {
+      "obj": "starch_bottle",
+      "into": "tube_amylase",
+      "mL": 5
+     }
+    },
+    {
+     "id": "pour_amylase",
+     "verb": "pour",
+     "args": {
+      "obj": "amylase_bottle",
+      "into": "tube_amylase",
+      "mL": 1
+     }
+    },
+    {
+     "id": "mix_a",
+     "verb": "mix",
+     "args": {
+      "obj": "tube_amylase",
+      "how": "flick",
+      "n": 3
+     }
+    }
+   ]
+  },
+  {
+   "id": "prep_control_tube",
+   "acts": [
+    {
+     "id": "pour_starch_c",
+     "verb": "pour",
+     "args": {
+      "obj": "starch_bottle",
+      "into": "tube_control",
+      "mL": 5
+     }
+    },
+    {
+     "id": "pour_water_c",
+     "verb": "pour",
+     "args": {
+      "obj": "water_bottle",
+      "into": "tube_control",
+      "mL": 1
+     }
+    },
+    {
+     "id": "mix_c",
+     "verb": "mix",
+     "args": {
+      "obj": "tube_control",
+      "how": "flick",
+      "n": 3
+     }
+    }
+   ]
+  },
+  {
+   "id": "test_t0",
+   "acts": [
+    {
+     "id": "samp_0",
+     "verb": "drops",
+     "args": {
+      "obj": "dropper",
+      "from": "tube_amylase",
+      "into": "well0",
+      "n": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "wait_digestion",
+   "acts": [
+    {
+     "id": "digesting",
+     "verb": "lapse",
+     "args": {
+      "obj": "tube_amylase"
+     }
+    }
+   ]
+  },
+  {
+   "id": "test_tend",
+   "acts": [
+    {
+     "id": "samp_end",
+     "verb": "drops",
+     "args": {
+      "obj": "dropper",
+      "from": "tube_amylase",
+      "into": "well1",
+      "n": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "test_control",
+   "acts": [
+    {
+     "id": "samp_ctrl",
+     "verb": "drops",
+     "args": {
+      "obj": "dropper",
+      "from": "tube_control",
+      "into": "well_ctrl",
+      "n": 2
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "setup",
+   "steps": [
+    "label_tubes",
+    "add_iodine"
+   ]
+  },
+  {
+   "key": "reactions",
+   "steps": [
+    "prep_amylase_tube",
+    "prep_control_tube"
+   ]
+  },
+  {
+   "key": "testing",
+   "steps": [
+    "test_t0",
+    "wait_digestion",
+    "test_tend",
+    "test_control"
+   ]
+  }
+ ]
+}

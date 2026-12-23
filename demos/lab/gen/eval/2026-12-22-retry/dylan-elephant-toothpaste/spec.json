@@ -1,0 +1,256 @@
+{
+ "theme": "teal",
+ "substances": [
+  {
+   "id": "peroxide-6pct",
+   "name": "6% hydrogen peroxide",
+   "phase": "liquid",
+   "color": "#f8fafc",
+   "density": 1.02,
+   "tint": 0.05
+  },
+  {
+   "id": "activated-yeast",
+   "name": "activated yeast slurry",
+   "phase": "liquid",
+   "color": "#d7c49e",
+   "density": 1.05,
+   "tint": 0.8,
+   "enzyme": {
+    "kind": "catalase",
+    "strength": 2
+   }
+  }
+ ],
+ "rules": [
+  {
+   "id": "elephant-toothpaste",
+   "when": [
+    "peroxide-6pct",
+    "activated-yeast"
+   ],
+   "secs": 60,
+   "makes": "water",
+   "keeps": [
+    "activated-yeast"
+   ],
+   "shows": [
+    "foam",
+    "gas",
+    "warming"
+   ]
+  }
+ ],
+ "substitutes": [
+  {
+   "asked": "500 mL plastic bottle",
+   "used": "500 mL Erlenmeyer flask (tube25)",
+   "why": "Using large test tube tube25 which models foam column height and supports ruler measurement"
+  },
+  {
+   "asked": "squeeze bottle dish soap",
+   "used": "50 mL beaker of dish soap",
+   "why": "Allows measured pouring in mL from a container with volume"
+  },
+  {
+   "asked": "feel if the bottle gets warm",
+   "used": "Thermometer",
+   "why": "Thermometer allows quantitative measurement of exothermic temperature change"
+  }
+ ],
+ "props": [
+  {
+   "id": "tray",
+   "prop": "tray",
+   "at": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "reaction_tube",
+   "prop": "tube25",
+   "at": [
+    0,
+    0.5,
+    0
+   ],
+   "contents": {}
+  },
+  {
+   "id": "peroxide_flask",
+   "prop": "erlenmeyer125",
+   "at": [
+    -18,
+    0,
+    0
+   ],
+   "contents": {
+    "peroxide-6pct": 60
+   }
+  },
+  {
+   "id": "soap_beaker",
+   "prop": "beaker50",
+   "at": [
+    -28,
+    0,
+    0
+   ],
+   "contents": {
+    "dish-soap": 30
+   }
+  },
+  {
+   "id": "yeast_cup",
+   "prop": "cup",
+   "at": [
+    18,
+    0,
+    0
+   ],
+   "contents": {
+    "activated-yeast": 50
+   }
+  },
+  {
+   "id": "ruler",
+   "prop": "ruler",
+   "at": [
+    30,
+    0,
+    10
+   ]
+  },
+  {
+   "id": "thermometer",
+   "prop": "thermometer",
+   "at": [
+    -8,
+    0,
+    12
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "id": "pour_peroxide",
+   "acts": [
+    {
+     "id": "act_pour_peroxide",
+     "verb": "pour",
+     "args": {
+      "obj": "peroxide_flask",
+      "into": "reaction_tube",
+      "mL": 40
+     }
+    }
+   ]
+  },
+  {
+   "id": "add_soap",
+   "acts": [
+    {
+     "id": "act_pour_soap",
+     "verb": "pour",
+     "args": {
+      "obj": "soap_beaker",
+      "into": "reaction_tube",
+      "mL": 10
+     }
+    }
+   ]
+  },
+  {
+   "id": "add_yeast",
+   "acts": [
+    {
+     "id": "act_pour_yeast",
+     "verb": "pour",
+     "args": {
+      "obj": "yeast_cup",
+      "into": "reaction_tube",
+      "mL": 25
+     }
+    }
+   ]
+  },
+  {
+   "id": "foam_reaction",
+   "acts": [
+    {
+     "id": "act_lapse",
+     "verb": "lapse",
+     "args": {
+      "obj": "reaction_tube"
+     }
+    }
+   ]
+  },
+  {
+   "id": "measure_foam",
+   "acts": [
+    {
+     "id": "act_align_ruler",
+     "verb": "align",
+     "args": {
+      "obj": "ruler",
+      "to": "reaction_tube",
+      "what": "foam"
+     }
+    },
+    {
+     "id": "act_read_ruler",
+     "verb": "read",
+     "args": {
+      "obj": "ruler"
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_temperature",
+   "acts": [
+    {
+     "id": "act_move_thermometer",
+     "verb": "move",
+     "args": {
+      "obj": "thermometer",
+      "to": "reaction_tube.mouth"
+     }
+    },
+    {
+     "id": "act_read_temp",
+     "verb": "read",
+     "args": {
+      "obj": "thermometer"
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "prep",
+   "steps": [
+    "pour_peroxide",
+    "add_soap"
+   ]
+  },
+  {
+   "key": "reaction",
+   "steps": [
+    "add_yeast",
+    "foam_reaction"
+   ]
+  },
+  {
+   "key": "analysis",
+   "steps": [
+    "measure_foam",
+    "check_temperature"
+   ]
+  }
+ ]
+}

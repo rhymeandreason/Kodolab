@@ -1,0 +1,135 @@
+{
+ "title": "Dialysis Tubing and Membrane Permeability",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "Which molecules can cross a <em>membrane</em>?",
+  "body": "Dialysis tubing acts as a selectively permeable barrier containing microscopic pores. In this lab, observe which solutes diffuse across the membrane based on molecular size and watch osmosis in action."
+ },
+ "phases": {
+  "setup": {
+   "title": "Preparation & Initial Mass",
+   "desc": "Fill the tubing model, tare and record initial weight, and prepare the iodine bath."
+  },
+  "dialysis": {
+   "title": "Diffusion & Osmosis",
+   "desc": "Submerge the bag in the iodine solution and allow diffusion to take place."
+  },
+  "analysis": {
+   "title": "Final Measurements",
+   "desc": "Retrieve the bag to measure the final mass and examine color changes."
+  }
+ },
+ "steps": {
+  "fill_bag": {
+   "title": "Fill the dialysis bag",
+   "short": "Fill",
+   "action": "fill the dialysis bag",
+   "hint": "Click the <b>dialysis bag</b> to load it with the glucose and starch mixture.",
+   "detail": "Open the bag, pour in 15 mL of the 15% glucose and 1% starch solution, and seal it tightly.",
+   "captions": {
+    "openBag": "Open the dialysis bag.",
+    "pourMix": "Pour 15 mL of the glucose-starch mixture into the bag.",
+    "sealBag": "Seal the dialysis bag securely."
+   }
+  },
+  "weigh_initial": {
+   "title": "Measure initial mass",
+   "short": "Weigh",
+   "action": "weigh the filled bag",
+   "hint": "Click the <b>dialysis bag</b> to transfer it to the balance.",
+   "detail": "Weigh the filled dialysis bag before soaking to obtain its starting baseline mass.",
+   "captions": {
+    "bagToScale": "Place the dialysis bag onto the balance.",
+    "readInit": "Record the baseline mass.",
+    "recordInit": "Logging initial mass into the data table."
+   }
+  },
+  "prep_beaker": {
+   "title": "Prepare iodine bath",
+   "short": "Prepare",
+   "action": "add Lugol's iodine to the beaker",
+   "hint": "Click the <b>Lugol's iodine</b> dropper bottle to add indicator to the beaker.",
+   "detail": "Dispense 20 drops of Lugol's iodine into 200 mL of water in the beaker.",
+   "captions": {
+    "addIodine": "Add 20 drops of Lugol's iodine into the beaker water."
+   }
+  },
+  "incubate": {
+   "title": "Incubate dialysis bag",
+   "short": "Soak",
+   "action": "submerge the bag in the beaker",
+   "hint": "Click the <b>dialysis bag</b> to place it into the iodine water.",
+   "detail": "Place the bag into the iodine solution and allow diffusion and osmosis to proceed for 30 minutes.",
+   "captions": {
+    "bagInBeaker": "Submerge the dialysis bag completely into the iodine solution.",
+    "soakLapse": "Wait 30 minutes for diffusion and osmosis to occur."
+   }
+  },
+  "weigh_final": {
+   "title": "Measure final mass",
+   "short": "Weigh",
+   "action": "weigh the dialysis bag",
+   "hint": "Click the <b>dialysis bag</b> to transfer it back to the balance.",
+   "detail": "Remove the bag from the bath and weigh it again to measure osmotic net water gain.",
+   "captions": {
+    "bagToScaleFinal": "Place the bag on the balance pan.",
+    "readFinal": "Read the post-dialysis mass.",
+    "recordFinal": "Recording final mass in the table."
+   }
+  }
+ },
+ "objects": {
+  "dialysis_bag": {
+   "name": "Dialysis bag",
+   "short": "Bag",
+   "desc": "Semi-permeable membrane containing glucose and starch solution"
+  },
+  "mix_flask": {
+   "name": "Stock solution flask",
+   "short": "Flask",
+   "desc": "Holds the mixture of 15% glucose and 1% starch"
+  },
+  "beaker": {
+   "name": "250 mL beaker",
+   "short": "Beaker",
+   "desc": "Holds the outer water and iodine solution"
+  },
+  "iodine_bottle": {
+   "name": "Lugol's iodine bottle",
+   "short": "Iodine",
+   "desc": "Dropper bottle of Lugol's iodine reagent"
+  },
+  "balance": {
+   "name": "Top-loading balance",
+   "short": "Balance",
+   "desc": "Measures sample mass in grams"
+  },
+  "timer": {
+   "name": "Bench timer",
+   "short": "Timer",
+   "desc": "Tracks incubation elapsed time"
+  }
+ },
+ "table": {
+  "title": "Dialysis Bag Mass Measurements",
+  "mass_initial": "Initial Mass",
+  "mass_final": "Final Mass",
+  "mass_change": "Percent Change"
+ },
+ "why": [
+  {
+   "lab": "Dialysis tubing has small sub-microscopic pores. Small molecules like I<sub>3</sub><sup>-</sup> ions and glucose readily diffuse through these pores down their concentration gradients, whereas large polysaccharide polymers such as starch cannot cross."
+  },
+  {
+   "lab": "Iodine diffuses into the bag where it reacts with the entrapped amylose coils of starch, producing an intense dark blue-black complex inside the tubing. The outer beaker remains yellow-amber because starch cannot exit."
+  },
+  {
+   "lab": "Because the inside of the tubing possesses a higher total solute concentration (15% glucose plus 1% starch) and lower water potential than the surrounding bath, net water enters the bag via osmosis, resulting in a measurable mass increase."
+  }
+ ],
+ "complete": {
+  "hint": "<b>Done.</b> You have analyzed selective permeability across a membrane.",
+  "caption": "The inside of the bag turned dark blue-black while the exterior stayed amber, and water entered by osmosis.",
+  "toast": "Dialysis complete"
+ }
+}

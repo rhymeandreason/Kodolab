@@ -1,0 +1,147 @@
+{
+ "theme": "indigo",
+ "substitutes": [
+  {
+   "asked": "agarose gel electrophoresis with a gel box and power supply",
+   "used": "paper chromatography in a development chamber",
+   "why": "The lab catalog does not support loading liquids into gel wells, running electrophoresis power supplies, or measuring gel bands directly; paper chromatography separates food dye molecules by mobility and charge/polarity using catalog chromatography props."
+  }
+ ],
+ "props": [
+  {
+   "id": "chromaTube",
+   "prop": "chromaTube",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "contents": {
+    "water": 10
+   }
+  },
+  {
+   "id": "chromaStrip",
+   "prop": "chromaStrip",
+   "at": [
+    -15,
+    0,
+    10
+   ]
+  },
+  {
+   "id": "dye_dish",
+   "prop": "spotplate",
+   "at": [
+    -20,
+    0,
+    -5
+   ]
+  },
+  {
+   "id": "pipette",
+   "prop": "micropipette",
+   "opts": {
+    "size": "P20"
+   },
+   "at": [
+    18,
+    0,
+    -5
+   ]
+  },
+  {
+   "id": "tipbox",
+   "prop": "tipbox",
+   "at": [
+    25,
+    0,
+    5
+   ]
+  },
+  {
+   "id": "dye_tube",
+   "prop": "microtube",
+   "at": [
+    -25,
+    0,
+    5
+   ],
+   "contents": {
+    "water": 1
+   }
+  },
+  {
+   "id": "wastebin",
+   "prop": "wastebin",
+   "at": [
+    25,
+    0,
+    -15
+   ]
+  },
+  {
+   "id": "timer",
+   "prop": "timer",
+   "at": [
+    15,
+    0,
+    12
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "id": "spot_sample",
+   "acts": [
+    {
+     "id": "load_spot",
+     "verb": "pipette",
+     "args": {
+      "obj": "pipette",
+      "from": "dye_tube",
+      "into": "chromaTube",
+      "uL": 10,
+      "tips": "tipbox",
+      "bin": "wastebin"
+     }
+    }
+   ]
+  },
+  {
+   "id": "insert_strip",
+   "acts": [
+    {
+     "id": "place_strip",
+     "verb": "move",
+     "args": {
+      "obj": "chromaStrip",
+      "to": "chromaTube.floor"
+     }
+    }
+   ]
+  },
+  {
+   "id": "develop_run",
+   "acts": [
+    {
+     "id": "wait_run",
+     "verb": "lapse",
+     "args": {
+      "secs": 1200
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "separation",
+   "steps": [
+    "spot_sample",
+    "insert_strip",
+    "develop_run"
+   ]
+  }
+ ]
+}

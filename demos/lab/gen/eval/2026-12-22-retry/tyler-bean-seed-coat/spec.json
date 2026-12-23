@@ -1,0 +1,549 @@
+{
+ "theme": "teal",
+ "substitutes": [
+  {
+   "asked": "30 dry beans (split into 3 groups of 10)",
+   "used": "3 dry pea seeds (intact, sanded, and nicked)",
+   "why": "The catalog models single seeds (pea) representing each treatment condition"
+  },
+  {
+   "asked": "fine sandpaper and nail file / knife scarification",
+   "used": "pre-scarified test seeds",
+   "why": "Simulated mechanical scarification treatments on separate seed specimens"
+  },
+  {
+   "asked": "bowls or cups labeled with marker",
+   "used": "labeled test tubes (tube)",
+   "why": "Test tubes support labeling with markers and liquid immersion"
+  },
+  {
+   "asked": "hourly measurements for 6 hours",
+   "used": "initial and 6-hour post-imbibition weighing",
+   "why": "Focuses on net water absorption across treatments over the full incubation"
+  }
+ ],
+ "table": {
+  "rows": [
+   "seed_intact",
+   "seed_sanded",
+   "seed_nicked"
+  ],
+  "columns": [
+   {
+    "id": "m_init",
+    "label": "@table.m_init",
+    "unit": "g"
+   },
+   {
+    "id": "m_final",
+    "label": "@table.m_final",
+    "unit": "g"
+   },
+   {
+    "id": "pct_gain",
+    "label": "@table.pct_gain",
+    "unit": "%",
+    "from": [
+     "m_init",
+     "m_final"
+    ],
+    "calc": "percent"
+   }
+  ]
+ },
+ "graph": {
+  "kind": "bar",
+  "x": "seed",
+  "y": "pct_gain"
+ },
+ "props": [
+  {
+   "id": "balance",
+   "prop": "balance",
+   "at": [
+    -20,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "boat",
+   "prop": "weighboatSmall",
+   "at": [
+    -20,
+    3.2,
+    0
+   ]
+  },
+  {
+   "id": "marker",
+   "prop": "marker",
+   "at": [
+    -32,
+    0,
+    10
+   ]
+  },
+  {
+   "id": "rack",
+   "prop": "rack",
+   "at": [
+    12,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "tube_intact",
+   "prop": "tube",
+   "seat": "rack.hole0"
+  },
+  {
+   "id": "tube_sanded",
+   "prop": "tube",
+   "seat": "rack.hole1"
+  },
+  {
+   "id": "tube_nicked",
+   "prop": "tube",
+   "seat": "rack.hole2"
+  },
+  {
+   "id": "beaker_water",
+   "prop": "beaker",
+   "at": [
+    -6,
+    0,
+    10
+   ],
+   "contents": {
+    "water": 150
+   }
+  },
+  {
+   "id": "towel",
+   "prop": "towel",
+   "at": [
+    30,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "forceps",
+   "prop": "forceps",
+   "at": [
+    25,
+    0,
+    12
+   ]
+  },
+  {
+   "id": "seed_intact",
+   "prop": "pea",
+   "at": [
+    -12,
+    0,
+    -10
+   ]
+  },
+  {
+   "id": "seed_sanded",
+   "prop": "pea",
+   "at": [
+    -2,
+    0,
+    -10
+   ]
+  },
+  {
+   "id": "seed_nicked",
+   "prop": "pea",
+   "at": [
+    8,
+    0,
+    -10
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "id": "label_tubes",
+   "acts": [
+    {
+     "id": "lbl1",
+     "verb": "label",
+     "args": {
+      "obj": "marker",
+      "on": "tube_intact",
+      "text": "Intact"
+     }
+    },
+    {
+     "id": "lbl2",
+     "verb": "label",
+     "args": {
+      "obj": "marker",
+      "on": "tube_sanded",
+      "text": "Sanded"
+     }
+    },
+    {
+     "id": "lbl3",
+     "verb": "label",
+     "args": {
+      "obj": "marker",
+      "on": "tube_nicked",
+      "text": "Nicked"
+     }
+    }
+   ]
+  },
+  {
+   "id": "weigh_intact_init",
+   "acts": [
+    {
+     "id": "mv_intact_boat",
+     "verb": "move",
+     "args": {
+      "obj": "seed_intact",
+      "to": "boat.floor"
+     }
+    },
+    {
+     "id": "read_intact_init",
+     "verb": "read",
+     "args": {
+      "obj": "balance"
+     }
+    },
+    {
+     "id": "rec_intact_init",
+     "verb": "record",
+     "args": {
+      "obj": "seed_intact",
+      "column": "m_init"
+     }
+    },
+    {
+     "id": "mv_intact_back",
+     "verb": "move",
+     "args": {
+      "obj": "seed_intact",
+      "to": [
+       -12,
+       0,
+       -10
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "weigh_sanded_init",
+   "acts": [
+    {
+     "id": "mv_sanded_boat",
+     "verb": "move",
+     "args": {
+      "obj": "seed_sanded",
+      "to": "boat.floor"
+     }
+    },
+    {
+     "id": "read_sanded_init",
+     "verb": "read",
+     "args": {
+      "obj": "balance"
+     }
+    },
+    {
+     "id": "rec_sanded_init",
+     "verb": "record",
+     "args": {
+      "obj": "seed_sanded",
+      "column": "m_init"
+     }
+    },
+    {
+     "id": "mv_sanded_back",
+     "verb": "move",
+     "args": {
+      "obj": "seed_sanded",
+      "to": [
+       -2,
+       0,
+       -10
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "weigh_nicked_init",
+   "acts": [
+    {
+     "id": "mv_nicked_boat",
+     "verb": "move",
+     "args": {
+      "obj": "seed_nicked",
+      "to": "boat.floor"
+     }
+    },
+    {
+     "id": "read_nicked_init",
+     "verb": "read",
+     "args": {
+      "obj": "balance"
+     }
+    },
+    {
+     "id": "rec_nicked_init",
+     "verb": "record",
+     "args": {
+      "obj": "seed_nicked",
+      "column": "m_init"
+     }
+    },
+    {
+     "id": "mv_nicked_back",
+     "verb": "move",
+     "args": {
+      "obj": "seed_nicked",
+      "to": [
+       8,
+       0,
+       -10
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "fill_tubes",
+   "acts": [
+    {
+     "id": "pour_t1",
+     "verb": "pour",
+     "args": {
+      "obj": "beaker_water",
+      "into": "tube_intact",
+      "mL": 20
+     }
+    },
+    {
+     "id": "pour_t2",
+     "verb": "pour",
+     "args": {
+      "obj": "beaker_water",
+      "into": "tube_sanded",
+      "mL": 20
+     }
+    },
+    {
+     "id": "pour_t3",
+     "verb": "pour",
+     "args": {
+      "obj": "beaker_water",
+      "into": "tube_nicked",
+      "mL": 20
+     }
+    }
+   ]
+  },
+  {
+   "id": "add_seeds",
+   "acts": [
+    {
+     "id": "seed1_in",
+     "verb": "move",
+     "args": {
+      "obj": "seed_intact",
+      "to": "tube_intact.floor"
+     }
+    },
+    {
+     "id": "seed2_in",
+     "verb": "move",
+     "args": {
+      "obj": "seed_sanded",
+      "to": "tube_sanded.floor"
+     }
+    },
+    {
+     "id": "seed3_in",
+     "verb": "move",
+     "args": {
+      "obj": "seed_nicked",
+      "to": "tube_nicked.floor"
+     }
+    }
+   ]
+  },
+  {
+   "id": "imbibe_wait",
+   "acts": [
+    {
+     "id": "soak_bench",
+     "verb": "lapse",
+     "args": {
+      "secs": 21600
+     }
+    }
+   ]
+  },
+  {
+   "id": "blot_intact",
+   "acts": [
+    {
+     "id": "mv_intact_blot",
+     "verb": "move",
+     "args": {
+      "obj": "seed_intact",
+      "to": "towel.top"
+     }
+    }
+   ]
+  },
+  {
+   "id": "weigh_intact_final",
+   "acts": [
+    {
+     "id": "mv_intact_boat_f",
+     "verb": "move",
+     "args": {
+      "obj": "seed_intact",
+      "to": "boat.floor"
+     }
+    },
+    {
+     "id": "read_intact_final",
+     "verb": "read",
+     "args": {
+      "obj": "balance"
+     }
+    },
+    {
+     "id": "rec_intact_final",
+     "verb": "record",
+     "args": {
+      "obj": "seed_intact",
+      "column": "m_final"
+     }
+    }
+   ]
+  },
+  {
+   "id": "blot_sanded",
+   "acts": [
+    {
+     "id": "mv_sanded_blot",
+     "verb": "move",
+     "args": {
+      "obj": "seed_sanded",
+      "to": "towel.top"
+     }
+    }
+   ]
+  },
+  {
+   "id": "weigh_sanded_final",
+   "acts": [
+    {
+     "id": "mv_sanded_boat_f",
+     "verb": "move",
+     "args": {
+      "obj": "seed_sanded",
+      "to": "boat.floor"
+     }
+    },
+    {
+     "id": "read_sanded_final",
+     "verb": "read",
+     "args": {
+      "obj": "balance"
+     }
+    },
+    {
+     "id": "rec_sanded_final",
+     "verb": "record",
+     "args": {
+      "obj": "seed_sanded",
+      "column": "m_final"
+     }
+    }
+   ]
+  },
+  {
+   "id": "blot_nicked",
+   "acts": [
+    {
+     "id": "mv_nicked_blot",
+     "verb": "move",
+     "args": {
+      "obj": "seed_nicked",
+      "to": "towel.top"
+     }
+    }
+   ]
+  },
+  {
+   "id": "weigh_nicked_final",
+   "acts": [
+    {
+     "id": "mv_nicked_boat_f",
+     "verb": "move",
+     "args": {
+      "obj": "seed_nicked",
+      "to": "boat.floor"
+     }
+    },
+    {
+     "id": "read_nicked_final",
+     "verb": "read",
+     "args": {
+      "obj": "balance"
+     }
+    },
+    {
+     "id": "rec_nicked_final",
+     "verb": "record",
+     "args": {
+      "obj": "seed_nicked",
+      "column": "m_final"
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "setup",
+   "steps": [
+    "label_tubes",
+    "weigh_intact_init",
+    "weigh_sanded_init",
+    "weigh_nicked_init",
+    "fill_tubes",
+    "add_seeds"
+   ]
+  },
+  {
+   "key": "incubation",
+   "steps": [
+    "imbibe_wait"
+   ]
+  },
+  {
+   "key": "measurement",
+   "steps": [
+    "blot_intact",
+    "weigh_intact_final",
+    "blot_sanded",
+    "weigh_sanded_final",
+    "blot_nicked",
+    "weigh_nicked_final"
+   ]
+  }
+ ]
+}

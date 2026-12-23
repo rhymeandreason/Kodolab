@@ -1,0 +1,683 @@
+{
+ "theme": "rose",
+ "substances": [
+  {
+   "id": "syrup-10pct",
+   "name": "10% sugar syrup",
+   "recipe": [
+    {
+     "of": "water",
+     "mL": 90
+    },
+    {
+     "of": "sucrose",
+     "g": 10
+    }
+   ]
+  },
+  {
+   "id": "syrup-30pct",
+   "name": "30% sugar syrup",
+   "recipe": [
+    {
+     "of": "water",
+     "mL": 70
+    },
+    {
+     "of": "sucrose",
+     "g": 30
+    }
+   ]
+  }
+ ],
+ "substitutes": [
+  {
+   "asked": "measuring cup and spoons",
+   "used": "graduated cylinder and top-loading balance",
+   "why": "standard lab measuring tools"
+  },
+  {
+   "asked": "freeze overnight in freezer",
+   "used": "ice bath incubation with lapse",
+   "why": "simulates sub-zero freezing and thawing on the bench"
+  },
+  {
+   "asked": "12 strawberry halves",
+   "used": "representative strawberry samples in 3 treatment beakers",
+   "why": "bench scale and prop layout"
+  }
+ ],
+ "props": [
+  {
+   "id": "balance",
+   "prop": "balance",
+   "at": [
+    -28,
+    0,
+    -10
+   ]
+  },
+  {
+   "id": "boat",
+   "prop": "weighboat",
+   "at": [
+    -28,
+    2.5,
+    -10
+   ]
+  },
+  {
+   "id": "sugarJar",
+   "prop": "jar",
+   "opts": {
+    "contents": "sucrose"
+   },
+   "contents": {
+    "sucrose": 150
+   },
+   "at": [
+    -28,
+    0,
+    10
+   ]
+  },
+  {
+   "id": "scoop",
+   "prop": "scoop",
+   "at": [
+    -20,
+    0,
+    12
+   ]
+  },
+  {
+   "id": "wash",
+   "prop": "washbottle",
+   "contents": {
+    "water": 500
+   },
+   "at": [
+    -15,
+    0,
+    12
+   ]
+  },
+  {
+   "id": "cyl",
+   "prop": "gradcyl",
+   "at": [
+    -12,
+    0,
+    -5
+   ]
+  },
+  {
+   "id": "beaker0",
+   "prop": "beaker",
+   "at": [
+    -2,
+    0,
+    -5
+   ]
+  },
+  {
+   "id": "beaker10",
+   "prop": "beaker",
+   "at": [
+    10,
+    0,
+    -5
+   ]
+  },
+  {
+   "id": "beaker30",
+   "prop": "beaker",
+   "at": [
+    22,
+    0,
+    -5
+   ]
+  },
+  {
+   "id": "berry0",
+   "prop": "strawberry",
+   "at": [
+    -2,
+    0,
+    10
+   ]
+  },
+  {
+   "id": "berry10",
+   "prop": "strawberry",
+   "at": [
+    10,
+    0,
+    10
+   ]
+  },
+  {
+   "id": "berry30",
+   "prop": "strawberry",
+   "at": [
+    22,
+    0,
+    10
+   ]
+  },
+  {
+   "id": "towel0",
+   "prop": "towel",
+   "at": [
+    -2,
+    0,
+    -18
+   ]
+  },
+  {
+   "id": "towel10",
+   "prop": "towel",
+   "at": [
+    10,
+    0,
+    -18
+   ]
+  },
+  {
+   "id": "towel30",
+   "prop": "towel",
+   "at": [
+    22,
+    0,
+    -18
+   ]
+  },
+  {
+   "id": "timer",
+   "prop": "timer",
+   "at": [
+    34,
+    0,
+    5
+   ]
+  }
+ ],
+ "table": {
+  "rows": [
+   "towel0",
+   "towel10",
+   "towel30"
+  ],
+  "columns": [
+   {
+    "id": "sugar_pct",
+    "label": "@table.sugar_pct",
+    "unit": "%"
+   },
+   {
+    "id": "dry_mass",
+    "label": "@table.dry_mass",
+    "unit": "g"
+   },
+   {
+    "id": "wet_mass",
+    "label": "@table.wet_mass",
+    "unit": "g"
+   },
+   {
+    "id": "juice_mass",
+    "label": "@table.juice_mass",
+    "unit": "g",
+    "from": [
+     "dry_mass",
+     "wet_mass"
+    ],
+    "calc": "difference"
+   }
+  ]
+ },
+ "graph": {
+  "kind": "bar",
+  "x": "sugar_pct",
+  "y": "juice_mass"
+ },
+ "steps": [
+  {
+   "id": "prep_water",
+   "acts": [
+    {
+     "id": "pourWater0",
+     "verb": "pour",
+     "args": {
+      "obj": "wash",
+      "into": "beaker0",
+      "mL": 100
+     }
+    }
+   ]
+  },
+  {
+   "id": "prep_10pct",
+   "acts": [
+    {
+     "id": "weighSugar10",
+     "verb": "weigh",
+     "args": {
+      "from": "sugarJar",
+      "into": "beaker10",
+      "g": 10,
+      "boat": "boat",
+      "on": "balance",
+      "obj": "scoop"
+     }
+    },
+    {
+     "id": "pourWater10",
+     "verb": "pour",
+     "args": {
+      "obj": "wash",
+      "into": "beaker10",
+      "mL": 90
+     }
+    }
+   ]
+  },
+  {
+   "id": "prep_30pct",
+   "acts": [
+    {
+     "id": "weighSugar30",
+     "verb": "weigh",
+     "args": {
+      "from": "sugarJar",
+      "into": "beaker30",
+      "g": 30,
+      "boat": "boat",
+      "on": "balance",
+      "obj": "scoop"
+     }
+    },
+    {
+     "id": "pourWater30",
+     "verb": "pour",
+     "args": {
+      "obj": "wash",
+      "into": "beaker30",
+      "mL": 70
+     }
+    }
+   ]
+  },
+  {
+   "id": "soak_berries",
+   "acts": [
+    {
+     "id": "moveBerry0",
+     "verb": "move",
+     "args": {
+      "obj": "berry0",
+      "to": "beaker0.floor",
+      "arc": 4
+     }
+    },
+    {
+     "id": "moveBerry10",
+     "verb": "move",
+     "args": {
+      "obj": "berry10",
+      "to": "beaker10.floor",
+      "arc": 4
+     }
+    },
+    {
+     "id": "moveBerry30",
+     "verb": "move",
+     "args": {
+      "obj": "berry30",
+      "to": "beaker30.floor",
+      "arc": 4
+     }
+    },
+    {
+     "id": "waitSoak",
+     "verb": "lapse",
+     "args": {
+      "secs": 600
+     }
+    }
+   ]
+  },
+  {
+   "id": "freeze_thaw",
+   "acts": [
+    {
+     "id": "waitFreezeThaw",
+     "verb": "lapse",
+     "args": {
+      "secs": 3600
+     }
+    }
+   ]
+  },
+  {
+   "id": "weigh_towels_init",
+   "acts": [
+    {
+     "id": "moveTowel0Dry",
+     "verb": "move",
+     "args": {
+      "obj": "towel0",
+      "to": "balance.pan"
+     }
+    },
+    {
+     "id": "readTowel0Dry",
+     "verb": "read",
+     "args": {
+      "obj": "balance"
+     }
+    },
+    {
+     "id": "recTowel0Dry",
+     "verb": "record",
+     "args": {
+      "obj": "towel0",
+      "column": "dry_mass"
+     }
+    },
+    {
+     "id": "returnTowel0",
+     "verb": "move",
+     "args": {
+      "obj": "towel0",
+      "to": [
+       -2,
+       0,
+       -18
+      ]
+     }
+    },
+    {
+     "id": "moveTowel10Dry",
+     "verb": "move",
+     "args": {
+      "obj": "towel10",
+      "to": "balance.pan"
+     }
+    },
+    {
+     "id": "readTowel10Dry",
+     "verb": "read",
+     "args": {
+      "obj": "balance"
+     }
+    },
+    {
+     "id": "recTowel10Dry",
+     "verb": "record",
+     "args": {
+      "obj": "towel10",
+      "column": "dry_mass"
+     }
+    },
+    {
+     "id": "returnTowel10",
+     "verb": "move",
+     "args": {
+      "obj": "towel10",
+      "to": [
+       10,
+       0,
+       -18
+      ]
+     }
+    },
+    {
+     "id": "moveTowel30Dry",
+     "verb": "move",
+     "args": {
+      "obj": "towel30",
+      "to": "balance.pan"
+     }
+    },
+    {
+     "id": "readTowel30Dry",
+     "verb": "read",
+     "args": {
+      "obj": "balance"
+     }
+    },
+    {
+     "id": "recTowel30Dry",
+     "verb": "record",
+     "args": {
+      "obj": "towel30",
+      "column": "dry_mass"
+     }
+    },
+    {
+     "id": "returnTowel30",
+     "verb": "move",
+     "args": {
+      "obj": "towel30",
+      "to": [
+       22,
+       0,
+       -18
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "blot_berries",
+   "acts": [
+    {
+     "id": "blot0",
+     "verb": "move",
+     "args": {
+      "obj": "berry0",
+      "to": "towel0.top",
+      "arc": 3
+     }
+    },
+    {
+     "id": "blot10",
+     "verb": "move",
+     "args": {
+      "obj": "berry10",
+      "to": "towel10.top",
+      "arc": 3
+     }
+    },
+    {
+     "id": "blot30",
+     "verb": "move",
+     "args": {
+      "obj": "berry30",
+      "to": "towel30.top",
+      "arc": 3
+     }
+    },
+    {
+     "id": "waitDrip",
+     "verb": "lapse",
+     "args": {
+      "secs": 600
+     }
+    }
+   ]
+  },
+  {
+   "id": "weigh_towels_final",
+   "acts": [
+    {
+     "id": "removeBerry0",
+     "verb": "move",
+     "args": {
+      "obj": "berry0",
+      "to": [
+       -2,
+       0,
+       10
+      ]
+     }
+    },
+    {
+     "id": "moveTowel0Wet",
+     "verb": "move",
+     "args": {
+      "obj": "towel0",
+      "to": "balance.pan"
+     }
+    },
+    {
+     "id": "readTowel0Wet",
+     "verb": "read",
+     "args": {
+      "obj": "balance"
+     }
+    },
+    {
+     "id": "recTowel0Wet",
+     "verb": "record",
+     "args": {
+      "obj": "towel0",
+      "column": "wet_mass"
+     }
+    },
+    {
+     "id": "returnTowel0Wet",
+     "verb": "move",
+     "args": {
+      "obj": "towel0",
+      "to": [
+       -2,
+       0,
+       -18
+      ]
+     }
+    },
+    {
+     "id": "removeBerry10",
+     "verb": "move",
+     "args": {
+      "obj": "berry10",
+      "to": [
+       10,
+       0,
+       10
+      ]
+     }
+    },
+    {
+     "id": "moveTowel10Wet",
+     "verb": "move",
+     "args": {
+      "obj": "towel10",
+      "to": "balance.pan"
+     }
+    },
+    {
+     "id": "readTowel10Wet",
+     "verb": "read",
+     "args": {
+      "obj": "balance"
+     }
+    },
+    {
+     "id": "recTowel10Wet",
+     "verb": "record",
+     "args": {
+      "obj": "towel10",
+      "column": "wet_mass"
+     }
+    },
+    {
+     "id": "returnTowel10Wet",
+     "verb": "move",
+     "args": {
+      "obj": "towel10",
+      "to": [
+       10,
+       0,
+       -18
+      ]
+     }
+    },
+    {
+     "id": "removeBerry30",
+     "verb": "move",
+     "args": {
+      "obj": "berry30",
+      "to": [
+       22,
+       0,
+       10
+      ]
+     }
+    },
+    {
+     "id": "moveTowel30Wet",
+     "verb": "move",
+     "args": {
+      "obj": "towel30",
+      "to": "balance.pan"
+     }
+    },
+    {
+     "id": "readTowel30Wet",
+     "verb": "read",
+     "args": {
+      "obj": "balance"
+     }
+    },
+    {
+     "id": "recTowel30Wet",
+     "verb": "record",
+     "args": {
+      "obj": "towel30",
+      "column": "wet_mass"
+     }
+    },
+    {
+     "id": "returnTowel30Wet",
+     "verb": "move",
+     "args": {
+      "obj": "towel30",
+      "to": [
+       22,
+       0,
+       -18
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "prep",
+   "steps": [
+    "prep_water",
+    "prep_10pct",
+    "prep_30pct"
+   ]
+  },
+  {
+   "key": "treat",
+   "steps": [
+    "soak_berries",
+    "freeze_thaw"
+   ]
+  },
+  {
+   "key": "measure",
+   "steps": [
+    "weigh_towels_init",
+    "blot_berries",
+    "weigh_towels_final"
+   ]
+  }
+ ]
+}

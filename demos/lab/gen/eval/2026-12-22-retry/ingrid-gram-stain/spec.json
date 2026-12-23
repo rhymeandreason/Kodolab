@@ -1,0 +1,467 @@
+{
+ "theme": "violet",
+ "substances": [
+  {
+   "id": "crystal-violet-sol",
+   "name": "crystal violet solution",
+   "phase": "liquid",
+   "color": "#4b0082",
+   "density": 1,
+   "tint": 0.9
+  },
+  {
+   "id": "safranin-sol",
+   "name": "safranin solution",
+   "phase": "liquid",
+   "color": "#e0115f",
+   "density": 1,
+   "tint": 0.8
+  },
+  {
+   "id": "ethanol95",
+   "name": "95% ethanol",
+   "phase": "liquid",
+   "color": "#f8f9fa",
+   "density": 0.81,
+   "blend": "alcohol",
+   "tint": 0.05
+  }
+ ],
+ "substitutes": [
+  {
+   "asked": "staining rack for rinsing slides directly",
+   "used": "waste beaker under slide transfers",
+   "why": "Staining rack does not hold liquids in the bench engine; slide staining rinses catch in a waste beaker."
+  },
+  {
+   "asked": "direct smear on microscope slide",
+   "used": "Petri dish preparation vessel and slide transfer",
+   "why": "Flat glass slides do not hold liquid volumes for pouring and dropping verbs."
+  },
+  {
+   "asked": "immersion oil applicator rod on slide",
+   "used": "transfer pipette from immersion oil bottle",
+   "why": "Dropping actions require a bulb tool."
+  }
+ ],
+ "props": [
+  {
+   "id": "waste",
+   "prop": "beaker1000",
+   "at": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "stain_dish",
+   "prop": "dish60",
+   "at": [
+    -15,
+    0,
+    0
+   ],
+   "contents": {
+    "water": 2
+   }
+  },
+  {
+   "id": "cv_bottle",
+   "prop": "crystalviolet",
+   "at": [
+    -28,
+    0,
+    -10
+   ],
+   "contents": {
+    "crystal-violet-sol": 25
+   }
+  },
+  {
+   "id": "iodine_bottle",
+   "prop": "lugol",
+   "at": [
+    -20,
+    0,
+    -10
+   ],
+   "contents": {
+    "lugol": 25
+   }
+  },
+  {
+   "id": "etoh_bottle",
+   "prop": "washbottle",
+   "at": [
+    -12,
+    0,
+    -12
+   ],
+   "contents": {
+    "ethanol95": 200
+   }
+  },
+  {
+   "id": "wash_bottle",
+   "prop": "wash250",
+   "at": [
+    -4,
+    0,
+    -12
+   ],
+   "contents": {
+    "water": 200
+   }
+  },
+  {
+   "id": "safranin_bottle",
+   "prop": "safranin",
+   "at": [
+    12,
+    0,
+    -10
+   ],
+   "contents": {
+    "safranin-sol": 25
+   }
+  },
+  {
+   "id": "bunsen_burner",
+   "prop": "bunsen",
+   "at": [
+    -30,
+    0,
+    10
+   ]
+  },
+  {
+   "id": "smear_slide",
+   "prop": "slide",
+   "at": [
+    -18,
+    0,
+    12
+   ]
+  },
+  {
+   "id": "wire_loop",
+   "prop": "loop",
+   "at": [
+    -10,
+    0,
+    12
+   ]
+  },
+  {
+   "id": "scope",
+   "prop": "microscope",
+   "at": [
+    25,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "blot_paper",
+   "prop": "filterpaper",
+   "at": [
+    8,
+    0,
+    12
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "id": "heat_fix",
+   "acts": [
+    {
+     "id": "loop_flame",
+     "verb": "dip",
+     "args": {
+      "obj": "wire_loop",
+      "at": "bunsen_burner.flameTip"
+     }
+    },
+    {
+     "id": "pass_slide",
+     "verb": "move",
+     "args": {
+      "obj": "smear_slide",
+      "to": "bunsen_burner.flameTip",
+      "arc": 3
+     }
+    },
+    {
+     "id": "slide_back",
+     "verb": "move",
+     "args": {
+      "obj": "smear_slide",
+      "to": "stain_dish.floor"
+     }
+    }
+   ]
+  },
+  {
+   "id": "crystal_violet",
+   "acts": [
+    {
+     "id": "add_cv",
+     "verb": "drops",
+     "args": {
+      "obj": "cv_bottle",
+      "into": "stain_dish",
+      "n": 5,
+      "substance": "crystal-violet-sol"
+     }
+    },
+    {
+     "id": "wait_cv",
+     "verb": "lapse",
+     "args": {
+      "obj": "stain_dish",
+      "secs": 60
+     }
+    }
+   ]
+  },
+  {
+   "id": "rinse_cv_step",
+   "acts": [
+    {
+     "id": "pour_cv_waste",
+     "verb": "pour",
+     "args": {
+      "obj": "stain_dish",
+      "into": "waste",
+      "mL": "all"
+     }
+    },
+    {
+     "id": "wash_cv",
+     "verb": "pour",
+     "args": {
+      "obj": "wash_bottle",
+      "into": "stain_dish",
+      "mL": 5
+     }
+    },
+    {
+     "id": "dump_wash1",
+     "verb": "pour",
+     "args": {
+      "obj": "stain_dish",
+      "into": "waste",
+      "mL": "all"
+     }
+    }
+   ]
+  },
+  {
+   "id": "gram_iodine",
+   "acts": [
+    {
+     "id": "add_iodine",
+     "verb": "drops",
+     "args": {
+      "obj": "iodine_bottle",
+      "into": "stain_dish",
+      "n": 5,
+      "substance": "lugol"
+     }
+    },
+    {
+     "id": "wait_iodine",
+     "verb": "lapse",
+     "args": {
+      "obj": "stain_dish",
+      "secs": 60
+     }
+    }
+   ]
+  },
+  {
+   "id": "rinse_iodine_step",
+   "acts": [
+    {
+     "id": "pour_iodine_waste",
+     "verb": "pour",
+     "args": {
+      "obj": "stain_dish",
+      "into": "waste",
+      "mL": "all"
+     }
+    },
+    {
+     "id": "wash_iodine",
+     "verb": "pour",
+     "args": {
+      "obj": "wash_bottle",
+      "into": "stain_dish",
+      "mL": 5
+     }
+    },
+    {
+     "id": "dump_wash2",
+     "verb": "pour",
+     "args": {
+      "obj": "stain_dish",
+      "into": "waste",
+      "mL": "all"
+     }
+    }
+   ]
+  },
+  {
+   "id": "decolorize_step",
+   "acts": [
+    {
+     "id": "add_etoh",
+     "verb": "pour",
+     "args": {
+      "obj": "etoh_bottle",
+      "into": "stain_dish",
+      "mL": 5
+     }
+    },
+    {
+     "id": "wait_etoh",
+     "verb": "lapse",
+     "args": {
+      "obj": "stain_dish",
+      "secs": 10
+     }
+    },
+    {
+     "id": "dump_etoh",
+     "verb": "pour",
+     "args": {
+      "obj": "stain_dish",
+      "into": "waste",
+      "mL": "all"
+     }
+    },
+    {
+     "id": "wash_etoh",
+     "verb": "pour",
+     "args": {
+      "obj": "wash_bottle",
+      "into": "stain_dish",
+      "mL": 5
+     }
+    },
+    {
+     "id": "dump_wash3",
+     "verb": "pour",
+     "args": {
+      "obj": "stain_dish",
+      "into": "waste",
+      "mL": "all"
+     }
+    }
+   ]
+  },
+  {
+   "id": "counterstain_step",
+   "acts": [
+    {
+     "id": "add_safranin",
+     "verb": "drops",
+     "args": {
+      "obj": "safranin_bottle",
+      "into": "stain_dish",
+      "n": 5,
+      "substance": "safranin-sol"
+     }
+    },
+    {
+     "id": "wait_safranin",
+     "verb": "lapse",
+     "args": {
+      "obj": "stain_dish",
+      "secs": 60
+     }
+    }
+   ]
+  },
+  {
+   "id": "final_rinse_and_mount",
+   "acts": [
+    {
+     "id": "pour_saf_waste",
+     "verb": "pour",
+     "args": {
+      "obj": "stain_dish",
+      "into": "waste",
+      "mL": "all"
+     }
+    },
+    {
+     "id": "wash_saf",
+     "verb": "pour",
+     "args": {
+      "obj": "wash_bottle",
+      "into": "stain_dish",
+      "mL": 5
+     }
+    },
+    {
+     "id": "dump_wash4",
+     "verb": "pour",
+     "args": {
+      "obj": "stain_dish",
+      "into": "waste",
+      "mL": "all"
+     }
+    },
+    {
+     "id": "blot_dry",
+     "verb": "move",
+     "args": {
+      "obj": "smear_slide",
+      "to": "blot_paper.top"
+     }
+    },
+    {
+     "id": "mount_scope",
+     "verb": "move",
+     "args": {
+      "obj": "smear_slide",
+      "to": "scope.stage"
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "prep",
+   "steps": [
+    "heat_fix"
+   ]
+  },
+  {
+   "key": "primary_and_mordant",
+   "steps": [
+    "crystal_violet",
+    "rinse_cv_step",
+    "gram_iodine",
+    "rinse_iodine_step"
+   ]
+  },
+  {
+   "key": "decolorizing",
+   "steps": [
+    "decolorize_step"
+   ]
+  },
+  {
+   "key": "counterstaining",
+   "steps": [
+    "counterstain_step",
+    "final_rinse_and_mount"
+   ]
+  }
+ ]
+}

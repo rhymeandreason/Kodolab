@@ -1,0 +1,134 @@
+{
+ "request": "Rafael: Which molecules can get through a membrane?\n\n**Hypothesis:** If I put a bag of glucose and starch in iodine water, then glucose will leave the bag and iodine will go in, but the starch will stay, because starch molecules are too big for the pores.\n\n**Materials**\n\n* 15 cm dialysis tubing\n* String\n* Solution of 15% glucose and 1% starch\n* Lugol's iodine\n* 250 mL beaker\n* Glucose test strips\n* Balance\n\n**Procedure**\n\n1. Soak the tubing, tie one end with string, add 15 mL of the glucose-starch solution and tie the other end.\n2. Rinse the bag and weigh it.\n3. Fill the beaker with 200 mL of water and add 20 drops of Lugol's iodine.\n4. Put the bag in the beaker for 30 minutes.\n5. Write down the colour of the bag and the beaker water.\n6. Dip a glucose strip in the beaker water.\n7. Weigh the bag again.\n\n**Variables**\n\n* Independent: size of molecule\n* Dependent: colour inside and outside the bag, glucose strip, bag mass\n* Constants: time, volumes\n* Control: a glucose strip dipped in plain water\n\n**Why I think this will happen:** The tubing is like a cell membrane with tiny holes. Iodine and glucose are small, starch is a huge polymer. Iodine turns starch blue-black, so the bag should turn dark. Water should go into the bag too because there's more solute inside.",
+ "from": null,
+ "model": "gemini-3.8-flash",
+ "ms": 21485,
+ "usage": {
+  "input": 338,
+  "output": 3029,
+  "cached": 24901,
+  "written": 24901,
+  "usd": 0.044606074999999995
+ },
+ "retried": false,
+ "first": null,
+ "problems": [
+  {
+   "level": "warn",
+   "where": "steps[3] (incubate).acts[0] (bagInBeaker)",
+   "msg": "'dialysis_bag' (bag) is 14.9 cm long; 'beaker' (beaker) is 6.9 cm across and 9.8 cm tall, so it stands out of the top: pick a larger container, or cut it shorter"
+  },
+  {
+   "level": "warn",
+   "where": "spec.steps",
+   "msg": "the lab waits, but no reaction rule runs anywhere on this bench: nothing changes while it waits. Check each rule's needs against the containers' contents"
+  },
+  {
+   "level": "warn",
+   "where": "rules (membrane_diffusion)",
+   "msg": "never runs: no container holds glucose-starch-mix and dilute-iodine at once"
+  }
+ ],
+ "invented": {
+  "substances": [
+   "glucose-starch-mix",
+   "dilute-iodine"
+  ],
+  "recipes": [],
+  "rules": [
+   "membrane_diffusion"
+  ],
+  "substitutes": [
+   {
+    "asked": "15 cm dialysis tubing tied with string",
+    "used": "zip-top bag",
+    "why": "Closest bench container representing a sealed semi-permeable membrane"
+   },
+   {
+    "asked": "glucose test strips",
+    "used": "Benedict's reagent test in a test tube",
+    "why": "Standard bench indicator for reducing sugars"
+   }
+  ]
+ },
+ "score": {
+  "validates": true,
+  "errors": 0,
+  "retried": false,
+  "warnings": {
+   "<id> is N cm long": 1,
+   "the lab waits, but no reaction rule runs anywhere on this bench": 1,
+   "never runs": 1
+  },
+  "runs": {
+   "replay": true,
+   "page": {
+    "ok": true,
+    "errors": [],
+    "step": 5
+   }
+  },
+  "rules": {
+   "fired": [],
+   "library": [],
+   "declared": [],
+   "idle": [
+    "membrane_diffusion"
+   ]
+  },
+  "inert": [
+   {
+    "substance": "lugol",
+    "declared": false,
+    "in": [
+     "iodine_bottle",
+     "beaker"
+    ]
+   },
+   {
+    "substance": "glucose-starch-mix",
+    "declared": true,
+    "in": [
+     "mix_flask",
+     "dialysis_bag"
+    ]
+   }
+  ],
+  "water": [],
+  "invented": {
+   "substances": [
+    "glucose-starch-mix",
+    "dilute-iodine"
+   ],
+   "recipes": [],
+   "rules": [
+    "membrane_diffusion"
+   ],
+   "substitutes": [
+    {
+     "asked": "15 cm dialysis tubing tied with string",
+     "used": "zip-top bag",
+     "why": "Closest bench container representing a sealed semi-permeable membrane"
+    },
+    {
+     "asked": "glucose test strips",
+     "used": "Benedict's reagent test in a test tube",
+     "why": "Standard bench indicator for reducing sugars"
+    }
+   ]
+  },
+  "verbs": {
+   "play": 2,
+   "pour": 1,
+   "move": 3,
+   "read": 2,
+   "record": 2,
+   "drops": 1,
+   "lapse": 1
+  },
+  "acts": 12,
+  "usd": 0.0446,
+  "ms": 21485,
+  "model": "gemini-3.8-flash"
+ }
+}

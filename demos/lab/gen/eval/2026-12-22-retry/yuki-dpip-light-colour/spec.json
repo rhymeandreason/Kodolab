@@ -1,0 +1,197 @@
+{
+ "theme": "teal",
+ "substitutes": [
+  {
+   "asked": "cuvette",
+   "used": "culturetube",
+   "why": "The cuvette prop cannot hold contents or participate in reaction rules; culture tubes hold liquids and fit reactions cleanly."
+  },
+  {
+   "asked": "spectrophotometer reading at 605 nm",
+   "used": "visual observation of DPIP reduction under light",
+   "why": "The spectro prop lacks a readable display/sensor capability in the simulator."
+  },
+  {
+   "asked": "green and red optical filters",
+   "used": "unfiltered light, dark, and boiled controls",
+   "why": "Optical color filters are not supported props or rule modifiers in the reaction library."
+  }
+ ],
+ "props": [
+  {
+   "id": "lamp1",
+   "prop": "lamp",
+   "at": [
+    0,
+    0,
+    -10
+   ],
+   "opts": {
+    "on": false
+   }
+  },
+  {
+   "id": "rack1",
+   "prop": "rack",
+   "at": [
+    0,
+    0,
+    8
+   ]
+  },
+  {
+   "id": "tube_light",
+   "prop": "tube",
+   "at": [
+    -6,
+    0,
+    8
+   ],
+   "contents": {
+    "dpip": 4,
+    "chloroplasts": 1
+   }
+  },
+  {
+   "id": "tube_dark",
+   "prop": "tube",
+   "at": [
+    0,
+    0,
+    8
+   ],
+   "contents": {
+    "dpip": 4,
+    "chloroplasts": 1
+   }
+  },
+  {
+   "id": "tube_boiled",
+   "prop": "tube",
+   "at": [
+    6,
+    0,
+    8
+   ],
+   "contents": {
+    "dpip": 4,
+    "chloroplasts-boiled": 1
+   }
+  },
+  {
+   "id": "marker1",
+   "prop": "marker",
+   "at": [
+    18,
+    0,
+    6
+   ]
+  },
+  {
+   "id": "timer1",
+   "prop": "timer",
+   "at": [
+    -18,
+    0,
+    6
+   ]
+  },
+  {
+   "id": "foil1",
+   "prop": "parafilm",
+   "at": [
+    -15,
+    0,
+    15
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "id": "label_tubes",
+   "acts": [
+    {
+     "id": "lbl_light",
+     "verb": "label",
+     "args": {
+      "obj": "marker1",
+      "on": "tube_light",
+      "text": "LGT"
+     }
+    },
+    {
+     "id": "lbl_dark",
+     "verb": "label",
+     "args": {
+      "obj": "marker1",
+      "on": "tube_dark",
+      "text": "DRK"
+     }
+    },
+    {
+     "id": "lbl_boiled",
+     "verb": "label",
+     "args": {
+      "obj": "marker1",
+      "on": "tube_boiled",
+      "text": "BLD"
+     }
+    }
+   ]
+  },
+  {
+   "id": "wrap_dark",
+   "acts": [
+    {
+     "id": "cover_dark",
+     "verb": "fit",
+     "args": {
+      "obj": "foil1",
+      "into": "tube_dark"
+     }
+    }
+   ]
+  },
+  {
+   "id": "turn_on_lamp",
+   "acts": [
+    {
+     "id": "switch_lamp",
+     "verb": "run",
+     "args": {
+      "obj": "lamp1",
+      "on": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "illuminate",
+   "acts": [
+    {
+     "id": "wait_reaction",
+     "verb": "lapse",
+     "args": {
+      "secs": 1200
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "setup",
+   "steps": [
+    "label_tubes",
+    "wrap_dark"
+   ]
+  },
+  {
+   "key": "experiment",
+   "steps": [
+    "turn_on_lamp",
+    "illuminate"
+   ]
+  }
+ ]
+}

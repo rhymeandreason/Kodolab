@@ -1,0 +1,151 @@
+{
+ "theme": "teal",
+ "substances": [
+  {
+   "id": "pond-water",
+   "name": "pond water",
+   "phase": "liquid",
+   "color": "#8a9a6b",
+   "density": 1,
+   "tint": 0.4
+  }
+ ],
+ "substitutes": [
+  {
+   "asked": "depression slide",
+   "used": "Petri dish",
+   "why": "Depression slide cannot receive liquid directly; a shallow Petri dish allows sampling pond water on the bench."
+  }
+ ],
+ "props": [
+  {
+   "id": "pondjar",
+   "prop": "jar",
+   "at": [
+    -20,
+    0,
+    0
+   ],
+   "contents": {
+    "pond-water": 120
+   }
+  },
+  {
+   "id": "pipette_tool",
+   "prop": "pipette",
+   "at": [
+    -10,
+    0,
+    10
+   ]
+  },
+  {
+   "id": "sample_dish",
+   "prop": "dish60",
+   "at": [
+    -5,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "microscope",
+   "prop": "microscope",
+   "at": [
+    18,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "paramecium_slide",
+   "prop": "slide",
+   "at": [
+    5,
+    0,
+    -10
+   ]
+  },
+  {
+   "id": "amoeba_slide",
+   "prop": "slide",
+   "at": [
+    12,
+    0,
+    -10
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "id": "transfer_sample",
+   "acts": [
+    {
+     "id": "draw_and_drop",
+     "verb": "drops",
+     "args": {
+      "obj": "pipette_tool",
+      "from": "pondjar",
+      "into": "sample_dish",
+      "n": 4
+     }
+    }
+   ]
+  },
+  {
+   "id": "observe_dish",
+   "acts": [
+    {
+     "id": "view_dish",
+     "verb": "dip",
+     "args": {
+      "obj": "pipette_tool",
+      "at": "sample_dish.top"
+     }
+    }
+   ]
+  },
+  {
+   "id": "examine_slide1",
+   "acts": [
+    {
+     "id": "move_para",
+     "verb": "move",
+     "args": {
+      "obj": "paramecium_slide",
+      "to": "microscope.stage"
+     }
+    }
+   ]
+  },
+  {
+   "id": "examine_slide2",
+   "acts": [
+    {
+     "id": "move_amoeba",
+     "verb": "move",
+     "args": {
+      "obj": "amoeba_slide",
+      "to": "microscope.stage"
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "preparation",
+   "steps": [
+    "transfer_sample",
+    "observe_dish"
+   ]
+  },
+  {
+   "key": "observation",
+   "steps": [
+    "examine_slide1",
+    "examine_slide2"
+   ]
+  }
+ ]
+}

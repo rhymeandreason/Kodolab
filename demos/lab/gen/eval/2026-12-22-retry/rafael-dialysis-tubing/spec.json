@@ -1,0 +1,293 @@
+{
+ "theme": "indigo",
+ "substances": [
+  {
+   "id": "glucose-starch-mix",
+   "name": "15% glucose 1% starch mix",
+   "phase": "liquid",
+   "color": "#f8f9fa",
+   "density": 1.06,
+   "has": [
+    "reducing-sugar",
+    "starch"
+   ],
+   "blend": "aqueous",
+   "tint": 0.2
+  },
+  {
+   "id": "dilute-iodine",
+   "name": "iodine water",
+   "phase": "liquid",
+   "color": "#c68a4c",
+   "density": 1,
+   "has": [
+    "iodine"
+   ],
+   "blend": "aqueous",
+   "tint": 0.4
+  }
+ ],
+ "rules": [
+  {
+   "id": "membrane-diffusion",
+   "when": [
+    "glucose-starch-mix",
+    "dilute-iodine"
+   ],
+   "secs": 1800,
+   "makes": "starch-iodine",
+   "shows": [
+    "colour"
+   ]
+  }
+ ],
+ "substitutes": [
+  {
+   "asked": "15 cm dialysis tubing tied with string",
+   "used": "zip-top bag",
+   "why": "Closest bench container representing a sealed semi-permeable membrane"
+  },
+  {
+   "asked": "glucose test strips",
+   "used": "Benedict's reagent test in a test tube",
+   "why": "Standard bench indicator for reducing sugars"
+  }
+ ],
+ "props": [
+  {
+   "id": "beaker",
+   "prop": "beaker",
+   "at": [
+    -12,
+    0,
+    0
+   ],
+   "contents": {
+    "water": 200
+   }
+  },
+  {
+   "id": "iodine_bottle",
+   "prop": "lugol",
+   "at": [
+    -28,
+    0,
+    5
+   ],
+   "contents": {
+    "lugol": 60
+   }
+  },
+  {
+   "id": "mix_flask",
+   "prop": "erlenmeyer125",
+   "at": [
+    12,
+    0,
+    5
+   ],
+   "contents": {
+    "glucose-starch-mix": 50
+   }
+  },
+  {
+   "id": "dialysis_bag",
+   "prop": "bag",
+   "at": [
+    0,
+    0,
+    10
+   ]
+  },
+  {
+   "id": "balance",
+   "prop": "balance",
+   "at": [
+    25,
+    0,
+    -5
+   ]
+  },
+  {
+   "id": "timer",
+   "prop": "timer",
+   "at": [
+    -12,
+    0,
+    -18
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "id": "fill_bag",
+   "acts": [
+    {
+     "id": "openBag",
+     "verb": "play",
+     "args": {
+      "obj": "dialysis_bag",
+      "clip": "unseal"
+     }
+    },
+    {
+     "id": "pourMix",
+     "verb": "pour",
+     "args": {
+      "obj": "mix_flask",
+      "into": "dialysis_bag",
+      "mL": 15
+     }
+    },
+    {
+     "id": "sealBag",
+     "verb": "play",
+     "args": {
+      "obj": "dialysis_bag",
+      "clip": "seal"
+     }
+    }
+   ]
+  },
+  {
+   "id": "weigh_initial",
+   "acts": [
+    {
+     "id": "bagToScale",
+     "verb": "move",
+     "args": {
+      "obj": "dialysis_bag",
+      "to": "balance.pan"
+     }
+    },
+    {
+     "id": "readInit",
+     "verb": "read",
+     "args": {
+      "obj": "balance"
+     }
+    },
+    {
+     "id": "recordInit",
+     "verb": "record",
+     "args": {
+      "obj": "dialysis_bag",
+      "column": "mass_initial"
+     }
+    }
+   ]
+  },
+  {
+   "id": "prep_beaker",
+   "acts": [
+    {
+     "id": "addIodine",
+     "verb": "drops",
+     "args": {
+      "obj": "iodine_bottle",
+      "into": "beaker",
+      "n": 20
+     }
+    }
+   ]
+  },
+  {
+   "id": "incubate",
+   "acts": [
+    {
+     "id": "bagInBeaker",
+     "verb": "move",
+     "args": {
+      "obj": "dialysis_bag",
+      "to": "beaker.floor"
+     }
+    },
+    {
+     "id": "soakLapse",
+     "verb": "lapse",
+     "args": {
+      "obj": "beaker",
+      "secs": 1800
+     }
+    }
+   ]
+  },
+  {
+   "id": "weigh_final",
+   "acts": [
+    {
+     "id": "bagToScaleFinal",
+     "verb": "move",
+     "args": {
+      "obj": "dialysis_bag",
+      "to": "balance.pan"
+     }
+    },
+    {
+     "id": "readFinal",
+     "verb": "read",
+     "args": {
+      "obj": "balance"
+     }
+    },
+    {
+     "id": "recordFinal",
+     "verb": "record",
+     "args": {
+      "obj": "dialysis_bag",
+      "column": "mass_final"
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "setup",
+   "steps": [
+    "fill_bag",
+    "weigh_initial",
+    "prep_beaker"
+   ]
+  },
+  {
+   "key": "dialysis",
+   "steps": [
+    "incubate"
+   ]
+  },
+  {
+   "key": "analysis",
+   "steps": [
+    "weigh_final"
+   ]
+  }
+ ],
+ "table": {
+  "rows": [
+   "dialysis_bag"
+  ],
+  "columns": [
+   {
+    "id": "mass_initial",
+    "label": "@table.mass_initial",
+    "unit": "g"
+   },
+   {
+    "id": "mass_final",
+    "label": "@table.mass_final",
+    "unit": "g"
+   },
+   {
+    "id": "mass_change",
+    "label": "@table.mass_change",
+    "unit": "%",
+    "from": [
+     "mass_initial",
+     "mass_final"
+    ],
+    "calc": "percent"
+   }
+  ]
+ }
+}

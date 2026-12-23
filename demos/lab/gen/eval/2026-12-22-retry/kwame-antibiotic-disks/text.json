@@ -1,0 +1,207 @@
+{
+ "title": "Antibiotic Sensitivity (Kirby-Bauer Disk Diffusion)",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "Which antibiotic best inhibits <em>E. coli</em>?",
+  "body": "Inoculate agar plates to create a confluent bacterial lawn and place antibiotic disks to evaluate zone inhibition. Observe how spectrum of activity and Gram-negative cell envelope structure affect antibiotic effectiveness."
+ },
+ "phases": {
+  "inoculation": {
+   "title": "Inoculation & Spreading",
+   "desc": "Plate E. coli culture to create a uniform lawn"
+  },
+  "disks": {
+   "title": "Disk Placement",
+   "desc": "Apply antibiotic and control disks onto the agar"
+  },
+  "incubation": {
+   "title": "Incubation",
+   "desc": "Incubate inverted plates at 37°C for 24 hours"
+  }
+ },
+ "steps": {
+  "inoculate1": {
+   "title": "Pipette E. coli onto Plate 1",
+   "short": "Pipette",
+   "action": "transfer 100 µL of culture onto plate 1",
+   "hint": "Click the <b>micropipette</b> to aspirate culture and dispense onto plate 1.",
+   "detail": "Attach a sterile tip and transfer 100 µL of bacterial suspension onto the surface of plate 1.",
+   "captions": {
+    "pip_draw1": "Transfer 100 µL of bacterial suspension onto plate 1."
+   }
+  },
+  "spread1": {
+   "title": "Spread Plate 1",
+   "short": "Spread",
+   "action": "spread the culture uniformly across plate 1",
+   "hint": "Click the <b>cell spreader</b> to spread the inoculum across plate 1.",
+   "detail": "Glide the sterile spreader across the agar surface in multiple directions to establish a confluent lawn.",
+   "captions": {
+    "spread_act1": "Evenly spread the inoculum across the entire agar surface."
+   }
+  },
+  "inoculate2": {
+   "title": "Pipette E. coli onto Plate 2",
+   "short": "Pipette",
+   "action": "transfer 100 µL of culture onto plate 2",
+   "hint": "Click the <b>micropipette</b> to dispense 100 µL onto plate 2.",
+   "detail": "Use a fresh tip to transfer 100 µL of bacterial broth onto replicate plate 2.",
+   "captions": {
+    "pip_draw2": "Transfer 100 µL of culture onto replicate plate 2."
+   }
+  },
+  "spread2": {
+   "title": "Spread Plate 2",
+   "short": "Spread",
+   "action": "spread the culture across plate 2",
+   "hint": "Click the <b>cell spreader</b> to spread replicate plate 2.",
+   "detail": "Spread the second plate evenly across all axes to ensure uniform growth.",
+   "captions": {
+    "spread_act2": "Spread plate 2 evenly to create a uniform lawn."
+   }
+  },
+  "place_ctrl": {
+   "title": "Place Water Control Disk",
+   "short": "Control",
+   "action": "pick up the control disk",
+   "hint": "Click the <b>forceps</b> to place the sterile water control disk on plate 1.",
+   "detail": "Using sterile forceps, transfer the blank water disk onto quadrant 1 of the plate.",
+   "captions": {
+    "move_f_ctrl": "Grip the sterile water disk with forceps.",
+    "carry_ctrl": "Carefully place the control disk onto the seeded agar."
+   }
+  },
+  "place_pen": {
+   "title": "Place Penicillin Disk",
+   "short": "Penicillin",
+   "action": "pick up the penicillin disk",
+   "hint": "Click the <b>forceps</b> to place the penicillin disk.",
+   "detail": "Transfer the penicillin disk to quadrant 2, seating it gently on the agar.",
+   "captions": {
+    "move_f_pen": "Grip the penicillin disk with forceps.",
+    "carry_pen": "Place the penicillin disk onto quadrant 2."
+   }
+  },
+  "place_amp": {
+   "title": "Place Ampicillin Disk",
+   "short": "Ampicillin",
+   "action": "pick up the ampicillin disk",
+   "hint": "Click the <b>forceps</b> to place the ampicillin disk.",
+   "detail": "Transfer the ampicillin disk to quadrant 3.",
+   "captions": {
+    "move_f_amp": "Grip the ampicillin disk with forceps.",
+    "carry_amp": "Place the ampicillin disk onto quadrant 3."
+   }
+  },
+  "place_tet": {
+   "title": "Place Tetracycline Disk",
+   "short": "Tetracycline",
+   "action": "pick up the tetracycline disk",
+   "hint": "Click the <b>forceps</b> to place the tetracycline disk.",
+   "detail": "Transfer the tetracycline disk to quadrant 4, spacing it evenly from the others.",
+   "captions": {
+    "move_f_tet": "Grip the tetracycline disk with forceps.",
+    "carry_tet": "Place the tetracycline disk onto quadrant 4."
+   }
+  },
+  "load_plates": {
+   "title": "Place Plates in Incubator",
+   "short": "Transfer",
+   "action": "load plates into incubator",
+   "hint": "Click <b>plate 1</b> to transfer both plates into the 37°C incubator.",
+   "detail": "Transfer the prepared plates into the incubator chamber.",
+   "captions": {
+    "inc_plate1": "Place plate 1 into the incubator chamber.",
+    "inc_plate2": "Place plate 2 beside plate 1 in the incubator."
+   }
+  },
+  "incubate_plates": {
+   "title": "Incubate for 24 Hours",
+   "short": "Incubate",
+   "action": "run the incubator for 24 hours",
+   "hint": "Click the <b>incubator</b> to incubate at 37°C for 24 hours.",
+   "detail": "Run the incubator at 37°C for 24 hours to permit bacterial growth and antibiotic diffusion.",
+   "captions": {
+    "wait_inc": "Incubate at 37°C for 24 hours."
+   }
+  }
+ },
+ "objects": {
+  "broth": {
+   "name": "E. coli broth culture",
+   "short": "E. coli",
+   "desc": "Liquid suspension of Escherichia coli cells."
+  },
+  "p200": {
+   "name": "Micropipette (P200)",
+   "short": "P200",
+   "desc": "Adjustable pipette set to transfer 100 µL."
+  },
+  "tips": {
+   "name": "Pipette tip box",
+   "short": "Tips",
+   "desc": "Sterile micropipette tips."
+  },
+  "plate1": {
+   "name": "Agar plate 1",
+   "short": "Plate 1",
+   "desc": "Nutrient agar plate for disk diffusion assay."
+  },
+  "plate2": {
+   "name": "Agar plate 2",
+   "short": "Plate 2",
+   "desc": "Replicate nutrient agar plate."
+  },
+  "spreader": {
+   "name": "Cell spreader",
+   "short": "Spreader",
+   "desc": "Sterile tool for spreading cells across the agar surface."
+  },
+  "forceps": {
+   "name": "Forceps",
+   "short": "Forceps",
+   "desc": "Stainless forceps for aseptic disk handling."
+  },
+  "disk_ctrl": {
+   "name": "Sterile water disk",
+   "short": "Control",
+   "desc": "Negative control disk soaked in sterile water."
+  },
+  "disk_pen": {
+   "name": "Penicillin disk",
+   "short": "Penicillin",
+   "desc": "Filter paper disk impregnated with penicillin."
+  },
+  "disk_amp": {
+   "name": "Ampicillin disk",
+   "short": "Ampicillin",
+   "desc": "Filter paper disk impregnated with ampicillin."
+  },
+  "disk_tet": {
+   "name": "Tetracycline disk",
+   "short": "Tetracycline",
+   "desc": "Filter paper disk impregnated with broad-spectrum tetracycline."
+  },
+  "incubator": {
+   "name": "Incubator (37°C)",
+   "short": "Incubator",
+   "desc": "Temperature-controlled chamber maintaining 37°C."
+  }
+ },
+ "why": [
+  {
+   "lab": "Evenly spreading 100 µL of bacterial suspension creates a uniform confluent lawn so that zones of inhibition can be clearly distinguished."
+  },
+  {
+   "lab": "Antibiotics diffuse radially outward through the porous agar, setting up a concentration gradient highest near the disk margin."
+  },
+  {
+   "lab": "At 37°C, E. coli rapidly proliferates; cells cannot divide where antibiotic concentration exceeds their minimum inhibitory concentration (MIC)."
+  }
+ ],
+ "complete": {
+  "hint": "<b>Done.</b> Examine the zones of inhibition around each antibiotic disk.",
+  "caption": "Incubation complete. Clear zones around tetracycline and ampicillin indicate susceptibility.",
+  "toast": "Plates incubated successfully"
+ }
+}

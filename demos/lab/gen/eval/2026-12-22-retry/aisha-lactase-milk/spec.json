@@ -1,0 +1,337 @@
+{
+ "theme": "indigo",
+ "substances": [
+  {
+   "id": "lactase-liquid",
+   "name": "lactase enzyme",
+   "phase": "liquid",
+   "color": "#e8e5d8",
+   "density": 1.08,
+   "tint": 0.2,
+   "enzyme": {
+    "kind": "lactase",
+    "strength": 1,
+    "Topt": 37,
+    "Tm": 50,
+    "pHopt": 6.8
+   }
+  },
+  {
+   "id": "milk-digested",
+   "name": "digested milk",
+   "phase": "liquid",
+   "color": "#fffef0",
+   "density": 1.03,
+   "tint": 0.9,
+   "has": [
+    "protein",
+    "lipid",
+    "reducing-sugar"
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "id": "lactase-action",
+   "when": [
+    "milk",
+    "lactase-liquid"
+   ],
+   "secs": 600,
+   "makes": "milk-digested",
+   "keeps": [
+    "lactase-liquid"
+   ],
+   "shows": [
+    "dissolving"
+   ]
+  }
+ ],
+ "substitutes": [
+  {
+   "asked": "2 clear cups",
+   "used": "large test tubes (tube25)",
+   "why": "Test tubes accept labels with permanent marker and fit bench tube racks."
+  },
+  {
+   "asked": "glucose test strips",
+   "used": "pH indicator strips for dipping",
+   "why": "Substitute paper strip dipped into test solutions over time."
+  }
+ ],
+ "props": [
+  {
+   "id": "rack",
+   "prop": "rack",
+   "at": [
+    -4,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "tube_exp",
+   "prop": "tube25",
+   "at": [
+    -8,
+    0,
+    0
+   ],
+   "seat": "rack.hole0"
+  },
+  {
+   "id": "tube_ctrl",
+   "prop": "tube25",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "seat": "rack.hole1"
+  },
+  {
+   "id": "marker",
+   "prop": "marker",
+   "at": [
+    14,
+    0,
+    8
+   ]
+  },
+  {
+   "id": "milk_flask",
+   "prop": "erlenmeyer",
+   "at": [
+    -24,
+    0,
+    -4
+   ],
+   "contents": {
+    "milk": 220
+   }
+  },
+  {
+   "id": "lactase_dropper",
+   "prop": "dropperbottle",
+   "at": [
+    10,
+    0,
+    -6
+   ],
+   "contents": {
+    "lactase-drops": 25
+   }
+  },
+  {
+   "id": "stir_rod",
+   "prop": "rod",
+   "at": [
+    18,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "strip_box",
+   "prop": "phstrips",
+   "at": [
+    22,
+    0,
+    6
+   ]
+  },
+  {
+   "id": "strip1",
+   "prop": "phstrip",
+   "at": [
+    -12,
+    0,
+    10
+   ]
+  },
+  {
+   "id": "strip2",
+   "prop": "phstrip",
+   "at": [
+    -6,
+    0,
+    10
+   ]
+  },
+  {
+   "id": "strip3",
+   "prop": "phstrip",
+   "at": [
+    0,
+    0,
+    10
+   ]
+  },
+  {
+   "id": "strip4",
+   "prop": "phstrip",
+   "at": [
+    6,
+    0,
+    10
+   ]
+  },
+  {
+   "id": "timer",
+   "prop": "timer",
+   "at": [
+    26,
+    0,
+    -8
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "id": "label_tubes",
+   "acts": [
+    {
+     "id": "labelExp",
+     "verb": "label",
+     "args": {
+      "obj": "marker",
+      "on": "tube_exp",
+      "text": "Lactase"
+     }
+    },
+    {
+     "id": "labelCtrl",
+     "verb": "label",
+     "args": {
+      "obj": "marker",
+      "on": "tube_ctrl",
+      "text": "Control"
+     }
+    }
+   ]
+  },
+  {
+   "id": "pour_milk",
+   "acts": [
+    {
+     "id": "pourExp",
+     "verb": "pour",
+     "args": {
+      "obj": "milk_flask",
+      "into": "tube_exp",
+      "mL": 35
+     }
+    },
+    {
+     "id": "pourCtrl",
+     "verb": "pour",
+     "args": {
+      "obj": "milk_flask",
+      "into": "tube_ctrl",
+      "mL": 35
+     }
+    }
+   ]
+  },
+  {
+   "id": "initial_dip",
+   "acts": [
+    {
+     "id": "dipExp0",
+     "verb": "dip",
+     "args": {
+      "obj": "strip1",
+      "at": "tube_exp.floor"
+     }
+    },
+    {
+     "id": "dipCtrl0",
+     "verb": "dip",
+     "args": {
+      "obj": "strip2",
+      "at": "tube_ctrl.floor"
+     }
+    }
+   ]
+  },
+  {
+   "id": "add_lactase",
+   "acts": [
+    {
+     "id": "dropEnzyme",
+     "verb": "drops",
+     "args": {
+      "obj": "lactase_dropper",
+      "into": "tube_exp",
+      "n": 5
+     }
+    },
+    {
+     "id": "stirExp",
+     "verb": "stir",
+     "args": {
+      "obj": "stir_rod",
+      "at": "tube_exp.floor",
+      "turns": 4
+     }
+    }
+   ]
+  },
+  {
+   "id": "incubate",
+   "acts": [
+    {
+     "id": "waitIncubation",
+     "verb": "lapse",
+     "args": {
+      "secs": 1800
+     }
+    }
+   ]
+  },
+  {
+   "id": "final_dip",
+   "acts": [
+    {
+     "id": "dipExp30",
+     "verb": "dip",
+     "args": {
+      "obj": "strip3",
+      "at": "tube_exp.floor"
+     }
+    },
+    {
+     "id": "dipCtrl30",
+     "verb": "dip",
+     "args": {
+      "obj": "strip4",
+      "at": "tube_ctrl.floor"
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "setup",
+   "steps": [
+    "label_tubes",
+    "pour_milk",
+    "initial_dip"
+   ]
+  },
+  {
+   "key": "digestion",
+   "steps": [
+    "add_lactase",
+    "incubate"
+   ]
+  },
+  {
+   "key": "testing",
+   "steps": [
+    "final_dip"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,134 @@
+{
+ "title": "Elephant Toothpaste: Peroxide Concentration and Foam Height",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "Does higher peroxide produce <em>more foam</em>?",
+  "body": "Decompose 6% hydrogen peroxide using yeast catalase mixed with surfactant. Observe the rapid production of trapped oxygen gas and verify if the catalytic breakdown is exothermic."
+ },
+ "phases": {
+  "prep": {
+   "title": "Reagent Preparation",
+   "desc": "Charge the reaction vessel with peroxide and detergent."
+  },
+  "reaction": {
+   "title": "Catalytic Decomposition",
+   "desc": "Add activated yeast catalyst and observe the rapid eruption."
+  },
+  "analysis": {
+   "title": "Measurement",
+   "desc": "Quantify foam column height and test for exothermic temperature change."
+  }
+ },
+ "steps": {
+  "pour_peroxide": {
+   "title": "Add 6% Peroxide",
+   "short": "Peroxide",
+   "action": "pour 6% hydrogen peroxide into the tube",
+   "hint": "Click the <b>peroxide_flask</b> to pour.",
+   "detail": "Carefully add 40 mL of 6% hydrogen peroxide to the reaction tube.",
+   "captions": {
+    "act_pour_peroxide": "Pour 40 mL of 6% hydrogen peroxide into the tube"
+   }
+  },
+  "add_soap": {
+   "title": "Add Dish Soap",
+   "short": "Soap",
+   "action": "add dish soap to create foam",
+   "hint": "Click the <b>soap_beaker</b> to add detergent.",
+   "detail": "Add 10 mL of liquid dish soap to serve as a surfactant that traps oxygen gas.",
+   "captions": {
+    "act_pour_soap": "Add 10 mL of dish soap to provide surfactant for bubble formation"
+   }
+  },
+  "add_yeast": {
+   "title": "Inoculate with Catalyst",
+   "short": "Yeast",
+   "action": "pour yeast slurry into the vessel",
+   "hint": "Click the <b>yeast_cup</b> to introduce the catalase enzyme.",
+   "detail": "Pour 25 mL of activated warm yeast slurry to trigger catalytic decomposition.",
+   "captions": {
+    "act_pour_yeast": "Pour 25 mL of yeast slurry into the vessel to initiate reaction"
+   }
+  },
+  "foam_reaction": {
+   "title": "Decomposition Wait",
+   "short": "React",
+   "action": "watch the foam column rise",
+   "hint": "Click the <b>reaction_tube</b> to observe foam generation.",
+   "detail": "Catalase rapidly converts hydrogen peroxide into water and oxygen gas.",
+   "captions": {
+    "act_lapse": "Oxygen gas bubbles through detergent, rapidly inflating a tall column of foam"
+   }
+  },
+  "measure_foam": {
+   "title": "Measure Foam Height",
+   "short": "Measure",
+   "action": "align ruler to gauge foam height",
+   "hint": "Click the <b>ruler</b> to measure the foam column.",
+   "detail": "Position the ruler alongside the foam layer to determine total foam height.",
+   "captions": {
+    "act_align_ruler": "Align the metric ruler against the foam column",
+    "act_read_ruler": "Record the peak height reached by the foam"
+   }
+  },
+  "check_temperature": {
+   "title": "Measure Thermal Output",
+   "short": "Temperature",
+   "action": "insert thermometer into the reaction mixture",
+   "hint": "Click the <b>thermometer</b> to measure reaction temperature.",
+   "detail": "Check the mixture temperature to confirm whether bond reorganization released net heat.",
+   "captions": {
+    "act_move_thermometer": "Insert the thermometer into the reaction vessel",
+    "act_read_temp": "Read the elevated temperature confirming an exothermic reaction"
+   }
+  }
+ },
+ "objects": {
+  "reaction_tube": {
+   "name": "Reaction Tube",
+   "short": "Tube",
+   "desc": "Large glass tube stationed on the spill tray."
+  },
+  "peroxide_flask": {
+   "name": "6% Peroxide Flask",
+   "short": "H2O2",
+   "desc": "Erlenmeyer flask holding concentrated 6% hydrogen peroxide."
+  },
+  "soap_beaker": {
+   "name": "Soap Beaker",
+   "short": "Soap",
+   "desc": "Beaker of liquid dish soap surfactant."
+  },
+  "yeast_cup": {
+   "name": "Yeast Slurry Cup",
+   "short": "Yeast",
+   "desc": "Cup containing rehydrated active yeast supplying catalase."
+  },
+  "ruler": {
+   "name": "Ruler",
+   "short": "Ruler",
+   "desc": "30 cm metric ruler for measuring vertical foam height."
+  },
+  "thermometer": {
+   "name": "Thermometer",
+   "short": "Temp",
+   "desc": "Spirit thermometer for monitoring temperature rise."
+  }
+ },
+ "why": [
+  {
+   "lab": "Surfactant mixes homogeneously with aqueous peroxide solution before catalysis begins."
+  },
+  {
+   "lab": "Catalase drastically lowers the activation energy of 2H2O2 -> 2H2O + O2, generating vigorous gas volume."
+  },
+  {
+   "lab": "The catalytic decomposition of hydrogen peroxide has a negative enthalpy change (delta H < 0), causing significant warming."
+  }
+ ],
+ "complete": {
+  "hint": "<b>Done.</b> The 6% peroxide generated substantial foam and elevated temperature.",
+  "caption": "Elephant toothpaste demonstration successfully analyzed for height and exothermic heat release.",
+  "toast": "Experiment complete!"
+ }
+}

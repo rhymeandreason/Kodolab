@@ -1,0 +1,364 @@
+{
+ "theme": "sky",
+ "substances": [
+  {
+   "id": "brine-eggs",
+   "name": "brine shrimp eggs",
+   "phase": "powder",
+   "color": "#8b5a2b",
+   "density": 0.8
+  }
+ ],
+ "props": [
+  {
+   "id": "marker",
+   "prop": "marker",
+   "at": [
+    -25,
+    0,
+    15
+   ]
+  },
+  {
+   "id": "balance",
+   "prop": "balance",
+   "at": [
+    -20,
+    0,
+    -5
+   ]
+  },
+  {
+   "id": "saltjar",
+   "prop": "saltjar",
+   "at": [
+    -10,
+    0,
+    -5
+   ],
+   "contents": {
+    "salt": 120
+   }
+  },
+  {
+   "id": "eggjar",
+   "prop": "jar",
+   "at": [
+    -2,
+    0,
+    -5
+   ],
+   "contents": {
+    "brine-eggs": 50
+   }
+  },
+  {
+   "id": "scoop",
+   "prop": "scoop",
+   "at": [
+    5,
+    0,
+    -5
+   ]
+  },
+  {
+   "id": "cup0",
+   "prop": "cup",
+   "at": [
+    12,
+    0,
+    -8
+   ],
+   "contents": {
+    "water": 250
+   }
+  },
+  {
+   "id": "cup1",
+   "prop": "cup",
+   "at": [
+    20,
+    0,
+    -8
+   ],
+   "contents": {
+    "water": 250
+   }
+  },
+  {
+   "id": "cup2",
+   "prop": "cup",
+   "at": [
+    28,
+    0,
+    -8
+   ],
+   "contents": {
+    "water": 250
+   }
+  },
+  {
+   "id": "cup3",
+   "prop": "cup",
+   "at": [
+    36,
+    0,
+    -8
+   ],
+   "contents": {
+    "water": 250
+   }
+  },
+  {
+   "id": "lamp",
+   "prop": "clamplamp",
+   "at": [
+    24,
+    0,
+    -22
+   ]
+  },
+  {
+   "id": "pipette",
+   "prop": "transferpipette",
+   "at": [
+    12,
+    0,
+    12
+   ]
+  },
+  {
+   "id": "dish",
+   "prop": "dish",
+   "at": [
+    22,
+    0,
+    12
+   ]
+  },
+  {
+   "id": "handlens",
+   "prop": "handlens",
+   "at": [
+    32,
+    0,
+    12
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "id": "label_cups",
+   "acts": [
+    {
+     "id": "lbl0",
+     "verb": "label",
+     "args": {
+      "obj": "marker",
+      "on": "cup0",
+      "text": "0g"
+     }
+    },
+    {
+     "id": "lbl1",
+     "verb": "label",
+     "args": {
+      "obj": "marker",
+      "on": "cup1",
+      "text": "4g"
+     }
+    },
+    {
+     "id": "lbl2",
+     "verb": "label",
+     "args": {
+      "obj": "marker",
+      "on": "cup2",
+      "text": "8g"
+     }
+    },
+    {
+     "id": "lbl3",
+     "verb": "label",
+     "args": {
+      "obj": "marker",
+      "on": "cup3",
+      "text": "15g"
+     }
+    }
+   ]
+  },
+  {
+   "id": "salt_cup1",
+   "acts": [
+    {
+     "id": "w1",
+     "verb": "weigh",
+     "args": {
+      "from": "saltjar",
+      "into": "cup1",
+      "g": 4,
+      "obj": "scoop",
+      "on": "balance"
+     }
+    }
+   ]
+  },
+  {
+   "id": "salt_cup2",
+   "acts": [
+    {
+     "id": "w2",
+     "verb": "weigh",
+     "args": {
+      "from": "saltjar",
+      "into": "cup2",
+      "g": 8,
+      "obj": "scoop",
+      "on": "balance"
+     }
+    }
+   ]
+  },
+  {
+   "id": "salt_cup3",
+   "acts": [
+    {
+     "id": "w3",
+     "verb": "weigh",
+     "args": {
+      "from": "saltjar",
+      "into": "cup3",
+      "g": 15,
+      "obj": "scoop",
+      "on": "balance"
+     }
+    }
+   ]
+  },
+  {
+   "id": "add_eggs",
+   "acts": [
+    {
+     "id": "e0",
+     "verb": "scoop",
+     "args": {
+      "obj": "scoop",
+      "from": "eggjar",
+      "into": "cup0",
+      "g": 0.5
+     }
+    },
+    {
+     "id": "e1",
+     "verb": "scoop",
+     "args": {
+      "obj": "scoop",
+      "from": "eggjar",
+      "into": "cup1",
+      "g": 0.5
+     }
+    },
+    {
+     "id": "e2",
+     "verb": "scoop",
+     "args": {
+      "obj": "scoop",
+      "from": "eggjar",
+      "into": "cup2",
+      "g": 0.5
+     }
+    },
+    {
+     "id": "e3",
+     "verb": "scoop",
+     "args": {
+      "obj": "scoop",
+      "from": "eggjar",
+      "into": "cup3",
+      "g": 0.5
+     }
+    }
+   ]
+  },
+  {
+   "id": "incubate_light",
+   "acts": [
+    {
+     "id": "light_on",
+     "verb": "run",
+     "args": {
+      "obj": "lamp",
+      "on": true
+     }
+    },
+    {
+     "id": "wait_hatch",
+     "verb": "lapse",
+     "args": {
+      "days": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "sample_observe",
+   "acts": [
+    {
+     "id": "take_sample",
+     "verb": "drops",
+     "args": {
+      "obj": "pipette",
+      "from": "cup2",
+      "into": "dish",
+      "mL": 5
+     }
+    },
+    {
+     "id": "look",
+     "verb": "move",
+     "args": {
+      "obj": "handlens",
+      "to": "dish.top"
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "prep",
+   "steps": [
+    "label_cups",
+    "salt_cup1",
+    "salt_cup2",
+    "salt_cup3"
+   ]
+  },
+  {
+   "key": "inoculate",
+   "steps": [
+    "add_eggs",
+    "incubate_light"
+   ]
+  },
+  {
+   "key": "observe",
+   "steps": [
+    "sample_observe"
+   ]
+  }
+ ],
+ "substitutes": [
+  {
+   "asked": "magnifying glass",
+   "used": "hand lens",
+   "why": "standard bench hand lens prop"
+  },
+  {
+   "asked": "1/8 teaspoon of eggs",
+   "used": "0.5 g scoop of eggs",
+   "why": "lab scale scoop dispensing"
+  }
+ ]
+}

@@ -1,0 +1,156 @@
+{
+ "title": "Polymerase Chain Reaction (PCR)",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "How many DNA copies can <em>amplification</em> yield?",
+  "body": "Assemble a precise 25 µL PCR cocktail containing Taq polymerase master mix, primers, and template DNA. Experience how thermal cycles exponentially double target DNA sequences into billions of copies."
+ },
+ "phases": {
+  "setup": {
+   "title": "Reaction Assembly",
+   "desc": "Combine master mix, primers, template, and water"
+  },
+  "amplify": {
+   "title": "Mixing & Amplification",
+   "desc": "Mix reagents and simulate 30 thermal cycles"
+  }
+ },
+ "steps": {
+  "add_water": {
+   "title": "Add Nuclease-Free Water",
+   "short": "water",
+   "action": "pipette sterile water into the PCR tube",
+   "hint": "Click the <b>P10 micropipette</b> to transfer 8.5 µL of sterile water.",
+   "detail": "Use the P10 micropipette with a fresh tip to add 8.5 µL nuclease-free water into the reaction tube to bring the final volume to 25 µL.",
+   "captions": {
+    "pip_water": "Pipette 8.5 µL of sterile water into the reaction tube"
+   }
+  },
+  "add_master_mix": {
+   "title": "Add 2X Master Mix",
+   "short": "master mix",
+   "action": "pipette master mix into the PCR tube",
+   "hint": "Click the <b>P20 micropipette</b> to add 12.5 µL of master mix.",
+   "detail": "Pipette 12.5 µL of 2X master mix containing Taq DNA polymerase, dNTPs, and reaction buffer.",
+   "captions": {
+    "pip_mm": "Add 12.5 µL 2X Taq Master Mix to the reaction tube"
+   }
+  },
+  "add_primer_f": {
+   "title": "Add Forward Primer",
+   "short": "forward primer",
+   "action": "pipette forward primer into the reaction tube",
+   "hint": "Click the <b>P10 micropipette</b> to add 1 µL of forward primer.",
+   "detail": "With a fresh tip on the P10 pipette, dispense 1.0 µL of forward primer into the cocktail.",
+   "captions": {
+    "pip_fwd": "Pipette 1.0 µL forward primer into the tube"
+   }
+  },
+  "add_primer_r": {
+   "title": "Add Reverse Primer",
+   "short": "reverse primer",
+   "action": "pipette reverse primer into the reaction tube",
+   "hint": "Click the <b>P10 micropipette</b> to add 1 µL of reverse primer.",
+   "detail": "Dispense 1.0 µL of reverse primer with a fresh tip to define the opposite strand boundary.",
+   "captions": {
+    "pip_rev": "Pipette 1.0 µL reverse primer into the tube"
+   }
+  },
+  "add_dna": {
+   "title": "Add Template DNA",
+   "short": "template",
+   "action": "pipette template DNA into the reaction tube",
+   "hint": "Click the <b>P10 micropipette</b> to add 2 µL of template DNA.",
+   "detail": "Add 2.0 µL of template DNA to provide the target sequence for amplification.",
+   "captions": {
+    "pip_dna": "Pipette 2.0 µL template DNA into the reaction mixture"
+   }
+  },
+  "mix_rxn": {
+   "title": "Mix Reagents",
+   "short": "mix",
+   "action": "close and flick the reaction tube",
+   "hint": "Click the <b>reaction tube</b> to cap and mix thoroughly.",
+   "detail": "Snap the cap shut and gently flick the bottom of the tube to homogenize the reaction and settle all droplets.",
+   "captions": {
+    "close_rxn": "Cap the reaction tube tightly",
+    "flick_rxn": "Gently flick the tube to combine all reagents"
+   }
+  },
+  "run_pcr": {
+   "title": "Amplify Target Sequence",
+   "short": "amplify",
+   "action": "incubate through thermal cycles",
+   "hint": "Click the <b>reaction tube</b> to undergo thermocycling.",
+   "detail": "The reaction proceeds through 30 cycles of denaturation (95 °C), annealing (55 °C), and extension (72 °C).",
+   "captions": {
+    "pcr_wait": "Thermocycling: denaturing at 95 °C, annealing at 55 °C, and extending at 72 °C for 30 cycles"
+   }
+  }
+ },
+ "objects": {
+  "p10": {
+   "name": "P10 Micropipette",
+   "short": "P10",
+   "desc": "Adjustable micropipette (0.5–10 µL)"
+  },
+  "p20": {
+   "name": "P20 Micropipette",
+   "short": "P20",
+   "desc": "Adjustable micropipette (2–20 µL)"
+  },
+  "rxn_tube": {
+   "name": "PCR Reaction Tube",
+   "short": "Rxn Tube",
+   "desc": "Microtube holding the assembled PCR mixture"
+  },
+  "tube_water": {
+   "name": "Sterile Water",
+   "short": "Water",
+   "desc": "Nuclease-free water for volume adjustment"
+  },
+  "tube_mm": {
+   "name": "2X PCR Master Mix",
+   "short": "Master Mix",
+   "desc": "Taq polymerase, dNTPs, and buffer salts"
+  },
+  "tube_fwd": {
+   "name": "Forward Primer",
+   "short": "Fwd Primer",
+   "desc": "Specific upstream primer oligo"
+  },
+  "tube_rev": {
+   "name": "Reverse Primer",
+   "short": "Rev Primer",
+   "desc": "Specific downstream primer oligo"
+  },
+  "tube_dna": {
+   "name": "Template DNA",
+   "short": "Template",
+   "desc": "Sample DNA holding the sequence of interest"
+  },
+  "tips": {
+   "name": "Pipette Tip Box",
+   "short": "Tips",
+   "desc": "Sterile disposable pipette tips"
+  },
+  "bin": {
+   "name": "Waste Bin",
+   "short": "Waste",
+   "desc": "Disposal bin for used pipette tips"
+  }
+ },
+ "why": [
+  {
+   "lab": "Every component is essential: Taq polymerase synthesizes strands, dNTPs supply building blocks, primers establish target boundaries, and buffer maintains proper magnesium ion concentration and pH."
+  },
+  {
+   "lab": "Each cycle theoretically doubles the target amplicon (2<sup>n</sup>). After 30 cycles, a single starting DNA molecule can yield over 1 billion identical copies (2<sup>30</sup> ≈ 1.07 × 10<sup>9</sup>)."
+  }
+ ],
+ "complete": {
+  "hint": "<b>Done.</b> The target sequence has been amplified over 30 cycles.",
+  "caption": "PCR amplification complete: over 1 billion amplicon copies generated.",
+  "toast": "PCR complete!"
+ }
+}

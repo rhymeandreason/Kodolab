@@ -1,0 +1,83 @@
+{
+ "title": "Separation of Food Dyes",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "Do dye molecules separate by their physical <em>properties</em>?",
+  "body": "Food colourings contain synthetic dye molecules that differ in molecular size, polarity, and net charge. In this investigation, dyes are separated along a matrix to test whether mixture components like green resolve into distinct individual pigments."
+ },
+ "phases": {
+  "separation": {
+   "title": "Dye Separation",
+   "desc": "Prepare sample and develop the separation chamber."
+  }
+ },
+ "steps": {
+  "spot_sample": {
+   "title": "Sample Aliquot",
+   "short": "Aliquot",
+   "action": "pipette the dye solution",
+   "hint": "Click the <b>pipette</b> to draw and transfer the dye sample.",
+   "detail": "Use a P20 micropipette to transfer 10 µL of dye solution into the development tube.",
+   "captions": {
+    "load_spot": "Pipette 10 µL of sample into the chromatography tube."
+   }
+  },
+  "insert_strip": {
+   "title": "Insert Matrix",
+   "short": "Insert",
+   "action": "insert the chromatography paper strip",
+   "hint": "Click the <b>chromaStrip</b> to lower it into the chamber.",
+   "detail": "Insert the chromatography strip vertically into the chamber so the solvent can ascend the paper by capillary action.",
+   "captions": {
+    "place_strip": "Carefully lower the chromatography strip into the chamber."
+   }
+  },
+  "develop_run": {
+   "title": "Develop Chromatogram",
+   "short": "Develop",
+   "action": "start the separation timer",
+   "hint": "Click the <b>timer</b> to allow migration over 20 minutes.",
+   "detail": "Allow the mobile phase to ascend through the matrix for 20 minutes as components migrate at different rates.",
+   "captions": {
+    "wait_run": "Allow the dyes to migrate along the matrix for 20 minutes."
+   }
+  }
+ },
+ "objects": {
+  "pipette": {
+   "name": "Micropipette",
+   "short": "Pipette",
+   "desc": "Adjustable micropipette for measuring accurate microliter volumes."
+  },
+  "chromaStrip": {
+   "name": "Chromatography strip",
+   "short": "Strip",
+   "desc": "Porous paper strip acting as the stationary separation matrix."
+  },
+  "timer": {
+   "name": "Lab timer",
+   "short": "Timer",
+   "desc": "Digital benchtop timer."
+  },
+  "chromaTube": {
+   "name": "Chromatography tube",
+   "short": "Tube",
+   "desc": "Developing chamber containing aqueous solvent."
+  },
+  "dye_tube": {
+   "name": "Microcentrifuge tube",
+   "short": "Sample",
+   "desc": "Microtube holding food dye sample solution."
+  }
+ },
+ "why": [
+  {
+   "lab": "Molecules migrate across a stationary phase at different rates depending on their relative affinity for the matrix versus the mobile solvent, cleanly resolving mixtures like green dye into separate yellow and blue bands."
+  }
+ ],
+ "complete": {
+  "hint": "<b>Done.</b> The dye bands have migrated along the matrix.",
+  "caption": "Separation complete: individual dye pigments have resolved.",
+  "toast": "Chromatogram developed successfully."
+ }
+}

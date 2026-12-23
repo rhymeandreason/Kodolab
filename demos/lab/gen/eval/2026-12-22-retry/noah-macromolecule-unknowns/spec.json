@@ -1,0 +1,805 @@
+{
+ "theme": "indigo",
+ "props": [
+  {
+   "id": "waterbath",
+   "prop": "waterbath",
+   "at": [
+    -34,
+    0,
+    -8
+   ],
+   "opts": {
+    "setpoint": 100,
+    "on": true
+   }
+  },
+  {
+   "id": "rack_s",
+   "prop": "rack",
+   "at": [
+    -20,
+    0,
+    10
+   ]
+  },
+  {
+   "id": "rack_b",
+   "prop": "rack",
+   "at": [
+    -3,
+    0,
+    10
+   ]
+  },
+  {
+   "id": "rack_p",
+   "prop": "rack",
+   "at": [
+    14,
+    0,
+    10
+   ]
+  },
+  {
+   "id": "sample_water",
+   "prop": "beaker50",
+   "at": [
+    -24,
+    0,
+    -12
+   ],
+   "contents": {
+    "water": 40
+   }
+  },
+  {
+   "id": "sample_a",
+   "prop": "beaker50",
+   "at": [
+    -14,
+    0,
+    -12
+   ],
+   "contents": {
+    "glucose-solution": 40
+   }
+  },
+  {
+   "id": "sample_b",
+   "prop": "beaker50",
+   "at": [
+    -4,
+    0,
+    -12
+   ],
+   "contents": {
+    "egg-white": 40
+   }
+  },
+  {
+   "id": "sample_c",
+   "prop": "beaker50",
+   "at": [
+    6,
+    0,
+    -12
+   ],
+   "contents": {
+    "starch-solution": 40
+   }
+  },
+  {
+   "id": "sample_d",
+   "prop": "beaker50",
+   "at": [
+    16,
+    0,
+    -12
+   ],
+   "contents": {
+    "vegetable-oil": 40
+   }
+  },
+  {
+   "id": "lugol_bottle",
+   "prop": "lugol",
+   "at": [
+    -20,
+    0,
+    0
+   ],
+   "contents": {
+    "lugol": 50
+   }
+  },
+  {
+   "id": "benedicts_bottle",
+   "prop": "benedicts",
+   "at": [
+    -3,
+    0,
+    0
+   ],
+   "contents": {
+    "benedicts": 200
+   }
+  },
+  {
+   "id": "biuret_bottle",
+   "prop": "biuret",
+   "at": [
+    14,
+    0,
+    0
+   ],
+   "contents": {
+    "biuret": 200
+   }
+  },
+  {
+   "id": "pipette_w",
+   "prop": "transferpipette",
+   "at": [
+    -26,
+    0,
+    -2
+   ]
+  },
+  {
+   "id": "pipette_a",
+   "prop": "transferpipette",
+   "at": [
+    -16,
+    0,
+    -2
+   ]
+  },
+  {
+   "id": "pipette_b",
+   "prop": "transferpipette",
+   "at": [
+    -6,
+    0,
+    -2
+   ]
+  },
+  {
+   "id": "pipette_c",
+   "prop": "transferpipette",
+   "at": [
+    4,
+    0,
+    -2
+   ]
+  },
+  {
+   "id": "pipette_d",
+   "prop": "transferpipette",
+   "at": [
+    14,
+    0,
+    -2
+   ]
+  },
+  {
+   "id": "pipette_ben",
+   "prop": "transferpipette",
+   "at": [
+    24,
+    0,
+    -2
+   ]
+  },
+  {
+   "id": "pipette_biu",
+   "prop": "transferpipette",
+   "at": [
+    28,
+    0,
+    -2
+   ]
+  },
+  {
+   "id": "t_s_w",
+   "prop": "tube",
+   "seat": "rack_s.hole0",
+   "opts": {
+    "label": "S-W"
+   }
+  },
+  {
+   "id": "t_s_a",
+   "prop": "tube",
+   "seat": "rack_s.hole1",
+   "opts": {
+    "label": "S-A"
+   }
+  },
+  {
+   "id": "t_s_b",
+   "prop": "tube",
+   "seat": "rack_s.hole2",
+   "opts": {
+    "label": "S-B"
+   }
+  },
+  {
+   "id": "t_s_c",
+   "prop": "tube10",
+   "at": [
+    -15,
+    0,
+    8
+   ],
+   "opts": {
+    "label": "S-C"
+   }
+  },
+  {
+   "id": "t_s_d",
+   "prop": "tube10",
+   "at": [
+    -12,
+    0,
+    8
+   ],
+   "opts": {
+    "label": "S-D"
+   }
+  },
+  {
+   "id": "t_b_w",
+   "prop": "tube",
+   "seat": "rack_b.hole0",
+   "opts": {
+    "label": "B-W"
+   }
+  },
+  {
+   "id": "t_b_a",
+   "prop": "tube",
+   "seat": "rack_b.hole1",
+   "opts": {
+    "label": "B-A"
+   }
+  },
+  {
+   "id": "t_b_b",
+   "prop": "tube",
+   "seat": "rack_b.hole2",
+   "opts": {
+    "label": "B-B"
+   }
+  },
+  {
+   "id": "t_b_c",
+   "prop": "tube10",
+   "at": [
+    2,
+    0,
+    8
+   ],
+   "opts": {
+    "label": "B-C"
+   }
+  },
+  {
+   "id": "t_b_d",
+   "prop": "tube10",
+   "at": [
+    5,
+    0,
+    8
+   ],
+   "opts": {
+    "label": "B-D"
+   }
+  },
+  {
+   "id": "t_p_w",
+   "prop": "tube",
+   "seat": "rack_p.hole0",
+   "opts": {
+    "label": "P-W"
+   }
+  },
+  {
+   "id": "t_p_a",
+   "prop": "tube",
+   "seat": "rack_p.hole1",
+   "opts": {
+    "label": "P-A"
+   }
+  },
+  {
+   "id": "t_p_b",
+   "prop": "tube",
+   "seat": "rack_p.hole2",
+   "opts": {
+    "label": "P-B"
+   }
+  },
+  {
+   "id": "t_p_c",
+   "prop": "tube10",
+   "at": [
+    19,
+    0,
+    8
+   ],
+   "opts": {
+    "label": "P-C"
+   }
+  },
+  {
+   "id": "t_p_d",
+   "prop": "tube10",
+   "at": [
+    22,
+    0,
+    8
+   ],
+   "opts": {
+    "label": "P-D"
+   }
+  }
+ ],
+ "steps": [
+  {
+   "id": "dispense_samples",
+   "acts": [
+    {
+     "id": "w_s",
+     "verb": "drops",
+     "args": {
+      "obj": "pipette_w",
+      "from": "sample_water",
+      "into": "t_s_w",
+      "mL": 2
+     }
+    },
+    {
+     "id": "w_b",
+     "verb": "drops",
+     "args": {
+      "obj": "pipette_w",
+      "from": "sample_water",
+      "into": "t_b_w",
+      "mL": 2
+     }
+    },
+    {
+     "id": "w_p",
+     "verb": "drops",
+     "args": {
+      "obj": "pipette_w",
+      "from": "sample_water",
+      "into": "t_p_w",
+      "mL": 2
+     }
+    },
+    {
+     "id": "a_s",
+     "verb": "drops",
+     "args": {
+      "obj": "pipette_a",
+      "from": "sample_a",
+      "into": "t_s_a",
+      "mL": 2
+     }
+    },
+    {
+     "id": "a_b",
+     "verb": "drops",
+     "args": {
+      "obj": "pipette_a",
+      "from": "sample_a",
+      "into": "t_b_a",
+      "mL": 2
+     }
+    },
+    {
+     "id": "a_p",
+     "verb": "drops",
+     "args": {
+      "obj": "pipette_a",
+      "from": "sample_a",
+      "into": "t_p_a",
+      "mL": 2
+     }
+    },
+    {
+     "id": "b_s",
+     "verb": "drops",
+     "args": {
+      "obj": "pipette_b",
+      "from": "sample_b",
+      "into": "t_s_b",
+      "mL": 2
+     }
+    },
+    {
+     "id": "b_b",
+     "verb": "drops",
+     "args": {
+      "obj": "pipette_b",
+      "from": "sample_b",
+      "into": "t_b_b",
+      "mL": 2
+     }
+    },
+    {
+     "id": "b_p",
+     "verb": "drops",
+     "args": {
+      "obj": "pipette_b",
+      "from": "sample_b",
+      "into": "t_p_b",
+      "mL": 2
+     }
+    },
+    {
+     "id": "c_s",
+     "verb": "drops",
+     "args": {
+      "obj": "pipette_c",
+      "from": "sample_c",
+      "into": "t_s_c",
+      "mL": 2
+     }
+    },
+    {
+     "id": "c_b",
+     "verb": "drops",
+     "args": {
+      "obj": "pipette_c",
+      "from": "sample_c",
+      "into": "t_b_c",
+      "mL": 2
+     }
+    },
+    {
+     "id": "c_p",
+     "verb": "drops",
+     "args": {
+      "obj": "pipette_c",
+      "from": "sample_c",
+      "into": "t_p_c",
+      "mL": 2
+     }
+    },
+    {
+     "id": "d_s",
+     "verb": "drops",
+     "args": {
+      "obj": "pipette_d",
+      "from": "sample_d",
+      "into": "t_s_d",
+      "mL": 2
+     }
+    },
+    {
+     "id": "d_b",
+     "verb": "drops",
+     "args": {
+      "obj": "pipette_d",
+      "from": "sample_d",
+      "into": "t_b_d",
+      "mL": 2
+     }
+    },
+    {
+     "id": "d_p",
+     "verb": "drops",
+     "args": {
+      "obj": "pipette_d",
+      "from": "sample_d",
+      "into": "t_p_d",
+      "mL": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "test_iodine",
+   "acts": [
+    {
+     "id": "drop_lugol_w",
+     "verb": "drops",
+     "args": {
+      "obj": "lugol_bottle",
+      "into": "t_s_w",
+      "n": 3
+     }
+    },
+    {
+     "id": "drop_lugol_a",
+     "verb": "drops",
+     "args": {
+      "obj": "lugol_bottle",
+      "into": "t_s_a",
+      "n": 3
+     }
+    },
+    {
+     "id": "drop_lugol_b",
+     "verb": "drops",
+     "args": {
+      "obj": "lugol_bottle",
+      "into": "t_s_b",
+      "n": 3
+     }
+    },
+    {
+     "id": "drop_lugol_c",
+     "verb": "drops",
+     "args": {
+      "obj": "lugol_bottle",
+      "into": "t_s_c",
+      "n": 3
+     }
+    },
+    {
+     "id": "drop_lugol_d",
+     "verb": "drops",
+     "args": {
+      "obj": "lugol_bottle",
+      "into": "t_s_d",
+      "n": 3
+     }
+    }
+   ]
+  },
+  {
+   "id": "add_benedicts",
+   "acts": [
+    {
+     "id": "ben_w",
+     "verb": "drops",
+     "args": {
+      "obj": "pipette_ben",
+      "from": "benedicts_bottle",
+      "into": "t_b_w",
+      "mL": 2
+     }
+    },
+    {
+     "id": "ben_a",
+     "verb": "drops",
+     "args": {
+      "obj": "pipette_ben",
+      "from": "benedicts_bottle",
+      "into": "t_b_a",
+      "mL": 2
+     }
+    },
+    {
+     "id": "ben_b",
+     "verb": "drops",
+     "args": {
+      "obj": "pipette_ben",
+      "from": "benedicts_bottle",
+      "into": "t_b_b",
+      "mL": 2
+     }
+    },
+    {
+     "id": "ben_c",
+     "verb": "drops",
+     "args": {
+      "obj": "pipette_ben",
+      "from": "benedicts_bottle",
+      "into": "t_b_c",
+      "mL": 2
+     }
+    },
+    {
+     "id": "ben_d",
+     "verb": "drops",
+     "args": {
+      "obj": "pipette_ben",
+      "from": "benedicts_bottle",
+      "into": "t_b_d",
+      "mL": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "heat_benedicts",
+   "acts": [
+    {
+     "id": "move_bw",
+     "verb": "move",
+     "args": {
+      "obj": "t_b_w",
+      "to": "waterbath.slot0"
+     }
+    },
+    {
+     "id": "move_ba",
+     "verb": "move",
+     "args": {
+      "obj": "t_b_a",
+      "to": "waterbath.slot1"
+     }
+    },
+    {
+     "id": "move_bb",
+     "verb": "move",
+     "args": {
+      "obj": "t_b_b",
+      "to": "waterbath.floor"
+     }
+    },
+    {
+     "id": "move_bc",
+     "verb": "move",
+     "args": {
+      "obj": "t_b_c",
+      "to": "waterbath.floor"
+     }
+    },
+    {
+     "id": "move_bd",
+     "verb": "move",
+     "args": {
+      "obj": "t_b_d",
+      "to": "waterbath.floor"
+     }
+    },
+    {
+     "id": "boil_lapse",
+     "verb": "lapse",
+     "args": {
+      "secs": 180
+     }
+    },
+    {
+     "id": "return_bw",
+     "verb": "move",
+     "args": {
+      "obj": "t_b_w",
+      "to": "rack_b.hole0"
+     }
+    },
+    {
+     "id": "return_ba",
+     "verb": "move",
+     "args": {
+      "obj": "t_b_a",
+      "to": "rack_b.hole1"
+     }
+    },
+    {
+     "id": "return_bb",
+     "verb": "move",
+     "args": {
+      "obj": "t_b_b",
+      "to": "rack_b.hole2"
+     }
+    },
+    {
+     "id": "return_bc",
+     "verb": "move",
+     "args": {
+      "obj": "t_b_c",
+      "to": {
+       "at": "rack_b",
+       "add": [
+        5,
+        0,
+        -2
+       ]
+      }
+     }
+    },
+    {
+     "id": "return_bd",
+     "verb": "move",
+     "args": {
+      "obj": "t_b_d",
+      "to": {
+       "at": "rack_b",
+       "add": [
+        8,
+        0,
+        -2
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "test_biuret",
+   "acts": [
+    {
+     "id": "biu_w",
+     "verb": "drops",
+     "args": {
+      "obj": "pipette_biu",
+      "from": "biuret_bottle",
+      "into": "t_p_w",
+      "mL": 2
+     }
+    },
+    {
+     "id": "biu_a",
+     "verb": "drops",
+     "args": {
+      "obj": "pipette_biu",
+      "from": "biuret_bottle",
+      "into": "t_p_a",
+      "mL": 2
+     }
+    },
+    {
+     "id": "biu_b",
+     "verb": "drops",
+     "args": {
+      "obj": "pipette_biu",
+      "from": "biuret_bottle",
+      "into": "t_p_b",
+      "mL": 2
+     }
+    },
+    {
+     "id": "biu_c",
+     "verb": "drops",
+     "args": {
+      "obj": "pipette_biu",
+      "from": "biuret_bottle",
+      "into": "t_p_c",
+      "mL": 2
+     }
+    },
+    {
+     "id": "biu_d",
+     "verb": "drops",
+     "args": {
+      "obj": "pipette_biu",
+      "from": "biuret_bottle",
+      "into": "t_p_d",
+      "mL": 2
+     }
+    },
+    {
+     "id": "biu_lapse",
+     "verb": "lapse",
+     "args": {
+      "secs": 300
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "aliquot",
+   "steps": [
+    "dispense_samples"
+   ]
+  },
+  {
+   "key": "starch_phase",
+   "steps": [
+    "test_iodine"
+   ]
+  },
+  {
+   "key": "sugar_phase",
+   "steps": [
+    "add_benedicts",
+    "heat_benedicts"
+   ]
+  },
+  {
+   "key": "protein_phase",
+   "steps": [
+    "test_biuret"
+   ]
+  }
+ ]
+}

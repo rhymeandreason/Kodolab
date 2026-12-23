@@ -1,0 +1,173 @@
+{
+ "title": "Denaturing Egg White Without Heat",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "Can you <em>cook</em> egg whites without any heat?",
+  "body": "Proteins rely on intricate non-covalent bonds to maintain their folded shapes. Discover how altering solvent pH or dielectric constant denatures ovalbumin into a firm, opaque gel."
+ },
+ "phases": {
+  "setup": {
+   "title": "Tube Preparation",
+   "desc": "Label tubes and dispense raw egg white aliquot."
+  },
+  "treatment": {
+   "title": "Chemical Treatments",
+   "desc": "Add water, acid, and alcohol treatments without stirring."
+  },
+  "observation": {
+   "title": "Observation & Denaturation",
+   "desc": "Observe protein coagulation and opacity changes over 30 minutes."
+  }
+ },
+ "steps": {
+  "label_tubes": {
+   "title": "Label the tubes",
+   "short": "label",
+   "action": "label each treatment tube",
+   "hint": "Click the <b>marker</b> to label the four tubes.",
+   "detail": "Use the permanent marker to label the tubes Water, Lemon, Vinegar, and Alcohol.",
+   "captions": {
+    "lbl_w": "Label the first tube Water as a negative control.",
+    "lbl_l": "Label the second tube Lemon.",
+    "lbl_v": "Label the third tube Vinegar.",
+    "lbl_a": "Label the fourth tube Alcohol."
+   }
+  },
+  "add_egg_whites": {
+   "title": "Dispense egg whites",
+   "short": "egg white",
+   "action": "pour egg white into the tubes",
+   "hint": "Click the <b>egg white beaker</b> to dispense 15 mL into each tube.",
+   "detail": "Pour 1 tablespoon (15 mL) of raw egg white into each of the four test tubes.",
+   "captions": {
+    "egg_w": "Carefully add 15 mL of raw egg white to the Water tube.",
+    "egg_l": "Add 15 mL of egg white to the Lemon tube.",
+    "egg_v": "Add 15 mL of egg white to the Vinegar tube.",
+    "egg_a": "Add 15 mL of egg white to the Alcohol tube."
+   }
+  },
+  "add_water": {
+   "title": "Add water control",
+   "short": "water",
+   "action": "pour water into the control tube",
+   "hint": "Click the <b>water beaker</b> to add 30 mL to the Water tube.",
+   "detail": "Pour 30 mL of distilled water down the side into the Water tube without stirring.",
+   "captions": {
+    "pour_w": "Add 30 mL of water to the control tube. Do not stir."
+   }
+  },
+  "add_lemon": {
+   "title": "Add lemon juice",
+   "short": "lemon",
+   "action": "pour lemon juice into the Lemon tube",
+   "hint": "Click the <b>lemon juice beaker</b> to add 30 mL.",
+   "detail": "Pour 30 mL of lemon juice gently over the egg white.",
+   "captions": {
+    "pour_l": "Pour 30 mL of lemon juice over the egg white without stirring."
+   }
+  },
+  "add_vinegar": {
+   "title": "Add vinegar",
+   "short": "vinegar",
+   "action": "pour vinegar into the Vinegar tube",
+   "hint": "Click the <b>vinegar beaker</b> to add 30 mL.",
+   "detail": "Pour 30 mL of white vinegar into the Vinegar tube.",
+   "captions": {
+    "pour_v": "Gently add 30 mL of vinegar over the egg white layer."
+   }
+  },
+  "add_alcohol": {
+   "title": "Add isopropyl alcohol",
+   "short": "alcohol",
+   "action": "pour alcohol into the Alcohol tube",
+   "hint": "Click the <b>alcohol bottle</b> to add 30 mL.",
+   "detail": "Pour 30 mL of isopropyl alcohol into the Alcohol tube.",
+   "captions": {
+    "pour_a": "Pour 30 mL of isopropyl alcohol into the tube. Do not stir."
+   }
+  },
+  "wait_and_observe": {
+   "title": "Observe coagulation",
+   "short": "observe",
+   "action": "start timer and wait 30 minutes",
+   "hint": "Click the <b>timer</b> to observe the coagulation progress over 30 minutes.",
+   "detail": "Track opacity changes and curd formation as acids and alcohol denature albumin proteins.",
+   "captions": {
+    "wait_denature": "Allow 30 minutes to elapse. Observe clouding, curdling, and solidification."
+   }
+  }
+ },
+ "objects": {
+  "marker": {
+   "name": "Lab Marker",
+   "short": "marker",
+   "desc": "Permanent marker for labeling tubes."
+  },
+  "beaker_egg": {
+   "name": "Egg White Beaker",
+   "short": "egg white",
+   "desc": "Beaker containing raw egg white (ovalbumin)."
+  },
+  "beaker_water": {
+   "name": "Water Beaker",
+   "short": "water",
+   "desc": "Distilled water control."
+  },
+  "beaker_lemon": {
+   "name": "Lemon Juice Beaker",
+   "short": "lemon juice",
+   "desc": "Citric acid solution (~pH 2.2)."
+  },
+  "beaker_vinegar": {
+   "name": "Vinegar Beaker",
+   "short": "vinegar",
+   "desc": "Acetic acid solution (~pH 2.4)."
+  },
+  "bottle_alcohol": {
+   "name": "Isopropyl Alcohol Bottle",
+   "short": "alcohol",
+   "desc": "70% isopropyl alcohol reagent bottle."
+  },
+  "timer": {
+   "name": "Bench Timer",
+   "short": "timer",
+   "desc": "Digital timer to track reaction time."
+  },
+  "tube_water": {
+   "name": "Water Tube",
+   "short": "tube (water)",
+   "desc": "Control tube holding egg white and water."
+  },
+  "tube_lemon": {
+   "name": "Lemon Tube",
+   "short": "tube (lemon)",
+   "desc": "Treatment tube with lemon juice."
+  },
+  "tube_vinegar": {
+   "name": "Vinegar Tube",
+   "short": "tube (vinegar)",
+   "desc": "Treatment tube with vinegar."
+  },
+  "tube_alcohol": {
+   "name": "Alcohol Tube",
+   "short": "tube (alcohol)",
+   "desc": "Treatment tube with alcohol."
+  }
+ },
+ "why": [
+  {
+   "lab": "Labeling containers and setting equal initial protein volumes ensures controlled, comparable trials across all treatments."
+  },
+  {
+   "lab": "Low pH alters ionic interactions, while organic solvents disrupt hydrophobic cores, causing proteins to unfold (denature) without thermal energy."
+  },
+  {
+   "lab": "Unfolded ovalbumin strands expose hydrophobic residues, aggregating into an opaque network that mimics the texture and appearance of heat-cooked egg white."
+  }
+ ],
+ "complete": {
+  "hint": "<b>Done.</b> The egg whites in acid and alcohol have denatured into opaque white solids.",
+  "caption": "Acids and alcohols successfully denature and coagulate egg white proteins without heat.",
+  "toast": "Proteins denatured successfully!"
+ }
+}

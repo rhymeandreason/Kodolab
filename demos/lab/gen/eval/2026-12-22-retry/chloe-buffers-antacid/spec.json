@@ -1,0 +1,262 @@
+{
+ "theme": "teal",
+ "substances": [
+  {
+   "id": "hcl-01m",
+   "name": "0.1 M hydrochloric acid",
+   "phase": "liquid",
+   "color": "#f0f8ff",
+   "density": 1,
+   "pH": 1,
+   "tint": 0.05
+  },
+  {
+   "id": "phosphate-buffer",
+   "name": "phosphate buffer pH 7.0",
+   "phase": "liquid",
+   "color": "#eef6f8",
+   "density": 1.01,
+   "pH": 7,
+   "tint": 0.05
+  },
+  {
+   "id": "tums-powder",
+   "name": "crushed antacid (calcium carbonate)",
+   "phase": "powder",
+   "color": "#fafafa",
+   "density": 1.1
+  },
+  {
+   "id": "antacid-mix",
+   "name": "antacid suspension",
+   "phase": "liquid",
+   "color": "#f2f5f7",
+   "density": 1.02,
+   "pH": 8.5,
+   "tint": 0.35
+  }
+ ],
+ "rules": [
+  {
+   "id": "dissolve-antacid",
+   "when": [
+    "tums-powder",
+    "water"
+   ],
+   "secs": 15,
+   "makes": "antacid-mix",
+   "shows": [
+    "dissolving"
+   ]
+  }
+ ],
+ "substitutes": [
+  {
+   "asked": "pH meter",
+   "used": "qualitative observations with stirring and titration",
+   "why": "phmeter prop does not support numerical readout in current system"
+  }
+ ],
+ "props": [
+  {
+   "id": "beaker_water",
+   "prop": "beaker50",
+   "at": [
+    -16,
+    0,
+    0
+   ],
+   "contents": {
+    "water": 25
+   }
+  },
+  {
+   "id": "beaker_buffer",
+   "prop": "beaker50",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "contents": {
+    "phosphate-buffer": 25
+   }
+  },
+  {
+   "id": "beaker_antacid",
+   "prop": "beaker50",
+   "at": [
+    16,
+    0,
+    0
+   ],
+   "contents": {
+    "water": 25
+   }
+  },
+  {
+   "id": "mortar",
+   "prop": "mortarPowder",
+   "at": [
+    28,
+    0,
+    -6
+   ],
+   "contents": {
+    "tums-powder": 2
+   }
+  },
+  {
+   "id": "scoop_tool",
+   "prop": "scoop",
+   "at": [
+    24,
+    0,
+    10
+   ]
+  },
+  {
+   "id": "acid_bottle",
+   "prop": "dropperbottle",
+   "at": [
+    -28,
+    0,
+    0
+   ],
+   "contents": {
+    "hcl-01m": 30
+   }
+  },
+  {
+   "id": "stirring_rod",
+   "prop": "rod",
+   "at": [
+    -8,
+    0,
+    12
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "id": "prep_antacid",
+   "acts": [
+    {
+     "id": "scoop_tums",
+     "verb": "scoop",
+     "args": {
+      "obj": "scoop_tool",
+      "from": "mortar",
+      "into": "beaker_antacid",
+      "g": 1
+     }
+    },
+    {
+     "id": "stir_tums",
+     "verb": "stir",
+     "args": {
+      "obj": "stirring_rod",
+      "at": "beaker_antacid.floor",
+      "turns": 4
+     }
+    },
+    {
+     "id": "wait_mix",
+     "verb": "lapse",
+     "args": {
+      "obj": "beaker_antacid",
+      "secs": 15
+     }
+    }
+   ]
+  },
+  {
+   "id": "titrate_water",
+   "acts": [
+    {
+     "id": "drop_water",
+     "verb": "drops",
+     "args": {
+      "obj": "acid_bottle",
+      "into": "beaker_water",
+      "n": 10,
+      "substance": "hcl-01m"
+     }
+    },
+    {
+     "id": "stir_water",
+     "verb": "stir",
+     "args": {
+      "obj": "stirring_rod",
+      "at": "beaker_water.floor",
+      "turns": 3
+     }
+    }
+   ]
+  },
+  {
+   "id": "titrate_buffer",
+   "acts": [
+    {
+     "id": "drop_buffer",
+     "verb": "drops",
+     "args": {
+      "obj": "acid_bottle",
+      "into": "beaker_buffer",
+      "n": 10,
+      "substance": "hcl-01m"
+     }
+    },
+    {
+     "id": "stir_buffer",
+     "verb": "stir",
+     "args": {
+      "obj": "stirring_rod",
+      "at": "beaker_buffer.floor",
+      "turns": 3
+     }
+    }
+   ]
+  },
+  {
+   "id": "titrate_antacid",
+   "acts": [
+    {
+     "id": "drop_antacid",
+     "verb": "drops",
+     "args": {
+      "obj": "acid_bottle",
+      "into": "beaker_antacid",
+      "n": 10,
+      "substance": "hcl-01m"
+     }
+    },
+    {
+     "id": "stir_antacid",
+     "verb": "stir",
+     "args": {
+      "obj": "stirring_rod",
+      "at": "beaker_antacid.floor",
+      "turns": 3
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "preparation",
+   "steps": [
+    "prep_antacid"
+   ]
+  },
+  {
+   "key": "titration",
+   "steps": [
+    "titrate_water",
+    "titrate_buffer",
+    "titrate_antacid"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,115 @@
+{
+ "title": "Buffers and Antacids: Resisting Changes in pH",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "Does an antacid behave like a true chemical <em>buffer</em>?",
+  "body": "Test how unbuffered water, a biological phosphate buffer, and an antacid suspension resist acidification when hydrochloric acid is added dropwise. Discover how weak acid conjugate pairs contrast with basic neutralizers in stabilizing pH."
+ },
+ "phases": {
+  "preparation": {
+   "title": "Suspension Preparation",
+   "desc": "Mix crushed antacid into distilled water."
+  },
+  "titration": {
+   "title": "Acid Challenge",
+   "desc": "Add hydrochloric acid drop by drop to test buffering capacity."
+  }
+ },
+ "steps": {
+  "prep_antacid": {
+   "title": "Prepare the Antacid Suspension",
+   "short": "Prepare",
+   "action": "scoop crushed antacid into the beaker",
+   "hint": "Click the <b>scoop</b> to transfer crushed antacid powder into the third beaker.",
+   "detail": "Scoop 1 g of finely ground calcium carbonate antacid into 25 mL of distilled water and stir thoroughly.",
+   "captions": {
+    "scoop_tums": "Transfer 1 g of crushed antacid into beaker 3.",
+    "stir_tums": "Stir the suspension to disperse the calcium carbonate.",
+    "wait_mix": "Allow the antacid to dissolve partially into a cloudy suspension."
+   }
+  },
+  "titrate_water": {
+   "title": "Acidify the Water Control",
+   "short": "Water",
+   "action": "add acid to water",
+   "hint": "Click the <b>acid bottle</b> to drop 0.1 M HCl into the water control beaker.",
+   "detail": "Dispense 10 drops of 0.1 M HCl into the 25 mL of unbuffered water and stir thoroughly.",
+   "captions": {
+    "drop_water": "Carefully add 10 drops of 0.1 M HCl to the unbuffered water beaker.",
+    "stir_water": "Stir the beaker with the glass rod to homogenize the solution."
+   }
+  },
+  "titrate_buffer": {
+   "title": "Acidify the Phosphate Buffer",
+   "short": "Buffer",
+   "action": "add acid to buffer",
+   "hint": "Click the <b>acid bottle</b> to add 0.1 M HCl to the phosphate buffer.",
+   "detail": "Add 10 drops of 0.1 M HCl to the 25 mL phosphate buffer and stir.",
+   "captions": {
+    "drop_buffer": "Add 10 drops of 0.1 M HCl to the neutral phosphate buffer.",
+    "stir_buffer": "Stir thoroughly to mix the added protons with the buffer system."
+   }
+  },
+  "titrate_antacid": {
+   "title": "Acidify the Antacid Suspension",
+   "short": "Antacid",
+   "action": "add acid to antacid",
+   "hint": "Click the <b>acid bottle</b> to add 0.1 M HCl to the antacid suspension.",
+   "detail": "Add 10 drops of 0.1 M HCl to the antacid beaker and stir to observe neutralization.",
+   "captions": {
+    "drop_antacid": "Add 10 drops of 0.1 M HCl to the antacid suspension.",
+    "stir_antacid": "Stir the beaker to facilitate the reaction between acid and calcium carbonate."
+   }
+  }
+ },
+ "objects": {
+  "beaker_water": {
+   "name": "Water Beaker (Control)",
+   "short": "Water",
+   "desc": "Contains 25 mL of distilled water with no buffering capacity."
+  },
+  "beaker_buffer": {
+   "name": "Phosphate Buffer Beaker",
+   "short": "Buffer",
+   "desc": "Contains 25 mL of standard pH 7.0 biological phosphate buffer."
+  },
+  "beaker_antacid": {
+   "name": "Antacid Suspension Beaker",
+   "short": "Antacid",
+   "desc": "Contains 25 mL of water mixed with crushed antacid tablet."
+  },
+  "mortar": {
+   "name": "Mortar with Crushed Tums",
+   "short": "Mortar",
+   "desc": "Porcelain mortar holding finely crushed antacid powder."
+  },
+  "scoop_tool": {
+   "name": "Lab Scoop",
+   "short": "Scoop",
+   "desc": "Stainless steel scoop used for transferring powdered chemicals."
+  },
+  "acid_bottle": {
+   "name": "0.1 M Hydrochloric Acid Dropper",
+   "short": "0.1 M HCl",
+   "desc": "Dropper bottle filled with 0.1 M HCl for controlled dropwise addition."
+  },
+  "stirring_rod": {
+   "name": "Glass Stirring Rod",
+   "short": "Stir Rod",
+   "desc": "Inert glass rod for blending liquids and suspending solids."
+  }
+ },
+ "why": [
+  {
+   "lab": "Antacids contain basic salts like calcium carbonate (CaCO₃) that neutralize stomach acid by reacting with hydronium ions to produce water, carbon dioxide, and calcium chloride."
+  },
+  {
+   "lab": "True biological buffers consist of a conjugate acid-base pair in dynamic equilibrium (such as H₂PO₄⁻ and HPO₄²⁻) that consume added H⁺ or OH⁻, resisting dramatic shifts in pH unlike unbuffered pure water."
+  }
+ ],
+ "complete": {
+  "hint": "<b>Investigation complete.</b> You observed how antacids neutralize incoming acid while chemical buffers stabilize solution pH.",
+  "caption": "The acid challenge demonstrates the distinct mechanisms of chemical buffering versus stoichiometric neutralization.",
+  "toast": "Titration protocol finished."
+ }
+}
