@@ -1,16 +1,16 @@
 {
  "run": "fixtures",
- "at": "2026-12-06T00:31:55.918Z",
+ "at": "2026-12-25T06:13:50.397Z",
  "totals": {
-  "requests": 9,
+  "requests": 16,
   "failed": 0,
-  "usd": 0.2003,
-  "secs": 158,
+  "usd": 0.258,
+  "secs": 193,
   "validates": 100,
   "replays": 100,
   "page": null,
-  "anyRule": 89,
-  "libraryRule": 89,
+  "anyRule": 94,
+  "libraryRule": 88,
   "retried": 0
  },
  "gaps": {
@@ -20,6 +20,22 @@
     "n": 1,
     "labs": [
      "strawberry"
+    ],
+    "declared": false
+   },
+   {
+    "key": "juice",
+    "n": 1,
+    "labs": [
+     "verbs-sampler"
+    ],
+    "declared": false
+   },
+   {
+    "key": "lactose-0.4M",
+    "n": 1,
+    "labs": [
+     "yeast-sugars"
     ],
     "declared": false
    }
@@ -35,12 +51,28 @@
     "used": "cork borer"
    },
    {
+    "key": "knife",
+    "n": 1,
+    "labs": [
+     "luis-potato-boiled-gemini"
+    ],
+    "used": "scalpel"
+   },
+   {
     "key": "peel the potato",
     "n": 1,
     "labs": [
      "potato-student-gemini"
     ],
     "used": "(left out)"
+   },
+   {
+    "key": "pot of boiling water",
+    "n": 1,
+    "labs": [
+     "luis-potato-boiled-gemini"
+    ],
+    "used": "beaker of water on hot plate"
    }
   ],
   "warnings": [
@@ -64,6 +96,14 @@
     "total": 15
    },
    {
+    "key": "<id> is an id",
+    "n": 1,
+    "labs": [
+     "luis-potato-boiled-gemini"
+    ],
+    "total": 1
+   },
+   {
     "key": "a bare jar holds baking-soda",
     "n": 1,
     "labs": [
@@ -72,7 +112,7 @@
     "total": 1
    },
    {
-    "key": "mentions temperature, but temperature changes nothing on this bench yet",
+    "key": "mentions temperature, but no reaction on this bench depends on it",
     "n": 1,
     "labs": [
      "strawberry"
@@ -104,6 +144,14 @@
     "total": 1
    },
    {
+    "key": "says boil, but the tissue never sits in anything past N °C",
+    "n": 1,
+    "labs": [
+     "luis-potato-boiled-gemini"
+    ],
+    "total": 1
+   },
+   {
     "key": "says N minutes, but mixWait stands for N s, wait stands for N s",
     "n": 1,
     "labs": [
@@ -120,36 +168,22 @@
     "total": 1
    }
   ],
-  "substances": [
-   {
-    "key": "acetate",
-    "n": 1,
-    "labs": [
-     "salt-fizz"
-    ]
-   },
-   {
-    "key": "vinegar",
-    "n": 1,
-    "labs": [
-     "salt-fizz"
-    ]
-   }
-  ],
+  "substances": [],
   "rules": [
    {
-    "key": "fizz",
+    "key": "rises",
     "n": 1,
     "labs": [
-     "salt-fizz"
+     "catalase-temperature-test"
     ]
    }
   ],
   "fired": [
    {
     "key": "osmosis",
-    "n": 6,
+    "n": 7,
     "labs": [
+     "luis-potato-boiled-gemini",
      "osmosis-gemini",
      "osmosis-sonnet",
      "potato-simple-gemini",
@@ -160,8 +194,9 @@
    },
    {
     "key": "dissolve",
-    "n": 4,
+    "n": 5,
     "labs": [
+     "cabbage-ph",
      "potato-simple-gemini",
      "potato-student-edit-scoop",
      "potato-student-gemini",
@@ -170,20 +205,72 @@
    },
    {
     "key": "catalase",
-    "n": 1,
+    "n": 2,
     "labs": [
+     "catalase-temperature",
      "catalase-yeast"
     ]
    },
    {
-    "key": "lather",
-    "n": 1,
+    "key": "fizz",
+    "n": 2,
     "labs": [
-     "strawberry"
+     "cabbage-ph",
+     "salt-fizz"
     ]
    },
    {
     "key": "lysis",
+    "n": 2,
+    "labs": [
+     "strawberry",
+     "verbs-sampler"
+    ]
+   },
+   {
+    "key": "amylase",
+    "n": 1,
+    "labs": [
+     "food-tests"
+    ]
+   },
+   {
+    "key": "benedicts",
+    "n": 1,
+    "labs": [
+     "food-tests"
+    ]
+   },
+   {
+    "key": "biuret",
+    "n": 1,
+    "labs": [
+     "food-tests"
+    ]
+   },
+   {
+    "key": "ferment",
+    "n": 1,
+    "labs": [
+     "yeast-sugars"
+    ]
+   },
+   {
+    "key": "indicator",
+    "n": 1,
+    "labs": [
+     "cabbage-ph"
+    ]
+   },
+   {
+    "key": "iodine",
+    "n": 1,
+    "labs": [
+     "food-tests"
+    ]
+   },
+   {
+    "key": "lather",
     "n": 1,
     "labs": [
      "strawberry"
@@ -202,10 +289,159 @@
     "labs": [
      "strawberry"
     ]
+   },
+   {
+    "key": "scald",
+    "n": 1,
+    "labs": [
+     "luis-potato-boiled-gemini"
+    ]
+   },
+   {
+    "key": "sudan",
+    "n": 1,
+    "labs": [
+     "food-tests"
+    ]
    }
   ]
  },
  "rows": [
+  {
+   "request": "cabbage-ph",
+   "lab": "cabbage-ph",
+   "bucket": "-",
+   "row": "-",
+   "failed": null,
+   "validates": true,
+   "errors": 0,
+   "retried": false,
+   "replay": true,
+   "threw": null,
+   "page": null,
+   "rules": [
+    {
+     "rule": "dissolve",
+     "declared": false,
+     "k": 1
+    },
+    {
+     "rule": "fizz",
+     "declared": false,
+     "k": 1
+    },
+    {
+     "rule": "indicator",
+     "declared": false,
+     "k": 1
+    }
+   ],
+   "idle": [],
+   "inert": [],
+   "water": [],
+   "substitutes": [],
+   "invented": {
+    "substances": [],
+    "rules": []
+   },
+   "warnings": {},
+   "verbs": {
+    "move": 6,
+    "read": 4,
+    "record": 3,
+    "dip": 1,
+    "transfer": 3,
+    "scoop": 1,
+    "lapse": 1
+   },
+   "usd": null,
+   "ms": 0,
+   "outcomes": null
+  },
+  {
+   "request": "catalase-temperature",
+   "lab": "catalase-temperature",
+   "bucket": "variation",
+   "row": "Catalase: temperature, pH, amount",
+   "failed": null,
+   "validates": true,
+   "errors": 0,
+   "retried": false,
+   "replay": true,
+   "threw": null,
+   "page": null,
+   "rules": [
+    {
+     "rule": "catalase",
+     "declared": false,
+     "k": 1
+    }
+   ],
+   "idle": [],
+   "inert": [],
+   "water": [],
+   "substitutes": [],
+   "invented": {
+    "substances": [],
+    "rules": []
+   },
+   "warnings": {},
+   "verbs": {
+    "run": 2,
+    "scoop": 4,
+    "lapse": 6,
+    "move": 1,
+    "align": 4,
+    "read": 4,
+    "record": 4,
+    "pour": 1
+   },
+   "usd": null,
+   "ms": 429,
+   "outcomes": null
+  },
+  {
+   "request": "catalase-temperature-test",
+   "lab": "catalase-temperature-test",
+   "bucket": "variation",
+   "row": "Catalase: temperature, pH, amount",
+   "failed": null,
+   "validates": true,
+   "errors": 0,
+   "retried": false,
+   "replay": true,
+   "threw": null,
+   "page": null,
+   "rules": [
+    {
+     "rule": "rises",
+     "declared": true,
+     "k": 1
+    }
+   ],
+   "idle": [],
+   "inert": [],
+   "water": [],
+   "substitutes": [],
+   "invented": {
+    "substances": [],
+    "rules": [
+     "rises"
+    ]
+   },
+   "warnings": {},
+   "verbs": {
+    "run": 1,
+    "scoop": 2,
+    "lapse": 1,
+    "move": 2,
+    "read": 2,
+    "record": 2
+   },
+   "usd": null,
+   "ms": 93,
+   "outcomes": null
+  },
   {
    "request": "catalase-yeast",
    "lab": "catalase-yeast",
@@ -222,7 +458,7 @@
     {
      "rule": "catalase",
      "declared": false,
-     "k": 1
+     "k": 0.99
     }
    ],
    "idle": [],
@@ -279,6 +515,126 @@
    },
    "usd": null,
    "ms": 0,
+   "outcomes": null
+  },
+  {
+   "request": "food-tests",
+   "lab": "food-tests",
+   "bucket": "-",
+   "row": "-",
+   "failed": null,
+   "validates": true,
+   "errors": 0,
+   "retried": false,
+   "replay": true,
+   "threw": null,
+   "page": null,
+   "rules": [
+    {
+     "rule": "amylase",
+     "declared": false,
+     "k": 1
+    },
+    {
+     "rule": "iodine",
+     "declared": false,
+     "k": 1
+    },
+    {
+     "rule": "biuret",
+     "declared": false,
+     "k": 1
+    },
+    {
+     "rule": "benedicts",
+     "declared": false,
+     "k": 0.99
+    },
+    {
+     "rule": "sudan",
+     "declared": false,
+     "k": 1
+    }
+   ],
+   "idle": [],
+   "inert": [],
+   "water": [],
+   "substitutes": [],
+   "invented": {
+    "substances": [],
+    "rules": []
+   },
+   "warnings": {},
+   "verbs": {
+    "run": 2,
+    "drops": 16,
+    "pour": 7,
+    "lapse": 8,
+    "move": 8,
+    "mix": 4
+   },
+   "usd": null,
+   "ms": 0,
+   "outcomes": null
+  },
+  {
+   "request": "luis-potato-boiled-gemini",
+   "lab": "luis-potato-boiled-gemini",
+   "bucket": "variation",
+   "row": "Potato cores",
+   "failed": null,
+   "validates": true,
+   "errors": 0,
+   "retried": false,
+   "replay": true,
+   "threw": null,
+   "page": null,
+   "rules": [
+    {
+     "rule": "scald",
+     "declared": false,
+     "k": 1
+    },
+    {
+     "rule": "osmosis",
+     "declared": false,
+     "k": 0.89
+    }
+   ],
+   "idle": [],
+   "inert": [],
+   "water": [],
+   "substitutes": [
+    {
+     "asked": "knife",
+     "used": "scalpel",
+     "why": "Standard bench tool for cutting tissue cores"
+    },
+    {
+     "asked": "pot of boiling water",
+     "used": "beaker of water on hot plate",
+     "why": "Standard laboratory equipment for heating water"
+    }
+   ],
+   "invented": {
+    "substances": [],
+    "rules": []
+   },
+   "warnings": {
+    "<id> is an id": 1,
+    "says boil, but the tissue never sits in anything past N °C": 1
+   },
+   "verbs": {
+    "bore": 6,
+    "cut": 6,
+    "move": 36,
+    "lapse": 2,
+    "pour": 6,
+    "read": 12,
+    "record": 12
+   },
+   "usd": 0.0577,
+   "ms": 34792,
    "outcomes": null
   },
   {
@@ -544,13 +900,13 @@
      "k": 1
     },
     {
-     "rule": "osmosis",
+     "rule": "fizz",
      "declared": false,
      "k": 1
     },
     {
-     "rule": "fizz",
-     "declared": true,
+     "rule": "osmosis",
+     "declared": false,
      "k": 1
     }
    ],
@@ -559,13 +915,8 @@
    "water": [],
    "substitutes": [],
    "invented": {
-    "substances": [
-     "vinegar",
-     "acetate"
-    ],
-    "rules": [
-     "fizz"
-    ]
+    "substances": [],
+    "rules": []
    },
    "warnings": {
     "scoops N g straight into <id> with a balance on the bench": 2
@@ -637,7 +988,7 @@
    "warnings": {
     "a bare jar holds baking-soda": 1,
     "says N minutes, but mixWait stands for N s, wait stands for N s": 1,
-    "mentions temperature, but temperature changes nothing on this bench yet": 1
+    "mentions temperature, but no reaction on this bench depends on it": 1
    },
    "verbs": {
     "move": 6,
@@ -650,6 +1001,107 @@
    },
    "usd": null,
    "ms": null,
+   "outcomes": null
+  },
+  {
+   "request": "verbs-sampler",
+   "lab": "verbs-sampler",
+   "bucket": "-",
+   "row": "-",
+   "failed": null,
+   "validates": true,
+   "errors": 0,
+   "retried": false,
+   "replay": true,
+   "threw": null,
+   "page": null,
+   "rules": [
+    {
+     "rule": "lysis",
+     "declared": false,
+     "k": 1
+    },
+    {
+     "rule": "lather",
+     "declared": false,
+     "k": 0
+    }
+   ],
+   "idle": [],
+   "inert": [
+    {
+     "substance": "juice",
+     "declared": false,
+     "in": [
+      "t1"
+     ]
+    }
+   ],
+   "water": [],
+   "substitutes": [],
+   "invented": {
+    "substances": [],
+    "rules": []
+   },
+   "warnings": {},
+   "verbs": {
+    "label": 1,
+    "pipette": 1,
+    "drops": 1,
+    "fit": 1,
+    "mix": 1,
+    "lapse": 1
+   },
+   "usd": null,
+   "ms": 26,
+   "outcomes": null
+  },
+  {
+   "request": "yeast-sugars",
+   "lab": "yeast-sugars",
+   "bucket": "-",
+   "row": "-",
+   "failed": null,
+   "validates": true,
+   "errors": 0,
+   "retried": false,
+   "replay": true,
+   "threw": null,
+   "page": null,
+   "rules": [
+    {
+     "rule": "ferment",
+     "declared": false,
+     "k": 0.11
+    }
+   ],
+   "idle": [],
+   "inert": [
+    {
+     "substance": "lactose-0.4M",
+     "declared": false,
+     "in": [
+      "lac"
+     ]
+    }
+   ],
+   "water": [],
+   "substitutes": [],
+   "invented": {
+    "substances": [],
+    "rules": []
+   },
+   "warnings": {},
+   "verbs": {
+    "scoop": 2,
+    "move": 2,
+    "lapse": 1,
+    "align": 2,
+    "read": 2,
+    "record": 2
+   },
+   "usd": null,
+   "ms": 0,
    "outcomes": null
   }
  ]

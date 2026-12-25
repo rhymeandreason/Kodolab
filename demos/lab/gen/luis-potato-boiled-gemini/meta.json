@@ -47,13 +47,21 @@
   "retried": false,
   "warnings": {
    "<id> is an id": 1,
-   "mentions temperature, but no reaction on this bench depends on it": 1
+   "says boil, but the tissue never sits in anything past N °C": 1
   },
   "runs": {
    "replay": true
   },
   "rules": {
    "fired": [
+    {
+     "rule": "scald",
+     "declared": false,
+     "in": [
+      "boilbeaker"
+     ],
+     "k": 1
+    },
     {
      "rule": "osmosis",
      "declared": false,
@@ -70,6 +78,7 @@
     }
    ],
    "library": [
+    "scald",
     "osmosis"
    ],
    "declared": [],

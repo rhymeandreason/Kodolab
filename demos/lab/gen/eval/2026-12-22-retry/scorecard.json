@@ -1,12 +1,12 @@
 {
  "run": "2026-12-22-retry",
- "at": "2026-12-23T03:31:01.032Z",
+ "at": "2026-12-25T06:13:48.122Z",
  "totals": {
   "requests": 19,
   "failed": 1,
   "usd": 1.0838,
   "secs": 827,
-  "validates": 68,
+  "validates": 63,
   "replays": 95,
   "page": 50,
   "anyRule": 42,
@@ -23,14 +23,6 @@
      "rafael-dialysis-tubing"
     ],
     "declared": false
-   },
-   {
-    "key": "baking-soda-sol",
-    "n": 1,
-    "labs": [
-     "kenji-catalase-ph"
-    ],
-    "declared": true
    },
    {
     "key": "brine-eggs",
@@ -151,14 +143,6 @@
      "noah-macromolecule-unknowns"
     ],
     "declared": false
-   },
-   {
-    "key": "vinegar",
-    "n": 1,
-    "labs": [
-     "kenji-catalase-ph"
-    ],
-    "declared": true
    }
   ],
   "water": [],
@@ -492,6 +476,16 @@
     "total": 19
    },
    {
+    "key": "<id> is already a substance",
+    "n": 3,
+    "labs": [
+     "chloe-buffers-antacid",
+     "kenji-catalase-ph",
+     "priya-egg-white-acid"
+    ],
+    "total": 4
+   },
+   {
     "key": "mentions temperature, but no reaction on this bench depends on it",
     "n": 3,
     "labs": [
@@ -506,15 +500,6 @@
     "n": 2,
     "labs": [
      "ingrid-gram-stain",
-     "rafael-dialysis-tubing"
-    ],
-    "total": 2
-   },
-   {
-    "key": "never runs",
-    "n": 2,
-    "labs": [
-     "aisha-lactase-milk",
      "rafael-dialysis-tubing"
     ],
     "total": 2
@@ -553,6 +538,14 @@
     "total": 2
    },
    {
+    "key": "never runs",
+    "n": 1,
+    "labs": [
+     "aisha-lactase-milk"
+    ],
+    "total": 1
+   },
+   {
     "key": "no library rule acts on lactase yet",
     "n": 1,
     "labs": [
@@ -583,6 +576,14 @@
      "ethan-brine-shrimp-salt"
     ],
     "total": 4
+   },
+   {
+    "key": "the library's iodine rule already does glucose-starch-mix with dilute-iodine, so this one ",
+    "n": 1,
+    "labs": [
+     "rafael-dialysis-tubing"
+    ],
+    "total": 1
    }
   ],
   "substances": [
@@ -1006,6 +1007,7 @@
     ]
    },
    "warnings": {
+    "<id> is already a substance": 1,
     "<id> is called \"…\" but holds water": 1
    },
    "verbs": {
@@ -1323,22 +1325,7 @@
     }
    ],
    "idle": [],
-   "inert": [
-    {
-     "substance": "vinegar",
-     "declared": true,
-     "in": [
-      "tube1"
-     ]
-    },
-    {
-     "substance": "baking-soda-sol",
-     "declared": true,
-     "in": [
-      "tube2"
-     ]
-    }
-   ],
+   "inert": [],
    "water": [],
    "substitutes": [
     {
@@ -1360,6 +1347,7 @@
     "rules": []
    },
    "warnings": {
+    "<id> is already a substance": 1,
     "no record act fills this column": 1,
     "says N H, but wait stands for N s": 1
    },
@@ -1743,7 +1731,9 @@
      "denature_alcohol"
     ]
    },
-   "warnings": {},
+   "warnings": {
+    "<id> is already a substance": 2
+   },
    "verbs": {
     "label": 4,
     "pour": 8,
@@ -1766,9 +1756,7 @@
    "threw": null,
    "page": true,
    "rules": [],
-   "idle": [
-    "membrane_diffusion"
-   ],
+   "idle": [],
    "inert": [
     {
      "substance": "lugol",
@@ -1811,8 +1799,8 @@
    },
    "warnings": {
     "<id> is N cm long": 1,
-    "the lab waits, but no reaction rule runs anywhere on this bench": 1,
-    "never runs": 1
+    "the library's iodine rule already does glucose-starch-mix with dilute-iodine, so this one ": 1,
+    "the lab waits, but no reaction rule runs anywhere on this bench": 1
    },
    "verbs": {
     "play": 2,
@@ -2011,8 +1999,8 @@
    "bucket": "core",
    "row": "Pond water, prepared slides",
    "failed": null,
-   "validates": true,
-   "errors": 0,
+   "validates": false,
+   "errors": 2,
    "retried": true,
    "replay": true,
    "threw": null,

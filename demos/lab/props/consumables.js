@@ -6,6 +6,7 @@ import { mesh, lathe, wrapLabel } from '../core/geometry.js';
 import { FONT, makeCanvas, canvasTex, roundRect } from '../core/canvas.js';
 import { toLinear } from '../materials.js';
 import { sheet, live, paint, weld } from './shapes.js';
+import { prop, testsPH } from './behaviours.js';
 
 const hexOf = (c) => (typeof c === 'string' ? toLinear(c) : c);
 /** A picked hex mixed toward white (k = 1) or black (k = −1), as a css hex. */
@@ -445,5 +446,7 @@ export function makePhStrip(mat, { pH = null } = {}) {
     setPh(p) { this.pH = p; const c = toLinear(phColor(p)); paint(g, padMat, (m) => m.color.setHex(c)); },
   };
   api.setPh(pH);
+  prop(api, [testsPH({ at: 'tip', apply: (s) => api.setPh(s.pH) })]);
+  if (pH != null) api.set({ pH });
   return api;
 }

@@ -1,0 +1,64 @@
+{
+ "request": null,
+ "from": "yeast-sugars",
+ "model": "file",
+ "ms": 0,
+ "usage": null,
+ "retried": false,
+ "first": null,
+ "problems": [],
+ "score": {
+  "validates": true,
+  "errors": 0,
+  "retried": false,
+  "warnings": {},
+  "runs": {
+   "replay": true
+  },
+  "rules": {
+   "fired": [
+    {
+     "rule": "ferment",
+     "declared": false,
+     "in": [
+      "glu"
+     ],
+     "k": 0.11
+    }
+   ],
+   "library": [
+    "ferment"
+   ],
+   "declared": [],
+   "idle": []
+  },
+  "inert": [
+   {
+    "substance": "lactose-0.4M",
+    "declared": false,
+    "in": [
+     "lac"
+    ]
+   }
+  ],
+  "water": [],
+  "invented": {
+   "substances": [],
+   "recipes": [],
+   "rules": [],
+   "substitutes": []
+  },
+  "verbs": {
+   "scoop": 2,
+   "move": 2,
+   "lapse": 1,
+   "align": 2,
+   "read": 2,
+   "record": 2
+  },
+  "acts": 11,
+  "usd": null,
+  "ms": 0,
+  "model": "file"
+ }
+}

@@ -57,8 +57,8 @@
   "retried": false,
   "warnings": {
    "<id> is N cm long": 1,
-   "the lab waits, but no reaction rule runs anywhere on this bench": 1,
-   "never runs": 1
+   "the library's iodine rule already does glucose-starch-mix with dilute-iodine, so this one ": 1,
+   "the lab waits, but no reaction rule runs anywhere on this bench": 1
   },
   "runs": {
    "replay": true,
@@ -72,9 +72,7 @@
    "fired": [],
    "library": [],
    "declared": [],
-   "idle": [
-    "membrane_diffusion"
-   ]
+   "idle": []
   },
   "inert": [
    {

@@ -5573,7 +5573,10 @@
   },
   "phstrip": {
    "name": "pH strip",
-   "caps": [],
+   "caps": [
+    "clips",
+    "tests-pH"
+   ],
    "anchors": [
     "tip",
     "end"
@@ -5581,6 +5584,11 @@
    "clips": {},
    "container": false,
    "capacity": null,
+   "reads": {
+    "is": "the pH of the container it was last dipped in, to a whole number",
+    "unit": "pH",
+    "dp": 0
+   },
    "box": [
     -4,
     0.02,
@@ -5588,6 +5596,9 @@
     4,
     0.1,
     0.3
+   ],
+   "state": [
+    "pH"
    ],
    "opts": [
     "pH"
@@ -6038,14 +6049,23 @@
   },
   "phmeter": {
    "name": "pH meter",
-   "caps": [],
+   "caps": [
+    "clips",
+    "tests-pH"
+   ],
    "anchors": [
     "under",
+    "screen",
     "socket"
    ],
    "clips": {},
    "container": false,
    "capacity": null,
+   "reads": {
+    "is": "the pH of the container moved to its under anchor",
+    "unit": "pH",
+    "dp": 2
+   },
    "box": [
     -12.3,
     -0.15,
@@ -6053,6 +6073,11 @@
     7.5,
     26.4,
     8.8
+   ],
+   "state": [
+    "pH",
+    "arm",
+    "temp"
    ],
    "opts": [
     "color"
@@ -8716,7 +8741,8 @@
    "phase": "liquid",
    "has": [
     "detergent"
-   ]
+   ],
+   "pH": 9
   },
   "juice": {
    "name": "strawberry juice",
@@ -8772,6 +8798,9 @@
    "density": 0.8,
    "enzyme": {
     "kind": "catalase"
+   },
+   "cells": {
+    "kind": "fermentation"
    }
   },
   "salt": {
@@ -8797,18 +8826,131 @@
    "density": 0.85,
    "dissolves": "sucrose"
   },
+  "glucose": {
+   "name": "glucose powder",
+   "phase": "solid",
+   "powder": true,
+   "density": 0.65,
+   "dissolves": "glucose"
+  },
+  "fructose": {
+   "name": "fructose crystals",
+   "phase": "solid",
+   "powder": true,
+   "density": 0.8,
+   "dissolves": "fructose"
+  },
+  "lactose": {
+   "name": "lactose powder",
+   "phase": "solid",
+   "powder": true,
+   "density": 0.6,
+   "dissolves": "lactose"
+  },
+  "maltose": {
+   "name": "maltose powder",
+   "phase": "solid",
+   "powder": true,
+   "density": 0.55,
+   "dissolves": "maltose"
+  },
   "baking-soda": {
    "name": "baking soda",
    "phase": "solid",
    "powder": true,
-   "density": 1
+   "density": 1,
+   "dissolves": "bicarb"
+  },
+  "calcium-carbonate": {
+   "name": "antacid powder (calcium carbonate)",
+   "phase": "solid",
+   "powder": true,
+   "density": 0.9
+  },
+  "yeast-suspension": {
+   "name": "yeast suspension 10%",
+   "phase": "liquid",
+   "enzyme": {
+    "kind": "catalase",
+    "strength": 0.1
+   },
+   "cells": {
+    "kind": "fermentation",
+    "strength": 0.1
+   }
+  },
+  "vinegar": {
+   "name": "white vinegar",
+   "phase": "liquid",
+   "pH": 2.4
+  },
+  "lemon-juice": {
+   "name": "lemon juice",
+   "phase": "liquid",
+   "pH": 2.3
+  },
+  "ammonia": {
+   "name": "household ammonia",
+   "phase": "liquid",
+   "pH": 11.8
+  },
+  "phosphate-buffer": {
+   "name": "phosphate buffer, pH 7",
+   "phase": "liquid",
+   "pH": 7
+  },
+  "cabbage-juice": {
+   "name": "red cabbage juice",
+   "phase": "liquid",
+   "has": [
+    "ph-indicator"
+   ],
+   "pH": 6.8
+  },
+  "bromothymol-blue": {
+   "name": "bromothymol blue",
+   "phase": "liquid",
+   "has": [
+    "ph-indicator"
+   ]
+  },
+  "phenolphthalein": {
+   "name": "phenolphthalein",
+   "phase": "liquid",
+   "has": [
+    "ph-indicator"
+   ]
+  },
+  "universal-indicator": {
+   "name": "universal indicator",
+   "phase": "liquid",
+   "has": [
+    "ph-indicator"
+   ]
+  },
+  "calcium-bicarbonate": {
+   "name": "calcium, dissolved",
+   "phase": "solute"
+  },
+  "co2": {
+   "name": "carbon dioxide, dissolved",
+   "phase": "solute"
+  },
+  "co2-off": {
+   "name": "carbon dioxide given off",
+   "phase": "solute"
+  },
+  "ethanol": {
+   "name": "ethanol, dissolved",
+   "phase": "solute"
   },
   "saliva": {
    "name": "saliva",
    "phase": "liquid",
    "enzyme": {
     "kind": "amylase"
-   }
+   },
+   "pH": 6.8
   },
   "amylase-solution": {
    "name": "amylase solution 1%",
@@ -8825,7 +8967,8 @@
    "phase": "liquid",
    "enzyme": {
     "kind": "protease"
-   }
+   },
+   "pH": 3.5
   },
   "pineapple-juice-canned": {
    "name": "canned pineapple juice",
@@ -8833,7 +8976,8 @@
    "enzyme": {
     "kind": "protease",
     "active": 0
-   }
+   },
+   "pH": 3.5
   },
   "rennet": {
    "name": "liquid rennet",
@@ -8876,7 +9020,8 @@
    "has": [
     "protein",
     "reducing-sugar"
-   ]
+   ],
+   "pH": 8.8
   },
   "milk": {
    "name": "whole milk",
@@ -8885,7 +9030,8 @@
     "protein",
     "lipid",
     "reducing-sugar"
-   ]
+   ],
+   "pH": 6.7
   },
   "vegetable-oil": {
    "name": "vegetable oil",
@@ -8910,26 +9056,31 @@
    "phase": "liquid",
    "has": [
     "benedicts"
-   ]
+   ],
+   "pH": 10.5
   },
   "benedicts-reduced": {
    "name": "Benedict's reagent, copper reduced",
-   "phase": "liquid"
+   "phase": "liquid",
+   "pH": 10.5
   },
   "benedicts-red": {
    "name": "Benedict's reagent, brick-red precipitate",
-   "phase": "liquid"
+   "phase": "liquid",
+   "pH": 10.5
   },
   "biuret": {
    "name": "biuret reagent",
    "phase": "liquid",
    "has": [
     "biuret"
-   ]
+   ],
+   "pH": 13
   },
   "biuret-violet": {
    "name": "biuret reagent, violet (protein)",
-   "phase": "liquid"
+   "phase": "liquid",
+   "pH": 13
   },
   "sudan": {
    "name": "Sudan III stain",
@@ -8946,6 +9097,82 @@
    "name": "Sudan III, staining fat droplets",
    "phase": "liquid"
   },
+  "sucrose-dissolved": {
+   "name": "sucrose, dissolved",
+   "phase": "solute"
+  },
+  "glucose-dissolved": {
+   "name": "glucose, dissolved",
+   "phase": "solute",
+   "has": [
+    "reducing-sugar"
+   ]
+  },
+  "fructose-dissolved": {
+   "name": "fructose, dissolved",
+   "phase": "solute",
+   "has": [
+    "reducing-sugar"
+   ]
+  },
+  "maltose-dissolved": {
+   "name": "maltose, dissolved",
+   "phase": "solute",
+   "has": [
+    "reducing-sugar"
+   ]
+  },
+  "lactose-dissolved": {
+   "name": "lactose, dissolved",
+   "phase": "solute",
+   "has": [
+    "reducing-sugar"
+   ]
+  },
+  "nacl-dissolved": {
+   "name": "NaCl, dissolved",
+   "phase": "solute",
+   "has": [
+    "salt"
+   ]
+  },
+  "hcl-dissolved": {
+   "name": "hydrochloric acid, dissolved",
+   "phase": "solute"
+  },
+  "naoh-dissolved": {
+   "name": "sodium hydroxide, dissolved",
+   "phase": "solute"
+  },
+  "bicarb-dissolved": {
+   "name": "baking soda, dissolved",
+   "phase": "solute"
+  },
+  "sucrose-used": {
+   "name": "sucrose used by yeast",
+   "phase": "solute"
+  },
+  "glucose-used": {
+   "name": "glucose used by yeast",
+   "phase": "solute",
+   "has": [
+    "reducing-sugar"
+   ]
+  },
+  "fructose-used": {
+   "name": "fructose used by yeast",
+   "phase": "solute",
+   "has": [
+    "reducing-sugar"
+   ]
+  },
+  "maltose-used": {
+   "name": "maltose used by yeast",
+   "phase": "solute",
+   "has": [
+    "reducing-sugar"
+   ]
+  },
   "extraction-buffer": {
    "name": "extraction buffer",
    "phase": "liquid",
@@ -8958,10 +9185,21 @@
  "solutes": {
   "sucrose": "sucrose",
   "glucose": "glucose",
-  "nacl": "NaCl"
+  "fructose": "fructose",
+  "maltose": "maltose",
+  "lactose": "lactose",
+  "nacl": "NaCl",
+  "hcl": "hydrochloric acid",
+  "naoh": "sodium hydroxide",
+  "bicarb": "baking soda"
  },
+ "bufferPH": [
+  2,
+  12
+ ],
  "rules": [
   "dissolve",
+  "fizz",
   "mash",
   "lysis",
   "precipitate",
@@ -8971,6 +9209,8 @@
   "osmosis",
   "dpip",
   "amylase",
+  "ferment",
+  "indicator",
   "iodine",
   "biuret",
   "benedicts",
@@ -9002,6 +9242,8 @@
   }
  },
  "properties": {
+  "acid": "an acid: any liquid of pH 5 or less (vinegar, lemon-juice, a declared one), hcl-<M>M. Known from its pH, never listed in has",
+  "base": "a base: any liquid of pH 9 or more (ammonia), naoh-<M>M, baking soda. Known from its pH, never listed in has",
   "detergent": "dissolves lipid membranes (lysis, with salt)",
   "salt": "Na⁺ in solution (lysis buffer; DNA precipitation)",
   "catalase": "the enzyme that splits hydrogen peroxide (catalase foam), or enzyme: { kind: catalase } for a source with its own strength or optimum",
@@ -9017,7 +9259,9 @@
   "iodine": "Lugol's iodine: the starch test",
   "benedicts": "Benedict's reagent: the reducing-sugar test, heated",
   "biuret": "biuret reagent: the protein test",
-  "sudan": "Sudan III: the lipid test"
+  "sudan": "Sudan III: the lipid test",
+  "fermentation": "living yeast, which ferments sugar to ethanol and carbon dioxide (the ferment rule), or enzyme: { kind: fermentation } for a culture with its own strength",
+  "ph-indicator": "a pH indicator: with indicator: [[pH, color], ...] it takes the colour of the pH it is in"
  },
  "enzymes": {
   "catalase": {
@@ -9067,6 +9311,15 @@
    "product": "glucose and galactose",
    "rule": null,
    "needs": "milk, and a glucose test strip that reads it"
+  },
+  "fermentation": {
+   "name": "yeast fermentation",
+   "Topt": 36,
+   "Tm": 52,
+   "pHopt": 5,
+   "substrate": "glucose, fructose, sucrose or maltose",
+   "product": "ethanol and carbon dioxide",
+   "rule": "ferment"
   }
  }
 }

@@ -18,6 +18,7 @@
  *    negative      no amount goes below zero
  *    flow-mass     the flows alone conserve mass: what is in the containers
  *                  plus what went to waste is what came from stock
+ *    pH            every container's pH is a number a meter could show
  *    rule-mass     a rule conserves mass, except one turning a prop into
  *                  contents (mash), less the gas a rule says escapes (catalase's
  *                  oxygen: rules.js escapes)
@@ -87,10 +88,11 @@ function rng(seed) {
    cannot build, and filters pass to waste by a rule of spec.js's own. */
 const BOXES = Object.entries(LIB.props).filter(([k, p]) => p.container && !p.powder && !p.caps.includes('filters') && !/^(wash|benedicts|biuret|peroxide)/.test(k)).map(([k]) => k);
 const ITEMS = Object.entries(LIB.props).filter(([k]) => k === 'strawberry' || k === 'potatocore').map(([k]) => k);
-const SUBS = [...Object.keys(S.SUBSTANCES), ...Object.keys(S.SOLUTES).flatMap((s) => [`${s}-0.2M`, `${s}-0.8M`])];
+const SUBS = [...Object.keys(S.SUBSTANCES).filter((k) => S.substance(k).unit !== 'mmol'),   // a dissolved one only a rule makes
+  ...[2, 4, 7, 10, 12].map((n) => `buffer-pH${n}`), ...Object.keys(S.SOLUTES).flatMap((s) => [`${s}-0.2M`, `${s}-0.8M`])];
 /* half the adds draw from substances a rule is likely to read: a property, DNA, peroxide, a dye, a
    second blend group */
-const LIVELY = SUBS.filter((k) => { const s = S.substance(k); return s.has || s.dna || s.h2o2 || s.tint || (s.blend && s.blend !== 'aqueous'); });
+const LIVELY = SUBS.filter((k) => { const s = S.substance(k); return s.has || s.dna || s.h2o2 || s.dissolves || s.cells || s.pH != null || s.tint || (s.blend && s.blend !== 'aqueous'); });
 
 function randomSession(seed) {
   const r = rng(seed);
@@ -119,8 +121,8 @@ function randomSession(seed) {
 const ACT = 2;   // clock seconds an act takes here; only order and real time matter
 const clamp = (x) => Math.min(1, Math.max(0, x));
 const unitOf = (k) => S.substance(k).unit || null;
-/** Grams of contents: a µg-counted substance in µg, a solute's mass ignored past its µg. */
-const grams = (c) => Object.entries(c || {}).reduce((g, [k, v]) => { const s = S.substance(k); return g + (unitOf(k) === 'µg' || s.phase === 'solute' ? v * 1e-6 : v * s.density); }, 0);
+/** Grams of contents: a µg-counted substance in µg, a dissolved one (mmol) by its molar mass. */
+const grams = (c) => Object.entries(c || {}).reduce((g, [k, v]) => { const s = S.substance(k); return g + (s.unit === 'mmol' ? (v * s.mw) / 1000 : unitOf(k) === 'µg' || s.phase === 'solute' ? v * 1e-6 : v * s.density); }, 0);
 /** What spec.js's balance counts (massIn): substances.js grams of each. */
 const weighed = (c) => Object.entries(c || {}).reduce((g, [k, v]) => g + S.grams(k, v), 0);
 
@@ -193,8 +195,9 @@ function ledger(session) {
   }
   const stock = (t) => flows.filter((f) => !f.from).reduce((g, f) => g + grams(f.moves) * f.k(t), 0);
   const wasted = (t) => waste.reduce((g, f) => g + grams(f.moves) * f.k(t), 0);
+  const fed = (box, t) => flows.filter((f) => f.into === box).reduce((n, f) => n + f.k(t), 0);
   const ends = acts.map((a) => a.t1);
-  return { spec, switches, acts, boxes, at, base, rx, real, stock, wasted, ends, end: clock + 1e-6, info, holds, switchAt };
+  return { spec, switches, acts, boxes, at, base, rx, real, stock, wasted, fed, ends, end: clock + 1e-6, info, holds, switchAt };
 }
 
 /* ---------- invariants ---------- */
@@ -215,7 +218,7 @@ function failures(session, { prefix = true } = {}) {
   let L;
   try { L = ledger(session); } catch (e) { return [{ inv: `throws: ledger ${e.message.slice(0, 50)}`, msg: `ledger (spec.js's reactor and clock): ${e.message}` }]; }
   const times = [0, ...L.ends.flatMap((t) => [t - ACT / 2, t]), L.end];
-  const prog = new Map();   // occurrence key → last k
+  const prog = new Map();   // occurrence key → { k, fed }: its last progress, and the flows into its container by then
   try {
     for (const t of times) {
       const C = L.at(t), B = L.base(t);
@@ -238,6 +241,8 @@ function failures(session, { prefix = true } = {}) {
         }
         const pos = Object.fromEntries(Object.entries(c).filter(([, v]) => v > 0));
         if (Math.abs(weighed(pos) - grams(pos)) > 0.01) fail('weigh-units', `${box}: a balance would read ${weighed(c).toFixed(3)} g for contents of ${grams(pos).toFixed(3)} g (${fmtC(pos)})`);
+        const pH = S.readPH(c);
+        if (pH != null && !(pH > -1.5 && pH < 15.5)) fail('pH', `${box}: pH ${pH} at t=${t} (${fmtC(pos)})`);
         const liq = S.liquidML(c), cap = L.info(box).capacity;
         if (cap && liq > cap * 1.0001) fail('overflow', `${box} (${L.info(box).name}, ${cap} mL) holds ${liq.toFixed(1)} mL at t=${t}`);
         const ls = S.layers(c);
@@ -263,8 +268,10 @@ function failures(session, { prefix = true } = {}) {
         if (o.rule.on) continue;
         const key = `${o.key}@${o.box}`, k = o.k(t);
         if (!(k >= 0 && k <= 1 + 1e-9)) fail('monotone', `${key}: progress ${k} at t=${t}`);
-        if (prog.has(key) && k < prog.get(key) - 1e-9) fail('monotone', `${key}: progress falls ${prog.get(key)} → ${k} at t=${t}`);
-        prog.set(key, k);
+        const was = prog.get(key), fed = L.fed(o.box, t);
+        // a rule that runs on through an outflow is a share of its input, which more sugar makes smaller
+        if (was && k < was.k - 1e-9 && !(o.rule.aliquots && fed > was.fed)) fail('monotone', `${key}: progress falls ${was.k} → ${k} at t=${t}`);
+        prog.set(key, { k, fed });
       }
     }
     /* stalled: ready at the end, never started */

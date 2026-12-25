@@ -99,6 +99,10 @@ export const BEHAVIOURS = {
     state: { temp: '°C at its tip: the container it stands in, else the room (set by the bench, read only)' }, caps: ['senses'],
     does: 'a thermometer: stood in a container it shows that container\'s temperature; a read act reads it',
   },
+  testsPH: {
+    state: { pH: 'what it reads (set by the bench, read only)' }, caps: ['tests-pH'],
+    does: 'reads pH. A meter: move a container to its under anchor (meter.under), then read it; move the container away before the next. A strip: dip it in a container, then read it; one strip a sample. A read act reads it, unit pH, and a record writes it for the container (or the strip)',
+  },
   dated: {
     state: { start: 'the first day, "YYYY-MM-DD"', days: 'days elapsed since it; in a spec lab the lab\'s real clock sets it' },
     caps: ['dates'], clips: { tear: 'on to the next page torn off' },
@@ -376,6 +380,20 @@ export function senses({ dp = 0, at = 'top', apply = null } = {}) {
     name: 'senses', state: { temp: ROOM_C }, keys: ['temp'], caps: ['senses'],
     attach(api) { api.reads = { is: '°C at its tip: the liquid it stands in, else the room', unit: '°C', dp, at, value: (s) => +(s.temp ?? ROOM_C).toFixed(dp) }; },
     react: (s) => apply?.(s.temp ?? ROOM_C),
+  };
+}
+
+/** Reads pH, set by the bench (null: dry, or nothing to read). A meter has spot, the anchor a container
+ *  stands at to be read, and arm, 1 raised and 0 down in a container whose top is `rest(cm)` low enough;
+ *  a strip has none and keeps the pH of what it was last dipped in. apply(state) draws it. */
+export function testsPH({ dp = 0, at, spot = null, rest = () => 0, apply }) {
+  return {
+    name: 'testsPH', state: { pH: null, ...(spot ? { arm: 1, temp: ROOM_C } : {}) }, keys: spot ? ['pH', 'arm', 'temp'] : ['pH'], caps: ['tests-pH'],
+    attach(api) {
+      if (spot) Object.assign(api, { spot, armRest: rest });
+      api.reads = { is: spot ? `the pH of the container moved to its ${spot} anchor` : 'the pH of the container it was last dipped in, to a whole number', unit: 'pH', dp, at, value: (s) => (s.pH == null ? NaN : +s.pH.toFixed(dp)) };
+    },
+    react: apply,
   };
 }
 

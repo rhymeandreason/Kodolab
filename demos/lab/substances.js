@@ -12,6 +12,10 @@
  *   'sucrose-0.4M'                            a solution named by solute and molarity (SOLUTES)
  *   amountOf(contents, 'salt', 'g')           how much of a substance or solute, in g, mg, mL, M or mM
  *   osmolarity(contents) · waterPotential(contents, °C)   osmol/L of the liquid, and its ψ in MPa
+ *   'buffer-pH4' · 'hcl-0.1M'                 a pH buffer named by its pH; an acid or a base is a solution too
+ *   pHOf(contents) · readPH(contents)         the pH of what is dissolved, or null where nothing states an acid
+ *                                             or a base; what a meter shows (plain water 7)
+ *   settle(contents)                          acid-base equilibrium with its powders in and spare CO2 gone
  *   TISSUES.potato                            a plant tissue's water relations, for rules.js's osmosis
  *   declare(list) · declared(key)             a generated spec's own substances, for this bench; whether one is
  *   mixed(name, recipe)                       a reagent prepped before the lab, its properties from its ingredients
@@ -44,17 +48,29 @@
  *   dna, lyses  µg of DNA a mL of it holds, and what it becomes once lysis has released it
  *   molar       { solute: mol/L } a solution carries (SOLUTES), read by osmolarity()
  *   dissolves   a powder that goes into solution in water: the SOLUTES key it becomes (rules.js dissolve)
- *   pH, declared   its pH (lab/enzymes.js pHOf reads it, until a pH rule: alkaline Benedict's and biuret
- *                  stop amylase), and a declared substance's
- *                  mark: student-defined, unchecked
+ *   pH, acids      a liquid's pH, and mol/L of each weak acid system in it (lab/acids.js SYSTEMS), which is
+ *                  how hard it is to move: its strong ions are solved from the two. A pH alone is unbuffered
+ *   ions           mol/L of { sid, acetate, ... } given outright; per mol for a SOLUTES entry or a solute
+ *   indicator      [[pH, '#hex', strength]]: its colour by the pH of what it is in (strength 0..1 of its tint)
+ *   mw, mol        a solute counted in mmol: g/mol, and mol of each SOLUTES entry a mol of it adds. Negative
+ *                  for what has left a solution that keeps its own key (CO2 given off, sugar used up)
+ *   cells          { kind, ... }: a second enzyme, or living cells' whole pathway (yeast ferments, and has catalase)
+ *   declared       a declared substance's mark: student-defined, unchecked
  *   recipe, over   a prepped reagent's ingredients [{ of, mL | g }], and any solute past its solubility
  *                  that did not go in [{ solute, g }] */
+
+import { solvePH, sidFor, neutralised, ventedAt, co2Share, chargeOf, PH_COLORS } from './acids.js';
+
+/* What each of these liquids turns into carries the same acids, so a colour test moves no pH. */
+const BENEDICTS = { pH: 10.5, acids: { carbonate: 0.94, citrate: 0.59 } }, BIURET = { pH: 13 };
+// citric and malic acid counted as citric; sugars as USDA FoodData Central gives them, per litre
+const PINEAPPLE = { pH: 3.5, acids: { citrate: 0.05 }, molar: { sucrose: 0.18, glucose: 0.1, fructose: 0.12 } };
 
 export const SUBSTANCES = {
   water: { name: 'water', phase: 'liquid', color: 0xcfe3f5, density: 1.0, blend: 'aqueous', filterable: true },
   /* Blue dish soap, about 1.03 g/mL (dish detergents run 1.02-1.06). Untinted, so a buffer made
      with it stays clear; its raw colour gives the extraction buffer the pale blue it was drawn in. */
-  'dish-soap': { name: 'dish soap', phase: 'liquid', color: 0x2ed9f5, density: 1.03, blend: 'aqueous', filterable: true, has: ['detergent'] },
+  'dish-soap': { name: 'dish soap', phase: 'liquid', color: 0x2ed9f5, density: 1.03, blend: 'aqueous', filterable: true, has: ['detergent'], pH: 9, acids: { pair9: 0.02 } },
   juice: { name: 'strawberry juice', phase: 'liquid', color: '#c8284a', tint: 1, opacity: 0.9, density: 1.04, blend: 'aqueous', filterable: true },
   // dna: µg per mL, an order of magnitude for the ledger, not a measured yield
   pulp: { name: 'strawberry pulp', phase: 'solid', color: '#c9304d', density: 1.05, filterable: false, look: 'pulp', dna: 30, lyses: 'debris' },
@@ -84,14 +100,51 @@ export const SUBSTANCES = {
   /* Powders, as a scoop carries them: density is bulk density (loose-poured, g/mL), so grams and
      the ledger's mL convert through it. Active dry yeast 0.8 (granules), table salt 1.2, cornstarch
      0.55, granulated sucrose 0.85, baking soda 1.0: food-engineering bulk density tables. Not
-     dissolved: what lands in a liquid stays a solid in the ledger. Yeast cells carry catalase: dry
-     yeast is the catalase rule's reference source (strength 1). */
-  yeast: { name: 'dry yeast', phase: 'solid', powder: true, color: '#c9a25a', density: 0.8, filterable: false, enzyme: { kind: 'catalase' } },
+     dissolved: what lands in a liquid stays a solid in the ledger. Yeast cells carry catalase and
+     ferment sugar: dry yeast is both rules' reference source (strength 1). The sugars' bulk densities
+     run 0.5-0.8 by grind. */
+  yeast: { name: 'dry yeast', phase: 'solid', powder: true, color: '#c9a25a', density: 0.8, filterable: false, enzyme: { kind: 'catalase' }, cells: { kind: 'fermentation' } },
   salt: { name: 'table salt', phase: 'solid', powder: true, color: '#f2f0ec', density: 1.2, filterable: false, dissolves: 'nacl' },
   // cornstarch is about 88% starch, the rest moisture (USDA FoodData Central, cornstarch)
   starch: { name: 'cornstarch', phase: 'solid', powder: true, color: '#f6f3ea', density: 0.55, filterable: false, has: ['starch'], pct: { starch: 88 } },
   sucrose: { name: 'sucrose crystals', phase: 'solid', powder: true, color: '#f7f5ef', density: 0.85, filterable: false, dissolves: 'sucrose' },
-  'baking-soda': { name: 'baking soda', phase: 'solid', powder: true, color: '#f4f4f0', density: 1.0, filterable: false },
+  glucose: { name: 'glucose powder', phase: 'solid', powder: true, color: '#f8f7f3', density: 0.65, filterable: false, dissolves: 'glucose' },
+  fructose: { name: 'fructose crystals', phase: 'solid', powder: true, color: '#f7f6f0', density: 0.8, filterable: false, dissolves: 'fructose' },
+  lactose: { name: 'lactose powder', phase: 'solid', powder: true, color: '#f8f6ee', density: 0.6, filterable: false, dissolves: 'lactose' },
+  maltose: { name: 'maltose powder', phase: 'solid', powder: true, color: '#f6f3e8', density: 0.55, filterable: false, dissolves: 'maltose' },
+  'baking-soda': { name: 'baking soda', phase: 'solid', powder: true, color: '#f4f4f0', density: 1.0, filterable: false, dissolves: 'bicarb' },
+  /* Calcium carbonate, an antacid tablet crushed (about 0.5 g in one), chalk or eggshell. It all but
+     does not dissolve in water; acid takes it (rules.js fizz) until the liquid is neutral. */
+  'calcium-carbonate': { name: 'antacid powder (calcium carbonate)', phase: 'solid', powder: true, color: '#f7f4ee', density: 0.9, filterable: false, mw: 100.09 },
+  /* 10 g of dry yeast stirred into 100 mL of water. */
+  'yeast-suspension': { name: 'yeast suspension 10%', phase: 'liquid', color: '#d8c49a', tint: 0.5, opacity: 0.92, density: 1.03, blend: 'aqueous', filterable: true, enzyme: { kind: 'catalase', strength: 0.1 }, cells: { kind: 'fermentation', strength: 0.1 } },
+
+  /* Acids, bases and buffers. White vinegar is 5% acetic acid (50 g/L over 60.05 g/mol, 0.83 M).
+     Lemon juice is about 48 g/L citric acid (0.25 M; Penniston et al., J Endourol 22:567, 2008),
+     partly neutralised by its potassium, so pH 2.3 where the pure acid would be 1.9. Household
+     ammonia is about 5% NH3. The phosphate buffer is 0.1 M. */
+  vinegar: { name: 'white vinegar', phase: 'liquid', color: 0xdfe6e8, density: 1.006, blend: 'aqueous', filterable: true, pH: 2.4, acids: { acetate: 0.83 } },
+  'lemon-juice': { name: 'lemon juice', phase: 'liquid', color: '#f3ea9e', tint: 0.25, opacity: 0.7, density: 1.03, blend: 'aqueous', filterable: true, pH: 2.3, acids: { citrate: 0.25 } },
+  ammonia: { name: 'household ammonia', phase: 'liquid', color: 0xd3e5f3, density: 0.98, blend: 'aqueous', filterable: true, pH: 11.8, acids: { ammonium: 2.9 } },
+  'phosphate-buffer': { name: 'phosphate buffer, pH 7', phase: 'liquid', color: 0xd3e5f3, density: 1.01, blend: 'aqueous', filterable: true, pH: 7, acids: { phosphate: 0.1 } },
+
+  /* pH indicators: colour follows the pH of the liquid they are in (indicator). Red cabbage's
+     anthocyanins run red, pink, violet, blue, green, yellow from acid to base; the juice is used by
+     the mL, the dye solutions by the drop, so their tints differ. Turning ranges: bromothymol blue
+     6.0-7.6, phenolphthalein 8.2-10 (CRC Handbook). */
+  'cabbage-juice': { name: 'red cabbage juice', phase: 'liquid', color: '#6a3fae', tint: 8, opacity: 0.85, density: 1.01, blend: 'aqueous', filterable: true, has: ['ph-indicator'], pH: 6.8, acids: { citrate: 0.002 },
+    indicator: [[2, '#e0243f'], [4, '#d94f93'], [6, '#9148b8'], [7, '#6240b4'], [8, '#3c5cc0'], [9, '#2a80b4'], [10, '#22988a'], [11, '#3aa455'], [12, '#8dbb3c'], [13, '#dccb38']] },
+  'bromothymol-blue': { name: 'bromothymol blue', phase: 'liquid', color: '#4f9a4a', tint: 100, opacity: 0.8, density: 1.0, blend: 'aqueous', filterable: true, has: ['ph-indicator'], indicator: [[6, '#f2c81e'], [6.6, '#b9c42c'], [7.1, '#4f9a4a'], [7.6, '#2468b8']] },
+  phenolphthalein: { name: 'phenolphthalein', phase: 'liquid', color: '#e0218a', tint: 100, opacity: 0.8, density: 0.93, blend: 'aqueous', filterable: true, has: ['ph-indicator'], indicator: [[8.2, '#f5b6da', 0], [9, '#ee6cb4', 0.35], [10, '#e0218a', 1]] },
+  'universal-indicator': { name: 'universal indicator', phase: 'liquid', color: '#4db848', tint: 100, opacity: 0.8, density: 0.95, blend: 'aqueous', filterable: true, has: ['ph-indicator'], indicator: PH_COLORS.map((c, pH) => [pH, c]) },
+
+  /* What acids, bases and yeast leave dissolved, in mmol ('<solute>-dissolved' and '<sugar>-used' come
+     from SOLUTES, below). A solution keeps its own key while carbon
+     dioxide or sugar goes out of it, so what has gone rides with it as a negative (mw, mol, ions). */
+  'calcium-bicarbonate': { name: 'calcium, dissolved', phase: 'solute', unit: 'mmol', filterable: true, mw: 100.09, ions: { sid: 2, carbonate: 1 } },
+  co2: { name: 'carbon dioxide, dissolved', phase: 'solute', unit: 'mmol', filterable: true, mw: 44.01, ions: { carbonate: 1 } },
+  'co2-off': { name: 'carbon dioxide given off', phase: 'solute', unit: 'mmol', filterable: true, mw: -44.01, ions: { carbonate: -1 } },
+  ethanol: { name: 'ethanol, dissolved', phase: 'solute', unit: 'mmol', filterable: true, mw: 46.07 },
 
   /* Enzyme sources (lab/enzymes.js has each kind's parameters and what its reaction still lacks).
      Saliva, about 1.004 g/mL, carries salivary amylase. The supply-house amylase is fungal
@@ -99,10 +152,10 @@ export const SUBSTANCES = {
      (12-14 °Brix), carries bromelain; canned juice has been heated in the can, so its bromelain starts
      denatured. Liquid rennet is calf chymosin in brine, about 1.1 g/mL; lactase drops are K. lactis
      beta-galactosidase in glycerol, about 1.15 g/mL. */
-  saliva: { name: 'saliva', phase: 'liquid', color: '#eef0ec', opacity: 0.6, density: 1.004, blend: 'aqueous', filterable: true, enzyme: { kind: 'amylase' } },
+  saliva: { name: 'saliva', phase: 'liquid', color: '#eef0ec', opacity: 0.6, density: 1.004, blend: 'aqueous', filterable: true, enzyme: { kind: 'amylase' }, pH: 6.8, acids: { carbonate: 0.01, phosphate: 0.005 } },
   'amylase-solution': { name: 'amylase solution 1%', phase: 'liquid', color: 0xe4e8dc, density: 1.0, blend: 'aqueous', filterable: true, enzyme: { kind: 'amylase', Topt: 50, Tm: 62, pHopt: 5.5 } },
-  'pineapple-juice': { name: 'fresh pineapple juice', phase: 'liquid', color: '#f0cc5a', tint: 0.4, opacity: 0.85, density: 1.05, blend: 'aqueous', filterable: true, enzyme: { kind: 'protease' } },
-  'pineapple-juice-canned': { name: 'canned pineapple juice', phase: 'liquid', color: '#eec85a', tint: 0.4, opacity: 0.85, density: 1.05, blend: 'aqueous', filterable: true, enzyme: { kind: 'protease', active: 0 } },
+  'pineapple-juice': { name: 'fresh pineapple juice', phase: 'liquid', color: '#f0cc5a', tint: 0.4, opacity: 0.85, density: 1.05, blend: 'aqueous', filterable: true, enzyme: { kind: 'protease' }, ...PINEAPPLE },
+  'pineapple-juice-canned': { name: 'canned pineapple juice', phase: 'liquid', color: '#eec85a', tint: 0.4, opacity: 0.85, density: 1.05, blend: 'aqueous', filterable: true, enzyme: { kind: 'protease', active: 0 }, ...PINEAPPLE },
   rennet: { name: 'liquid rennet', phase: 'liquid', color: '#e6d6b0', tint: 0.2, density: 1.1, blend: 'aqueous', filterable: true, enzyme: { kind: 'chymosin' } },
   'lactase-drops': { name: 'lactase drops', phase: 'liquid', color: '#efe3bf', tint: 0.2, density: 1.15, blend: 'aqueous', filterable: true, enzyme: { kind: 'lactase' } },
 
@@ -116,10 +169,10 @@ export const SUBSTANCES = {
      as an emulsion (an aqueous liquid that has lipid), 5.0% lactose (USDA FoodData Central, whole
      milk 3.25%). Vegetable oil: 0.92 g/mL, immiscible, so it floats as its own layer (blend oil). */
   'starch-solution': { name: '1% starch solution', phase: 'liquid', color: '#e9ece8', opacity: 0.55, density: 1.004, blend: 'aqueous', filterable: true, has: ['starch'], pct: { starch: 1 }, digests: 'maltose-solution' },
-  'maltose-solution': { name: 'digested starch (maltose)', phase: 'liquid', color: 0xd6e6f2, density: 1.004, blend: 'aqueous', filterable: true, has: ['reducing-sugar'], pct: { 'reducing-sugar': 0.68 } },
-  'glucose-solution': { name: '1% glucose solution', phase: 'liquid', color: 0xd3e5f3, density: 1.004, blend: 'aqueous', filterable: true, has: ['reducing-sugar'], pct: { 'reducing-sugar': 1 } },
-  'egg-white': { name: 'egg white', phase: 'liquid', color: '#f1eed6', opacity: 0.6, density: 1.035, blend: 'aqueous', filterable: true, has: ['protein', 'reducing-sugar'], pct: { protein: 10.9, 'reducing-sugar': 0.7 } },
-  milk: { name: 'whole milk', phase: 'liquid', color: '#f7f5ee', opacity: 0.97, density: 1.03, blend: 'aqueous', filterable: true, has: ['protein', 'lipid', 'reducing-sugar'], pct: { protein: 3.2, lipid: 3.3, 'reducing-sugar': 3.7 } },
+  'maltose-solution': { name: 'digested starch (maltose)', phase: 'liquid', color: 0xd6e6f2, density: 1.004, blend: 'aqueous', filterable: true, has: ['reducing-sugar'], pct: { 'reducing-sugar': 0.68 }, molar: { maltose: 0.031 } },
+  'glucose-solution': { name: '1% glucose solution', phase: 'liquid', color: 0xd3e5f3, density: 1.004, blend: 'aqueous', filterable: true, has: ['reducing-sugar'], pct: { 'reducing-sugar': 1 }, molar: { glucose: 0.0557 } },
+  'egg-white': { name: 'egg white', phase: 'liquid', color: '#f1eed6', opacity: 0.6, density: 1.035, blend: 'aqueous', filterable: true, has: ['protein', 'reducing-sugar'], pct: { protein: 10.9, 'reducing-sugar': 0.7 }, pH: 8.8, acids: { carbonate: 0.02 } },
+  milk: { name: 'whole milk', phase: 'liquid', color: '#f7f5ee', opacity: 0.97, density: 1.03, blend: 'aqueous', filterable: true, has: ['protein', 'lipid', 'reducing-sugar'], pct: { protein: 3.2, lipid: 3.3, 'reducing-sugar': 3.7 }, pH: 6.7, acids: { phosphate: 0.02, citrate: 0.009 } },
   'vegetable-oil': { name: 'vegetable oil', phase: 'liquid', color: '#e8c650', tint: 0.08, opacity: 0.7, density: 0.92, blend: 'oil', filterable: true, has: ['lipid'], pct: { lipid: 100 } },
 
   /* Food-test reagents, each with the property its test reads, and what it turns into (rules.js).
@@ -140,11 +193,11 @@ export const SUBSTANCES = {
      the sample (milk) it stains the droplets and the whole tube reads orange-red. */
   lugol: { name: "Lugol's iodine", phase: 'liquid', color: '#9a4f12', tint: 2, opacity: 0.85, density: 1.02, blend: 'aqueous', filterable: true, has: ['iodine'] },
   'starch-iodine': { name: 'starch-iodine complex', phase: 'liquid', color: '#2a2f8a', tint: 30, opacity: 0.95, density: 1.02, blend: 'aqueous', filterable: true },
-  benedicts: { name: "Benedict's reagent", phase: 'liquid', color: '#1268c8', tint: 0.8, opacity: 0.8, density: 1.05, blend: 'aqueous', filterable: true, has: ['benedicts'], pH: 10.5 },
-  'benedicts-reduced': { name: "Benedict's reagent, copper reduced", phase: 'liquid', color: '#d9861a', tint: 0.8, opacity: 0.9, density: 1.05, blend: 'aqueous', filterable: true },
-  'benedicts-red': { name: "Benedict's reagent, brick-red precipitate", phase: 'liquid', color: '#8c2c14', tint: 0.8, opacity: 0.95, density: 1.05, blend: 'aqueous', filterable: true },
-  biuret: { name: 'biuret reagent', phase: 'liquid', color: '#5b9de0', tint: 0.6, opacity: 0.66, density: 1.04, blend: 'aqueous', filterable: true, has: ['biuret'], pH: 13 },
-  'biuret-violet': { name: 'biuret reagent, violet (protein)', phase: 'liquid', color: '#5a2096', tint: 0.6, opacity: 0.75, density: 1.04, blend: 'aqueous', filterable: true },
+  benedicts: { name: "Benedict's reagent", phase: 'liquid', color: '#1268c8', tint: 0.8, opacity: 0.8, density: 1.05, blend: 'aqueous', filterable: true, has: ['benedicts'], ...BENEDICTS },
+  'benedicts-reduced': { name: "Benedict's reagent, copper reduced", phase: 'liquid', color: '#d9861a', tint: 0.8, opacity: 0.9, density: 1.05, blend: 'aqueous', filterable: true, ...BENEDICTS },
+  'benedicts-red': { name: "Benedict's reagent, brick-red precipitate", phase: 'liquid', color: '#8c2c14', tint: 0.8, opacity: 0.95, density: 1.05, blend: 'aqueous', filterable: true, ...BENEDICTS },
+  biuret: { name: 'biuret reagent', phase: 'liquid', color: '#5b9de0', tint: 0.6, opacity: 0.66, density: 1.04, blend: 'aqueous', filterable: true, has: ['biuret'], ...BIURET },
+  'biuret-violet': { name: 'biuret reagent, violet (protein)', phase: 'liquid', color: '#5a2096', tint: 0.6, opacity: 0.75, density: 1.04, blend: 'aqueous', filterable: true, ...BIURET },
   sudan: { name: 'Sudan III stain', phase: 'liquid', color: '#c81e1e', tint: 0.4, opacity: 0.6, density: 0.87, blend: 'aqueous', filterable: true, has: ['sudan'] },
   'sudan-oil': { name: 'Sudan III, dissolved in the oil', phase: 'liquid', color: '#b01010', tint: 1.5, opacity: 0.9, density: 0.87, blend: 'oil', filterable: true },
   'sudan-fat': { name: 'Sudan III, staining fat droplets', phase: 'liquid', color: '#d8401c', tint: 2, opacity: 0.9, density: 0.87, blend: 'aqueous', filterable: true },
@@ -161,10 +214,11 @@ export const FOOD_TEST_STOPS = {
 
 /** mL of a powder in g grams, through its bulk density. */
 export const powderML = (key, g) => g / substance(key).density;
-/** Grams of `amount` of substance k on a balance: mL x density, a µg amount as µg, a solute
- *  nothing (its solution's density already carries it). */
+/** Grams of `amount` of substance k on a balance: mL x density, a µg amount as µg, a solute with a
+ *  mw by its mmol, any other solute nothing (its solution's density already carries it). */
 export function grams(k, amount) {
   const s = substance(k);
+  if (s.phase === 'solute' && s.mw) return (amount * s.mw) / 1000;
   if (!(amount > 0) || s.phase === 'solute') return 0;
   return s.unit === 'µg' ? amount * 1e-6 : amount * s.density;
 }
@@ -181,12 +235,29 @@ export function scoopOf(contents, g) {
    at these strengths). density: g/mL gained per mol/L over water (sucrose 1.0 M is 1.13 g/mL, NaCl
    1.0 M 1.04 g/mL, CRC Handbook concentrative-property tables). sat: solubility at 20-25 °C in mol
    per kg of water (NaCl 360 g/kg, sucrose 2000 g/kg, glucose 909 g/kg; CRC). has: what its solution
-   carries for the rules (Na⁺ for precipitation and lysis buffers; glucose, a reducing sugar). */
+   carries for the rules (Na⁺ for precipitation and lysis buffers; glucose, a reducing sugar).
+   reducing: grams of glucose a gram of it reduces copper as (the Fehling's factors above).
+   ferments: mol of CO2 (and of ethanol) yeast makes from a mol, at `pace` of its rate on glucose (1).
+   Yeast splits sucrose outside the cell at once; maltose needs a transporter it must first make, so
+   it lags; lactose it cannot split at all.
+   ions: what a mol of an acid, a base or baking soda adds (lab/acids.js). bicarb: 96 g/kg at 25 °C. */
 export const SOLUTES = {
-  sucrose: { name: 'sucrose', i: 1, mw: 342.3, density: 0.13, sat: 5.84 },
-  glucose: { name: 'glucose', i: 1, mw: 180.2, density: 0.066, sat: 5.04, has: ['reducing-sugar'] },
+  sucrose: { name: 'sucrose', i: 1, mw: 342.3, density: 0.13, sat: 5.84, ferments: 4 },
+  glucose: { name: 'glucose', i: 1, mw: 180.2, density: 0.066, sat: 5.04, has: ['reducing-sugar'], ferments: 2 },
+  fructose: { name: 'fructose', i: 1, mw: 180.2, density: 0.066, sat: 22, has: ['reducing-sugar'], ferments: 2 },
+  maltose: { name: 'maltose', i: 1, mw: 342.3, density: 0.13, sat: 3, has: ['reducing-sugar'], reducing: 0.64, ferments: 4, pace: 0.3 },
+  lactose: { name: 'lactose', i: 1, mw: 342.3, density: 0.13, sat: 0.63, has: ['reducing-sugar'], reducing: 0.74 },
   nacl: { name: 'NaCl', i: 1.85, mw: 58.44, density: 0.04, sat: 6.16, has: ['salt'] },
+  hcl: { name: 'hydrochloric acid', i: 1.9, mw: 36.46, density: 0.018, sat: 15, ions: { sid: -1 } },
+  naoh: { name: 'sodium hydroxide', i: 1.85, mw: 40.0, density: 0.042, sat: 25, ions: { sid: 1 } },
+  bicarb: { name: 'baking soda', i: 1.85, mw: 84.01, density: 0.059, sat: 1.14, ions: { sid: 1, carbonate: 1 } },
 };
+/* A powder dissolved in a liquid that is not plain water (sugar in a yeast suspension, baking soda in
+   vinegar) rides in it as a solute, in mmol, since that liquid keeps its own name. */
+for (const [k, S] of Object.entries(SOLUTES)) SUBSTANCES[`${k}-dissolved`] = { name: `${S.name}, dissolved`, phase: 'solute', unit: 'mmol', filterable: true, mw: S.mw, mol: { [k]: 1 }, ...(S.ions ? { ions: S.ions } : {}), ...(S.has ? { has: S.has, ...(S.has.includes('reducing-sugar') ? { pct: { 'reducing-sugar': 100 * (S.reducing ?? 1) } } : {}) } : {}) };
+/* A sugar yeast has used, counted with the water that splits a double sugar, so its mass is the
+   ethanol's and the carbon dioxide's: 90.08 g for each mol of CO2. */
+for (const [k, S] of Object.entries(SOLUTES)) if (S.ferments) SUBSTANCES[`${k}-used`] = { name: `${S.name} used by yeast`, phase: 'solute', unit: 'mmol', filterable: true, mw: -90.08 * S.ferments, mol: { [k]: -1 }, ...(S.has ? { has: S.has, pct: { 'reducing-sugar': (100 * (S.reducing ?? 1) * S.mw) / (90.08 * S.ferments) } } : {}) };
 /** The key of a solution of solute at M mol/L, to six figures: few enough that keys made along a
  *  dissolve repeat, enough that the rounding moves a balance reading by well under a milligram. */
 export const solutionKey = (solute, M) => { const r = +(+M).toPrecision(6); return `${solute}-${r < 1e-6 ? 0 : r}M`; };
@@ -194,9 +265,20 @@ const SOLUTION = /^([a-z]+)-(\d*\.?\d+)M$/;
 /** mol/L of n mol of solute in g grams of its solution: V = g / (0.998 + a M) mL solved for M. */
 export const molarityOf = (solute, n, g) => (998 * n) / (g - 1000 * n * SOLUTES[solute].density);
 const solutions = new Map();
+/* 'buffer-pH4': a universal (Britton-Robinson) buffer, 0.04 M each of acetic, phosphoric and boric acid
+   brought to the pH with sodium hydroxide, so one name covers pH 2 to 12. */
+const BUFFER = /^buffer-pH(\d+\.?\d*)$/;
+export const BUFFER_PH = [2, 12];
+function buffer(key) {
+  const m = BUFFER.exec(key), pH = m && +m[1];
+  if (!m || pH < BUFFER_PH[0] || pH > BUFFER_PH[1]) return null;
+  if (!solutions.has(key)) solutions.set(key, { name: `pH ${pH} buffer`, phase: 'liquid', color: SUBSTANCES.water.color, density: 1.01, blend: 'aqueous', filterable: true, pH, acids: { acetate: 0.04, phosphate: 0.04, borate: 0.04 } });
+  return solutions.get(key);
+}
 function solution(key) {
   const m = SOLUTION.exec(key);
-  if (!m || !SOLUTES[m[1]]) return null;
+  if (!m) return buffer(key);
+  if (!SOLUTES[m[1]]) return null;
   if (!solutions.has(key)) {
     const S = SOLUTES[m[1]], M = +m[2];
     solutions.set(key, { name: `${M} M ${S.name}`, phase: 'liquid', color: SUBSTANCES.water.color, density: 0.998 + S.density * M, blend: 'aqueous', filterable: true, molar: { [m[1]]: M }, ...(S.has ? { has: S.has } : {}) });
@@ -215,6 +297,8 @@ export const substance = (key) => {
 /** Every property a rule reads in `has`, and what carries it. A declared substance may claim any of
  *  these; one outside the list is carried but no rule reads it. */
 export const PROPERTIES = {
+  acid: 'an acid: any liquid of pH 5 or less (vinegar, lemon-juice, a declared one), hcl-<M>M. Known from its pH, never listed in has',
+  base: 'a base: any liquid of pH 9 or more (ammonia), naoh-<M>M, baking soda. Known from its pH, never listed in has',
   detergent: 'dissolves lipid membranes (lysis, with salt)',
   salt: 'Na⁺ in solution (lysis buffer; DNA precipitation)',
   catalase: 'the enzyme that splits hydrogen peroxide (catalase foam), or enzyme: { kind: catalase } for a source with its own strength or optimum',
@@ -231,13 +315,15 @@ export const PROPERTIES = {
   benedicts: 'Benedict\'s reagent: the reducing-sugar test, heated',
   biuret: 'biuret reagent: the protein test',
   sudan: 'Sudan III: the lipid test',
+  fermentation: 'living yeast, which ferments sugar to ethanol and carbon dioxide (the ferment rule), or enzyme: { kind: fermentation } for a culture with its own strength',
+  'ph-indicator': 'a pH indicator: with indicator: [[pH, color], ...] it takes the colour of the pH it is in',
 };
 /* How much of a property a substance carries where it says no pct: a typical class sample. */
 export const PCT = { starch: 1, 'reducing-sugar': 1, protein: 1, lipid: 100 };
 function pctIn(s, prop) {
   if (!s || !(s.has || []).includes(prop)) return 0;
   if (s.pct && Number.isFinite(s.pct[prop])) return s.pct[prop];
-  const molar = Object.entries(s.molar || {}).reduce((a, [sol, M]) => a + ((SOLUTES[sol]?.has || []).includes(prop) ? (M * SOLUTES[sol].mw) / 10 / (s.density || 1) : 0), 0);
+  const molar = Object.entries(s.molar || {}).reduce((a, [sol, M]) => a + ((SOLUTES[sol]?.has || []).includes(prop) ? (M * SOLUTES[sol].mw * (prop === 'reducing-sugar' ? SOLUTES[sol].reducing ?? 1 : 1)) / 10 / (s.density || 1) : 0), 0);
   return molar || PCT[prop] || 0;
 }
 /** g per 100 g of prop in substance key: its pct, else from a solution's molarity, else PCT's; 0 if it has none. */
@@ -247,12 +333,15 @@ export const gramsOf = (contents, prop) => amounts(contents).reduce((a, [k, v]) 
 export const PHASES = ['liquid', 'solid', 'powder'];
 
 /* A generated spec's own substances (schema.js checks them): { id, name, phase: liquid | solid |
-   powder, color, density, pH, has, enzyme, blend, tint }, or { id, name, recipe } (mixed, below). One bench at a time, so declare() replaces the
+   powder, color, density, pH, buffer, has, enzyme, indicator, blend, tint }, or { id, name, recipe } (mixed, below). One bench at a time, so declare() replaces the
    last bench's. A declared liquid is aqueous unless it names another blend group, and tints its
    layer by `tint` (0 clear … 1 strong, default 0.5); a powder is a scoopable solid whose density is
-   its bulk density. Marked declared: a claim the library did not check. Declared in order, so a
+   its bulk density. `buffer` is mol/L of one conjugate pair at its best, its pKa the stated pH: an acid
+   or a base off the shelf holds its pH (0.05), a liquid near neutral hardly does (0). Marked declared: a claim the library did not check. Declared in order, so a
    recipe may use a substance declared before it. */
 const DECLARED = new Map();
+export const DECLARED_BUFFER = 0.05;
+const declaredBuffer = (d) => { const C = d.buffer ?? (d.pH < 6 || d.pH > 8 ? DECLARED_BUFFER : 0); return C > 0 ? { acids: { [`pair${d.pH}`]: C } } : {}; };
 export function declare(list = []) {
   DECLARED.clear();
   for (const d of list || []) {
@@ -263,7 +352,8 @@ export function declare(list = []) {
       name: d.name || d.id, phase: liquid ? 'liquid' : 'solid', ...(d.phase === 'powder' ? { powder: true } : {}),
       color: d.color || '#e8e8e8', ...(tint ? { tint, opacity: 0.6 + 0.3 * tint } : {}), density: d.density > 0 ? d.density : 1,
       ...(liquid ? { blend: d.blend || 'aqueous' } : {}), filterable: liquid,
-      ...(Array.isArray(d.has) && d.has.length ? { has: d.has.slice() } : {}), ...(d.pH != null ? { pH: d.pH } : {}),
+      ...(Array.isArray(d.has) && d.has.length ? { has: d.has.slice() } : {}), ...(d.pH != null ? { pH: d.pH, ...declaredBuffer(d) } : {}),
+      ...(liquid && Array.isArray(d.indicator) && d.indicator.length ? { indicator: d.indicator.map((x) => x.slice()).sort((a, b) => a[0] - b[0]) } : {}),
       ...(d.enzyme && typeof d.enzyme.kind === 'string' ? { enzyme: { ...d.enzyme } } : {}), declared: true,
     });
   }
@@ -290,9 +380,9 @@ const clamp01 = (x) => Math.min(1, Math.max(0, +x || 0));
      (lab/enzymes.js reads strength per gram); a second kind is dropped.
    - Colour: clear ingredients mix by volume, as layerColor mixes clear liquids; tinted ones combine
      into one colour and tint by Beer-Lambert, so the reagent colours a mix as its ingredients would.
-   - pH is not derived. A mix's pH is no volume average (pH is logarithmic, and a pH buffer's is
-     set by a weak acid and its conjugate base, Henderson-Hasselbalch), and nothing here models
-     acids, bases or pKa yet, so a pH buffer cannot be a recipe until the pH rule brings them.
+   - ions: every ingredient's, added by mol, less the CO2 an acid and baking soda would have fizzed off
+     as it was made up. Its pH follows (pHOf), so a pH buffer can be a recipe.
+   - cells: as enzyme.
    - declared: when any ingredient is; a recipe of library substances is the library's own claim.
    → { sub, problems }: sub null when no liquid is left to make it of. */
 export function mixed(name, recipe) {
@@ -334,8 +424,14 @@ export function mixed(name, recipe) {
   const has = [...new Set(parts.flatMap((p) => p.s.has || []))], h2o2 = sum((s) => s.h2o2 || 0);
   const mass = parts.reduce((a, p) => a + p.mL * p.s.density, 0);
   const pct = Object.fromEntries(has.filter((h) => PCT[h] != null).map((h) => [h, (100 * parts.reduce((a, p) => a + (p.mL * p.s.density * pctIn(p.s, h)) / 100, 0)) / mass]));
-  const carriers = parts.filter((p) => p.s.enzyme), kindOf = carriers[0]?.s.enzyme.kind;
-  const enzyme = kindOf ? { ...carriers[0].s.enzyme, strength: carriers.filter((p) => p.s.enzyme.kind === kindOf).reduce((a, p) => a + p.mL * p.s.density * (p.s.enzyme.strength ?? 1), 0) / (L * sum((s) => s.density)) } : null;
+  const diluted = (field) => {
+    const carriers = parts.filter((p) => p.s[field]), kind = carriers[0]?.s[field].kind;
+    return kind ? { ...carriers[0].s[field], strength: carriers.filter((p) => p.s[field].kind === kind).reduce((a, p) => a + p.mL * p.s.density * (p.s[field].strength ?? 1), 0) / (L * sum((s) => s.density)) } : null;
+  };
+  const enzyme = diluted('enzyme'), cells = diluted('cells');
+  let ions = null;
+  for (const p of parts) for (const [k, C] of Object.entries(ionsOf(p.s) || {})) { ions ||= {}; ions[k] = (ions[k] || 0) + (p.mL * C) / L; }
+  if (ions?.carbonate && ions.carbonate * co2Share(solvePH(ions)) > CO2_SAT) ions.carbonate = ventedAt(ions, CO2_SAT).carbonate;
   const tinted = parts.filter((p) => p.s.tint).sort((a, b) => b.s.tint - a.s.tint);
   let color, tint = 0;
   if (!tinted.length) {
@@ -351,10 +447,89 @@ export function mixed(name, recipe) {
   const sub = {
     name, phase: 'liquid', color, ...(tint ? { tint, opacity: tinted[0].s.opacity ?? 0.5 } : {}), density: sum((s) => s.density),
     blend: parts.slice().sort((a, b) => b.mL - a.mL)[0].s.blend || 'aqueous', filterable: true,
-    ...(Object.keys(molar).length ? { molar } : {}), ...(h2o2 ? { h2o2 } : {}), ...(has.length ? { has } : {}), ...(Object.keys(pct).length ? { pct } : {}), ...(enzyme ? { enzyme } : {}),
+    ...(Object.keys(molar).length ? { molar } : {}), ...(h2o2 ? { h2o2 } : {}), ...(has.length ? { has } : {}), ...(Object.keys(pct).length ? { pct } : {}), ...(enzyme ? { enzyme } : {}), ...(cells ? { cells } : {}), ...(ions ? { ions } : {}),
     recipe: recipe.map((r) => ({ ...r })), ...(over.length ? { over } : {}), ...(declared ? { declared: true } : {}),
   };
   return { sub, problems };
+}
+
+/* ---------- pH ---------- */
+
+const known = new WeakMap();   // substance → its ions
+/** mol/L of { sid, <weak acid>: ... } a liquid carries (lab/acids.js), per mol for a solute; null if it
+ *  states none. */
+export function ionsOf(s) {
+  if (s.ions) return s.ions;
+  if (known.has(s)) return known.get(s);
+  let ions = null;
+  if (s.pH != null) ions = { ...s.acids, sid: sidFor(s.acids || {}, s.pH) };
+  for (const [sol, M] of Object.entries(s.molar || {})) for (const [k, n] of Object.entries(SOLUTES[sol].ions || {})) { ions ||= {}; ions[k] = (ions[k] || 0) + n * M; }
+  known.set(s, ions);
+  return ions;
+}
+/* What is dissolved in contents' aqueous liquid: { L (mL), n: { sid, ... } in mmol, or null if nothing
+   there states an acid or a base }. Signed: what a rule made and an outflow took counts against it. */
+function dissolved(contents) {
+  let L = 0, n = null;
+  for (const [k, v] of Object.entries(contents || {})) {
+    if (Math.abs(v) <= 1e-9) continue;
+    const s = substance(k);
+    if (s.phase === 'solid' || (s.blend || 'aqueous') !== 'aqueous') continue;
+    if (s.phase === 'liquid') L += v;
+    for (const [i, C] of Object.entries(ionsOf(s) || {})) { n ||= {}; n[i] = (n[i] || 0) + v * C; }
+  }
+  return { L, n };
+}
+const perL = (n, L) => Object.fromEntries(Object.entries(n).map(([k, x]) => [k, k === 'sid' ? x / L : Math.max(0, x / L)]));
+/** The pH of contents' aqueous liquid from everything dissolved in it, or null where nothing there
+ *  states an acid or a base. */
+export function pHOf(contents) {
+  const { L, n } = dissolved(contents);
+  return n && L > 1e-9 ? solvePH(perL(n, L)) : null;
+}
+/** What a pH meter or strip shows: plain water 7; null with no watery liquid to dip in. */
+export const readPH = (contents) => pHOf(contents) ?? (dissolved(contents).L > 1e-9 ? 7 : null);
+
+/** mol/L of dissolved CO2 that water holds under its own gas at 1 atm, 25 °C (Henry's law). */
+export const CO2_SAT = 0.034;
+const LIME_PH = 7;   // acid takes calcium carbonate until about here; past it the powder just sits
+/** Contents' acid-base equilibrium: baking soda in solution up to its solubility, calcium carbonate
+ *  taken up to LIME_PH, and dissolved CO2 above what water holds given off.
+ *  { pH, soda: { key: mL }, bicarb, lime: { key: mL }, calcium, gas, acid }: the powders that go in, the
+ *  mmol they make, the mmol of CO2 given off, and the mol/L of acid the liquid had to neutralise first. null with no aqueous liquid, or nothing acid or basic. */
+export function settle(contents) {
+  const { L, n: had } = dissolved(contents), soda = {}, lime = {};
+  const S = SOLUTES.bicarb, solids = amounts(contents).map(([k, v]) => [k, v, substance(k)]).filter(([, , s]) => s.dissolves === 'bicarb' || (s.phase === 'solid' && s.mw === SUBSTANCES['calcium-carbonate'].mw));
+  if (!(L > 1e-9) || !(had || solids.length)) return null;
+  const n = { sid: 0, carbonate: 0, ...had }, acid = neutralised(perL(n, L), LIME_PH), mmol = (k, v, mw) => (grams(k, v) * 1000) / mw;
+  const of = (test) => solids.filter(([, , s]) => test(s)).map(([k, v]) => [k, v]);
+  const S1 = of((s) => s.dissolves), S2 = of((s) => !s.dissolves), C = SUBSTANCES['calcium-carbonate'].mw;
+  const all = S1.reduce((a, [k, v]) => a + mmol(k, v, S.mw), 0), bicarb = all > 0 ? Math.min(all, Math.max(0, S.sat * L - mmolOf(contents, 'bicarb'))) : 0;
+  for (const [k, v] of S1) soda[k] = (v * bicarb) / all;
+  n.sid += bicarb; n.carbonate += bicarb;
+  const chalk = S2.reduce((a, [k, v]) => a + mmol(k, v, C), 0);
+  let calcium = 0;
+  if (chalk > 0) {
+    // charge at LIME_PH with x mmol in: 2x + short + z min(carbonate + x, pool) = 0
+    const { carbonate, ...rest } = perL(n, L), short = -sidFor(rest, LIME_PH) * L + n.sid, z = chargeOf('carbonate', LIME_PH), pool = (CO2_SAT / co2Share(LIME_PH)) * L;
+    let x = -(short + z * n.carbonate) / (2 + z);
+    if (n.carbonate + x > pool) x = -(short + z * pool) / 2;
+    calcium = Math.min(chalk, Math.max(0, x));
+    for (const [k, v] of S2) lime[k] = (v * calcium) / chalk;
+    n.sid += 2 * calcium; n.carbonate += calcium;
+  }
+  const ions = perL(n, L);
+  let pH = solvePH(ions), gas = 0;
+  if (ions.carbonate * co2Share(pH) > CO2_SAT) { const V = ventedAt(ions, CO2_SAT); pH = V.pH; gas = Math.max(0, (ions.carbonate - V.carbonate) * L); }
+  return { pH, soda, bicarb, lime, calcium, gas, acid };
+}
+
+/** An indicator's colour and tint at pH: { color: linear 0..1 channels, tint }. */
+function shownAt(s, pH) {
+  const st = s.indicator, i = st.findIndex(([p]) => p > pH);
+  const a = i < 0 ? st[st.length - 1] : st[Math.max(0, i - 1)], b = i < 0 ? a : st[i];
+  const x = b[0] > a[0] ? Math.min(1, Math.max(0, (pH - a[0]) / (b[0] - a[0]))) : 0, A = linear(a[1]), B = linear(b[1]);
+  return { color: A.map((c, j) => c + (B[j] - c) * x), tint: s.tint * ((a[2] ?? 1) + ((b[2] ?? 1) - (a[2] ?? 1)) * x) };
 }
 
 /* ---------- water potential ---------- */
@@ -368,6 +543,7 @@ export function osmolarity(contents) {
   let L = 0, osm = 0;
   for (const [k, v] of amounts(contents)) {
     const s = substance(k);
+    for (const [sol, n] of Object.entries(s.mol || {})) osm += v * n * SOLUTES[sol].i;
     if (s.phase !== 'liquid') continue;
     L += v;
     for (const [sol, M] of Object.entries(s.molar || {})) osm += (v * M * SOLUTES[sol].i);
@@ -412,17 +588,19 @@ export const liquidML = (contents) => amounts(contents).reduce((a, [k, v]) => a 
 export const soluteOf = (of) => (SOLUTES[of] ? of : (SUBSTANCES[of] || DECLARED.get(of))?.dissolves || null);
 /** Units amountOf answers in: a solute's, and any other substance's. */
 export const AMOUNT_UNITS = { solute: ['g', 'mg', 'M', 'mM'], other: ['mL', 'g', 'mg'] };
+/** mmol of a SOLUTES entry dissolved in contents, signed as `dissolved` is. */
+export const mmolOf = (contents, sol) => Object.entries(contents || {}).reduce((a, [k, v]) => { const s = substance(k); return a + v * ((s.phase === 'liquid' && s.molar?.[sol]) || s.mol?.[sol] || 0); }, 0);
 /** How much of `of` contents hold, in unit (a spec table column's `of`). A solute counts dissolved and
  *  still powder in g or mg, and only dissolved in M or mM, per litre of the liquid; any other
  *  substance its own amount in mL, or its mass. */
 export function amountOf(contents, of, unit) {
   const sol = soluteOf(of), k = unit === 'mg' || unit === 'mM' ? 1000 : 1;
   if (sol) {
-    let L = 0, dissolved = 0, powder = 0;
+    let L = 0, powder = 0;
+    const dissolved = mmolOf(Object.fromEntries(amounts(contents)), sol) / 1000;
     for (const [key, v] of amounts(contents)) {
       const s = substance(key);
       if (s.phase === 'liquid') L += v;
-      if (s.molar?.[sol]) dissolved += (v / 1000) * s.molar[sol];
       if (s.dissolves === sol) powder += grams(key, v) / SOLUTES[sol].mw;
     }
     if (unit === 'M' || unit === 'mM') return L > 0 ? (dissolved / (L / 1000)) * k : 0;
@@ -432,7 +610,11 @@ export function amountOf(contents, of, unit) {
   return unit === 'mL' ? v : grams(of, v) * k;
 }
 
-export const has = (contents, prop) => amounts(contents).some(([k]) => { const s = substance(k); return (s.has || []).includes(prop) || s.enzyme?.kind === prop; });
+/* An acid or a base by what it is, never tagged: its own pH, or the charge its solute brings. */
+const sour = (s) => (s.pH != null ? (s.pH <= 5 ? 'acid' : s.pH >= 9 ? 'base' : null) : (() => { const q = [s.dissolves, ...Object.keys(s.molar || {}), ...Object.keys(s.mol || {})].reduce((a, k) => a + (SOLUTES[k]?.ions?.sid || 0), 0); return q < 0 ? 'acid' : q > 0 ? 'base' : null; })());
+/** Whether a substance is or carries prop (PROPERTIES). */
+export const carries = (key, prop) => { const s = substance(key); return (s.has || []).includes(prop) || s.enzyme?.kind === prop || s.cells?.kind === prop || ((prop === 'acid' || prop === 'base') && sour(s) === prop); };
+export const has = (contents, prop) => amounts(contents).some(([k]) => carries(k, prop));
 
 /** Liquid layers, densest first. A solute stays with the layer of its blend (aqueous, unless it says). */
 export function layers(contents) {
@@ -460,10 +642,12 @@ export function linear(color) {
 }
 export const toHex = ([r, g, b]) => [r, g, b].reduce((a, c) => (a << 8) | Math.round(Math.min(1, Math.max(0, c)) * 255), 0);
 
+const DYE_FULL = 1.6;   // an indicator is strong enough to show in drops; past this depth of colour more of it reads no darker, so its hue stays legible undiluted
 /** A layer's colour. Tinted substances absorb by Beer-Lambert: each channel transmits
  *  colour^(fraction × tint × depth), so a dye diluted into clear buffer fades toward the clear
  *  colour, and a deeper vessel reads darker. Clear ones show `clear` (the vessel's own colour for a
- *  clear liquid) or, with none, their own, mixed by volume. */
+ *  clear liquid) or, with none, their own, mixed by volume. An indicator takes the colour of the
+ *  layer's pH, so subs carries the layer's solutes too. */
 export function layerColor(subs, { clear = null, depth = 1 } = {}) {
   const liq = amounts(subs).filter(([k]) => substance(k).phase === 'liquid');
   const total = liq.reduce((a, [, v]) => a + v, 0);
@@ -475,10 +659,10 @@ export function layerColor(subs, { clear = null, depth = 1 } = {}) {
     for (const [k, v] of liq) linear(substance(k).color).forEach((c, i) => { mix[i] += (c * v) / total; });
     return toHex(mix);
   }
-  const out = [1, 1, 1];
+  const out = [1, 1, 1], pH = tinted.some(([k]) => substance(k).indicator) ? readPH(subs) ?? 7 : 7;
   for (const [k, v] of tinted) {
-    const s = substance(k), e = (v / total) * s.tint * depth;
-    linear(s.color).forEach((c, i) => { out[i] *= Math.max(c, 1e-4) ** e; });
+    const s = substance(k), I = s.indicator ? shownAt(s, pH) : { color: linear(s.color), tint: s.tint }, x = (v / total) * I.tint * depth, e = s.indicator ? DYE_FULL * -Math.expm1(-x / DYE_FULL) : x;
+    I.color.forEach((c, i) => { out[i] *= Math.max(c, 1e-4) ** e; });
   }
   return toHex(out);
 }

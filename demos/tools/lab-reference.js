@@ -59,7 +59,7 @@ async function harvest(port) {
       const V = await import('./verbs.js');
       const { VOCAB, makerOf } = await import('./spec.js');
       const { BEHAVIOURS } = await import('./props/behaviours.js');
-      const { SUBSTANCES, SOLUTES, PROPERTIES } = await import('./substances.js');
+      const { SUBSTANCES, SOLUTES, PROPERTIES, BUFFER_PH } = await import('./substances.js');
       const { RULES, SHOWS, IF } = await import('./rules.js');
       const { ENZYMES } = await import('./enzymes.js');
       const LABM = await import('./lab.js');
@@ -129,7 +129,7 @@ async function harvest(port) {
         conditions: r.conditions ? Object.keys(r.conditions) : null, enzyme: r.enzyme || null, why: r.why || null,
         shows: r.state ? Object.keys((() => { try { return r.state(1, { box: { contents: {} } }) || {}; } catch { return {}; } })().box || {}) : null,   // the container state it sets
       }]));
-      return { props, skipped, verbs, vocab: VOCAB, behaviours: BEHAVIOURS, substances: SUBSTANCES, solutes: Object.fromEntries(Object.entries(SOLUTES).map(([k, v]) => [k, v.name])), rules,
+      return { props, skipped, verbs, vocab: VOCAB, behaviours: BEHAVIOURS, substances: SUBSTANCES, solutes: Object.fromEntries(Object.entries(SOLUTES).map(([k, v]) => [k, v.name])), bufferPH: BUFFER_PH, rules,
         shows: SHOWS, conditions: Object.fromEntries(Object.entries(IF).map(([k, c]) => [k, { state: c.state, is: c.is }])), properties: PROPERTIES,
         enzymes: Object.fromEntries(Object.entries(ENZYMES).map(([k, e]) => [k, { name: e.name, Topt: e.Topt, Tm: e.Tm, pHopt: e.pHopt, substrate: e.substrate, product: e.product, rule: e.rule, ...(e.needs ? { needs: e.needs } : {}) }])) };
     });
@@ -262,10 +262,13 @@ function render(H, schema) {
 
   add('## Substances', '', 'What `contents` may hold. Liquids of one blend group mix into one layer; groups stack by density; a solid is held back by a filter.', '');
   for (const [k, s] of Object.entries(H.substances)) {
-    const bits = [s.powder ? 'powder (scoop it, in g)' : s.phase, s.dissolves ? `dissolves in water into \`${s.dissolves}-<M>M\`` : null, s.unit ? `in ${s.unit}` : null, s.density ? `${+s.density.toFixed(3)} g/mL${s.powder ? ' bulk' : ''}` : null, s.blend ? `blend ${s.blend}` : null, s.filterable ? 'passes a filter' : 'held by a filter', s.has ? `has ${s.has.join(', ')}` : null, s.pct ? Object.entries(s.pct).map(([p, v]) => `${+v.toFixed(2)}% ${p}`).join(', ') : null, s.pH != null ? `pH ${s.pH}` : null, s.enzyme ? `enzyme ${s.enzyme.kind}${s.enzyme.active === 0 ? ' (denatured)' : ''}${['Topt', 'Tm', 'pHopt'].some((k) => s.enzyme[k] != null) ? ` (${['Topt', 'Tm', 'pHopt'].filter((k) => s.enzyme[k] != null).map((k) => `${k} ${s.enzyme[k]}`).join(', ')})` : ''}` : null, s.lyses ? `lyses into ${s.lyses}` : null, s.recipe ? `prepped from ${s.recipe.map((r) => `${r.mL ?? r.g} ${r.mL != null ? 'mL' : 'g'} ${r.of}`).join(', ')}` : null].filter(Boolean);
+    if (s.unit === 'mmol') continue;   // what the rules leave dissolved
+    const bits = [s.powder ? 'powder (scoop it, in g)' : s.phase, s.dissolves ? `dissolves, in water into \`${s.dissolves}-<M>M\`` : null, s.unit ? `in ${s.unit}` : null, s.density ? `${+s.density.toFixed(3)} g/mL${s.powder ? ' bulk' : ''}` : null, s.blend ? `blend ${s.blend}` : null, s.filterable ? 'passes a filter' : 'held by a filter', s.has ? `has ${s.has.join(', ')}` : null, s.pct ? Object.entries(s.pct).map(([p, v]) => `${+v.toFixed(2)}% ${p}`).join(', ') : null, s.pH != null ? `pH ${s.pH}` : null, s.indicator ? `turns ${s.indicator.map(([p, c]) => `${c} at pH ${p}`).join(', ')}` : null, s.cells ? `cells ${s.cells.kind}` : null, s.enzyme ? `enzyme ${s.enzyme.kind}${s.enzyme.active === 0 ? ' (denatured)' : ''}${['Topt', 'Tm', 'pHopt'].some((k) => s.enzyme[k] != null) ? ` (${['Topt', 'Tm', 'pHopt'].filter((k) => s.enzyme[k] != null).map((k) => `${k} ${s.enzyme[k]}`).join(', ')})` : ''}` : null, s.lyses ? `lyses into ${s.lyses}` : null, s.recipe ? `prepped from ${s.recipe.map((r) => `${r.mL ?? r.g} ${r.mL != null ? 'mL' : 'g'} ${r.of}`).join(', ')}` : null].filter(Boolean);
     add(`- \`${k}\`: ${s.name}; ${bits.join(', ')}`);
   }
-  add(`- \`<solute>-<molarity>M\`: a clear aqueous solution at any concentration, e.g. \`sucrose-0.4M\`; solutes ${Object.keys(H.solutes).map((k) => `\`${k}\``).join(', ')}. \`water\` is distilled water.`);
+  add(`- \`<solute>-<molarity>M\`: a clear aqueous solution at any concentration, e.g. \`sucrose-0.4M\`; solutes ${Object.keys(H.solutes).map((k) => `\`${k}\``).join(', ')}. \`water\` is distilled water. An acid or a base is a solution too: \`hcl-0.1M\`, \`naoh-0.1M\`, \`bicarb-0.5M\`.`);
+  add(`- \`buffer-pH<n>\`: a buffer that holds its pH, ${H.bufferPH[0]} to ${H.bufferPH[1]}, e.g. \`buffer-pH4\`: the way to set an enzyme\'s pH.`);
+  add('- **pH is worked out, never declared for a mix**: every container\'s follows from the acids, bases and buffers in it, plain water 7. Read it with a `phmeter` or a `phstrip`, or see it with an indicator.');
   add('');
 
   const BENCH_SET = { lit: 'lights', light: 'lights', temp: 'heats', heated: 'heats' };
@@ -279,7 +282,7 @@ function render(H, schema) {
   }
   add('');
 
-  add('## Enzymes', '', 'An enzyme is data on the substance that carries it (`enzyme: { kind }`), and a rule naming its kind runs at the pace the container gives it: faster with warmth up to the kind\'s optimum (Topt, °C), then slower; destroyed for good by heat past Tm (°C, ten minutes there cost half its activity), so a boiled source stays dead once cooled; slower away from its optimum pH where a liquid states one. Its temperature is the container\'s (a heat source it stands in or on, `run` to set it). Kinds:', '');
+  add('## Enzymes', '', 'An enzyme is data on the substance that carries it (`enzyme: { kind }`), and a rule naming its kind runs at the pace the container gives it: faster with warmth up to the kind\'s optimum (Topt, °C), then slower; destroyed for good by heat past Tm (°C, ten minutes there cost half its activity), so a boiled source stays dead once cooled; slower away from its optimum pH where something in the container states one (compare \`buffer-pH4\`, \`buffer-pH7\`, \`buffer-pH10\`). Its temperature is the container\'s (a heat source it stands in or on, `run` to set it). Kinds:', '');
   for (const [k, e] of Object.entries(H.enzymes)) add(`- \`${k}\`: ${e.name}; ${e.substrate} → ${e.product}; Topt ${e.Topt}, Tm ${e.Tm}, pH ${e.pHopt}; ${e.rule ? `the \`${e.rule}\` rule shows it` : `no rule shows it yet: it needs ${e.needs}`}.`);
   add('');
 
@@ -287,8 +290,8 @@ function render(H, schema) {
   add('Declare only what the lists above lack; a listed substance or rule always wins, since it is checked. Prefer a listed rule acting on a declared substance (a declared substance with `enzyme: { kind: "catalase" }` foams with peroxide) to a declared rule. A declared rule is a claim nothing checks, so the page shows it as student-defined: keep it to what a student would see at the bench, with real amounts.', '');
   const lists = (x) => '{\n' + Object.entries(x).map(([k, v]) => ` "${k}": [\n${v.map((it) => '  ' + JSON.stringify(it)).join(',\n')}\n ]`).join(',\n') + '\n}';
   add('```json', lists({
-    substances: [{ id: 'vinegar', name: 'white vinegar', phase: 'liquid', color: '#f4f1e6', density: 1.01, pH: 2.4, tint: 0.1 }, { id: 'acetate', name: 'sodium acetate solution', phase: 'liquid', color: '#f4f1e6', density: 1.02, pH: 8, tint: 0.1 }],
-    rules: [{ id: 'fizz', when: ['vinegar', 'baking-soda'], secs: 30, makes: 'acetate', shows: ['bubbles', 'gas'] }],
+    substances: [{ id: 'glue', name: 'white glue', phase: 'liquid', color: '#f4f3ee', density: 1.05, tint: 0.9 }, { id: 'borax', name: 'borax solution', phase: 'liquid', color: '#eef3f6', density: 1.02, pH: 9.2, tint: 0.1 }, { id: 'slime', name: 'slime', phase: 'solid', color: '#e9ece4', density: 1.05 }],
+    rules: [{ id: 'set', when: ['glue', 'borax'], secs: 60, makes: 'slime', shows: ['precipitate'] }],
   }), '```', '');
   add(`Properties a substance may have (\`has\`), each read by a rule: ${Object.entries(H.properties).map(([k, v]) => `\`${k}\`: ${v}`).join('; ')}.`, '');
   add(`Conditions a rule may name (\`if\`): ${Object.entries(H.conditions).map(([k, c]) => `\`${k}\` ${c.is}`).join('; ')}. A container is lit or warmed only by a device the procedure runs (\`run\`): a lamp switched on over it, a heat source it stands in or on.`, '');
@@ -346,8 +349,8 @@ function library(H) {
       ...Object.fromEntries(['size', 'ranges', 'drop', 'dropper', 'number', 'seats', 'film'].filter((f) => p[f] != null).map((f) => [f, p[f]])),
       ...(optsOf(p.makerSrc) ? { opts: optsOf(p.makerSrc) } : {}) }])),
     verbs: Object.fromEntries(Object.entries(H.verbs).map(([k, v]) => [k, { roles: v.roles, opts: v.opts, stages: v.stages }])),
-    substances: Object.fromEntries(Object.entries(H.substances).map(([k, s]) => [k, { name: s.name, phase: s.phase, ...(s.powder ? { powder: true, density: s.density } : {}), ...(s.has ? { has: s.has } : {}), ...(s.enzyme ? { enzyme: s.enzyme } : {}), ...(s.dissolves ? { dissolves: s.dissolves } : {}) }])),
-    solutes: H.solutes,
+    substances: Object.fromEntries(Object.entries(H.substances).map(([k, s]) => [k, { name: s.name, phase: s.phase, ...(s.powder ? { powder: true, density: s.density } : {}), ...(s.has ? { has: s.has } : {}), ...(s.enzyme ? { enzyme: s.enzyme } : {}), ...(s.cells ? { cells: s.cells } : {}), ...(s.pH != null ? { pH: s.pH } : {}), ...(s.dissolves ? { dissolves: s.dissolves } : {}) }])),
+    solutes: H.solutes, bufferPH: H.bufferPH,
     rules: Object.keys(H.rules),
     shows: H.shows, conditions: H.conditions, properties: H.properties, enzymes: H.enzymes,
   };

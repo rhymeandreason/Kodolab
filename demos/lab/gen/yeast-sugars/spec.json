@@ -1,0 +1,174 @@
+{
+ "theme": "teal",
+ "props": [
+  {
+   "id": "bath",
+   "prop": "waterbath",
+   "opts": {
+    "setpoint": 37
+   }
+  },
+  {
+   "id": "glu",
+   "prop": "tube25",
+   "contents": {
+    "glucose-0.4M": 20
+   }
+  },
+  {
+   "id": "lac",
+   "prop": "tube25",
+   "contents": {
+    "lactose-0.4M": 20
+   }
+  },
+  {
+   "id": "yeast",
+   "prop": "yeastjar"
+  },
+  {
+   "id": "scoop",
+   "prop": "scoop"
+  },
+  {
+   "id": "ruler",
+   "prop": "ruler"
+  }
+ ],
+ "table": {
+  "rows": [
+   "glu",
+   "lac"
+  ],
+  "columns": [
+   {
+    "id": "foam",
+    "label": "@table.foam",
+    "unit": "cm"
+   }
+  ]
+ },
+ "steps": [
+  {
+   "id": "add",
+   "acts": [
+    {
+     "id": "y_glu",
+     "verb": "scoop",
+     "args": {
+      "obj": "scoop",
+      "from": "yeast",
+      "into": "glu",
+      "g": 1
+     }
+    },
+    {
+     "id": "y_lac",
+     "verb": "scoop",
+     "args": {
+      "obj": "scoop",
+      "from": "yeast",
+      "into": "lac",
+      "g": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "warm",
+   "acts": [
+    {
+     "id": "mv_glu",
+     "verb": "move",
+     "args": {
+      "obj": "glu",
+      "to": "bath.slot0"
+     }
+    },
+    {
+     "id": "mv_lac",
+     "verb": "move",
+     "args": {
+      "obj": "lac",
+      "to": "bath.slot1"
+     }
+    },
+    {
+     "id": "wait",
+     "verb": "lapse",
+     "args": {
+      "secs": 1800
+     }
+    }
+   ]
+  },
+  {
+   "id": "foam",
+   "acts": [
+    {
+     "id": "al_glu",
+     "verb": "align",
+     "args": {
+      "obj": "ruler",
+      "to": "glu",
+      "what": "foam"
+     }
+    },
+    {
+     "id": "rd_glu",
+     "verb": "read",
+     "args": {
+      "obj": "ruler"
+     }
+    },
+    {
+     "id": "rc_glu",
+     "verb": "record",
+     "args": {
+      "obj": "glu",
+      "column": "foam"
+     }
+    },
+    {
+     "id": "al_lac",
+     "verb": "align",
+     "args": {
+      "obj": "ruler",
+      "to": "lac",
+      "what": "foam"
+     }
+    },
+    {
+     "id": "rd_lac",
+     "verb": "read",
+     "args": {
+      "obj": "ruler"
+     }
+    },
+    {
+     "id": "rc_lac",
+     "verb": "record",
+     "args": {
+      "obj": "lac",
+      "column": "foam"
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "run",
+   "steps": [
+    "add",
+    "warm"
+   ]
+  },
+  {
+   "key": "read",
+   "steps": [
+    "foam"
+   ]
+  }
+ ]
+}

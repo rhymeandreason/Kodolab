@@ -203,11 +203,12 @@
   "errors": 0,
   "retried": true,
   "warnings": {
+   "<id> is already a substance": 1,
    "names <b>…</b>, a prop id": 1,
    "a bare jar holds baking-soda": 3,
    "<id> is called \"…\" but holds water": 1,
-   "the lab waits, but no reaction rule runs anywhere on this bench": 1,
-   "never runs": 2
+   "the library's ferment rule already does yeast with sucrose, so this one is left out and wa": 1,
+   "never runs": 1
   },
   "runs": {
    "replay": true,
@@ -220,12 +221,24 @@
    }
   },
   "rules": {
-   "fired": [],
-   "library": [],
+   "fired": [
+    {
+     "rule": "dissolve",
+     "declared": false,
+     "in": [
+      "tube_glu",
+      "tube_suc",
+      "tube_lac"
+     ],
+     "k": 1
+    }
+   ],
+   "library": [
+    "dissolve"
+   ],
    "declared": [],
    "idle": [
-    "ferm_glucose",
-    "ferm_sucrose"
+    "ferm_glucose"
    ]
   },
   "inert": [
@@ -238,18 +251,6 @@
      "tube_suc",
      "tube_lac",
      "tube_ctrl"
-    ]
-   },
-   {
-    "substance": "baking-soda",
-    "declared": false,
-    "in": [
-     "glu_jar",
-     "suc_jar",
-     "lac_jar",
-     "tube_glu",
-     "tube_suc",
-     "tube_lac"
     ]
    }
   ],

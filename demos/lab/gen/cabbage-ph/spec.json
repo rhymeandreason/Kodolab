@@ -1,0 +1,275 @@
+{
+ "theme": "teal",
+ "props": [
+  {
+   "id": "juice",
+   "prop": "beaker",
+   "contents": {
+    "cabbage-juice": 80
+   }
+  },
+  {
+   "id": "meter",
+   "prop": "phmeter"
+  },
+  {
+   "id": "strip",
+   "prop": "phstrip"
+  },
+  {
+   "id": "acid",
+   "prop": "beaker50",
+   "contents": {
+    "vinegar": 20
+   }
+  },
+  {
+   "id": "neutral",
+   "prop": "beaker50",
+   "contents": {
+    "water": 20
+   }
+  },
+  {
+   "id": "basic",
+   "prop": "beaker50",
+   "contents": {
+    "bicarb-0.1M": 20
+   }
+  },
+  {
+   "id": "soda",
+   "prop": "jar",
+   "contents": {
+    "baking-soda": 60
+   }
+  },
+  {
+   "id": "scoop",
+   "prop": "scoop"
+  }
+ ],
+ "table": {
+  "rows": [
+   "acid",
+   "neutral",
+   "basic"
+  ],
+  "columns": [
+   {
+    "id": "ph",
+    "label": "@table.ph",
+    "unit": "pH"
+   },
+   {
+    "id": "after",
+    "label": "@table.after",
+    "unit": "pH",
+    "of": "pH",
+    "in": "row"
+   }
+  ]
+ },
+ "steps": [
+  {
+   "id": "measure",
+   "acts": [
+    {
+     "id": "mv_acid",
+     "verb": "move",
+     "args": {
+      "obj": "acid",
+      "to": "meter.under"
+     }
+    },
+    {
+     "id": "rd_acid",
+     "verb": "read",
+     "args": {
+      "obj": "meter"
+     }
+    },
+    {
+     "id": "rc_acid",
+     "verb": "record",
+     "args": {
+      "obj": "acid",
+      "column": "ph"
+     }
+    },
+    {
+     "id": "bk_acid",
+     "verb": "move",
+     "args": {
+      "obj": "acid",
+      "to": [
+       -24,
+       0,
+       14
+      ]
+     }
+    },
+    {
+     "id": "mv_neutral",
+     "verb": "move",
+     "args": {
+      "obj": "neutral",
+      "to": "meter.under"
+     }
+    },
+    {
+     "id": "rd_neutral",
+     "verb": "read",
+     "args": {
+      "obj": "meter"
+     }
+    },
+    {
+     "id": "rc_neutral",
+     "verb": "record",
+     "args": {
+      "obj": "neutral",
+      "column": "ph"
+     }
+    },
+    {
+     "id": "bk_neutral",
+     "verb": "move",
+     "args": {
+      "obj": "neutral",
+      "to": [
+       -16,
+       0,
+       14
+      ]
+     }
+    },
+    {
+     "id": "mv_basic",
+     "verb": "move",
+     "args": {
+      "obj": "basic",
+      "to": "meter.under"
+     }
+    },
+    {
+     "id": "rd_basic",
+     "verb": "read",
+     "args": {
+      "obj": "meter"
+     }
+    },
+    {
+     "id": "rc_basic",
+     "verb": "record",
+     "args": {
+      "obj": "basic",
+      "column": "ph"
+     }
+    },
+    {
+     "id": "bk_basic",
+     "verb": "move",
+     "args": {
+      "obj": "basic",
+      "to": [
+       -8,
+       0,
+       14
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "strip",
+   "acts": [
+    {
+     "id": "dp",
+     "verb": "dip",
+     "args": {
+      "obj": "strip",
+      "at": "acid.mouth"
+     }
+    },
+    {
+     "id": "rs",
+     "verb": "read",
+     "args": {
+      "obj": "strip"
+     }
+    }
+   ]
+  },
+  {
+   "id": "colour",
+   "acts": [
+    {
+     "id": "tr_acid",
+     "verb": "transfer",
+     "args": {
+      "from": "juice",
+      "into": "acid",
+      "mL": 2
+     }
+    },
+    {
+     "id": "tr_neutral",
+     "verb": "transfer",
+     "args": {
+      "from": "juice",
+      "into": "neutral",
+      "mL": 2
+     }
+    },
+    {
+     "id": "tr_basic",
+     "verb": "transfer",
+     "args": {
+      "from": "juice",
+      "into": "basic",
+      "mL": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "fizz",
+   "acts": [
+    {
+     "id": "sc",
+     "verb": "scoop",
+     "args": {
+      "obj": "scoop",
+      "from": "soda",
+      "into": "acid",
+      "g": 1
+     }
+    },
+    {
+     "id": "wait",
+     "verb": "lapse",
+     "args": {
+      "obj": "acid"
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "test",
+   "steps": [
+    "measure",
+    "strip",
+    "colour"
+   ]
+  },
+  {
+   "key": "mix",
+   "steps": [
+    "fizz"
+   ]
+  }
+ ]
+}

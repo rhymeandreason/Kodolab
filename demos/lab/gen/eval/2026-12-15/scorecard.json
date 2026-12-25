@@ -1,6 +1,6 @@
 {
  "run": "2026-12-15",
- "at": "2026-12-22T06:41:50.792Z",
+ "at": "2026-12-25T06:13:45.158Z",
  "totals": {
   "requests": 61,
   "failed": 3,
@@ -9,22 +9,12 @@
   "validates": 64,
   "replays": 92,
   "page": 81,
-  "anyRule": 54,
-  "libraryRule": 44,
+  "anyRule": 56,
+  "libraryRule": 48,
   "retried": 66
  },
  "gaps": {
   "inert": [
-   {
-    "key": "baking-soda",
-    "n": 3,
-    "labs": [
-     "diego-yeast-sugars",
-     "edit-strawberry-paolo-kiwi",
-     "ethan-brine-shrimp-salt"
-    ],
-    "declared": false
-   },
    {
     "key": "diet-coke",
     "n": 2,
@@ -44,15 +34,6 @@
     "declared": false
    },
    {
-    "key": "vinegar",
-    "n": 2,
-    "labs": [
-     "kenji-catalase-ph",
-     "nia-eggshell-soda"
-    ],
-    "declared": true
-   },
-   {
     "key": "aspirin-high",
     "n": 1,
     "labs": [
@@ -69,12 +50,12 @@
     "declared": true
    },
    {
-    "key": "baking-soda-solution",
+    "key": "baking-soda",
     "n": 1,
     "labs": [
-     "kenji-catalase-ph"
+     "edit-strawberry-paolo-kiwi"
     ],
-    "declared": true
+    "declared": false
    },
    {
     "key": "beads-sub",
@@ -345,6 +326,14 @@
     "n": 1,
     "labs": [
      "minh-pcr"
+    ],
+    "declared": true
+   },
+   {
+    "key": "vinegar",
+    "n": 1,
+    "labs": [
+     "nia-eggshell-soda"
     ],
     "declared": true
    },
@@ -1113,11 +1102,10 @@
   "warnings": [
    {
     "key": "the lab waits, but no reaction rule runs anywhere on this bench",
-    "n": 12,
+    "n": 11,
     "labs": [
      "anya-daphnia-caffeine",
      "carlos-aspirin-seeds",
-     "diego-yeast-sugars",
      "elena-serial-dilution",
      "grace-pea-respiration",
      "isabel-water-quality",
@@ -1128,7 +1116,23 @@
      "tariq-swab-plates",
      "tyler-bean-seed-coat"
     ],
-    "total": 12
+    "total": 11
+   },
+   {
+    "key": "<id> is already a substance",
+    "n": 9,
+    "labs": [
+     "camila-cabbage-indicator",
+     "chloe-buffers-antacid",
+     "diego-yeast-sugars",
+     "edit-salt-fizz-luca-lemon",
+     "kenji-catalase-ph",
+     "marcus-milk-acids",
+     "nia-eggshell-soda",
+     "priya-egg-white-acid",
+     "samuel-agar-cubes"
+    ],
+    "total": 14
    },
    {
     "key": "<id> is called \"…\" but holds water",
@@ -1264,7 +1268,7 @@
      "diego-yeast-sugars",
      "nadia-potometer"
     ],
-    "total": 3
+    "total": 2
    },
    {
     "key": "no prop on a generated bench sets <id> yet, so this rule never runs",
@@ -1274,6 +1278,14 @@
      "yuki-dpip-light-colour"
     ],
     "total": 3
+   },
+   {
+    "key": "<id> is a library rule, which runs by itself, so this one is ignored",
+    "n": 1,
+    "labs": [
+     "edit-salt-fizz-luca-lemon"
+    ],
+    "total": 1
    },
    {
     "key": "a step with times wants hintMore",
@@ -1324,14 +1336,6 @@
     "total": 2
    },
    {
-    "key": "no rule reads <id>",
-    "n": 1,
-    "labs": [
-     "priya-egg-white-acid"
-    ],
-    "total": 2
-   },
-   {
     "key": "reads an empty pan",
     "n": 1,
     "labs": [
@@ -1352,14 +1356,6 @@
     "n": 1,
     "labs": [
      "luis-potato-boiled"
-    ],
-    "total": 1
-   },
-   {
-    "key": "says N seconds, but lapseN stands for N s",
-    "n": 1,
-    "labs": [
-     "isabel-water-quality"
     ],
     "total": 1
    },
@@ -1400,6 +1396,70 @@
     "n": 1,
     "labs": [
      "ingrid-gram-stain"
+    ],
+    "total": 1
+   },
+   {
+    "key": "the library's ferment rule already does yeast with sucrose, so this one is left out and wa",
+    "n": 1,
+    "labs": [
+     "diego-yeast-sugars"
+    ],
+    "total": 1
+   },
+   {
+    "key": "the library's fizz rule already does lemon-juice with baking-soda, so this one is left out",
+    "n": 1,
+    "labs": [
+     "edit-salt-fizz-luca-lemon"
+    ],
+    "total": 1
+   },
+   {
+    "key": "the library's fizz rule already does vinegar with baking-soda, so this one is left out and",
+    "n": 1,
+    "labs": [
+     "edit-salt-fizz-luca-lemon"
+    ],
+    "total": 1
+   },
+   {
+    "key": "the library's indicator rule already does baking-soda-soln with cabbage-juice, so this one",
+    "n": 1,
+    "labs": [
+     "camila-cabbage-indicator"
+    ],
+    "total": 1
+   },
+   {
+    "key": "the library's indicator rule already does dish-soap with cabbage-juice, so this one is lef",
+    "n": 1,
+    "labs": [
+     "camila-cabbage-indicator"
+    ],
+    "total": 1
+   },
+   {
+    "key": "the library's indicator rule already does lemon-juice with cabbage-juice, so this one is l",
+    "n": 1,
+    "labs": [
+     "camila-cabbage-indicator"
+    ],
+    "total": 1
+   },
+   {
+    "key": "the library's indicator rule already does vinegar with cabbage-juice, so this one is left ",
+    "n": 1,
+    "labs": [
+     "camila-cabbage-indicator"
+    ],
+    "total": 1
+   },
+   {
+    "key": "the library's indicator rule already does water with cabbage-juice, so this one is left ou",
+    "n": 1,
+    "labs": [
+     "camila-cabbage-indicator"
     ],
     "total": 1
    },
@@ -2231,8 +2291,9 @@
    },
    {
     "key": "dissolve",
-    "n": 8,
+    "n": 9,
     "labs": [
+     "diego-yeast-sugars",
      "edit-potato-simple-gemini-imani-overnight",
      "edit-potato-student-gemini-esther-graph",
      "edit-salt-fizz-luca-lemon",
@@ -2311,6 +2372,20 @@
     "n": 1,
     "labs": [
      "fatima-amylase-saliva"
+    ]
+   },
+   {
+    "key": "fizz",
+    "n": 1,
+    "labs": [
+     "edit-salt-fizz-luca-lemon"
+    ]
+   },
+   {
+    "key": "indicator",
+    "n": 1,
+    "labs": [
+     "camila-cabbage-indicator"
     ]
    }
   ]
@@ -2679,28 +2754,8 @@
      "k": 0
     },
     {
-     "rule": "ind_lemon",
-     "declared": true,
-     "k": 1
-    },
-    {
-     "rule": "ind_vinegar",
-     "declared": true,
-     "k": 1
-    },
-    {
-     "rule": "ind_water",
-     "declared": true,
-     "k": 1
-    },
-    {
-     "rule": "ind_soap",
-     "declared": true,
-     "k": 1
-    },
-    {
-     "rule": "ind_baking_soda",
-     "declared": true,
+     "rule": "indicator",
+     "declared": false,
      "k": 1
     }
    ],
@@ -2740,7 +2795,13 @@
     ]
    },
    "warnings": {
-    "names <b>…</b>, a prop id": 10
+    "<id> is already a substance": 3,
+    "names <b>…</b>, a prop id": 10,
+    "the library's indicator rule already does lemon-juice with cabbage-juice, so this one is l": 1,
+    "the library's indicator rule already does vinegar with cabbage-juice, so this one is left ": 1,
+    "the library's indicator rule already does water with cabbage-juice, so this one is left ou": 1,
+    "the library's indicator rule already does dish-soap with cabbage-juice, so this one is lef": 1,
+    "the library's indicator rule already does baking-soda-soln with cabbage-juice, so this one": 1
    },
    "verbs": {
     "pour": 10,
@@ -2911,6 +2972,7 @@
     ]
    },
    "warnings": {
+    "<id> is already a substance": 1,
     "<id> is called \"…\" but holds water": 1
    },
    "verbs": {
@@ -3027,10 +3089,15 @@
    "replay": true,
    "threw": null,
    "page": false,
-   "rules": [],
+   "rules": [
+    {
+     "rule": "dissolve",
+     "declared": false,
+     "k": 1
+    }
+   ],
    "idle": [
-    "ferm_glucose",
-    "ferm_sucrose"
+    "ferm_glucose"
    ],
    "inert": [
     {
@@ -3042,18 +3109,6 @@
       "tube_suc",
       "tube_lac",
       "tube_ctrl"
-     ]
-    },
-    {
-     "substance": "baking-soda",
-     "declared": false,
-     "in": [
-      "glu_jar",
-      "suc_jar",
-      "lac_jar",
-      "tube_glu",
-      "tube_suc",
-      "tube_lac"
      ]
     }
    ],
@@ -3081,11 +3136,12 @@
     ]
    },
    "warnings": {
+    "<id> is already a substance": 1,
     "names <b>…</b>, a prop id": 1,
     "a bare jar holds baking-soda": 3,
     "<id> is called \"…\" but holds water": 1,
-    "the lab waits, but no reaction rule runs anywhere on this bench": 1,
-    "never runs": 2
+    "the library's ferment rule already does yeast with sucrose, so this one is left out and wa": 1,
+    "never runs": 1
    },
    "verbs": {
     "label": 4,
@@ -3441,18 +3497,13 @@
      "k": 1
     },
     {
-     "rule": "osmosis",
+     "rule": "fizz",
      "declared": false,
      "k": 1
     },
     {
-     "rule": "fizz",
-     "declared": true,
-     "k": 1
-    },
-    {
-     "rule": "lemon_fizz",
-     "declared": true,
+     "rule": "osmosis",
+     "declared": false,
      "k": 1
     }
    ],
@@ -3473,7 +3524,11 @@
     ]
    },
    "warnings": {
-    "scoops N g straight into <id> with a balance on the bench": 3
+    "<id> is already a substance": 2,
+    "<id> is a library rule, which runs by itself, so this one is ignored": 1,
+    "scoops N g straight into <id> with a balance on the bench": 3,
+    "the library's fizz rule already does vinegar with baking-soda, so this one is left out and": 1,
+    "the library's fizz rule already does lemon-juice with baking-soda, so this one is left out": 1
    },
    "verbs": {
     "bore": 2,
@@ -3658,23 +3713,7 @@
     }
    ],
    "idle": [],
-   "inert": [
-    {
-     "substance": "baking-soda",
-     "declared": false,
-     "in": [
-      "eggJar",
-      "beaker0",
-      "beaker1",
-      "beaker2",
-      "beaker3",
-      "sample0",
-      "sample1",
-      "sample2",
-      "sample3"
-     ]
-    }
-   ],
+   "inert": [],
    "water": [],
    "substitutes": [
     {
@@ -4034,8 +4073,7 @@
     "rules": []
    },
    "warnings": {
-    "the lab waits, but no reaction rule runs anywhere on this bench": 1,
-    "says N seconds, but lapseN stands for N s": 1
+    "the lab waits, but no reaction rule runs anywhere on this bench": 1
    },
    "verbs": {
     "pour": 4,
@@ -4247,24 +4285,7 @@
     }
    ],
    "idle": [],
-   "inert": [
-    {
-     "substance": "vinegar",
-     "declared": true,
-     "in": [
-      "bottle_vinegar",
-      "tube1"
-     ]
-    },
-    {
-     "substance": "baking-soda-solution",
-     "declared": true,
-     "in": [
-      "bottle_base",
-      "tube2"
-     ]
-    }
-   ],
+   "inert": [],
    "water": [],
    "substitutes": [
     {
@@ -4286,6 +4307,7 @@
     "rules": []
    },
    "warnings": {
+    "<id> is already a substance": 1,
     "no record act fills this column": 1
    },
    "verbs": {
@@ -4657,6 +4679,7 @@
     ]
    },
    "warnings": {
+    "<id> is already a substance": 2,
     "no record act fills this column": 1
    },
    "verbs": {
@@ -5017,6 +5040,7 @@
     "rules": []
    },
    "warnings": {
+    "<id> is already a substance": 1,
     "<id> is an id": 1,
     "the lab waits, but no reaction rule runs anywhere on this bench": 1,
     "says NH, but wait_days stands for N s": 1
@@ -5370,7 +5394,7 @@
     ]
    },
    "warnings": {
-    "no rule reads <id>": 2,
+    "<id> is already a substance": 2,
     "blend and tint are for liquids": 1,
     "N notes for N phases": 1
    },
@@ -5527,7 +5551,9 @@
     ],
     "rules": []
    },
-   "warnings": {},
+   "warnings": {
+    "<id> is already a substance": 1
+   },
    "verbs": {
     "cut": 6,
     "align": 6,
@@ -5873,10 +5899,7 @@
    "threw": null,
    "page": false,
    "rules": [],
-   "idle": [
-    "dpip_red",
-    "dpip_green"
-   ],
+   "idle": [],
    "inert": [
     {
      "substance": "dpip",
@@ -5952,7 +5975,7 @@
    "row": "Pond water, prepared slides",
    "failed": null,
    "validates": false,
-   "errors": 1,
+   "errors": 2,
    "retried": true,
    "replay": true,
    "threw": null,

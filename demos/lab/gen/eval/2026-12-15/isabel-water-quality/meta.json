@@ -77,8 +77,7 @@
   "errors": 0,
   "retried": true,
   "warnings": {
-   "the lab waits, but no reaction rule runs anywhere on this bench": 1,
-   "says N seconds, but lapseN stands for N s": 1
+   "the lab waits, but no reaction rule runs anywhere on this bench": 1
   },
   "runs": {
    "replay": true,

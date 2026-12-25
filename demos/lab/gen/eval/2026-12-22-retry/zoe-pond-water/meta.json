@@ -34,8 +34,8 @@
   ]
  },
  "score": {
-  "validates": true,
-  "errors": 0,
+  "validates": false,
+  "errors": 2,
   "retried": true,
   "warnings": {},
   "runs": {

@@ -1,0 +1,86 @@
+{
+ "title": "Which sugar can yeast use?",
+ "icon": "ph-flask",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "Which sugar can <em>yeast</em> use?",
+  "body": "Give yeast glucose or lactose, keep both tubes warm, and compare the foam."
+ },
+ "phases": {
+  "run": {
+   "title": "Start the yeast",
+   "desc": "Two tubes, one warm bath"
+  },
+  "read": {
+   "title": "Compare",
+   "desc": "Measure the foam"
+  }
+ },
+ "steps": {
+  "add": {
+   "title": "Add the yeast",
+   "short": "Yeast",
+   "action": "add yeast",
+   "hint": "Click the <b>scoop</b> to add yeast to each tube.",
+   "detail": "Scoop 1 g of dry yeast into each tube.",
+   "captions": {
+    "y_glu": "Scoop yeast into each tube"
+   }
+  },
+  "warm": {
+   "title": "Keep them warm",
+   "short": "Warm",
+   "action": "warm the tubes",
+   "hint": "Click <b>glucose</b> to stand it in the water bath.",
+   "detail": "Stand both tubes in the bath, already at 37 °C, and wait 30 minutes.",
+   "captions": {
+    "mv_glu": "Stand both tubes in the bath",
+    "wait": "Wait half an hour"
+   }
+  },
+  "foam": {
+   "title": "Measure the foam",
+   "short": "Foam",
+   "action": "measure the foam",
+   "hint": "Click the <b>ruler</b> to measure the foam in each tube.",
+   "detail": "Line the ruler up with each tube and record the height of its foam.",
+   "captions": {
+    "al_glu": "Line the ruler up with the foam"
+   }
+  }
+ },
+ "objects": {
+  "bath": {
+   "name": "Water bath",
+   "desc": "Water bath"
+  },
+  "yeast": {
+   "name": "Dry yeast",
+   "desc": "Dry yeast"
+  },
+  "scoop": {
+   "name": "Scoop",
+   "desc": "Scoop"
+  },
+  "ruler": {
+   "name": "Ruler",
+   "desc": "Ruler"
+  },
+  "glu": {
+   "name": "Glucose",
+   "desc": "Glucose"
+  },
+  "lac": {
+   "name": "Lactose",
+   "desc": "Lactose"
+  }
+ },
+ "table": {
+  "foam": "foam"
+ },
+ "complete": {
+  "hint": "<b>Done.</b> Compare the rows in the table.",
+  "caption": "Yeast foamed on glucose, not on lactose.",
+  "toast": "Lab complete"
+ }
+}

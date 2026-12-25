@@ -159,7 +159,7 @@
  *                                    of: a substance or solute, a setup column: how much of it (unit g, mg,
  *                                    mL, M or mM; substances.js amountOf) is in the row's prop (in: 'row')
  *                                    or in the container it was last put in (in: 'holder'), at t while it
- *                                    is there, as it was when lifted out after; of: 'temp', its °C (unit
+ *                                    is there, as it was when lifted out after; of: 'pH', its pH (unit 'pH'); of: 'temp', its °C (unit
  *                                    °C, lab/thermal.js); groups: the rows that repeat one condition,
  *                                    a column id (rows sharing its value) or [{ name, rows }], each shown
  *                                    as a mean ± SD row (measure.js groupsOf); a list fills the 'group'
@@ -238,7 +238,7 @@
  * it, replayed from the acts like everything else; with a lamp (`lights`), light and lit, from the
  * beams and where each container rested at the start or the last act's end. A source or lamp is
  * operated by the run verb (to: °C, on: false), which plays its on or off clip. A thermometer (`senses`) reads the
- * container it stands in. These are the conditions rules test: temp, heated, light, lit.
+ * container it stands in, and a pH meter or strip (`tests-pH`) the one under its electrode or last dipped in. These are the conditions rules test: temp, heated, light, lit.
  * B.temp(id, t), B.light(id, t).
  *
  * EXPRESSIONS: numbers, + - * / ( ), < > <= >= && ||, t (the clock), time (s, frame only),
@@ -281,7 +281,7 @@ import * as LAB from './lab.js';
 import { PROPS as CATALOG } from './props/catalog.js';
 import { tubeFor, tubeMouth } from './props/glassware.js';
 import { levelFromScene } from './scene-level.js';
-import { substance, liquidML, layerColor, scoopOf, declare, grams, amountOf } from './substances.js';
+import { substance, liquidML, layerColor, scoopOf, declare, grams, amountOf, readPH } from './substances.js';
 import { alignPose, fillTable, round, lapseSecs, timerReading, derivedDp, holderAt, amountDp, groupsOf, GROUP } from './measure.js';
 import { reactor, rulesFor } from './rules.js';
 import { ruleEffects } from './rule-fx.js';
@@ -866,6 +866,19 @@ function bench(spec, mat, root, local = {}) {
   });
   /** What a thermometer reads at t: the nearest container (or heat source) down its supports. */
   const probeAt = (p, t) => { for (let s = supportAt(p, t), n = 0; s && n < 32; s = supportAt(s, t), n++) if (isBox(s) || s.caps?.includes('heats')) return TH.tempAt(s, t); return ROOM_C; };
+  /** The container a pH meter's electrode stands in at t: the one last moved (or placed) to the meter's
+   *  spot. { box, from, until }, until when it is next picked up; null with none there. */
+  const underAt = (meter, t) => {
+    const id = idOfProp(meter);
+    for (const q of allProps()) {
+      if (!isBox(q)) continue;
+      const list = (movesOf.get(q) || []).slice().sort((a, b) => a.rec.t0 - b.rec.t0), done = list.filter((m) => m.rec.t1 <= t).pop();
+      if (idOf(done ? done.rec.act.to : spec.props.find((d) => props[d.id] === q)?.at) !== id) continue;
+      return { box: q, from: done ? done.rec.t1 : -Infinity, until: list.find((m) => m.rec.t0 >= (done ? done.rec.t1 : 0))?.rec.t0 ?? Infinity };
+    }
+    return null;
+  };
+  const ARM = 0.6;   // clock seconds the meter's arm takes down, and up again
   let places = null;   // [{ t, at: Map box → centre, lamps: Map lamp → { head, aim } }], by clock, once the acts are built
   const lightOf = (box, t) => {
     if (!places || !lamps.length) return 0;
@@ -994,10 +1007,10 @@ function bench(spec, mat, root, local = {}) {
     return [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)];
   };
   /** Footprints of what rests in frame at t0, self aside. */
-  /* What a prop stands on the bench with: its box, or for a lamp the parts that touch the bench, so
-     a sample can be set in its beam under the head. */
+  /* What a prop stands on the bench with: its box, or for a lamp or a pH meter the parts that touch the
+     bench, so a sample can be set in its beam or under its electrode. */
   const footOf = (q) => {
-    if (!q.caps?.includes('lights')) return bornBox.get(q);
+    if (!q.caps?.includes('lights') && !q.spot) return bornBox.get(q);
     const b = new THREE.Box3(), mb = new THREE.Box3(), floor = bornBox.get(q).min.y + 0.5;
     q.group.traverse((o) => { if (o.isMesh && o.geometry && !o.userData.noHL) { mb.setFromObject(o); if (mb.min.y < floor) b.union(mb); } });
     return b.isEmpty() ? bornBox.get(q) : b;
@@ -1082,7 +1095,7 @@ function bench(spec, mat, root, local = {}) {
       H = { kind: 'flat', y: host.anchors[name].y, area: [area.min.x, area.min.z, area.max.x, area.max.z] };
     } else H = { kind: 'flat', y: 0, area: BENCH };
     const w = want ? frame.worldToLocal(want.clone()) : null;
-    const L = land({ box: b }, H, { want: w && H.kind === 'flat' ? [w.x, w.z] : null, occupants: occupants(frame, t0, self) });
+    const L = land({ box: b }, H, { want: w && H.kind === 'flat' ? [w.x, w.z] : null, occupants: rack?.spot && anchor === 'under' ? [] : occupants(frame, t0, self) });   // under an electrode it stands exactly there
     const quat = frame.getWorldQuaternion(new THREE.Quaternion())
       .multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), L.tilt))
       .multiply(new THREE.Quaternion().setFromAxisAngle(UP, L.yaw));
@@ -1399,10 +1412,13 @@ function bench(spec, mat, root, local = {}) {
           g.traverse((o) => { if (o.isMesh && o.geometry) { o.geometry.computeBoundingBox?.(); lb.union(o.geometry.boundingBox.clone().applyMatrix4(inv.clone().multiply(o.matrixWorld))); } });
           const size = lb.getSize(new THREE.Vector3()), long = Math.max(size.x, size.y, size.z);
           let along = lb.getCenter(new THREE.Vector3());   // origin at the tip: the handle runs toward the centre
-          if (along.length() < 0.2 * long) along = new THREE.Vector3(+(size.x === long), +(size.y === long && size.x !== long), +(size.z === long && size.x !== long && size.y !== long));   // origin mid-way (a strip): its long axis
+          const tip = self.anchors?.tip?.isVector3 && self.anchors.tip.length() > 0.2 * long ? self.anchors.tip : null;   // a pH strip's pad: origin mid-way, tip at one end
+          if (tip) along = tip.clone().negate();
+          else if (along.length() < 0.2 * long) along = new THREE.Vector3(+(size.x === long), +(size.y === long && size.x !== long), +(size.z === long && size.x !== long && size.y !== long));   // origin mid-way (a strip): its long axis
           if (along.lengthSq() > 1e-6 && along.clone().normalize().applyQuaternion(g.quaternion).y < 0.9) opts.quat = new THREE.Quaternion().setFromUnitVectors(along.normalize(), UP);
+          if (tip) opts.at = (opts.at || point(rest.at)).clone().sub(tip.clone().applyQuaternion(opts.quat || g.quaternion));
         }
-        if (verb === 'dip' && rest.back == null && !(next && next.obj === rest.obj)) opts.back = true;   // home unless its next act carries it on
+        if (verb === 'dip' && rest.back == null && !(next && next.obj === rest.obj && next.verb !== 'read')) opts.back = true;   // home unless its next act carries it on
       }
       /* A discard drops into the bin in bench space (a tube taken from a rack would read the bin's
          points in the rack's), and a long prop leans in at the angle the bin's width allows. */
@@ -1568,6 +1584,10 @@ function bench(spec, mat, root, local = {}) {
         const c = pl.prop.clips[pl.clip], w0 = () => lerp(rec.t0, rec.t1, pl.over[0]), w1 = () => lerp(rec.t0, rec.t1, pl.over[1]);
         const u = (t) => clamp((t - w0()) / (w1() - w0()));
         eventsOf(pl.prop).push({ get t0() { return w0(); }, at: (t, st) => c.at(u(t), st, pl.opts || {}), clip: pl.clip, u, rec });
+      }
+      if (self?.caps?.includes('tests-pH') && !self.spot && (verb === 'dip' || verb === 'move')) {   // a strip takes the pH of what it is wetted in, and keeps it
+        const cup = props[idOf(verb === 'dip' ? rest.at : rest.to)], wet = () => (verb === 'dip' ? (rec.t0 + rec.t1) / 2 : rec.t1);
+        if (cup && isBox(cup)) eventsOf(self).push({ get t0() { return wet(); }, at: () => ({ pH: readPH(contentsAt(wet()).get(cup)) }), rec });
       }
       if (measuring) Object.assign(rec, measuring);
       if (rec.scoop) flows2.push(scoopFlow(rec));
@@ -1803,6 +1823,14 @@ function bench(spec, mat, root, local = {}) {
       if (p.heats?.ramp > 0) st.temp = TH.tempAt(p, t);   // a bath's water as it warms
       if (isBox(p) && lamps.length) { st.light = lightOf(p, t); st.lit = isLit(st.light); }
       if (p.caps.includes('senses')) st.temp = probeAt(p, t);   // a thermometer reads what it stands in
+      if (p.spot) {   // a pH meter reads what stands under its electrode, and lifts it clear to let it go
+        const U = underAt(p, t);
+        st.pH = null; st.arm = 1;
+        if (U) {
+          const down = ease(clamp(Math.min(t - U.from, U.until - t) / ARM));
+          Object.assign(st, { pH: t <= U.until ? readPH(C.get(U.box)) : null, temp: sources.length ? TH.tempAt(U.box, t) : ROOM_C, arm: lerp(1, p.armRest(U.box.anchors.top?.y ?? 0), down) });
+        }
+      }
       if (winds.has(p)) st.wound = winds.get(p).reduce((m, r) => Math.max(m, ease(r.u(t))), 0);
       if (scale) st.load = loadOn(p, t, out);
       out.set(p, st);
@@ -2034,7 +2062,7 @@ function bench(spec, mat, root, local = {}) {
   const setupAt = (t) => setupCols.flatMap((c) => rowIds.flatMap((row) => {
     const p = props[row];
     const h = c.in === 'holder' ? holderAt((movesOf.get(p) || []).map((m) => ({ t0: m.rec.t0, t1: m.rec.t1, into: m.into })), t) : isBox(p) ? { box: p, at: t } : null;
-    return h ? [{ row, column: c.id, value: c.of === 'temp' ? TH.tempAt(h.box, h.at) : amountOf(contentsAt(h.at).get(h.box) || {}, c.of, c.unit) }] : [];
+    return h ? [{ row, column: c.id, value: c.of === 'temp' ? TH.tempAt(h.box, h.at) : c.of === 'pH' ? readPH(contentsAt(h.at).get(h.box)) ?? 7 : amountOf(contentsAt(h.at).get(h.box) || {}, c.of, c.unit) }] : [];
   }));
   /* an explicit group list names each row's group in a pseudo column, for a graph's x */
   const groupNames = Array.isArray(table?.groups) ? table.groups.flatMap((g) => g.rows.map((row) => ({ row, column: GROUP, value: g.name }))) : [];
@@ -2104,7 +2132,7 @@ function dataPanel(table, spec) {
     box.className = 'lab-data-graph';
     el.appendChild(box);
     loadGraph().then(() => {
-      const axis = (c) => ({ field: c.id, label: word(c), unit: c.unit || undefined });
+      const axis = (c) => ({ field: c.id, label: word(c), unit: c.unit && c.unit !== 'pH' ? c.unit : undefined });   // a pH has no unit
       graph = Graph.mount(box, { kind: g.kind || 'scatter', x: axis(col(g.x)), y: axis(col(g.y)), color: g.color || null, fit: g.fit || 'none', error: g.error || null, height: 200, data: [] });
       if (last) plot(last);
     }).catch((e) => { box.remove(); console.error(e); });
@@ -2137,7 +2165,7 @@ function dataPanel(table, spec) {
         return `${sign(c, m)}${m.toFixed(d)}${s != null ? ` <span class="sd">± ${s.toFixed(d)}</span>` : ''}`;
       };
       const meanRows = groups.length ? `<tbody class="lab-data-means"><tr class="lab-data-means-head"><td colspan="${D.columns.length + 1}">${TT.mean || 'Mean ± SD'}</td></tr>${groups.map((G) => `<tr><td><b>${byCol ? '' : G.name}</b>${byCol ? '' : ` <small>n = ${G.n}</small>`}</td>${D.columns.map((c) => `<td class="${c.calc ? 'calc' : ''}">${stat(G, c)}</td>`).join('')}</tr>`).join('')}</tbody>` : '';
-      body.innerHTML = `<table class="lab-data-table"><thead><tr><th></th>${D.columns.map((c) => `<th>${word(c)}${c.unit ? ` <small>(${c.unit})</small>` : ''}</th>`).join('')}</tr></thead>
+      body.innerHTML = `<table class="lab-data-table"><thead><tr><th></th>${D.columns.map((c) => `<th>${word(c)}${c.unit && c.unit !== 'pH' ? ` <small>(${c.unit})</small>` : ''}</th>`).join('')}</tr></thead>
         <tbody>${D.rows.map((row) => `<tr><td><b>${rowName(row)}</b></td>${D.columns.map((c) => `<td class="${c.calc ? 'calc' : ''}">${cell(row, c)}</td>`).join('')}</tr>`).join('')}</tbody>${meanRows}</table>`;
       plot(D);
     },

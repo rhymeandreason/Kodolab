@@ -90,6 +90,7 @@
   "errors": 1,
   "retried": true,
   "warnings": {
+   "<id> is already a substance": 1,
    "no record act fills this column": 1
   },
   "runs": {
@@ -119,24 +120,7 @@
    "declared": [],
    "idle": []
   },
-  "inert": [
-   {
-    "substance": "vinegar",
-    "declared": true,
-    "in": [
-     "bottle_vinegar",
-     "tube1"
-    ]
-   },
-   {
-    "substance": "baking-soda-solution",
-    "declared": true,
-    "in": [
-     "bottle_base",
-     "tube2"
-    ]
-   }
-  ],
+  "inert": [],
   "water": [],
   "invented": {
    "substances": [

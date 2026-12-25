@@ -74,7 +74,8 @@
      "declared": false,
      "in": [
       "tube_exp",
-      "tube_w0"
+      "tube_w0",
+      "tube_wEnd"
      ],
      "k": 1
     }

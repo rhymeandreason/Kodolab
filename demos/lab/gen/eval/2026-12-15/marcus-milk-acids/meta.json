@@ -129,6 +129,7 @@
   "errors": 0,
   "retried": true,
   "warnings": {
+   "<id> is already a substance": 2,
    "no record act fills this column": 1
   },
   "runs": {

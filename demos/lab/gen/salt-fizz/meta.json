@@ -15,7 +15,16 @@
      "rule": "dissolve",
      "declared": false,
      "in": [
-      "salty"
+      "salty",
+      "vin"
+     ],
+     "k": 1
+    },
+    {
+     "rule": "fizz",
+     "declared": false,
+     "in": [
+      "vin"
      ],
      "k": 1
     },
@@ -27,36 +36,22 @@
       "salty"
      ],
      "k": 1
-    },
-    {
-     "rule": "fizz",
-     "declared": true,
-     "in": [
-      "vin"
-     ],
-     "k": 1
     }
    ],
    "library": [
     "dissolve",
+    "fizz",
     "osmosis"
    ],
-   "declared": [
-    "fizz"
-   ],
+   "declared": [],
    "idle": []
   },
   "inert": [],
   "water": [],
   "invented": {
-   "substances": [
-    "vinegar",
-    "acetate"
-   ],
+   "substances": [],
    "recipes": [],
-   "rules": [
-    "fizz"
-   ],
+   "rules": [],
    "substitutes": []
   },
   "verbs": {

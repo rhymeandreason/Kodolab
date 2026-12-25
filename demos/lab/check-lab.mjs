@@ -14,7 +14,9 @@ import { readFileSync } from 'node:fs';
 
 const src = (f) => readFileSync(new URL(f, import.meta.url), 'utf8');
 const url = (code) => 'data:text/javascript,' + encodeURIComponent(code);
-const subsURL = url(src('./substances.js'));
+const acidURL = url(src('./acids.js'));
+const A = await import(acidURL);
+const subsURL = url(src('./substances.js').replace("'./acids.js'", JSON.stringify(acidURL)));
 const S = await import(subsURL);
 const thermURL = url(src('./thermal.js').replace("'./substances.js'", JSON.stringify(subsURL)));
 const H = await import(thermURL);
@@ -328,31 +330,35 @@ ok(!bench({ init: { tube: { dpip: 5, water: 1 } }, cond: { lit: true } }).occ('d
 
 /* declared rules: a generated spec's own substances and reactions, through the same reactor */
 {
-  S.declare([{ id: 'vinegar', name: 'vinegar', phase: 'liquid', color: '#f4f1e6', density: 1.01, pH: 2.4 }, { id: 'acetate', name: 'sodium acetate', phase: 'liquid', color: '#eef3f6', density: 1.02, tint: 0 }, { id: 'potato-mash', name: 'potato mash', phase: 'solid', color: '#e8d8a0', density: 1.05, has: ['catalase'] }]);
-  ok(S.declared('vinegar') && S.substance('vinegar').blend === 'aqueous' && S.substance('vinegar').phase === 'liquid', 'declare: a declared liquid is aqueous, and the registry resolves it');
-  const rules = R.rulesFor({ rules: [{ id: 'fizz', when: ['vinegar', 'baking-soda'], secs: 30, makes: 'acetate', shows: ['bubbles', 'gas', 'nonsense'] }, { id: 'dissolve', when: ['water'] }] });
-  ok(rules.fizz && rules.fizz.declared && rules.fizz.fx.join() === 'bubbles,gas', 'declared rule: marked declared, with only the presets that exist');
+  S.declare([{ id: 'glue', name: 'white glue', phase: 'liquid', color: '#f4f1e6', density: 1.05 }, { id: 'borax', name: 'borax', phase: 'powder', color: '#f8f8f8', density: 0.9 }, { id: 'slime', name: 'slime', phase: 'solid', color: '#e9ece4', density: 1.05 }, { id: 'potato-mash', name: 'potato mash', phase: 'solid', color: '#e8d8a0', density: 1.05, has: ['catalase'] }]);
+  ok(S.declared('glue') && S.substance('glue').blend === 'aqueous' && S.substance('glue').phase === 'liquid', 'declare: a declared liquid is aqueous, and the registry resolves it');
+  const rules = R.rulesFor({ rules: [{ id: 'set', when: ['glue', 'borax'], secs: 30, makes: 'slime', shows: ['bubbles', 'gas', 'nonsense'] }, { id: 'dissolve', when: ['water'] }] });
+  ok(rules.set && rules.set.declared && rules.set.fx.join() === 'bubbles,gas', 'declared rule: marked declared, with only the presets that exist');
   ok(rules.dissolve === R.RULES.dissolve, 'declared rule: cannot replace a library rule');
-  ok(Object.keys(rules).indexOf('fizz') > Object.keys(rules).indexOf('osmosis'), 'declared rule: runs after the library\'s');
-  const { at, occ } = bench({ rules, init: { cup: { vinegar: 30 } }, flows: [{ into: 'cup', moves: { 'baking-soda': 1 }, start: 2 }] });
-  const o = occ('fizz', 'cup');
+  ok(Object.keys(rules).indexOf('set') > Object.keys(rules).indexOf('osmosis'), 'declared rule: runs after the library\'s');
+  const { at, occ } = bench({ rules, init: { cup: { glue: 30 } }, flows: [{ into: 'cup', moves: { 'borax': 1 }, start: 2 }] });
+  const o = occ('set', 'cup');
   ok(o && Math.abs(o.on - 2) < 1e-3, 'declared rule: under way when both inputs are in one container');
   const e = at(o.on + T(30) + 1, 'cup');
-  near(e.acetate, 31, 'declared rule: the inputs it uses become what it makes, volume for volume', 1e-9);
-  ok(!(e.vinegar > 1e-9) && !(e['baking-soda'] > 1e-9), 'declared rule: and are used up');
-  near(at(o.on + T(15), 'cup').acetate, 15.5, 'declared rule: over its own real seconds', 1e-6);
+  near(e.slime, 31, 'declared rule: the inputs it uses become what it makes, volume for volume', 1e-9);
+  ok(!(e.glue > 1e-9) && !(e['borax'] > 1e-9), 'declared rule: and are used up');
+  near(at(o.on + T(15), 'cup').slime, 15.5, 'declared rule: over its own real seconds', 1e-6);
   const kept = R.rulesFor({ rules: [{ id: 'eat', when: ['peroxide', 'catalase'], keeps: ['catalase'], makes: { water: 1 } }] });
   const k2 = bench({ rules: kept, init: { tube: { peroxide: 10, 'potato-mash': 2 } } }).at(1000, 'tube');
   ok(k2['potato-mash'] === 2 && !(k2.peroxide > 1e-9) && k2.water > 9.8, 'declared rule: a property in when (catalase, from a declared substance) is kept, and keeps spares a substance');
   ok(!!bench({ rules: R.rulesFor({}), init: { tube: { peroxide: 10, 'potato-mash': 2 } } }).occ('catalase', 'tube'), 'declared substance: its has feeds a library rule (catalase foams on declared potato mash)');
-  const lit = R.rulesFor({ rules: [{ id: 'glowy', when: ['vinegar'], if: { light: true }, shows: ['glow'] }, { id: 'warm', when: ['vinegar'], if: { temp: { min: 30 } }, makes: 'acetate' }, { id: 'room', when: ['vinegar'], if: { temp: { min: 15, max: 30 } }, makes: 'acetate' }] });
-  const dark = bench({ rules: lit, init: { cup: { vinegar: 5 } } });
+  const lit = R.rulesFor({ rules: [{ id: 'glowy', when: ['glue'], if: { light: true }, shows: ['glow'] }, { id: 'warm', when: ['glue'], if: { temp: { min: 30 } }, makes: 'slime' }, { id: 'room', when: ['glue'], if: { temp: { min: 15, max: 30 } }, makes: 'slime' }] });
+  const dark = bench({ rules: lit, init: { cup: { glue: 5 } } });
   ok(!dark.occ('glowy', 'cup') && !dark.occ('warm', 'cup') && !!dark.occ('room', 'cup'), 'declared rule: light needs something lit; temp reads room temperature when nothing sets one');
-  ok(!!bench({ rules: lit, init: { cup: { vinegar: 5 } }, cond: { lit: true } }).occ('glowy', 'cup'), 'declared rule: lit, it runs');
-  const foamy = R.declaredRules([{ id: 'f', when: ['vinegar'], shows: ['foam'] }]).f;
-  near(foamy.state(1, { box: { contents: { vinegar: 10 } } }).box.froth, 5, 'declared rule: foam stands on the liquid, set as froth');
+  ok(!!bench({ rules: lit, init: { cup: { glue: 5 } }, cond: { lit: true } }).occ('glowy', 'cup'), 'declared rule: lit, it runs');
+  const foamy = R.declaredRules([{ id: 'f', when: ['glue'], shows: ['foam'] }]).f;
+  near(foamy.state(1, { box: { contents: { glue: 10 } } }).box.froth, 5, 'declared rule: foam stands on the liquid, set as froth');
+  // a declared rule the library already runs is left out, whatever its id, so no reactant is used twice
+  ok(R.coveredBy({ id: 'x', when: ['vinegar', 'baking-soda'], makes: 'slime' }) === 'fizz' && R.coveredBy({ id: 'x', when: ['yeast', 'sucrose'] }) === 'ferment' && R.coveredBy({ id: 'x', when: ['cabbage-juice', 'lemon-juice'] }) === 'indicator', 'coveredBy: fizz, ferment and indicator claim their own reactants, dry ones with water');
+  ok(!R.coveredBy({ id: 'x', when: ['glue', 'borax'] }) && !R.coveredBy({ id: 'x', when: ['milk', 'vinegar'] }) && !R.coveredBy({ id: 'x', when: ['salt', 'water'] }), 'coveredBy: nothing in the library does these');
+  ok(!R.declaredRules([{ id: 'x', when: ['vinegar', 'baking-soda'], makes: 'slime' }]).x, 'declaredRules: leaves a covered rule out');
   S.declare([]);
-  ok(!S.declared('vinegar'), 'declare: the next bench starts clean');
+  ok(!S.declared('glue'), 'declare: the next bench starts clean');
 }
 
 /* recipes: a reagent prepped before the lab, its properties from its ingredients (substances.js mixed) */
@@ -838,17 +844,111 @@ ok(Object.keys(B.BEHAVIOURS).every((k) => typeof B[k] === 'function'), 'every de
   }
   // a declared catalase source: potato juice, weaker per gram than dry yeast
   {
-    S.declare([{ id: 'potato-juice', name: 'potato juice', phase: 'liquid', color: '#e9e0c0', density: 1.03, enzyme: { kind: 'catalase', strength: 0.1 } }, { id: 'liver', name: 'liver', phase: 'solid', color: '#7a2a2a', density: 1.05, has: ['catalase'] }, { id: 'vinegar', name: 'vinegar', phase: 'liquid', color: '#f4f1e6', density: 1.01, pH: 2.4 }]);
+    S.declare([{ id: 'potato-juice', name: 'potato juice', phase: 'liquid', color: '#e9e0c0', density: 1.03, enzyme: { kind: 'catalase', strength: 0.1 } }, { id: 'liver', name: 'liver', phase: 'solid', color: '#7a2a2a', density: 1.05, has: ['catalase'] }, { id: 'juice-x', name: 'sour juice', phase: 'liquid', color: '#f4f1e6', density: 1.01, pH: 2.4 }]);
     const pj = ebench({ init: { tube: { peroxide: 10 } }, flows: [{ into: 'tube', moves: { 'potato-juice': 0.5 / 1.03 }, start: 1 }], breaks: [1] });
     const y = ebench({ init: { tube: { peroxide: 10 } }, flows: [{ into: 'tube', moves: { yeast }, start: 1 }], breaks: [1] });
     ok(pj.occ('tube') && pj.froth('tube', 1 + T(30)) > 0 && pj.froth('tube', 1 + T(30)) < y.froth('tube', 1 + T(30)), 'declared enzyme: a student\'s potato juice is a catalase source, at its own strength');
     ok(Z.enzymeOf('liver').kind === 'catalase', 'declared enzyme: has catalase still names the kind');
-    const acid = ebench({ init: { tube: { peroxide: 5, vinegar: 5 } }, flows: [{ into: 'tube', moves: { yeast }, start: 1 }], breaks: [1] }), neut = ebench({ init: { tube: { peroxide: 5, water: 5 } }, flows: [{ into: 'tube', moves: { yeast }, start: 1 }], breaks: [1] });
-    ok(acid.froth('tube', 1 + T(30)) < neut.froth('tube', 1 + T(30)), 'enzyme f(pH): a container whose liquid states a low pH (declared vinegar) slows catalase');
+    const acid = ebench({ init: { tube: { peroxide: 5, 'juice-x': 5 } }, flows: [{ into: 'tube', moves: { yeast }, start: 1 }], breaks: [1] }), neut = ebench({ init: { tube: { peroxide: 5, water: 5 } }, flows: [{ into: 'tube', moves: { yeast }, start: 1 }], breaks: [1] });
+    ok(acid.froth('tube', 1 + T(30)) < neut.froth('tube', 1 + T(30)), 'enzyme f(pH): a container whose liquid states a low pH (a declared sour juice) slows catalase');
     const rec = S.mixed('pineapple gel', [{ of: 'pineapple-juice', mL: 20 }, { of: 'water', mL: 80 }]).sub;
     ok(rec.enzyme && rec.enzyme.kind === 'protease' && rec.enzyme.strength > 0.15 && rec.enzyme.strength < 0.25, `recipe: carries its ingredient's enzyme, diluted (${rec.enzyme && rec.enzyme.strength.toFixed(3)})`);
     S.declare([]);
   }
+}
+
+/* pH (lab/acids.js, substances.js settle) and what reads it: fizz, indicators, enzymes. Expected values
+   are textbook: Henderson-Hasselbalch, and pKas at 25 °C. */
+{
+  near(A.solvePH({ sid: -0.1 }), 1, 'pH: 0.1 M strong acid', 0.01);
+  near(A.solvePH({ sid: 0.1 }), 13, 'pH: 0.1 M strong base', 0.01);
+  near(A.solvePH({ acetate: 0.1 }), 2.88, 'pH: 0.1 M acetic acid', 0.02);
+  near(A.solvePH({ acetate: 0.1, sid: 0.05 }), 4.76, 'pH: half-neutralised, a weak acid sits at its pKa', 0.01);
+  near(A.solvePH({ sid: 0.1, carbonate: 0.1 }), 8.33, 'pH: baking soda in water', 0.03);
+  const pH = S.pHOf;
+  ok(pH({ water: 10 }) === null && S.readPH({ water: 10 }) === 7 && S.readPH({ 'vegetable-oil': 5 }) === null, 'pH: unknown in plain water, which a meter reads as 7; none in oil');
+  near(pH({ vinegar: 10 }), 2.4, 'pH: vinegar reads what it states', 1e-6);
+  ok(pH({ vinegar: 1, water: 99 }) > 3.2 && pH({ vinegar: 1, water: 99 }) < 3.6, 'pH: a hundredfold dilution of a weak acid moves it about one unit, not to a volume average');
+  near(pH({ 'hcl-0.1M': 10, 'naoh-0.1M': 10 }), 7, 'pH: equal strong acid and base cancel', 0.01);
+  const drop = { 'hcl-0.1M': 1 }, plain = 7 - pH({ water: 20, ...drop }), held = 7 - pH({ 'phosphate-buffer': 20, ...drop });
+  ok(plain > 4 && held > 0 && held < 0.2, `pH: 1 mL of 0.1 M acid moves 20 mL of water ${plain.toFixed(1)} units and of buffer ${held.toFixed(2)}`);
+  for (const n of [2, 4, 7, 10, 12]) near(pH({ [`buffer-pH${n}`]: 10 }), n, `pH: buffer-pH${n}`, 1e-6);
+  let threw = false; try { S.substance('buffer-pH14'); } catch { threw = true; } ok(threw, 'pH: no buffer past its range');
+  const mix = S.mixed('soda water', [{ of: 'water', mL: 100 }, { of: 'baking-soda', g: 0.84 }]).sub;
+  S.declare([{ id: 'soda-water', name: 'soda water', recipe: mix.recipe }, { id: 'sour', name: 'sour', phase: 'liquid', color: '#ffffff', density: 1, pH: 3 }, { id: 'tap', name: 'tap', phase: 'liquid', color: '#ffffff', density: 1, pH: 7.8 }]);
+  near(pH({ 'soda-water': 10 }), pH({ 'bicarb-0.1M': 10 }), 'pH: a recipe takes its pH from its ingredients', 0.02);
+  ok(pH({ sour: 10, water: 10 }) < 3.3 && pH({ tap: 10, 'hcl-0.1M': 0.1 }) < 4, 'pH: a declared acid is buffered, a declared water is not');
+  ok(S.has({ sour: 1 }, 'acid') && S.has({ 'hcl-0.1M': 1 }, 'acid') && S.has({ ammonia: 1 }, 'base') && S.has({ 'baking-soda': 1 }, 'base') && !S.has({ milk: 1, water: 1, 'nacl-0.1M': 1 }, 'acid') && !S.has({ milk: 1, water: 1 }, 'base'), 'acid, base: known from the pH, a declared one too');
+  ok(R.coveredBy({ id: 'x', when: ['acid', 'baking-soda'] }) === 'fizz' && R.coveredBy({ id: 'x', when: ['peroxide', 'catalase'] }) === 'catalase' && !R.coveredBy({ id: 'x', when: ['egg-white', 'acid'] }), 'coveredBy: reads a property as a substance that has it');
+  S.declare([]);
+
+  // fizz: vinegar on baking soda, through the reactor
+  const g = (c) => Object.entries(c).reduce((a, [k, v]) => a + S.grams(k, v), 0), substance0 = (k) => S.substance(k).phase !== 'solid';
+  const run = (soda, extra = {}) => { const B = bench({ init: { cup: { vinegar: 30, ...extra } }, flows: [{ into: 'cup', moves: { 'baking-soda': soda }, start: 1 }] }); return { ...B, o: B.occ('fizz', 'cup'), c: B.at(1 + T(200), 'cup') }; };
+  const a = run(1), b = run(10);
+  ok(a.o && pH(a.c) > 4 && pH(a.c) < 5.2 && !(a.c['baking-soda'] > 1e-9), 'fizz: 1 g of soda in 30 mL of vinegar all goes, and leaves it acid');
+  ok(pH(b.c) > 7 && pH(b.c) < 8 && b.c['baking-soda'] > 5, 'fizz: with soda to spare the acid is spent, and the rest stays powder');
+  near(a.c['co2-off'], 11.9 - 0.034 * 30, 'fizz: one CO2 for each bicarbonate, less what stays dissolved', 0.1);
+  near(g(a.c) + a.c['co2-off'] * 0.04401, g({ vinegar: 30, 'baking-soda': 1 }), 'fizz: mass is conserved once the gas is counted', 1e-9);
+  near(R.RULES.fizz.escapes(a.o.input(1 + T(200)), 1), a.c['co2-off'] * 0.04401, 'fizz: the gas it says escapes is the gas that left', 1e-9);
+  ok(!bench({ init: { cup: { water: 30, 'baking-soda': 1 } } }).occ('fizz', 'cup') && !bench({ init: { cup: { water: 30, 'calcium-carbonate': 1 } } }).occ('fizz', 'cup'), 'fizz: neither soda nor an antacid fizzes in water');
+  { const B = bench({ init: { cup: { 'hcl-0.1M': 50, 'calcium-carbonate': 1 } } }), c = B.at(T(200), 'cup'); near(pH(c), 7, 'fizz: an antacid takes stomach-strength acid to neutral and stops', 0.1); ok(c['calcium-carbonate'] > 0.3, 'fizz: what the acid did not take stays powder'); }
+  { // pouring half away, then waiting, neither makes nor loses gas
+    const B = bench({ init: { cup: { vinegar: 30, 'bicarb-0.5M': 20 }, sink: {} } }), c0 = B.at(T(200), 'cup'), half = Object.fromEntries(Object.entries(c0).filter(([, v]) => v > 0).map(([k, v]) => [k, v / 2]));
+    const P = bench({ init: { cup: { vinegar: 30, 'bicarb-0.5M': 20 }, sink: {} }, flows: [{ from: 'cup', into: 'sink', moves: half, start: T(200) }] });
+    const c1 = P.at(T(400), 'cup'), k1 = P.at(T(400), 'sink');
+    near(c1['co2-off'], c0['co2-off'] / 2, 'fizz: poured off, half of it stays behind', 1e-6); near(pH(c1), pH(c0), 'fizz: at the same pH', 1e-6); near(pH(k1), pH(c0), 'fizz: in both cups', 1e-6);
+  }
+  { // most of a cup poured off mid-fizz, then a base: the reaction never takes back what left
+    const init = { cup: { vinegar: 5, 'baking-soda': 3 } }, c0 = bench({ init }).at(T(10), 'cup'), most = Object.fromEntries(Object.entries(c0).filter(([, v]) => v > 0).map(([k, v]) => [k, v * (substance0(k) ? 0.9 : 0)]));
+    const P = bench({ init: { ...init, sink: {} }, flows: [{ from: 'cup', into: 'sink', moves: most, start: T(10) }, { into: 'cup', moves: { benedicts: 20 }, start: T(20) }] });
+    const low = [10.5, 12, 20, 25, 60, 300].flatMap((x) => Object.entries(P.at(T(x), 'cup')).filter(([, v]) => v < -1e-6).map(([k]) => `${k} at ${x} s`));
+    ok(!low.length, `fizz: nothing goes below zero after a pour (${low})`);
+  }
+  const wet = bench({ init: { cup: { 'cabbage-juice': 10, 'baking-soda': 1 } } }).at(T(200), 'cup');
+  ok(pH(wet) > 8 && wet['bicarb-dissolved'] > 10, 'dissolve: a powder goes into a liquid that is not plain water');
+
+  // indicators
+  const rgb = (c) => S.linear(S.layerColor(c)), cab = (x) => rgb({ 'cabbage-juice': 5, [x]: 5 });
+  const [rA, gA, bA] = cab('vinegar'), [rN, , bN] = cab('buffer-pH7'), [rB, gB, bB] = cab('buffer-pH11');
+  ok(rA > 2 * bA && rA > 2 * gA, 'indicator: cabbage juice is red in vinegar'); ok(bN > rN, 'indicator: violet-blue at neutral'); ok(gB > rB && gB > bB, 'indicator: green in base');
+  const pink = rgb({ 'naoh-0.1M': 10, phenolphthalein: 0.1 }), none = rgb({ 'hcl-0.1M': 10, phenolphthalein: 0.1 });
+  ok(pink[1] < 0.8 * pink[0] && none.every((x) => x > 0.95), 'indicator: phenolphthalein is pink in base and colourless in acid');
+  ok(bench({ init: { t: { 'cabbage-juice': 5, vinegar: 1 } } }).occ('indicator', 't') && !bench({ init: { t: { 'cabbage-juice': 5 } } }).occ('indicator', 't'), 'indicator: runs once there is something to test');
+
+  // enzymes read the container's pH, baking soda counted as it lands
+  const F = (c) => { const B = [0], E = Z.enzymeHistory({ boxes: ['t'], base: () => new Map([['t', c]]), breaks: () => B }); return E.at('t', 'catalase', 1).factor; };
+  ok(F({ peroxide: 5, 'buffer-pH4': 5, yeast: 0.5 }) < 0.4 * F({ peroxide: 5, 'buffer-pH7': 5, yeast: 0.5 }) && F({ peroxide: 5, 'buffer-pH11': 5, yeast: 0.5 }) < 0.4 * F({ peroxide: 5, 'buffer-pH7': 5, yeast: 0.5 }), 'enzyme f(pH): catalase is slower in pH 4 and pH 11 buffer than in pH 7');
+  ok(F({ peroxide: 5, vinegar: 5, 'baking-soda': 5, yeast: 0.5 }) > 5 * F({ peroxide: 5, vinegar: 5, yeast: 0.5 }), 'enzyme f(pH): soda that neutralises the vinegar brings the enzyme back');
+}
+
+/* fermentation: yeast on sugar, against its own warmth, its death, and what it can use */
+{
+  const g = (c) => Object.entries(c).reduce((a, [k, v]) => a + S.grams(k, v), 0), yeast = 1 / 0.8;
+  const run = (c, { C = 22, secs = 3600, active } = {}) => {
+    const box = { flask: { ...c } }, rx = R.reactor({ boxes: ['flask'], base: () => new Map([['flask', { ...c }]]), flows: [], temp: () => C, real: (t) => t * REAL, clockAt: (r) => r / REAL });
+    const o = rx.occurrences().find((x) => x.key === 'ferment'), t = secs / REAL, input = o && o.input(t);
+    return { rx, o, k: o ? o.k(t) : 0, gas: o ? R.fermentGas(input, o.k(t)) : 0, input, c: rx.contentsAt(t).get('flask') };
+  };
+  const sug = (k) => run({ water: 50, [k]: S.powderML(k, 2), yeast }, { C: 36 });
+  const su = sug('sucrose'), gl = sug('glucose'), ma = sug('maltose');
+  ok(su.c.ethanol * 24.2 > 70 && su.c.ethanol * 24.2 < 130 && su.gas < su.c.ethanol * 24.2 - 35, `ferment: 1 g of yeast at 36 °C makes about 100 mL of gas in an hour, some of it held by the water (${(su.c.ethanol * 24.2).toFixed(0)}, ${su.gas.toFixed(0)} off)`);
+  near(su.gas, gl.gas, 'ferment: glucose and sucrose at one pace: the yeast sets it, not the sugar', 1);
+  ok(ma.c.ethanol > 0 && ma.c.ethanol < 0.4 * gl.c.ethanol, 'ferment: maltose is slower');
+  ok(!sug('lactose').o && !run({ 'starch-solution': 50, yeast }).o && !run({ water: 50, yeast }).o, 'ferment: none on lactose, starch or water');
+  const cold = run({ water: 50, glucose: 3, yeast }, { C: 5 }), room = run({ water: 50, glucose: 3, yeast }), hot = run({ water: 50, glucose: 3, yeast }, { C: 70 });
+  ok(cold.k < room.k && room.k < 0.6 * gl.k && hot.k < 0.01, 'ferment: slower at room temperature, slower again in the fridge, dead at 70 °C');
+  const end = run({ water: 50, glucose: 0.2, yeast }, { C: 36, secs: 7200 });
+  near(end.k, 1, 'ferment: a little sugar runs out', 1e-9);
+  near(end.c.ethanol, (2 * S.grams('glucose', 0.2) * 1000) / 180.2, 'ferment: two ethanol from each glucose', 1e-6);
+  near(S.amountOf(end.c, 'glucose', 'mg'), 0, 'ferment: a sugar column reads what is left', 1e-6); near(S.gramsOf(end.c, 'reducing-sugar'), 0, 'ferment: and Benedict\'s finds none', 2e-4);
+  near(g(su.c) + R.RULES.ferment.escapes(su.input, su.k), g({ water: 50, sucrose: S.powderML('sucrose', 2), yeast }), 'ferment: mass conserved once the gas is counted', 2e-3);
+  const early = run({ water: 50, sucrose: 2, yeast }, { secs: 300 });
+  ok(early.k > 0 && early.gas === 0 && early.c.co2 > 0, 'ferment: the first gas stays dissolved'); ok(S.pHOf(su.c) < 4.5, 'ferment: and turns the liquid acid');
+  ok(su.rx.untilDone('flask', 1).left <= R.FERMENT.wait, 'ferment: an open wait is a class half hour, not until the sugar is gone');
+  ok(Z.enzymesOf('yeast').map((e) => e.kind).join() === 'catalase,fermentation', 'yeast: both its enzymes');
+  const H = Z.enzymeHistory({ boxes: ['t'], base: () => new Map([['t', { water: 50, yeast }]]), temp: () => 53, breaks: () => [0], real: (t) => t });
+  ok(H.active('t', 'yeast', 600, 'fermentation') < H.active('t', 'yeast', 600, 'catalase'), 'yeast: heat stops it fermenting before it takes the catalase');
 }
 
 /* the food tests and amylase (rules.js iodine, biuret, benedicts, sudan, amylase): each reads a
@@ -1140,7 +1240,7 @@ ok(Object.keys(B.BEHAVIOURS).every((k) => typeof B[k] === 'function'), 'every de
   {
     const spec = JSON.parse(src('./gen/salt-fizz/spec.json')), text = JSON.parse(src('./gen/salt-fizz/text.json'));
     const ps = run(spec, text), rest = ps.filter((p) => !/weigh it/.test(p.msg));
-    ok(!rest.length, `validator: salt-fizz (declared substances and a rule, salt dissolving) replays clean (${rest.map((p) => p.msg).join('; ')})`);
+    ok(!rest.length, `validator: salt-fizz (salt dissolving, vinegar on baking soda) replays clean (${rest.map((p) => p.msg).join('; ')})`);
     ok(says(ps, 'warn', /scoops 1 g straight into 'vin' with a balance on the bench: weigh it/), 'validator: a scoop straight into a liquid, with a balance on the bench, is told to weigh it');
   }
   {
@@ -1172,13 +1272,13 @@ ok(Object.keys(B.BEHAVIOURS).every((k) => typeof B[k] === 'function'), 'every de
     spec.substances = [{ id: 'salt', name: 'salt', phase: 'powder', color: '#ffffff', density: 1.2 }, { id: 'goo', name: 'goo', phase: 'gel', color: 'red', density: 1, has: ['sticky'] }];
     spec.rules = [{ id: 'r1', when: ['goo', 'unobtainium'], shows: ['sparkles'] }, { id: 'r2', when: ['water'], if: { light: true }, makes: 'goo' }, { id: 'osmosis', when: ['water'] }];
     const ps = check(spec, text, lib);
-    ok(says(ps, 'error', /'salt' is already a substance/), 'validator: a declared substance may not shadow a library one');
+    ok(says(ps, 'warn', /'salt' is already a substance: the library's is used/), 'validator: a declared substance does not shadow a library one');
     ok(says(ps, 'error', /is "liquid", "solid" or "powder"/) && says(ps, 'error', /is "#rrggbb"/), 'validator: a declared substance\'s phase and colour');
     ok(says(ps, 'warn', /no rule reads 'sticky'/), 'validator: a property no rule reads');
     ok(says(ps, 'error', /'unobtainium' is no substance or property/), 'validator: a declared rule naming what does not exist');
     ok(says(ps, 'error', /no preset 'sparkles'/), 'validator: an effect preset that does not exist');
     ok(says(ps, 'warn', /sets 'lit' yet, so this rule never runs/), 'validator: a rule waiting for light nothing gives');
-    ok(says(ps, 'error', /'osmosis' is a library rule/), 'validator: a declared rule may not replace a library one');
+    ok(says(ps, 'warn', /'osmosis' is a library rule/), 'validator: a declared rule may not replace a library one');
   }
   {
     const { spec, text } = base();
@@ -1263,22 +1363,32 @@ ok(Object.keys(B.BEHAVIOURS).every((k) => typeof B[k] === 'function'), 'every de
     spec.props = spec.props.filter((d) => d.id !== 'balance');
     ok(says(check(spec, text, lib), 'error', /weigh needs a balance on the bench/), 'validator: a weigh with no balance');
   }
-  {
+  /* salt-fizz with its last step made the student's own chemistry: glue and borax set into slime */
+  const slime = () => {
     const spec = JSON.parse(src('./gen/salt-fizz/spec.json')), text = JSON.parse(src('./gen/salt-fizz/text.json'));
-    spec.rules.push({ id: 'never', when: ['vinegar', 'salt'], makes: 'acetate' });
-    ok(says(run(spec, text), 'warn', /never runs: no container holds vinegar and salt/), 'validator: a declared rule that never runs on this bench');
+    spec.substances = [{ id: 'glue', name: 'white glue', phase: 'liquid', color: '#f4f1e6', density: 1.05, tint: 0.9 }, { id: 'borax', name: 'borax', phase: 'powder', color: '#f8f8f8', density: 0.9 }, { id: 'slime', name: 'slime', phase: 'solid', color: '#e9ece4', density: 1.05 }];
+    spec.rules = [{ id: 'set', when: ['glue', 'borax'], secs: 30, makes: 'slime', shows: ['precipitate'] }];
+    spec.props.find((d) => d.id === 'soda').contents = { borax: 60 }; spec.props.find((d) => d.id === 'vin').contents = { glue: 30 };
+    return { spec, text };
+  };
+  {
+    const { spec, text } = slime();
+    spec.rules.push({ id: 'never', when: ['glue', 'salt'], makes: 'slime' });
+    ok(says(run(spec, text), 'warn', /never runs: no container holds glue and salt/), 'validator: a declared rule that never runs on this bench');
   }
   /* the request eval's score (gen/score.js): rules that ran, substances no rule read, water fallbacks */
   {
     const { score, warnClass } = await import(modURL('./gen/score.js'));
-    const spec = JSON.parse(src('./gen/salt-fizz/spec.json')), text = JSON.parse(src('./gen/salt-fizz/text.json'));
+    { const f = JSON.parse(src('./gen/salt-fizz/spec.json')), s0 = score(f, JSON.parse(src('./gen/salt-fizz/text.json')), lib);
+      ok(s0.rules.library.join() === 'dissolve,fizz,osmosis' && !s0.inert.length, `score: salt-fizz fires the library's dissolve, fizz and osmosis, nothing inert (${s0.rules.library}; ${s0.inert.map((x) => x.substance)})`); }
+    const { spec, text } = slime();
     let s = score(spec, text, lib);
     ok(s.runs.replay && s.validates === true, 'score: salt-fizz replays');
-    ok(['dissolve', 'osmosis'].every((r) => s.rules.library.includes(r)) && s.rules.declared.join() === 'fizz', `score: salt-fizz fires dissolve, osmosis and its declared fizz (${s.rules.library}; ${s.rules.declared})`);
+    ok(['dissolve', 'osmosis'].every((r) => s.rules.library.includes(r)) && s.rules.declared.join() === 'set', `score: a student's own rule fires beside dissolve and osmosis (${s.rules.library}; ${s.rules.declared})`);
     ok(!s.inert.length && !s.water.length, `score: salt-fizz has nothing inert (${s.inert.map((x) => x.substance)})`);
     spec.substances.push({ id: 'dye', name: 'food dye', phase: 'liquid', color: '#3050d0', density: 1 });
     spec.props.push({ id: 'dyecup', prop: 'beaker50', contents: { dye: 20 } }, { id: 'iod', prop: 'foodcolour' });
-    spec.rules.push({ id: 'never', when: ['vinegar', 'salt'], makes: 'acetate' });
+    spec.rules.push({ id: 'never', when: ['glue', 'salt'], makes: 'slime' });
     spec.steps.at(-1).acts.push({ id: 'pd', verb: 'pour', args: { obj: 'iod', into: 'dyecup', mL: 5 } });
     s = score(spec, text, lib);
     ok(s.inert.length === 1 && s.inert[0].substance === 'dye' && s.inert[0].declared && s.inert[0].in.join() === 'dyecup', `score: a declared dye no rule reads is inert (${JSON.stringify(s.inert)})`);
@@ -1374,18 +1484,18 @@ ok(Object.keys(B.BEHAVIOURS).every((k) => typeof B[k] === 'function'), 'every de
   }
   {   // a declared substance or rule id takes _ or -, the same id either way (schema.js canonIds)
     const { normalized, toSpec } = await import(modURL('./gen/schema.js'));
-    const fizz = () => ({ spec: JSON.parse(src('./gen/salt-fizz/spec.json')), text: JSON.parse(src('./gen/salt-fizz/text.json')) });
+    const fizz = slime;
     { const f = fizz().spec; ok(normalized(f) === f, 'ids: a spec already in canonical form comes back as it was'); }
     const { spec, text } = fizz();
-    spec.substances[0].id = 'white_vinegar'; spec.props.find((d) => d.id === 'vin').contents = { 'white_vinegar': 30 };
-    spec.rules[0].id = 'fizz-up'; spec.rules[0].when = ['white-vinegar', 'baking-soda'];
+    spec.substances[0].id = 'white_glue'; spec.props.find((d) => d.id === 'vin').contents = { 'white_glue': 30 };
+    spec.rules[0].id = 'set-up'; spec.rules[0].when = ['white-glue', 'borax'];
     let I = null;
     const ps = [...check(spec, text, lib), ...replay(spec, text, lib, { inspect: (x) => { I = x; } })];
-    ok(!ps.some((p) => p.level === 'error'), `ids: white_vinegar and fizz-up check and replay (${ps.filter((p) => p.level === 'error').map((p) => p.msg).join('; ')})`);
-    ok(I && I.rx.occurrences().some((o) => o.key === 'fizz_up' && o.box === 'vin'), 'ids: the rule runs, keyed fizz_up, where white-vinegar is');
+    ok(!ps.some((p) => p.level === 'error'), `ids: white_glue and set-up check and replay (${ps.filter((p) => p.level === 'error').map((p) => p.msg).join('; ')})`);
+    ok(I && I.rx.occurrences().some((o) => o.key === 'set_up' && o.box === 'vin'), 'ids: the rule runs, keyed set_up, where white-glue is');
     const T2 = toSpec(spec);
-    ok(T2.substances[0].id === 'white-vinegar' && T2.props.find((d) => d.id === 'vin').contents['white-vinegar'] === 30 && T2.rules[0].id === 'fizz_up', 'ids: runLab\'s spec has one spelling of each');
-    const dup = fizz(); dup.spec.substances.push({ ...dup.spec.substances[1], id: 'acetate' }, { ...dup.spec.substances[0], id: 'my_acid' }, { ...dup.spec.substances[0], id: 'my-acid' });
+    ok(T2.substances[0].id === 'white-glue' && T2.props.find((d) => d.id === 'vin').contents['white-glue'] === 30 && T2.rules[0].id === 'set_up', 'ids: runLab\'s spec has one spelling of each');
+    const dup = fizz(); dup.spec.substances.push({ ...dup.spec.substances[1], id: 'slime-2' }, { ...dup.spec.substances[0], id: 'my_acid' }, { ...dup.spec.substances[0], id: 'my-acid' });
     ok(says(check(dup.spec, dup.text, lib), 'error', /id 'my-acid' is declared twice/), 'ids: my_acid and my-acid are one substance, declared twice');
     const dr = fizz(); dr.spec.rules.push({ ...dr.spec.rules[0], id: 'fizz_2' }, { ...dr.spec.rules[0], id: 'fizz-2' });
     ok(says(check(dr.spec, dr.text, lib), 'error', /rule id 'fizz_2' is used twice/), 'ids: fizz_2 and fizz-2 are one rule, used twice');

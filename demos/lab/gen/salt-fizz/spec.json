@@ -1,12 +1,5 @@
 {
  "theme": "teal",
- "substances": [
-  { "id": "vinegar", "name": "white vinegar", "phase": "liquid", "color": "#f4f1e6", "density": 1.01, "pH": 2.4, "tint": 0.1 },
-  { "id": "acetate", "name": "sodium acetate solution", "phase": "liquid", "color": "#eef3f6", "density": 1.02, "pH": 8.2, "tint": 0.1 }
- ],
- "rules": [
-  { "id": "fizz", "when": ["vinegar", "baking-soda"], "secs": 30, "makes": "acetate", "shows": ["bubbles", "gas"] }
- ],
  "props": [
   { "id": "potato", "prop": "potato" },
   { "id": "tile", "prop": "cuttingtile" },

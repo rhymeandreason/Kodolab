@@ -87,6 +87,7 @@
   "errors": 0,
   "retried": true,
   "warnings": {
+   "<id> is already a substance": 1,
    "<id> is an id": 1,
    "the lab waits, but no reaction rule runs anywhere on this bench": 1,
    "says NH, but wait_days stands for N s": 1

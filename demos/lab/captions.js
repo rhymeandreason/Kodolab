@@ -19,7 +19,8 @@
  * A move that changes what a balance reads adds the reading, from the balance's state, unless a read
  * act on that balance follows it. Readings, records and scooped grams come from the bench (B.reading,
  * B.contents), never from the act's own numbers. No THREE here. */
-import { substance, layers, waterPotential, TISSUES } from './substances.js';
+import { substance, layers, liquidML, waterPotential, TISSUES, CO2_SAT } from './substances.js';
+import { enzymesOf } from './enzymes.js';
 
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const idOf = (ref) => (typeof ref === 'string' ? ref.split('.')[0] : ref && typeof ref.at === 'string' ? ref.at.split('.')[0] : null);
@@ -57,6 +58,20 @@ export const RULE_CAPTIONS = {
     visible: ({ box }) => `Oxygen foam climbs the ${box}.`,
     done: () => 'The foam has stopped rising.',
   },
+  fizz: {
+    byProgress: true,
+    begins: () => 'Carbon dioxide bubbles off as the acid reacts.',
+    done: () => 'The fizzing stops: the acid or the powder has run out.',
+  },
+  ferment: {
+    // the first gas stays in solution; bubbles rise once the liquid is saturated with it
+    byProgress: true,
+    track: (c) => ratioOf(c.co2 || 0, CO2_SAT * liquidML(c)),
+    inert: ({ source }) => `No bubbles: heat killed the yeast in the ${source}.`,
+    begins: ({ source }) => `The ${source} starts on the sugar. Its first carbon dioxide stays dissolved.`,
+    visibleAt: 0.99,
+    visible: () => 'Now the liquid can hold no more carbon dioxide, and bubbles rise.',
+  },
   osmosis: {
     byProgress: true,
     begins: ({ tissue }) => `Water starts to cross the cell membranes of the ${tissue}.`,
@@ -65,6 +80,7 @@ export const RULE_CAPTIONS = {
     done: ({ samples }) => `The ${samples} are close to equilibrium with their solutions.`,
   },
 };
+const ratioOf = (a, b) => (b > 1e-9 ? a / b : 0);
 const AT = { begins: 0.02, visible: 0.3, done: 0.98 };
 /* An enzyme's pace where it starts, from B.rules' { temp, factor, active } (lab/enzymes.js), and what
    the begins caption adds for it. */
@@ -90,6 +106,9 @@ export function catalogName(spec, catalog, id) {
   const kin = spec.props.filter((x) => x.prop === d.prop);
   return kin.length > 1 ? `${name} ${kin.indexOf(d) + 1}` : name;
 }
+
+/** A value and its unit as said: '4.21 g', and 'pH 4.21'. */
+const said_ = (v, dp, unit) => (unit === 'pH' ? `pH ${v.toFixed(dp)}` : `${v.toFixed(dp)} ${unit}`);
 
 export function defaultCaptions({ spec, B, T = {}, catalog = [], now = () => 0 }) {
   const defs = Object.fromEntries(spec.props.map((d) => [d.id, d]));
@@ -229,7 +248,7 @@ export function defaultCaptions({ spec, B, T = {}, catalog = [], now = () => 0 }
       }
       case 'align': say(rec.t0, `Line the ${nameOf(a.obj)} up with ${the(idOf(a.to))}.`); break;
       case 'read': {
-        const R = B.reading(rec), v = `${R.value.toFixed(R.dp)} ${R.unit}`;
+        const R = B.reading(rec), v = said_(R.value, R.dp, R.unit);
         const says = R.what && READ_CAPTIONS[R.what];
         const drawn = R.drawn != null && Math.abs(R.drawn - R.value) >= 0.05 ? { v: `${R.drawn.toFixed(R.dp)} ${R.unit}`, k: R.exaggerated } : null;
         say(rec.t0, says ? cap(says({ of: the(R.of, { short: true }), v, drawn })) : `The ${nameOf(a.obj, { short: true })} reads ${v}.`);
@@ -238,7 +257,7 @@ export function defaultCaptions({ spec, B, T = {}, catalog = [], now = () => 0 }
       case 'record': {
         const R = B.reading(rec.reads), col = (spec.table.columns || []).find((c) => c.id === a.column) || {};
         const label = col.label && col.label[0] !== '@' ? col.label : (T.table || {})[a.column] || (col.label ? textAt(col.label.slice(1)) : null) || a.column;
-        say(rec.t0, `Record ${R.value.toFixed(R.dp)} ${R.unit} for ${the(a.obj, { short: true })}: ${lower(String(label))}.`);
+        say(rec.t0, `Record ${said_(R.value, R.dp, R.unit)} for ${the(a.obj, { short: true })}: ${lower(String(label))}.`);
         break;
       }
       case 'scoop': {
@@ -366,10 +385,10 @@ export function defaultCaptions({ spec, B, T = {}, catalog = [], now = () => 0 }
     const box = o.box, mine = (t) => B.rules(t).find((x) => x.rule === o.rule && x.box === box);
     const pace = 'enzyme' in o ? paceOf(mine(Math.min(end, o.on + 1e-3))?.enzyme) : '';
     tracks.push({
-      rule: o.rule, g: (t) => (mine(t)?.k ?? 0), on: o.on, variant: pace, inert: pace === 'dead',
+      rule: o.rule, g: (t) => { const f = RULE_CAPTIONS[o.rule].track, m = mine(t); return !m ? 0 : f ? f(contentsAt(box, t)) : m.k; }, on: o.on, variant: pace, inert: pace === 'dead',
       vars: () => {
         const c = contentsAt(box, end), held = heldIn(box), T_ = held.length ? P[held[0]].tissue : TISSUES.potato;
-        const source = Object.keys(c).find((k) => c[k] > 0 && ((substance(k).has || []).includes('catalase') || substance(k).enzyme?.kind === 'catalase'));
+        const source = Object.keys(c).find((k) => c[k] > 0 && enzymesOf(k).some((e) => e.kind === (o.rule === 'ferment' ? 'fermentation' : 'catalase')));
         return {
           pace, source: source ? subName(source) : 'enzyme source', box: nameOf(box, { short: true }),
           tissue: T_.name, samples: held.length ? `${kind(held[0])}s` : 'samples',

@@ -75,6 +75,7 @@
   "errors": 0,
   "retried": true,
   "warnings": {
+   "<id> is already a substance": 1,
    "no record act fills this column": 1,
    "says N H, but wait stands for N s": 1
   },
@@ -105,22 +106,7 @@
    "declared": [],
    "idle": []
   },
-  "inert": [
-   {
-    "substance": "vinegar",
-    "declared": true,
-    "in": [
-     "tube1"
-    ]
-   },
-   {
-    "substance": "baking-soda-sol",
-    "declared": true,
-    "in": [
-     "tube2"
-    ]
-   }
-  ],
+  "inert": [],
   "water": [],
   "invented": {
    "substances": [

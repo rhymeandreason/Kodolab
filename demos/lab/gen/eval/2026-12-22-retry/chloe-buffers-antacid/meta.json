@@ -84,6 +84,7 @@
   "errors": 1,
   "retried": true,
   "warnings": {
+   "<id> is already a substance": 1,
    "<id> is called \"…\" but holds water": 1
   },
   "runs": {

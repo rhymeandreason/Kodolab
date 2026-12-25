@@ -1,0 +1,77 @@
+{
+ "request": null,
+ "from": "cabbage-ph",
+ "model": "file",
+ "ms": 0,
+ "usage": null,
+ "retried": false,
+ "first": null,
+ "problems": [],
+ "score": {
+  "validates": true,
+  "errors": 0,
+  "retried": false,
+  "warnings": {},
+  "runs": {
+   "replay": true
+  },
+  "rules": {
+   "fired": [
+    {
+     "rule": "dissolve",
+     "declared": false,
+     "in": [
+      "acid"
+     ],
+     "k": 1
+    },
+    {
+     "rule": "fizz",
+     "declared": false,
+     "in": [
+      "acid"
+     ],
+     "k": 1
+    },
+    {
+     "rule": "indicator",
+     "declared": false,
+     "in": [
+      "acid",
+      "neutral",
+      "basic"
+     ],
+     "k": 1
+    }
+   ],
+   "library": [
+    "dissolve",
+    "fizz",
+    "indicator"
+   ],
+   "declared": [],
+   "idle": []
+  },
+  "inert": [],
+  "water": [],
+  "invented": {
+   "substances": [],
+   "recipes": [],
+   "rules": [],
+   "substitutes": []
+  },
+  "verbs": {
+   "move": 6,
+   "read": 4,
+   "record": 3,
+   "dip": 1,
+   "transfer": 3,
+   "scoop": 1,
+   "lapse": 1
+  },
+  "acts": 19,
+  "usd": null,
+  "ms": 0,
+  "model": "file"
+ }
+}

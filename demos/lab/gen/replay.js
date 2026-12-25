@@ -8,6 +8,7 @@
  *                             boxes, init, isBox, temp, light, state, mixedAt }), if given, sees the replayed bench: at(t, id) a
  *                             container's contents, setup(t) the table's setup columns (of) as
  *                             { row: { column: value } }, rx the rules reactor (lab/gen/score.js reads it),
+ *                             pHReads [{ box, t }] where a meter, a strip or a setup column read a pH,
  *                             temp(id, t) and light(id, t) lab/thermal.js's, state(id, t) what a continuous
  *                             rule sets on a container (froth), mixedAt(id, t) a container's mixed state.
  *                             The result's .bench (not enumerable): { at, mixedAt, acts, end, occurrences() }
@@ -31,8 +32,8 @@
  * these checks. Positions are modelled only for light, roughly: a prop where layout.js puts it, on
  * what it was moved onto, or at the point it was moved to, so a container near a beam's edge may be
  * lit on one and not the other. A move's host is the prop its point names. */
-import { reactor, rulesFor } from '../rules.js';
-import { scoopOf, liquidML, declare, amountOf, substance, SOLUTES } from '../substances.js';
+import { reactor, rulesFor, coveredBy, RULES } from '../rules.js';
+import { scoopOf, liquidML, declare, amountOf, substance, SOLUTES, readPH } from '../substances.js';
 import { holderAt } from '../measure.js';
 import { realClock, putBack, withWeighing, expand, DROP_ML, dropsOf, MIXING, unmixed } from '../ledger.js';
 import { waitSecs } from '../days.js';
@@ -60,6 +61,13 @@ export function replay(spec, text, lib, { inspect = null } = {}) {
       const put = d.recipe.filter((r) => isObj(r) && r.g > 0 && (r.of === solute || lib.substances[r.of]?.dissolves === solute)).reduce((a, r) => a + r.g, 0);
       err(`substances[${i}] (${d.id})`, `${round(put)} g of ${SOLUTES[solute].name} is more than the recipe's water dissolves (${round(put - g)} g at room temperature). Use less, or more water`);
     }
+  });
+
+  (Array.isArray(spec.rules) ? spec.rules : []).forEach((r, i) => {   // a declared rule left out (rules.js coveredBy)
+    if (!isObj(r) || !r.id) return;
+    const k = coveredBy(r), where = `rules[${i}] (${r.id})`;
+    if (k) warn(where, `the library's ${k} rule already does ${r.when.join(' with ')}, so this one is left out${r.makes ? ` and ${typeof r.makes === 'string' ? r.makes : Object.keys(r.makes || {}).join(', ')} is never made` : ''}: leave it out of the spec`);
+    else if (RULES[r.id]) err(where, `'${r.id}' is a library rule that needs ${RULES[r.id].needs}; give yours another id`);
   });
 
   /* props */
@@ -216,6 +224,18 @@ export function replay(spec, text, lib, { inspect = null } = {}) {
     flows.push({ from, into, moves, start, end, rec: a, k: (t) => clamp((t - start) / (end - start)) });
   };
   const at = (t, id) => rx.contentsAt(t).get(id) || {};
+  /* What a pH instrument is in at t, as spec.js has it: the container last moved (or placed) to a meter's
+     electrode, or what a strip was last dipped or put in, and when. */
+  const testsPH = (id) => !!info(id)?.caps.includes('tests-pH'), isMeter = (id) => testsPH(id) && info(id).anchors.includes('under');
+  const wetIn = (id, t) => {
+    if (isMeter(id)) {
+      const b = boxes.find((q) => { const m = moves.get(q).filter((x) => x.t1 <= t).pop(); return idOf(m ? m.to : P[q].d.at) === id; });
+      return b ? { box: b, t } : null;
+    }
+    const a = acts.filter((x) => x.obj === id && x.t1 <= t && (x.verb === 'dip' ? isBox(idOf(x.at)) : x.verb === 'move' && isBox(idOf(x.to)))).pop();
+    return a ? { box: idOf(a.verb === 'dip' ? a.at : a.to), t: a.verb === 'dip' ? (a.t0 + a.t1) / 2 : a.t1 } : null;
+  };
+  const pHReads = [];
 
   /* walk the acts in order: flows, lapses, bores and cuts, readings and records */
   const sites = new Map(), length = new Map();   // tissue → bores so far; core → cm
@@ -269,13 +289,19 @@ export function replay(spec, text, lib, { inspect = null } = {}) {
         const on = Object.keys(P).filter((id) => id !== a.obj && restsOn(id, a.obj, a.t0));
         if (!on.length) warn(where, `reads an empty pan (0.00 g): move the sample onto ${name(a.obj)} first`);
         lastRead = { id: a.id, what: 'weighed', of: on.filter((id) => !(isBox(id) || info(id).anchors.includes('floor')) || !on.some((q) => supportAt(q, a.t0) === id)), all: on };
+      } else if (testsPH(a.obj)) {
+        const w = wetIn(a.obj, a.t0);
+        if (!w) err(where, isMeter(a.obj) ? `reads ${name(a.obj)} with nothing under its electrode: move the container to '${a.obj}.under' first` : `reads ${name(a.obj)} dry: dip it in the container first`);
+        else if (readPH(at(w.t, w.box)) == null) warn(where, `reads the pH of ${name(w.box)}, which holds no liquid then`);
+        if (w) pHReads.push(w);
+        lastRead = { id: a.id, what: 'tested', of: w ? [w.box] : [], all: w ? [w.box, a.obj, ...Object.keys(P).filter((q) => restsOn(q, w.box, a.t0))] : [] };
       } else {
         const al = acts.filter((x) => x.verb === 'align' && x.obj === a.obj && x.t1 <= a.t0).pop();
         lastRead = al ? { id: a.id, what: 'measured', of: [al.to], all: [al.to] } : { id: a.id, what: 'read', of: null, all: null };
       }
     } else if (a.verb === 'record' && lastRead && lastRead.all && a.obj != null && !lastRead.all.includes(a.obj)) {
       const what = lastRead.of.length ? lastRead.of.map(name).join(', ') : 'nothing';
-      err(where, `record puts the last reading in ${name(a.obj)}'s row, but that read (${lastRead.id}) ${lastRead.what} ${what}: ${lastRead.what === 'weighed' ? `move ${a.obj} onto the pan` : `align the ruler to ${a.obj}`} and read it before recording`);
+      err(where, `record puts the last reading in ${name(a.obj)}'s row, but that read (${lastRead.id}) ${lastRead.what} ${what}: ${lastRead.what === 'weighed' ? `move ${a.obj} onto the pan` : lastRead.what === 'tested' ? `test ${a.obj} itself` : `align the ruler to ${a.obj}`} and read it before recording`);
     }
   }
 
@@ -296,7 +322,7 @@ export function replay(spec, text, lib, { inspect = null } = {}) {
     let set;
     try { set = o.rule.state(1, { box: { contents: at(clock, o.box) } }) || {}; } catch { continue; }
     const keys = Object.keys(set.box || {}).filter((k) => !states(o.box).includes(k));
-    if (keys.length && keys.length === Object.keys(set.box || {}).length) {   // none of what it sets shows here
+    if (!o.rule.fx?.length && keys.length && keys.length === Object.keys(set.box || {}).length) {   // none of what it sets shows here
       const can = Object.entries(lib.props).filter(([, p]) => keys.some((k) => (p.state || []).includes(k))).map(([k]) => k).slice(0, 6);
       warn(`props (${o.box})`, `${o.key} runs in ${name(o.box)} (${P[o.box].d.prop}), which shows none of it (${keys.join(', ')}): use ${can.join(', ') || 'a container that shows it'}`);
     }
@@ -327,11 +353,15 @@ export function replay(spec, text, lib, { inspect = null } = {}) {
   const rowIds = Array.isArray(spec.table?.rows) ? spec.table.rows : [...new Set(acts.filter((a) => a.verb === 'record' && a.obj != null).map((a) => a.obj))];
   const setup = (t) => Object.fromEntries(rowIds.map((row) => [row, Object.fromEntries(cols.flatMap((c) => {
     const h = c.in === 'holder' ? holderAt((moves.get(row) || []).map((m) => ({ ...m, into: isBox(m.on) ? m.on : null })), t) : isBox(row) ? { box: row, at: t } : null;
-    return h ? [[c.id, c.of === 'temp' ? TH.tempAt(h.box, h.at) : amountOf(at(h.at, h.box), c.of, c.unit)]] : [];
+    return h ? [[c.id, c.of === 'temp' ? TH.tempAt(h.box, h.at) : c.of === 'pH' ? readPH(at(h.at, h.box)) ?? 7 : amountOf(at(h.at, h.box), c.of, c.unit)]] : [];
   }))]));
   const given = setup(clock);
   for (const c of cols) for (const row of rowIds) if (given[row]?.[c.id] == null) warn(`table.columns (${c.id})`, `reads what ${name(row)} ${c.in === 'holder' ? 'was put in, but no move puts it in a container' : 'holds, but it is no container'}: its cell stays empty, and the graph has no x for it`);
   for (const c of cols) if (rowIds.length > 1 && rowIds.every((r) => given[r]?.[c.id] != null) && new Set(rowIds.map((r) => round(given[r][c.id], 6))).size === 1) warn(`table.columns (${c.id})`, `every row reads the same ${c.of} (${round(given[rowIds[0]][c.id], 3)} ${c.unit}): nothing was varied`);
+  if (cols.some((c) => c.of === 'pH')) for (const row of rowIds) for (const c of cols.filter((x) => x.of === 'pH')) {
+    const h = c.in === 'holder' ? holderAt((moves.get(row) || []).map((m) => ({ ...m, into: isBox(m.on) ? m.on : null })), clock) : isBox(row) ? { box: row, at: clock } : null;
+    if (h) pHReads.push({ box: h.box, t: h.at });
+  }
   /* a heat source or lamp that something waits on and is never switched on */
   for (const id of [...sources, ...lamps]) {
     const used = heatsOf(id) ? Object.keys(P).some((q) => q !== id && ((moves.get(q) || []).some((m) => m.on === id) || placedOn(P[q].d) === id)) : Object.values(rules).some((r) => r.conditions && ('lit' in r.conditions || 'light' in r.conditions));
@@ -354,7 +384,7 @@ export function replay(spec, text, lib, { inspect = null } = {}) {
       }
     }
   }
-  inspect?.({ at, acts, end: clock, setup, rx, boxes, init, isBox, mixedAt, temp: TH.tempAt, light: lightOf, state: (id, t) => { const o = occ.find((x) => x.box === id && x.rule.state && !x.rule.on); return o ? o.rule.state(o.k(t), { box: { contents: at(t, id) }, input: () => o.input(t) }).box || {} : {}; } });
+  inspect?.({ at, acts, end: clock, setup, rx, boxes, init, isBox, mixedAt, pHReads, temp: TH.tempAt, light: lightOf, state: (id, t) => occ.filter((x) => x.box === id && x.rule.state && !x.rule.on && t >= x.on).reduce((st, o) => Object.assign(st, o.rule.state(o.k(t), { box: { ...st, contents: at(t, id) }, input: () => o.input(t) }).box || {}), {}) });
   textNumbers(spec, T, lib, rules, { lapses: waits.map(({ a, L }) => ({ id: a.id, secs: L.secs })), at, boxes, end: clock, enzymic: occ.some((o) => o.rule.enzyme), heatTested: tested.length > 0 || occ.some((o) => !o.rule.declared && Object.keys(o.rule.conditions || {}).some((k) => /temp|heated/i.test(k))) }, warn);
   // the replayed bench, for check-lab.mjs: contents and mixed at a clock time, the acts and the rules under way
   return Object.defineProperty(out, 'bench', { value: { at, boxes, acts, end: clock, mixedAt, occurrences: () => rx.occurrences() } });

@@ -74,7 +74,9 @@
   "validates": true,
   "errors": 0,
   "retried": true,
-  "warnings": {},
+  "warnings": {
+   "<id> is already a substance": 2
+  },
   "runs": {
    "replay": true,
    "page": {

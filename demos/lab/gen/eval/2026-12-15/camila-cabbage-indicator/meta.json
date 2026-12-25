@@ -153,7 +153,13 @@
   "errors": 0,
   "retried": true,
   "warnings": {
-   "names <b>…</b>, a prop id": 10
+   "<id> is already a substance": 3,
+   "names <b>…</b>, a prop id": 10,
+   "the library's indicator rule already does lemon-juice with cabbage-juice, so this one is l": 1,
+   "the library's indicator rule already does vinegar with cabbage-juice, so this one is left ": 1,
+   "the library's indicator rule already does water with cabbage-juice, so this one is left ou": 1,
+   "the library's indicator rule already does dish-soap with cabbage-juice, so this one is lef": 1,
+   "the library's indicator rule already does baking-soda-soln with cabbage-juice, so this one": 1
   },
   "runs": {
    "replay": true,
@@ -175,56 +181,23 @@
      "k": 0
     },
     {
-     "rule": "ind_lemon",
-     "declared": true,
+     "rule": "indicator",
+     "declared": false,
      "in": [
-      "cup_lemon"
-     ],
-     "k": 1
-    },
-    {
-     "rule": "ind_vinegar",
-     "declared": true,
-     "in": [
-      "cup_vinegar"
-     ],
-     "k": 1
-    },
-    {
-     "rule": "ind_water",
-     "declared": true,
-     "in": [
-      "cup_water"
-     ],
-     "k": 1
-    },
-    {
-     "rule": "ind_soap",
-     "declared": true,
-     "in": [
-      "cup_soap"
-     ],
-     "k": 1
-    },
-    {
-     "rule": "ind_baking_soda",
-     "declared": true,
-     "in": [
+      "cup_lemon",
+      "cup_vinegar",
+      "cup_water",
+      "cup_soap",
       "cup_soda"
      ],
      "k": 1
     }
    ],
    "library": [
-    "lather"
+    "lather",
+    "indicator"
    ],
-   "declared": [
-    "ind_lemon",
-    "ind_vinegar",
-    "ind_water",
-    "ind_soap",
-    "ind_baking_soda"
-   ],
+   "declared": [],
    "idle": []
   },
   "inert": [],

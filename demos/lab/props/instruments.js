@@ -14,6 +14,7 @@ import { makeCanvas, canvasTex, FONT, roundRect } from '../core/canvas.js';
 import { mesh, rbox, lathe, roundedRectShape } from '../core/geometry.js';
 import { toLinear } from '../materials.js';
 import { live, paint, curve, merge } from './shapes.js';
+import { prop, testsPH } from './behaviours.js';
 
 export const MONO = `'JetBrains Mono', ui-monospace, monospace`;
 const css = (lin) => '#' + new THREE.Color(lin).convertLinearToSRGB().getHexString();
@@ -309,7 +310,7 @@ export function makePhMeter(mat, { color = toLinear('#e0909c') } = {}) {
   const socket = V3(4.5, 3.2, -8.9);
   const sock = mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.6, 16), mat.steel); sock.rotation.x = Math.PI / 2; sock.position.set(4.5, 3.2, -8.7);
   g.add(sock);
-  const cable = mesh(new THREE.BufferGeometry(), mat.make.solid(toLinear('#1d2126'), 0.55)); cable.frustumCulled = false; g.add(cable);
+  const cable = mesh(new THREE.BufferGeometry(), mat.make.solid(toLinear('#1d2126'), 0.55)); cable.frustumCulled = false; cable.userData.noHL = true; g.add(cable);
   const lastTop = V3(1e9, 0, 0), topW = V3();
   let stale = null;   // this frame may still draw the previous tube, so free it one rebuild later
   const rebuild = () => {
@@ -326,7 +327,7 @@ export function makePhMeter(mat, { color = toLinear('#e0909c') } = {}) {
   let last = '';
   const api = {
     group: g, electrode, arm, cable, pH: null, armK: 0,
-    anchors: { under: V3(PX, 0, EZ), socket },
+    anchors: { under: V3(PX, 0, EZ), screen: face.group.localToWorld(V3(0, L / 2 - 4.0, 0.21)), socket },
     setArm(k) { this.armK = clamp(k); arm.position.y = 11 + 12 * this.armK; return this; },
     setReading(pH, { temp = 25, stable = true } = {}) {
       this.pH = pH;
@@ -349,7 +350,8 @@ export function makePhMeter(mat, { color = toLinear('#e0909c') } = {}) {
   api.setArm(0.45); api.setReading(null);
   g.updateMatrixWorld(true); rebuild();
   cable.onBeforeRender = rebuild;
-  return api;
+  // the arm drops the bulb to 1.5 cm, or stops with its ring just clear of a taller container's rim
+  return prop(api, [testsPH({ dp: 2, at: 'screen', spot: 'under', rest: (top) => clamp((top + 0.8 - 11) / 12), apply: (s) => api.setArm(s.arm).setReading(s.pH, { temp: s.temp }) })]);
 }
 
 /* Removable blocks for makeHeatBlock, by tube (mL). The pocket is the tube's own outline plus

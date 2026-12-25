@@ -178,6 +178,7 @@
      "rule": "dissolve",
      "declared": false,
      "in": [
+      "beaker0",
       "beaker1",
       "beaker2",
       "beaker3"
@@ -191,23 +192,7 @@
    "declared": [],
    "idle": []
   },
-  "inert": [
-   {
-    "substance": "baking-soda",
-    "declared": false,
-    "in": [
-     "eggJar",
-     "beaker0",
-     "beaker1",
-     "beaker2",
-     "beaker3",
-     "sample0",
-     "sample1",
-     "sample2",
-     "sample3"
-    ]
-   }
-  ],
+  "inert": [],
   "water": [],
   "invented": {
    "substances": [

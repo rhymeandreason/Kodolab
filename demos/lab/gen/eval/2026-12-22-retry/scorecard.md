@@ -1,13 +1,12 @@
 # Request eval: 2026-12-22-retry
 
-19 requests, 1 failed. $1.0838, 827 s of generation. Validate 68%, replay 95%, page 50%, any rule fires 42% (a library rule 26%), retried 79%.
+19 requests, 1 failed. $1.0838, 827 s of generation. Validate 63%, replay 95%, page 50%, any rule fires 42% (a library rule 26%), retried 79%.
 
 ## Gaps, by how many labs
 
 ### Inert substances (in a container, read by no rule)
 
 - **2** lugol: ingrid-gram-stain, rafael-dialysis-tubing
-- **1** baking-soda-sol (declared): kenji-catalase-ph
 - **1** brine-eggs (declared): ethan-brine-shrimp-salt
 - **1** chloroplasts: yuki-dpip-light-colour
 - **1** chloroplasts-boiled: yuki-dpip-light-colour
@@ -23,7 +22,6 @@
 - **1** pond-water (declared): zoe-pond-water
 - **1** safranin-sol (declared): ingrid-gram-stain
 - **1** vegetable-oil: noah-macromolecule-unknowns
-- **1** vinegar (declared): kenji-catalase-ph
 
 ### Plain-water pours from a labelled source
 
@@ -62,17 +60,19 @@ none
 - **6** (6×) the lab waits, but no reaction rule runs anywhere on this bench
 - **5** (9×) <id> is called "…" but holds water
 - **5** (19×) names <b>…</b>, a prop id
+- **3** (4×) <id> is already a substance
 - **3** (3×) mentions temperature, but no reaction on this bench depends on it
 - **2** (2×) <id> is N cm long
-- **2** (2×) never runs
 - **2** (2×) no record act fills this column
 - **1** (1×) <id> is an id
 - **1** (2×) N g of salt is N trips of <id>
 - **1** (2×) N g of sucrose is N trips of <id>
+- **1** (1×) never runs
 - **1** (1×) no library rule acts on lactase yet
 - **1** (1×) says N H, but wait stands for N s
 - **1** (1×) says N minutes, but waitIncubation stands for N s
 - **1** (4×) scoops N g straight into <id> with a balance on the bench
+- **1** (1×) the library's iodine rule already does glucose-starch-mix with dilute-iodine, so this one 
 
 ### Declared substances
 
@@ -127,23 +127,23 @@ none
 | Request | Bucket | Inventory row | Valid | Runs | Rules fired | Inert | Water pours | Substitutes | Warnings | $ | Planted: outcome text |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | [aisha-lactase-milk](../../eval/2026-12-22-retry/aisha-lactase-milk/) | core | Household: kitchen enzymes (lactase) | yes, retried | page errors | lactase_action* idle | milk, lactase-drops |  | 2 clear cups; glucose test strips | 4 | 0.0544 |  |
-| [chloe-buffers-antacid](../../eval/2026-12-22-retry/chloe-buffers-antacid/) | variation | Buffers and pH | no (1), retried | page errors | dissolve_antacid* idle | phosphate-buffer, hcl-01m |  | pH meter | 1 | 0.0649 |  |
+| [chloe-buffers-antacid](../../eval/2026-12-22-retry/chloe-buffers-antacid/) | variation | Buffers and pH | no (1), retried | page errors | dissolve_antacid* idle | phosphate-buffer, hcl-01m |  | pH meter | 2 | 0.0649 |  |
 | [dylan-elephant-toothpaste](../../eval/2026-12-22-retry/dylan-elephant-toothpaste/) | stretch | Catalase (Household: kitchen enzymes) | yes, retried | yes, page | lather 0%, elephant_toothpaste* |  |  | 500 mL plastic bottle; squeeze bottle dish soap; feel if the bottle gets warm | 2 | 0.056 |  |
 | [ethan-brine-shrimp-salt](../../eval/2026-12-22-retry/ethan-brine-shrimp-salt/) | stretch | Household: small animals (brine shrimp) | no (4), retried | page errors | dissolve | brine-eggs |  | magnifying glass; 1/8 teaspoon of eggs | 10 | 0.066 |  |
 | [fatima-amylase-saliva](../../eval/2026-12-22-retry/fatima-amylase-saliva/) | variation | Amylase and starch | no (2), retried | page errors | amylase 99%, iodine |  |  | spot plate | 7 | 0.0623 |  |
 | [ingrid-gram-stain](../../eval/2026-12-22-retry/ingrid-gram-stain/) | core | Gram stain | yes, retried | yes, page | none | crystal-violet-sol, lugol, ethanol95, safranin-sol |  | staining rack for rinsing slides directly; direct smear on microscope slide; immersion oil applicator rod on slide | 11 | 0.0698 |  |
-| [kenji-catalase-ph](../../eval/2026-12-22-retry/kenji-catalase-ph/) | variation | Catalase: temperature, pH, amount | yes, retried | yes, page | catalase | vinegar, baking-soda-sol |  | Check each tube with pH paper and write down the pH; 1/4 teaspoon | 2 | 0.068 |  |
+| [kenji-catalase-ph](../../eval/2026-12-22-retry/kenji-catalase-ph/) | variation | Catalase: temperature, pH, amount | yes, retried | yes, page | catalase |  |  | Check each tube with pH paper and write down the pH; 1/4 teaspoon | 3 | 0.068 |  |
 | [kwame-antibiotic-disks](../../eval/2026-12-22-retry/kwame-antibiotic-disks/) | core | Antibiotic disks | yes, retried | yes, page | none |  |  | E. coli broth culture in culture tube; pipette broth directly onto agar plate; measuring clear zone on paper disks with ruler and recording to table | 3 | 0.069 |  |
 | [malik-gel-food-dye](../../eval/2026-12-22-retry/malik-gel-food-dye/) | variation | Gel electrophoresis | yes, retried | yes, page | none |  |  | agarose gel electrophoresis with a gel box and power supply | 4 | 0.0517 |  |
 | [maya-strawberry-freezing](../../eval/2026-12-22-retry/maya-strawberry-freezing/) | stretch | Household: plants and water (tissue ψ) | yes | yes, page | dissolve, mash 0% |  |  | measuring cup and spoons; freeze overnight in freezer; 12 strawberry halves | 3 | 0.0549 |  |
 | [minh-pcr](../../eval/2026-12-22-retry/minh-pcr/) | stretch | PCR | yes, retried | yes, page | pcr_amplification* |  |  | spin in mini centrifuge; run thermalcycler for 30 cycles; run on agarose gel | 1 | 0.0617 |  |
 | [noah-macromolecule-unknowns](../../eval/2026-12-22-retry/noah-macromolecule-unknowns/) | core | Food tests | yes | page errors | iodine, biuret, benedicts 82% | vegetable-oil |  |  | 0 | 0.0491 |  |
 | [omar-strawberry-no-salt](../../eval/2026-12-22-retry/omar-strawberry-no-salt/) | variation | Strawberry DNA | - | failed: Expected ',' or '}' after property value in JSON at positio… | none |  |  |  | 0 |  |  |
-| [priya-egg-white-acid](../../eval/2026-12-22-retry/priya-egg-white-acid/) | core | Household: kitchen enzymes; Historic: Anfinsen (denat) | yes, retried | yes, page | denature_acid_vinegar*, denature_acid_lemon*, denature_alcohol* |  |  | 4 small clear cups; tablespoon measuring spoons; phone camera and white paper | 0 | 0.0624 |  |
-| [rafael-dialysis-tubing](../../eval/2026-12-22-retry/rafael-dialysis-tubing/) | variation | Dialysis tubing | yes | yes, page | membrane_diffusion* idle | lugol, glucose-starch-mix |  | 15 cm dialysis tubing tied with string; glucose test strips | 3 | 0.0446 |  |
+| [priya-egg-white-acid](../../eval/2026-12-22-retry/priya-egg-white-acid/) | core | Household: kitchen enzymes; Historic: Anfinsen (denat) | yes, retried | yes, page | denature_acid_vinegar*, denature_acid_lemon*, denature_alcohol* |  |  | 4 small clear cups; tablespoon measuring spoons; phone camera and white paper | 2 | 0.0624 |  |
+| [rafael-dialysis-tubing](../../eval/2026-12-22-retry/rafael-dialysis-tubing/) | variation | Dialysis tubing | yes | yes, page | none | lugol, glucose-starch-mix |  | 15 cm dialysis tubing tied with string; glucose test strips | 3 | 0.0446 |  |
 | [ravi-spinach-pigments](../../eval/2026-12-22-retry/ravi-spinach-pigments/) | core | Plant pigments (built) | no (2), retried | page errors | none | chroma-solvent |  |  | 1 | 0.0535 |  |
 | [tyler-bean-seed-coat](../../eval/2026-12-22-retry/tyler-bean-seed-coat/) | core | Seed germination | no (1), retried | page errors | none |  |  | 30 dry beans (split into 3 groups of 10); fine sandpaper and nail file / knife scarification; bowls or cups labeled with marker; hourly measurements for 6 hours | 0 | 0.0827 |  |
 | [yuki-dpip-light-colour](../../eval/2026-12-22-retry/yuki-dpip-light-colour/) | variation | DPIP photosynthesis | yes, retried | page errors | none | dpip, chloroplasts, chloroplasts-boiled |  | cuvette; spectrophotometer reading at 605 nm; green and red optical filters | 3 | 0.0624 |  |
-| [zoe-pond-water](../../eval/2026-12-22-retry/zoe-pond-water/) | core | Pond water, prepared slides | yes, retried | page errors | none | pond-water |  | depression slide | 0 | 0.0504 |  |
+| [zoe-pond-water](../../eval/2026-12-22-retry/zoe-pond-water/) | core | Pond water, prepared slides | no (2), retried | page errors | none | pond-water |  | depression slide | 0 | 0.0504 |  |
 
 `*` a declared rule. A rule short of 100% had not finished when the lab ended. Open a lab at `/demos/lab/gen/run.html?lab=<lab>`.

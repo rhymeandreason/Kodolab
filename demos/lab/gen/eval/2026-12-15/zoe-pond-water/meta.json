@@ -33,7 +33,7 @@
  },
  "score": {
   "validates": false,
-  "errors": 1,
+  "errors": 2,
   "retried": true,
   "warnings": {},
   "runs": {

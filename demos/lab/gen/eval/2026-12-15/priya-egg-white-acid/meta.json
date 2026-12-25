@@ -114,7 +114,7 @@
   "errors": 1,
   "retried": true,
   "warnings": {
-   "no rule reads <id>": 2,
+   "<id> is already a substance": 2,
    "blend and tint are for liquids": 1,
    "N notes for N phases": 1
   },

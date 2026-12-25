@@ -21,8 +21,11 @@
  *   usd, ms, model
  *
  * A substance is read when an occurrence depends on it at some act's end: taking it out of the
- * container fails the rule's inputs, or changes its product or the state it sets. */
+ * container fails the rule's inputs, or changes its product or the state it sets, or the pH an enzyme
+ * works at; or a meter, a strip or a setup column read the container's pH and it moves that. */
 import { replay } from './replay.js';
+import { settle, readPH } from '../substances.js';
+import { coveredBy } from '../rules.js';
 import { inventions, normalized } from './schema.js';
 
 const isObj = (x) => x && typeof x === 'object' && !Array.isArray(x);
@@ -58,6 +61,7 @@ function reads(o, c, s) {
     if (p[s]) return true;
     if (!same(p, p0)) return true;
   }
+  if (rule.enzyme && !same(tryOr(() => settle(c)?.pH ?? null, null), tryOr(() => settle(c0)?.pH ?? null, null))) return true;
   if (rule.state) for (const prop of held.length ? held : [null]) {
     const ctx = (contents) => ({ box: { contents }, prop, id: prop?.id, self: { mass: 1, water: 1, diameter: 1 }, secs: 3600 });
     if (!same(tryOr(() => rule.state(1, ctx(c)), null), tryOr(() => rule.state(1, ctx(c0)), null))) return true;
@@ -65,7 +69,7 @@ function reads(o, c, s) {
   return false;
 }
 
-function bench({ at, acts, end, rx, boxes, init, isBox }, spec, lib) {
+function bench({ at, acts, end, rx, boxes, init, isBox, pHReads = [] }, spec, lib) {
   const occ = rx.occurrences();
   const times = [...new Set([...acts.map((a) => a.t1), end])].sort((a, b) => a - b);
   const C = new Map(times.map((t) => [t, rx.contentsAt(t)]));
@@ -81,7 +85,7 @@ function bench({ at, acts, end, rx, boxes, init, isBox }, spec, lib) {
     byRule.set(o.key, r);
   }
   const fired = [...byRule.values()];
-  const declaredRules = (Array.isArray(spec.rules) ? spec.rules : []).map((r) => r?.id).filter(Boolean);
+  const declaredRules = (Array.isArray(spec.rules) ? spec.rules : []).filter((r) => r?.id && !tryOr(() => coveredBy(r), null)).map((r) => r.id);
 
   /* what went in: starting contents, and pours from sources with none (plain water unless said) */
   const put = new Set(), water = [];
@@ -103,6 +107,10 @@ function bench({ at, acts, end, rx, boxes, init, isBox }, spec, lib) {
   for (const o of occ) for (const t of [o.on + AFTER, ...times.filter((x) => x > o.on)]) {
     const c = (C.get(t) || rx.contentsAt(t)).get(o.box) || {};
     for (const [s, v] of Object.entries(c)) if (v > 0 && !read.has(s) && reads(o, c, s)) read.add(s);
+  }
+  for (const { box, t } of pHReads) {   // the pH read there: what moves it, or what it is the pH of
+    const c = at(t, box);
+    for (const [s, v] of Object.entries(c)) if (v > 0) { const c0 = { ...c }; delete c0[s]; if (!same(readPH(c), readPH(c0))) read.add(s); }
   }
   const inert = [...where.keys()].filter((s) => s !== 'water' && !read.has(s)).map((s) => ({ substance: s, declared: declaredSubs.has(s), in: [...where.get(s)] }));
 

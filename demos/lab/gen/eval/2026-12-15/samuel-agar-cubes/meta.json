@@ -36,7 +36,9 @@
   "validates": true,
   "errors": 0,
   "retried": false,
-  "warnings": {},
+  "warnings": {
+   "<id> is already a substance": 1
+  },
   "runs": {
    "replay": true,
    "page": {

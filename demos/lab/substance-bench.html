@@ -71,7 +71,7 @@
 import * as THREE from 'three';
 import { createStage, createMaterials, disposeTree } from './lab.js';
 import { buildBench } from './spec.js';
-import { SUBSTANCES, SOLUTES, substance, layers, layerColor, liquidML, ROOM_C } from './substances.js';
+import { SUBSTANCES, SOLUTES, substance, layers, layerColor, liquidML, readPH, ROOM_C } from './substances.js';
 import { RULES } from './rules.js';
 import { toGenerated, toRuntime, SWITCHES } from './bench-session.js';
 import { check } from './gen/schema.js';
@@ -81,8 +81,8 @@ const LIB = await fetch('gen/library.json', { cache: 'no-store' }).then((r) => r
 const CONTAINERS = Object.entries(LIB.props).filter(([, p]) => p.container).sort((a, b) => a[1].name.localeCompare(b[1].name));
 const ITEMS = Object.entries(LIB.props).filter(([, p]) => p.becomes || p.tissue);
 /* every substance the registry holds now, and each solute as a solution of a molarity typed here */
-const SUBS = Object.entries(SUBSTANCES).map(([k, s]) => [k, s.name]);
-const unitOf = (k) => { const s = substance(k); return s.phase === 'liquid' ? 'mL' : s.phase === 'solute' || s.unit === 'µg' ? 'µg' : 'g'; };
+const SUBS = Object.entries(SUBSTANCES).filter(([, s]) => s.unit !== 'mmol').map(([k, s]) => [k, s.name]);
+const unitOf = (k) => { const s = substance(k); return s.phase === 'liquid' ? 'mL' : s.unit || (s.phase === 'solute' ? 'µg' : 'g'); };
 const TEMP_RULES = Object.entries(RULES).filter(([, r]) => Object.keys(r.conditions || {}).some((n) => /temp|heat/i.test(n))).map(([k]) => k);
 const readers = (name) => Object.entries(RULES).filter(([, r]) => name in (r.conditions || {})).map(([k]) => k);
 
@@ -311,9 +311,8 @@ function boxHTML(b, c, st, running, { lit, hot }) {
   const L = layers(c);
   const layerRows = L.length ? L.map((l) => `<div class="sb-layer"><span class="sb-sw" style="background:${swatch(layerColor(l.subs))}"></span>${l.blend} ${fmt(l.mL)} mL, ${l.density.toFixed(3)} g/mL</div>`).reverse().join('') : '<span class="sb-off">no liquid</span>';
   const pieces = Object.entries(c).filter(([k, v]) => v > 1e-9 && substance(k).phase !== 'liquid');
-  const piecesText = pieces.length ? pieces.map(([k, v]) => { const s = substance(k), u = s.phase === 'solute' || s.unit === 'µg' ? 'µg' : 'g'; return `${s.name} ${fmt(u === 'g' ? v * s.density : v, 2)} ${u}`; }).join('<br>') : '<span class="sb-off">none</span>';
+  const piecesText = pieces.length ? pieces.map(([k, v]) => { const s = substance(k), u = unitOf(k); return `${s.name} ${fmt(u === 'g' ? v * s.density : v, 2)} ${u}`; }).join('<br>') : '<span class="sb-off">none</span>';
   const liquids = Object.entries(c).filter(([k, v]) => v > 1e-9 && substance(k).phase === 'liquid');
-  const pHs = Object.entries(c).filter(([k, v]) => v > 1e-9 && substance(k).pH != null);
   const extra = Object.entries(st).filter(([k, v]) => k !== 'contents' && typeof v === 'number');
   const held = heldIn(b.id, t);
   const stalled = Object.entries(RULES).filter(([k, r]) => {
@@ -328,7 +327,7 @@ function boxHTML(b, c, st, running, { lit, hot }) {
     <dt>solids, solutes</dt><dd>${piecesText}</dd>
     ${held.length ? `<dt>holds</dt><dd>${held.map((p) => esc(session.items.find((it) => B.props[it.id] === p)?.id || '?')).join(', ')}</dd>` : ''}
     ${extra.map(([k, v]) => `<dt>${k}</dt><dd>${fmt(v, 2)}</dd>`).join('')}
-    <dt>pH</dt><dd>${pHs.length ? pHs.map(([k]) => `${substance(k).name} declares ${substance(k).pH}`).join('<br>') + ' <span class="sb-off">(no mixing rule)</span>' : '<span class="sb-off">not modelled: nothing here declares a pH</span>'}</dd>
+    <dt>pH</dt><dd>${readPH(c) != null ? fmt(readPH(c), 2) : '<span class="sb-off">no watery liquid</span>'}</dd>
     <dt>temperature</dt><dd>${TEMP_RULES.length ? `read by ${TEMP_RULES.join(', ')}` : `<span class="sb-off">not modelled: no rule reads it (room ${ROOM_C} °C)</span>`}</dd>
     <dt>rules</dt><dd>${running.length ? running.map((o) => RULES[o.rule].on
       ? `<div class="sb-rule"><b>${o.rule}</b> <span class="sb-off">on ${RULES[o.rule].on.join(', ')}</span> ${fmt(o.k, 2)}</div>`

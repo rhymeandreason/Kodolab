@@ -1,0 +1,110 @@
+{
+ "score": {
+  "validates": true,
+  "errors": 0,
+  "retried": false,
+  "warnings": {
+   "a bare jar holds baking-soda": 1,
+   "says N minutes, but mixWait stands for N s, wait stands for N s": 1,
+   "mentions temperature, but no reaction on this bench depends on it": 1
+  },
+  "runs": {
+   "replay": true
+  },
+  "rules": {
+   "fired": [
+    {
+     "rule": "mash",
+     "declared": false,
+     "in": [
+      "bag"
+     ],
+     "k": 1
+    },
+    {
+     "rule": "lysis",
+     "declared": false,
+     "in": [
+      "bag"
+     ],
+     "k": 1
+    },
+    {
+     "rule": "precipitate",
+     "declared": false,
+     "in": [
+      "tube"
+     ],
+     "k": 1
+    },
+    {
+     "rule": "lather",
+     "declared": false,
+     "in": [
+      "bag",
+      "beaker",
+      "tube",
+      "funnel"
+     ],
+     "k": 1
+    }
+   ],
+   "library": [
+    "mash",
+    "lysis",
+    "precipitate",
+    "lather"
+   ],
+   "declared": [],
+   "idle": []
+  },
+  "inert": [
+   {
+    "substance": "baking-soda",
+    "declared": false,
+    "in": [
+     "salt"
+    ]
+   }
+  ],
+  "water": [],
+  "invented": {
+   "substances": [],
+   "recipes": [
+    {
+     "id": "kitchen-buffer",
+     "name": "extraction buffer",
+     "recipe": [
+      {
+       "of": "water",
+       "mL": 90
+      },
+      {
+       "of": "dish-soap",
+       "mL": 10
+      },
+      {
+       "of": "salt",
+       "g": 1.5
+      }
+     ]
+    }
+   ],
+   "rules": [],
+   "substitutes": []
+  },
+  "verbs": {
+   "move": 6,
+   "play": 3,
+   "pour": 3,
+   "lapse": 2,
+   "transfer": 1,
+   "attach": 1,
+   "spin": 1
+  },
+  "acts": 17,
+  "usd": null,
+  "ms": null,
+  "model": null
+ }
+}

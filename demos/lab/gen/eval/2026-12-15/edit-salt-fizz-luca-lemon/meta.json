@@ -70,7 +70,11 @@
   "errors": 0,
   "retried": true,
   "warnings": {
-   "scoops N g straight into <id> with a balance on the bench": 3
+   "<id> is already a substance": 2,
+   "<id> is a library rule, which runs by itself, so this one is ignored": 1,
+   "scoops N g straight into <id> with a balance on the bench": 3,
+   "the library's fizz rule already does vinegar with baking-soda, so this one is left out and": 1,
+   "the library's fizz rule already does lemon-juice with baking-soda, so this one is left out": 1
   },
   "runs": {
    "replay": true,
@@ -86,7 +90,18 @@
      "rule": "dissolve",
      "declared": false,
      "in": [
-      "salty"
+      "salty",
+      "vin",
+      "lemoncup"
+     ],
+     "k": 1
+    },
+    {
+     "rule": "fizz",
+     "declared": false,
+     "in": [
+      "vin",
+      "lemoncup"
      ],
      "k": 1
     },
@@ -98,32 +113,14 @@
       "salty"
      ],
      "k": 1
-    },
-    {
-     "rule": "fizz",
-     "declared": true,
-     "in": [
-      "vin"
-     ],
-     "k": 1
-    },
-    {
-     "rule": "lemon_fizz",
-     "declared": true,
-     "in": [
-      "lemoncup"
-     ],
-     "k": 1
     }
    ],
    "library": [
     "dissolve",
+    "fizz",
     "osmosis"
    ],
-   "declared": [
-    "fizz",
-    "lemon_fizz"
-   ],
+   "declared": [],
    "idle": []
   },
   "inert": [],

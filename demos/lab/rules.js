@@ -11,6 +11,7 @@
  *   lysed(contents, k) · precipitates(contents) · mashed(curve, u) · foam(secs, agitations) ·
  *   equilibrium(tissue, psi, vary) · soaked(tissue, psi, secs, { diameter, vary, alive }) · survived(dose) · froth(contents, secs, f) ·
  *   frothOf(contents, k) · decomposed(contents, k) · escaped(contents, k) · dissolution(contents, k) ·
+ *   fizzed(contents, k) · sugars(contents) · fermented(contents, k) · fermentGas(contents, k) ·
  *   digested(contents, k) · iodineTest · biuretTest · benedictTest · sudanTest (contents, k)
  *                                       the pure pieces the entries are made of, exported for checks
  *
@@ -33,6 +34,8 @@
  *                            of the first trigger since onset, events: [[r0, r1]] trigger windows in
  *                            real s, dose(kind): the enzyme dose since onset (lab/enzymes.js),
  *                            rate(kind): the dose per real second now,
+ *                            work(kind): the enzyme work since onset, which dilution does not slow,
+ *                            input(): the container's contents now, before this rule acts,
  *                            heat(C, f): the integral since onset of f(°C) over the real seconds the
  *                            container spent at C or hotter }.
  *                            Default: secs / this.secs, or u for a triggered rule
@@ -63,7 +66,7 @@
  *   why                      the science
  *   needs, makes             what it takes and what it gives, in words: the generated reference
  *                            (tools/lab-reference.js) prints them for the model writing a spec */
-import { SOLUTES, substance, solutionKey, molarityOf, layers, has, liquidML, waterPotential, TISSUES, ROOM_C, gramsOf, pctOf } from './substances.js';
+import { SOLUTES, substance, solutionKey, molarityOf, layers, has, liquidML, waterPotential, TISSUES, ROOM_C, gramsOf, pctOf, grams, settle, mmolOf, carries, CO2_SAT, SUBSTANCES } from './substances.js';
 import { HEATED_C } from './thermal.js';
 import { enzymeHistory, enzymeOf, paramsOf, ENZYMES, Q10, denatureRate } from './enzymes.js';
 
@@ -225,6 +228,31 @@ const solutionOf = (key) => { const m = SOLN.exec(key); return m && SOLUTES[m[1]
 export const survived = (dose) => Math.exp(-Math.max(0, dose));
 const SCALD_C = 40;   // below this a tissue's membranes last days; the integral starts here
 
+/** What a rule made of key that has since been poured off: its flow left contents below zero, and the
+ *  rule still has to make it. */
+const owed = (c, key) => Math.max(0, -((c || {})[key] || 0));
+
+/** The same where there is no plain water: in any other watery liquid (juice, vinegar, a yeast
+ *  suspension) a powder becomes its solute ('<solute>-dissolved', mmol), up to its solubility. A liquid
+ *  that is a solution of the powder's own solute is left to dissolution(), which makes it stronger. */
+function dissolvedIn(c, k) {
+  const liquids = Object.entries(c).filter(([s]) => substance(s).phase === 'liquid' && substance(s).blend === 'aqueous');
+  const L = liquids.reduce((a, [, v]) => a + v, 0), out = {}, by = new Map();
+  for (const [s, v] of Object.entries(c)) {
+    const sol = v > 1e-9 && substance(s).dissolves;
+    if (sol && SOLUTES[sol] && !liquids.some(([l]) => solutionOf(l)?.solute === sol)) by.set(sol, [...(by.get(sol) || []), [s, v]]);
+  }
+  for (const [sol, powders] of by) {
+    const S = SOLUTES[sol], all = powders.reduce((a, [s, v]) => a + grams(s, v), 0) / S.mw * 1000;
+    const n = Math.min(all, Math.max(owed(c, `${sol}-dissolved`), S.sat * L - mmolOf(c, sol)));
+    if (!(n > 1e-9)) continue;
+    const now = Math.min(all, Math.max(n * clamp(k), owed(c, `${sol}-dissolved`)));   // never less than has been poured off
+    for (const [s, v] of powders) addTo(out, { [s]: (-v * now) / all });
+    addTo(out, { [`${sol}-dissolved`]: now });
+  }
+  return out;
+}
+
 /** At progress k: the share k of each powder that dissolves (substances.js `dissolves`) gone into
  *  the container's water and any solution of its own solute already there, as one solution at the
  *  molarity they make. Molarity is mol per litre of solution, and the solution's volume comes from
@@ -234,6 +262,7 @@ const SCALD_C = 40;   // below this a tissue's membranes last days; the integral
  *  solution, which osmolarity() sums. test: true answers only whether any would dissolve. */
 export function dissolution(contents, k, test = false) {
   const out = {}, c = contents || {}, pos = (v) => v > 1e-9;
+  if (!pos(c.water)) { const other = dissolvedIn(c, k); if (Object.keys(other).length) return test ? true : other; }
   const want = new Map();   // solute → { powders: [[key, mL]], n: mol at full progress }
   for (const [s, v] of Object.entries(c)) {
     const d = pos(v) && substance(s), S = d && d.dissolves && SOLUTES[d.dissolves];
@@ -267,6 +296,86 @@ export function dissolution(contents, k, test = false) {
     addTo(out, { [key]: (1000 * n) / solutionOf(key).M });   // mL at the key's own (rounded) molarity, so it holds n mol
   }
   return test ? false : out;
+}
+
+/* ---------- fizz: acid on baking soda or calcium carbonate ---------- */
+
+const GAS = 24.2;   // mL of gas per mmol at 22 °C, 1 atm
+const CO2_G = 0.04401;   // g per mmol
+/** Whether acid and a carbonate in contents react: gas to give off, chalk to take, or the first grain of
+ *  either powder in a liquid with acid enough to raise more CO2 than it holds. */
+export function fizzes(contents) {
+  const S = settle(contents), L = liquidML(contents);
+  if (!S || !(L > 0)) return false;
+  return S.gas > 2e-3 * L || S.calcium > 1e-3 * L || (S.acid > CO2_SAT && Object.keys({ ...S.soda, ...S.lime }).length > 0);
+}
+/** At progress k: the powders an acid takes gone into solution, and the carbon dioxide the liquid
+ *  cannot hold given off (substances.js settle). */
+export function fizzed(contents, k) {
+  const S = settle(contents), out = {};
+  if (!S) {   // all the liquid poured off: what left with it was still made here, from the powder
+    const off = owed(contents, 'co2-off');
+    if (off > 0) out['co2-off'] = off;
+    for (const [key, test] of [['bicarb-dissolved', (d) => d.dissolves === 'bicarb'], ['calcium-bicarbonate', (d) => d.phase === 'solid' && d.mw]]) {
+      const n = owed(contents, key), from = n > 0 ? Object.entries(contents).filter(([s, v]) => v > 0 && test(substance(s))) : [];
+      const all = from.reduce((a, [s, v]) => a + (grams(s, v) * 1000) / (substance(s).mw || SOLUTES.bicarb.mw), 0);
+      if (all > 0) { addTo(out, { [key]: n }); for (const [s, v] of from) addTo(out, { [s]: (-v * n) / all }); }
+    }
+    return out;
+  }
+  for (const [key, n, powders] of [['bicarb-dissolved', S.bicarb, S.soda], ['calcium-bicarbonate', S.calcium, S.lime]]) {
+    if (!(n > 0)) continue;
+    const share = Math.max(clamp(k), owed(contents, key) / n);   // never less than has been poured off
+    addTo(out, { [key]: n }, share);
+    for (const [s, v] of Object.entries(powders)) addTo(out, { [s]: -v }, share);
+  }
+  const off = Math.max(S.gas * clamp(k), owed(contents, 'co2-off'));
+  if (off > 0) addTo(out, { 'co2-off': off });
+  return out;
+}
+
+/* ---------- fermentation: sugar to ethanol and carbon dioxide ---------- */
+
+/* Yeast turns each hexose into 2 ethanol and 2 CO2. A culture fed sugar works flat out until the sugar
+   is nearly gone, so the gas comes at a steady rate set by the live yeast, its warmth and pH
+   (lab/enzymes.js work), and the sugar only sets where it ends. `rate`: mmol of CO2 per g of dry yeast
+   per second at room temperature, 2 mmol (50 mL) an hour, about twice that at 36 °C: an
+   order-of-magnitude fit to the class balloon (a 7 g packet in warm sugar water fills one within the
+   hour), not a measured rate constant.
+   `lag`: dried cells take minutes to rehydrate and start; the first gas also stays dissolved until the
+   liquid is saturated. `trap`: the share of the gas that stands as froth. `wait`: the real seconds a
+   lapse with no length of its own gives it. */
+export const FERMENT = { rate: 0.56e-3, lag: 300, trap: 0.3, wait: 1800 };
+/** Sugars yeast can use in contents: { solute: mmol }, dissolved and still powder, less what is used. */
+export function sugars(contents) {
+  const out = {};
+  for (const [k, v] of Object.entries(contents || {})) {
+    if (Math.abs(v) <= 1e-9) continue;
+    const s = substance(k), add = (sol, n) => { if (SOLUTES[sol]?.ferments) out[sol] = (out[sol] || 0) + n; };
+    if (s.phase === 'liquid') for (const [sol, M] of Object.entries(s.molar || {})) add(sol, v * M);
+    for (const [sol, n] of Object.entries(s.mol || {})) add(sol, v * n);
+    if (s.dissolves && v > 0) add(s.dissolves, (grams(k, v) * 1000) / SOLUTES[s.dissolves].mw);
+  }
+  return Object.fromEntries(Object.entries(out).filter(([, n]) => n > 1e-9));
+}
+const gasIn = (c) => Object.entries(sugars(c)).reduce((a, [sol, n]) => a + n * SOLUTES[sol].ferments, 0);   // mmol of CO2 its sugars could make
+const paceIn = (c) => { const all = gasIn(c); return all > 0 ? Object.entries(sugars(c)).reduce((a, [sol, n]) => a + n * SOLUTES[sol].ferments * (SOLUTES[sol].pace ?? 1), 0) / all : 0; };
+const splitCO2 = (c, k) => {   // of the CO2 made: what stays dissolved, up to saturation, and what leaves
+  const made = gasIn(c) * clamp(k), stays = Math.min(made, Math.max(0, CO2_SAT * liquidML(c) - (c.co2 || 0)));
+  return { made, stays, leaves: made - stays };
+};
+/** mL of carbon dioxide that has left the liquid at progress k. */
+export const fermentGas = (contents, k) => splitCO2(contents, k).leaves * GAS;
+/** At progress k: that share of each sugar used, its ethanol and CO2 in the liquid. */
+export function fermented(contents, k) {
+  const { made, stays } = splitCO2(contents, k), out = {};
+  if (!(made > 0)) return out;
+  // what has been poured off was used first; the rest of the gas comes from every sugar alike
+  const S = Object.entries(sugars(contents)).map(([sol, n]) => [sol, n, Math.min(n, owed(contents, `${sol}-used`)), SOLUTES[sol].ferments]);
+  const gone = S.reduce((a, [, , o, f]) => a + o * f, 0), left = gasIn(contents) - gone, share = left > 1e-12 ? clamp((made - gone) / left) : 0;
+  for (const [sol, n, o] of S) addTo(out, { [`${sol}-used`]: o + (n - o) * share });
+  addTo(out, { ethanol: made, co2: stays });
+  return out;
 }
 
 /* ---------- amylase: starch to maltose ---------- */
@@ -351,11 +460,23 @@ const ranged = (fn, range) => Object.assign(fn, { range });
 
 export const RULES = {
   dissolve: {
-    needs: 'a powder that dissolves (table salt, sucrose crystals) scooped into water', makes: 'a clear solution at the molarity its grams and the water make (salt is nacl-<M>M, sucrose sucrose-<M>M), which the osmosis rule reads like a poured one',
+    needs: 'a powder that dissolves (table salt, a sugar, baking soda) scooped into water or another watery liquid', makes: 'in water, a clear solution at the molarity its grams and the water make (salt is nacl-<M>M, sucrose sucrose-<M>M), which the osmosis rule reads like a poured one; in any other liquid, that liquid with the powder dissolved in it',
     inputs: (c) => dissolution(c, 1, true),
     secs: 60,
     product: (c, k) => dissolution(c, k),
     why: 'water molecules pull ions or sugar molecules off the crystal surface and surround them; stirred, a few grams of table salt or sugar are gone in about a minute. Molarity is moles (grams over the molar mass: 58.44 g/mol for NaCl, 342.3 for sucrose) per litre of the solution made',
+  },
+  fizz: {
+    needs: 'an acid (vinegar, lemon-juice, hcl-0.1M) and baking soda or calcium-carbonate, powder or solution, in one container', makes: 'carbon dioxide bubbling off until one of them runs out, a froth on a tube, and a pH between the two: with soda to spare it ends near 7 to 8, with acid to spare it stays acid. The container loses the mass of the gas',
+    inputs: fizzes,
+    aliquots: true,
+    secs: 30,
+    progress(time) { return firstOrder(time.secs, this.secs, 5); },
+    product: fizzed,
+    escapes: (c, k) => (fizzed(c, k)['co2-off'] || 0) * CO2_G,
+    state: (k, { box, input }) => { const c = input ? input() : box.contents; return { box: { froth: (box.froth || 0) + Math.min(0.6 * liquidML(c), 0.1 * GAS * (settle(c)?.gas || 0)) * 4 * k * (1 - k) } }; },
+    fx: ['bubbles', 'gas'],
+    why: 'an acid gives H⁺ to bicarbonate or carbonate, making carbonic acid, which falls apart into water and carbon dioxide. Water holds only so much of the gas; the rest bubbles off. An antacid tablet is calcium carbonate doing this to stomach acid',
   },
   mash: {
     needs: 'a prop that becomes contents (a strawberry) in the container, then the container squished (play squish)', makes: 'the prop\'s contents (pulp and juice)',
@@ -406,7 +527,7 @@ export const RULES = {
     left: (time) => leftOf(CATALASE.rate, time.dose('catalase'), time.rate('catalase')),
     product: decomposed,
     escapes: escaped,
-    state: (k, { box, input }) => ({ box: { froth: frothOf(input ? input() : box.contents, k) } }),
+    state: (k, { box, input }) => ({ box: { froth: (box.froth || 0) + frothOf(input ? input() : box.contents, k) } }),
     why: `catalase, one of the fastest enzymes known, splits hydrogen peroxide into water and oxygen; the oxygen bubbles up through the yeast and stands as foam. More yeast means more enzyme and a faster rise; more peroxide means more gas in the end. Cold slows it, about ${Q10} times for every 10 °C cooler; it is fastest near ${ENZYMES.catalase.Topt} °C; heat past about ${ENZYMES.catalase.Tm} °C unfolds it for good, so boiled yeast gives no foam even once it has cooled`,
   },
   scald: {
@@ -455,6 +576,33 @@ export const RULES = {
     left: (time) => leftOf(AMYLASE.rate, time.dose('amylase'), time.rate('amylase')),
     product: digested,
     why: `amylase in saliva cuts starch's long chains into maltose, a sugar two glucoses long. Starch is gone in minutes; ${ENZYMES.amylase.Topt} °C is its best temperature, about ${Q10} times slower for every 10 °C cooler, and heat past about ${ENZYMES.amylase.Tm} °C destroys it for good, so boiled saliva leaves the starch as it was`,
+  },
+  ferment: {
+    needs: 'living yeast (yeast scooped in, or yeast-suspension) and a sugar it can use (glucose, fructose, sucrose, or maltose, more slowly; not lactose or starch) in one container of liquid; its pace follows the container\'s temperature', makes: 'carbon dioxide (bubbles, and froth in mL on a container that shows it), ethanol dissolved in the liquid, and less sugar for a Benedict\'s test to find. The first gas dissolves, so bubbles start after a few minutes',
+    enzyme: 'fermentation',
+    inputs: (c) => liquidML(c) > 0 && has(c, 'fermentation') && gasIn(c) > 1e-6,
+    aliquots: true,
+    secs: FERMENT.wait,
+    // the sugar used is the gas the live yeast has had time to make, over the gas the sugar can make
+    progress(time) {
+      const c = time.input(), all = gasIn(c), x = time.secs / FERMENT.lag;
+      return all > 0 && x > 0 ? clamp((FERMENT.rate * time.work('fermentation') * paceIn(c) * (1 + Math.expm1(-x) / x)) / all) : 0;
+    },
+    left(time) {
+      const c = time.input(), rate = FERMENT.rate * time.rate('fermentation') * liquidML(c) * paceIn(c);
+      return rate > 0 ? Math.min(FERMENT.wait, ((1 - this.progress(time)) * gasIn(c)) / rate) : 0;
+    },
+    product: fermented,
+    escapes: (c, k) => splitCO2(c, k).leaves * CO2_G,
+    state: (k, { box, input }) => { const c = input ? input() : box.contents, H = 1.2 * liquidML(c); return { box: { froth: (box.froth || 0) + (H > 0 ? H * -Math.expm1((-FERMENT.trap * fermentGas(c, k)) / H) : 0) } }; },
+    fx: ['bubbles'],
+    why: `with no oxygen to spare, yeast gets its ATP from glycolysis alone, and turns the pyruvate into ethanol and carbon dioxide to free up NAD⁺ for more. More yeast works faster; more sugar only lasts longer. It has no enzyme to split lactose or starch. Cold slows it, it is fastest near ${ENZYMES.fermentation.Topt} °C, and past about ${ENZYMES.fermentation.Tm} °C the cells die, so boiled yeast makes no gas`,
+  },
+  indicator: {
+    needs: 'a pH indicator (cabbage-juice, bromothymol-blue, phenolphthalein, universal-indicator) and another liquid in one container', makes: 'the indicator\'s colour at the pH of the mix, which follows as more acid or base goes in',
+    inputs: (c) => has(c, 'ph-indicator') && Object.entries(c).some(([s, v]) => v > 1e-9 && substance(s).phase === 'liquid' && !substance(s).indicator),
+    secs: 2,
+    why: 'an indicator is a weak acid whose two forms have different colours; H⁺ in the liquid decides which form there is more of. A buffer holds its pH, so its colour hardly moves when a little acid goes in',
   },
   iodine: {
     needs: 'Lugol\'s iodine (lugol) dropped into a sample', makes: 'blue-black (starch-iodine) as deep as the starch present; with no starch the sample stays the iodine\'s own amber',
@@ -515,17 +663,32 @@ export const IF = {
 };
 const known = (key) => { try { substance(key); return true; } catch { return false; } };
 
+/** The library rule that already does what declared rule d says: the one that runs on just its `when`
+ *  substances or properties (with water if they are dry) and stops if any one is missing; null if none does. Such a
+ *  rule is left out: both would use the same reactants. dissolve never counts, since a declared rule
+ *  often says what a powder does once it is in. */
+export function coveredBy(d) {
+  // a property stands for the first listed substance that carries it
+  const when = (Array.isArray(d?.when) ? d.when : []).map((w) => (known(w) ? w : Object.keys(SUBSTANCES).find((k) => carries(k, w))));
+  if (when.length < 2 || !when.every(Boolean)) return null;
+  const some = (list) => Object.fromEntries(list.map((s) => [s, substance(s).phase === 'liquid' ? 10 : 1]));
+  const wet = when.some((s) => substance(s).phase === 'liquid') ? {} : { water: 10 };
+  const runs = (rule, list) => { try { return !!rule.inputs({ ...wet, ...some(list) }, []); } catch { return false; } };
+  return Object.keys(RULES).find((k) => k !== 'dissolve' && !RULES[k].on && runs(RULES[k], when) && when.every((w) => w === 'water' || !runs(RULES[k], when.filter((x) => x !== w)))) || null;
+}
+
 /** A generated spec's rules as table entries, run by the reactor like RULES:
  *    { id, when: [substance or property, ...], if: { light, heat, temp }, secs,
  *      makes: 'substance' | { substance: share }, keeps: [when entries it does not use up], shows: [SHOWS keys] }
  *  It runs where every `when` is present (a substance key, or a property something present has),
  *  over `secs` real seconds (60). The substances it uses (every `when` that is a substance, less
- *  `keeps`) turn into `makes`, volume for volume, split by share. Declare the spec's substances
+ *  `keeps`) turn into `makes`, volume for volume, split by share. One the library already runs is left
+ *  out (coveredBy). Declare the spec's substances
  *  (substances.js declare) first. */
 export function declaredRules(list = []) {
   const out = {};
   for (const d of list || []) {
-    if (!d || !d.id || RULES[d.id] || !Array.isArray(d.when) || !d.when.length) continue;
+    if (!d || !d.id || RULES[d.id] || !Array.isArray(d.when) || !d.when.length || coveredBy(d)) continue;
     const when = d.when.slice(), keeps = d.keeps || [];
     const uses = when.filter((w) => known(w) && !keeps.includes(w));
     const makes = typeof d.makes === 'string' ? { [d.makes]: 1 } : d.makes && typeof d.makes === 'object' ? d.makes : {};
@@ -559,7 +722,8 @@ export const rulesFor = (spec) => (spec && Array.isArray(spec.rules) && spec.rul
 /** The table run over a bench's containers, from what spec.js knows of its clock:
  *    boxes                 the containers
  *    base(t)               Map box → contents at clock t from flows alone, a fresh copy
- *    flows                 [{ from, into, moves, start }] (read live: it grows as acts are built)
+ *    flows                 [{ from, into, moves, start, end }] (read live: it grows as acts are built); a
+ *                          rule is tried at a flow's first drop and again when it is all in
  *    triggers(box)         [{ on, t0, t1, u(t) }]: clips played on it ('squish'), liquid arriving ('pour-in')
  *    moments(box)          more clock times its inputs or conditions may change (a prop put in it)
  *    edges(box, rule, lim) clock times, to lim, one of rule's conditions may change (an act's start or end, a
@@ -634,7 +798,7 @@ export function reactor({ rules = RULES, boxes, base, flows, triggers = () => []
     const trig = triggers(box);
     const earlier = list.slice(0, i).map((x) => occOf(x.i, box, lim)).filter(Boolean);   // their products may complete its inputs
     const at = [...new Set([
-      0, ...flows.filter((f) => f.into === box).map((f) => f.start + AFTER), ...trig.map((e) => e.t0), ...moments(box), ...(rule.conditions ? edges(box, rule, lim) : []),
+      0, ...flows.filter((f) => f.into === box).flatMap((f) => [f.start + AFTER, ...(f.end > f.start ? [f.end] : [])]), ...trig.map((e) => e.t0), ...moments(box), ...(rule.conditions ? edges(box, rule, lim) : []),
       ...earlier.flatMap((o) => [o.on + AFTER, ...o.events.map((e) => e.t1)]),
     ])].filter((c) => c <= lim).sort((a, b) => a - b);
     // a trigger a flow's first drop set off counts from the flow's start
@@ -694,6 +858,8 @@ export function reactor({ rules = RULES, boxes, base, flows, triggers = () => []
       events: o.events.filter((e) => e.t0 < t).map((e) => [real(e.t0), real(Math.min(e.t1, t))]),
       dose: (kind) => Math.max(0, E.dose(box, kind, t) - E.dose(box, kind, on)),
       rate: (kind) => E.rate(box, kind, t),
+      work: (kind) => Math.max(0, E.work(box, kind, t) - E.work(box, kind, on)),
+      input: () => o.input(t),
       heat: (C, f) => heat(t, C, f),
     });
     o.k = (t) => (t < on ? 0 : progressOf(rule, o.time(t)));

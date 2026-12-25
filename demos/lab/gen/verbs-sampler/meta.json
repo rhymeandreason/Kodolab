@@ -6,5 +6,70 @@
  "usage": null,
  "retried": false,
  "first": null,
- "problems": []
+ "problems": [],
+ "score": {
+  "validates": true,
+  "errors": 0,
+  "retried": false,
+  "warnings": {},
+  "runs": {
+   "replay": true
+  },
+  "rules": {
+   "fired": [
+    {
+     "rule": "lysis",
+     "declared": false,
+     "in": [
+      "t1"
+     ],
+     "k": 1
+    },
+    {
+     "rule": "lather",
+     "declared": false,
+     "in": [
+      "t1",
+      "buf",
+      "drp"
+     ],
+     "k": 0
+    }
+   ],
+   "library": [
+    "lysis",
+    "lather"
+   ],
+   "declared": [],
+   "idle": []
+  },
+  "inert": [
+   {
+    "substance": "juice",
+    "declared": false,
+    "in": [
+     "t1"
+    ]
+   }
+  ],
+  "water": [],
+  "invented": {
+   "substances": [],
+   "recipes": [],
+   "rules": [],
+   "substitutes": []
+  },
+  "verbs": {
+   "label": 1,
+   "pipette": 1,
+   "drops": 1,
+   "fit": 1,
+   "mix": 1,
+   "lapse": 1
+  },
+  "acts": 6,
+  "usd": null,
+  "ms": 26,
+  "model": "file"
+ }
 }

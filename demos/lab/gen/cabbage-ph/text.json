@@ -1,0 +1,106 @@
+{
+ "title": "Red cabbage and pH",
+ "icon": "ph-drop",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "Can a <em>cabbage</em> measure pH?",
+  "body": "Read the pH of three liquids, then add cabbage juice to each and see which colour goes with which pH."
+ },
+ "phases": {
+  "test": {
+   "title": "Test the liquids",
+   "desc": "Meter, strip, cabbage juice"
+  },
+  "mix": {
+   "title": "Neutralise",
+   "desc": "Baking soda into vinegar"
+  }
+ },
+ "steps": {
+  "measure": {
+   "title": "Measure the pH",
+   "short": "Measure",
+   "action": "measure the pH",
+   "hint": "Click <b>vinegar</b> to put it under the electrode.",
+   "detail": "Stand each beaker under the electrode, read the meter and record the pH.",
+   "captions": {
+    "mv_acid": "Stand the beaker under the electrode",
+    "rc_acid": "Record its pH"
+   }
+  },
+  "strip": {
+   "title": "Check with a strip",
+   "short": "Strip",
+   "action": "dip the strip",
+   "hint": "Click the <b>pH strip</b> to dip it in the vinegar.",
+   "detail": "Dip the strip in the vinegar and compare its colour with the meter.",
+   "captions": {
+    "dp": "Dip the strip, then lift it out"
+   }
+  },
+  "colour": {
+   "title": "Add cabbage juice",
+   "short": "Indicator",
+   "action": "add cabbage juice",
+   "hint": "Click <b>cabbage juice</b> to add cabbage juice to each beaker.",
+   "detail": "Add 2 mL of cabbage juice to each beaker.",
+   "captions": {
+    "tr_acid": "Add cabbage juice to each beaker"
+   }
+  },
+  "fizz": {
+   "title": "Add baking soda",
+   "short": "Fizz",
+   "action": "add baking soda",
+   "hint": "Click the <b>scoop</b> to add baking soda to the vinegar.",
+   "detail": "Scoop 1 g of baking soda into the vinegar and wait for the fizzing to stop.",
+   "captions": {
+    "sc": "Scoop baking soda into the vinegar",
+    "wait": "Wait for the fizzing to stop"
+   }
+  }
+ },
+ "objects": {
+  "juice": {
+   "name": "Cabbage juice",
+   "desc": "Cabbage juice"
+  },
+  "meter": {
+   "name": "pH meter",
+   "desc": "pH meter"
+  },
+  "strip": {
+   "name": "pH strip",
+   "desc": "pH strip"
+  },
+  "soda": {
+   "name": "Baking soda",
+   "desc": "Baking soda"
+  },
+  "scoop": {
+   "name": "Scoop",
+   "desc": "Scoop"
+  },
+  "acid": {
+   "name": "Vinegar",
+   "desc": "Vinegar"
+  },
+  "neutral": {
+   "name": "Water",
+   "desc": "Water"
+  },
+  "basic": {
+   "name": "Baking soda water",
+   "desc": "Baking soda water"
+  }
+ },
+ "table": {
+  "ph": "pH",
+  "after": "pH now"
+ },
+ "complete": {
+  "hint": "<b>Done.</b> Compare the rows in the table.",
+  "caption": "The cabbage juice turned a different colour at each pH.",
+  "toast": "Lab complete"
+ }
+}
