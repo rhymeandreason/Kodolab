@@ -63,6 +63,18 @@ export const RULE_CAPTIONS = {
     begins: () => 'Carbon dioxide bubbles off as the acid reacts.',
     done: () => 'The fizzing stops: the acid or the powder has run out.',
   },
+  shell: {
+    byProgress: true,
+    begins: () => 'Bubbles of carbon dioxide rise as the acid starts on the shell.',
+    visibleAt: 0.65,   // late enough to follow `begins` in a short wait
+    visible: ({ spare }) => (spare ? 'The shell pits as the acid eats it.' : 'The shell wears through in patches. The egg under it takes in liquid and swells.'),
+    done: ({ spare }) => (spare ? 'The bubbles stop: the acid has run out, with shell to spare.' : 'The shell is gone. Only its membranes hold the egg.'),
+  },
+  swell: {
+    // one caption for each way an egg goes, so a lab with a water egg and a syrup egg says both
+    byProgress: true,
+    visible: ({ way, solution }) => ({ gain: `The egg in ${solution} takes in water and swells.`, lose: `The egg in ${solution} loses water and wrinkles.`, hold: `The egg in ${solution} hardly changes.` }[way]),
+  },
   ferment: {
     // the first gas stays in solution; bubbles rise once the liquid is saturated with it
     byProgress: true,
@@ -380,15 +392,37 @@ export function defaultCaptions({ spec, B, T = {}, catalog = [], now = () => 0 }
   /* Rules tracked by their own progress (catalase, osmosis), one track per container they run in,
      their words named from the rule's inputs there: the catalase source, the tissue and its samples. */
   const kind = (id) => lower(catalog.find((x) => x.key === defs[id]?.prop)?.name || id);
-  const heldIn = (box) => [...new Set(B.recs.filter((x) => x.verb === 'move' && idOf(x.act.to) === box && P[x.act.obj]?.tissue).map((x) => x.act.obj))];
+  const heldIn = (box) => [...new Set(B.recs.filter((x) => x.verb === 'move' && idOf(x.act.to) === box && (P[x.act.obj]?.tissue || P[x.act.obj]?.egg)).map((x) => x.act.obj))];
+  /* An egg's swell caption belongs to a stay, since one beaker may hold it in vinegar and then in water:
+     which way its mass goes from going in to coming out, and how far along that is. */
+  const swells = (o) => {
+    for (const id of heldIn(o.box).filter((k) => P[k].egg)) {
+      const mv = B.recs.filter((x) => x.verb === 'move' && x.act.obj === id).sort((a, b) => a.t0 - b.t0), of = (t) => B.state(t)[id];
+      mv.forEach((m, i) => {
+        if (idOf(m.act.to) !== o.box) return;
+        const out = mv[i + 1]?.t0 ?? end, a = of(m.t1), b = of(out), r = b.mass / a.mass - 1;
+        if (a.shell > 0.1) return;   // still losing its shell: the shell rule's captions
+        const way = r > 0.03 ? 'gain' : r < -0.03 ? 'lose' : 'hold';
+        tracks.push({
+          rule: 'swell', on: m.t1, variant: way, at: way === 'lose' ? 0.88 : 0.3,   // apart, so a swelling and a shrinking egg in one wait are both told
+          g: (t) => (t < m.t1 || t > out ? 0 : way === 'hold' ? (t - m.t1) / (out - m.t1) : (of(t).mass - a.mass) / (b.mass - a.mass)),
+          vars: () => ({ way, solution: mainLiquid(contentsAt(o.box, out)) || 'the liquid' }),
+        });
+      });
+    }
+  };
   for (const o of B.rules ? B.rules(end) : []) {
     if (!RULE_CAPTIONS[o.rule]?.byProgress) continue;
+    if (o.rule === 'fizz' && B.rules(end).some((x) => x.rule === 'shell' && x.box === o.box)) continue;   // the shell's own captions tell that gas
     const box = o.box, mine = (t) => B.rules(t).find((x) => x.rule === o.rule && x.box === box);
-    const pace = 'enzyme' in o ? paceOf(mine(Math.min(end, o.on + 1e-3))?.enzyme) : '';
+    if (o.rule === 'swell') { swells(o); continue; }
+    const egg = o.rule === 'shell' ? heldIn(box).find((k) => P[k].egg) : null, spare = !!egg && B.state(end)[egg].shell > 0.1;
+    const pace = 'enzyme' in o ? paceOf(mine(Math.min(end, o.on + 1e-3))?.enzyme) : spare ? 'spare' : '';
     tracks.push({
       rule: o.rule, g: (t) => { const f = RULE_CAPTIONS[o.rule].track, m = mine(t); return !m ? 0 : f ? f(contentsAt(box, t)) : m.k; }, on: o.on, variant: pace, inert: pace === 'dead',
       vars: () => {
-        const c = contentsAt(box, end), held = heldIn(box), T_ = held.length ? P[held[0]].tissue : TISSUES.potato;
+        if (egg) return { spare };
+        const c = contentsAt(box, end), held = heldIn(box), T_ = held.length && P[held[0]].tissue ? P[held[0]].tissue : TISSUES.potato;
         const source = Object.keys(c).find((k) => c[k] > 0 && enzymesOf(k).some((e) => e.kind === (o.rule === 'ferment' ? 'fermentation' : 'catalase')));
         return {
           pace, source: source ? subName(source) : 'enzyme source', box: nameOf(box, { short: true }),
@@ -418,7 +452,7 @@ export function defaultCaptions({ spec, B, T = {}, catalog = [], now = () => 0 }
     for (const moment of ['inert', 'begins', 'visible', 'done']) {
       const key = `${tr.rule}:${moment}${tr.variant ? `:${tr.variant}` : ''}`;
       if (!R[moment] || fired.has(key) || (moment === 'inert') !== !!tr.inert) continue;
-      const thr = moment === 'visible' ? R.visibleAt ?? AT.visible : AT[moment];
+      const thr = moment === 'visible' ? tr.at ?? R.visibleAt ?? AT.visible : AT[moment];
       const t = moment === 'inert' ? tr.on : tr.g ? crossingT(tr.g, thr) : crossing(tr.f, thr);
       if (t == null) continue;
       const i = B.spans.findIndex(([a, b]) => t >= a && t < b);

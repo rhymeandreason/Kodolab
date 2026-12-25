@@ -22,8 +22,10 @@ const thermURL = url(src('./thermal.js').replace("'./substances.js'", JSON.strin
 const H = await import(thermURL);
 const enzURL = url(src('./enzymes.js').replace("'./substances.js'", JSON.stringify(subsURL)));
 const Z = await import(enzURL);
-const R = await import(url(src('./rules.js').replace("'./substances.js'", JSON.stringify(subsURL)).replace("'./thermal.js'", JSON.stringify(thermURL)).replace("'./enzymes.js'", JSON.stringify(enzURL))));
-const B = await import(url(src('./props/behaviours.js').replace("'../substances.js'", JSON.stringify(subsURL)).replace("'../thermal.js'", JSON.stringify(thermURL))));
+const eggURL = url(src('./eggs.js').replace("'./substances.js'", JSON.stringify(subsURL)));
+const G = await import(eggURL);
+const R = await import(url(src('./rules.js').replace("'./substances.js'", JSON.stringify(subsURL)).replace("'./thermal.js'", JSON.stringify(thermURL)).replace("'./enzymes.js'", JSON.stringify(enzURL)).replace("'./eggs.js'", JSON.stringify(eggURL))));
+const B = await import(url(src('./props/behaviours.js').replace("'../substances.js'", JSON.stringify(subsURL)).replace("'../thermal.js'", JSON.stringify(thermURL)).replace("'../eggs.js'", JSON.stringify(eggURL))));
 
 let fails = 0, n = 0;
 const ok = (cond, msg) => { n++; if (!cond) { fails++; console.log('  FAIL ' + msg); } };
@@ -1612,6 +1614,69 @@ ok(Object.keys(B.BEHAVIOURS).every((k) => typeof B[k] === 'function'), 'every de
     }
   }
   ok(MIX_HOW.join() === [...src('./verbs.js').match(/const MIX = \{([^}]*\}){4}/)[0].matchAll(/(\w+): \{ stroke/g)].map((m) => m[1]).join(), 'hands: schema.js MIX_HOW is verbs.js MIX\'s keys');
+}
+
+/* eggs: lab/eggs.js and the shell and swell rules, through the reactor, an egg moved from bath to bath.
+   The numbers held to are the egg lab's (lab/egg/main.js). */
+{
+  const HR = 3600, g = (c) => Object.entries(c).reduce((a, [k, v]) => a + S.grams(k, v), 0);
+  /* baths: [{ h, c }], each its own container, the eggs in each in turn; flows as the reactor takes them */
+  const soak = (baths, { ids = ['egg'], flows = [] } = {}) => {
+    let t = 0;
+    const boxes = baths.map((_, i) => `b${i}`), stays = baths.flatMap((b, i) => { const t0 = t; t += b.h * HR; return ids.map((id) => ({ id, box: `b${i}`, t0, t1: t })); });
+    const base = (at) => { const C = new Map(baths.map((b, i) => [`b${i}`, { ...b.c }])); for (const f of flows) if (at > f.start) for (const [k, v] of Object.entries(f.moves)) { if (f.from) C.get(f.from)[k] = (C.get(f.from)[k] || 0) - v; if (f.into) C.get(f.into)[k] = (C.get(f.into)[k] || 0) + v; } return C; };
+    const rx = R.reactor({ boxes, base, flows, stays: () => stays, moments: (b) => stays.filter((s) => s.box === b).map((s) => s.t0),
+      held: (b, at) => ids.filter((id) => stays.some((s) => s.id === id && s.box === b && s.t0 <= at && at < s.t1)).map((id) => ({ id, egg: true })) });
+    return { rx, egg: (h, id = ids[0]) => rx.egg(id, h * HR - 1), at: (h, i = 0) => rx.contentsAt(h * HR - 1).get(`b${i}`), occ: (k, i = 0) => rx.occurrences().find((o) => o.key === k && o.box === `b${i}`) };
+  };
+  const E = G.eggOf('egg'), V = { vinegar: 250 };
+  for (const id of ['a', 'egg1', 'egg_w', null]) { const e = G.eggOf(id); ok(e.mass >= 51 && e.mass <= 65 && G.eggOf(id) === e, `egg ${id}: a large hen's egg, the same each time (${e.mass.toFixed(1)} g)`); }
+  ok(G.eggOf('egg1').mass !== G.eggOf('egg2').mass, 'egg: two eggs differ');
+
+  const v = soak([{ h: 72, c: V }]);
+  ok(v.occ('shell') && v.occ('fizz'), 'shell: an egg in vinegar loses shell and gives off gas');
+  ok([5, 10, 20, 40].every((h, i, a) => !i || v.egg(h).shell < v.egg(a[i - 1]).shell) && v.egg(10).shell > 0.3 && v.egg(10).shell < 0.7 && v.egg(48).shell === 0, `shell: about half gone in 10 h, all in 48 h (${v.egg(10).shell.toFixed(2)} left at 10 h)`);
+  ok(1 - v.egg(5).shell > v.egg(20).shell - v.egg(25).shell, 'shell: fastest at first');
+  near(v.egg(48).mass / E.body, 1.3, 'swell: the shell-less egg is about 30% heavier after two days in vinegar', 0.06);
+  { const c = v.at(30), f = v.occ('fizz'), gone = E.shell * (1 - v.egg(30).shell);
+    near(g(c) + f.rule.escapes(f.input(30 * HR - 1), 1) - g(V), gone, 'shell: what the egg loses is in the liquid or gone as gas', 1e-6);
+    ok(c['calcium-bicarbonate'] > 30 && c['co2-off'] > 20 && S.readPH(c) > S.readPH(V) + 1, `shell: calcium in the vinegar, its pH up to ${S.readPH(c).toFixed(1)}`); }
+  ok(soak([{ h: 72, c: { vinegar: 150 } }]).egg(72).shell < 0.02, 'shell: 150 mL of vinegar is enough for one egg');
+  { const three = soak([{ h: 96, c: { vinegar: 150 } }], { ids: ['a', 'b', 'c'] }), left = ['a', 'b', 'c'].map((id) => three.egg(96, id).shell);
+    ok(left.every((s) => s > 0.4 && s < 0.7), `shell: three eggs share its acid, and it runs out (${left.map((s) => s.toFixed(2)).join(', ')} left)`);
+    ok(three.occ('shell').k(96 * HR - 1) > 0.97, 'shell: done once the acid is spent, shell or no'); }
+
+  const w = soak([{ h: 72, c: { water: 250 } }]);
+  ok(!w.occ('shell') && !w.occ('swell') && w.egg(72).mass === E.mass, 'shell: water leaves a whole egg as it was');
+  ok(!soak([{ h: 72, c: { 'corn-syrup': 250 } }]).occ('swell'), 'swell: nor does syrup shrink an egg with its shell on');
+  S.declare([{ id: 'test-cola', name: 'cola', phase: 'liquid', color: '#2c1509', density: 1.04, pH: 2.5 }]);
+  const cola = soak([{ h: 72, c: { 'test-cola': 150 } }]).egg(72).shell;
+  ok(cola > 0.7 && cola < 0.97, `shell: a cola takes only some, though its pH is as low (${cola.toFixed(2)} left)`);
+  S.declare([]);
+
+  const after = (c) => { const s = soak([{ h: 48, c: V }, { h: 24, c }]); return { r: s.egg(72).mass / s.egg(48).mass, s, z: s.egg(72) }; };
+  const W = after({ water: 250 }), N = after({ 'nacl-0.15M': 250 }), C = after({ 'corn-syrup': 250 });
+  near(W.r, 1.12, 'swell: a day in water', 0.04); near(N.r, 0.985, 'swell: a day in saline', 0.025); near(C.r, 0.6, 'swell: a day in corn syrup', 0.06);
+  ok(W.z.slack < -0.05 && C.z.slack > 0.3 && Math.abs(N.z.slack) < 0.05, 'swell: taut in water, slack in syrup, neither in saline');
+  ok(W.s.occ('swell').on > 0 && W.s.occ('swell').on < 6 * HR, 'swell: starts once the shell is thin, within the wait, with no act to start it');
+  near(W.s.egg(48).mass, W.s.rx.egg('egg', 48 * HR).mass, 'swell: moving an egg does not change it', 0.05);
+  { const fresh = soak([{ h: 24, c: { vinegar: 100 } }, { h: 48, c: { vinegar: 100 } }]); ok(fresh.egg(24).shell > 0.2 && fresh.egg(72).shell === 0, 'shell: fresh vinegar finishes what spent vinegar left'); }
+  { // half the used vinegar poured away mid-soak
+    const c0 = v.at(20), moves = Object.fromEntries(Object.entries(c0).filter(([, x]) => x > 0).map(([k, x]) => [k, x / 2]));
+    const P = soak([{ h: 72, c: V }, { h: 1, c: {} }], { flows: [{ from: 'b0', into: 'b1', moves, start: 20 * HR, end: 20 * HR }] });
+    near(P.at(20.01)['calcium-bicarbonate'], c0['calcium-bicarbonate'] / 2, 'shell: poured off, half its calcium goes', 0.1);
+    for (const h of [21, 30, 72]) ok(Object.values(P.at(h)).every((x) => x > -1e-6), `shell: no amount goes negative after a pour (${h} h)`);
+    ok(P.egg(30).shell > v.egg(30).shell, 'shell: the half left has less acid, and works slower'); }
+  { // the same beaker emptied of its vinegar and refilled with water: as good as a new one
+    const c0 = v.at(48), all = Object.fromEntries(Object.entries(c0).filter(([, x]) => x > 0)), at = 48 * HR;
+    const P = soak([{ h: 72, c: V }, { h: 1, c: {} }], { flows: [{ from: 'b0', into: 'b1', moves: all, start: at, end: at }, { from: null, into: 'b0', moves: { water: 250 }, start: at + 1, end: at + 1 }] });
+    near(P.egg(72).mass, W.z.mass, 'swell: a beaker used for vinegar, emptied and refilled with water', 0.3); near(P.at(72)['calcium-bicarbonate'], 0, 'shell: and nothing left of the acid', 0.05); }
+  ok(W.s.rx.untilDone('b1', 60 * HR).since === 12 * HR, 'swell: a wait counts from when the egg went in');
+  { const d = v.rx.untilDone('b0', 0).left / HR; ok(d > 36 && d < 72, `shell: a wait with no length stands for ${d.toFixed(0)} h in vinegar`);
+    const e = W.s.rx.untilDone('b1', 48 * HR).left / HR; ok(e > 12 && e < 36, `swell: and ${e.toFixed(0)} h in water after it`); }
+
+  const st = B.shelled({}).state;
+  ok(st.shell === 1 && st.water === 1 && st.slack === 0 && Math.abs(st.mass - 57.5) < 1e-9, 'shelled: built whole, at the average mass');
 }
 
 console.log(fails ? `${fails} of ${n} failed` : `all ${n} passed`);

@@ -20,7 +20,7 @@
  *                  plus what went to waste is what came from stock
  *    pH            every container's pH is a number a meter could show
  *    rule-mass     a rule conserves mass, except one turning a prop into
- *                  contents (mash), less the gas a rule says escapes (catalase's
+ *                  contents (mash) or an egg's shell (counted), less the gas a rule says escapes (catalase's
  *                  oxygen: rules.js escapes)
  *    weigh-units   spec.js weighs contents as amount x density, which for a
  *                  substance counted in µg is not grams
@@ -87,7 +87,7 @@ function rng(seed) {
 /* Containers that start empty: jars and labelled bottles come filled by their makers, which node
    cannot build, and filters pass to waste by a rule of spec.js's own. */
 const BOXES = Object.entries(LIB.props).filter(([k, p]) => p.container && !p.powder && !p.caps.includes('filters') && !/^(wash|benedicts|biuret|peroxide)/.test(k)).map(([k]) => k);
-const ITEMS = Object.entries(LIB.props).filter(([k]) => k === 'strawberry' || k === 'potatocore').map(([k]) => k);
+const ITEMS = Object.entries(LIB.props).filter(([k]) => ['strawberry', 'potatocore', 'egg'].includes(k)).map(([k]) => k);
 const SUBS = [...Object.keys(S.SUBSTANCES).filter((k) => S.substance(k).unit !== 'mmol'),   // a dissolved one only a rule makes
   ...[2, 4, 7, 10, 12].map((n) => `buffer-pH${n}`), ...Object.keys(S.SOLUTES).flatMap((s) => [`${s}-0.2M`, `${s}-0.8M`])];
 /* half the adds draw from substances a rule is likely to read: a property, DNA, peroxide, a dye, a
@@ -152,7 +152,7 @@ function ledger(session) {
   const clockAt = (r) => { if (r <= 0) return 0; let lo = 0, hi = 1; while (real(hi) < r && hi < 1e9) hi *= 2; for (let k = 0; k < 60; k++) { const m = (lo + hi) / 2; if (real(m) < r) lo = m; else hi = m; } return hi; };
   const moves = acts.filter((a) => a.verb === 'move');
   const holds = (box, id, t) => { const m = moves.filter((x) => x.obj === id && x.t1 <= t).pop(); return !!m && m.to.split('.')[0] === box; };
-  const heldObj = (id) => ({ id, tissue: info(id).tissue ? S.TISSUES.potato : null, becomes: info(id).becomes || null });
+  const heldObj = (id) => ({ id, tissue: info(id).tissue ? S.TISSUES.potato : null, becomes: info(id).becomes || null, egg: !!info(id).egg });
   const plays = acts.filter((a) => a.verb === 'play');
   /* a switch is on from its act's start (spec.js: u(act) > 0) */
   const switchAt = (name, t) => { let on = false; for (const s of switches) if (s.name === name && s.act && t > byId[s.act].t0) on = s.on; return on; };
@@ -165,6 +165,8 @@ function ledger(session) {
     ],
     moments: (box) => [...acts.flatMap((a) => [a.t0, a.t1]), ...moves.filter((m) => m.to.split('.')[0] === box).map((m) => m.t1)],   // spec.js: a switch changes at an act's edge
     held: (box, t) => spec.props.filter((d) => holds(box, d.id, t)).map((d) => heldObj(d.id)),
+    stays: () => spec.props.filter((d) => info(d.id).egg).flatMap(({ id }) => { const L = moves.filter((m) => m.obj === id); return L.map((m, i) => ({ id, box: m.to.split('.')[0], t0: m.t1, t1: L[i + 1]?.t0 ?? null })); }),
+    breaks: () => acts.flatMap((a) => [a.t0, a.t1]),
     cond: (box, name, t) => (Object.values({ lit: 'lit', heat: 'heat' }).includes(name) ? switchAt(name, t) : undefined),
   });
   const at = (t) => rx.contentsAt(t);
@@ -195,7 +197,7 @@ function ledger(session) {
   }
   const stock = (t) => flows.filter((f) => !f.from).reduce((g, f) => g + grams(f.moves) * f.k(t), 0);
   const wasted = (t) => waste.reduce((g, f) => g + grams(f.moves) * f.k(t), 0);
-  const fed = (box, t) => flows.filter((f) => f.into === box).reduce((n, f) => n + f.k(t), 0);
+  const fed = (box, t) => flows.filter((f) => f.into === box).reduce((n, f) => n + f.k(t), 0) + moves.filter((m) => m.to.split('.')[0] === box && m.t1 <= t).length;
   const ends = acts.map((a) => a.t1);
   return { spec, switches, acts, boxes, at, base, rx, real, stock, wasted, fed, ends, end: clock + 1e-6, info, holds, switchAt };
 }
@@ -233,7 +235,7 @@ function failures(session, { prefix = true } = {}) {
         }
         inBoxes += grams(b);
         const gas = L.rx.occurrences().filter((o) => o.box === box && o.rule.escapes && o.on <= t).reduce((g, o) => { const u = Math.min(t, o.stop + 1e-6); return g + o.rule.escapes(o.input(u), o.k(u)); }, 0);
-        const dm = grams(c) - grams(b) + gas;
+        const dm = grams(c) - grams(b) + gas - grams({ 'calcium-bicarbonate': L.rx.shelled(box, t) });   // an egg's shell comes in from the egg
         const mashing = L.rx.occurrences().some((o) => o.box === box && o.rule.on && o.held.some((p) => p.becomes) && o.on <= t);
         if (!mashing && Math.abs(dm) > 1e-3) {
           const who = L.rx.occurrences().filter((o) => o.box === box && o.on <= t).map((o) => o.key).join(', ');
@@ -280,9 +282,9 @@ function failures(session, { prefix = true } = {}) {
       if (rule.on) continue;
       for (const box of L.boxes) {
         if (occ.some((o) => o.key === key && o.box === box)) continue;
-        const held = L.spec.props.filter((d) => L.holds(box, d.id, L.end)).map((d) => ({ id: d.id, tissue: L.info(d.id).tissue ? S.TISSUES.potato : null, becomes: L.info(d.id).becomes || null }));
+        const held = L.spec.props.filter((d) => L.holds(box, d.id, L.end)).map((d) => ({ id: d.id, tissue: L.info(d.id).tissue ? S.TISSUES.potato : null, becomes: L.info(d.id).becomes || null, egg: !!L.info(d.id).egg }));
         const conds = Object.entries(rule.conditions || {}).every(([n, test]) => test(L.switchAt(n, L.end)));
-        if (rule.inputs(C.get(box), held) && conds) fail('stalled', `${key} in ${box}: inputs and conditions hold at the end (${fmtC(C.get(box))}${rule.conditions ? `; ${Object.keys(rule.conditions).join(', ')} on` : ''}) and it never started`);
+        if (rule.inputs(C.get(box), held, (p) => L.rx.egg(p.id, L.end)) && conds) fail('stalled', `${key} in ${box}: inputs and conditions hold at the end (${fmtC(C.get(box))}${rule.conditions ? `; ${Object.keys(rule.conditions).join(', ')} on` : ''}) and it never started`);
       }
     }
   } catch (e) { fail(`throws: ledger ${e.message.slice(0, 50)}`, `ledger (spec.js's reactor and clock): ${e.message}`); }

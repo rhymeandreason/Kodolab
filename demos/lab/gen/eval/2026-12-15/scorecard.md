@@ -1,12 +1,11 @@
 # Request eval: 2026-12-15
 
-61 requests, 3 failed. $3.3579, 2339 s of generation. Validate 64%, replay 92%, page 81%, any rule fires 56% (a library rule 48%), retried 66%.
+61 requests, 3 failed. $3.3579, 2339 s of generation. Validate 64%, replay 92%, page 81%, any rule fires 57% (a library rule 49%), retried 66%.
 
 ## Gaps, by how many labs
 
 ### Inert substances (in a container, read by no rule)
 
-- **2** diet-coke (declared): jasmine-lunch-sugar, nia-eggshell-soda
 - **2** isopropanol: omar-strawberry-no-salt, ravi-spinach-pigments
 - **1** aspirin-high (declared): carlos-aspirin-seeds
 - **1** aspirin-low (declared): carlos-aspirin-seeds
@@ -21,9 +20,9 @@
 - **1** caffeine-10 (declared): anya-daphnia-caffeine
 - **1** chloroplasts: yuki-dpip-light-colour
 - **1** chloroplasts-boiled: yuki-dpip-light-colour
-- **1** coke (declared): nia-eggshell-soda
 - **1** cooked-pineapple-juice (declared): leilani-pineapple-gelatin
 - **1** cracker-extract (declared): jasmine-lunch-sugar
+- **1** diet-coke (declared): jasmine-lunch-sugar
 - **1** dpip: yuki-dpip-light-colour
 - **1** dry-peas-sub (declared): grace-pea-respiration
 - **1** ecoli-broth (declared): kwame-antibiotic-disks
@@ -31,6 +30,7 @@
 - **1** germ-peas-sub (declared): grace-pea-respiration
 - **1** glucose-starch-mix (declared): rafael-dialysis-tubing
 - **1** kiwi-juice (declared): leilani-pineapple-gelatin
+- **1** koh-15pct (declared): grace-pea-respiration
 
 ### Plain-water pours from a labelled source
 
@@ -66,7 +66,7 @@ none
 
 ### Warning classes
 
-- **11** (11×) the lab waits, but no reaction rule runs anywhere on this bench
+- **10** (10×) the lab waits, but no reaction rule runs anywhere on this bench
 - **9** (14×) <id> is already a substance
 - **9** (22×) <id> is called "…" but holds water
 - **9** (38×) names <b>…</b>, a prop id
@@ -158,10 +158,12 @@ none
 - **3** mash
 - **2** benedicts
 - **2** biuret
+- **2** fizz
 - **2** precipitate
 - **1** amylase
-- **1** fizz
 - **1** indicator
+- **1** shell
+- **1** swell
 
 ## Labs
 
@@ -211,7 +213,7 @@ none
 | [mei-elodea-salt](../../eval/2026-12-15/mei-elodea-salt/) | variation | Elodea plasmolysis | yes, retried | yes, page | osmosis 84% |  |  | Elodea leaf; Microscope slide and coverslip; Dropper bottle of pond water, 5% salt water, and distilled water | 1 | 0.0577 |  |
 | [minh-pcr](../../eval/2026-12-15/minh-pcr/) | stretch | PCR | no (3), retried | page errors | none | pcr-mastermix, primer-fwd, primer-rev, template-dna |  | mini centrifuge spin down; thermal cycler machine run | 0 | 0.059 |  |
 | [nadia-potometer](../../eval/2026-12-15/nadia-potometer/) | core | Transpiration | yes, retried | yes, page | transpire_room*, transpire_light* idle |  |  | potometer (tubing with 1 mL pipette); fan, plastic bag, and lamp conditions; desk fan; grid paper leaf area tracing | 2 | 0.0592 |  |
-| [nia-eggshell-soda](../../eval/2026-12-15/nia-eggshell-soda/) | stretch | Household: acids and minerals | yes, retried | yes, page | none | coke, diet-coke, orange-juice, vinegar |  | kitchen scale; spoon | 4 | 0.0883 |  |
+| [nia-eggshell-soda](../../eval/2026-12-15/nia-eggshell-soda/) | stretch | Household: acids and minerals | yes, retried | yes, page | shell, fizz, swell |  |  | kitchen scale; spoon | 3 | 0.0883 |  |
 | [noah-macromolecule-unknowns](../../eval/2026-12-15/noah-macromolecule-unknowns/) | core | Food tests | no (3) | yes, page | biuret 97%, benedicts 46% | starch-solution |  |  | 1 | 0.0469 |  |
 | [olivia-cell-fractionation](../../eval/2026-12-15/olivia-cell-fractionation/) | stretch | Cell fractionation | yes, retried | yes, page | catalase | sucrose-0.25M |  | centrifuge tubes; centrifuge spins (600 x g and 10,000 x g) | 1 | 0.0659 |  |
 | [omar-strawberry-no-salt](../../eval/2026-12-15/omar-strawberry-no-salt/) | variation | Strawberry DNA | no (2), retried | yes, page | mash, lysis, lather 17% | isopropanol |  |  | 0 | 0.0628 |  |

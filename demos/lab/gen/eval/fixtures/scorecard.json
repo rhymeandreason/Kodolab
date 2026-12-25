@@ -1,16 +1,16 @@
 {
  "run": "fixtures",
- "at": "2026-12-25T06:13:50.397Z",
+ "at": "2026-12-25T23:46:44.552Z",
  "totals": {
-  "requests": 16,
+  "requests": 18,
   "failed": 0,
   "usd": 0.258,
   "secs": 193,
   "validates": 100,
   "replays": 100,
-  "page": null,
+  "page": 100,
   "anyRule": 94,
-  "libraryRule": 88,
+  "libraryRule": 89,
   "retried": 0
  },
  "gaps": {
@@ -36,6 +36,14 @@
     "n": 1,
     "labs": [
      "yeast-sugars"
+    ],
+    "declared": false
+   },
+   {
+    "key": "lactose-0.5M",
+    "n": 1,
+    "labs": [
+     "yeast-balloons"
     ],
     "declared": false
    }
@@ -204,6 +212,15 @@
     ]
    },
    {
+    "key": "fizz",
+    "n": 3,
+    "labs": [
+     "cabbage-ph",
+     "egg-osmosis",
+     "salt-fizz"
+    ]
+   },
+   {
     "key": "catalase",
     "n": 2,
     "labs": [
@@ -212,11 +229,11 @@
     ]
    },
    {
-    "key": "fizz",
+    "key": "ferment",
     "n": 2,
     "labs": [
-     "cabbage-ph",
-     "salt-fizz"
+     "yeast-balloons",
+     "yeast-sugars"
     ]
    },
    {
@@ -246,13 +263,6 @@
     "n": 1,
     "labs": [
      "food-tests"
-    ]
-   },
-   {
-    "key": "ferment",
-    "n": 1,
-    "labs": [
-     "yeast-sugars"
     ]
    },
    {
@@ -298,10 +308,24 @@
     ]
    },
    {
+    "key": "shell",
+    "n": 1,
+    "labs": [
+     "egg-osmosis"
+    ]
+   },
+   {
     "key": "sudan",
     "n": 1,
     "labs": [
      "food-tests"
+    ]
+   },
+   {
+    "key": "swell",
+    "n": 1,
+    "labs": [
+     "egg-osmosis"
     ]
    }
   ]
@@ -512,6 +536,55 @@
     "pour": 1,
     "lapse": 2,
     "lid": 1
+   },
+   "usd": null,
+   "ms": 0,
+   "outcomes": null
+  },
+  {
+   "request": "egg-osmosis",
+   "lab": "egg-osmosis",
+   "bucket": "-",
+   "row": "-",
+   "failed": null,
+   "validates": true,
+   "errors": 0,
+   "retried": false,
+   "replay": true,
+   "threw": null,
+   "page": null,
+   "rules": [
+    {
+     "rule": "shell",
+     "declared": false,
+     "k": 1
+    },
+    {
+     "rule": "fizz",
+     "declared": false,
+     "k": 1
+    },
+    {
+     "rule": "swell",
+     "declared": false,
+     "k": 1
+    }
+   ],
+   "idle": [],
+   "inert": [],
+   "water": [],
+   "substitutes": [],
+   "invented": {
+    "substances": [],
+    "rules": []
+   },
+   "warnings": {},
+   "verbs": {
+    "move": 10,
+    "read": 6,
+    "record": 6,
+    "pour": 6,
+    "lapse": 2
    },
    "usd": null,
    "ms": 0,
@@ -1054,6 +1127,55 @@
    },
    "usd": null,
    "ms": 26,
+   "outcomes": null
+  },
+  {
+   "request": "yeast-balloons",
+   "lab": "yeast-balloons",
+   "bucket": "-",
+   "row": "-",
+   "failed": null,
+   "validates": true,
+   "errors": 0,
+   "retried": false,
+   "replay": true,
+   "threw": null,
+   "page": true,
+   "rules": [
+    {
+     "rule": "ferment",
+     "declared": false,
+     "k": 0.13
+    }
+   ],
+   "idle": [],
+   "inert": [
+    {
+     "substance": "lactose-0.5M",
+     "declared": false,
+     "in": [
+      "lac"
+     ]
+    }
+   ],
+   "water": [],
+   "substitutes": [],
+   "invented": {
+    "substances": [],
+    "rules": []
+   },
+   "warnings": {},
+   "verbs": {
+    "scoop": 2,
+    "mix": 2,
+    "fit": 2,
+    "lapse": 1,
+    "align": 2,
+    "read": 2,
+    "record": 2
+   },
+   "usd": null,
+   "ms": null,
    "outcomes": null
   },
   {

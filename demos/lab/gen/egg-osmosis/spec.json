@@ -1,0 +1,355 @@
+{
+ "theme": "amber",
+ "props": [
+  {
+   "id": "balance",
+   "prop": "balance"
+  },
+  {
+   "id": "egg_w",
+   "prop": "egg"
+  },
+  {
+   "id": "egg_s",
+   "prop": "egg"
+  },
+  {
+   "id": "cup_w",
+   "prop": "beaker"
+  },
+  {
+   "id": "cup_s",
+   "prop": "beaker"
+  },
+  {
+   "id": "vinegar",
+   "prop": "reagentbottle1000",
+   "contents": {
+    "vinegar": 600
+   }
+  },
+  {
+   "id": "water",
+   "prop": "reagentbottle1000",
+   "contents": {
+    "water": 600
+   }
+  },
+  {
+   "id": "syrup",
+   "prop": "reagentbottle1000",
+   "contents": {
+    "corn-syrup": 600
+   }
+  },
+  {
+   "id": "waste",
+   "prop": "beaker1000"
+  }
+ ],
+ "table": {
+  "rows": [
+   "egg_w",
+   "egg_s"
+  ],
+  "columns": [
+   {
+    "id": "fresh",
+    "label": "@table.fresh",
+    "unit": "g"
+   },
+   {
+    "id": "naked",
+    "label": "@table.naked",
+    "unit": "g"
+   },
+   {
+    "id": "after",
+    "label": "@table.after",
+    "unit": "g"
+   }
+  ]
+ },
+ "steps": [
+  {
+   "id": "weigh",
+   "acts": [
+    {
+     "id": "on_fresh_w",
+     "verb": "move",
+     "args": {
+      "obj": "egg_w",
+      "to": "balance.pan"
+     }
+    },
+    {
+     "id": "rd_fresh_w",
+     "verb": "read",
+     "args": {
+      "obj": "balance"
+     }
+    },
+    {
+     "id": "rc_fresh_w",
+     "verb": "record",
+     "args": {
+      "obj": "egg_w",
+      "column": "fresh"
+     }
+    },
+    {
+     "id": "on_fresh_s",
+     "verb": "move",
+     "args": {
+      "obj": "egg_s",
+      "to": "balance.pan"
+     }
+    },
+    {
+     "id": "rd_fresh_s",
+     "verb": "read",
+     "args": {
+      "obj": "balance"
+     }
+    },
+    {
+     "id": "rc_fresh_s",
+     "verb": "record",
+     "args": {
+      "obj": "egg_s",
+      "column": "fresh"
+     }
+    }
+   ]
+  },
+  {
+   "id": "soak",
+   "acts": [
+    {
+     "id": "in1_w",
+     "verb": "move",
+     "args": {
+      "obj": "egg_w",
+      "to": "cup_w.floor"
+     }
+    },
+    {
+     "id": "in1_s",
+     "verb": "move",
+     "args": {
+      "obj": "egg_s",
+      "to": "cup_s.floor"
+     }
+    },
+    {
+     "id": "vin_w",
+     "verb": "pour",
+     "args": {
+      "obj": "vinegar",
+      "into": "cup_w",
+      "mL": 150
+     }
+    },
+    {
+     "id": "vin_s",
+     "verb": "pour",
+     "args": {
+      "obj": "vinegar",
+      "into": "cup_s",
+      "mL": 150
+     }
+    },
+    {
+     "id": "days",
+     "verb": "lapse",
+     "args": {
+      "days": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "peel",
+   "acts": [
+    {
+     "id": "on_naked_w",
+     "verb": "move",
+     "args": {
+      "obj": "egg_w",
+      "to": "balance.pan"
+     }
+    },
+    {
+     "id": "rd_naked_w",
+     "verb": "read",
+     "args": {
+      "obj": "balance"
+     }
+    },
+    {
+     "id": "rc_naked_w",
+     "verb": "record",
+     "args": {
+      "obj": "egg_w",
+      "column": "naked"
+     }
+    },
+    {
+     "id": "on_naked_s",
+     "verb": "move",
+     "args": {
+      "obj": "egg_s",
+      "to": "balance.pan"
+     }
+    },
+    {
+     "id": "rd_naked_s",
+     "verb": "read",
+     "args": {
+      "obj": "balance"
+     }
+    },
+    {
+     "id": "rc_naked_s",
+     "verb": "record",
+     "args": {
+      "obj": "egg_s",
+      "column": "naked"
+     }
+    },
+    {
+     "id": "off_w",
+     "verb": "pour",
+     "args": {
+      "obj": "cup_w",
+      "into": "waste",
+      "mL": "all"
+     }
+    },
+    {
+     "id": "off_s",
+     "verb": "pour",
+     "args": {
+      "obj": "cup_s",
+      "into": "waste",
+      "mL": "all"
+     }
+    }
+   ]
+  },
+  {
+   "id": "osmosis",
+   "acts": [
+    {
+     "id": "in2_w",
+     "verb": "move",
+     "args": {
+      "obj": "egg_w",
+      "to": "cup_w.floor"
+     }
+    },
+    {
+     "id": "in2_s",
+     "verb": "move",
+     "args": {
+      "obj": "egg_s",
+      "to": "cup_s.floor"
+     }
+    },
+    {
+     "id": "add_w",
+     "verb": "pour",
+     "args": {
+      "obj": "water",
+      "into": "cup_w",
+      "mL": 150
+     }
+    },
+    {
+     "id": "add_s",
+     "verb": "pour",
+     "args": {
+      "obj": "syrup",
+      "into": "cup_s",
+      "mL": 150
+     }
+    },
+    {
+     "id": "day",
+     "verb": "lapse",
+     "args": {
+      "days": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "reweigh",
+   "acts": [
+    {
+     "id": "on_after_w",
+     "verb": "move",
+     "args": {
+      "obj": "egg_w",
+      "to": "balance.pan"
+     }
+    },
+    {
+     "id": "rd_after_w",
+     "verb": "read",
+     "args": {
+      "obj": "balance"
+     }
+    },
+    {
+     "id": "rc_after_w",
+     "verb": "record",
+     "args": {
+      "obj": "egg_w",
+      "column": "after"
+     }
+    },
+    {
+     "id": "on_after_s",
+     "verb": "move",
+     "args": {
+      "obj": "egg_s",
+      "to": "balance.pan"
+     }
+    },
+    {
+     "id": "rd_after_s",
+     "verb": "read",
+     "args": {
+      "obj": "balance"
+     }
+    },
+    {
+     "id": "rc_after_s",
+     "verb": "record",
+     "args": {
+      "obj": "egg_s",
+      "column": "after"
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "shell",
+   "steps": [
+    "weigh",
+    "soak",
+    "peel"
+   ]
+  },
+  {
+   "key": "water",
+   "steps": [
+    "osmosis",
+    "reweigh"
+   ]
+  }
+ ]
+}

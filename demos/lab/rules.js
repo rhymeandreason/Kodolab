@@ -18,8 +18,9 @@
  *                                       the pure pieces the entries are made of, exported for checks
  *
  * A RULE
- *   inputs(contents, held)   true when the container's contents (as the rules before this one in the
- *                            table have left them) and the props it holds (spec.js's holds()) can react
+ *   inputs(contents, held, egg)   true when the container's contents (as the rules before this one in the
+ *                            table have left them) and the props it holds (spec.js's holds()) can react;
+ *                            egg(prop): an egg's state then (lab/eggs.js), where the reactor runs it
  *   conditions               { name: (value) => bool }: lab or prop state that must hold too. lit,
  *                            light, temp and heated are the bench's (lab/thermal.js: lamps, heat
  *                            sources) where it has a lamp or a heat source; else spec.js reads the
@@ -38,6 +39,7 @@
  *                            rate(kind): the dose per real second now,
  *                            work(kind): the enzyme work since onset, which dilution does not slow,
  *                            input(): the container's contents now, before this rule acts,
+ *                            eggs: { k, left() } for the container (lab/eggs.js),
  *                            heat(C, f): the integral since onset of f(°C) over the real seconds the
  *                            container spent at C or hotter }.
  *                            Default: secs / this.secs, or u for a triggered rule
@@ -47,6 +49,8 @@
  *   gas                      which gas that is, a key of GASES: a balloon over the container keeps it (caught)
  *   product(contents, k, held)   the change to contents at progress k, from contents before it.
  *                            Once something it consumes is poured out, it stops where it was
+ *   eggs                     true: it reads the reactor's egg history (lab/eggs.js), which says what it has made
+ *                            (product then only says what it could) and how long its eggs have been in
  *   aliquots                 true: it keeps running after an outflow, since an aliquot takes made and
  *                            unmade alike and leaves the share k unchanged (a digest sampled every
  *                            minute). Its product nets what left: a product it made shows as a negative
@@ -56,7 +60,7 @@
  *                            the prop already has. ctx: { box } the container's state, input() its
  *                            contents before this rule acts (where the host gives it); for a held
  *                            prop also prop (the prop), id (its spec id), self (its state as the acts
- *                            leave it, before this rule) and, with `each`, secs and heat(C, f), as
+ *                            leave it, before this rule), egg (an egg's state now) and, with `each`, secs and heat(C, f), as
  *                            progress's time.heat over that prop's stay alone
  *   each                     true: held props are taken one at a time, each from the moment it went
  *                            in (or the rule began) to the moment it was lifted out, so ctx.secs is
@@ -71,6 +75,7 @@
  *                            (tools/lab-reference.js) prints them for the model writing a spec */
 import { SOLUTES, substance, solutionKey, molarityOf, layers, has, liquidML, waterPotential, TISSUES, ROOM_C, gramsOf, pctOf, grams, settle, mmolOf, carries, CO2_SAT, SUBSTANCES } from './substances.js';
 import { HEATED_C } from './thermal.js';
+import { eggHistory, takes, THIN, EGG } from './eggs.js';
 import { enzymeHistory, enzymeOf, paramsOf, ENZYMES, Q10, denatureRate } from './enzymes.js';
 
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -484,9 +489,20 @@ export const RULES = {
     product: (c, k) => dissolution(c, k),
     why: 'water molecules pull ions or sugar molecules off the crystal surface and surround them; stirred, a few grams of table salt or sugar are gone in about a minute. Molarity is moles (grams over the molar mass: 58.44 g/mol for NaCl, 342.3 for sucrose) per litre of the solution made',
   },
+  shell: {
+    needs: 'an egg in a container of an acid (vinegar, lemon-juice, a declared liquid of pH 5 or less), whichever goes in first', makes: 'carbon dioxide bubbles and a shell eaten away in patches: gone in about 2 days in 150 mL or more of vinegar an egg, only partly in a soda, whose little acid runs out, untouched in water. A soda egg then reads a little lighter, by the shell it lost; a vinegar egg reads heavier, since it takes in more liquid than it lost shell. The pH rises',
+    inputs: (c, held, egg) => held.some((p) => p.egg && (egg?.(p)?.shell ?? 1) > 0) && takes(c) > 2e-3,
+    each: true, aliquots: true, eggs: true,
+    progress: (time) => time.eggs?.k ?? 0,
+    left: (time) => time.eggs?.left() ?? 0,
+    product: (c, k, held) => { const n = Math.min(held.filter((p) => p.egg).length * (EGG.shell * 57500) / SUBSTANCES['calcium-carbonate'].mw, takes(c) * liquidML(c)) * k; return n > 0 ? { 'calcium-bicarbonate': n } : {}; },
+    state: (k, { egg }) => (egg ? { held: egg } : {}),
+    fx: ['bubbles'],
+    why: 'an eggshell is calcium carbonate. Two acetic acids turn one carbonate into carbon dioxide and water and leave its calcium dissolved, and the egg stays whole in the membranes that lined the shell. How much goes depends on how much acid there is, more than on pH: a cola\'s pH is near vinegar\'s, but it holds far less acid',
+  },
   fizz: {
     needs: 'an acid (vinegar, lemon-juice, hcl-0.1M) and baking soda or calcium-carbonate, powder or solution, in one container', makes: 'carbon dioxide bubbling off until one of them runs out, a froth on a tube, and a pH between the two: with soda to spare it ends near 7 to 8, with acid to spare it stays acid. The container loses the mass of the gas, unless a balloon fitted over it catches it',
-    inputs: fizzes,
+    inputs: (c, held = []) => fizzes(c) || (held.some((p) => p.egg) && (settle(c)?.acid || 0) > CO2_SAT),   // a shell raises the gas later than any act
     aliquots: true,
     secs: 30,
     progress(time) { return firstOrder(time.secs, this.secs, 5); },
@@ -562,6 +578,16 @@ export const RULES = {
       return { held: { alive: (self.alive ?? 1) * survived(heat(SCALD_C, (T) => denatureRate(P, T))) } };
     },
     why: 'heat unfolds the proteins and melts the lipids of the cell membranes, which then leak: a cooked potato cell can no longer keep sugar out while letting water in, so it is no osmometer any more. The cell walls stay, which is why a boiled core keeps its shape',
+  },
+  swell: {
+    needs: 'an egg whose shell an acid has eaten (the shell rule) in a container of liquid: water, a solution such as sucrose-1M or nacl-0.15M, corn-syrup, or the acid itself', makes: 'an egg that swells and firms, or shrinks and wrinkles, toward the liquid\'s water potential, and a balance reads it: about +30% on the shell-less egg while in vinegar, then over a day +12% in water, near 0 in nacl-0.15M, -40% in corn-syrup. An egg with its shell on does not change',
+    inputs: (c, held, egg) => liquidML(c) > 0 && held.some((p) => p.egg && (egg?.(p)?.shell ?? 0) <= THIN + 1e-6),
+    each: true, eggs: true,
+    secs: 24 * 3600,
+    progress: (time) => clamp(-Math.expm1(-time.secs / EGG.tau) / -Math.expm1((-24 * 3600) / EGG.tau)),
+    left: (time) => time.eggs?.left() ?? 0,
+    state: (k, { box, egg }) => ({ held: egg || { water: equilibrium(EGG, waterPotential(box.contents)) } }),
+    why: 'the membranes under the shell let water through but hold back sugar and protein, so water moves toward the lower water potential: into the egg from water, out of it into corn syrup. In vinegar the acid goes in with its water, and the egg fills',
   },
   osmosis: {
     needs: 'a tissue prop (a potato core) resting in a container of liquid (water, or a solution such as sucrose-0.4M)', makes: 'the tissue gains or loses mass toward the solution\'s water potential, firm and swollen or limp and shrunk',
@@ -751,15 +777,16 @@ export const rulesFor = (spec) => (spec && Array.isArray(spec.rules) && spec.rul
  *                          lamp switched, a warming container crossing a test's range), tried only
  *                          for rules with conditions
  *    held(box, t)          the props it holds at t
+ *    stays()               [{ id, box, t0, t1 }]: each egg's time in each container (t1 null: still there)
  *    cond(box, name, t)    a condition's value
  *    temp(box, t), breaks()   its °C (lab/thermal.js; room temperature without), and clock times
  *                          anything may change: what enzyme rules read (lab/enzymes.js enzymeHistory)
  *    real(t), clockAt(r)   clock to real seconds and back
  *    version()             changes whenever flows, clips or moves are added, so onsets are kept between
- *  → { contentsAt(t), occurrences(), made(o), untilDone(box, t), enzyme }. An occurrence is one rule
+ *  → { contentsAt(t), occurrences(), made(o), untilDone(box, t), enzyme, egg(id, t), shelled(box, t) }. An occurrence is one rule
  *  under way in one box: { key, rule, box, on, held, k(t), input(t), enzyme(t) }: input its contents
  *  before the rule acts, enzyme an enzyme rule's { temp, factor, active } there (lab/enzymes.js). */
-export function reactor({ rules = RULES, boxes, base, flows, triggers = () => [], moments = () => [], edges = () => [], held = () => [], cond = () => undefined, temp = () => ROOM_C, breaks = () => [], real = (t) => t, clockAt = (r) => r, version = () => 0 }) {
+export function reactor({ rules = RULES, boxes, base, flows, triggers = () => [], moments = () => [], edges = () => [], held = () => [], stays = () => [], cond = () => undefined, idOf = (p) => p.id, temp = () => ROOM_C, breaks = () => [], real = (t) => t, clockAt = (r) => r, version = () => 0 }) {
   const list = Object.entries(rules).map(([key, rule], i) => ({ key, rule, i }));
   const index = Object.fromEntries(list.map(({ key, i }) => [key, i]));
   for (const { key, rule, i } of list) {
@@ -776,6 +803,9 @@ export function reactor({ rules = RULES, boxes, base, flows, triggers = () => []
     if (v !== sharedV || shared.size > 50000) { shared = new Map(); sharedV = v; }
     return shared;
   };
+  /* An egg reads its containers as the rules before its shell's leave them. */
+  const X = eggHistory({ boxes, stays, contents: (box, t) => upTo(index.shell ?? 0, t, memo()).get(box) || {}, equilibrium, breaks: () => [...breaks(), ...flows.flatMap((f) => [f.start, f.end ?? f.start])], real, version });
+  const eggIn = (t) => (p) => X.at(p.id ?? idOf(p), t);
   const copy = (C) => new Map([...C].map(([b, c]) => [b, { ...c }]));
 
   /** Contents with the first n rules applied, at t. */
@@ -790,6 +820,7 @@ export function reactor({ rules = RULES, boxes, base, flows, triggers = () => []
       if (rule.product) for (const box of boxes) {
         const o = occOf(n - 1, box, t);
         if (!o) continue;
+        if (rule.eggs && rule.product) { const n = X.made(box, t); if (n > 0) addTo(C.get(box), { 'calcium-bicarbonate': n }); continue; }
         const u = Math.min(t, o.stop + AFTER);   // the instant an outflow took what it consumes
         addTo(C.get(box), rule.product((u === t ? prev : upTo(n - 1, u, memo)).get(box), o.k(u), o.held));
       }
@@ -819,12 +850,12 @@ export function reactor({ rules = RULES, boxes, base, flows, triggers = () => []
     const trig = triggers(box);
     const earlier = list.slice(0, i).map((x) => occOf(x.i, box, lim)).filter(Boolean);   // their products may complete its inputs
     const at = [...new Set([
-      0, ...flows.filter((f) => f.into === box).flatMap((f) => [f.start + AFTER, ...(f.end > f.start ? [f.end] : [])]), ...trig.map((e) => e.t0), ...moments(box), ...(rule.conditions ? edges(box, rule, lim) : []),
+      0, ...flows.filter((f) => f.into === box).flatMap((f) => [f.start + AFTER, ...(f.end > f.start ? [f.end] : [])]), ...trig.map((e) => e.t0), ...moments(box), ...(key === 'swell' ? X.thinned(box, lim) : []), ...(rule.conditions ? edges(box, rule, lim) : []),
       ...earlier.flatMap((o) => [o.on + AFTER, ...o.events.map((e) => e.t1)]),
     ])].filter((c) => c <= lim).sort((a, b) => a - b);
     // a trigger a flow's first drop set off counts from the flow's start
     const from = (c) => (rule.on ? trig.find((e) => e.on === 'pour-in' && e.t0 + AFTER === c)?.t0 ?? c : c);
-    const pass = (c) => rule.inputs(upTo(i, c, memo()).get(box) || {}, held(box, c))
+    const pass = (c) => rule.inputs(upTo(i, c, memo()).get(box) || {}, held(box, c), eggIn(c))
       && Object.entries(rule.conditions || {}).every(([name, test]) => test(cond(box, name, c)));
     let ready = null;
     for (let j = 0; j < at.length; j++) {
@@ -881,6 +912,7 @@ export function reactor({ rules = RULES, boxes, base, flows, triggers = () => []
       rate: (kind) => E.rate(box, kind, t),
       work: (kind) => Math.max(0, E.work(box, kind, t) - E.work(box, kind, on)),
       input: () => o.input(t),
+      eggs: { get k() { return X.k(box, t); }, left: () => X.left(box, t) },
       heat: (C, f) => heat(t, C, f),
     });
     o.k = (t) => (t < on ? 0 : progressOf(rule, o.time(t)));
@@ -895,6 +927,8 @@ export function reactor({ rules = RULES, boxes, base, flows, triggers = () => []
 
   return {
     enzyme: E,
+    egg: (id, t) => X.at(id, t),
+    shelled: (box, t) => X.made(box, t),
     contentsAt: (t) => copy(upTo(list.length, t, memo())),
     occurrences: () => list.flatMap(({ i }) => boxes.map((b) => occOf(i, b)).filter(Boolean)),
     /** What an occurrence makes, at full progress from the contents it started on. */
@@ -909,7 +943,7 @@ export function reactor({ rules = RULES, boxes, base, flows, triggers = () => []
         const o = occOf(i, box, t);
         if (!o) continue;
         const l = rule.left ? rule.left(o.time(t)) : real(o.on) + rule.secs - real(t);
-        if (l > left) { left = l; since = real(t) - real(o.on); }
+        if (l > left) { left = l; since = rule.eggs ? X.since(box, t) : real(t) - real(o.on); }
       }
       return { left, since };
     },

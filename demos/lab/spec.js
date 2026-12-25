@@ -660,6 +660,7 @@ function bench(spec, mat, root, local = {}) {
       if (d.in) bornOn.set(p, objOf(d.in));
       g.userData.prop = d.id;
     }
+    if (p?.hatch) p.set(p.hatch(d.id));   // an egg is its own from the start
     props[d.id] = p;
   }
   for (const [p, of] of showsOf) showsOf.set(p, objOf(of));
@@ -827,13 +828,14 @@ function bench(spec, mat, root, local = {}) {
     const a = new THREE.Box3().setFromObject(g), b = new THREE.Box3().setFromObject(host.group), c = a.getCenter(new THREE.Vector3());
     return c.x > b.min.x && c.x < b.max.x && c.z > b.min.z && c.z < b.max.z && a.min.y < b.max.y + 0.3 ? host.group : null;
   };
+  const idOfProp = (p) => Object.keys(props).find((k) => props[k] === p);
   const movesOf = new Map();   // prop → [{ into, rec }]: each move or release, and the container it parents the prop to, or null
   /** Whether container holds prop at clock t: the last move or release of prop ended by then
    *  parented it to the container. The only place containment is decided. */
   const holds = (box, p, t = Infinity) => {
     let last = null;
     for (const m of movesOf.get(p) || []) if (m.rec.t1 <= t && (!last || m.rec.t1 >= last.rec.t1)) last = m;
-    return !!last && last.into === box;
+    return last ? last.into === box : !!(p.egg || p.tissue) && bornOn.get(p) === box;   // set in it from the start
   };
   const allProps = () => Object.values(props).filter(Boolean);
   /** What q rests on at t: where its last move or release (or its placing) left it, null in the hand. */
@@ -913,7 +915,12 @@ function bench(spec, mat, root, local = {}) {
       ...[...events.values()].flat().map((e) => e.t0),
       ...[...movesOf.values()].flat().filter((m) => m.into === box).map((m) => m.rec.t1),
     ],
-    held: (box, t) => allProps().filter((p) => holds(box, p, t)),
+    held: (box, t) => allProps().filter((p) => holds(box, p, t)), idOf: (p) => idOfProp(p),
+    stays: () => allProps().filter((p) => p.egg).flatMap((p) => {
+      const L = (movesOf.get(p) || []).slice().sort((a, b) => a.rec.t0 - b.rec.t0);
+      const from = isBox(bornOn.get(p) || {}) ? [{ id: idOfProp(p), box: bornOn.get(p), t0: 0, t1: L[0]?.rec.t0 ?? null }] : [];
+      return [...from, ...L.flatMap((m, i) => (m.into ? [{ id: idOfProp(p), box: m.into, t0: m.rec.t1, t1: L[i + 1]?.rec.t0 ?? null }] : []))];
+    }),
     cond: (box, name, t) => {
       if (condOf[name] && benchHas(name)) return condOf[name](box, t);
       const st = JSON.parse(JSON.stringify(born.get(box) || {}));
@@ -1786,7 +1793,6 @@ function bench(spec, mat, root, local = {}) {
 
   /** Every v2 prop's state at t: as built, then each clip and flow event up to t, then contents and
    *  what the rules make of them. Containers first: what is inside reads its host. */
-  const idOfProp = (p) => Object.keys(props).find((k) => props[k] === p);
   /** For a rule taking held props one at a time: { secs, from, to }, the real seconds p has spent in
    *  o's container by t and the clock window they span, from when it went in (or the rule began) to
    *  when it was lifted out or t; null if it never went in. */
@@ -1852,7 +1858,7 @@ function bench(spec, mat, root, local = {}) {
         } else if (!role && o.held.includes(p)) role = 'held';
         if (!role && showsOf.get(p) === o.box) role = 'of';
         if (!role) continue;
-        if (role === 'held') Object.assign(ctx, { prop: p, id: idOfProp(p), self: { ...st } });
+        if (role === 'held') Object.assign(ctx, { prop: p, id: idOfProp(p), self: { ...st }, ...(p.egg ? { egg: rx.egg(idOfProp(p), t) } : {}) });
         const set = o.rule.state(k, ctx)[role] || {};
         for (const [key, v] of Object.entries(set)) if (key in st) st[key] = v;
       }

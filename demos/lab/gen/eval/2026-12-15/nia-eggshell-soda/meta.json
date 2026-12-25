@@ -89,7 +89,6 @@
   "warnings": {
    "<id> is already a substance": 1,
    "<id> is an id": 1,
-   "the lab waits, but no reaction rule runs anywhere on this bench": 1,
    "says NH, but wait_days stands for N s": 1
   },
   "runs": {
@@ -101,45 +100,44 @@
    }
   },
   "rules": {
-   "fired": [],
-   "library": [],
+   "fired": [
+    {
+     "rule": "shell",
+     "declared": false,
+     "in": [
+      "cup2",
+      "cup3",
+      "cup4",
+      "cup5"
+     ],
+     "k": 1
+    },
+    {
+     "rule": "fizz",
+     "declared": false,
+     "in": [
+      "cup5"
+     ],
+     "k": 1
+    },
+    {
+     "rule": "swell",
+     "declared": false,
+     "in": [
+      "cup5"
+     ],
+     "k": 1
+    }
+   ],
+   "library": [
+    "shell",
+    "fizz",
+    "swell"
+   ],
    "declared": [],
    "idle": []
   },
-  "inert": [
-   {
-    "substance": "coke",
-    "declared": true,
-    "in": [
-     "bottle_coke",
-     "cup2"
-    ]
-   },
-   {
-    "substance": "diet-coke",
-    "declared": true,
-    "in": [
-     "bottle_diet",
-     "cup3"
-    ]
-   },
-   {
-    "substance": "orange-juice",
-    "declared": true,
-    "in": [
-     "bottle_oj",
-     "cup4"
-    ]
-   },
-   {
-    "substance": "vinegar",
-    "declared": true,
-    "in": [
-     "bottle_vinegar",
-     "cup5"
-    ]
-   }
-  ],
+  "inert": [],
   "water": [],
   "invented": {
    "substances": [

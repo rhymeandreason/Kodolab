@@ -79,7 +79,7 @@ export function replay(spec, text, lib, { inspect = null } = {}) {
   const holdsThings = (id) => !!P[id] && (isBox(id) || ['top', 'floor', 'mouth', 'pan'].some((k) => info(id).anchors.includes(k)) || info(id).anchors.some((k) => /^hole\d+$/.test(k)));   // a rack holds what is moved into its holes
   const weighs = (id) => !!info(id)?.caps.includes('weighs');
   const name = (id) => (T.objects?.[id]?.name ? `'${id}' (${String(T.objects[id].name).replace(/<[^>]*>/g, '')})` : `'${id}'`);
-  const heldObj = new Map(Object.keys(P).map((id) => [id, { id, tissue: info(id).tissue || null, becomes: info(id).becomes || null }]));
+  const heldObj = new Map(Object.keys(P).map((id) => [id, { id, tissue: info(id).tissue || null, becomes: info(id).becomes || null, egg: !!info(id).egg }]));
 
   /* acts, with the balance's put-backs inserted, on a clock of ACT s each */
   const home = new Map();
@@ -214,6 +214,11 @@ export function replay(spec, text, lib, { inspect = null } = {}) {
     ],
     moments: (box) => [...[...moves.values()].flat().filter((m) => m.on === box).map((m) => m.t1), ...mixes.filter((a) => a.obj === box).map((a) => a.t0)],
     held: (box, t) => Object.keys(P).filter((id) => holds(box, id, t)).map((id) => heldObj.get(id)),
+    stays: () => [...moves].filter(([id]) => info(id)?.egg).flatMap(([id, list]) => {
+      const L = list.slice().sort((a, b) => a.t0 - b.t0);
+      const from = placedOn(P[id].d);
+      return [...(from && isBox(from) ? [{ id, box: from, t0: 0, t1: L[0]?.t0 ?? null }] : []), ...L.flatMap((m, i) => (m.on && isBox(m.on) ? [{ id, box: m.on, t0: m.t1, t1: L[i + 1]?.t0 ?? null }] : []))];
+    }),
     cond: (box, name, t) => (name === 'mixed' ? mixedAt(box, t) : condOf[name] && benchHas(name) ? condOf[name](box, t) : undefined),
     edges: (box, rule, lim) => [
       ...acts.flatMap((a) => [a.t0, a.t1]),

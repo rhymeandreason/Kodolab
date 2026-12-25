@@ -7,6 +7,10 @@
  *   egg.bottom()                    // cm from the centre down to the lowest point: rest it at y = floor + bottom()
  *   egg.halfLength()                // cm from the centre to the blunt end, along local x
  *
+ * In a spec the egg is v2 (behaviours.js shelled): set({ shell, water, slack }) draws it, and
+ * lab/eggs.js works those and its mass out. set() keeps its lowest point where the whole egg's was,
+ * so it swells up from what it lies on; the direct setters above leave that to the caller.
+ *
  * Origin: the egg's CENTRE, lying on its side with its long axis along local x (an egg
  * rests that way). 5.7 × 4.3 cm, a large hen's egg.
  *
@@ -17,6 +21,8 @@
 import * as THREE from 'three';
 import { mesh } from '../core/geometry.js';
 import { toLinear } from '../materials.js';
+import { prop, shelled } from './behaviours.js';
+import { EGG as HEN } from '../eggs.js';
 
 const K = 4.9;            // the shape below is in units of 0.58 = half the long axis; K takes it to cm
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -231,5 +237,12 @@ export function makeEgg(mat, { shell: shellColor = '#d29d6c' } = {}) {
     halfLength: () => 0.58 * K * (dissolve < 0.999 ? Math.max(1, size) : size),
   };
   api.setSize(1);
-  return api;
+  const REST = api.bottom(), FULL = HEN.load - 1, clamp01 = (x) => Math.min(1, Math.max(0, x));
+  const draw = ({ shell: left, water, slack }) => {
+    const m = 1 + HEN.water * (water - 1), full = m / (1 - slack), shrivel = clamp01(slack / 0.4);   // full: the body its membranes have stretched to hold
+    api.setShell(1 - left).setSize(Math.cbrt(m));
+    api.setShape({ swell: 0.25 * clamp01((full - 1) / FULL) + 0.75 * clamp01(-slack / 0.12), wrinkle: 0.6 * shrivel, sag: shrivel });
+    inner.position.y = api.bottom() - REST;
+  };
+  return prop(api, [shelled({ apply: draw })]);
 }

@@ -1978,7 +1978,9 @@
   },
   "egg": {
    "name": "Egg",
-   "caps": [],
+   "caps": [
+    "clips"
+   ],
    "anchors": [
     "top"
    ],
@@ -1993,6 +1995,13 @@
     2.15,
     2.15
    ],
+   "state": [
+    "shell",
+    "water",
+    "slack",
+    "mass"
+   ],
+   "egg": true,
    "opts": [
     "shell"
    ]
@@ -8984,6 +8993,10 @@
    "phase": "liquid",
    "pH": 2.3
   },
+  "corn-syrup": {
+   "name": "light corn syrup",
+   "phase": "liquid"
+  },
   "ammonia": {
    "name": "household ammonia",
    "phase": "liquid",
@@ -9294,6 +9307,7 @@
  ],
  "rules": [
   "dissolve",
+  "shell",
   "fizz",
   "mash",
   "lysis",
@@ -9301,6 +9315,7 @@
   "lather",
   "catalase",
   "scald",
+  "swell",
   "osmosis",
   "dpip",
   "amylase",

@@ -1,0 +1,125 @@
+{
+ "title": "An egg with no shell",
+ "icon": "ph-egg",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "An egg with <em>no shell</em>",
+  "body": "Dissolve the shells of two eggs, then see what water and corn syrup do to them."
+ },
+ "phases": {
+  "shell": {
+   "title": "Lose the shell",
+   "desc": "Two days in vinegar"
+  },
+  "water": {
+   "title": "Osmosis",
+   "desc": "Water or corn syrup"
+  }
+ },
+ "table": {
+  "fresh": "Fresh",
+  "naked": "After vinegar",
+  "after": "After a day"
+ },
+ "steps": {
+  "weigh": {
+   "title": "Weigh the eggs",
+   "short": "Weigh",
+   "action": "weigh the eggs",
+   "hint": "Click an <b>egg</b> to weigh it.",
+   "detail": "Weigh each egg and record its mass.",
+   "captions": {
+    "on_fresh_w": "Weigh each egg"
+   }
+  },
+  "soak": {
+   "title": "Soak in vinegar",
+   "short": "Vinegar",
+   "action": "cover the eggs with vinegar",
+   "hint": "Click an <b>egg</b> to put it in its beaker.",
+   "detail": "Lay each egg in a beaker, cover it with vinegar and leave it for two days.",
+   "captions": {
+    "in1_w": "Lay each egg in a beaker",
+    "vin_w": "Cover each egg with vinegar",
+    "days": "Leave them for two days"
+   }
+  },
+  "peel": {
+   "title": "Weigh them again",
+   "short": "Weigh",
+   "action": "weigh the eggs again",
+   "hint": "Click an <b>egg</b> to weigh it.",
+   "detail": "Weigh each egg, then pour the used vinegar away.",
+   "captions": {
+    "on_naked_w": "Weigh each egg with no shell",
+    "off_w": "Pour the vinegar away"
+   }
+  },
+  "osmosis": {
+   "title": "Water or corn syrup",
+   "short": "Osmosis",
+   "action": "cover the eggs",
+   "hint": "Click an <b>egg</b> to put it back.",
+   "detail": "Cover one egg with water and the other with corn syrup. Leave them for a day.",
+   "captions": {
+    "in2_w": "Put each egg back",
+    "add_w": "Water on one egg",
+    "add_s": "Corn syrup on the other",
+    "day": "Leave them for a day"
+   }
+  },
+  "reweigh": {
+   "title": "Weigh them once more",
+   "short": "Weigh",
+   "action": "weigh the eggs once more",
+   "hint": "Click an <b>egg</b> to weigh it.",
+   "detail": "Weigh each egg and compare.",
+   "captions": {
+    "on_after_w": "Weigh each egg again"
+   }
+  }
+ },
+ "objects": {
+  "balance": {
+   "name": "Balance",
+   "desc": "Top-loading balance"
+  },
+  "egg_w": {
+   "name": "Egg A",
+   "desc": "Hen's egg"
+  },
+  "egg_s": {
+   "name": "Egg B",
+   "desc": "Hen's egg"
+  },
+  "cup_w": {
+   "name": "Beaker A",
+   "desc": "250 mL beaker"
+  },
+  "cup_s": {
+   "name": "Beaker B",
+   "desc": "250 mL beaker"
+  },
+  "vinegar": {
+   "name": "Vinegar",
+   "desc": "White vinegar, 5% acetic acid"
+  },
+  "water": {
+   "name": "Water",
+   "desc": "Distilled water"
+  },
+  "syrup": {
+   "name": "Corn syrup",
+   "desc": "Light corn syrup"
+  },
+  "waste": {
+   "name": "Waste beaker",
+   "desc": "For used vinegar"
+  }
+ },
+ "complete": {
+  "hint": "Compare the three masses of each egg.",
+  "caption": "Water moved into one egg and out of the other.",
+  "toast": "Lab complete"
+ }
+}

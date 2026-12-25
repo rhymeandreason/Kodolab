@@ -1,6 +1,6 @@
 # Request eval: fixtures
 
-16 requests, 0 failed. $0.258, 193 s of generation. Validate 100%, replay 100%, any rule fires 94% (a library rule 88%), retried 0%.
+18 requests, 0 failed. $0.258, 193 s of generation. Validate 100%, replay 100%, page 100%, any rule fires 94% (a library rule 89%), retried 0%.
 
 ## Gaps, by how many labs
 
@@ -9,6 +9,7 @@
 - **1** baking-soda: strawberry
 - **1** juice: verbs-sampler
 - **1** lactose-0.4M: yeast-sugars
+- **1** lactose-0.5M: yeast-balloons
 
 ### Plain-water pours from a labelled source
 
@@ -47,20 +48,22 @@ none
 
 - **7** osmosis
 - **5** dissolve
+- **3** fizz
 - **2** catalase
-- **2** fizz
+- **2** ferment
 - **2** lysis
 - **1** amylase
 - **1** benedicts
 - **1** biuret
-- **1** ferment
 - **1** indicator
 - **1** iodine
 - **1** lather
 - **1** mash
 - **1** precipitate
 - **1** scald
+- **1** shell
 - **1** sudan
+- **1** swell
 
 ## Labs
 
@@ -71,6 +74,7 @@ none
 | [catalase-temperature-test](../../catalase-temperature-test/) | variation | Catalase: temperature, pH, amount | yes | yes | rises* |  |  |  | 0 |  |  |
 | [catalase-yeast](../../catalase-yeast/) | - | - | yes | yes | catalase 99% |  |  |  | 4 | 0.027 |  |
 | [days-demo](../../days-demo/) | - | - | yes | yes | none |  |  |  | 1 |  |  |
+| [egg-osmosis](../../egg-osmosis/) | - | - | yes | yes | shell, fizz, swell |  |  |  | 0 |  |  |
 | [food-tests](../../food-tests/) | - | - | yes | yes | amylase, iodine, biuret, benedicts 99%, sudan |  |  |  | 0 |  |  |
 | [luis-potato-boiled-gemini](../../luis-potato-boiled-gemini/) | variation | Potato cores | yes | yes | scald, osmosis 89% |  |  | knife; pot of boiling water | 2 | 0.0577 |  |
 | [osmosis-gemini](../../osmosis-gemini/) | - | - | yes | yes | osmosis 84% |  |  |  | 13 | 0.0392 |  |
@@ -81,6 +85,7 @@ none
 | [salt-fizz](../../salt-fizz/) | - | - | yes | yes | dissolve, fizz, osmosis |  |  |  | 2 |  |  |
 | [strawberry](../../strawberry/) | - | - | yes | yes | mash, lysis, precipitate, lather | baking-soda |  |  | 3 |  |  |
 | [verbs-sampler](../../verbs-sampler/) | - | - | yes | yes | lysis, lather 0% | juice |  |  | 0 |  |  |
+| [yeast-balloons](../../yeast-balloons/) | - | - | yes | yes, page | ferment 13% | lactose-0.5M |  |  | 0 |  |  |
 | [yeast-sugars](../../yeast-sugars/) | - | - | yes | yes | ferment 11% | lactose-0.4M |  |  | 0 |  |  |
 
 `*` a declared rule. A rule short of 100% had not finished when the lab ended. Open a lab at `/demos/lab/gen/run.html?lab=<lab>`.

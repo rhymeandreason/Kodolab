@@ -1,6 +1,6 @@
 {
  "run": "2026-12-15",
- "at": "2026-12-25T06:13:45.158Z",
+ "at": "2026-12-25T23:46:26.527Z",
  "totals": {
   "requests": 61,
   "failed": 3,
@@ -9,21 +9,12 @@
   "validates": 64,
   "replays": 92,
   "page": 81,
-  "anyRule": 56,
-  "libraryRule": 48,
+  "anyRule": 57,
+  "libraryRule": 49,
   "retried": 66
  },
  "gaps": {
   "inert": [
-   {
-    "key": "diet-coke",
-    "n": 2,
-    "labs": [
-     "jasmine-lunch-sugar",
-     "nia-eggshell-soda"
-    ],
-    "declared": true
-   },
    {
     "key": "isopropanol",
     "n": 2,
@@ -138,14 +129,6 @@
     "declared": false
    },
    {
-    "key": "coke",
-    "n": 1,
-    "labs": [
-     "nia-eggshell-soda"
-    ],
-    "declared": true
-   },
-   {
     "key": "cooked-pineapple-juice",
     "n": 1,
     "labs": [
@@ -155,6 +138,14 @@
    },
    {
     "key": "cracker-extract",
+    "n": 1,
+    "labs": [
+     "jasmine-lunch-sugar"
+    ],
+    "declared": true
+   },
+   {
+    "key": "diet-coke",
     "n": 1,
     "labs": [
      "jasmine-lunch-sugar"
@@ -242,14 +233,6 @@
     "declared": false
    },
    {
-    "key": "orange-juice",
-    "n": 1,
-    "labs": [
-     "nia-eggshell-soda"
-    ],
-    "declared": true
-   },
-   {
     "key": "pcr-mastermix",
     "n": 1,
     "labs": [
@@ -326,14 +309,6 @@
     "n": 1,
     "labs": [
      "minh-pcr"
-    ],
-    "declared": true
-   },
-   {
-    "key": "vinegar",
-    "n": 1,
-    "labs": [
-     "nia-eggshell-soda"
     ],
     "declared": true
    },
@@ -1102,7 +1077,7 @@
   "warnings": [
    {
     "key": "the lab waits, but no reaction rule runs anywhere on this bench",
-    "n": 11,
+    "n": 10,
     "labs": [
      "anya-daphnia-caffeine",
      "carlos-aspirin-seeds",
@@ -1112,11 +1087,10 @@
      "jake-banana-ripening",
      "jamal-exercise-heart-rate",
      "jordan-streak-plate",
-     "nia-eggshell-soda",
      "tariq-swab-plates",
      "tyler-bean-seed-coat"
     ],
-    "total": 11
+    "total": 10
    },
    {
     "key": "<id> is already a substance",
@@ -2360,6 +2334,14 @@
     ]
    },
    {
+    "key": "fizz",
+    "n": 2,
+    "labs": [
+     "edit-salt-fizz-luca-lemon",
+     "nia-eggshell-soda"
+    ]
+   },
+   {
     "key": "precipitate",
     "n": 2,
     "labs": [
@@ -2375,17 +2357,24 @@
     ]
    },
    {
-    "key": "fizz",
-    "n": 1,
-    "labs": [
-     "edit-salt-fizz-luca-lemon"
-    ]
-   },
-   {
     "key": "indicator",
     "n": 1,
     "labs": [
      "camila-cabbage-indicator"
+    ]
+   },
+   {
+    "key": "shell",
+    "n": 1,
+    "labs": [
+     "nia-eggshell-soda"
+    ]
+   },
+   {
+    "key": "swell",
+    "n": 1,
+    "labs": [
+     "nia-eggshell-soda"
     ]
    }
   ]
@@ -4981,42 +4970,25 @@
    "replay": true,
    "threw": null,
    "page": true,
-   "rules": [],
-   "idle": [],
-   "inert": [
+   "rules": [
     {
-     "substance": "coke",
-     "declared": true,
-     "in": [
-      "bottle_coke",
-      "cup2"
-     ]
+     "rule": "shell",
+     "declared": false,
+     "k": 1
     },
     {
-     "substance": "diet-coke",
-     "declared": true,
-     "in": [
-      "bottle_diet",
-      "cup3"
-     ]
+     "rule": "fizz",
+     "declared": false,
+     "k": 1
     },
     {
-     "substance": "orange-juice",
-     "declared": true,
-     "in": [
-      "bottle_oj",
-      "cup4"
-     ]
-    },
-    {
-     "substance": "vinegar",
-     "declared": true,
-     "in": [
-      "bottle_vinegar",
-      "cup5"
-     ]
+     "rule": "swell",
+     "declared": false,
+     "k": 1
     }
    ],
+   "idle": [],
+   "inert": [],
    "water": [],
    "substitutes": [
     {
@@ -5042,7 +5014,6 @@
    "warnings": {
     "<id> is already a substance": 1,
     "<id> is an id": 1,
-    "the lab waits, but no reaction rule runs anywhere on this bench": 1,
     "says NH, but wait_days stands for N s": 1
    },
    "verbs": {

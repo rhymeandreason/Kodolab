@@ -1,0 +1,76 @@
+{
+ "request": null,
+ "from": "egg-osmosis",
+ "model": "file",
+ "ms": 0,
+ "usage": null,
+ "retried": false,
+ "first": null,
+ "problems": [],
+ "score": {
+  "validates": true,
+  "errors": 0,
+  "retried": false,
+  "warnings": {},
+  "runs": {
+   "replay": true
+  },
+  "rules": {
+   "fired": [
+    {
+     "rule": "shell",
+     "declared": false,
+     "in": [
+      "cup_w",
+      "cup_s"
+     ],
+     "k": 1
+    },
+    {
+     "rule": "fizz",
+     "declared": false,
+     "in": [
+      "cup_w",
+      "cup_s"
+     ],
+     "k": 1
+    },
+    {
+     "rule": "swell",
+     "declared": false,
+     "in": [
+      "cup_w",
+      "cup_s"
+     ],
+     "k": 1
+    }
+   ],
+   "library": [
+    "shell",
+    "fizz",
+    "swell"
+   ],
+   "declared": [],
+   "idle": []
+  },
+  "inert": [],
+  "water": [],
+  "invented": {
+   "substances": [],
+   "recipes": [],
+   "rules": [],
+   "substitutes": []
+  },
+  "verbs": {
+   "move": 10,
+   "read": 6,
+   "record": 6,
+   "pour": 6,
+   "lapse": 2
+  },
+  "acts": 30,
+  "usd": null,
+  "ms": 0,
+  "model": "file"
+ }
+}

@@ -129,6 +129,9 @@ export const SUBSTANCES = {
      ammonia is about 5% NH3. The phosphate buffer is 0.1 M. */
   vinegar: { name: 'white vinegar', phase: 'liquid', color: 0xdfe6e8, density: 1.006, blend: 'aqueous', filterable: true, pH: 2.4, acids: { acetate: 0.83 } },
   'lemon-juice': { name: 'lemon juice', phase: 'liquid', color: '#f3ea9e', tint: 0.25, opacity: 0.7, density: 1.03, blend: 'aqueous', filterable: true, pH: 2.3, acids: { citrate: 0.25 } },
+  /* Light corn syrup, 1.37 g/mL: 24% water, the rest sugars, a fifth of them glucose and a seventh
+     maltose (grocery syrup of about 42 DE). Its longer chains, a third of its osmotic pull, are left out. */
+  'corn-syrup': { name: 'light corn syrup', phase: 'liquid', color: '#f0c45c', tint: 0.5, opacity: 0.55, density: 1.37, blend: 'aqueous', filterable: true, molar: { glucose: 1.1, maltose: 0.43 } },
   ammonia: { name: 'household ammonia', phase: 'liquid', color: 0xd3e5f3, density: 0.98, blend: 'aqueous', filterable: true, pH: 11.8, acids: { ammonium: 2.9 } },
   'phosphate-buffer': { name: 'phosphate buffer, pH 7', phase: 'liquid', color: 0xd3e5f3, density: 1.01, blend: 'aqueous', filterable: true, pH: 7, acids: { phosphate: 0.1 } },
 

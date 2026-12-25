@@ -32,6 +32,7 @@
  *
  * BEHAVIOURS is each behaviour's description without a prop, for a manifest built with no meshes. */
 import { liquidML, layers, layerColor, layerOpacity, cloudOf, passes, TISSUES, ROOM_C } from '../substances.js';
+import { eggOf, egged } from '../eggs.js';
 import { HEAT_CLIPS, LIGHT_CLIPS, LIGHT_REF, LIT_MIN, BOIL_C } from '../thermal.js';
 
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -76,6 +77,11 @@ export const BEHAVIOURS = {
     state: { mass: 'g, what a balance reads', water: 'tissue water relative to fresh (1): more is swollen and firm, less limp', alive: 'share of its cells with intact membranes, 1 fresh; heat kills them for good (rules.js scald)' },
     fields: ['tissue'],
     does: 'plant tissue that takes up or loses water in a solution it sits in (rules.js osmosis), toward the solution\'s water potential, and keeps what it reached when lifted out; cooked (rules.js scald), its dead cells no longer do',
+  },
+  shelled: {
+    state: { shell: 'share of its shell left, 1 whole', water: 'water in it relative to fresh (1)', slack: 'how far its membranes are from full: over 0 wrinkled, under 0 taut', mass: 'g, what a balance reads' },
+    fields: ['egg'],
+    does: 'an egg: an acid it sits in eats its shell (rules.js shell), then it swells or shrinks in what it sits in (rules.js swell); it keeps both when lifted out. Each egg is a little different, the same every run',
   },
   labelled: {
     state: { label: 'text written on it, in marker (short: a sample code)', ink: 'the marker\'s ink, a hex' }, caps: ['labels'], anchors: ['label'],
@@ -319,6 +325,16 @@ export function osmotic({ tissue = 'potato', mass = 0, apply = null } = {}) {
   return {
     name: 'osmotic', state: { mass, water: 1, alive: 1 }, keys: ['mass', 'water', 'alive'],
     attach(api) { api.tissue = TISSUES[tissue]; },
+    react: (s) => apply?.(s),
+  };
+}
+
+/** An egg: its shell goes in acid and then water crosses its membranes (lab/eggs.js, by its spec id).
+ *  apply(state) draws it. */
+export function shelled({ apply = null } = {}) {
+  return {
+    name: 'shelled', state: egged(eggOf(null), { s: 1, o: 1, m: 1 }), keys: ['shell', 'water', 'slack'],
+    attach(api) { api.egg = true; api.hatch = (id) => egged(eggOf(id), { s: 1, o: 1, m: 1 }); },
     react: (s) => apply?.(s),
   };
 }

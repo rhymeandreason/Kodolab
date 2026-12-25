@@ -304,7 +304,7 @@ export const PROPS = [
     desc: 'The green sepals and stem, on their own. minY says how far the tips hang below the origin.',
     make: (mat) => { const c = makeCalyx(mat); c.group.position.y = -c.minY + 0.05; return c; }, controls: [] },
   { key: 'egg', group: 'Food', name: 'Egg', file: 'animals.js', call: 'makeEgg(mat)',
-    desc: 'Hen\'s egg lying on its side, origin at its centre. setShell(d) dissolves the shell in patches; then the membranes show the yolk through. setShape and setSize swell or shrivel it (Egg osmosis lab).',
+    desc: 'Hen\'s egg lying on its side, origin at its centre. setShell(d) dissolves the shell in patches; then the membranes show the yolk through. setShape and setSize swell or shrivel it (Egg osmosis lab). v2 (shelled): in a spec an acid it sits in eats its shell, after which it swells in water and shrinks in corn syrup; a balance reads each change. 51 to 65 g, each egg its own. Lay it on a container\'s floor (to: \'beaker.floor\'), one to a cup, 150 mL or more of liquid.',
     make: (mat) => { const e = makeEgg(mat); e.group.position.y = e.bottom() + 0.02; return e; },
     controls: [
       slider('Shell', 0, 1, 0.01, 0, '', (p, v) => p.setShell(v)),
