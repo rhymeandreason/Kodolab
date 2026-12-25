@@ -35,7 +35,7 @@
   'use strict';
   // The only place three.js is pinned; README "Upgrading three.js". A page trying another
   // says so on its tag (data-three="0.128.0"); ?three=128 overrides either, to compare.
-  var THREE_VERSION = '0.186.1';
+  var THREE_VERSION = '0.186.1', PINNED = THREE_VERSION;
   var want = new URLSearchParams(location.search).get('three') || document.currentScript.dataset.three;
   if (want && /^[0-9.]+$/.test(want)) THREE_VERSION = /^0\./.test(want) ? want : '0.' + want + (want.indexOf('.') < 0 ? '.0' : '');
   var PHOSPHOR = 'https://unpkg.com/@phosphor-icons/web@2.1.1/src/';
@@ -74,14 +74,22 @@
     'three/addons/': 'https://cdn.jsdelivr.net/npm/three@' + THREE_VERSION + '/examples/jsm/',
   } };
   var css = function (href) { return '<link rel="stylesheet" href="' + href + '">'; };
+  // Icons and the mono font never hold up the page: a print sheet doesn't block, and onload
+  // applies it. As plain stylesheets, a slow unpkg or Google Fonts leaves the page blank.
+  var lateCss = function (href) { return '<link rel="stylesheet" media="print" onload="this.onload=null;this.media=\'all\'" href="' + href + '">'; };
+  // three.module.js imports three.core.js: preloading both saves a round trip to the CDN.
+  // Old versions (?three=128) have no core file.
+  var preload = THREE_VERSION !== PINNED ? [] : ['three.module.js', 'three.core.js'].map(function (f) {
+    return '<link rel="modulepreload" href="' + map.imports.three.replace('three.module.js', f) + '">';
+  });
   document.write([
     '<script type="importmap">' + JSON.stringify(map) + '</script>',
     '<link rel="preconnect" href="https://fonts.googleapis.com">',
     '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>',
-    css('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&display=swap'),
-    css(PHOSPHOR + 'regular/style.css'), css(PHOSPHOR + 'fill/style.css'), css(PHOSPHOR + 'bold/style.css'),
+    lateCss('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&display=swap'),
+    lateCss(PHOSPHOR + 'regular/style.css'), lateCss(PHOSPHOR + 'fill/style.css'), lateCss(PHOSPHOR + 'bold/style.css'),
     css(new URL('lab.css', here).href),
-  ].concat(scripts).join('\n'));
+  ].concat(preload, scripts).join('\n'));
 
   function el(tag, attrs, html) {
     var e = document.createElement(tag);
