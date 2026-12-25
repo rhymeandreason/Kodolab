@@ -42,6 +42,7 @@
  *   labels   state.label, anchors.label            label: takes writing (props/behaviours.js labelled)
  *   stopper  seatY(r), number                      fit: a rubber stopper, seated in a neck of inner radius r
  *   film     sealer: { kind, color, opacity }      fit: stretched over a mouth (parafilm, tape)
+ *   balloon  stretches: { kind, min, max, sleeve } fit: pulled down over a mouth of that outer radius
  * Amounts are real units (mL; a pipette's own set volume). A pour's tilt comes from the source's
  * liquid level: the angle at which the surface reaches the spout, so it tips further as it empties. */
 import * as THREE from 'three';
@@ -67,6 +68,7 @@ const CAPS = {
   labels: (p) => !!(p.state && 'label' in p.state && p.anchors?.label),
   stopper: (p) => typeof p.seatY === 'function' && typeof p.number === 'number',
   film: (p) => !!(p.sealer && p.sealer.kind),
+  balloon: (p) => !!(p.stretches && p.stretches.sleeve > 0),
 };
 export const can = (prop, cap) => !!prop && CAPS[cap](prop);
 function need(verb, prop, caps, role) {
@@ -980,7 +982,8 @@ export function mix(obj, { how = 'shake', n = null, lift = 4, center = null, car
  *  pressed home with a twist, and rides the container from u = 1 (into: the container's group); off:
  *  true twists it out and carries it to `to` ({ pos, quat }), where it rides `into`. seat: its seated
  *  pose; positions in carry's space, as move's. A film (parafilm, tape) stays where it is, its tail
- *  drawn out and back if it has one: covering the mouth is the container's to show. Stages approach,
+ *  drawn out and back if it has one: covering the mouth is the container's to show. A balloon goes as a
+ *  stopper does, pulled straight down over the outside (its own state opens its neck). Stages approach,
  *  press (off: remove, return). v.closes: [u0, u1], the stretch the mouth closes over (opens, off). */
 export function fit(obj, { seat = null, off = false, to = null, into = null, arc = 3, carry = null, onPose = null } = {}) {
   if (can(obj, 'film')) {
@@ -991,18 +994,19 @@ export function fit(obj, { seat = null, off = false, to = null, into = null, arc
     const v = makeVerb('fit', segs, () => tail(0.2), onPose);
     return Object.assign(v, { obj: obj3(obj), closes: v.stages[off ? 'remove' : 'press'] });
   }
-  need('fit', obj, ['stopper'], 'fitting');
+  const balloon = can(obj, 'balloon'), clear = balloon ? obj.stretches.sleeve + 0.2 : 0.6, twist = balloon ? 0 : 0.5;
+  if (!balloon) need('fit', obj, ['stopper'], 'fitting');
   const g = obj3(obj), S = startIn(g, carry || g.parent), { h0 } = S, place = placeAt(g);
   const sat = off ? h0 : seat, qa = new THREE.Quaternion();
   const lifted = (dy, a = 0) => ({ pos: sat.pos.clone().add(V(0, dy, 0)), quat: sat.quat.clone().multiply(qa.setFromAxisAngle(UP, a)) });
   const segs = off ? [
-    { stage: 'remove', dur: 0.5, apply: (e) => place(lifted(0.6 * e, 0.5 * Math.sin(Math.PI * e))) },
-    { stage: 'remove', dur: 0.35, apply: (e) => place(lerpPose(lifted(0.6), lifted(3), e)) },
+    { stage: 'remove', dur: 0.5, apply: (e) => place(lifted(clear * e, twist * Math.sin(Math.PI * e))) },
+    { stage: 'remove', dur: 0.35, apply: (e) => place(lerpPose(lifted(clear), lifted(3), e)) },
     { stage: 'return', dur: 0.9, apply: (e) => place(lerpPose(lifted(3), to, e, arc)) },
   ] : [
     { stage: 'approach', dur: 0.9, apply: (e) => place(lerpPose(h0, lifted(3), e, arc)) },
-    { stage: 'approach', dur: 0.35, apply: (e) => place(lerpPose(lifted(3), lifted(0.6), e)) },
-    { stage: 'press', dur: 0.45, apply: (e) => place(lifted(0.6 * (1 - e), 0.5 * Math.sin(Math.PI * e))) },
+    { stage: 'approach', dur: 0.35, apply: (e) => place(lerpPose(lifted(3), lifted(clear), e)) },
+    { stage: 'press', dur: balloon ? 0.9 : 0.45, apply: (e) => place(lifted(clear * (1 - e), twist * Math.sin(Math.PI * e))) },
   ];
   const v = makeVerb('fit', segs, resetIn(g, S), settleIn(g, S, { into, end: off ? to : seat, onPose }));
   return Object.assign(v, { obj: g, closes: v.stages[off ? 'remove' : 'press'] });
@@ -1312,8 +1316,8 @@ export const VERB_INFO = {
     sets: ['mixed'],
   },
   fit: {
-    does: 'closes a container\'s mouth: a rubber stopper is carried over and pressed into its neck, and rides it after (so a mix carries it); parafilm or tape is stretched over the mouth. off: true takes it off again. The stopper must be the size of the neck: a test tube takes a #3 or #4 (opts { number: 4 })',
-    roles: { obj: { is: 'the fitting: a stopper, parafilm or tape', needs: ['stopper | film'] }, into: { is: 'the container closed', needs: ['liquid'] } },
+    does: 'closes a container\'s mouth: a rubber stopper is carried over and pressed into its neck, and rides it after (so a mix carries it); parafilm or tape is stretched over the mouth; a balloon is stretched over the mouth of a bottle, flask or tube and swells with the gas made inside from then on. off: true takes it off again (a balloon loses its gas). The stopper must be the size of the neck: a test tube takes a #3 or #4 (opts { number: 4 })',
+    roles: { obj: { is: 'the fitting: a stopper, parafilm, tape or balloon', needs: ['stopper | film | balloon'] }, into: { is: 'the container closed', needs: ['liquid'] } },
     opts: { off: 'true: take it off' },
     sets: ['closed'],
   },

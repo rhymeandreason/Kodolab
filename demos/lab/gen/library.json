@@ -26,6 +26,7 @@
     3.74
    ],
    "radius": 3.46,
+   "outer": 3.6,
    "state": [
     "contents"
    ],
@@ -68,6 +69,7 @@
     2.24
    ],
    "radius": 1.99,
+   "outer": 2.1,
    "state": [
     "contents"
    ],
@@ -110,6 +112,7 @@
     5.39
    ],
    "radius": 5.07,
+   "outer": 5.25,
    "state": [
     "contents"
    ],
@@ -1024,6 +1027,7 @@
     1.45
    ],
    "radius": 1.15,
+   "outer": 1.3,
    "state": [
     "froth",
     "contents",
@@ -1068,6 +1072,7 @@
     0.56
    ],
    "radius": 0.43,
+   "outer": 0.5,
    "state": [
     "froth",
     "contents",
@@ -1112,6 +1117,7 @@
     1.39
    ],
    "radius": 1.12,
+   "outer": 1.25,
    "state": [
     "froth",
     "contents",
@@ -3544,6 +3550,7 @@
     1.4
    ],
    "radius": 1.13,
+   "outer": 1.25,
    "state": [
     "contents",
     "open"
@@ -3920,6 +3927,7 @@
     4.15
    ],
    "radius": 1.62,
+   "outer": 1.75,
    "state": [
     "contents"
    ],
@@ -3969,6 +3977,7 @@
     3.1
    ],
    "radius": 1.27,
+   "outer": 1.4,
    "state": [
     "contents",
     "open"
@@ -4019,6 +4028,7 @@
     5.15
    ],
    "radius": 1.62,
+   "outer": 1.75,
    "state": [
     "contents",
     "open"
@@ -4069,6 +4079,7 @@
     2.45
    ],
    "radius": 0.99,
+   "outer": 1.1,
    "state": [
     "contents",
     "open"
@@ -4119,6 +4130,7 @@
     8.2
    ],
    "radius": 2.3,
+   "outer": 2.5,
    "state": [
     "contents",
     "open"
@@ -8237,6 +8249,89 @@
     "start",
     "color"
    ]
+  },
+  "drinkbottle": {
+   "name": "Drink bottle 500 mL",
+   "caps": [
+    "pours",
+    "liquid",
+    "volume",
+    "clips",
+    "labels"
+   ],
+   "anchors": [
+    "top",
+    "neck",
+    "floor",
+    "mouth",
+    "label"
+   ],
+   "clips": {},
+   "container": true,
+   "capacity": 500,
+   "measures": {
+    "liquid": "the height of the liquid, from the inside of its floor",
+    "foam": "the height of the foam, from the surface of the liquid"
+   },
+   "box": [
+    -3.25,
+    -1,
+    -3.25,
+    3.25,
+    19.75,
+    3.25
+   ],
+   "radius": 1.08,
+   "outer": 1.35,
+   "state": [
+    "froth",
+    "contents",
+    "label",
+    "ink"
+   ],
+   "opts": [
+    "capacity",
+    "label"
+   ]
+  },
+  "balloon": {
+   "name": "Balloon",
+   "caps": [
+    "clips",
+    "balloon"
+   ],
+   "anchors": [
+    "center",
+    "end"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null,
+   "measures": {
+    "width": "the width of the balloon, straight across its widest part"
+   },
+   "box": [
+    -0.09,
+    -1.4,
+    -2.98,
+    0.09,
+    9.4,
+    2.98
+   ],
+   "state": [
+    "fitted",
+    "rim",
+    "gas",
+    "mass"
+   ],
+   "stretches": [
+    0.675,
+    2
+   ],
+   "opts": [
+    "size",
+    "color"
+   ]
   }
  },
  "verbs": {
@@ -8641,9 +8736,9 @@
   "fit": {
    "roles": {
     "obj": {
-     "is": "the fitting: a stopper, parafilm or tape",
+     "is": "the fitting: a stopper, parafilm, tape or balloon",
      "needs": [
-      "stopper | film"
+      "stopper | film | balloon"
      ]
     },
     "into": {

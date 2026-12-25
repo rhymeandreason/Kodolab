@@ -20,7 +20,8 @@
  *   p.measures              what a ruler held against it measures (verbs.js align): { name: { is,
  *                           at(state, api) local point the ruler's zero mark goes to, axis, face (local
  *                           unit vectors: along the scale, and the way its printed face looks), value(state,
- *                           api) cm } }. The first is the default
+ *                           api) cm } }. The first is the default. level: true keeps the ruler in the
+ *                           plane of `at`, not held out in front, for a body too deep to read from there
  *   p.reads                 an instrument's display (verbs.js read): { is, unit, dp, at (an anchor: the
  *                           display), value(state) } at that state
  *   p.heats · p.beam        a heat source's { setpoint, on, min, max, coupling, fixed } and a lamp's
@@ -98,6 +99,10 @@ export const BEHAVIOURS = {
   senses: {
     state: { temp: '°C at its tip: the container it stands in, else the room (set by the bench, read only)' }, caps: ['senses'],
     does: 'a thermometer: stood in a container it shows that container\'s temperature; a read act reads it',
+  },
+  catchesGas: {
+    state: { fitted: '0 off … 1 stretched over a mouth, by a fit act', rim: 'cm, the outer radius of that mouth', gas: 'mL of gas caught: what its container has given off since it was fitted (read only)', mass: 'g, itself and the gas in it' },
+    does: 'a balloon: fitted over the mouth of a bottle, flask or tube, it seals it and swells with the gas the rules give off inside (yeast fermenting, an acid on a carbonate, catalase on peroxide), and stays limp over one that gives off none. The gas is kept, so the container and balloon weigh the same as before it formed; taken off, the gas is lost. Fit one to each container before the wait, and align a ruler to the balloon to measure its width',
   },
   testsPH: {
     state: { pH: 'what it reads (set by the bench, read only)' }, caps: ['tests-pH'],
@@ -396,6 +401,12 @@ export function testsPH({ dp = 0, at, spot = null, rest = () => 0, apply }) {
     react: apply,
   };
 }
+
+/** Seals a mouth and swells with the gas given off under it: mass its own grams. The bench sets fitted and
+ *  rim from the fit act and gas from the container's rules (rules.js caught). apply(state) draws it. */
+export const catchesGas = ({ mass, apply }) => ({
+  name: 'catchesGas', state: { fitted: 0, rim: 0, gas: 0, mass }, keys: ['fitted', 'rim', 'gas'], react: (s) => apply(s),
+});
 
 /** A calendar. until(state): the days value at which the next page has come off; lead: how many
  *  days before that the tear clip starts (Infinity: from where it stands, crossing what is left).

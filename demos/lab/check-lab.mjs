@@ -1397,9 +1397,53 @@ ok(Object.keys(B.BEHAVIOURS).every((k) => typeof B[k] === 'function'), 'every de
     ok(warnClass({ msg: "says \"to 3 g\", but the balance reads to 0.01 g: leave it out" }) === 'says "…", but the balance reads to N g' && warnClass({ msg: "names <b>cup2</b>, a prop id" }) === warnClass({ msg: "names <b>tubeA</b>, a prop id" }), 'score: a warning class drops numbers, quotes and ids');
   }
 
+  const actOf = (spec, id) => spec.steps.flatMap((s) => s.acts).find((a) => a.id === id);
+  /* balloons: gas caught from a container's own rules, its width, and what fit refuses */
+  {
+    const BS = await import(modURL('./props/balloon-shape.js')), W = (mL) => BS.shapeOf(12, mL).width;
+    const fixture = () => ({ spec: JSON.parse(src('./gen/yeast-balloons/spec.json')), text: JSON.parse(src('./gen/yeast-balloons/text.json')) });
+    const bench = (edit) => { const { spec, text } = fixture(); if (edit) edit(spec, text); let I = null; const ps = [...check(spec, text, lib)]; if (!ps.some((p) => p.level === 'error')) ps.push(...replay(spec, text, lib, { inspect: (x) => { I = x; } })); return { ps, I }; };
+    const errs = (ps) => ps.filter((p) => p.level === 'error').map((p) => p.msg).join('; ');
+    {
+      const steps = Array.from({ length: 301 }, (_, i) => W(i * 10));
+      ok(steps.every((w, i) => !i || w > steps[i - 1]), 'balloon: more gas is always wider');
+      for (const mL of [100, 450, 2000]) { const { r } = BS.shapeOf(12, mL); near(BS.volumeOf(12, r), mL, `balloon: the body drawn at ${mL} mL holds ${mL} mL`, 0.5); near(W(mL), 2 * r, 'balloon: and its width is that body\'s', 1e-9); }
+      const V0 = BS.volumeOf(12, BS.BALLOONS[12].r0); near(W(V0 - 1e-6), W(V0 + 1e-6), 'balloon: no jump in width as the skin starts to stretch', 1e-3);
+    }
+    {
+      const { ps, I } = bench();
+      ok(!ps.length && I, `balloon: yeast-balloons replays with no problems (${ps.map((p) => p.msg).join('; ')})`);
+      const glu = I.balloon('bGlu', I.end), lac = I.balloon('bLac', I.end), fit = I.acts.find((a) => a.id === 'fit_glu'), hour = I.acts.find((a) => a.id === 'hour');
+      ok(W(glu.mL) > 2 * W(lac.mL) && lac.mL === 0, `balloon: glucose swells it, lactose leaves it flat (${glu.mL.toFixed(0)} mL, ${W(glu.mL).toFixed(1)} cm; ${lac.mL} mL, ${W(lac.mL).toFixed(1)} cm)`);
+      const o = I.rx.occurrences().find((x) => x.key === 'ferment' && x.box === 'glu'), off = (t) => (t > o.on ? R.fermentGas(o.input(t), o.k(t)) : 0);
+      near(glu.mL, off(I.end) - off(fit.t1), 'balloon: it holds fermentGas since it was fitted', 1e-6);
+      ok(I.balloon('bGlu', fit.t1).mL === 0 && I.balloon('bGlu', (hour.t0 + hour.t1) / 2).mL < glu.mL, 'balloon: empty when fitted, filling as it waits');
+      const mass = (t) => Object.entries(I.at(t, 'glu')).reduce((a, [k, v]) => a + S.grams(k, v), 0);
+      near(mass(I.end) + glu.g, mass(fit.t1), 'balloon: a sealed bottle and balloon keep their mass', 5e-3); ok(glu.g > 0.1 && mass(I.end) < mass(fit.t1) - 0.1, 'balloon: which the liquid alone loses');
+    }
+    {
+      const { ps, I } = bench((s, t) => { s.steps.push({ id: 'open', acts: [{ id: 'pull', verb: 'fit', args: { obj: 'bGlu', into: 'glu', off: true } }] }); s.phases[1].steps.push('open'); t.steps.open = { ...t.steps.cover, captions: { pull: 'Pull it off' } }; });
+      ok(!errs(ps) && I.balloon('bGlu', I.end).mL === 0, `balloon: taken off, it is empty (${errs(ps)})`);
+    }
+    const two = (box, ...flows) => { const all = new Map([[box, {}]]); for (const f of flows) for (const [k, v] of Object.entries(f)) all.get(box)[k] = v; const rx = R.reactor({ boxes: [box], base: () => new Map([[box, { ...all.get(box) }]]), flows: [], temp: () => 22, real: (t) => t * REAL, clockAt: (r) => r / REAL }); return { rx, occ: rx.occurrences(), end: 3600 / REAL }; };
+    {
+      const f = two('b', { vinegar: 50, 'baking-soda': 2 }), z = f.occ.find((x) => x.key === 'fizz'), G = R.caught(f.occ, 'b', 0, f.end);
+      near(G.g, z.rule.escapes(z.input(Math.min(f.end, z.stop)), z.k(Math.min(f.end, z.stop))), 'caught: fizz, every gram that escapes', 1e-9); near(G.mL, (G.g / 44.01) * 24200, 'caught: carbon dioxide at 24.2 mL a mmol', 0.5); ok(G.mL > 50, `caught: soda in vinegar fills it (${G.mL.toFixed(0)} mL)`);
+      const c = two('b', { peroxide: 50, yeast: 1 }), G2 = R.caught(c.occ, 'b', 0, c.end);
+      ok(G2.mL > 100, `caught: catalase's oxygen too (${G2.mL.toFixed(0)} mL)`); near(G2.mL, (G2.g / 32) * 24200, 'caught: oxygen at its own molar mass', 0.5);
+      ok(R.caught(f.occ, 'other', 0, f.end).mL === 0 && R.caught(f.occ, 'b', f.end, f.end + 10).mL < 1, 'caught: only from its own container, and nothing once the gas is out');
+      ok(Object.entries(R.RULES).every(([k, r]) => !r.escapes || R.GASES[r.gas]), 'caught: every rule that gives off gas says which');
+    }
+    const bad = (edit, re, msg) => { const { ps } = bench(edit); ok(says(ps, 'error', re), `balloon refuses: ${msg} (${errs(ps)})`); };
+    const fitOf = (s, id) => actOf(s, id).args;
+    bad((s) => { s.props[0] = { id: 'glu', prop: 'beaker50', contents: { 'glucose-0.5M': 40 } }; }, /a balloon does not go over 'glu' \(beaker50\)/, 'a beaker');
+    bad((s) => { fitOf(s, 'fit_lac').obj = 'bGlu'; }, /'bGlu' is on 'glu' already/, 'one balloon on two bottles');
+    bad((s) => { s.steps.push(s.steps.splice(0, 1)[0]); s.phases[0].steps = ['mix', 'cover', 'wait']; s.phases[1].steps.push('add'); }, /is closed \(balloon\) then/, 'yeast scooped into a bottle its balloon is on');
+    { const { ps } = bench((s) => { s.props[0].contents = { 'lactose-0.5M': 100 }; }); ok(says(ps, 'warn', /no balloon on this bench swells/), 'balloon: warns when no balloon gets any gas'); }
+  }
+
   /* the hand verbs (pipette, drops, mix, fit, label) on verbs-sampler, the fixture that runs all five */
   const sampler = () => ({ spec: JSON.parse(src('./gen/verbs-sampler/spec.json')), text: JSON.parse(src('./gen/verbs-sampler/text.json')) });
-  const actOf = (spec, id) => spec.steps.flatMap((s) => s.acts).find((a) => a.id === id);
   {
     const { spec, text } = sampler(), ps = run(spec, text);
     ok(!ps.length, `hands: verbs-sampler replays with no problems (${ps.map((p) => p.msg).join('; ')})`);

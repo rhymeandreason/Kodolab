@@ -248,23 +248,7 @@ export function makeTestTube(mat, { od, len, r, h, label } = {}) {
       return makeLiquid(mat, g, { wall: inner, inset: 0, segments: 40, color, opacity, cloudColor, matOpts: { roughness: 0.1, clearcoat: 0.7 } });
     },
   };
-  /* Foam standing on the liquid (state froth, mL: rules.js catalase), on the same wall as the liquid.
-     Made the first time something needs it, so a tube that never froths has no extra mesh. */
-  let foam = null;
-  const wallLiquid = () => {
-    if (foam) return foam;
-    foam = api.addLayer(FOAM, 0.97);
-    Object.assign(foam.mesh.material, { map: foamTexture(), roughness: 0.95, clearcoat: 0 });   // matte bubbles, not a glassy surface
-    foam.mesh.material.needsUpdate = true;
-    return foam.setRange(0, 0);
-  };
-  const levelOf = (mL) => (mL > 0 ? wallLiquid().levelAt(mL) : 0);   // cm above the inner floor
-  const froth = (s) => {
-    if (!(s.froth > 0) && !foam) return;
-    const L = liquidML(s.contents), w = wallLiquid();
-    w.setRange(w.levelAt(L) / w.max, Math.min(1, w.levelAt(L + Math.max(0, s.froth || 0)) / w.max));
-    w.setColor(FOAM);
-  };
+  const { levelOf, react: froth } = standingFoam(api.addLayer);
   /* A ruler held up its left side, printed face to the camera (verbs.js align). */
   const side = -(r + 0.15 * k + 0.05);
   api.measures = {
@@ -282,6 +266,28 @@ export function makeTestTube(mat, { od, len, r, h, label } = {}) {
   ], { state: { froth: 0 }, keys: ['contents', 'froth'], react: froth });
 }
 const FOAM = toLinear('#fbf6ea');
+/** Foam standing on a container's liquid (state froth, mL: rules.js catalase, ferment), on the same wall:
+ *  addLayer(color, opacity) makes a liquid on it. Made the first time something needs it, so a container
+ *  that never froths has no extra mesh. levelOf(mL): cm above the inner floor. */
+export function standingFoam(addLayer) {
+  let foam = null;
+  const wallLiquid = () => {
+    if (foam) return foam;
+    foam = addLayer(FOAM, 0.97);
+    Object.assign(foam.mesh.material, { map: foamTexture(), roughness: 0.95, clearcoat: 0 });   // matte bubbles, not a glassy surface
+    foam.mesh.material.needsUpdate = true;
+    return foam.setRange(0, 0);
+  };
+  return {
+    levelOf: (mL) => (mL > 0 ? wallLiquid().levelAt(mL) : 0),
+    react(s) {
+      if (!(s.froth > 0) && !foam) return;
+      const L = liquidML(s.contents), w = wallLiquid();
+      w.setRange(w.levelAt(L) / w.max, Math.min(1, w.levelAt(L + Math.max(0, s.froth || 0)) / w.max));
+      w.setColor(FOAM);
+    },
+  };
+}
 /** Packed bubbles, ringed, tiling round a tube's foam. */
 const foamTexture = () => texCache('foam', () => {
   const c = makeCanvas(256, 256), x = c.getContext('2d'), R = seeded(7);

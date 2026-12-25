@@ -33,7 +33,7 @@ The bench props still missing for [LabsWishlist.md](LabsWishlist.md) §2, by bui
 |---|---|---|
 | 1 | Food tests | food samples, colour reference card |
 | 1 | Respiration in germinating peas | respirometer, germinating peas |
-| 1 | Yeast fermentation | balloon inflating on a bottle, plastic drink bottle, sugar jars (a new ingredient colour), string |
+| 1 | Yeast fermentation | sugar jars (a new ingredient colour), string |
 | 1 | Elodea plasmolysis | Elodea sprig in a tube of pond water, salt-solution dropper (the existing dropper with a label) |
 | 1 | Dialysis tubing | knotted dialysis bag that swells, string, iodine colour in the beaker outside |
 | 2 | Antibiotic disks | labelled antibiotic disks and a disk dispenser, zone-of-inhibition plate |
@@ -65,7 +65,7 @@ So a lab can run at home or in a classroom with a small budget. Each could be a 
 | pH meter | red-cabbage indicator |
 | agar | grocery gelatin |
 
-The household props these need: mason jar, measuring cups and spoons, 500 mL and 2 L water bottles, balloon, egg carton, ice-cube tray, saucepan, kettle, picnic cooler, salad spinner, phone, and grocery bottles (vinegar, food colouring, red cabbage), salt shaker.
+The household props these need: mason jar, measuring cups and spoons, 2 L water bottle, egg carton, ice-cube tray, saucepan, kettle, picnic cooler, salad spinner, phone, and grocery bottles (vinegar, food colouring, red cabbage), salt shaker.
 
 ## 3. Sizes still to add
 
@@ -81,7 +81,7 @@ The containers have their sizes. These still don't:
 Variants that are listed as planned but not built:
 
 * **Bench surfaces:** kitchen counter, wooden table, classroom desk, windowsill with daylight
-* **Containers:** stoppered test tube, test tube with balloon, media bottle, paper cup, waste cup, deli cup, square plastic cuvette
+* **Containers:** stoppered test tube, media bottle, paper cup, waste cup, deli cup, square plastic cuvette
 * **Equipment:** colorimeter, grow light, clip lamp with a colour filter, blue light with an amber viewer
 * **Effects** a prop needs to look right: a meniscus on the shared liquid, colour change in a liquid, dye spreading through agar or water, condensation fogging glass
 

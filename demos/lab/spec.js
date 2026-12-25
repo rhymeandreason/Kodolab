@@ -84,8 +84,8 @@
  *                                    into, uL (or mL), tips: a tip box, bin: a waste bin; drops: obj
  *                                    a dropper bottle or transfer pipette, into, n or mL, from (what
  *                                    a pipette draws from), substance; mix: obj a container, how
- *                                    (shake, invert, swirl, flick), n; fit: obj a stopper or a film
- *                                    (parafilm, tape), into, off; label: obj a marker, on, text.
+ *                                    (shake, invert, swirl, flick), n; fit: obj a stopper, a film
+ *                                    (parafilm, tape) or a balloon, into, off; label: obj a marker, on, text.
  *                                    Each is checked against the bench as its start leaves it, and
  *                                    moves liquid in the contents ledger or sets state: a
  *                                    container's mixed (0..1; unset where no mix act works it),
@@ -232,6 +232,11 @@
  * neither, its own glass or plastic, from its geometry) plus its contents by density. Its clips see
  * the load as it was when each played (tare). B.state(t) is every v2 prop's state at t, by id.
  *
+ * GAS: a balloon fitted over a container holds what the container's rules have given off since (rules.js
+ * caught): its gas state is that many mL and its mass its own plus the gas's, so a balance under a
+ * bottle and its balloon loses nothing. The air the balloon displaces is not modelled: on a real 0.01 g
+ * balance 200 mL of balloon reads about 0.24 g light. Off the mouth, it is empty.
+ *
  * HEAT AND LIGHT (lab/thermal.js, its header the model): on a bench with a heat source (a prop with
  * `heats`: water bath, ice bath, hot plate, incubator) every container has a temp state, from where it
  * has stood (a source anywhere down its supports, switched on, else room air) and what was poured into
@@ -283,7 +288,7 @@ import { tubeFor, tubeMouth } from './props/glassware.js';
 import { levelFromScene } from './scene-level.js';
 import { substance, liquidML, layerColor, scoopOf, declare, grams, amountOf, readPH } from './substances.js';
 import { alignPose, fillTable, round, lapseSecs, timerReading, derivedDp, holderAt, amountDp, groupsOf, GROUP } from './measure.js';
-import { reactor, rulesFor } from './rules.js';
+import { reactor, rulesFor, caught } from './rules.js';
 import { ruleEffects } from './rule-fx.js';
 import { defaultCaptions, catalogName } from './captions.js';
 import { layout, land, benchItems, withClocks, clockId, TIMERS, BENCH } from './layout.js';
@@ -459,6 +464,7 @@ const isBox = (p) => !!(p && p.state && p.state.contents);
 const addTo = (c, moves, k) => { for (const [s, v] of Object.entries(moves)) c[s] = (c[s] || 0) + v * k; };
 const AFTER = 1e-6;   // just past a flow's start, where its first drop has moved
 const DROPS_SHOWN = 12;   // drops beyond this play as this many squeezes; the ledger moves them all
+const BALLOON_ROOM = 5;   // cm each side of a container a balloon goes over, on a generated bench
 const LABEL_MAX = 12;   // characters a marker writes on a tube's tape
 
 /** Build the bench a spec describes under root. pose(t) whenever t changes; tick(t, time) every
@@ -533,8 +539,9 @@ function bench(spec, mat, root, local = {}) {
       footprint: (d) => {   // about its origin, with what rests on or in it
         const g = props[d.id]?.group;
         if (!g || g.parent !== root) return null;
-        const b = boxIn(g, root, true);
-        return [b.min.x - g.position.x, b.min.z - g.position.z, b.max.x - g.position.x, b.max.z - g.position.z];
+        const b = boxIn(g, root, true), f = [b.min.x - g.position.x, b.min.z - g.position.z, b.max.x - g.position.x, b.max.z - g.position.z];
+        const swells = spec.steps.some((s) => (s.acts || []).some((a) => { const r = a.args ? { ...a, ...a.args } : a; return r.verb === 'fit' && idOf(r.into) === d.id && LAB.can(props[idOf(r.obj)], 'balloon'); }));
+        return swells ? f.map((v, i) => (i < 2 ? Math.min(v, -BALLOON_ROOM) : Math.max(v, BALLOON_ROOM))) : f;   // room for a balloon to swell beside the next one's
       },
       holds: (d) => isBox(props[d.id]),
     });
@@ -1174,6 +1181,16 @@ function bench(spec, mat, root, local = {}) {
     films.push(f);
     return f;
   };
+  const balloonsOn = new Map();   // balloon → its fit acts in order: { box, rec, off }
+  const balloonHome = new Map();   // balloon → { pos, quat } on the bench before it was first fitted
+  /** What a balloon has caught by t: { mL, g }, from when it closed over a mouth until it is taken off. */
+  const caughtIn = (p, t) => {
+    let on = null, end = t;
+    for (const f of balloonsOn.get(p) || []) {
+      if (f.off) { if (on && f.rec.t0 <= t) end = f.rec.t0; } else if (f.rec.edge('press')[1] <= t) { on = f; end = t; }
+    }
+    return on ? caught(occs, on.box, on.rec.edge('press')[1], end) : { mL: 0, g: 0 };
+  };
   /** The stopper sizes whose taper takes a neck of inner radius r. */
   const stoppersFor = (r) => Object.entries(LAB.STOPPER_SIZES).filter(([, [t, b]]) => b / 20 < r && r < t / 20).map(([n]) => '#' + n);
   const HANDS = {
@@ -1249,13 +1266,29 @@ function bench(spec, mat, root, local = {}) {
     },
     fit(rest, [fitting, box], opts, t0) {
       if (!isBox(box) || !box.anchors.top) throw new Error(`spec: fit into '${rest.into}': not a container with a mouth`);
-      const film = LAB.can(fitting, 'film'), off = !!rest.off, kind = film ? fitting.sealer.kind : 'stopper';
-      if (!film && !LAB.can(fitting, 'stopper')) throw new Error(`spec: fit '${rest.obj}': not a stopper, parafilm or tape`);
+      const film = LAB.can(fitting, 'film'), off = !!rest.off, balloon = LAB.can(fitting, 'balloon'), kind = film ? fitting.sealer.kind : balloon ? 'balloon' : 'stopper';
+      if (!film && !balloon && !LAB.can(fitting, 'stopper')) throw new Error(`spec: fit '${rest.obj}': not a stopper, parafilm, tape or balloon`);
       if ('open' in (born.get(box) || {})) throw new Error(`spec: fit into '${rest.into}': it has its own cap; close it (lid)`);
       const st = stateNow(box, t0);
       if (!off && st.closed > 0.5) throw new Error(`spec: fit into '${rest.into}': it is closed already (${st.fitting})`);
       if (off && !(st.closed > 0.5 && st.fitting === kind)) throw new Error(`spec: fit off '${rest.into}': no ${kind} on it then`);
-      if (!film) {
+      const rim = box.outerRadius;
+      if (balloon) {
+        const S = fitting.stretches, sp = space(box);
+        if (!(rim >= S.min && rim <= S.max)) throw new Error(`spec: fit '${rest.obj}' into '${rest.into}': a balloon's neck goes over a round mouth ${round(2 * S.min, 1)} to ${round(2 * S.max, 1)} cm across, a bottle's, flask's or test tube's${rim > 0 ? `, not one ${round(2 * rim, 1)} cm across` : ''}`);
+        const worn = (balloonsOn.get(fitting) || []).slice(-1)[0];
+        if (!off && worn && !worn.off) throw new Error(`spec: fit '${rest.obj}' into '${rest.into}': it is on another container already`);
+        sp.updateWorldMatrix(true, false);
+        const g = fitting.group;
+        if (off) {   // back where it was picked up, which the layout keeps clear
+          const home = balloonHome.get(fitting) || { pos: worldAt(box, new THREE.Vector3()).add(new THREE.Vector3(4.5, 0, 8)).setY(0.12), quat: new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, -Math.PI / 2)) };
+          Object.assign(opts, { to: home, into: root });
+        } else {
+          g.updateWorldMatrix(true, false);
+          if (!balloonHome.has(fitting)) balloonHome.set(fitting, { pos: g.getWorldPosition(new THREE.Vector3()), quat: g.getWorldQuaternion(new THREE.Quaternion()) });
+          Object.assign(opts, { seat: { pos: worldAt(box, box.anchors.top), quat: sp.getWorldQuaternion(new THREE.Quaternion()) }, into: sp });
+        }
+      } else if (!film) {
         const r = box.radius, y = r > 0 ? fitting.seatY(r) : null;
         if (y == null) {
           const ok = r > 0 ? stoppersFor(r) : [];
@@ -1273,6 +1306,11 @@ function bench(spec, mat, root, local = {}) {
       return (rec) => {
         const [c0, c1] = rec.v.closes, u = (t) => clamp((rec.u(t) - c0) / (c1 - c0));
         eventsOf(box).push({ get t0() { return lerp(rec.t0, rec.t1, c0); }, rec, at: (t, s) => (off ? { closed: Math.min(s.closed ?? 1, 1 - u(t)), ...(u(t) >= 1 ? { fitting: '' } : {}) } : { closed: u(t), fitting: kind }) });
+        if (balloon) {
+          if (!balloonsOn.has(fitting)) balloonsOn.set(fitting, []);
+          balloonsOn.get(fitting).push({ box, rec, off });
+          eventsOf(fitting).push({ get t0() { return lerp(rec.t0, rec.t1, c0); }, rec, at: (t) => ({ rim, fitted: off ? 1 - u(t) : u(t) }) });
+        }
         if (!film) { if (!movesOf.has(fitting)) movesOf.set(fitting, []); movesOf.get(fitting).push({ into: null, on: off ? null : box, rec }); }
       };
     },
@@ -1818,6 +1856,7 @@ function bench(spec, mat, root, local = {}) {
         const set = o.rule.state(k, ctx)[role] || {};
         for (const [key, v] of Object.entries(set)) if (key in st) st[key] = v;
       }
+      if (balloonsOn.has(p)) { const G = caughtIn(p, t); st.gas = G.mL * st.fitted; st.mass += G.g * st.fitted; }
       if (p.caps.includes('dates')) st.days = (st.days || 0) + real(t) / DAY;   // a calendar shows the lab's date
       if (isBox(p) && sources.length) st.temp = TH.tempAt(p, t);
       if (p.heats?.ramp > 0) st.temp = TH.tempAt(p, t);   // a bath's water as it warms
@@ -1991,11 +2030,16 @@ function bench(spec, mat, root, local = {}) {
     const R = A.R, M = new THREE.Matrix4().set(R[0][0], R[0][1], R[0][2], 0, R[1][0], R[1][1], R[1][2], 0, R[2][0], R[2][1], R[2][2], 0, 0, 0, 0, 1);
     Object.assign(r.al, { end: { pos: vec(A.pos), quat: new THREE.Quaternion().setFromRotationMatrix(M) }, zero: vec(A.zero), axis: vec(A.axis) });
     /* on a generated bench the scale lies beside what it measures, not through it or through what
-       holds it (a rack's plate): pushed out across its axis, away from the target, until clear */
+       holds it (a rack's plate): pushed out across its axis, away from the target, until clear. A
+       `level` measure (a balloon's width) keeps it in the plane it is read in, since perspective
+       would make so deep a body read small from in front: only what is not level itself moves it */
     if (spec.layout) {
       const g = tool.group, keep = [g.position.clone(), g.quaternion.clone()], end = r.al.end;
-      const others = allProps().filter((q) => q !== tool && !benchProps.has(q)).map((q) => {
-        const b = new THREE.Box3().setFromObject(q.group);
+      const level = (q) => m.level && Object.values(q.measures || {}).some((x) => x.level);
+      const levels = new Set(allProps().filter(level).map((q) => q.group));   // a fitted balloon hangs in its bottle's group
+      const others = allProps().filter((q) => q !== tool && !benchProps.has(q) && !level(q)).map((q) => {
+        const b = new THREE.Box3();
+        if (levels.size) { for (const c of q.group.children) if (!levels.has(c)) b.expandByObject(c); } else b.setFromObject(q.group);
         return b.expandByScalar(-0.1);   // resting on a tile or against the target is not passing through it
       }).filter((b) => !b.isEmpty());
       const tc = new THREE.Box3().setFromObject(target.group).getCenter(new THREE.Vector3());   // for a scale lying along z

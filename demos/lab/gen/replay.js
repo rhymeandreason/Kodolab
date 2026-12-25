@@ -11,6 +11,7 @@
  *                             pHReads [{ box, t }] where a meter, a strip or a setup column read a pH,
  *                             temp(id, t) and light(id, t) lab/thermal.js's, state(id, t) what a continuous
  *                             rule sets on a container (froth), mixedAt(id, t) a container's mixed state.
+ *                             balloon(id, t) the { mL, g } of gas a balloon has caught, as spec.js has it.
  *                             The result's .bench (not enumerable): { at, mixedAt, acts, end, occurrences() }
  *
  * What it catches: a lapse that stands for 0 s (no rule running where it waits, no secs); a rule
@@ -32,7 +33,7 @@
  * these checks. Positions are modelled only for light, roughly: a prop where layout.js puts it, on
  * what it was moved onto, or at the point it was moved to, so a container near a beam's edge may be
  * lit on one and not the other. A move's host is the prop its point names. */
-import { reactor, rulesFor, coveredBy, RULES } from '../rules.js';
+import { reactor, rulesFor, coveredBy, RULES, caught } from '../rules.js';
 import { scoopOf, liquidML, declare, amountOf, substance, SOLUTES, readPH } from '../substances.js';
 import { holderAt } from '../measure.js';
 import { realClock, putBack, withWeighing, expand, DROP_ML, dropsOf, MIXING, unmixed } from '../ledger.js';
@@ -237,6 +238,11 @@ export function replay(spec, text, lib, { inspect = null } = {}) {
   };
   const pHReads = [];
 
+  /* balloons: the fit act that put one where it is at t, and what it has caught there */
+  const isBalloon = (id) => !!info(id)?.caps.includes('balloon');
+  const balloonOn = (id, t) => (isBalloon(id) ? acts.filter((x) => x.verb === 'fit' && x.obj === id && x.t1 <= t).pop() : null);
+  const balloon = (id, t) => { const f = balloonOn(id, t); return f && !f.off ? caught(rx.occurrences(), f.into, f.t1, t) : { mL: 0, g: 0 }; };
+
   /* walk the acts in order: flows, lapses, bores and cuts, readings and records */
   const sites = new Map(), length = new Map();   // tissue → bores so far; core → cm
   let lastRead = null;
@@ -297,7 +303,8 @@ export function replay(spec, text, lib, { inspect = null } = {}) {
         lastRead = { id: a.id, what: 'tested', of: w ? [w.box] : [], all: w ? [w.box, a.obj, ...Object.keys(P).filter((q) => restsOn(q, w.box, a.t0))] : [] };
       } else {
         const al = acts.filter((x) => x.verb === 'align' && x.obj === a.obj && x.t1 <= a.t0).pop();
-        lastRead = al ? { id: a.id, what: 'measured', of: [al.to], all: [al.to] } : { id: a.id, what: 'read', of: null, all: null };
+        const under = al && balloonOn(al.to, a.t0)?.into;   // a balloon's width may be written for the container it is on
+        lastRead = al ? { id: a.id, what: 'measured', of: [al.to], all: under ? [al.to, under] : [al.to] } : { id: a.id, what: 'read', of: null, all: null };
       }
     } else if (a.verb === 'record' && lastRead && lastRead.all && a.obj != null && !lastRead.all.includes(a.obj)) {
       const what = lastRead.of.length ? lastRead.of.map(name).join(', ') : 'nothing';
@@ -328,6 +335,10 @@ export function replay(spec, text, lib, { inspect = null } = {}) {
     }
     if (set.of && !Object.values(P).some((p) => p.d.of === o.box)) warn(`props (${o.box})`, `${o.key} makes something in ${name(o.box)} that no prop shows: add one with of: '${o.box}'`);
   }
+
+  const balloons = Object.keys(P).filter((id) => acts.some((a) => a.verb === 'fit' && a.obj === id && !a.off) && isBalloon(id));
+  const mostGas = Math.max(0, ...balloons.flatMap((id) => acts.map((a) => balloon(id, a.t0).mL)), ...balloons.map((id) => balloon(id, clock).mL));
+  if (balloons.length && mostGas < 1) warn(`props (${balloons[0]})`, `no balloon on this bench swells: no container gives off gas once its balloon is on. Put what makes the gas together (yeast and a sugar it uses, vinegar and baking soda) just before the fit, then wait (a lapse, secs 3600 for yeast)`);
 
   /* Benedict's needs heat: where no Benedict's test on the bench is heated, every one reads blue */
   const ends = [0, ...acts.map((a) => a.t1)];
@@ -384,7 +395,7 @@ export function replay(spec, text, lib, { inspect = null } = {}) {
       }
     }
   }
-  inspect?.({ at, acts, end: clock, setup, rx, boxes, init, isBox, mixedAt, pHReads, temp: TH.tempAt, light: lightOf, state: (id, t) => occ.filter((x) => x.box === id && x.rule.state && !x.rule.on && t >= x.on).reduce((st, o) => Object.assign(st, o.rule.state(o.k(t), { box: { ...st, contents: at(t, id) }, input: () => o.input(t) }).box || {}), {}) });
+  inspect?.({ balloon, at, acts, end: clock, setup, rx, boxes, init, isBox, mixedAt, pHReads, temp: TH.tempAt, light: lightOf, state: (id, t) => occ.filter((x) => x.box === id && x.rule.state && !x.rule.on && t >= x.on).reduce((st, o) => Object.assign(st, o.rule.state(o.k(t), { box: { ...st, contents: at(t, id) }, input: () => o.input(t) }).box || {}), {}) });
   textNumbers(spec, T, lib, rules, { lapses: waits.map(({ a, L }) => ({ id: a.id, secs: L.secs })), at, boxes, end: clock, enzymic: occ.some((o) => o.rule.enzyme), heatTested: tested.length > 0 || occ.some((o) => !o.rule.declared && Object.keys(o.rule.conditions || {}).some((k) => /temp|heated/i.test(k))) }, warn);
   // the replayed bench, for check-lab.mjs: contents and mixed at a clock time, the acts and the rules under way
   return Object.defineProperty(out, 'bench', { value: { at, boxes, acts, end: clock, mixedAt, occurrences: () => rx.occurrences() } });

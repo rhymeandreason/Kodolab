@@ -61,6 +61,7 @@ const manifest = process.argv.includes('--manifest');
       if ('dropML' in p && !(num(p.dropML) && p.dropML > 0 && p.dropML < 1)) E(`dropML is ${p.dropML}, not mL per drop`);
       if ('ink' in p && !(typeof p.ink === 'string' && /^#[0-9a-f]{6}$/i.test(p.ink))) E(`ink is ${p.ink}, not a '#hex'`);
       if ('sealer' in p && !(p.sealer && typeof p.sealer.kind === 'string' && typeof p.sealer.color === 'string' && num(p.sealer.opacity))) E('sealer is not { kind, color, opacity }');
+      if ('stretches' in p && !(num(p.stretches?.min) && p.stretches.min < p.stretches.max && p.stretches.sleeve > 0 && p.state && 'gas' in p.state)) E('stretches is not { kind, min, max, sleeve } on a prop with a gas state (catchesGas)');
       if (p.state && 'label' in p.state && !(typeof p.state.label === 'string' && A.label && A.label.isVector3)) E('a labelled prop needs state.label text and anchors.label');
       if (p.seatY && 'number' in p && !(num(p.number) && p.seatY(0) === null)) E('a stopper\'s number is a number, and seatY(r) is null where it does not fit');
       if (p.liquid && p.liquid.levelAt) {

@@ -1,0 +1,117 @@
+{
+ "title": "Which sugar blows up a balloon?",
+ "icon": "ph-flask",
+ "intro": {
+  "kicker": "Interactive 3D lab",
+  "title": "Which sugar can <em>yeast</em> use?",
+  "body": "Feed yeast glucose or lactose, stretch a balloon over each bottle, and see which one fills with gas."
+ },
+ "phases": {
+  "run": {
+   "title": "Start the yeast",
+   "desc": "Two bottles, two sugars"
+  },
+  "read": {
+   "title": "Compare",
+   "desc": "Measure the balloons"
+  }
+ },
+ "steps": {
+  "add": {
+   "title": "Add the yeast",
+   "short": "Yeast",
+   "action": "add yeast",
+   "hint": "Click the <b>scoop</b> to add yeast to each bottle.",
+   "detail": "Scoop 7 g of dry yeast into each bottle.",
+   "captions": {
+    "y_glu": "Scoop yeast into each bottle"
+   }
+  },
+  "mix": {
+   "title": "Swirl to mix",
+   "short": "Swirl",
+   "action": "swirl the bottles",
+   "hint": "Click the <b>glucose bottle</b> to swirl it.",
+   "detail": "Swirl each bottle gently to wet the yeast.",
+   "captions": {
+    "sw_glu": "Swirl gently to wet the yeast"
+   }
+  },
+  "cover": {
+   "title": "Fit the balloons",
+   "short": "Balloons",
+   "action": "fit the balloons",
+   "hint": "Click a <b>balloon</b> to stretch it over the bottle.",
+   "detail": "Stretch a balloon over the neck of each bottle, so any gas is caught.",
+   "captions": {
+    "fit_glu": "Stretch a balloon over each neck"
+   }
+  },
+  "wait": {
+   "title": "Wait an hour",
+   "short": "Wait",
+   "action": "wait",
+   "hint": "Click the <b>timer</b> to let the yeast work.",
+   "detail": "Leave both bottles on the bench for 60 minutes.",
+   "captions": {
+    "hour": "Wait while the yeast works"
+   }
+  },
+  "measure": {
+   "title": "Measure the balloons",
+   "short": "Width",
+   "action": "measure the balloons",
+   "hint": "Click the <b>ruler</b> to measure across each balloon.",
+   "detail": "Hold the ruler across the widest part of each balloon and record its width.",
+   "captions": {
+    "al_glu": "Hold the ruler across the widest part"
+   }
+  }
+ },
+ "objects": {
+  "glu": {
+   "name": "Glucose bottle",
+   "desc": "Yeast fed glucose"
+  },
+  "lac": {
+   "name": "Lactose bottle",
+   "desc": "Yeast fed lactose"
+  },
+  "yeast": {
+   "name": "Dry yeast",
+   "desc": "Dry yeast"
+  },
+  "scoop": {
+   "name": "Scoop",
+   "desc": "Carries the yeast"
+  },
+  "bGlu": {
+   "name": "Balloon",
+   "desc": "Catches the gas from the glucose bottle"
+  },
+  "bLac": {
+   "name": "Balloon",
+   "desc": "Catches the gas from the lactose bottle"
+  },
+  "ruler": {
+   "name": "Ruler",
+   "desc": "Measures the balloons"
+  }
+ },
+ "table": {
+  "width": "balloon width"
+ },
+ "why": [
+  {
+   "lab": "Yeast breaks glucose down without oxygen, making ethanol and carbon dioxide gas."
+  },
+  {
+   "lab": "Yeast has no enzyme to split lactose, so it makes no gas from it."
+  }
+ ],
+ "complete": {
+  "hint": "<b>Done.</b> Compare the balloons in the table.",
+  "caption": "Yeast made gas from glucose, not from lactose.",
+  "toast": "Lab complete"
+ }
+}

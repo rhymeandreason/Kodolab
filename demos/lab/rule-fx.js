@@ -54,7 +54,7 @@ export function ruleEffects(mat, root, occurrences, { made = () => ({}) } = {}) 
           const top = L.surfaceY(), floor = L.yAt(L.base);
           const wet = L.volume == null || L.volume > 0;
           if (bub) bub.set(wet ? on : 0, time, c.x, c.z, floor + 0.2, top - 0.1);
-          if (wisp) wisp.set(on * (shows.includes('gas') ? 1 : 0.5), time, c.x, top + 0.2, c.z);
+          if (wisp) wisp.set(on * (shows.includes('gas') ? 1 - (box.state?.closed || 0) : 0.5), time, c.x, top + 0.2, c.z);
           if (glow) {
             glow.visible = wet && k > 0;
             const own = L.mesh?.material?.color;

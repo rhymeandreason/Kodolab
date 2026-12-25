@@ -49,6 +49,7 @@ export { makeFlyVial, makeFlySwarm, makeFlyPad, makeCO2Gun, makeStereoScope, mak
 export { makeFly } from './props/fly.js';
 export { makeChromaStrip, makeChromaTube, makeCoin, makeRuler } from './props/chromatography.js';
 export { makeSpectrophotometer, makeCuvette } from './props/spectro.js';
+export { makeBalloon, makeDrinkBottle } from './props/balloon.js';
 export { makeFlask, makeVolumetricFlask, makeGradCylinder, makeConicalTube } from './props/flasks.js';
 export { makeBurette, makeBuretteClamp, makeVolumetricPipette, makeMohrPipette, makePipetteBulb } from './props/volumetric.js';
 export { makeWipesBox, makeGloveBox, makeGlove, GLOVE_COLORS, makeGoggles, makeParafilmRoll, makeFoilRoll, makeTapeRoll, makePhStrips, makePhStrip, PH_COLORS, phColor } from './props/consumables.js';

@@ -52,6 +52,7 @@ function hangSep(mat, capacity, r) {
 }
 import { makeSink, makeGasTap, makeFridge, makeCoatHook, makeEyewash, makeBrokenGlassBox, makeSharpsBin, makeBiohazardBag, makeSpillKit } from '../lab.js';
 import { makePotato, makePotatoCore, makeCuttingTile } from '../lab.js';
+import { makeBalloon, makeDrinkBottle } from '../lab.js';
 
 // fly room demos: a 3 red : 1 white brood, adults half each sex, and a pile of knocked-out flies
 const flyEyes = (n) => Array.from({ length: n }, (_, i) => (i % 4 === 3 ? 'white' : 'red'));
@@ -1322,4 +1323,12 @@ export const PROPS = [
     desc: 'Tent desk calendar, 21 × 16 cm, kraft board on a wire-O binding: blue month band, weekdays Sunday first, the grid, the start day circled. v2 (dated): state start, days elapsed; each finished day gets a red X, and the page tears off when its month is done; clip tear. In a spec lab it shows the lab\'s date: a generated lab with a lapse over 5 days gets one. anchors face.',
     make: (mat) => makeMonthCalendar(mat),
     controls: [slider('Days', 0, 45, 0.01, 6, '', (p, v) => p.setDays(v))] },
+  { key: 'drinkbottle', group: 'Plastic', name: 'Drink bottle 500 mL', file: 'balloon.js', call: "makeDrinkBottle(mat, { capacity: 500, label: 'glucose' })",
+    desc: 'Clear plastic water bottle, 6.5 × 20 cm, cap off, with a narrow 28 mm neck a balloon stretches over. capacity 250 / 500 / 1000 sets real dimensions. v2 (container, pours from its neck, takes a label on its tape); froth stands on its liquid. measures liquid and foam.',
+    make: (mat) => makeDrinkBottle(mat, { capacity: 500, label: 'glucose' }).set({ contents: { water: 200 } }),
+    controls: [slider('Volume', 0, 500, 1, 200, 'mL', (p, v) => p.set({ contents: { water: v } })), slider('Foam', 0, 150, 1, 0, 'mL', (p, v) => p.set({ froth: v }))] },
+  { key: 'balloon', group: 'Bench', name: 'Balloon', file: 'balloon.js', call: "makeBalloon(mat, { size: 12, color: '#e4574d' })", rest: { rot: [0, 0, -Math.PI / 2], y: 0.12 },
+    desc: 'Latex balloon a fit act stretches over the mouth of a bottle, flask or test tube, where it catches the gas made inside and swells. size 9 or 12 (inches); color any hex. v2 (catchesGas): state gas, mL, sets its shape. measures width, across its widest part. Origin at the centre of the mouth it covers. anchors center, end (its crown).',
+    make: (mat) => makeBalloon(mat).set({ fitted: 1, rim: 1.35, gas: 400 }),
+    controls: [slider('Gas', 0, 3000, 1, 400, 'mL', (p, v) => p.set({ gas: v })), slider('Fitted', 0, 1, 0.01, 1, '', (p, v) => p.set({ fitted: v, rim: 1.35 }))] },
 ];

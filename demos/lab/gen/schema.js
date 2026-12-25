@@ -345,6 +345,7 @@ export function check(spec, text, lib) {
   for (const { d } of Object.values(P)) if (typeof d.at === 'string' && d.at.endsWith('.under')) wetted.add(d.at.split('.')[0]);
   for (const { d } of Object.values(P)) if (d.in != null && P[d.in]) fits(d.id, d.in, `props (${d.id}).in`);
   const ledger = new Map();   // container id → mL, as the acts leave it, in order
+  const worn = new Map();   // balloon id → the container it is on
   const closed = new Map(), opened = new Set();   // container id → what closes it (fit), and capped ones a lid act opened
   for (const [id, { d, info }] of Object.entries(P)) if (info && info.container) ledger.set(id, sumML(d.contents));
   if (!Array.isArray(spec.steps) || !spec.steps.length) err('spec.steps', 'must be a non-empty array');
@@ -567,6 +568,7 @@ export function check(spec, text, lib) {
     const info = (id) => (P[id] && P[id].info) || null;
     const isBox = (id) => !!(info(id) && info(id).container);
     const stoppered = (role) => { const id = args[role]; if (id != null && closed.has(id)) err(`${aw}.args.${role}`, `'${id}' is closed (${closed.get(id)}) then: fit it off first`); };
+    if (!['fit', 'pipette', 'drops'].includes(verb)) for (const role of ['from', 'into']) if (closed.get(args[role]) === 'balloon') stoppered(role);
     const take = (src, mL) => {   // the ledger, as pour's
       const has = src != null && ledger.has(src) ? ledger.get(src) : null;
       if (has != null && has + 1e-9 < mL) err(aw, `takes ${round3(mL)} mL from '${src}', which holds ${round3(has)} mL then`);
@@ -606,13 +608,20 @@ export function check(spec, text, lib) {
     } else if (verb === 'fit') {
       const f = info(args.obj), box = info(args.into);
       if (!f || !box) return;
-      const kind = f.film || (f.caps.includes('stopper') ? 'stopper' : null);
+      const kind = f.film || (f.caps.includes('stopper') ? 'stopper' : f.caps.includes('balloon') ? 'balloon' : null);
       if (!box.container) return err(`${aw}.args.into`, `'${args.into}' is not a container`);
       if ((box.state || []).includes('open')) return err(`${aw}.args.into`, `'${args.into}' (${P[args.into].d.prop}) has its own cap: open or close it with lid`);
       if (args.off) {
         if (closed.get(args.into) !== kind) err(aw, `fit off: '${args.into}' has no ${kind} on it then`);
         closed.delete(args.into);
+        worn.delete(args.obj);
         return;
+      }
+      if (kind === 'balloon') {
+        const [lo, hi] = f.stretches, R = box.outer, own = P[args.into].d, auto = own.prop === 'tube' && ['od', 'r', 'h'].every((k) => optsOf(own)[k] == null);   // a tube sized by the bench is always one it grips
+        if (!auto && !(R >= lo && R <= hi)) err(`${aw}.args.into`, `a balloon does not go over '${args.into}' (${own.prop}): it needs a round mouth ${round(2 * lo)} to ${round(2 * hi)} cm across; use ${Object.entries(lib.props).filter(([, p]) => p.container && p.outer >= lo && p.outer <= hi && !(p.state || []).includes('open')).map(([k]) => k).slice(0, 6).join(', ')}`);
+        if (worn.has(args.obj)) err(`${aw}.args.obj`, `'${args.obj}' is on '${worn.get(args.obj)}' already: give each container a balloon of its own`);
+        worn.set(args.obj, args.into);
       }
       if (closed.has(args.into)) err(aw, `'${args.into}' is closed already (${closed.get(args.into)})`);
       const td = P[args.into] && P[args.into].d, sized = td && td.prop !== 'tube' || ['od', 'r', 'h'].some((k) => optsOf(td)[k] != null);

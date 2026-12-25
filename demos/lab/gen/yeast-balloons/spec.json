@@ -1,0 +1,203 @@
+{
+ "theme": "teal",
+ "props": [
+  {
+   "id": "glu",
+   "prop": "drinkbottle",
+   "contents": {
+    "glucose-0.5M": 100
+   }
+  },
+  {
+   "id": "lac",
+   "prop": "drinkbottle",
+   "contents": {
+    "lactose-0.5M": 100
+   }
+  },
+  {
+   "id": "yeast",
+   "prop": "yeastjar"
+  },
+  {
+   "id": "scoop",
+   "prop": "scoop15"
+  },
+  {
+   "id": "bGlu",
+   "prop": "balloon"
+  },
+  {
+   "id": "bLac",
+   "prop": "balloon"
+  },
+  {
+   "id": "ruler",
+   "prop": "ruler"
+  }
+ ],
+ "table": {
+  "rows": [
+   "glu",
+   "lac"
+  ],
+  "columns": [
+   {
+    "id": "width",
+    "label": "@table.width",
+    "unit": "cm"
+   }
+  ]
+ },
+ "steps": [
+  {
+   "id": "add",
+   "acts": [
+    {
+     "id": "y_glu",
+     "verb": "scoop",
+     "args": {
+      "obj": "scoop",
+      "from": "yeast",
+      "into": "glu",
+      "g": 7
+     }
+    },
+    {
+     "id": "y_lac",
+     "verb": "scoop",
+     "args": {
+      "obj": "scoop",
+      "from": "yeast",
+      "into": "lac",
+      "g": 7
+     }
+    }
+   ]
+  },
+  {
+   "id": "mix",
+   "acts": [
+    {
+     "id": "sw_glu",
+     "verb": "mix",
+     "args": {
+      "obj": "glu",
+      "how": "swirl"
+     }
+    },
+    {
+     "id": "sw_lac",
+     "verb": "mix",
+     "args": {
+      "obj": "lac",
+      "how": "swirl"
+     }
+    }
+   ]
+  },
+  {
+   "id": "cover",
+   "acts": [
+    {
+     "id": "fit_glu",
+     "verb": "fit",
+     "args": {
+      "obj": "bGlu",
+      "into": "glu"
+     }
+    },
+    {
+     "id": "fit_lac",
+     "verb": "fit",
+     "args": {
+      "obj": "bLac",
+      "into": "lac"
+     }
+    }
+   ]
+  },
+  {
+   "id": "wait",
+   "acts": [
+    {
+     "id": "hour",
+     "verb": "lapse",
+     "args": {
+      "secs": 3600
+     }
+    }
+   ]
+  },
+  {
+   "id": "measure",
+   "acts": [
+    {
+     "id": "al_glu",
+     "verb": "align",
+     "args": {
+      "obj": "ruler",
+      "to": "bGlu",
+      "what": "width"
+     }
+    },
+    {
+     "id": "rd_glu",
+     "verb": "read",
+     "args": {
+      "obj": "ruler"
+     }
+    },
+    {
+     "id": "rc_glu",
+     "verb": "record",
+     "args": {
+      "obj": "glu",
+      "column": "width"
+     }
+    },
+    {
+     "id": "al_lac",
+     "verb": "align",
+     "args": {
+      "obj": "ruler",
+      "to": "bLac",
+      "what": "width"
+     }
+    },
+    {
+     "id": "rd_lac",
+     "verb": "read",
+     "args": {
+      "obj": "ruler"
+     }
+    },
+    {
+     "id": "rc_lac",
+     "verb": "record",
+     "args": {
+      "obj": "lac",
+      "column": "width"
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "run",
+   "steps": [
+    "add",
+    "mix",
+    "cover",
+    "wait"
+   ]
+  },
+  {
+   "key": "read",
+   "steps": [
+    "measure"
+   ]
+  }
+ ]
+}

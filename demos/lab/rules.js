@@ -8,6 +8,8 @@
  *   rulesFor(spec)                      the table a bench runs: RULES, then the spec's declared rules
  *   declaredRules(list) · SHOWS · IF    a generated spec's own rules as table entries, the effect
  *                                       presets they may show, the conditions they may name
+ *   caught(occurrences, box, t0, t1)    { mL, g } of gas a container's rules give off from t0 to t1: what a
+ *                                       balloon fitted over it holds
  *   lysed(contents, k) · precipitates(contents) · mashed(curve, u) · foam(secs, agitations) ·
  *   equilibrium(tissue, psi, vary) · soaked(tissue, psi, secs, { diameter, vary, alive }) · survived(dose) · froth(contents, secs, f) ·
  *   frothOf(contents, k) · decomposed(contents, k) · escaped(contents, k) · dissolution(contents, k) ·
@@ -42,6 +44,7 @@
  *   enzyme                   the kind (lab/enzymes.js ENZYMES) whose activity drives it: its pace follows
  *                            the container's temperature, pH and the enzyme's active fraction
  *   escapes(contents, k)     grams that leave as gas by progress k, from contents before it
+ *   gas                      which gas that is, a key of GASES: a balloon over the container keeps it (caught)
  *   product(contents, k, held)   the change to contents at progress k, from contents before it.
  *                            Once something it consumes is poured out, it stops where it was
  *   aliquots                 true: it keeps running after an outflow, since an aliquot takes made and
@@ -302,6 +305,21 @@ export function dissolution(contents, k, test = false) {
 
 const GAS = 24.2;   // mL of gas per mmol at 22 °C, 1 atm
 const CO2_G = 0.04401;   // g per mmol
+/** The gases rules give off, g per mmol: any of them takes GAS mL per mmol at room temperature. */
+export const GASES = { co2: CO2_G, o2: 0.032 };
+/** Gas the rules running in box give off between clock times t0 and t1, all of it: { mL, g }. What foam
+ *  holds counts, since it pushes as much air out of the headspace. */
+export function caught(occurrences, box, t0, t1) {
+  const out = { mL: 0, g: 0 };
+  for (const o of occurrences) {
+    if (o.box !== box || !o.rule.gas || !o.rule.escapes || !(t1 > o.on)) continue;
+    const off = (t) => { const u = Math.min(t, o.stop); return u > o.on ? o.rule.escapes(o.input(u), o.k(u)) : 0; };
+    const g = Math.max(0, off(t1) - off(t0));
+    out.g += g;
+    out.mL += (g / GASES[o.rule.gas]) * GAS;
+  }
+  return out;
+}
 /** Whether acid and a carbonate in contents react: gas to give off, chalk to take, or the first grain of
  *  either powder in a liquid with acid enough to raise more CO2 than it holds. */
 export function fizzes(contents) {
@@ -467,12 +485,13 @@ export const RULES = {
     why: 'water molecules pull ions or sugar molecules off the crystal surface and surround them; stirred, a few grams of table salt or sugar are gone in about a minute. Molarity is moles (grams over the molar mass: 58.44 g/mol for NaCl, 342.3 for sucrose) per litre of the solution made',
   },
   fizz: {
-    needs: 'an acid (vinegar, lemon-juice, hcl-0.1M) and baking soda or calcium-carbonate, powder or solution, in one container', makes: 'carbon dioxide bubbling off until one of them runs out, a froth on a tube, and a pH between the two: with soda to spare it ends near 7 to 8, with acid to spare it stays acid. The container loses the mass of the gas',
+    needs: 'an acid (vinegar, lemon-juice, hcl-0.1M) and baking soda or calcium-carbonate, powder or solution, in one container', makes: 'carbon dioxide bubbling off until one of them runs out, a froth on a tube, and a pH between the two: with soda to spare it ends near 7 to 8, with acid to spare it stays acid. The container loses the mass of the gas, unless a balloon fitted over it catches it',
     inputs: fizzes,
     aliquots: true,
     secs: 30,
     progress(time) { return firstOrder(time.secs, this.secs, 5); },
     product: fizzed,
+    gas: 'co2',
     escapes: (c, k) => (fizzed(c, k)['co2-off'] || 0) * CO2_G,
     state: (k, { box, input }) => { const c = input ? input() : box.contents; return { box: { froth: (box.froth || 0) + Math.min(0.6 * liquidML(c), 0.1 * GAS * (settle(c)?.gas || 0)) * 4 * k * (1 - k) } }; },
     fx: ['bubbles', 'gas'],
@@ -519,13 +538,14 @@ export const RULES = {
     why: 'detergent lowers surface tension, so agitation traps air as bubbles; a head takes a moment to build, and with nothing stirring it the bubbles drain and pop within seconds',
   },
   catalase: {
-    needs: 'hydrogen peroxide and a catalase source (dry yeast scooped in, or a declared substance with enzyme catalase) in one container; its pace follows the container\'s temperature', makes: 'oxygen foam standing on the liquid (froth, mL) on a container that shows it, as the peroxide turns to water',
+    needs: 'hydrogen peroxide and a catalase source (dry yeast scooped in, or a declared substance with enzyme catalase) in one container; its pace follows the container\'s temperature', makes: 'oxygen foam standing on the liquid (froth, mL) on a container that shows it, as the peroxide turns to water; a balloon fitted over the container catches the oxygen',
     enzyme: 'catalase',
     inputs: (c) => liquidML(c) > 0 && has(c, 'catalase') && h2o2In(c) > 0,
     secs: CATALASE.secs,
     progress: (time) => -Math.expm1(-CATALASE.rate * time.dose('catalase')),
     left: (time) => leftOf(CATALASE.rate, time.dose('catalase'), time.rate('catalase')),
     product: decomposed,
+    gas: 'o2',
     escapes: escaped,
     state: (k, { box, input }) => ({ box: { froth: (box.froth || 0) + frothOf(input ? input() : box.contents, k) } }),
     why: `catalase, one of the fastest enzymes known, splits hydrogen peroxide into water and oxygen; the oxygen bubbles up through the yeast and stands as foam. More yeast means more enzyme and a faster rise; more peroxide means more gas in the end. Cold slows it, about ${Q10} times for every 10 °C cooler; it is fastest near ${ENZYMES.catalase.Topt} °C; heat past about ${ENZYMES.catalase.Tm} °C unfolds it for good, so boiled yeast gives no foam even once it has cooled`,
@@ -578,7 +598,7 @@ export const RULES = {
     why: `amylase in saliva cuts starch's long chains into maltose, a sugar two glucoses long. Starch is gone in minutes; ${ENZYMES.amylase.Topt} °C is its best temperature, about ${Q10} times slower for every 10 °C cooler, and heat past about ${ENZYMES.amylase.Tm} °C destroys it for good, so boiled saliva leaves the starch as it was`,
   },
   ferment: {
-    needs: 'living yeast (yeast scooped in, or yeast-suspension) and a sugar it can use (glucose, fructose, sucrose, or maltose, more slowly; not lactose or starch) in one container of liquid; its pace follows the container\'s temperature', makes: 'carbon dioxide (bubbles, and froth in mL on a container that shows it), ethanol dissolved in the liquid, and less sugar for a Benedict\'s test to find. The first gas dissolves, so bubbles start after a few minutes',
+    needs: 'living yeast (yeast scooped in, or yeast-suspension) and a sugar it can use (glucose, fructose, sucrose, or maltose, more slowly; not lactose or starch) in one container of liquid; its pace follows the container\'s temperature', makes: 'carbon dioxide (bubbles, and froth in mL on a container that shows it), ethanol dissolved in the liquid, and less sugar for a Benedict\'s test to find. The first gas dissolves, so bubbles start after a few minutes. A balloon fitted over the container catches the gas and swells',
     enzyme: 'fermentation',
     inputs: (c) => liquidML(c) > 0 && has(c, 'fermentation') && gasIn(c) > 1e-6,
     aliquots: true,
@@ -593,6 +613,7 @@ export const RULES = {
       return rate > 0 ? Math.min(FERMENT.wait, ((1 - this.progress(time)) * gasIn(c)) / rate) : 0;
     },
     product: fermented,
+    gas: 'co2',
     escapes: (c, k) => splitCO2(c, k).leaves * CO2_G,
     state: (k, { box, input }) => { const c = input ? input() : box.contents, H = 1.2 * liquidML(c); return { box: { froth: (box.froth || 0) + (H > 0 ? H * -Math.expm1((-FERMENT.trap * fermentGas(c, k)) / H) : 0) } }; },
     fx: ['bubbles'],

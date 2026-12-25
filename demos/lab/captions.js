@@ -287,7 +287,8 @@ export function defaultCaptions({ spec, B, T = {}, catalog = [], now = () => 0 }
       }
       case 'fit': {
         const box = nameOf(idOf(a.into)), kind = P[a.obj]?.sealer?.kind;
-        if (!kind) say(rec.t0, a.off ? `Take the ${nameOf(a.obj)} out of the ${box}.` : `Push the ${nameOf(a.obj)} into the ${box}.`);
+        if (P[a.obj]?.stretches) say(rec.t0, a.off ? `Pull the ${nameOf(a.obj)} off the ${box}.` : `Stretch the ${nameOf(a.obj)} over the mouth of the ${box}.`);
+        else if (!kind) say(rec.t0, a.off ? `Take the ${nameOf(a.obj)} out of the ${box}.` : `Push the ${nameOf(a.obj)} into the ${box}.`);
         else say(rec.t0, a.off ? `Peel the ${kind === 'tape' ? 'tape' : 'film'} off the ${box}.` : kind === 'tape' ? `Tape over the mouth of the ${box}.` : `Stretch film over the mouth of the ${box}.`);
         break;
       }

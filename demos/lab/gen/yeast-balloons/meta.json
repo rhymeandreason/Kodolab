@@ -1,0 +1,62 @@
+{
+ "score": {
+  "validates": true,
+  "errors": 0,
+  "retried": false,
+  "warnings": {},
+  "runs": {
+   "replay": true,
+   "page": {
+    "ok": true,
+    "errors": [],
+    "step": 5
+   }
+  },
+  "rules": {
+   "fired": [
+    {
+     "rule": "ferment",
+     "declared": false,
+     "in": [
+      "glu"
+     ],
+     "k": 0.13
+    }
+   ],
+   "library": [
+    "ferment"
+   ],
+   "declared": [],
+   "idle": []
+  },
+  "inert": [
+   {
+    "substance": "lactose-0.5M",
+    "declared": false,
+    "in": [
+     "lac"
+    ]
+   }
+  ],
+  "water": [],
+  "invented": {
+   "substances": [],
+   "recipes": [],
+   "rules": [],
+   "substitutes": []
+  },
+  "verbs": {
+   "scoop": 2,
+   "mix": 2,
+   "fit": 2,
+   "lapse": 1,
+   "align": 2,
+   "read": 2,
+   "record": 2
+  },
+  "acts": 13,
+  "usd": null,
+  "ms": null,
+  "model": null
+ }
+}
