@@ -240,6 +240,7 @@ export function check(spec, text, lib) {
           if (!sub) err(`${where}.contents`, `no substance '${s}'; substances: ${Object.keys(lib.substances).join(', ')}`);
           if (!(typeof v === 'number' && v >= 0)) err(`${where}.contents.${s}`, 'an amount is a number (mL; µg for a solute)');
           else if (sub && sub.phase !== 'solute') mL += v;
+          if (sub && sub.phase === 'liquid' && info && info.container && !info.caps.includes('liquid')) err(`${where}.contents.${s}`, `'${d.prop}' holds powder, not a liquid like ${s}: use a liquid container${capHint('liquid')}`);
         }
         if (info && info.capacity && mL > info.capacity * 1.05) err(where, `contents total ${mL} mL, over its ${info.capacity} mL capacity`);
       }
@@ -577,6 +578,7 @@ export function check(spec, text, lib) {
       const mL = typeof args.mL === 'number' ? args.mL : n * drop;
       const src = args.from != null ? args.from : isBox(args.obj) ? args.obj : null;
       if (args.from != null && !P[args.from]) err(`${aw}.args.from`, `'${args.from}' is not a declared prop id`);
+      else if (args.from != null && P[args.from].info && !P[args.from].info.caps.includes('liquid')) err(`${aw}.args.from`, `'${args.from}' (${P[args.from].d.prop}) cannot be the container drawn from: it has no 'liquid'${capHint('liquid')}`);
       if (src == null && i && !i.dropper) err(aw, `'${args.obj}' (${P[args.obj].d.prop}) draws before it drops: give from, the container it draws from`);
       if (args.substance != null && !substanceIn(lib, args.substance)) err(`${aw}.args.substance`, `no substance '${args.substance}'`);
       // past one bulbful the bench draws again (lab/ledger.js expand), up to MAX_TRIPS draws

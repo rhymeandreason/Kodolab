@@ -416,7 +416,6 @@
    "name": "Powder jar",
    "caps": [
     "clips",
-    "liquid",
     "volume"
    ],
    "anchors": [
@@ -445,7 +444,6 @@
    "name": "Salt jar",
    "caps": [
     "clips",
-    "liquid",
     "volume"
    ],
    "anchors": [
@@ -474,7 +472,6 @@
    "name": "Yeast jar",
    "caps": [
     "clips",
-    "liquid",
     "volume"
    ],
    "anchors": [

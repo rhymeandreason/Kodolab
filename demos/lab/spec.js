@@ -1049,7 +1049,9 @@ function bench(spec, mat, root, local = {}) {
       frame.updateWorldMatrix(true, false);
       const box = sampleBox(self, t0, then);
       const pos = frame.localToWorld(standAt.clone()).add(new THREE.Vector3(0, -box.min.y, 0));
-      return { host: rack, frame, rect: null, rim: frame.localToWorld(rack.anchors[anchor].clone()).y, size: box.getSize(new THREE.Vector3()), pose: { pos, quat: frame.getWorldQuaternion(new THREE.Quaternion()) } };
+      // its footprint in the rack's space, so what lands on the rack next steers round it
+      const rect = [standAt.x + box.min.x, standAt.z + box.min.z, standAt.x + box.max.x, standAt.z + box.max.z];
+      return { host: rack, frame, rect, rim: frame.localToWorld(rack.anchors[anchor].clone()).y, size: box.getSize(new THREE.Vector3()), pose: { pos, quat: frame.getWorldQuaternion(new THREE.Quaternion()) } };
     }
     let host = null, want = null;
     if (!spec.layout) {

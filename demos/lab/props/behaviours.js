@@ -1,7 +1,7 @@
 /* Behaviours compose a prop. A maker builds the look, then attaches what the prop can do:
  *
  *   return prop(api, [
- *     container({ capacity, liquid }),           // contents, capacity, caps liquid + volume
+ *     container({ capacity, liquid }),           // contents, capacity, caps volume (+ liquid with one to show)
  *     pourable({ neck }),                         // anchors.neck, cap pours
  *     openable({ apply: (k) => turnCap(k) }),     // state open, setOpen/open, clips open + close
  *   ]);
@@ -42,7 +42,7 @@ export const BEHAVIOURS = {
   container: {
     state: { contents: 'substance → amount (mL; µg for a solute), lab/substances.js' },
     fields: ['capacity', 'liquid'], caps: ['liquid', 'volume'], anchors: ['top', 'floor', 'mouth'],
-    does: 'holds contents; its liquid shows them: blended within a blend group, stacked by density, coloured by what tints it. mouth: where a pour aims, the top unless the prop says',
+    does: 'holds contents; takes liquid only where it has a liquid to show it (a powder jar does not); its liquid shows them: blended within a blend group, stacked by density, coloured by what tints it. mouth: where a pour aims, the top unless the prop says',
   },
   pourable: { caps: ['pours'], anchors: ['spout | neck | nozzle'], does: 'pours from a rim lip (spout), a central mouth (neck), or a squeezed delivery tube (nozzle)' },
   openable: {
@@ -164,10 +164,11 @@ export const manifest = (props) => Object.fromEntries(Object.entries(props).filt
 export function container({ capacity, liquid = null, layer = null, clear = null, depth = 1, scatter = null, mouth = null } = {}) {
   const made = new Map();   // blend → liquid, for a vessel that stacks layers
   return {
-    name: 'container', state: { contents: {} }, keys: ['contents'], caps: ['liquid', 'volume'],
+    name: 'container', state: { contents: {} }, keys: ['contents'], caps: ['volume'],
     attach(api) {
       if (capacity != null && api.capacity == null) api.capacity = capacity;
       if (liquid && !api.liquid) api.liquid = liquid;
+      if (liquid || layer || api.liquid) api.caps.push('liquid');   // only a vessel that can show a liquid takes one
       if (scatter) api.scatter = scatter;
       if (!api.anchors.mouth && (mouth || api.anchors.top)) api.anchors.mouth = (mouth || api.anchors.top).clone();
       /** Make the layers these contents will need, densest first, before anything is registered. */

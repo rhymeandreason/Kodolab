@@ -1336,6 +1336,8 @@ ok(Object.keys(B.BEHAVIOURS).every((k) => typeof B[k] === 'function'), 'every de
     bad((s, t) => { s.props.push({ id: 'mt', prop: 'microtube' }); actOf(s, 'plug').args.into = 'mt'; }, /has its own cap/, 'a stopper into a capped microtube');
     bad((s) => { actOf(s, 'code').args.text = 'SAMPLE-ONE-A1'; }, /label needs text: 1 to 12 characters/, 'a label too long for the tape');
     bad((s) => { actOf(s, 'code').args.on = 'buf'; }, /'buf' \(beaker50\) cannot be the prop written on: it has no 'labels'/, 'a label on a prop with no tape');
+    bad((s) => { s.props.push({ id: 'pj', prop: 'jar', contents: { water: 20 } }); }, /'jar' holds powder, not a liquid like water/, 'a liquid in a powder jar');
+    bad((s) => { s.props.push({ id: 'pj', prop: 'jar' }); actOf(s, 'drip').args.from = 'pj'; }, /'pj' \(jar\) cannot be the container drawn from: it has no 'liquid'/, 'drops drawn from a powder jar');
   }
   {   // a label act's marker the bench lacks is supplied (schema.js withMarkers), as a weigh's boat is
     const { normalized, toSpec, MARKERS } = await import(modURL('./gen/schema.js'));

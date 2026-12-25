@@ -109,7 +109,7 @@ Capabilities a role may need: `pours` (a spout or neck), `liquid` (holds liquid)
 
 What a v2 prop is made of, and what each brings.
 
-- **container**: holds contents; its liquid shows them: blended within a blend group, stacked by density, coloured by what tints it. mouth: where a pour aims, the top unless the prop says. State: contents (substance → amount (mL; µg for a solute), lab/substances.js).
+- **container**: holds contents; takes liquid only where it has a liquid to show it (a powder jar does not); its liquid shows them: blended within a blend group, stacked by density, coloured by what tints it. mouth: where a pour aims, the top unless the prop says. State: contents (substance → amount (mL; µg for a solute), lab/substances.js).
 - **pourable**: pours from a rim lip (spout), a central mouth (neck), or a squeezed delivery tube (nozzle).
 - **openable**: a cap, lid or hinge; pour plays open before it tips. State: open (0 closed … 1 open). Clips: open (to 1), close (to 0).
 - **squeezable**: pressed by hand; a squish also presses whatever is inside. State: squash (0 … 1, how hard it is pressed). Clips: squish ({ n, strength, vent }: n presses; vent, the share of trapped air a sealed bag loses).
