@@ -142,7 +142,7 @@ export function makeDrinkBottle(mat, { capacity: cap = 500, label } = {}) {
     m.rotation.x = Math.PI / 2; m.position.y = y; m.renderOrder = 4;
     g.add(m);
   }
-  const addLayer = (color, opacity = 0.6) => makeLiquid(mat, g, { wall: inner, inset: 0, color, opacity, matOpts: { roughness: 0.1, clearcoat: 0.6 } });
+  const addLayer = (color, opacity = 0.6) => makeLiquid(mat, g, { wall: inner, inset: 0, color, opacity, edge: true, matOpts: { roughness: 0.1, clearcoat: 0.6 } });
   const foam = standingFoam(addLayer);
 
   const lh = 1.7, y1 = ys - 0.35;
@@ -163,7 +163,7 @@ export function makeDrinkBottle(mat, { capacity: cap = 500, label } = {}) {
     },
   };
   return prop(api, [
-    container({ capacity: cap, layer: (opacity) => addLayer(0xffffff, Math.min(opacity, 0.6)), depth: R * 2 }),
+    container({ capacity: cap, layer: (opacity) => addLayer(0xffffff, Math.min(opacity, 0.6)), depth: R * 2, clear: 0x5aa9e6 }),
     pourable({ neck: api.anchors.neck }),
     labelled({ draw: tape, at: V3(0, y1 - lh / 2, R + 0.02), group: g, text: label || '', mesh: tape0 }),
   ], { state: { froth: 0 }, keys: ['contents', 'froth'], react: foam.react });

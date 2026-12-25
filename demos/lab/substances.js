@@ -7,6 +7,8 @@
  *   liquidML(contents)                        mL of liquid: what a level shows
  *   layers(contents)                          [{ blend, mL, subs, density }], bottom up
  *   layerColor(subs, { clear, depth })        a raw hex (linear) for liquid.setColor
+ *   cloudOf(contents, { mixed, depth })       { k, color } for liquid.setCloud, or null: how cloudy cells make it
+ *   streamColor(contents)                     layerColor with that cloud in it: what pours out
  *   has(contents, 'salt')                     a property any substance present carries
  *   powderML(key, g) · scoopOf(contents, g)   a powder's grams as mL, and what a scoop of g takes
  *   'sucrose-0.4M'                            a solution named by solute and molarity (SOLUTES)
@@ -29,6 +31,8 @@
  *   color       '#hex' as picked, or a number already raw (linear), as spec.js reads colours
  *   tint        how strongly it colours a mix (Beer-Lambert absorbance per unit depth); 0 or
  *               absent: clear, it dilutes and shows the vessel's own clear colour
+ *   clouds      { color, share }: it hangs in water and scatters light, so the liquid turns toward color
+ *               and opaque with how much is in it (cloudOf); share: g of it in a g (1)
  *   opacity     the layer's opacity where this is the most tinted thing in it (0.5)
  *   density     g/mL: what stacks under what
  *   blend       liquids that mix into one layer share a blend group
@@ -103,7 +107,7 @@ export const SUBSTANCES = {
      dissolved: what lands in a liquid stays a solid in the ledger. Yeast cells carry catalase and
      ferment sugar: dry yeast is both rules' reference source (strength 1). The sugars' bulk densities
      run 0.5-0.8 by grind. */
-  yeast: { name: 'dry yeast', phase: 'solid', powder: true, color: '#c9a25a', density: 0.8, filterable: false, enzyme: { kind: 'catalase' }, cells: { kind: 'fermentation' } },
+  yeast: { name: 'dry yeast', phase: 'solid', powder: true, color: '#c9a25a', density: 0.8, filterable: false, clouds: { color: '#d4b068' }, enzyme: { kind: 'catalase' }, cells: { kind: 'fermentation' } },
   salt: { name: 'table salt', phase: 'solid', powder: true, color: '#f2f0ec', density: 1.2, filterable: false, dissolves: 'nacl' },
   // cornstarch is about 88% starch, the rest moisture (USDA FoodData Central, cornstarch)
   starch: { name: 'cornstarch', phase: 'solid', powder: true, color: '#f6f3ea', density: 0.55, filterable: false, has: ['starch'], pct: { starch: 88 } },
@@ -117,7 +121,7 @@ export const SUBSTANCES = {
      does not dissolve in water; acid takes it (rules.js fizz) until the liquid is neutral. */
   'calcium-carbonate': { name: 'antacid powder (calcium carbonate)', phase: 'solid', powder: true, color: '#f7f4ee', density: 0.9, filterable: false, mw: 100.09 },
   /* 10 g of dry yeast stirred into 100 mL of water. */
-  'yeast-suspension': { name: 'yeast suspension 10%', phase: 'liquid', color: '#d8c49a', tint: 0.5, opacity: 0.92, density: 1.03, blend: 'aqueous', filterable: true, enzyme: { kind: 'catalase', strength: 0.1 }, cells: { kind: 'fermentation', strength: 0.1 } },
+  'yeast-suspension': { name: 'yeast suspension 10%', phase: 'liquid', color: '#d4b068', clouds: { color: '#d4b068', share: 0.1 }, opacity: 0.92, density: 1.03, blend: 'aqueous', filterable: true, enzyme: { kind: 'catalase', strength: 0.1 }, cells: { kind: 'fermentation', strength: 0.1 } },
 
   /* Acids, bases and buffers. White vinegar is 5% acetic acid (50 g/L over 60.05 g/mol, 0.83 M).
      Lemon juice is about 48 g/L citric acid (0.25 M; Penniston et al., J Endourol 22:567, 2008),
@@ -665,6 +669,29 @@ export function layerColor(subs, { clear = null, depth = 1 } = {}) {
     I.color.forEach((c, i) => { out[i] *= Math.max(c, 1e-4) ** e; });
   }
   return toHex(out);
+}
+
+const MURK = 55, SHED = 0.02;   // per g/mL per cm: 0.1 g of yeast in 100 mL is hazy across a bottle, 1 g opaque. SHED: the share granules give up unstirred
+/** What hangs in a container's liquid: k 0 clear … 1 opaque, by grams per mL, the depth looked through and
+ *  how mixed it is (powder nobody has stirred sheds a little; a ready suspension needs no mixing). */
+export function cloudOf(contents, { mixed = 1, depth = 1 } = {}) {
+  const mL = liquidML(contents), mix = [0, 0, 0];
+  let x = 0;
+  if (!(mL > 0)) return null;
+  for (const [k, v] of amounts(contents)) {
+    const s = substance(k), C = s.clouds;
+    if (!C) continue;
+    const g = v * s.density * (C.share ?? 1) * (s.phase === 'solid' ? SHED + (1 - SHED) * mixed : 1);
+    x += g;
+    linear(C.color).forEach((c, i) => { mix[i] += c * g; });
+  }
+  return x > 0 ? { k: -Math.expm1((-MURK * depth * x) / mL), color: toHex(mix.map((c) => c / x)) } : null;
+}
+export function streamColor(contents) {
+  const base = layerColor(contents), C = cloudOf(contents);
+  if (!C) return base;
+  const a = linear(base), b = linear(C.color);
+  return toHex(a.map((v, i) => v + (b[i] - v) * C.k));
 }
 
 /** The opacity a layer is drawn at: its most tinted substance's, else the most plentiful's. */

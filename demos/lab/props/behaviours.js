@@ -31,7 +31,7 @@
  * that moment (spec.js replays the acts up to t), and set() draws it.
  *
  * BEHAVIOURS is each behaviour's description without a prop, for a manifest built with no meshes. */
-import { liquidML, layers, layerColor, layerOpacity, passes, TISSUES, ROOM_C } from '../substances.js';
+import { liquidML, layers, layerColor, layerOpacity, cloudOf, passes, TISSUES, ROOM_C } from '../substances.js';
 import { HEAT_CLIPS, LIGHT_CLIPS, LIGHT_REF, LIT_MIN, BOIL_C } from '../thermal.js';
 
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -43,7 +43,7 @@ export const BEHAVIOURS = {
   container: {
     state: { contents: 'substance → amount (mL; µg for a solute), lab/substances.js' },
     fields: ['capacity', 'liquid'], caps: ['liquid', 'volume'], anchors: ['top', 'floor', 'mouth'],
-    does: 'holds contents; takes liquid only where it has a liquid to show it (a powder jar does not); its liquid shows them: blended within a blend group, stacked by density, coloured by what tints it. mouth: where a pour aims, the top unless the prop says',
+    does: 'holds contents; takes liquid only where it has a liquid to show it (a powder jar does not); its liquid shows them: blended within a blend group, stacked by density, coloured by what tints it, clouded by cells in it as they are mixed in. mouth: where a pour aims, the top unless the prop says',
   },
   pourable: { caps: ['pours'], anchors: ['spout | neck | nozzle'], does: 'pours from a rim lip (spout), a central mouth (neck), or a squeezed delivery tube (nozzle)' },
   openable: {
@@ -172,8 +172,15 @@ export const manifest = (props) => Object.fromEntries(Object.entries(props).filt
  *  mouth: where things go in, local (anchors.mouth, the point a pour aims at); default the top. */
 export function container({ capacity, liquid = null, layer = null, clear = null, depth = 1, scatter = null, mouth = null } = {}) {
   const made = new Map();   // blend → liquid, for a vessel that stacks layers
+  const murky = new Set();   // liquids clouded here, so a cloud a lab sets itself is left alone
+  const murk = (liq, s, api) => {
+    const C = cloudOf(s.contents, { mixed: s.mixed ?? 1, depth: Math.max(depth, 2 * (api.radius || 0)) });
+    if (!C && !murky.has(liq)) return;
+    murky.add(liq);
+    liq.setCloud(C ? C.k : 0, C ? C.color : null);
+  };
   return {
-    name: 'container', state: { contents: {} }, keys: ['contents'], caps: ['volume'],
+    name: 'container', state: { contents: {} }, keys: ['contents', 'mixed'], caps: ['volume'],
     attach(api) {
       if (capacity != null && api.capacity == null) api.capacity = capacity;
       if (liquid && !api.liquid) api.liquid = liquid;
@@ -190,7 +197,7 @@ export function container({ capacity, liquid = null, layer = null, clear = null,
         if (!api.liquid) return;
         const mL = liquidML(s.contents);
         api.liquid.setVolume(mL);
-        if (mL > 0) api.liquid.setColor(layerColor(s.contents, { clear, depth }));
+        if (mL > 0) { api.liquid.setColor(layerColor(s.contents, { clear, depth })); murk(api.liquid, s, api); }
         return;
       }
       api.prepare(s.contents);
@@ -201,7 +208,8 @@ export function container({ capacity, liquid = null, layer = null, clear = null,
         const liq = made.get(l.blend), f0 = liq.levelAt(mL) / liq.max;
         mL += l.mL;
         liq.setRange(f0, liq.levelAt(mL) / liq.max);
-        liq.setColor(layerColor(l.subs, { depth }));
+        liq.setColor(layerColor(l.subs, { clear, depth }));
+        if (l.blend === 'aqueous') murk(liq, s, api);
       }
     },
   };

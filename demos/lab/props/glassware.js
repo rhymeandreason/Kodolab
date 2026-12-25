@@ -265,16 +265,18 @@ export function makeTestTube(mat, { od, len, r, h, label } = {}) {
     labelled({ draw: tape, at: V3(0, y1 - lh / 2, r + 0.02), group: g, text: label || '', mesh: tape0 }),
   ], { state: { froth: 0 }, keys: ['contents', 'froth'], react: froth });
 }
-const FOAM = toLinear('#fbf6ea');
+const FOAM = toLinear('#f6ead0');
 /** Foam standing on a container's liquid (state froth, mL: rules.js catalase, ferment), on the same wall:
  *  addLayer(color, opacity) makes a liquid on it. Made the first time something needs it, so a container
- *  that never froths has no extra mesh. levelOf(mL): cm above the inner floor. */
+ *  that never froths has no extra mesh. levelOf(mL): cm above the inner floor. It writes depth, or its own
+ *  far wall would draw over its top. */
 export function standingFoam(addLayer) {
   let foam = null;
   const wallLiquid = () => {
     if (foam) return foam;
-    foam = addLayer(FOAM, 0.97);
-    Object.assign(foam.mesh.material, { map: foamTexture(), roughness: 0.95, clearcoat: 0 });   // matte bubbles, not a glassy surface
+    foam = addLayer(FOAM, 1);
+    Object.assign(foam.mesh.material, { map: foamTexture(), roughness: 0.95, clearcoat: 0, depthWrite: true });   // matte bubbles, not a glassy surface
+    bubbleUV(foam);
     foam.mesh.material.needsUpdate = true;
     return foam.setRange(0, 0);
   };
@@ -288,21 +290,33 @@ export function standingFoam(addLayer) {
     },
   };
 }
-/** Packed bubbles, ringed, tiling round a tube's foam. */
+/** Lays the bubbles out in cm on any wall, FOAM_TILE to a repeat, so they are one size in a tube and a bottle. */
+const FOAM_TILE = 4.2;
+function bubbleUV({ mesh: m, cap }) {
+  const P = m.geometry.attributes.position, U = m.geometry.attributes.uv;
+  let R = 0;
+  for (let i = 0; i < P.count; i++) R = Math.max(R, Math.hypot(P.getX(i), P.getZ(i)));
+  const round = Math.max(1, Math.round((2 * Math.PI * R) / FOAM_TILE));   // whole repeats, so the seam closes
+  for (let i = 0; i < P.count; i++) U.setXY(i, U.getX(i) * round, P.getY(i) / FOAM_TILE);
+  if (!cap) return;
+  cap.geometry = cap.geometry.clone(); cap.geometry.userData = {};
+  const C = cap.geometry.attributes.uv;
+  for (let i = 0; i < C.count; i++) C.setXY(i, (C.getX(i) * 2 * R) / FOAM_TILE, (C.getY(i) * 2 * R) / FOAM_TILE);
+}
+/** Packed bubbles, ringed, tiling. */
 const foamTexture = () => texCache('foam', () => {
   const c = makeCanvas(256, 256), x = c.getContext('2d'), R = seeded(7);
-  x.fillStyle = '#f4ecdb'; x.fillRect(0, 0, 256, 256);
-  for (let i = 0; i < 260; i++) {
-    const cx = R() * 256, cy = R() * 256, r = 3 + R() * R() * 14;
+  x.fillStyle = '#dcc79c'; x.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 1100; i++) {
+    const cx = R() * 256, cy = R() * 256, r = 3 + R() ** 3 * 13;
     for (const dx of [-256, 0, 256]) for (const dy of [-256, 0, 256]) {
       x.beginPath(); x.arc(cx + dx, cy + dy, r, 0, Math.PI * 2);
-      x.fillStyle = '#fffdf7'; x.fill();
-      x.lineWidth = 1.2; x.strokeStyle = 'rgba(150, 130, 95, 0.45)'; x.stroke();
+      x.fillStyle = ['#fffaf0', '#f7ecd6', '#fbf3e2'][i % 3]; x.fill();
+      x.lineWidth = 1.6; x.strokeStyle = 'rgba(140, 108, 58, 0.6)'; x.stroke();
     }
   }
   const t = canvasTex(c);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.repeat.set(2, 12);
   return t;
 });
 

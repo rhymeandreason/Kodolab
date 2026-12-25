@@ -951,6 +951,18 @@ ok(Object.keys(B.BEHAVIOURS).every((k) => typeof B[k] === 'function'), 'every de
   ok(H.active('t', 'yeast', 600, 'fermentation') < H.active('t', 'yeast', 600, 'catalase'), 'yeast: heat stops it fermenting before it takes the catalase');
 }
 
+/* clouding: yeast hangs in the liquid, by how much, how deep and how well mixed */
+{
+  const k = (c, o) => S.cloudOf(c, o)?.k ?? 0, y = (g) => g / 0.8, D = { depth: 6.5 };
+  ok(S.cloudOf({ water: 100 }) === null && S.cloudOf({ yeast: 5 }) === null && S.cloudOf({ water: 100, salt: 5 }) === null, 'cloud: none without yeast, or without a liquid');
+  ok(k({ water: 100, yeast: y(0.1) }, D) > 0.15 && k({ water: 100, yeast: y(0.1) }, D) < 0.5 && k({ water: 100, yeast: y(7) }, D) > 0.99, 'cloud: a pinch is hazy, 7 g in 100 mL opaque');
+  const m = [0, 0.25, 0.5, 1].map((mixed) => k({ water: 100, yeast: y(1) }, { ...D, mixed }));
+  ok(m[0] < 0.15 && m.every((v, i) => !i || v > m[i - 1]), 'cloud: comes up as the yeast is mixed in');
+  ok(k({ water: 100, yeast: y(0.2) }, D) < k({ water: 50, yeast: y(0.2) }, D) && k({ water: 100, yeast: y(0.2) }, { depth: 1 }) < k({ water: 100, yeast: y(0.2) }, D), 'cloud: thinner diluted, thicker looked through deeper');
+  near(k({ 'yeast-suspension': 100 }, { mixed: 0 }), 1 - Math.exp(-55 * 0.1 * 1.03), 'cloud: a ready suspension needs no mixing', 1e-9);
+  ok(S.streamColor({ water: 100 }) === S.layerColor({ water: 100 }) && S.streamColor({ water: 100, yeast: y(7) }) !== S.layerColor({ water: 100, yeast: y(7) }), 'cloud: pours out with the liquid');
+}
+
 /* the food tests and amylase (rules.js iodine, biuret, benedicts, sudan, amylase): each reads a
    property, not a substance name, on a toy bench with a container's temperature from lab/thermal.js */
 {

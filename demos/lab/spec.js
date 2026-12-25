@@ -286,7 +286,7 @@ import * as LAB from './lab.js';
 import { PROPS as CATALOG } from './props/catalog.js';
 import { tubeFor, tubeMouth } from './props/glassware.js';
 import { levelFromScene } from './scene-level.js';
-import { substance, liquidML, layerColor, scoopOf, declare, grams, amountOf, readPH } from './substances.js';
+import { substance, liquidML, streamColor, scoopOf, declare, grams, amountOf, readPH } from './substances.js';
 import { alignPose, fillTable, round, lapseSecs, timerReading, derivedDp, holderAt, amountDp, groupsOf, GROUP } from './measure.js';
 import { reactor, rulesFor, caught } from './rules.js';
 import { ruleEffects } from './rule-fx.js';
@@ -791,7 +791,7 @@ function bench(spec, mat, root, local = {}) {
   /** The colour of what a container passes on at t: its contents, less what it holds back. */
   const passColor = (p, t) => {
     const c = Object.fromEntries(Object.entries(contentsAt(t).get(p) || {}).filter(([k]) => !(p.holds && p.holds(k))));
-    return liquidML(c) > 0 ? layerColor(c) : null;
+    return liquidML(c) > 0 ? streamColor(c) : null;
   };
 
   /* Acts, built in the order listed, each on the bench as its start leaves it; one object's later
@@ -1137,7 +1137,7 @@ function bench(spec, mat, root, local = {}) {
     const wet = isBox(p) ? liquidML(contentsAt(t).get(p)) > 0 : (p.liquid?.volume ?? 0) > 0;
     return { mouth, floor, surf: wet && p.liquid?.surfaceY ? Math.max(floor, p.liquid.surfaceY()) : floor };
   };
-  const colorOf = (p, t) => (isBox(p) && liquidML(contentsAt(t).get(p)) > 0 ? layerColor(contentsAt(t).get(p)) : p.liquid?.mesh?.material.color.getHex() ?? 0x5aa9e6);
+  const colorOf = (p, t) => (isBox(p) && liquidML(contentsAt(t).get(p)) > 0 ? streamColor(contentsAt(t).get(p)) : p.liquid?.mesh?.material.color.getHex() ?? 0x5aa9e6);
   /** A stretch [u0, u1] of an act as a flow's clock: k(t) 0..1 across it (or kU(u), the verb's own). */
   const stretch = (rec, [u0, u1], kU = null) => {
     const raw = (t) => (kU ? kU(rec.u(t)) : clamp((rec.u(t) - u0) / (u1 - u0)));

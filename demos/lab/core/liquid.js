@@ -42,6 +42,8 @@
  *   head      how far above the lip the surface rides at full pour, per unit of
  *             fraction (so a fuller container pours with more liquid at the lip).
  *   color, opacity, matOpts   for mat.make.liquid.
+ *   edge      true draws a line round the wall at the surface, a deeper shade of the liquid, for a
+ *             vessel so clear its level is hard to read. Shown and hidden with the cap.
  */
 import * as THREE from 'three';
 import { V3, lerp } from './math.js';
@@ -53,10 +55,11 @@ const _inv = new THREE.Matrix4();
 const _v = new THREE.Vector3(), _up = new THREE.Vector3(), _s = new THREE.Vector3();
 const _flat = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2);
 const CAP_GEO = new THREE.CircleGeometry(1, 48); CAP_GEO.userData.shared = true;
+const EDGE_GEO = new THREE.TorusGeometry(1, 0.016, 8, 72); EDGE_GEO.userData.shared = true;
 
 export function makeLiquid(mat, group, {
   wall = null, box = null, scale = 1, geometry = null, floor, max, inset = 0.03, segments = 48,
-  lip = null, head = 2, color = 0x5aa9e6, opacity = 0.5, matOpts = {}, cloudColor = 0xd9e4ec,
+  lip = null, head = 2, color = 0x5aa9e6, opacity = 0.5, matOpts = {}, cloudColor = 0xd9e4ec, edge = false,
 } = {}) {
   // ----- geometry and volume table from the wall -----
   let table = null;
@@ -97,6 +100,8 @@ export function makeLiquid(mat, group, {
   // the surface disc (containers with a wall). Its world matrix is set as it renders.
   const cap = wall ? makeMesh(CAP_GEO, material, { cast: false, receive: false }) : null;
   if (cap) { cap.renderOrder = 1; cap.visible = false; cap.frustumCulled = false; group.add(cap); }
+  const ring = cap && edge ? makeMesh(EDGE_GEO, new THREE.MeshStandardMaterial({ roughness: 0.5, transparent: true, opacity: 0.9, depthWrite: false }), { cast: false, receive: false }) : null;
+  if (ring) { ring.renderOrder = 2; ring.visible = false; ring.frustumCulled = false; ring.userData.noSketch = true; group.add(ring); }
   const mats = () => (cap ? [m.material, cap.material] : [m.material]);
 
   const baseColor = new THREE.Color(color), cloud = new THREE.Color(cloudColor);
@@ -117,13 +122,15 @@ export function makeLiquid(mat, group, {
 
     /** Colour: hex or THREE.Color. Resets the cloud. */
     setColor(c) { baseColor.set(c); return this.setCloud(this.cloud); },
-    /** Cloudiness 0..1 (undissolved powder): lighter and more opaque. */
-    setCloud(c) {
+    /** Cloudiness 0..1 (undissolved powder): more opaque, and toward cloudColor, or `color` from here on. */
+    setCloud(c, color = null) {
       this.cloud = c;
+      if (color != null) cloud.set(color);
       for (const x of mats()) {
         x.color.copy(baseColor).lerp(cloud, c * 0.85);
         x.opacity = lerp(opacity, Math.max(opacity, 0.82), c);
       }
+      if (ring) ring.material.color.copy(material.color).multiplyScalar(0.38);
       return this;
     },
 
@@ -168,7 +175,7 @@ export function makeLiquid(mat, group, {
       if (this.pour > 0 && lip) y = lerp(y, group.localToWorld(_v.copy(lip)).y + 0.05 + this.fraction * head, this.pour);
       return y;
     },
-    _vis() { m.visible = this.level - this.base > 0.002; if (cap) cap.visible = m.visible; },
+    _vis() { m.visible = this.level - this.base > 0.002; if (cap) cap.visible = m.visible; if (ring) ring.visible = m.visible; },
   };
   // runs after the renderer has updated world matrices, before this mesh draws
   const setPlanes = (mtl) => {
@@ -178,19 +185,22 @@ export function makeLiquid(mat, group, {
     planes[1].constant = api.base > 0 ? -worldY(floor + api.base) : OFF;
   };
   m.onBeforeRender = (renderer, scene, camera, geo, mtl) => setPlanes(mtl);
+  const lay = (disc, r, y, thick) => {
+    group.localToWorld(_v.set(0, floor + api.level, 0));
+    _v.y += y;
+    disc.matrixWorld.compose(_v, _flat, _s.set(r, r, thick));
+    // keep the local transform in step, so bounds (marker rings, hit boxes, the follow cam)
+    // see the disc where it is drawn, not an upright unit disc at the origin
+    disc.matrix.copy(_inv.copy(group.matrixWorld).invert()).multiply(disc.matrixWorld);
+    disc.matrix.decompose(disc.position, disc.quaternion, disc.scale);
+  };
+  const across = () => { _up.setFromMatrixColumn(group.matrixWorld, 1).normalize(); return api.pour > 0 || _up.y < UPRIGHT ? 1e-5 : api.radiusAt(api.level); };
+  if (ring) ring.onBeforeRender = () => { const r = across(); lay(ring, r, 0, r); };
   if (cap) {
     // the renderer reads matrixWorld after this, so setting it here places the disc this frame
     cap.onBeforeRender = (renderer, scene, camera, geo, mtl) => {
       setPlanes(mtl);
-      _up.setFromMatrixColumn(group.matrixWorld, 1).normalize();
-      const r = api.pour > 0 || _up.y < UPRIGHT ? 1e-5 : api.radiusAt(api.level);
-      group.localToWorld(_v.set(0, floor + api.level, 0));
-      _v.y -= 0.003; // just under the clip plane
-      cap.matrixWorld.compose(_v, _flat, _s.set(r, r, 1));
-      // keep the local transform in step, so bounds (marker rings, hit boxes, the follow cam)
-      // see the disc where it is drawn, not an upright unit disc at the origin
-      cap.matrix.copy(_inv.copy(group.matrixWorld).invert()).multiply(cap.matrixWorld);
-      cap.matrix.decompose(cap.position, cap.quaternion, cap.scale);
+      lay(cap, across(), -0.003, 1);   // just under the clip plane
     };
   }
   return api;
