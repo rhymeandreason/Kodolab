@@ -1059,6 +1059,8 @@ function bench(spec, mat, root, local = {}, grown = {}) {
     clockId: (act) => clockId(spec, act),       // the timer or calendar a wait is shown on
     untilDone: (box, t) => rx.untilDone(box, t),   // how long its rules still need, { left, since }
     lapse: (L) => { lapses.push(L); (lapsesOf[spans.length] ??= []).push(L); },   // a wait in this step: { rec, over, secs, since }
+    landing, restsIn, leave, hostOf, supportOf, poseBench, bornBox, home: homeOf,   // where things come to rest
+    lands: (q, L, rec) => landings.push({ q, on: L.frame, rect: L.rect, rim: L.rim, t1: rec.t1, until: null }),
     own: (verb) => (owns[verb] ??= {}),         // a verb's own memory, new with each bench
   };
   const acting = Object.values(ACTS);
@@ -1104,7 +1106,8 @@ function bench(spec, mat, root, local = {}, grown = {}) {
       const pace = paceOf(a);
       /* A tool going straight on to the same act again (the next core bored, the next cup stirred,
          the bottle on to the next tube) chains: it skips its trip home, and the last one goes back to
-         where the first began. The chain runs on into the next step of the same phase (one scoop per step): the tool waits where it stopped. */
+         where the first began. The chain runs on into the next step of the same phase (one scoop
+         per step): the tool waits where it stopped. */
       const next = beside(si, ai, 1), prevAct = beside(si, ai, -1);
       const chained = (x) => x && x.verb === verb && x.obj === rest.obj && x.back == null;
       const link = def.chains && rest.back == null && typeof rest.obj === 'string' ? (chained(prevAct) ? (chained(next) ? 'mid' : 'last') : chained(next) ? 'first' : null) : null;
@@ -1116,13 +1119,6 @@ function bench(spec, mat, root, local = {}, grown = {}) {
       const A = { rest, t0, s0, timed: TIMING.some((k) => a[k] != null), link, next, ids };   // the act, as its hooks get it
       if (def.start) { def.start(A, B); t0 = A.t0; }
       const self = rest.obj ? objOf(rest.obj) : null;
-      /* A generated lab's bore with no `to` pushes its core out beside the specimen, landing clear of
-         the cores already there, and that is where a put-back returns it. */
-      if (verb === 'bore' && spec.layout && rest.core && rest.to == null && rest.into) {
-        const b = bornBox.get(objOf(idOf(rest.into)));
-        rest.to = [b.max.x + 3.5, 0, (b.min.z + b.max.z) / 2];
-        homeOf.set(rest.core, rest.to);
-      }
       let live = false;
       const asPoint = (k, v) => {
         const at = () => (POSES.includes(k) && turnOf(v) ? { pos: point(v, self), quat: turnOf(v) } : point(v, self));
@@ -1160,59 +1156,10 @@ function bench(spec, mat, root, local = {}, grown = {}) {
         chainHome.set(rest.obj, { pos, quat });
       }
       if (link === 'last') opts[def.chains] = chainHome.get(rest.obj);
-      /* where a moved prop or a bored core comes to rest, and a carry high enough to clear the rim
-         of a container it leaves or enters */
-      const lander = verb === 'move' ? self : verb === 'bore' && rest.core ? objOf(rest.core) : null;
-      const from = lander && restsIn(lander, t0);
-      // a core is as long as the borer goes in (verbs.js bore: the next site's depth, else 4)
-      const cored = verb === 'bore' && lander?.clips?.bore ? (st) => {
-        const tg = pos[1], site = !rest.at && tg.sites?.length ? tg.sites[Math.min((tg._bores || 0) + 1, tg.sites.length) - 1] : null;
-        return lander.clips.bore.at(1, st, { length: rest.depth ?? site?.depth ?? 4, diameter: 2 * (pos[0].ri ?? 0.4) });
-      } : null;
-      if (lander && rest.to != null) poseBench(t0);   // its host where the acts before it left it (a beaker moved into a bath)
-      const landed = lander ? landing(lander, rest.to, t0, cored) : null;
-      if (lander) leave(lander, t0);
-      if (landed) {
-        if (verb === 'move') pos[1] = landed.pose; else opts.to = landed.pose;
-        const rims = [landed.rim, from && from.rim].filter((y) => y != null);
-        if (verb === 'move' && rims.length && rest.clear == null) {
-          g.updateWorldMatrix(true, false);
-          const y0 = g.getWorldPosition(new THREE.Vector3()).y, top = Math.max(...rims) + Math.max(landed.size.x, landed.size.y, landed.size.z) + 0.5;
-          opts.clear = Math.max(0.5, top - Math.max(y0, landed.pose.pos.y));
-        }
-        /* any carry lifts over what stands in its path (a tile, a rack's plate), not through it */
-        if (spec.layout && verb === 'move' && rest.clear == null && rest.arc == null) {
-          root.updateMatrixWorld(true);
-          const a0 = new THREE.Box3().setFromObject(g);
-          const a1 = a0.clone().translate(landed.pose.pos.clone().sub(g.getWorldPosition(new THREE.Vector3())));
-          const lane = a0.clone().union(a1);
-          let top = -Infinity;
-          for (const q of allProps()) {
-            if (q === self || benchProps.has(q)) continue;
-            let mine = false;
-            for (let o = q.group; o; o = o.parent) if (o === g) mine = true;
-            for (let o = g.parent; o; o = o.parent) if (o === q.group) mine = true;   // what it stands in now
-            if (mine) continue;
-            const b = new THREE.Box3().setFromObject(q.group);
-            if (b.isEmpty() || b.max.x < lane.min.x || b.min.x > lane.max.x || b.max.z < lane.min.z || b.min.z > lane.max.z) continue;
-            top = Math.max(top, b.max.y);
-          }
-          if (top > -Infinity) opts.clear = Math.max(opts.clear || 0, top + 0.5 - Math.min(a0.min.y, a1.min.y));
-          else if (!opts.clear) opts.arc = 1.5;
-        }
-      }
       if (def.carried) opts.carry = root;   // in the hand while it moves
-      if (verb === 'bore') { const h = landed ? landed.host : hostOf(rest.to); opts.onto = h ? h.group : root; }   // what the core is pushed out onto
       if (def.atStart) poseBench(t0);
       const settle = def.setup ? def.setup(Object.assign(A, { prior }), B) : null;
-      let v = def.build(...pos, opts);
-      let parent = null;   // the group a move leaves the prop in
-      if (verb === 'move') {   // set down on or in what it was carried to, it rides that
-        v.pose(1);
-        parent = landed ? landed.host?.group ?? null : supportOf(g, rest.to);
-        v.pose(0);
-        if (parent) v = ACTS.move.build(...pos, { ...opts, into: parent });
-      }
+      const v = def.build(...pos, opts);
       const t1 = a.span ? a.span[1] : a.with ? ref(a.with).t1 : A.until ? A.until(v) : t0 + (a.len ?? v.dur * pace);
       const rec = { v, t0, t1, obj: g, late: live || !!def.late, verb, act: a };
       rec.u = (t) => clamp((t - rec.t0) / (rec.t1 - rec.t0));
@@ -1223,8 +1170,7 @@ function bench(spec, mat, root, local = {}, grown = {}) {
         const sr = { ...rec, v: sd, obj: sd.obj, late: true };
         if (!chains.has(sd.obj)) chains.set(sd.obj, []);
         chains.get(sd.obj).push(sr);
-        const q = allProps().find((x) => x.group === sd.obj), on = verb === 'bore' ? (landed ? landed.host : hostOf(rest.to)) : null;
-        if (q) { if (!movesOf.has(q)) movesOf.set(q, []); movesOf.get(q).push({ into: on && isBox(on) ? on : null, on, rec: sr }); }
+        (rec.sides ??= []).push(sr);
       }
       for (const f of v.transfers || []) {
         own(f.from); own(f.into);
@@ -1242,12 +1188,6 @@ function bench(spec, mat, root, local = {}, grown = {}) {
       }
       if (settle) settle(rec);
       if (verb === 'read') (readsOf[spans.length] ??= []).push(rec);
-      if (verb === 'move') {
-        const into = allProps().find((q) => q.group === parent);
-        if (!movesOf.has(self)) movesOf.set(self, []);
-        movesOf.get(self).push({ into: into && isBox(into) ? into : null, on: into || null, rec });
-      }
-      if (landed) landings.push({ q: lander, on: landed.frame, rect: landed.rect, rim: landed.rim, t1, until: null });
       if (a.times) timed = { rec, n: a.times };
       recs.push(rec);
       if (name) byName[name] = mine[name] = rec;

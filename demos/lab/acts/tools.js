@@ -1,11 +1,11 @@
-/* What a hand tool does: label, stir, dip, spin, cut.
+/* What a hand tool does: label, stir, dip, spin, bore, cut.
  *
  * label: a marker writes on a prop, a letter at a time. It sets the prop's `label` and `ink`.
  * stir and dip go below the liquid and inside the walls of the vessel their `at` names. */
 import * as THREE from 'three';
 import { clamp, lerp, Ease } from '../core/math.js';
 import * as V from '../verbs.js';
-import { ownBox } from './shared.js';
+import { isBox, ownBox } from './shared.js';
 
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 
@@ -101,6 +101,44 @@ export const spin = {
     }
     const spins = winds.get(p);
     if (spins) st.wound = spins.reduce((m, r) => Math.max(m, Ease.inOut(r.u(t))), 0);
+  },
+};
+
+/* ---------- bore ---------- */
+
+/* The borer pushes a core out of a specimen: the core is a second prop the verb poses, on its own
+   chain (rec.sides). */
+export const bore = {
+  build: V.bore,
+  roles: ['obj', 'into'],
+  carried: true,
+  atStart: true,
+  chains: 'origin',
+  /* On a generated bench with no `to` the core lands beside the specimen, clear of the cores already
+     there, and that is where a put-back returns it. */
+  start({ rest }, B) {
+    if (!B.generated || !rest.core || rest.to != null || !rest.into) return;
+    const b = B.bornBox.get(B.objOf(B.idOf(rest.into)));
+    rest.to = [b.max.x + 3.5, 0, (b.min.z + b.max.z) / 2];
+    B.home.set(rest.core, rest.to);
+  },
+  setup({ rest, pos: [tool, target], opts, t0 }, B) {
+    const core = rest.core ? B.objOf(rest.core) : null;
+    // a core is as long as the borer goes in (verbs.js bore: the next site's depth, else 4)
+    const cored = core?.clips?.bore ? (st) => {
+      const site = !rest.at && target.sites?.length ? target.sites[Math.min((target._bores || 0) + 1, target.sites.length) - 1] : null;
+      return core.clips.bore.at(1, st, { length: rest.depth ?? site?.depth ?? 4, diameter: 2 * (tool.ri ?? 0.4) });
+    } : null;
+    const landed = core ? B.landing(core, rest.to, t0, cored) : null;
+    if (core) B.leave(core, t0);
+    if (landed) opts.to = landed.pose;
+    const on = landed ? landed.host : B.hostOf(rest.to);
+    opts.onto = on ? on.group : B.root;   // what the core is pushed out onto
+    return (rec) => {
+      if (!core) return;
+      B.moved(core, { into: on && isBox(on) ? on : null, on, rec: rec.sides[0] });
+      if (landed) B.lands(core, landed, rec);
+    };
   },
 };
 

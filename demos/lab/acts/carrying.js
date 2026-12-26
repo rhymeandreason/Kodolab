@@ -1,12 +1,74 @@
-/* attach, release and discard: a prop held by another, let go, or dropped in the bin.
+/* move, attach, release and discard: a prop carried, held by another, let go, or dropped in the bin.
  *
- * What a release leaves its prop in or on is told to the bench (B.moved), so a rule, a balance and
- * the acts after it know where it is. */
+ * What a move or a release leaves its prop in or on is told to the bench (B.moved), so a rule, a
+ * balance and the acts after it know where it is. */
 import * as THREE from 'three';
 import * as V from '../verbs.js';
 import { isBox, holeAt, ownBox } from './shared.js';
 
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+
+/* ---------- move ---------- */
+
+/** What rides on, as the bench records it: the prop whose group g is, and it again if it is a container. */
+const ridesOn = (B, g, rec) => { const on = B.allProps().find((q) => q.group === g) || null; return { into: on && isBox(on) ? on : null, on, rec }; };
+
+export const move = {
+  /* support() → the group it is set down on or in, asked with the prop at its end; it rides that */
+  build(obj, to, { support, ...o }) {
+    const v = V.move(obj, to, o);
+    v.pose(1);
+    const into = support();
+    v.pose(0);
+    return into ? V.move(obj, to, { ...o, into }) : v;
+  },
+  roles: ['obj', 'to'],
+  carried: true,
+  setup({ rest, pos, opts, t0, self }, B) {
+    const g = self.group, from = B.restsIn(self, t0);
+    if (rest.to != null) B.poseBench(t0);   // its host where the acts before it left it (a beaker moved into a bath)
+    const landed = B.landing(self, rest.to, t0);
+    B.leave(self, t0);
+    if (landed) {
+      pos[1] = landed.pose;
+      if (rest.clear == null) lift(self, from, landed, rest, opts, B);
+    }
+    let on = null;
+    opts.support = () => (on = landed ? landed.host?.group ?? null : B.supportOf(g, rest.to));
+    return (rec) => { B.moved(self, ridesOn(B, on, rec)); if (landed) B.lands(self, landed, rec); };
+  },
+};
+
+/** A carry high enough to clear the rim of a container it leaves or enters, and on a generated bench
+ *  what stands in its path (a tile, a rack's plate). */
+function lift(self, from, landed, rest, opts, B) {
+  const g = self.group, rims = [landed.rim, from && from.rim].filter((y) => y != null);
+  if (rims.length) {
+    g.updateWorldMatrix(true, false);
+    const y0 = g.getWorldPosition(V3()).y, top = Math.max(...rims) + Math.max(landed.size.x, landed.size.y, landed.size.z) + 0.5;
+    opts.clear = Math.max(0.5, top - Math.max(y0, landed.pose.pos.y));
+  }
+  if (!B.generated || rest.arc != null) return;
+  B.root.updateMatrixWorld(true);
+  const a0 = new THREE.Box3().setFromObject(g);
+  const a1 = a0.clone().translate(landed.pose.pos.clone().sub(g.getWorldPosition(V3())));
+  const lane = a0.clone().union(a1);
+  let top = -Infinity;
+  for (const q of B.allProps()) {
+    if (q === self || B.benchProps.has(q)) continue;
+    let mine = false;
+    for (let o = q.group; o; o = o.parent) if (o === g) mine = true;
+    for (let o = g.parent; o; o = o.parent) if (o === q.group) mine = true;   // what it stands in now
+    if (mine) continue;
+    const b = new THREE.Box3().setFromObject(q.group);
+    if (b.isEmpty() || b.max.x < lane.min.x || b.min.x > lane.max.x || b.max.z < lane.min.z || b.min.z > lane.max.z) continue;
+    top = Math.max(top, b.max.y);
+  }
+  if (top > -Infinity) opts.clear = Math.max(opts.clear || 0, top + 0.5 - Math.min(a0.min.y, a1.min.y));
+  else if (!opts.clear) opts.arc = 1.5;
+}
+
+/* ---------- attach, release, discard ---------- */
 
 export const attach = {
   build: V.attach,
@@ -33,10 +95,7 @@ export const release = {
   late: true,
   setup({ rest, opts, self }, B) {
     opts.into = rest.onto ? B.objOf(rest.onto).group : B.root;
-    return (rec) => {
-      const on = B.allProps().find((q) => q.group === opts.into) || null;
-      B.moved(self, { into: on && isBox(on) ? on : null, on, rec });
-    };
+    return (rec) => B.moved(self, ridesOn(B, opts.into, rec));
   },
 };
 

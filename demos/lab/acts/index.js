@@ -1,8 +1,8 @@
 /* The verbs lab/spec.js runs, one entry each: how the runner calls the motion in verbs.js, which of
- * its rules the verb takes, and what the verb checks and does on the bench. An entry with a setup
- * lives in its family's file; the rest still have theirs in spec.js's bench(), and
- * docs/Verb-Split.md moves them. `weigh` has no entry: ledger.js expand() rewrites it as other acts
- * before the runner sees it.
+ * its rules the verb takes, and what the verb checks and does on the bench. Each lives in its
+ * family's file. spec.js's bench() goes by the flags and hooks below, and names a verb only for
+ * clicks (`times`), a pH strip's wetting, and the reads and records Watch and the table collect.
+ * `weigh` has no entry: ledger.js expand() rewrites it as other acts before the runner sees it.
  *
  *   build      (...roles, opts) → the verb, from verbs.js
  *   roles      its positional arguments; ['obj'] when left out
@@ -25,8 +25,8 @@
  *   room       (act, p) → cm its `into` needs clear each side on a generated bench, for its obj p
  *   start      ({ rest, t0, s0, timed }, B) → before its roles are read: to fill in what the act
  *              leaves out, or, unless the act is timed, to set its own start (t0). s0: its step's
- *   aim        ({ rest, pos, opts, t0, self, next, ids }, B) → as setup, but with the acts before it on
- *              its prop not yet posed to their ends. self: its obj. next: the act after it. link:
+ *   aim        ({ rest, pos, opts, t0, self, next, link, ids }, B) → as setup, but with the acts
+ *              before it on its prop not yet posed to their ends. self: its obj. next: the act after it. link:
  *              first, mid or last of a chain, or null. ids: the props its step's camera frames, to
  *              add to. It may set all (it takes everything its source holds), mixAt (the clock its
  *              source's mix is read at) and until (v) → its end
@@ -42,18 +42,17 @@
  *              own memory in B.own(verb), never in its file, since a bench can be built twice.
  *
  * The order is the reference's (tools/lab-reference.js). */
-import * as V from '../verbs.js';
 import { pour, transfer } from './pouring.js';
 import { pipette, drops } from './pipetting.js';
 import { lid, mix, fit } from './vessels.js';
-import { label, stir, dip, spin, cut } from './tools.js';
+import { label, stir, dip, spin, bore, cut } from './tools.js';
 import { align, scoop, read, record } from './measuring.js';
-import { attach, release, discard } from './carrying.js';
+import { move, attach, release, discard } from './carrying.js';
 import { play, run, lapse } from './devices.js';
 
 export const ACTS = {
   pour,
-  move: { build: V.move, roles: ['obj', 'to'], carried: true },
+  move,
   spin,
   transfer,
   attach,
@@ -64,7 +63,7 @@ export const ACTS = {
   dip,
   play,
   run,
-  bore: { build: V.bore, roles: ['obj', 'into'], carried: true, atStart: true, chains: 'origin' },
+  bore,
   cut,
   align,
   scoop,

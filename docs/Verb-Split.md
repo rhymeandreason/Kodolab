@@ -2,7 +2,7 @@
 
 # Splitting the verbs out of `bench()`
 
-**Status: steps 0 to 6 are done.** Every verb has an entry in `lab/acts/index.js`. All but move and bore have all their bench code in `lab/acts/`. Line numbers are `demos/lab/spec.js` at `99470a17`, before step 1; find by content.
+**Status: steps 0 to 7 are done.** Every verb has an entry in `lab/acts/index.js`. All 24 have their bench code in `lab/acts/`. Line numbers are `demos/lab/spec.js` at `99470a17`, before step 1; find by content.
 
 `bench()` is 1,654 lines. About 550 of them belong to one verb or a pair. They sit in up to seven places per verb, so adding a verb means editing the function everything else runs through. After the split, a verb's bench code is one entry in one file, and `bench()` is about 1,120 lines that name no verb.
 
@@ -74,7 +74,7 @@ export const label = {
 
 ### What `B` offers
 
-Built so far: `root`, `mat`, `space`, `worldAt`, `contentsAt`, `setAt`, `bornWith`, `stateNow`, `shut`, `caught`, `flow`, `event`, `moved`, `own`, and since step 4 `objOf`, `allProps`, `benchProps`, `idOfProp`, `boxIn`, `recs`, `table`, `generated`, `pose`, `stateAt`, `during`, and since step 5 `props`, `idOf`, `point`, `walled`, `innerR`, `clockId`, `untilDone`, `lapse`, and since step 6 `byName`, `flows`, `volumes`. **Add a helper when a verb that moves needs it**, never ahead. `isBox`, `linHex` and `AFTER` know nothing of a bench, so they are plain imports from `acts/shared.js`. The full list, as planned:
+Built so far: `root`, `mat`, `space`, `worldAt`, `contentsAt`, `setAt`, `bornWith`, `stateNow`, `shut`, `caught`, `flow`, `event`, `moved`, `own`, and since step 4 `objOf`, `allProps`, `benchProps`, `idOfProp`, `boxIn`, `recs`, `table`, `generated`, `pose`, `stateAt`, `during`, and since step 5 `props`, `idOf`, `point`, `walled`, `innerR`, `clockId`, `untilDone`, `lapse`, and since step 6 `byName`, `flows`, `volumes`, and since step 7 the landing ones: `landing`, `lands`, `leave`, `restsIn`, `hostOf`, `supportOf`, `poseBench`, `bornBox`, `home`. **Add a helper when a verb that moves needs it**, never ahead. `isBox`, `linHex` and `AFTER` know nothing of a bench, so they are plain imports from `acts/shared.js`. The full list, as planned:
 
 The helpers more than one verb uses, passed as one object instead of reached by closure:
 
@@ -155,7 +155,7 @@ One commit per step. Each must pass with **zero differences** on `compare verbs`
 | 4 | Done: scoop, read, record, align | Already half separate, in `measure()` |
 | 5 | Done: play, run, lid, lapse, spin, attach, release, discard, stir, dip, cut | Small and mostly independent |
 | 6 | Done: pour, transfer | Share the amounts and effects code |
-| 7 | move, bore | Share landing, and most later acts depend on where they leave things |
+| 7 | Done: move, bore | Share landing, and most later acts depend on where they leave things |
 | 8 | Record every fixture once. Update `AddingALab.md` and the `spec.js` header | Part 1 done: stop here and it is still worth having |
 
 Do not add verbs to `spec.js` from another session while a step is open.
