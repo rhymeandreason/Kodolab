@@ -21,6 +21,7 @@
  *   suits      (act, d, r) → options its obj takes to suit a neck of inner radius r (null: a tube
  *              given its size), undefined to not say
  *   room       (act, p) → cm its `into` needs clear each side on a generated bench, for its obj p
+ *   finish     (B) → once every act of the lab is built, for what depends on them all
  *   state      (B, p, t, st) → each time prop p's state is replayed: write to st what no event can
  *              hold, such as a total over time
  *   draw       (B, t, S) → each pose, after every prop has its state (S: prop → state)
@@ -37,6 +38,7 @@ import { waitSecs, lapseReal } from '../days.js';
 import { pipette, drops } from './pipetting.js';
 import { mix, fit } from './vessels.js';
 import { label } from './tools.js';
+import { align, scoop, read, record } from './measuring.js';
 
 export const ACTS = {
   pour: { build: V.pour, roles: ['obj', 'into'], chains: 'to' },
@@ -53,10 +55,10 @@ export const ACTS = {
   run: { build: V.run },
   bore: { build: V.bore, roles: ['obj', 'into'], carried: true, atStart: true, chains: 'origin' },
   cut: { build: V.cut, roles: ['obj', 'into'], carried: true, atStart: true, chains: 'origin' },
-  align: { build: V.align, roles: ['obj', 'to'], propRoles: true, carried: true },
-  scoop: { build: V.scoop, roles: ['obj', 'from', 'into'], propRoles: true, carried: true, atStart: true, chains: 'origin' },
-  read: { build: V.read, paced: false },
-  record: { build: V.record, loose: true },
+  align,
+  scoop,
+  read,
+  record,
   pipette,
   drops,
   mix,

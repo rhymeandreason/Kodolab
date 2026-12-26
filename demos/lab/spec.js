@@ -287,7 +287,7 @@ import { PROPS as CATALOG } from './props/catalog.js';
 import { tubeFor, tubeMouth } from './props/glassware.js';
 import { levelFromScene } from './scene-level.js';
 import { substance, liquidML, streamColor, scoopOf, declare, grams, amountOf, readPH } from './substances.js';
-import { alignPose, fillTable, round, lapseSecs, timerReading, derivedDp, holderAt, amountDp, groupsOf, GROUP } from './measure.js';
+import { fillTable, round, lapseSecs, timerReading, derivedDp, holderAt, amountDp, groupsOf, GROUP } from './measure.js';
 import { reactor, rulesFor, caught } from './rules.js';
 import { ruleEffects } from './rule-fx.js';
 import { defaultCaptions, catalogName } from './captions.js';
@@ -296,6 +296,7 @@ import { realClock, putBack, withWeighing, expand, unmixed } from './ledger.js';
 import { loadGraph, graphRows } from './datagraph.js';
 import { DAY, clockFor, waitSecs, waits } from './days.js';
 import { ACTS, rolesOf } from './acts/index.js';
+import { readingOf as reading, readFrame } from './acts/measuring.js';
 import { isBox, linHex, AFTER } from './acts/shared.js';
 import { thermal, setting, standIn, lightAt, isLit, BOIL_C, HEATED_C, ROOM_C } from './thermal.js';
 
@@ -913,51 +914,7 @@ function bench(spec, mat, root, local = {}, grown = {}) {
     const tos = s.clicks ? s.clicks.map((c) => c[0]) : (s.run || []).filter((r) => r.to != null).map((r) => r.to);
     return tos.length ? tos[tos.length - 1] : null;
   };
-  /* Measuring acts, checked as they are built. align: the measure it lays the tool along (its end
-     pose is worked out once the bench is built, below); scoop: what it takes, from the source's
-     contents as it starts; read: something with a display, or a ruler an align laid down; record:
-     a reading before it and a column of the table. Pops align's target off pos. */
   const table = spec.table || null;
-  function measure(verb, rest, pos, opts, t0) {
-    if (verb === 'align') {
-      const target = pos.pop(), tool = pos[0], what = rest.what ?? Object.keys(target.measures || {})[0], m = target.measures?.[what];
-      if (!LAB.can(tool, 'scale')) throw new Error(`spec: align '${rest.obj}': not a scale tool (a ruler)`);
-      if (!m) throw new Error(`spec: align to '${rest.to}': it offers no measure${rest.what ? ` '${rest.what}'` : ''} (${Object.keys(target.measures || {}).join(', ') || 'none'})`);
-      const al = { target, tool, what, m, end: null };
-      opts.to = () => al.end;
-      return { al };
-    }
-    if (verb === 'scoop') {
-      const [tool, src, dst] = pos;
-      if (!LAB.can(tool, 'scoops')) throw new Error(`spec: scoop '${rest.obj}': not a scoop`);
-      if (!(rest.g > 0)) throw new Error('spec: scoop needs g, the grams it carries');
-      const moves = isBox(src) ? scoopOf(contentsAt(t0).get(src), rest.g) : {};
-      const [key, mL] = Object.entries(moves)[0] || [];
-      if (!key) throw new Error(`spec: scoop from '${rest.from}', which holds no powder then`);
-      if (!isBox(dst)) throw new Error(`spec: scoop into '${rest.into}', which is not a container`);
-      Object.assign(opts, { fill: clamp(mL / tool.capacity, 0.35, 1), color: linHex(substance(key).color) });
-      return { scoop: { from: src, into: dst, moves } };
-    }
-    if (verb === 'read') {
-      const p = pos[0];
-      if (!p.reads && !recs.some((r) => r.al && r.al.tool === p)) throw new Error(`spec: read '${rest.obj}': it has no display, and no align before it laid it against anything`);
-      return null;
-    }
-    if (verb === 'record') {
-      const read = recs.filter((r) => r.verb === 'read' && r.t1 <= t0 + 1e-9).pop();
-      if (!read) throw new Error(`spec: record '${rest.obj}' before any read`);
-      const col = table && (table.columns || []).find((c) => c.id === rest.column);
-      if (!col || col.calc || col.of) throw new Error(`spec: record into '${rest.column}': ${!table ? 'the spec has no table' : col?.of ? 'a setup column fills itself' : col ? 'a derived column fills itself' : 'no such column'}`);
-      return { reads: read };
-    }
-    return null;
-  }
-  /** A scoop as a flow: its load leaves the bowl, at a steady rate, as it rolls over. */
-  const scoopFlow = (rec) => {
-    const [u0, u1] = rec.v.powder.over, raw = (t) => clamp((rec.u(t) - u0) / (u1 - u0));
-    const f = { from: rec.scoop.from, into: rec.scoop.into, moves: rec.scoop.moves, rec, raw, k: raw };
-    return Object.defineProperties(f, { start: { get: () => lerp(rec.t0, rec.t1, u0) }, end: { get: () => lerp(rec.t0, rec.t1, u1) } });
-  };
   /* A balance weighs what rests on it; a sample already read is put back as the next lands
      (lab/ledger.js putBack, which lab/gen/replay.js runs too). */
   const homeOf = new Map();   // prop → its last place off a balance
@@ -1116,7 +1073,10 @@ function bench(spec, mat, root, local = {}, grown = {}) {
   /* What a verb's setup (acts/index.js) works the bench through: B. */
   const owns = {};
   const B = {
-    root, mat, space, worldAt, contentsAt, setAt, stateNow, shut,
+    root, mat, objOf, allProps, benchProps, idOfProp, space, boxIn, worldAt, contentsAt, setAt, stateNow, shut,
+    recs, table, generated: !!spec.layout,      // the acts built so far, the spec's table, a generated bench
+    pose, stateAt: (t) => stateAt(t, contentsAt(t)),   // once every act is built
+    during: (t, fn) => { const keep = posedAt; pose(t); const out = fn(); pose(Number.isNaN(keep) ? 0 : keep); return out; },
     bornWith: (p) => born.get(p) || {},         // its state before any act
     caught: (box, t0, t1) => caught(occs, box, t0, t1),   // the gas a container gives off between two times, { mL, g }
     flow: (f) => flows2.push(f),                // { from, into, moves, k, raw, start, end, rec }: liquid leaving or arriving
@@ -1384,7 +1344,6 @@ function bench(spec, mat, root, local = {}, grown = {}) {
         }
       }
       if (def.carried) opts.carry = root;   // in the hand while it moves
-      const measuring = measure(verb, rest, pos, opts, t0);
       if (verb === 'release') opts.into = rest.onto ? objOf(rest.onto).group : root;
       if (verb === 'bore') { const h = landed ? landed.host : hostOf(rest.to); opts.onto = h ? h.group : root; }   // what the core is pushed out onto
       if (def.atStart) poseBench(t0);
@@ -1425,11 +1384,9 @@ function bench(spec, mat, root, local = {}, grown = {}) {
         const cup = props[idOf(verb === 'dip' ? rest.at : rest.to)], wet = () => (verb === 'dip' ? (rec.t0 + rec.t1) / 2 : rec.t1);
         if (cup && isBox(cup)) eventsOf(self).push({ get t0() { return wet(); }, at: () => ({ pH: readPH(contentsAt(wet()).get(cup)) }), rec });
       }
-      if (measuring) Object.assign(rec, measuring);
-      if (rec.scoop) flows2.push(scoopFlow(rec));
       if (settle) settle(rec);
       if (verb === 'read') (readsOf[spans.length] ??= []).push(rec);
-      if (verb === 'move' || verb === 'release' || verb === 'align') {
+      if (verb === 'move' || verb === 'release') {
         const into = allProps().find((q) => q.group === parent);
         if (!movesOf.has(self)) movesOf.set(self, []);
         movesOf.get(self).push({ into: into && isBox(into) ? into : null, on: into || null, rec });
@@ -1816,84 +1773,8 @@ function bench(spec, mat, root, local = {}, grown = {}) {
     if (Number.isNaN(t)) pose(0); else pose(t);
     return box.isEmpty() ? null : { center: box.getCenter(new THREE.Vector3()), radius: box.getSize(new THREE.Vector3()).length() / 2 };
   }
-  /* Where each align leaves its tool: from the measured prop's pose and state at the act's end
-     (lab/measure.js), in bench space, which is the tool's carry space. */
-  const aligned = recs.filter((r) => r.al);
-  for (const r of aligned) {
-    pose(r.t1);
-    const { target, tool, m } = r.al, sp = space(target);
-    sp.updateWorldMatrix(true, false);
-    const A = alignPose(sp.matrixWorld.elements, m, stateAt(r.t1, contentsAt(r.t1)).get(target) || target.state || {}, target, tool.scale);
-    const R = A.R, M = new THREE.Matrix4().set(R[0][0], R[0][1], R[0][2], 0, R[1][0], R[1][1], R[1][2], 0, R[2][0], R[2][1], R[2][2], 0, 0, 0, 0, 1);
-    Object.assign(r.al, { end: { pos: vec(A.pos), quat: new THREE.Quaternion().setFromRotationMatrix(M) }, zero: vec(A.zero), axis: vec(A.axis) });
-    /* on a generated bench the scale lies beside what it measures, not through it or through what
-       holds it (a rack's plate): pushed out across its axis, away from the target, until clear. A
-       `level` measure (a balloon's width) keeps it in the plane it is read in, since perspective
-       would make so deep a body read small from in front: only what is not level itself moves it */
-    if (spec.layout) {
-      const g = tool.group, keep = [g.position.clone(), g.quaternion.clone()], end = r.al.end;
-      const level = (q) => m.level && Object.values(q.measures || {}).some((x) => x.level);
-      const levels = new Set(allProps().filter(level).map((q) => q.group));   // a fitted balloon hangs in its bottle's group
-      const others = allProps().filter((q) => q !== tool && !benchProps.has(q) && !level(q)).map((q) => {
-        const b = new THREE.Box3();
-        if (levels.size) { for (const c of q.group.children) if (!levels.has(c)) b.expandByObject(c); } else b.setFromObject(q.group);
-        return b.expandByScalar(-0.1);   // resting on a tile or against the target is not passing through it
-      }).filter((b) => !b.isEmpty());
-      const tc = new THREE.Box3().setFromObject(target.group).getCenter(new THREE.Vector3());   // for a scale lying along z
-      const ax = r.al.axis.clone().normalize(), out = new THREE.Vector3();
-      const hits = () => { g.position.copy(end.pos); g.quaternion.copy(end.quat); g.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(g); out.copy(b.getCenter(new THREE.Vector3())).sub(tc); return others.some((o) => o.intersectsBox(b)); };
-      if (hits()) {
-        // toward the camera (it looks from +z), across the scale's axis, where a hand holds it in front
-        let away = new THREE.Vector3(0, 0, 1).addScaledVector(ax, -ax.z).setY(0);
-        if (away.lengthSq() < 1e-6) away = out.addScaledVector(ax, -out.dot(ax)).setY(0);
-        if (away.lengthSq() < 1e-6) away.set(1, 0, 0);
-        away.normalize();
-        for (let k = 0; k < 30 && hits(); k++) end.pos.addScaledVector(away, 0.25);
-      }
-      g.position.copy(keep[0]); g.quaternion.copy(keep[1]); g.updateMatrixWorld(true);
-    }
-  }
-  if (aligned.length) pose(0);
-
-  /** A read act's value at its end: an instrument's own display, or what an aligned ruler shows of
-   *  the measured prop's state, to the ruler's millimetre. { value, unit, dp, of, what, al }, and
-   *  for a measure drawn exaggerated, drawn (where its end sits on the scale) and exaggerated (by how much) */
-  const readings = new Map();
-  const readingOf = (r) => {
-    if (readings.has(r)) return readings.get(r);
-    const p = objOf(r.act.obj), t = r.t1, S = stateAt(t, contentsAt(t));
-    let out;
-    if (p.reads) out = { value: p.reads.value(S.get(p) || p.state || {}), unit: p.reads.unit, dp: p.reads.dp ?? 1, of: r.act.obj, what: null, al: null };
-    else {
-      const al = recs.filter((x) => x.al && x.al.tool === p && x.t1 <= r.t0 + 1e-9).pop().al, st = S.get(al.target) || al.target.state;
-      out = { value: round(al.m.value(st, al.target), 1), unit: p.scale.unit || 'cm', dp: 1, of: idOfProp(al.target), what: al.what, al };
-      // a measure drawn exaggerated (a swollen core): where the drawn end sits on the scale, and by how much
-      if (al.m.drawn) Object.assign(out, { drawn: round(al.m.drawn(st, al.target), 1), exaggerated: al.m.exaggerated });
-    }
-    readings.set(r, out);
-    return out;
-  };
-  /** What Watch frames for a read: the display, or the stretch of ruler the reading spans. */
-  const readFrame = (r) => {
-    const R = readingOf(r), keep = posedAt;
-    pose(r.t1);
-    let out;
-    if (R.al) {   // the measured stretch of ruler and the whole prop it measures (a tube's rim with its foam)
-      const b = boxIn(R.al.target.group, root).expandByPoint(R.al.zero).expandByPoint(R.al.zero.clone().addScaledVector(R.al.axis, R.drawn ?? R.value));
-      out = { center: b.getCenter(new THREE.Vector3()), radius: Math.max(1.5, b.getSize(new THREE.Vector3()).length() / 2 + 0.5) };
-    }
-    else {
-      const p = objOf(r.act.obj), a = p.reads.at && p.anchors[p.reads.at];
-      space(p).updateWorldMatrix(true, true);
-      /* The whole instrument and what sits on it (the core on the pan), leaning toward the
-         display so its number stays legible. */
-      const b = new THREE.Box3().setFromObject(p.group), c = b.getCenter(new THREE.Vector3());
-      if (a) c.lerp(space(p).localToWorld(a.clone()), 0.35);
-      out = { center: c, radius: Math.max(6, b.getSize(new THREE.Vector3()).length() * 0.42) };
-    }
-    if (Number.isNaN(keep)) pose(0); else pose(keep);
-    return out;
-  };
+  for (const A of acting) if (A.finish) A.finish(B);
+  const readingOf = (r) => reading(B, r);
   /** The lab's table at t: every record reached by then, derived columns computed. */
   const records = recs.filter((r) => r.verb === 'record');
   const rowIds = table ? table.rows || [...new Set(records.map((r) => r.act.obj))] : [];
@@ -1925,7 +1806,7 @@ function bench(spec, mat, root, local = {}, grown = {}) {
   const value = (fn) => fn(env);
   return {
     pose, tick, props, point, q: env.q, value, acts: byName, recs, volumes, spans, real, frameOf, clickEnds, lapseOf, lapsesOf, readsOf, touched, named,
-    reading: readingOf, readFrame, table: tableAt,
+    reading: readingOf, readFrame: (r) => readFrame(B, r), table: tableAt,
     contents: (t) => Object.fromEntries([...contentsAt(t)].map(([p, c]) => [Object.keys(props).find((k) => props[k] === p), c])),
     // each rule under way: where, from when (clock), and how far through at t (or when poured out)
     rules: (t) => occs.map((o) => ({ rule: o.key, box: Object.keys(props).find((k) => props[k] === o.box), on: o.on, k: o.k(Math.min(t, o.stop)), ...(o.enzyme ? { enzyme: o.enzyme(Math.min(t, o.stop)) } : {}) })),

@@ -2,7 +2,7 @@
 
 # Splitting the verbs out of `bench()`
 
-**Status: steps 0 to 3 are done.** Every verb has an entry in `lab/acts/index.js`. label, mix, pipette, drops and fit have all their bench code in `lab/acts/`; the rest still have theirs in `bench()`. Line numbers are `demos/lab/spec.js` at `99470a17`, before step 1; find by content.
+**Status: steps 0 to 4 are done.** Every verb has an entry in `lab/acts/index.js`. label, mix, pipette, drops, fit, align, scoop, read and record have all their bench code in `lab/acts/`; the rest still have theirs in `bench()`. Line numbers are `demos/lab/spec.js` at `99470a17`, before step 1; find by content.
 
 `bench()` is 1,654 lines. About 550 of them belong to one verb or a pair. They sit in up to seven places per verb, so adding a verb means editing the function everything else runs through. After the split, a verb's bench code is one entry in one file, and `bench()` is about 1,120 lines that name no verb.
 
@@ -73,7 +73,7 @@ export const label = {
 
 ### What `B` offers
 
-Built so far: `root`, `mat`, `space`, `worldAt`, `contentsAt`, `setAt`, `bornWith`, `stateNow`, `shut`, `caught`, `flow`, `event`, `moved`, `own`. **Add a helper when a verb that moves needs it**, never ahead. `isBox`, `linHex` and `AFTER` know nothing of a bench, so they are plain imports from `acts/shared.js`. The full list, as planned:
+Built so far: `root`, `mat`, `space`, `worldAt`, `contentsAt`, `setAt`, `bornWith`, `stateNow`, `shut`, `caught`, `flow`, `event`, `moved`, `own`, and since step 4 `objOf`, `allProps`, `benchProps`, `idOfProp`, `boxIn`, `recs`, `table`, `generated`, `pose`, `stateAt`, `during`. **Add a helper when a verb that moves needs it**, never ahead. `isBox`, `linHex` and `AFTER` know nothing of a bench, so they are plain imports from `acts/shared.js`. The full list, as planned:
 
 The helpers more than one verb uses, passed as one object instead of reached by closure:
 
@@ -151,7 +151,7 @@ One commit per step. Each must pass with **zero differences** on `compare verbs`
 | 1 | Done: `acts/index.js` with flags only; delete the lists | Shows the table carries everything, with no logic moved |
 | 2 | Done: label, mix, pipette, drops | Already written as separate functions; they set the shape of `B` |
 | 3 | Done: fit | The hardest test of the hooks. Reviewed below |
-| 4 | scoop, read, record, align | Already half separate, in `measure()` |
+| 4 | Done: scoop, read, record, align | Already half separate, in `measure()` |
 | 5 | play, run, lid, lapse, spin, attach, release, discard, stir, dip, cut | Small and mostly independent |
 | 6 | pour, transfer | Share the amounts and effects code |
 | 7 | move, bore | Share landing, and most later acts depend on where they leave things |
