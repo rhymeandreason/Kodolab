@@ -7,11 +7,13 @@
  *   build      (...roles, opts) → the verb, from verbs.js
  *   roles      its positional arguments; ['obj'] when left out
  *   propRoles  every role is a prop id, none read as a point or a liquid
+ *   raw        roles or options it reads itself: passed as written, not read as a prop or a point
  *   carried    its prop is in the hand while it moves (bench space)
  *   atStart    built on the whole bench as the acts before it leave it at its start
  *   chains     a tool with a trip home that a repeat skips: the option that sends the chain's last
  *              act back to where its first began (a pose in the hand's space for a carried tool,
  *              else its parent's)
+ *   late       posed after every other prop, since it rides or reads where one is
  *   loose      poses no prop of its own, so it waits on no earlier act of one
  *   paced      false: a repeat in the same phase plays no faster
  *   begins     state its obj starts the lab with, wherever the act comes
@@ -21,11 +23,14 @@
  *   suits      (act, d, r) → options its obj takes to suit a neck of inner radius r (null: a tube
  *              given its size), undefined to not say
  *   room       (act, p) → cm its `into` needs clear each side on a generated bench, for its obj p
+ *   aim        ({ rest, pos, opts, t0, self, next, ids }, B) → as setup, but with the acts before it on
+ *              its prop not yet posed to their ends. self: its obj. next: the act after it. ids:
+ *              the props its step's camera frames, to add to
  *   finish     (B) → once every act of the lab is built, for what depends on them all
  *   state      (B, p, t, st) → each time prop p's state is replayed: write to st what no event can
  *              hold, such as a total over time
  *   draw       (B, t, S) → each pose, after every prop has its state (S: prop → state)
- *   setup      ({ rest, pos, opts, t0, prior }, B) → run just before build, with the bench posed at
+ *   setup      ({ rest, pos, opts, t0, prior, … }, B) → run just before build, with the bench posed at
  *              t0. rest: the act as written. pos: its roles as props and points. opts: what build
  *              gets, filled in here. prior: the acts already on its prop. It throws when the act
  *              cannot happen, and may return a function (rec) run once the act has its clock: what
@@ -34,27 +39,28 @@
  *
  * The order is the reference's (tools/lab-reference.js). */
 import * as V from '../verbs.js';
-import { waitSecs, lapseReal } from '../days.js';
 import { pipette, drops } from './pipetting.js';
-import { mix, fit } from './vessels.js';
-import { label } from './tools.js';
+import { lid, mix, fit } from './vessels.js';
+import { label, stir, dip, spin, cut } from './tools.js';
 import { align, scoop, read, record } from './measuring.js';
+import { attach, release, discard } from './carrying.js';
+import { play, run, lapse } from './devices.js';
 
 export const ACTS = {
   pour: { build: V.pour, roles: ['obj', 'into'], chains: 'to' },
   move: { build: V.move, roles: ['obj', 'to'], carried: true },
-  spin: { build: V.spin },
+  spin,
   transfer: { build: V.transfer, roles: ['from', 'into'], loose: true },
-  attach: { build: V.attach, roles: ['obj', 'to'] },
-  release: { build: V.release, atStart: true },
-  discard: { build: V.discard },
-  lid: { build: V.lid },
-  stir: { build: V.stir, chains: 'origin' },
-  dip: { build: V.dip },
-  play: { build: V.play },
-  run: { build: V.run },
+  attach,
+  release,
+  discard,
+  lid,
+  stir,
+  dip,
+  play,
+  run,
   bore: { build: V.bore, roles: ['obj', 'into'], carried: true, atStart: true, chains: 'origin' },
-  cut: { build: V.cut, roles: ['obj', 'into'], carried: true, atStart: true, chains: 'origin' },
+  cut,
   align,
   scoop,
   read,
@@ -64,8 +70,7 @@ export const ACTS = {
   mix,
   fit,
   label,
-  // how much real time it stands for is the rules' call (spec.js)
-  lapse: { build: (obj, { dur, secs, days } = {}) => V.lapse(0, dur ?? lapseReal(waitSecs({ secs, days }) ?? 0)), loose: true, paced: false },
+  lapse,
 };
 
 /** A verb's positional arguments. */

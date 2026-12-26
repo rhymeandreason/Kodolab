@@ -1,5 +1,6 @@
 /* What is done to a container's opening and to what is in it.
  *
+ * lid: its own cap or lid, open or shut.
  * mix: shaken, inverted, swirled or flicked. Sets the container's `mixed`, 0 to 1.
  * fit: a stopper in the neck, film over the mouth or a balloon stretched over it, and off again.
  * Sets the container's `closed`, 0 to 1, and `fitting`, what closes it. A balloon keeps the gas
@@ -29,6 +30,18 @@ export const mix = {
       // under way from the moment it is picked up, worked up to 1 across the strokes
       B.event(box, { t0: rec.t0, rec, u, ...(how === 'shake' ? { clip: 'shake' } : {}), at: (t, st) => ({ mixed: Math.max(st.mixed || 0, MIXING + (1 - MIXING) * u(t)) }) });
     };
+  },
+};
+/* ---------- lid ---------- */
+
+/* A prop with an open or close clip of its own plays that, which the state replay keeps (a plain
+   setOpen would be overwritten by it); one with a loose cap has it lifted off. */
+export const lid = {
+  build: (prop, { clip, ...o }) => (clip ? V.play(prop, { clip, ...o }) : V.lid(prop, o)),
+  aim({ rest, opts, self }, B) {
+    if (B.generated) opts.aside = true;
+    const clip = rest.open === false ? 'close' : 'open';
+    if (!rest.to && self?.clips?.[clip]) { opts.clip = clip; delete opts.open; }
   },
 };
 

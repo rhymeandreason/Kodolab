@@ -294,18 +294,16 @@ import { defaultCaptions, catalogName } from './captions.js';
 import { layout, land, benchItems, withClocks, clockId, TIMERS, BENCH } from './layout.js';
 import { realClock, putBack, withWeighing, expand, unmixed } from './ledger.js';
 import { loadGraph, graphRows } from './datagraph.js';
-import { DAY, clockFor, waitSecs, waits } from './days.js';
+import { DAY, clockFor, waits } from './days.js';
 import { ACTS, rolesOf } from './acts/index.js';
 import { readingOf as reading, readFrame } from './acts/measuring.js';
-import { isBox, linHex, AFTER } from './acts/shared.js';
+import { isBox, linHex, AFTER, holeAt } from './acts/shared.js';
 import { thermal, setting, standIn, lightAt, isLit, BOIL_C, HEATED_C, ROOM_C } from './thermal.js';
 
 const { clamp, lerp, ph, win, Ease, anim, newSession, disposeTree, toast, isInstant, fmt, T,
   createStage, createMaterials, createInteraction, createLesson, createFollowCam, cueAt, createZoom,
   createIntro, chromeInsets, bindChrome, makeStream, makeBubbles, makeDrips, makeParticles } = LAB;
 
-/** Where a tube stands in a rack's hole or a float's slot named by anchor (holeN, slotN: the anchor is the rim), local; null for any other anchor. */
-const holeAt = (host, anchor) => { const m = /^(?:hole|slot)(\d+)$/.exec(anchor || ''), v = m && (host.holes || host.slots)?.[+m[1]]; return v?.isVector3 ? v : null; };
 const PROP_OPTS = ['core', 'from', 'tips', 'bin'];   // option keys that name a prop
 const LIQUID_ROLES = ['into', 'from'];        // read as a liquid: 'id' or 'id.layer'
 const TIMING = ['span', 'start', 'after', 'delay', 'len', 'with', 'times'];
@@ -783,8 +781,8 @@ function bench(spec, mat, root, local = {}, grown = {}) {
   const spans = [];   // each step's [s0, s1]
   const touched = [];   // each step's prop ids, the ones its acts move, fill or empty
   const clickEnds = [];   // each step's clicks from its acts (`times`): the clock each click runs to, or null
-  const lapseOf = [];   // each step's first lapse act: { rec, over, secs, since }, or null
-  const lapsesOf = [];  // each step's lapse acts, in clock order
+  const lapseOf = [];   // each step's first lapse act, the wait Watch holds on: { rec, over, secs, since }, or null
+  const lapsesOf = [];  // each step's lapse acts, in clock order: its card shows the one under way
   const readsOf = [];   // each step's read acts, which Watch frames close
   const named = [];   // each step's own acts by name, which its captions read first
   const eventsOf = (p) => { if (!events.has(p)) events.set(p, []); return events.get(p); };
@@ -1073,7 +1071,7 @@ function bench(spec, mat, root, local = {}, grown = {}) {
   /* What a verb's setup (acts/index.js) works the bench through: B. */
   const owns = {};
   const B = {
-    root, mat, objOf, allProps, benchProps, idOfProp, space, boxIn, worldAt, contentsAt, setAt, stateNow, shut,
+    root, mat, props, objOf, allProps, benchProps, idOf, idOfProp, point, space, boxIn, walled, innerR, worldAt, contentsAt, setAt, stateNow, shut,
     recs, table, generated: !!spec.layout,      // the acts built so far, the spec's table, a generated bench
     pose, stateAt: (t) => stateAt(t, contentsAt(t)),   // once every act is built
     during: (t, fn) => { const keep = posedAt; pose(t); const out = fn(); pose(Number.isNaN(keep) ? 0 : keep); return out; },
@@ -1082,6 +1080,9 @@ function bench(spec, mat, root, local = {}, grown = {}) {
     flow: (f) => flows2.push(f),                // { from, into, moves, k, raw, start, end, rec }: liquid leaving or arriving
     event: (p, e) => eventsOf(p).push(e),       // { t0, at(t, st), rec }: state it sets on a prop from t0 on
     moved: (p, m) => { if (!movesOf.has(p)) movesOf.set(p, []); movesOf.get(p).push(m); },   // { into, on, rec }: what it rests in and on from rec's end
+    clockId: (act) => clockId(spec, act),       // the timer or calendar a wait is shown on
+    untilDone: (box, t) => rx.untilDone(box, t),   // how long its rules still need, { left, since }
+    lapse: (L) => { lapses.push(L); (lapsesOf[spans.length] ??= []).push(L); },   // a wait in this step: { rec, over, secs, since }
     own: (verb) => (owns[verb] ??= {}),         // a verb's own memory, new with each bench
   };
   const acting = Object.values(ACTS);
@@ -1111,7 +1112,6 @@ function bench(spec, mat, root, local = {}, grown = {}) {
     if (ph < 0 || ph !== lastPhase) seen.clear();
     lastPhase = ph;
     let prev = null, end = s0, timed = null;
-    const lapsed = [];   // the step's lapses: the first is the wait Watch holds on, the card shows the one under way
     const ids = new Set(), mine = {};
     const paceOf = (a) => {
       if (a.len != null || ACTS[a.verb]?.paced === false) return 1;
@@ -1139,7 +1139,6 @@ function bench(spec, mat, root, local = {}, grown = {}) {
       let t0 = a.span ? a.span[0] : a.with ? ref(a.with).t0 : (a.start != null ? s0 + a.start : a.after ? ref(a.after).t1 : prev ? prev.t1 : s0) + (a.delay || 0);
       const roles = rolesOf(verb);
       if (verb !== 'record') for (const r of [...roles, 'to', ...PROP_OPTS]) { const id = idOf(rest[r]); if (id && props[id]) ids.add(id); }
-      if (verb === 'lapse' && clockFor(waitSecs(rest) ?? 0) !== 'timer') { const c = clockId(spec, rest); if (c && props[c]) ids.add(c); }   // a wait of days frames its calendar
       /* A transfer out of a vessel this step fills runs as it fills, unless the act times itself:
          from a quarter of the way into the fill (the filter wets first) to past its end. */
       const fill = verb === 'transfer' && !TIMING.some((k) => a[k] != null) && rest.from
@@ -1160,9 +1159,8 @@ function bench(spec, mat, root, local = {}, grown = {}) {
         return at();
       };
       const pos = roles.map((r) => {
-        if (verb === 'lapse' && rest[r] == null) return null;   // the whole bench
+        if (def.raw?.includes(r)) return rest[r];
         if (def.propRoles) return objOf(rest[r]);
-        if (verb === 'attach' && r === 'to') return null;
         if (LIQUID_ROLES.includes(r)) return vessel(rest[r]);
         return POSES.includes(r) || POINTS.includes(r) ? asPoint(r, rest[r]) : objOf(rest[r]);
       });
@@ -1170,95 +1168,14 @@ function bench(spec, mat, root, local = {}, grown = {}) {
       for (const [k, v] of Object.entries(rest)) {
         if (roles.includes(k) || TIMING.includes(k) || ['stream', 'bubbles', 'drips', 'substance', 'onto'].includes(k)) continue;
         if (PROP_OPTS.includes(k)) opts[k] = objOf(v);
-        else if (verb === 'run' && k === 'to') opts[k] = v;   // a setting (°C), not a place
+        else if (def.raw?.includes(k)) opts[k] = v;
         else if (POSES.includes(k) || POINTS.includes(k)) opts[k] = asPoint(k, v);
         else if (VECTORS.includes(k) && Array.isArray(v)) opts[k] = vec(v);
         else if (/^ease$|Ease$/.test(k) && typeof v === 'string') opts[k] = EASE[v];
         else opts[k] = v;
       }
-      if (verb === 'attach') {   // to: 'id.anchor', held in that prop's own space
-        const [id, anchor] = rest.to.split('.'), host = objOf(id);
-        pos[1] = space(host);
-        if (anchor) opts.at = host.anchors[anchor];
-        const at = spec.layout && holeAt(host, anchor);
-        if (at) opts.at = at;   // in the hole, on the tier the rack's holes[] says
-      }
-      /* A tool put into a vessel (stir, dip) goes in below its liquid whichever anchor names it (a
-         model writes "beaker.mouth" as it would for a pour), a stir circles inside the walls, and a
-         tool lying on the bench turns tip-down to go in. */
-      const atId = typeof rest.at === 'string' ? idOf(rest.at) : typeof rest.at?.at === 'string' ? idOf(rest.at.at) : null;
-      if (spec.layout && (verb === 'stir' || verb === 'dip') && atId && props[atId] && walled(objOf(atId))) {
-        const host = objOf(atId), sp = space(host), exact = typeof rest.at !== 'string';   // a level or offset given: its height stands
-        setAt(t0);
-        sp.updateWorldMatrix(true, false);
-        const fl = sp.localToWorld((host.anchors.floor || new THREE.Vector3()).clone());
-        const topY = sp.localToWorld((host.anchors.top || host.anchors.mouth || host.anchors.floor).clone()).y;
-        const sy = host.liquid?.surfaceY ? host.liquid.surfaceY() : null, wet = sy != null && sy > fl.y + 0.3;
-        const y = verb === 'stir' ? (wet ? Math.min(fl.y + 0.5, sy - 0.2) : fl.y + 0.4) : wet ? Math.max(fl.y + 0.3, sy - 0.8) : fl.y + 0.3;
-        if (!exact) opts.at = new THREE.Vector3(fl.x, y, fl.z);
-        const R = innerR(host);
-        if (verb === 'stir') {
-          opts.r = Math.min(opts.r ?? 1.3, Math.max(0.15, R * 0.45));
-          opts.lean = Math.min(opts.lean ?? 0.16, Math.atan2(Math.max(0, R - 0.15 - opts.r), Math.max(0.1, topY - (opts.at?.y ?? y))));
-        }
-        if (verb === 'dip' && opts.quat == null && self) {
-          const g = self.group;
-          g.updateMatrixWorld(true);
-          const lb = new THREE.Box3(), inv = g.matrixWorld.clone().invert();   // the tool's box in its own space
-          g.traverse((o) => { if (o.isMesh && o.geometry) { o.geometry.computeBoundingBox?.(); lb.union(o.geometry.boundingBox.clone().applyMatrix4(inv.clone().multiply(o.matrixWorld))); } });
-          const size = lb.getSize(new THREE.Vector3()), long = Math.max(size.x, size.y, size.z);
-          let along = lb.getCenter(new THREE.Vector3());   // origin at the tip: the handle runs toward the centre
-          const tip = self.anchors?.tip?.isVector3 && self.anchors.tip.length() > 0.2 * long ? self.anchors.tip : null;   // a pH strip's pad: origin mid-way, tip at one end
-          if (tip) along = tip.clone().negate();
-          else if (along.length() < 0.2 * long) along = new THREE.Vector3(+(size.x === long), +(size.y === long && size.x !== long), +(size.z === long && size.x !== long && size.y !== long));   // origin mid-way (a strip): its long axis
-          if (along.lengthSq() > 1e-6 && along.clone().normalize().applyQuaternion(g.quaternion).y < 0.9) opts.quat = new THREE.Quaternion().setFromUnitVectors(along.normalize(), UP);
-          if (tip) opts.at = (opts.at || point(rest.at)).clone().sub(tip.clone().applyQuaternion(opts.quat || g.quaternion));
-        }
-        if (verb === 'dip' && rest.back == null && !(next && next.obj === rest.obj && next.verb !== 'read')) opts.back = true;   // home unless its next act carries it on
-      }
-      /* A discard drops into the bin in bench space (a tube taken from a rack would read the bin's
-         points in the rack's), and a long prop leans in at the angle the bin's width allows. */
-      if (spec.layout && verb === 'discard' && self) {
-        opts.parent ??= root;
-        const binId = idOf(rest.floor) || idOf(rest.over), bin = binId && props[binId];
-        if (bin && opts.within == null) {
-          const g = self.group, lb = new THREE.Box3(), inv = g.matrixWorld.clone().invert();   // its box in its own space: which way it is long
-          g.updateMatrixWorld(true);
-          g.traverse((o) => { if (o.isMesh && o.geometry) { o.geometry.computeBoundingBox?.(); lb.union(o.geometry.boundingBox.clone().applyMatrix4(inv.clone().multiply(o.matrixWorld))); } });
-          const size = lb.getSize(new THREE.Vector3()), len = Math.max(size.x, size.y, size.z);
-          const R = Math.max(0.5, (innerR(bin) || new THREE.Box3().setFromObject(bin.group).getSize(new THREE.Vector3()).x / 2) - 0.3);
-          const thick = [size.x, size.y, size.z].sort((p, q) => q - p)[1];
-          if (len < 2 * thick) Object.assign(opts, { within: Math.max(0, R - Math.hypot(size.x, size.z) / 2), len: 0, tip: [0.05, 0.2], spread: 0 });   // squat: dropped near upright, all of it inside
-          else {
-            const c = lb.getCenter(new THREE.Vector3()), k = ['x', 'y', 'z'].find((a) => size[a] === len);
-            const body = new THREE.Vector3(); body[k] = c[k] < 0 ? -1 : 1;   // its long way, toward where most of it is
-            const rz = Math.asin(Math.min(1, (1.6 * R) / len));   // tipped from upright as far as the bin is wide
-            /* dropPlan centres a span that starts at the origin; a prop whose origin is mid-way (a core)
-               spans less from it, and its far half eats into the room to scatter */
-            const off = 2 * Math.abs(c[k]), reach = len * Math.sin(rz);
-            Object.assign(opts, { within: Math.max(0, R - reach / 2) + (off * Math.sin(rz)) / 2, len: off, body, tip: [rz * 0.8, rz], spread: 0 });
-          }
-        }
-      }
-      /* lid on a v2 openable plays its open or close clip, which the state replay keeps (a plain
-         setOpen would be overwritten by it) */
-      /* on a generated bench a spin turns a prop about its middle, and attach carries it onto the
-         anchor and holds it by its neck or top, not its base */
-      if (spec.layout && verb === 'spin' && self && opts.pivot == null) {
-        const g = self.group, par = g.parent || root;
-        g.updateWorldMatrix(true, false);
-        const c = self.anchors?.center ? g.localToWorld(self.anchors.center.clone()) : new THREE.Box3().setFromObject(g).getCenter(new THREE.Vector3());
-        opts.pivot = par.worldToLocal(c);
-      }
-      if (spec.layout && verb === 'attach' && self) {
-        if (/jaw|clamp|grip/.test(String(rest.to).split('.')[1] || '')) opts.grip ??= self.anchors?.grip || self.anchors?.neck || self.anchors?.top || null;   // a clamp holds the neck; a seat (a rack hole) takes the base
-        if (a.len == null) opts.dur ??= 0.8;
-      }
-      let verb_ = null;
-      if (verb === 'lid' && spec.layout) opts.aside = true;
-      if (verb === 'lid' && !rest.to && self?.clips?.[rest.open === false ? 'close' : 'open']) {
-        verb_ = 'play'; opts.clip = rest.open === false ? 'close' : 'open'; delete opts.open;
-      }
+      const A = { rest, t0, pos, opts, self, next, ids };   // the act, as its aim and setup get it
+      if (def.aim) def.aim(A, B);
       if (fill && opts.ease == null) opts.ease = Ease.inOut;   // it starts slowly and tails off
       if (a.times) {   // one click per time: a clip with presses plays them all
         if (verb !== 'play') throw new Error(`spec: times is for play, not ${verb}`);
@@ -1344,21 +1261,19 @@ function bench(spec, mat, root, local = {}, grown = {}) {
         }
       }
       if (def.carried) opts.carry = root;   // in the hand while it moves
-      if (verb === 'release') opts.into = rest.onto ? objOf(rest.onto).group : root;
       if (verb === 'bore') { const h = landed ? landed.host : hostOf(rest.to); opts.onto = h ? h.group : root; }   // what the core is pushed out onto
       if (def.atStart) poseBench(t0);
-      const settle = def.setup ? def.setup({ rest, pos, opts, t0, prior }, B) : null;
-      let v = ACTS[verb_ || verb].build(...pos, opts);
-      let parent = null;   // the group a move or release leaves the prop in
+      const settle = def.setup ? def.setup(Object.assign(A, { prior }), B) : null;
+      let v = def.build(...pos, opts);
+      let parent = null;   // the group a move leaves the prop in
       if (verb === 'move') {   // set down on or in what it was carried to, it rides that
         v.pose(1);
         parent = landed ? landed.host?.group ?? null : supportOf(g, rest.to);
         v.pose(0);
         if (parent) v = ACTS.move.build(...pos, { ...opts, into: parent });
       }
-      if (verb === 'release') parent = opts.into;
       const t1 = a.span ? a.span[1] : a.with ? ref(a.with).t1 : fill ? Math.max(t0 + v.dur, fill.end + v.dur / 2) : t0 + (a.len ?? v.dur * pace);
-      const rec = { v, t0, t1, obj: g, late: live || verb === 'attach' || verb === 'release', verb, act: a };
+      const rec = { v, t0, t1, obj: g, late: live || !!def.late, verb, act: a };
       rec.u = (t) => clamp((t - rec.t0) / (rec.t1 - rec.t0));
       rec.secs = (t) => ((t - rec.t0) / (rec.t1 - rec.t0)) * v.dur;   // past either end too, for effects that outlast the verb
       rec.edge = (stage) => { const [u0, u1] = v.stages[stage]; return [lerp(rec.t0, rec.t1, u0), lerp(rec.t0, rec.t1, u1)]; };
@@ -1386,35 +1301,10 @@ function bench(spec, mat, root, local = {}, grown = {}) {
       }
       if (settle) settle(rec);
       if (verb === 'read') (readsOf[spans.length] ??= []).push(rec);
-      if (verb === 'move' || verb === 'release') {
+      if (verb === 'move') {
         const into = allProps().find((q) => q.group === parent);
         if (!movesOf.has(self)) movesOf.set(self, []);
         movesOf.get(self).push({ into: into && isBox(into) ? into : null, on: into || null, rec });
-      }
-      if (verb === 'lapse') {
-        /* On one container, as long as its rules still need; with no obj, on the whole bench, as
-           long as the slowest rule running anywhere (six cores soaking at once is one wait). */
-        const boxes = rest.obj ? [objOf(rest.obj)] : allProps().filter(isBox);
-        const L = { rec, id: rest.obj ?? null, box: boxes[0], over: [t0, t1], memo: null, ids: rest.obj ? [rest.obj] : [] };
-        let busy = false;
-        const done = () => {
-          if (L.memo) return L.memo;
-          if (busy) throw new Error(`spec: the lapse on '${rest.obj ?? 'the bench'}' needs its own length to size itself`);
-          busy = true;
-          try {
-            let best = { left: 0, since: 0 };
-            for (const b of boxes) {
-              const d = rx.untilDone(b, t0);
-              if (d.left > 0 && !rest.obj) L.ids.push(Object.keys(props).find((k) => props[k] === b));
-              if (d.left > best.left) best = d;
-            }
-            return (L.memo = best);
-          } finally { busy = false; }
-        };
-        Object.defineProperty(L, 'secs', { get: () => waitSecs(rest) ?? done().left });
-        Object.defineProperty(L, 'since', { get: () => done().since });
-        lapses.push(L);
-        lapsed.push(L);
       }
       if (landed) landings.push({ q: lander, on: landed.frame, rect: landed.rect, rim: landed.rim, t1, until: null });
       if (a.times) timed = { rec, n: a.times };
@@ -1442,8 +1332,8 @@ function bench(spec, mat, root, local = {}, grown = {}) {
     const s1 = given ?? end;
     spans.push([s0, s1]);
     touched.push([...ids]);
-    lapseOf.push(lapsed[0] || null);
-    lapsesOf.push(lapsed);
+    lapsesOf[spans.length - 1] ??= [];
+    lapseOf.push(lapsesOf[spans.length - 1][0] || null);
     readsOf[spans.length - 1] ??= [];
     named.push(mine);
     clickEnds.push(timed && !s.clicks && !s.run ? Array.from({ length: timed.n }, (_, j) => (j === timed.n - 1 ? s1 : lerp(timed.rec.t0, timed.rec.t1, (j + 1) / timed.n))) : null);
@@ -1507,15 +1397,6 @@ function bench(spec, mat, root, local = {}, grown = {}) {
     eventsOf(p).push({ get t0() { return f.start; }, at: (t, st) => Object.assign({}, ...p.flowHooks.map((h) => h(f.k(t), st))) });
   }
   for (const [, list] of events) list.sort((a, b) => a.t0 - b.t0);
-  const holdsAttach = (p) => recs.find((r) => r.verb === 'attach' && r.act.obj && objOf(r.act.obj) === p);
-  const winds = new Map();   // a forms prop → the spins of the tool it rides
-  for (const p of v2) {
-    if (!p.behaviours.includes('forms')) continue;
-    const at = holdsAttach(p);
-    if (!at) continue;
-    const host = objOf(at.act.to.split('.')[0]);
-    winds.set(p, recs.filter((r) => r.verb === 'spin' && r.obj === host.group && r.t0 >= at.t0));
-  }
   /* Particles: a solid with a look, drawn across the containers it passes through. */
   const occs = rx.occurrences();   // every rule under way in every container, at any t
   const makes = occs.filter((o) => o.rule.product).map((o) => ({ from: null, into: o.box, moves: rx.made(o), start: o.on, shows: o.rule.particles ? o : null }));
@@ -1624,7 +1505,6 @@ function bench(spec, mat, root, local = {}, grown = {}) {
           Object.assign(st, { pH: t <= U.until ? readPH(C.get(U.box)) : null, temp: sources.length ? TH.tempAt(U.box, t) : ROOM_C, arm: lerp(1, p.armRest(U.box.anchors.top?.y ?? 0), down) });
         }
       }
-      if (winds.has(p)) st.wound = winds.get(p).reduce((m, r) => Math.max(m, ease(r.u(t))), 0);
       if (scale) st.load = loadOn(p, t, out);
       out.set(p, st);
     }

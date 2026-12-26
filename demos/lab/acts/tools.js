@@ -1,7 +1,15 @@
-/* label: a marker writes on a prop, a letter at a time. It sets the prop's `label` and `ink`. */
+/* What a hand tool does: label, stir, dip, spin, cut.
+ *
+ * label: a marker writes on a prop, a letter at a time. It sets the prop's `label` and `ink`.
+ * stir and dip go below the liquid and inside the walls of the vessel their `at` names. */
 import * as THREE from 'three';
-import { clamp, lerp } from '../core/math.js';
+import { clamp, lerp, Ease } from '../core/math.js';
 import * as V from '../verbs.js';
+import { ownBox } from './shared.js';
+
+const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+
+/* ---------- label ---------- */
 
 const LABEL_MAX = 12;   // characters a marker writes on a tube's tape
 
@@ -23,3 +31,79 @@ export const label = {
     };
   },
 };
+
+/* ---------- stir, dip ---------- */
+
+/** Where a tool put into a vessel goes on a generated bench: below its liquid, whichever anchor names
+ *  the vessel (a model writes "beaker.mouth" as it would for a pour). Sets opts.at unless the act
+ *  gives a level or an offset, whose height stands. { y, topY (the rim), R (inside its walls) }, or
+ *  null when `at` names no vessel. deep(floorY, surfaceY, wet) → the height the tool's tip goes to. */
+function under({ rest, opts, t0 }, B, deep) {
+  const id = typeof rest.at === 'string' ? B.idOf(rest.at) : typeof rest.at?.at === 'string' ? B.idOf(rest.at.at) : null;
+  if (!B.generated || !id || !B.props[id] || !B.walled(B.objOf(id))) return null;
+  const host = B.objOf(id), a = host.anchors;
+  B.setAt(t0);
+  const fl = B.worldAt(host, a.floor || V3()), topY = B.worldAt(host, a.top || a.mouth || a.floor).y;
+  const sy = host.liquid?.surfaceY ? host.liquid.surfaceY() : null;
+  const y = deep(fl.y, sy, sy != null && sy > fl.y + 0.3);
+  if (typeof rest.at === 'string') opts.at = V3(fl.x, y, fl.z);
+  return { y, topY, R: B.innerR(host) };
+}
+
+export const stir = {
+  build: V.stir,
+  chains: 'origin',
+  aim(A, B) {
+    const { opts } = A, In = under(A, B, (fl, sy, wet) => (wet ? Math.min(fl + 0.5, sy - 0.2) : fl + 0.4));
+    if (!In) return;
+    opts.r = Math.min(opts.r ?? 1.3, Math.max(0.15, In.R * 0.45));   // it circles inside the walls
+    opts.lean = Math.min(opts.lean ?? 0.16, Math.atan2(Math.max(0, In.R - 0.15 - opts.r), Math.max(0.1, In.topY - (opts.at?.y ?? In.y))));
+  },
+};
+
+export const dip = {
+  build: V.dip,
+  aim(A, B) {
+    const { rest, opts, self, next } = A;
+    if (!under(A, B, (fl, sy, wet) => (wet ? Math.max(fl + 0.3, sy - 0.8) : fl + 0.3))) return;
+    if (opts.quat == null && self) tipDown(self, rest, opts, B);
+    if (rest.back == null && !(next && next.obj === rest.obj && next.verb !== 'read')) opts.back = true;   // home unless its next act carries it on
+  },
+};
+
+/** A tool lying on the bench turns tip-down to go in. */
+function tipDown(self, rest, opts, B) {
+  const g = self.group, lb = ownBox(g), size = lb.getSize(V3()), long = Math.max(size.x, size.y, size.z);
+  let along = lb.getCenter(V3());   // origin at the tip: the handle runs toward the centre
+  const tip = self.anchors?.tip?.isVector3 && self.anchors.tip.length() > 0.2 * long ? self.anchors.tip : null;   // a pH strip's pad: origin mid-way, tip at one end
+  if (tip) along = tip.clone().negate();
+  else if (along.length() < 0.2 * long) along = V3(+(size.x === long), +(size.y === long && size.x !== long), +(size.z === long && size.x !== long && size.y !== long));   // origin mid-way (a strip): its long axis
+  if (along.lengthSq() > 1e-6 && along.clone().normalize().applyQuaternion(g.quaternion).y < 0.9) opts.quat = new THREE.Quaternion().setFromUnitVectors(along.normalize(), V3(0, 1, 0));
+  if (tip) opts.at = (opts.at || B.point(rest.at)).clone().sub(tip.clone().applyQuaternion(opts.quat || g.quaternion));
+}
+
+/* ---------- spin ---------- */
+
+export const spin = {
+  build: V.spin,
+  aim({ opts, self }, B) {   // on a generated bench a prop turns about its middle
+    if (!B.generated || !self || opts.pivot != null) return;
+    const g = self.group, par = g.parent || B.root;
+    g.updateWorldMatrix(true, false);
+    opts.pivot = par.worldToLocal(self.anchors?.center ? g.localToWorld(self.anchors.center.clone()) : new THREE.Box3().setFromObject(g).getCenter(V3()));
+  },
+  state(B, p, t, st) {   // what a tool carries winds up as the tool is spun (DNA on a skewer)
+    if (!p.behaviours.includes('forms')) return;
+    const winds = (B.own('spin').winds ??= new Map());   // prop → the spins of the tool it rides
+    if (!winds.has(p)) {
+      const on = B.recs.find((r) => r.verb === 'attach' && r.act.obj && B.objOf(r.act.obj) === p);
+      winds.set(p, on ? B.recs.filter((r) => r.verb === 'spin' && r.obj === B.objOf(on.act.to.split('.')[0]).group && r.t0 >= on.t0) : null);
+    }
+    const spins = winds.get(p);
+    if (spins) st.wound = spins.reduce((m, r) => Math.max(m, Ease.inOut(r.u(t))), 0);
+  },
+};
+
+/* ---------- cut ---------- */
+
+export const cut = { build: V.cut, roles: ['obj', 'into'], carried: true, atStart: true, chains: 'origin' };
