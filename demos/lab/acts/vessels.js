@@ -104,9 +104,9 @@ export const fit = {
   roles: ['obj', 'into'],
   carried: true,
   atStart: true,
-  neck(a, d, p) {
+  neck(a, d) {
     if (a.off || d?.prop !== 'stopper') return undefined;
-    const n = p ? p.number : d.opts.number;
+    const n = d.opts.number;
     return n != null ? (r) => seats(n, r) : null;
   },
   suits(a, d, r) {   // a stopper given no number: the middle size of those the neck takes

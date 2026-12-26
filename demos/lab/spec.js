@@ -443,11 +443,12 @@ const addTo = (c, moves, k) => { for (const [s, v] of Object.entries(moves)) c[s
 const idOf = (ref) => (typeof ref === 'string' ? ref : ref && typeof ref.at === 'string' ? ref.at : null)?.split('.')[0];
 /** The spec's acts as written, one flat list, a generated spec's args beside its verb. */
 const flatActs = (spec) => spec.steps.flatMap((s) => s.acts || []).map((a) => (a.args ? { ...a, ...a.args } : a));
-/** What the acts into tube id need of its neck: a test of an inner radius, or undefined. partOf(id):
- *  [the spec's prop, the built one if there is one]. */
-const neckOf = (acts, id, partOf) => {
+/** A prop as the spec gives it, its options resolved. */
+const defOf = (spec, id) => { const d = spec.props.find((q) => q.id === id); return d && { ...d, opts: resolveOpts(d.opts || {}) }; };
+/** What the acts into tube id need of its neck: a test of an inner radius, or undefined. */
+const neckOf = (spec, acts, id) => {
   for (const a of acts) {
-    const n = idOf(a.into) === id ? ACTS[a.verb]?.neck?.(a, ...partOf(idOf(a.obj))) : undefined;
+    const n = idOf(a.into) === id ? ACTS[a.verb]?.neck?.(a, defOf(spec, idOf(a.obj))) : undefined;
     if (n !== undefined) return n || undefined;
   }
 };
@@ -455,7 +456,8 @@ const neckOf = (acts, id, partOf) => {
  *  frame (it poses first if t moved). */
 /** A generated bench sizes a tube it was not given a size for by its liquid (tubeFor); what the
  *  rules then make in it (foam) is only known once the bench is built. Built once, and again with
- *  the stock tube that holds liquid and foam if any such tube would overflow. */
+ *  the stock tube that holds liquid and foam if any such tube would overflow; a stopper given a
+ *  number limits that tube to those it seats, one given none is picked to suit it. */
 export function buildBench(spec, mat, root, local = {}) {
   const before = new Set(root.children);
   const B = bench(spec, mat, root, local);
@@ -464,14 +466,15 @@ export function buildBench(spec, mat, root, local = {}) {
   for (const d of spec.props) {
     if (d.prop !== 'tube' || ['od', 'r', 'h'].some((k) => d.opts?.[k] != null)) continue;
     const p = B.props[d.id], need = liquidML(C[d.id] || {}) + (S[d.id]?.froth || 0);
-    if (p?.capacity && need > p.capacity * 0.95) grow[d.id] = tubeFor(need, 0.9, neckOf(flatActs(spec), d.id, (id) => [spec.props.find((q) => q.id === id), B.props[id]]));
+    if (p?.capacity && need > p.capacity * 0.95) grow[d.id] = tubeFor(need, 0.9, neckOf(spec, flatActs(spec), d.id));
   }
   if (!Object.keys(grow).length) return B;
   for (const o of [...root.children]) if (!before.has(o)) { root.remove(o); disposeTree(o); }
-  return bench({ ...spec, props: spec.props.map((d) => (grow[d.id] ? { ...d, opts: { ...(d.opts || {}), ...grow[d.id] } } : d)) }, mat, root, local);
+  return bench(spec, mat, root, local, grow);
 }
 
-function bench(spec, mat, root, local = {}) {
+/** grown: tube id → { od, len }, for a tube its liquid alone would size too small. */
+function bench(spec, mat, root, local = {}, grown = {}) {
   spec = withStands(withWeighing(withClocks(spec), weighKind));
   declare(spec.substances);   // a generated spec's own substances, before anything holds them
   const props = {};
@@ -575,13 +578,12 @@ function bench(spec, mat, root, local = {}) {
   }, 0);
   const tubeOpts = (d) => resolveOpts(d.opts || {});
   const autoTube = (d) => d?.prop === 'tube' && !local.tube && ['od', 'r', 'h'].every((k) => tubeOpts(d)[k] == null);
-  const defOf = (id) => { const d = spec.props.find((q) => q.id === id); return d && { ...d, opts: tubeOpts(d) }; };
-  const sizeOf = (d, need = liquidML(d.contents || {}) + inflow(d.id), fill = 0.7) => tubeFor(need, fill, neckOf(flat, d.id, (id) => [defOf(id)]));
+  const sizeOf = (d) => grown[d.id] || tubeFor(liquidML(d.contents || {}) + inflow(d.id), 0.7, neckOf(spec, flat, d.id));
   /** Options an act gives its obj to suit what it goes into: a stopper's size, by a tube's neck. */
   const suited = (d) => {
     for (const a of flat) {
       const host = idOf(a.obj) === d.id && ACTS[a.verb]?.suits && spec.props.find((q) => q.id === idOf(a.into));
-      const o = host ? ACTS[a.verb].suits(a, defOf(d.id), autoTube(host) ? tubeMouth(sizeOf(host).od) : null) : undefined;
+      const o = host ? ACTS[a.verb].suits(a, defOf(spec, d.id), autoTube(host) ? tubeMouth(sizeOf(host).od) : null) : undefined;
       if (o !== undefined) return o;
     }
   };

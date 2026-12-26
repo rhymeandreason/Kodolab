@@ -2,13 +2,15 @@
 /* =====================================================================
  *  bad-acts.js: acts the bench must refuse, and what it says. snapshot.js
  *  covers acts that work; this covers the checks in lab/acts/ and spec.js.
+ *  FINE holds acts it once refused and must take.
  *  Each case is a small generated lab built by spec.js buildBench, past
  *  gen/schema.js's checks, which would catch most of them first.
  *
  *  Run:  node tools/bad-acts.js [--port 8817]            print each case and its error
  *        node tools/bad-acts.js --base 8871 [--port 8817]   compare with another tree's server
  *
- *  Exits 1 when a case is not refused, or its words differ from --base's.
+ *  Exits 1 when a bad act is not refused, its words differ from --base's,
+ *  or a good one is refused.
  *  Needs the network (three.js from a CDN), so an agent runs it with the
  *  Bash sandbox off.
  * ===================================================================== */
@@ -66,6 +68,15 @@ const CASES = [
   ['no such verb', [cup], [act('juggle', { obj: 'cup' })]],
 ];
 
+/* [name, props, acts, tube]: acts it must take, that it once refused; the tube, if named, must hold
+   its liquid and foam at the end. */
+const foaming = (mL) => [rack, { ...tube, contents: { peroxide: mL } }, { id: 'yeast', prop: 'beaker50', contents: { 'yeast-suspension': 20 } }, stp];
+const foam = [act('pour', { obj: 'yeast', into: 't', mL: 4 }), act('lapse', { obj: 't', secs: 120 }), plug];
+const FINE = [
+  ['fit: a stopper given no number, into a tube regrown for its foam', foaming(6), foam, 't'],
+  ['fit: the same, more foam than a small stopper\'s tube holds', foaming(12), foam, 't'],
+];
+
 async function run(browser, p) {
   const page = await browser.newPage();
   await page.addInitScript(() => { window.__noLiveReload = true; });
@@ -73,13 +84,18 @@ async function run(browser, p) {
   await page.waitForFunction(() => document.body.dataset.ready === '1', null, { timeout: 60000 });
   const out = await page.evaluate(async (cases) => {
     const THREE = await import('three'), LAB = await import('/demos/lab/lab.js');
-    const { buildBench } = await import('/demos/lab/spec.js'), { toSpec } = await import('/demos/lab/gen/schema.js');
+    const { buildBench } = await import('/demos/lab/spec.js'), { toSpec } = await import('/demos/lab/gen/schema.js'), { liquidML } = await import('/demos/lab/substances.js');
     const st = LAB.createStage({ canvas: document.createElement('canvas') }), mat = LAB.createMaterials(st);
-    return cases.map(([name, props, acts]) => {
+    return cases.map(([name, props, acts, holds]) => {
       const spec = { props, steps: [{ id: 's', acts: acts.map((a, i) => ({ id: `a${i}`, ...a })) }], phases: [{ key: 'p', steps: ['s'] }] };
-      try { buildBench(toSpec(JSON.parse(JSON.stringify(spec))), mat, new THREE.Group()); return [name, null]; } catch (e) { return [name, e.message]; }
+      try {
+        const B = buildBench(toSpec(JSON.parse(JSON.stringify(spec))), mat, new THREE.Group());
+        if (!holds) return [name, null];
+        const end = Math.max(...B.recs.map((r) => r.t1)), need = liquidML(B.contents(end)[holds]) + (B.state(end)[holds].froth || 0), cap = B.props[holds].capacity;
+        return [name, need > cap ? `'${holds}' overflows: ${need.toFixed(0)} mL of liquid and foam in ${cap.toFixed(0)} mL` : null];
+      } catch (e) { return [name, e.message]; }
     });
-  }, CASES);
+  }, [...CASES, ...FINE]);
   await page.close();
   return out;
 }
@@ -89,12 +105,13 @@ async function run(browser, p) {
   let bad = 0;
   try {
     const [now, was] = await Promise.all([run(browser, port), base ? run(browser, base) : null]);
+    now.splice(CASES.length).forEach(([name, msg]) => { if (msg != null) { bad++; console.log(`${name}: ${msg}`); } });
     now.forEach(([name, msg], i) => {
       const diff = was && was[i][1] !== msg;
       if (msg == null || diff) bad++;
       if (!was || msg == null || diff) console.log(`${name}: ${msg ?? 'NOT REFUSED'}${diff ? `\n  --base: ${was[i][1] ?? 'not refused'}` : ''}`);
     });
-    console.log(`${now.length} bad acts, ${bad} ${was ? 'not refused or worded differently' : 'not refused'}`);
+    console.log(`${CASES.length} bad acts and ${FINE.length} good, ${bad} wrong`);
   } finally { await browser.close(); }
   process.exit(bad ? 1 : 0);
 })().catch((e) => { console.error(e.message); process.exit(1); });

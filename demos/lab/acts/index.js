@@ -16,8 +16,8 @@
  *   paced      false: a repeat in the same phase plays no faster
  *   begins     state its obj starts the lab with, wherever the act comes
  *   brings     (act) → mL it adds to its `into`, to size a test tube before any prop is built
- *   neck       (act, d, p) → what its obj (d in the spec, p once built) needs of the neck of the tube
- *              it goes into: a test of an inner radius, null for no need, undefined to not say
+ *   neck       (act, d) → what its obj (d, its prop in the spec) needs of the neck of the tube it
+ *              goes into: a test of an inner radius, null for no need, undefined to not say
  *   suits      (act, d, r) → options its obj takes to suit a neck of inner radius r (null: a tube
  *              given its size), undefined to not say
  *   room       (act, p) → cm its `into` needs clear each side on a generated bench, for its obj p
