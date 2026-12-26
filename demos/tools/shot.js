@@ -36,11 +36,12 @@ const { chromium } = require('playwright');
 const LAB_DIR = path.join(__dirname, '..', 'lab');
 const GPU = ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'];
 
-/** A lab folder, a path under demos/, or a URL → { url, name }. */
+/** A lab folder, gen/<name>, a path under demos/, or a URL → { url, name }. */
 function resolve(target, port = 8817) {
   if (/^https?:/.test(target)) return { url: target, name: path.basename(new URL(target).pathname, '.html') || 'page' };
   const dir = path.join(LAB_DIR, target);
   if (!target.includes('.') && fs.existsSync(dir)) {
+    if (/^gen\//.test(target)) return { url: `http://localhost:${port}/demos/lab/gen/run.html?lab=${target.slice(4)}`, name: target.replace('/', '-') };
     const f = fs.readdirSync(dir).find((x) => x.endsWith('-lab.html'));
     if (!f) throw new Error(`lab/${target} has no *-lab.html`);
     return { url: `http://localhost:${port}/demos/lab/${target}/${f}`, name: target };
@@ -71,7 +72,10 @@ async function openPage(browser, target, { size = '1440x900', dpr = 1, dark = fa
   page.on('pageerror', (e) => log(`PAGEERROR ${e.message}`));
   page.on('console', (m) => { if (m.type() === 'error' && !/_vercel\//.test(m.location().url || '')) log(`console.error ${m.text()}${m.location().url ? ' ' + m.location().url : ''}`); });
   await page.addInitScript(() => { window.__noLiveReload = true; });
+  const failed = new Promise((res) => page.once('pageerror', res));
   await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
+  // a generated lab is fetched and built after the page has loaded
+  if (url.includes('/lab/gen/run.html')) await Promise.race([failed, page.waitForFunction(() => window.LAB && LAB.lesson, null, { timeout: 60000 }).catch(() => {})]);
   await settle(page, 0);
   const isLab = await page.evaluate(() => !!(window.LAB && LAB.lesson));
   if (isLab && start) {

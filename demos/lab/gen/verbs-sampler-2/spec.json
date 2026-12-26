@@ -1,0 +1,292 @@
+{
+ "theme": "teal",
+ "props": [
+  {
+   "id": "rack",
+   "prop": "rack"
+  },
+  {
+   "id": "t1",
+   "prop": "tube",
+   "seat": "rack.hole0",
+   "contents": {
+    "water": 8
+   }
+  },
+  {
+   "id": "stp",
+   "prop": "stopper"
+  },
+  {
+   "id": "cup",
+   "prop": "beaker50",
+   "contents": {
+    "water": 30
+   }
+  },
+  {
+   "id": "film",
+   "prop": "parafilm"
+  },
+  {
+   "id": "bot",
+   "prop": "drinkbottle",
+   "contents": {
+    "water": 80
+   }
+  },
+  {
+   "id": "bal",
+   "prop": "balloon"
+  },
+  {
+   "id": "acid",
+   "prop": "reagentbottle",
+   "contents": {
+    "water": 50
+   }
+  },
+  {
+   "id": "strip",
+   "prop": "phstrip"
+  },
+  {
+   "id": "pip",
+   "prop": "pipette"
+  },
+  {
+   "id": "plate",
+   "prop": "hotplate"
+  },
+  {
+   "id": "clamp",
+   "prop": "testtubeclamp",
+   "at": [
+    4,
+    4,
+    0
+   ]
+  },
+  {
+   "id": "bin",
+   "prop": "wastebin"
+  }
+ ],
+ "steps": [
+  {
+   "id": "drip",
+   "acts": [
+    {
+     "id": "draw",
+     "verb": "drops",
+     "args": {
+      "obj": "pip",
+      "from": "cup",
+      "into": "t1",
+      "n": 6
+     }
+    }
+   ]
+  },
+  {
+   "id": "strip",
+   "acts": [
+    {
+     "id": "wet",
+     "verb": "dip",
+     "args": {
+      "obj": "strip",
+      "at": "cup.mouth"
+     }
+    },
+    {
+     "id": "toss",
+     "verb": "discard",
+     "args": {
+      "obj": "strip",
+      "over": "bin.top",
+      "floor": "bin.floor"
+     }
+    }
+   ]
+  },
+  {
+   "id": "cap",
+   "acts": [
+    {
+     "id": "open",
+     "verb": "lid",
+     "args": {
+      "obj": "acid",
+      "open": true
+     }
+    },
+    {
+     "id": "shut",
+     "verb": "lid",
+     "args": {
+      "obj": "acid",
+      "open": false
+     }
+    }
+   ]
+  },
+  {
+   "id": "film",
+   "acts": [
+    {
+     "id": "wrap",
+     "verb": "fit",
+     "args": {
+      "obj": "film",
+      "into": "cup"
+     }
+    },
+    {
+     "id": "unwrap",
+     "verb": "fit",
+     "args": {
+      "obj": "film",
+      "into": "cup",
+      "off": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "cork",
+   "acts": [
+    {
+     "id": "plug",
+     "verb": "fit",
+     "args": {
+      "obj": "stp",
+      "into": "t1"
+     }
+    },
+    {
+     "id": "unplug",
+     "verb": "fit",
+     "args": {
+      "obj": "stp",
+      "into": "t1",
+      "off": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "blow",
+   "acts": [
+    {
+     "id": "neck",
+     "verb": "fit",
+     "args": {
+      "obj": "bal",
+      "into": "bot"
+     }
+    },
+    {
+     "id": "unneck",
+     "verb": "fit",
+     "args": {
+      "obj": "bal",
+      "into": "bot",
+      "off": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "hold",
+   "acts": [
+    {
+     "id": "grip",
+     "verb": "attach",
+     "args": {
+      "obj": "t1",
+      "to": "clamp.jaw"
+     }
+    },
+    {
+     "id": "let",
+     "verb": "release",
+     "args": {
+      "obj": "t1"
+     }
+    },
+    {
+     "id": "away",
+     "verb": "move",
+     "args": {
+      "obj": "clamp",
+      "to": [
+       14,
+       0,
+       -4
+      ]
+     }
+    },
+    {
+     "id": "home",
+     "verb": "move",
+     "args": {
+      "obj": "t1",
+      "to": "rack.hole2"
+     }
+    }
+   ]
+  },
+  {
+   "id": "heat",
+   "acts": [
+    {
+     "id": "on",
+     "verb": "move",
+     "args": {
+      "obj": "cup",
+      "to": "plate.top"
+     }
+    },
+    {
+     "id": "hot",
+     "verb": "run",
+     "args": {
+      "obj": "plate",
+      "to": 60
+     }
+    },
+    {
+     "id": "wait",
+     "verb": "lapse",
+     "args": {
+      "secs": 300
+     }
+    },
+    {
+     "id": "off",
+     "verb": "run",
+     "args": {
+      "obj": "plate",
+      "on": false
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "all",
+   "steps": [
+    "drip",
+    "strip",
+    "cap",
+    "film",
+    "cork",
+    "blow",
+    "hold",
+    "heat"
+   ]
+  }
+ ]
+}

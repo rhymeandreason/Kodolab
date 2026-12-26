@@ -11,8 +11,10 @@
  *        node tools/snapshot.js compare changed [--ref HEAD] [--port 8817]
  *        node tools/snapshot.js replay [labs...] [--port 8817]
  *
- *  A lab is a folder under lab/ (as shot.js takes it); `all`, or no lab for
- *  replay, means every folder with a *-lab.html. compare records the lab from
+ *  A lab is a folder under lab/ (as shot.js takes it), or gen/<name> for a
+ *  generated one; `all`, or no lab for replay, means every folder with a
+ *  *-lab.html, and `verbs` the few that between them run every verb of
+ *  lab/spec.js (VERB_LABS). compare records the lab from
  *  two dev servers (a baseline worktree on --base, the working tree on --port)
  *  and diffs them. Without --base it makes the baseline itself: a worktree at
  *  --ref (default HEAD) served on a free port. `changed` picks the labs that ran
@@ -316,7 +318,9 @@ function args(argv) {
   }
   return { pos, o };
 }
-const labsOf = (list) => (!list.length || list.includes('all') ? ALL_LABS() : list);
+/** Every verb spec.js runs, in the fewest labs. verbs-sampler-2 holds the ones no other lab uses. */
+const VERB_LABS = ['strawberry', 'gen/verbs-sampler', 'gen/verbs-sampler-2', 'gen/potato-student-gemini', 'gen/yeast-balloons'];
+const labsOf = (list) => (!list.length || list.includes('all') ? ALL_LABS() : list.flatMap((l) => (l === 'verbs' ? VERB_LABS : l)));
 
 /** A browser whose pages get the seeded Math.random before any script runs. */
 function seeded(browser, ready = async () => {}) {
@@ -336,7 +340,8 @@ function whatRan(coverage, served) {
   return { js, other: [...served].filter((rel) => !js[rel]) };
 }
 
-async function record(browser, lab, { port, dt = 0.01, limit = 30, quiet = false }) {
+async function record(browser, lab, { port, dt = null, limit = 30, quiet = false }) {
+  dt ??= lab.startsWith('gen/') ? 0.1 : 0.01;   // a generated lab's clock runs in seconds
   const errors = [];
   const say = quiet ? () => {} : (m) => process.stderr.write(m + '\n');
   const served = new Set();
@@ -557,13 +562,13 @@ function fixtureLines(dir, name) {
 const USAGE = `usage:
   node tools/snapshot.js record <lab> [--port N] [--out file] [--dt 0.01] [--limit 30]
   node tools/snapshot.js diff <a.json> <b.json> [--tol 1e-4]
-  node tools/snapshot.js compare <lab...|all|changed> [--base <port> | --ref <commit>] [--port N] [--out dir] [--tol 1e-4]
+  node tools/snapshot.js compare <lab...|verbs|all|changed> [--base <port> | --ref <commit>] [--port N] [--out dir] [--tol 1e-4]
   node tools/snapshot.js replay [labs...] [--port N]`;
 
 async function main() {
   const [cmd, ...rest] = process.argv.slice(2);
   const { pos, o } = args(rest);
-  const port = Number(o.port || 8817), tol = Number(o.tol || 1e-4), dt = Number(o.dt || 0.01), limit = Number(o.limit || 30);
+  const port = Number(o.port || 8817), tol = Number(o.tol || 1e-4), dt = o.dt ? Number(o.dt) : null, limit = Number(o.limit || 30);
   const load = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
   const save = (f, data) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(data)); };
 
@@ -573,7 +578,7 @@ async function main() {
   }
   if (cmd === 'record') {
     if (pos.length !== 1) throw new Error(USAGE);
-    const out = o.out || path.join(DEFAULT_OUT, `${pos[0]}-${port}.json`);
+    const out = o.out || path.join(DEFAULT_OUT, `${pos[0].replace('/', '-')}-${port}.json`);
     const browser = await launch();
     try {
       const data = await record(browser, pos[0], { port, dt, limit });
@@ -656,6 +661,6 @@ async function main() {
   throw new Error(USAGE);
 }
 
-module.exports = { record, diff, seeded, installSampler, baseline, cache, toolId, ALL_LABS };
+module.exports = { record, diff, seeded, installSampler, baseline, cache, toolId, ALL_LABS, VERB_LABS };
 
 if (require.main === module) main().then((code) => process.exit(code || 0), (e) => { console.error(e.message); process.exit(2); });

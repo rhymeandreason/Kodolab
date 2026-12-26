@@ -1,0 +1,160 @@
+{
+ "title": "Verbs sampler 2",
+ "intro": {
+  "kicker": "Test lab",
+  "title": "The verbs no other fixture runs",
+  "body": "A snapshot test for lab/spec.js, not a lesson."
+ },
+ "phases": {
+  "all": {
+   "title": "Verbs",
+   "desc": "One step each"
+  }
+ },
+ "steps": {
+  "drip": {
+   "title": "Add drops",
+   "short": "Add drops",
+   "action": "add drops",
+   "hint": "Click the <b>pipette</b>.",
+   "detail": "Add drops.",
+   "captions": {
+    "draw": "Add drops."
+   }
+  },
+  "strip": {
+   "title": "Test and bin the strip",
+   "short": "Test and bin the strip",
+   "action": "test and bin the strip",
+   "hint": "Click the <b>ph strip</b>.",
+   "detail": "Test and bin the strip.",
+   "captions": {
+    "wet": "Test and bin the strip."
+   }
+  },
+  "cap": {
+   "title": "Open and close the bottle",
+   "short": "Open and close the bottle",
+   "action": "open and close the bottle",
+   "hint": "Click the <b>water bottle</b>.",
+   "detail": "Open and close the bottle.",
+   "captions": {
+    "open": "Open and close the bottle."
+   }
+  },
+  "film": {
+   "title": "Film on, film off",
+   "short": "Film on, film off",
+   "action": "film on, film off",
+   "hint": "Click the <b>parafilm</b>.",
+   "detail": "Film on, film off.",
+   "captions": {
+    "wrap": "Film on, film off."
+   }
+  },
+  "cork": {
+   "title": "Stopper in, stopper out",
+   "short": "Stopper in, stopper out",
+   "action": "stopper in, stopper out",
+   "hint": "Click the <b>stopper</b>.",
+   "detail": "Stopper in, stopper out.",
+   "captions": {
+    "plug": "Stopper in, stopper out."
+   }
+  },
+  "blow": {
+   "title": "Balloon on, balloon off",
+   "short": "Balloon on, balloon off",
+   "action": "balloon on, balloon off",
+   "hint": "Click the <b>balloon</b>.",
+   "detail": "Balloon on, balloon off.",
+   "captions": {
+    "neck": "Balloon on, balloon off."
+   }
+  },
+  "hold": {
+   "title": "Clamp the tube, let it go",
+   "short": "Clamp the tube, let it go",
+   "action": "clamp the tube, let it go",
+   "hint": "Click the <b>test tube</b>.",
+   "detail": "Clamp the tube, let it go.",
+   "captions": {
+    "grip": "Clamp the tube, let it go."
+   }
+  },
+  "heat": {
+   "title": "Warm the beaker",
+   "short": "Warm the beaker",
+   "action": "warm the beaker",
+   "hint": "Click the <b>beaker of water</b>.",
+   "detail": "Warm the beaker.",
+   "captions": {
+    "on": "Warm the beaker."
+   }
+  }
+ },
+ "objects": {
+  "rack": {
+   "name": "Rack",
+   "desc": "Rack"
+  },
+  "t1": {
+   "name": "Test tube",
+   "desc": "Test tube"
+  },
+  "stp": {
+   "name": "Stopper",
+   "desc": "Stopper"
+  },
+  "cup": {
+   "name": "Beaker of water",
+   "desc": "Beaker of water"
+  },
+  "film": {
+   "name": "Parafilm",
+   "desc": "Parafilm"
+  },
+  "bot": {
+   "name": "Bottle of water",
+   "desc": "Bottle of water"
+  },
+  "bal": {
+   "name": "Balloon",
+   "desc": "Balloon"
+  },
+  "acid": {
+   "name": "Water bottle",
+   "desc": "Water bottle"
+  },
+  "strip": {
+   "name": "pH strip",
+   "desc": "pH strip"
+  },
+  "pip": {
+   "name": "Pipette",
+   "desc": "Pipette"
+  },
+  "plate": {
+   "name": "Hot plate",
+   "desc": "Hot plate"
+  },
+  "clamp": {
+   "name": "Tube clamp",
+   "desc": "Tube clamp"
+  },
+  "bin": {
+   "name": "Waste bin",
+   "desc": "Waste bin"
+  }
+ },
+ "why": [
+  {
+   "lab": "Each step runs verbs the other test labs do not."
+  }
+ ],
+ "complete": {
+  "hint": "<b>Done.</b>",
+  "caption": "Every verb has run.",
+  "toast": "Done"
+ }
+}

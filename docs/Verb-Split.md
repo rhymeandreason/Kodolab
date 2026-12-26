@@ -1,0 +1,154 @@
+<!-- KIND: recipe, scoped. The brief for moving each verb's code out of bench() in demos/lab/spec.js. Load whole when doing a step of it. Retire it when the last step lands: the contract below moves into demos/docs/AddingALab.md. -->
+
+# Splitting the verbs out of `bench()`
+
+**Status: the safety net is built; no verb has moved.** Line numbers are `demos/lab/spec.js` at `99470a17`; find by content once anything lands.
+
+`bench()` is 1,654 lines. About 550 of them belong to one verb or a pair. They sit in up to seven places per verb, so adding a verb means editing the function everything else runs through. After the split, a verb's bench code is one entry in one file, and `bench()` is about 1,120 lines that name no verb.
+
+**Nothing on screen may change.** Any fix found on the way is its own commit.
+
+## The shape
+
+`verbs.js` stays as it is: motion only, shared with the 12 hand-built labs that never load `spec.js`. The new files say how the runner uses a verb. One file per family, as `props/` does it:
+
+| File in `lab/acts/` | Verbs | Lines moving, about |
+| --- | --- | --- |
+| `pouring.js` | pour, transfer | 57 |
+| `pipetting.js` | pipette, drops | 92 |
+| `carrying.js` | move, attach, release, discard | 72 |
+| `vessels.js` | fit, lid, mix | 111 |
+| `tools.js` | stir, dip, spin, bore, cut, label | 77 |
+| `measuring.js` | align, scoop, read, record | 116 |
+| `devices.js` | play, run, lapse | 32 |
+| `index.js` | the table `spec.js` reads, and `VOCAB` derived from it | new |
+
+`weigh` gets no entry. `ledger.js` already rewrites it as other acts, and `gen/replay.js` shares that code.
+
+### One entry
+
+```js
+export const label = {
+  build: (marker, on, o) => LAB.label(marker, o),
+  roles: ['obj', 'on'],
+  carried: true,            // in the hand while it moves
+  atStart: true,            // set up on the bench as the acts before it leave it
+  setup(A, B) {             // A: this act { rest, pos, opts, t0, self, link, next }   B: the bench
+    // check, fill A.opts
+    return (rec) => { /* once it has its clock: flows, events, moves */ };
+  },
+};
+```
+
+**Flags replace the lists at the top of `spec.js`** (lines 305 to 334):
+
+| Flag | Replaces | Verbs |
+| --- | --- | --- |
+| `roles` | `ROLES`, `PROP_ROLES` | all |
+| `carried` | `CARRIED` | move, bore, cut, align, scoop, pipette, mix, fit, label |
+| `atStart` | `ON_TWO`, `HAND` | release, bore, cut, scoop, pipette, drops, mix, fit, label |
+| `chains: 'origin'` or `'to'` | `CHAINS` | bore, cut, scoop, stir, pour |
+| `loose` | `LOOSE` | transfer, lapse, record |
+| `paced: false` | the test in `paceOf` | lapse, read |
+
+**Hooks, in the order the runner calls them.** All are optional; `cut` needs none.
+
+| Hook | When | Used by |
+| --- | --- | --- |
+| `brings(act)`, `neck(act)` | before any prop is built, to size a test tube | pour, transfer, pipette, drops · fit |
+| `defaults(A, B)` | before roles are read | bore, lid |
+| `start(A, B)` | to choose its own start | transfer |
+| `aim(A, B)` | **before** the prop's earlier acts are posed to their ends | pour, transfer, attach, stir, dip, discard, spin, play |
+| `setup(A, B)` | **after** them, and with `atStart` the whole bench posed there | move, bore, release, align, scoop, read, record, pipette, drops, mix, fit, label |
+| the function `setup` returns | once the act has its clock | those that move liquid, set state or change what a prop rests on |
+| `finish(B)` | once every act exists | align, spin |
+| `state(B, p, t, st)` | each state replay | fit (a balloon's gas) |
+| `draw(B, t, S)` | each pose | fit (film over a mouth) |
+
+`aim` and `setup` stay separate because today's code measures some props before that posing step and some after. Merging them could move things, so it is not part of this work.
+
+### What `B` offers
+
+The helpers more than one verb uses, passed as one object instead of reached by closure:
+
+* **Props and points**: `props`, `objOf`, `idOf`, `point`, `space`, `boxIn`, `worldAt`, `holeAt`, `innerR`, `walled`, `root`, `mat`, `generated` (today's `spec.layout` test)
+* **Contents and state**: `contentsAt`, `setAt`, `volumes`, `stateNow`, `shut`, `stateAt`
+* **Writing to the replay**: `flow(f)`, `event(prop, e)`, `moved(prop, { into, on, rec })`. Verbs stop pushing to `flows2`, `events` and `movesOf` themselves
+* **Landing**: `land(prop, ref, t0)`, `hostOf`, `supportOf`, `poseBench`
+* **Acts so far**: `recs`, `byName`, `table`
+
+A verb's own memory (tips taken, films, where a balloon came from) goes in `B.own(verb)`, a fresh object per bench. **Never at the top of the file**: `buildBench` can build a bench twice, and Restart builds another.
+
+## Verb by verb
+
+| Verb | What moves | Lines today | Watch for |
+| --- | --- | --- | --- |
+| **pour** | `mL: 'all'`, powder tipping, opens its cap, its stream | 775 to 796, 1517 to 1544 | `setAt(t0)` must run before the verb is built: the tilt reads the level |
+| **transfer** | runs as its source fills, flows with another act, drips | 1392 to 1396, 1511, and pour's lines | picks its own start and end, from the fill |
+| **move** | clears rims and what is in its path, then rides what it lands on | 1568 to 1594, 1602 to 1608 | built twice when it lands on something; keep that |
+| **attach** | its anchor, a rack hole, what a clamp grips | 1414, 1428 to 1434, 1502 to 1505 | posed after the others (`late`) |
+| **release** | what it rides next | 1597, 1609 | only `verbs-sampler-2` uses it |
+| **discard** | how a prop fits the bin | 1468 to 1491 | only `verbs-sampler-2` and one eval lab use it |
+| **fit** | stopper, film and balloon checks; film meshes; balloon gas; room to swell; stopper and tube sizing | 485 to 486, 543 to 544, 600 to 607, 1174 to 1202, 1274 to 1323, 1865, 1986 | the most scattered. Split inside its file by kind: stopper, film, balloon |
+| **lid** | plays the prop's own open or close clip | 1492 to 1493, 1507 to 1510 | it becomes `play`, but its record still says `lid` |
+| **mix** | needs a closed container, sets `mixed` | 672, 1263 to 1273 | the unmixing at 1749 is about flows and stays |
+| **stir, dip** | below the surface, inside the walls, tip down | 1435 to 1467 | one shared helper, then each its own part |
+| **spin** | turns about its middle; winds up DNA on a skewer | 1494 to 1501, 1762 to 1770 | winding also reads `attach` |
+| **bore** | where the core lands, how long it is | 1398 to 1404, 1558 to 1562, 1598, 1620 | moves two props; a put-back reads the default it sets |
+| **cut** | nothing, flags only | none | |
+| **label** | text and ink | 468, 1324 to 1335 | |
+| **align** | the ruler's end pose, pushed clear | 942 to 949, 2028 to 2065 | `finish` poses the whole bench, so it runs last |
+| **scoop** | grams as a flow | 950 to 960, 975 to 980 | reads contents only, so running it after `poseBench` is safe |
+| **read** | its value, and what Watch frames | 961 to 965, 1640, 2067 to 2105 | captions, the table and Watch call these through the bench: same names |
+| **record** | needs a reading and a column | 966 to 972, 2107 | |
+| **pipette** | range, tips, bin | 1141 to 1172 (shared with drops), 1173, 1204 to 1233 | |
+| **drops** | count, draw, bulb | 1234 to 1262 | |
+| **play** | `times` | 1512 to 1515 | |
+| **run** | `to` is °C, not a place | 1422 | |
+| **lapse** | sizes itself from the rules | 1391, 1412, 1646 to 1670 | its length is worked out late, on purpose. Keep it lazy |
+
+**Stays in `bench()`**: building props, the contents and rules replay, heat and light, landing, chaining and pacing, state replay, expressions, the table. A pH strip taking the pH of what it is dipped in (1633 to 1636) also stays: that belongs to the strip, whichever verb wets it.
+
+## Before moving anything: a safety net
+
+Of the hand-built labs, only Strawberry runs `bench()`, and it uses 7 of the 24 verbs. So each step is checked on **five labs that between them run all 24**:
+
+```bash
+node tools/snapshot.js compare verbs
+```
+
+| Lab | Verbs it is there for |
+| --- | --- |
+| `strawberry` | pour, transfer, spin, attach, play |
+| `gen/verbs-sampler` | label, pipette, drops, mix, fit (stopper) |
+| `gen/verbs-sampler-2` | release, discard, lid, dip, run, film, and each fitting taken off. A test lab, written for this |
+| `gen/potato-student-gemini` | move, stir, bore, cut, scoop, read, record, and `weigh`. A real generated lab, so chains, landing and put-backs run too |
+| `gen/yeast-balloons` | align, fit (balloon) |
+
+**Every generated fixture is recorded once, at the end**, before the last step lands. That is the only full run.
+
+Still to write: a list of bad acts and the error each gives, compared the same way. Snapshots only cover acts that work.
+
+## Order
+
+One commit per step. Each must pass with **zero differences** on `compare verbs`, with `lab-reference.js --check` clean, so the model's reference does not change.
+
+| Step | What | Why here |
+| --- | --- | --- |
+| 0 | The safety net: built, except the list of bad acts | Nothing is safe without it |
+| 1 | `acts/index.js` with flags only; delete the lists | Shows the table carries everything, with no logic moved |
+| 2 | label, mix, pipette, drops | Already written as separate functions; they set the shape of `B` |
+| 3 | fit | The hardest test of the hooks. **If the contract is wrong, it shows here, so stop and review** |
+| 4 | scoop, read, record, align | Already half separate, in `measure()` |
+| 5 | play, run, lid, lapse, spin, attach, release, discard, stir, dip, cut | Small and mostly independent |
+| 6 | pour, transfer | Share the amounts and effects code |
+| 7 | move, bore | Share landing, and most later acts depend on where they leave things |
+| 8 | Record every fixture once. Update `AddingALab.md` and the `spec.js` header; retire this file | |
+
+Do not add verbs to `spec.js` from another session while a step is open.
+
+## What this does not fix
+
+* **A new verb still touches other files**: its motion and description in `verbs.js`, its checks in `gen/schema.js`, its replay in `gen/replay.js`, its caption in `captions.js`. The checks and replay run in node without three.js, so they cannot simply join these files. Captions could move later.
+* **Loading**: Strawberry and generated labs still load every prop.
+* **`bench()` is still long.** Landing (1001 to 1118) is the next piece to move, as its own job.
