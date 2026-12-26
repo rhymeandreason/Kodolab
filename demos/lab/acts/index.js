@@ -1,7 +1,8 @@
-/* The verbs lab/spec.js runs, one entry each: how the runner calls the motion in verbs.js and
- * which of its rules the verb takes. A verb's own checks and set-up still sit in spec.js's
- * bench(); docs/Verb-Split.md moves them here. `weigh` has no entry: ledger.js expand() rewrites
- * it as other acts before the runner sees it.
+/* The verbs lab/spec.js runs, one entry each: how the runner calls the motion in verbs.js, which of
+ * its rules the verb takes, and what the verb checks and does on the bench. An entry with a setup
+ * lives in its family's file; the rest still have theirs in spec.js's bench(), and
+ * docs/Verb-Split.md moves them. `weigh` has no entry: ledger.js expand() rewrites it as other acts
+ * before the runner sees it.
  *
  *   build      (...roles, opts) → the verb, from verbs.js
  *   roles      its positional arguments; ['obj'] when left out
@@ -13,10 +14,21 @@
  *              else its parent's)
  *   loose      poses no prop of its own, so it waits on no earlier act of one
  *   paced      false: a repeat in the same phase plays no faster
+ *   begins     state its obj starts the lab with, wherever the act comes
+ *   brings     (act) → mL it adds to its `into`, to size a test tube before any prop is built
+ *   setup      ({ rest, pos, opts, t0, prior }, B) → run just before build, with the bench posed at
+ *              t0. rest: the act as written. pos: its roles as props and points. opts: what build
+ *              gets, filled in here. prior: the acts already on its prop. It throws when the act
+ *              cannot happen, and may return a function (rec) run once the act has its clock: what
+ *              it pours (B.flow) and the state it sets (B.event). B is spec.js's; a verb keeps its
+ *              own memory in B.own(verb), never in its file, since a bench can be built twice.
  *
  * The order is the reference's (tools/lab-reference.js). */
 import * as V from '../verbs.js';
 import { waitSecs, lapseReal } from '../days.js';
+import { pipette, drops } from './pipetting.js';
+import { mix } from './vessels.js';
+import { label } from './tools.js';
 
 export const ACTS = {
   pour: { build: V.pour, roles: ['obj', 'into'], chains: 'to' },
@@ -37,11 +49,11 @@ export const ACTS = {
   scoop: { build: V.scoop, roles: ['obj', 'from', 'into'], propRoles: true, carried: true, atStart: true, chains: 'origin' },
   read: { build: V.read, paced: false },
   record: { build: V.record, loose: true },
-  pipette: { build: (pip, from, into, o) => V.pipette(pip, o), roles: ['obj', 'from', 'into'], carried: true, atStart: true },
-  drops: { build: (tool, into, o) => V.drops(tool, o), roles: ['obj', 'into'], atStart: true },
-  mix: { build: V.mix, carried: true, atStart: true },
+  pipette,
+  drops,
+  mix,
   fit: { build: (fitting, into, o) => V.fit(fitting, o), roles: ['obj', 'into'], carried: true, atStart: true },
-  label: { build: (marker, on, o) => V.label(marker, o), roles: ['obj', 'on'], carried: true, atStart: true },
+  label,
   // how much real time it stands for is the rules' call (spec.js)
   lapse: { build: (obj, { dur, secs, days } = {}) => V.lapse(0, dur ?? lapseReal(waitSecs({ secs, days }) ?? 0)), loose: true, paced: false },
 };

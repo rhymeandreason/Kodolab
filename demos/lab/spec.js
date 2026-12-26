@@ -80,7 +80,7 @@
  *                                    and a tool repeating its verb in a row (pour, scoop, stir,
  *                                    bore, cut) goes straight on and home once (chains), across
  *                                    the steps of one phase too.
- *                                    The hand verbs (HANDS): pipette: obj a micropipette, from,
+ *                                    The hand verbs: pipette: obj a micropipette, from,
  *                                    into, uL (or mL), tips: a tip box, bin: a waste bin; drops: obj
  *                                    a dropper bottle or transfer pipette, into, n or mL, from (what
  *                                    a pipette draws from), substance; mix: obj a container, how
@@ -292,10 +292,11 @@ import { reactor, rulesFor, caught } from './rules.js';
 import { ruleEffects } from './rule-fx.js';
 import { defaultCaptions, catalogName } from './captions.js';
 import { layout, land, benchItems, withClocks, clockId, TIMERS, BENCH } from './layout.js';
-import { realClock, putBack, withWeighing, expand, DROP_ML, dropsOf, MIXING, unmixed } from './ledger.js';
+import { realClock, putBack, withWeighing, expand, unmixed } from './ledger.js';
 import { loadGraph, graphRows } from './datagraph.js';
 import { DAY, clockFor, waitSecs, waits } from './days.js';
 import { ACTS, rolesOf } from './acts/index.js';
+import { isBox, linHex, AFTER } from './acts/shared.js';
 import { thermal, setting, standIn, lightAt, isLit, BOIL_C, HEATED_C, ROOM_C } from './thermal.js';
 
 const { clamp, lerp, ph, win, Ease, anim, newSession, disposeTree, toast, isInstant, fmt, T,
@@ -338,7 +339,6 @@ function withStands(spec) {
 const vec = (a) => (a && a.isVector3 ? a.clone() : new THREE.Vector3(...a));
 const UP = new THREE.Vector3(0, 1, 0), V0 = new THREE.Vector3();
 const euler = (r) => new THREE.Quaternion().setFromEuler(new THREE.Euler(...r));
-const linHex = (c) => (typeof c === 'string' ? new THREE.Color(c).convertSRGBToLinear().getHex() : c);
 const linColor = (c) => (typeof c === 'string' ? new THREE.Color(c).convertSRGBToLinear() : new THREE.Color(c));
 const textAt = (path) => path.split('.').reduce((o, k) => (o == null ? o : o[k]), T);
 function resolveOpts(o) {
@@ -438,12 +438,8 @@ export function compile(src) {
 
 /* ---------- the bench ---------- */
 
-const isBox = (p) => !!(p && p.state && p.state.contents);
 const addTo = (c, moves, k) => { for (const [s, v] of Object.entries(moves)) c[s] = (c[s] || 0) + v * k; };
-const AFTER = 1e-6;   // just past a flow's start, where its first drop has moved
-const DROPS_SHOWN = 12;   // drops beyond this play as this many squeezes; the ledger moves them all
 const BALLOON_ROOM = 5;   // cm each side of a container a balloon goes over, on a generated bench
-const LABEL_MAX = 12;   // characters a marker writes on a tube's tape
 
 /** Build the bench a spec describes under root. pose(t) whenever t changes; tick(t, time) every
  *  frame (it poses first if t moved). */
@@ -569,9 +565,7 @@ function bench(spec, mat, root, local = {}) {
   const inflow = (id) => flat.reduce((v, a) => {
     if (idOf(a.into) !== id) return v;
     if (a.verb === 'pour' || a.verb === 'transfer') return v + (typeof a.mL === 'number' ? a.mL : 0);
-    if (a.verb === 'pipette') return v + (typeof a.uL === 'number' ? a.uL / 1000 : typeof a.mL === 'number' ? a.mL : 0);
-    if (a.verb === 'drops') return v + (dropsOf({ n: a.n, mL: a.mL }).mL || 0);
-    return v;
+    return v + (ACTS[a.verb]?.brings?.(a) || 0);
   }, 0);
   const tubeOpts = (d) => resolveOpts(d.opts || {});
   const autoTube = (d) => d?.prop === 'tube' && !local.tube && ['od', 'r', 'h'].every((k) => tubeOpts(d)[k] == null);
@@ -646,8 +640,7 @@ function bench(spec, mat, root, local = {}) {
   const placed = spec.layout ? arrange() : {};
   const v2 = Object.values(props).filter((p) => p && p.set && p.state);
   const born = new Map(v2.map((p) => [p, JSON.parse(JSON.stringify(p.state))]));   // each prop's state before any act
-  // a container a mix act works starts unmixed, so a rule that waits for mixing waits there; elsewhere mixed is unset
-  for (const s of spec.steps) for (const a of s.acts || []) if (a.verb === 'mix' && born.has(props[a.obj])) born.get(props[a.obj]).mixed = 0;
+  for (const s of spec.steps) for (const a of s.acts || []) if (ACTS[a.verb]?.begins && born.has(props[a.obj])) Object.assign(born.get(props[a.obj]), ACTS[a.verb].begins);
   const ownerOf = new Map();   // liquid → its v2 container
   for (const p of v2) if (isBox(p) && p.liquid) ownerOf.set(p.liquid, p);
 
@@ -1104,11 +1097,6 @@ function bench(spec, mat, root, local = {}) {
     }
   };
   const restsIn = (q, t0) => { const l = landings.filter((x) => x.q === q && x.t1 <= t0 + 1e-9).pop(); return l && !(l.until != null && l.until <= t0) ? l : null; };
-  /* The hand verbs (pipette, drops, mix, fit, label): each checked against the bench as its start
-     leaves it (what a container holds, whether it is stoppered or shut), its options worked out from
-     there (points over and in each mouth, the colour drawn), and, once the act has its clock, what it
-     moves in the ledger or sets on a prop. A pipette or a dropper's load leaves the source as it is
-     drawn and reaches the target as it is dispensed, so a µL is in the tip, in neither, between. */
   const stateNow = (p, t) => {
     const st = JSON.parse(JSON.stringify(born.get(p) || {}));
     for (const e of [...(events.get(p) || [])].sort((a, b) => a.t0 - b.t0)) if (t >= e.t0) Object.assign(st, e.at(t, st));
@@ -1116,39 +1104,14 @@ function bench(spec, mat, root, local = {}) {
   };
   const shut = (p, t) => { const st = stateNow(p, t); return st.closed > 0.5 || st.sealed > 0.5 || ('open' in st && st.open < 0.5); };
   const worldAt = (p, a) => { space(p).updateWorldMatrix(true, false); return space(p).localToWorld(a.clone()); };
-  /** A vessel's mouth, floor and liquid surface, world, as the levels stand (setAt the act's start first). */
-  const levelsOf = (p, t) => {
-    const mouth = worldAt(p, LAB.mouthOf(p)), floor = p.anchors.floor ? worldAt(p, p.anchors.floor).y : mouth.y - 2;
-    const wet = isBox(p) ? liquidML(contentsAt(t).get(p)) > 0 : (p.liquid?.volume ?? 0) > 0;
-    return { mouth, floor, surf: wet && p.liquid?.surfaceY ? Math.max(floor, p.liquid.surfaceY()) : floor };
+  /* What a verb's setup (acts/index.js) works the bench through: B. */
+  const owns = {};
+  const B = {
+    root, mat, worldAt, contentsAt, setAt, stateNow, shut,
+    flow: (f) => flows2.push(f),                // { from, into, moves, k, raw, start, end, rec }: liquid leaving or arriving
+    event: (p, e) => eventsOf(p).push(e),       // { t0, at(t, st), rec }: state it sets on a prop from t0 on
+    own: (verb) => (owns[verb] ??= {}),         // a verb's own memory, new with each bench
   };
-  const colorOf = (p, t) => (isBox(p) && liquidML(contentsAt(t).get(p)) > 0 ? streamColor(contentsAt(t).get(p)) : p.liquid?.mesh?.material.color.getHex() ?? 0x5aa9e6);
-  /** A stretch [u0, u1] of an act as a flow's clock: k(t) 0..1 across it (or kU(u), the verb's own). */
-  const stretch = (rec, [u0, u1], kU = null) => {
-    const raw = (t) => (kU ? kU(rec.u(t)) : clamp((rec.u(t) - u0) / (u1 - u0)));
-    return Object.defineProperties({ rec, raw, k: raw }, { start: { get: () => lerp(rec.t0, rec.t1, u0) }, end: { get: () => lerp(rec.t0, rec.t1, u1) } });
-  };
-  /** mL of src's mix, as it holds it at t. */
-  const mixOf = (src, t, mL) => {
-    const c = contentsAt(t + AFTER).get(src) || {}, L = liquidML(c), k = L > 0 ? mL / L : 0;
-    return Object.fromEntries(Object.entries(c).filter(([, v]) => v > 0).map(([s, v]) => [s, v * k]));
-  };
-  /** mL out of from over `out` and into `into` over `inn` (a stretch, or [u0, u1, kU]): from's mix,
-   *  or `what` when it holds no contents. */
-  const carryLiquid = (rec, from, into, mL, out, inn, what = 'water') => {
-    const src = isBox(from) ? from : null, dst = isBox(into) ? into : null;
-    const leave = stretch(rec, out);
-    const moves = src ? mixOf(src, leave.start, mL) : { [what]: mL };
-    if (src) flows2.push(Object.assign(leave, { from: src, into: null, moves }));
-    if (dst) flows2.push(Object.assign(stretch(rec, inn.slice(0, 2), inn[2] || null), { from: null, into: dst, moves }));
-  };
-  const enough = (verb, ref, p, mL, t) => {
-    if (!isBox(p)) return;
-    const has = liquidML(contentsAt(t).get(p));
-    if (has < mL - 1e-9) throw new Error(`spec: ${verb} from '${ref}', which holds ${round(has, 3)} mL then, not the ${round(mL, 3)} mL taken`);
-  };
-  const unstoppered = (verb, role, ref, p, t) => { if (isBox(p) && stateNow(p, t).closed > 0.5) throw new Error(`spec: ${verb} ${role} '${ref}': it is stoppered then; fit it off first`); };
-  const tipsTaken = new Map();   // tip box → tips taken so far, in act order
   const films = [];   // { host, kind, g }: film over a mouth, shown from the host's closed state
   const filmOver = (box, F) => {
     let f = films.find((x) => x.host === box && x.kind === F.kind);
@@ -1178,77 +1141,7 @@ function bench(spec, mat, root, local = {}) {
   };
   /** The stopper sizes whose taper takes a neck of inner radius r. */
   const stoppersFor = (r) => Object.entries(LAB.STOPPER_SIZES).filter(([, [t, b]]) => b / 20 < r && r < t / 20).map(([n]) => '#' + n);
-  const HANDS = {
-    pipette(rest, [pip, src, dst], opts, t0) {
-      const uL = rest.uL ?? (rest.mL != null ? rest.mL * 1000 : null);
-      if (!(uL > 0)) throw new Error(`spec: pipette '${rest.obj}' needs uL, the µL it moves`);
-      if (pip.min != null && (uL < pip.min - 1e-9 || uL > pip.max + 1e-9)) {
-        const fits = Object.entries(LAB.PIPETTE_RANGES).filter(([, [a, b]]) => uL >= a && uL <= b).map(([k]) => k);
-        throw new Error(`spec: pipette '${rest.obj}' is a ${pip.size}, set from ${pip.min} to ${pip.max} µL, not ${uL}${fits.length ? `; a ${fits.join(' or ')} sets it (opts { size: '${fits[fits.length - 1]}' })` : ''}`);
-      }
-      for (const [r, p] of [['from', src], ['into', dst]]) { if (!p || !p.liquid) throw new Error(`spec: pipette ${r} '${rest[r]}': it holds no liquid`); unstoppered('pipette', r, rest[r], p, t0); }
-      const mL = uL / 1000;
-      enough('pipette', rest.from, src, mL, t0);
-      setAt(t0);
-      const a = levelsOf(src, t0), b = levelsOf(dst, t0), V = (x, y, z) => new THREE.Vector3(x, y, z);
-      Object.assign(opts, {
-        volume: uL,
-        from: { above: a.mouth.clone().add(V(0, 1.5, 0)), into: V(a.mouth.x, clamp(a.surf - 0.3, a.floor + 0.15, a.mouth.y), a.mouth.z), color: colorOf(src, t0) },
-        to: { above: b.mouth.clone().add(V(0, 2, 0)), into: V(b.mouth.x, clamp(b.surf + 0.3, b.floor + 0.2, b.mouth.y - 0.2), b.mouth.z) },
-      });
-      if (opts.tips) {
-        const box = opts.tips, i = tipsTaken.get(box) || 0;
-        if (!box.tips || !box.tips[i]) throw new Error(`spec: pipette tips '${rest.tips}': ${box.tips ? 'no tips left' : 'not a tip box'}`);
-        tipsTaken.set(box, i + 1);
-        if (!(chains.get(pip.group) || []).length) pip.setTip(false);   // its first transfer starts bare
-        opts.tip = { at: worldAt(box, box.tips[i]), onSeat: (on) => box.setTaken?.(i + (on ? 1 : 0)) };
-      }
-      if (opts.bin) {
-        const bin = opts.bin, top = worldAt(bin, bin.anchors.top || bin.anchors.mouth || new THREE.Vector3());
-        opts.eject = { parent: root, over: top.clone().add(V(0, 4, 0)), floor: bin.anchors.floor ? worldAt(bin, bin.anchors.floor) : top.clone().setY(1), within: 1.5 };
-      }
-      return (rec) => carryLiquid(rec, src, dst, mL, rec.v.drawn, rec.v.blown);
-    },
-    drops(rest, [tool, dst], opts, t0) {
-      if (!dst || !dst.liquid) throw new Error(`spec: drops into '${rest.into}': it holds no liquid`);
-      unstoppered('drops', 'into', rest.into, dst, t0);
-      const { n, mL } = dropsOf(rest, tool.dropML ?? DROP_ML), from = opts.from || null;
-      if (!(n > 0)) throw new Error(`spec: drops '${rest.obj}' needs n (drops) or mL`);
-      const src = from || (isBox(tool) ? tool : null);
-      if (!tool.dropper && !src) throw new Error(`spec: drops '${rest.obj}': a transfer pipette draws first: give from, the container it draws from`);
-      if (from) {
-        if (!from.liquid) throw new Error(`spec: drops from '${rest.from}': it holds no liquid`);
-        unstoppered('drops', 'from', rest.from, from, t0);
-        if (tool.capacity && mL > tool.capacity * 1.001) throw new Error(`spec: drops '${rest.obj}' draws ${round(mL, 2)} mL, more than its ${tool.capacity} mL bulb`);
-      }
-      if (src) enough('drops', rest.from ?? rest.obj, src, mL, t0);
-      setAt(t0);
-      const b = levelsOf(dst, t0), color = src ? colorOf(src, t0) : linHex(substance(rest.substance || 'water').color);
-      const toY = () => { const wet = dst.liquid.surfaceY && (isBox(dst) ? liquidML(dst.state.contents) > 0 : (dst.liquid.volume ?? 0) > 0); return wet ? Math.max(b.floor, dst.liquid.surfaceY()) : b.floor; };
-      Object.assign(opts, { at: { at: b.mouth.clone().add(new THREE.Vector3(0, 1.6, 0)), toY, n: Math.min(n, DROPS_SHOWN) }, material: mat.make.liquid(color, 0.85) });
-      if (tool.dropper) Object.assign(opts, { move: tool.dropper, lift: { parent: root, up: 6 }, idle: 0, charge: 0.8, fill: (f) => tool.setFill(f) });
-      else {
-        opts.lift = { parent: root, up: 3 };
-        if (from) { const a = levelsOf(from, t0); opts.draw = { above: a.mouth.clone().add(new THREE.Vector3(0, 1.5, 0)), into: new THREE.Vector3(a.mouth.x, clamp(a.surf - 0.5, a.floor + 0.15, a.mouth.y), a.mouth.z) }; }
-        const cap = tool.capacity || 3;
-        opts.fill = tool.setFill ? (f) => tool.setFill((mL / cap) * f, color) : tool.setVolume ? (f) => { tool.setColor?.(color); tool.setVolume(mL * f); } : null;
-      }
-      return (rec) => {
-        const v = rec.v, d = v.stages.draw, s = v.stages.drops;
-        carryLiquid(rec, src, dst, mL, d || [s[0], s[0] + 1e-6], [s[0], Math.min(1, s[1] + 0.15), v.landed], rest.substance || 'water');
-      };
-    },
-    mix(rest, [box], opts, t0) {
-      if (!isBox(box)) throw new Error(`spec: mix '${rest.obj}': not a container`);
-      const how = rest.how ?? 'shake';
-      if (!LAB.MIX_HOW.includes(how)) throw new Error(`spec: mix how is ${LAB.MIX_HOW.join(', ')}, not '${how}'`);
-      if ((how === 'invert' || how === 'shake') && !shut(box, t0)) throw new Error(`spec: mix '${rest.obj}' (${how}): it is open then; fit a stopper or film, or close its cap, first`);
-      return (rec) => {
-        const [a0, a1] = rec.v.agitate, u = (t) => clamp((rec.u(t) - a0) / (a1 - a0));
-        // under way from the moment it is picked up, worked up to 1 across the strokes
-        eventsOf(box).push({ t0: rec.t0, rec, u, ...(how === 'shake' ? { clip: 'shake' } : {}), at: (t, st) => ({ mixed: Math.max(st.mixed || 0, MIXING + (1 - MIXING) * u(t)) }) });
-      };
-    },
+  const HANDS = {   // fit, until it has a setup of its own
     fit(rest, [fitting, box], opts, t0) {
       if (!isBox(box) || !box.anchors.top) throw new Error(`spec: fit into '${rest.into}': not a container with a mouth`);
       const film = LAB.can(fitting, 'film'), off = !!rest.off, balloon = LAB.can(fitting, 'balloon'), kind = film ? fitting.sealer.kind : balloon ? 'balloon' : 'stopper';
@@ -1297,18 +1190,6 @@ function bench(spec, mat, root, local = {}) {
           eventsOf(fitting).push({ get t0() { return lerp(rec.t0, rec.t1, c0); }, rec, at: (t) => ({ rim, fitted: off ? 1 - u(t) : u(t) }) });
         }
         if (!film) { if (!movesOf.has(fitting)) movesOf.set(fitting, []); movesOf.get(fitting).push({ into: null, on: off ? null : box, rec }); }
-      };
-    },
-    label(rest, [marker, host], opts, t0) {
-      if (!LAB.can(marker, 'marks')) throw new Error(`spec: label '${rest.obj}': not a marker`);
-      if (!LAB.can(host, 'labels')) throw new Error(`spec: label on '${rest.on}': it takes no label`);
-      const text = String(rest.text ?? '').trim();
-      if (!text || text.length > LABEL_MAX) throw new Error(`spec: label needs text, 1 to ${LABEL_MAX} characters`);
-      const at = worldAt(host, host.anchors.label), mid = worldAt(host, new THREE.Vector3(0, host.anchors.label.y, 0));
-      Object.assign(opts, { at, normal: at.clone().sub(mid).setY(0), w: clamp(0.22 * text.length, 0.4, 1.6) });
-      return (rec) => {
-        const [w0, w1] = rec.v.writes, u = (t) => clamp((rec.u(t) - w0) / (w1 - w0));
-        eventsOf(host).push({ get t0() { return lerp(rec.t0, rec.t1, w0); }, rec, at: (t) => { const k = Math.ceil(u(t) * text.length - 1e-9); return k > 0 ? { label: text.slice(0, k), ink: marker.ink } : {}; } });
       };
     },
   };
@@ -1576,7 +1457,7 @@ function bench(spec, mat, root, local = {}) {
       if (verb === 'release') opts.into = rest.onto ? objOf(rest.onto).group : root;
       if (verb === 'bore') { const h = landed ? landed.host : hostOf(rest.to); opts.onto = h ? h.group : root; }   // what the core is pushed out onto
       if (def.atStart) poseBench(t0);
-      const hand = HANDS[verb] ? HANDS[verb](rest, pos, opts, t0) : null;
+      const settle = def.setup ? def.setup({ rest, pos, opts, t0, prior }, B) : HANDS[verb] ? HANDS[verb](rest, pos, opts, t0) : null;
       let v = ACTS[verb_ || verb].build(...pos, opts);
       let parent = null;   // the group a move or release leaves the prop in
       if (verb === 'move') {   // set down on or in what it was carried to, it rides that
@@ -1615,7 +1496,7 @@ function bench(spec, mat, root, local = {}) {
       }
       if (measuring) Object.assign(rec, measuring);
       if (rec.scoop) flows2.push(scoopFlow(rec));
-      if (hand) hand(rec);
+      if (settle) settle(rec);
       if (verb === 'read') (readsOf[spans.length] ??= []).push(rec);
       if (verb === 'move' || verb === 'release' || verb === 'align') {
         const into = allProps().find((q) => q.group === parent);

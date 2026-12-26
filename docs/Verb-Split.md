@@ -2,7 +2,7 @@
 
 # Splitting the verbs out of `bench()`
 
-**Status: step 1 is done.** Every verb has an entry in `lab/acts/index.js`, and the lists at the top of `spec.js` are gone. No verb logic has moved. Line numbers are `demos/lab/spec.js` at `99470a17`, before step 1; find by content.
+**Status: steps 0 to 2 are done.** Every verb has an entry in `lab/acts/index.js`. label, mix, pipette and drops have all their bench code in `lab/acts/`; the rest still have theirs in `bench()`. Line numbers are `demos/lab/spec.js` at `99470a17`, before step 1; find by content.
 
 `bench()` is 1,654 lines. About 550 of them belong to one verb or a pair. They sit in up to seven places per verb, so adding a verb means editing the function everything else runs through. After the split, a verb's bench code is one entry in one file, and `bench()` is about 1,120 lines that name no verb.
 
@@ -33,7 +33,7 @@ export const label = {
   roles: ['obj', 'on'],
   carried: true,            // in the hand while it moves
   atStart: true,            // set up on the bench as the acts before it leave it
-  setup(A, B) {             // A: this act { rest, pos, opts, t0, self, link, next }   B: the bench
+  setup(A, B) {             // A: this act { rest, pos, opts, t0, prior }   B: the bench
     // check, fill A.opts
     return (rec) => { /* once it has its clock: flows, events, moves */ };
   },
@@ -57,6 +57,7 @@ export const label = {
 | Hook | When | Used by |
 | --- | --- | --- |
 | `brings(act)`, `neck(act)` | before any prop is built, to size a test tube | pour, transfer, pipette, drops · fit |
+| `begins` (data) | once every prop is built: state its `obj` starts the lab with | mix |
 | `defaults(A, B)` | before roles are read | bore, lid |
 | `start(A, B)` | to choose its own start | transfer |
 | `aim(A, B)` | **before** the prop's earlier acts are posed to their ends | pour, transfer, attach, stir, dip, discard, spin, play |
@@ -69,6 +70,8 @@ export const label = {
 `aim` and `setup` stay separate because today's code measures some props before that posing step and some after. Merging them could move things, so it is not part of this work.
 
 ### What `B` offers
+
+Built so far: `root`, `mat`, `worldAt`, `contentsAt`, `setAt`, `stateNow`, `shut`, `flow`, `event`, `own`. **Add a helper when a verb that moves needs it**, never ahead. `isBox`, `linHex` and `AFTER` know nothing of a bench, so they are plain imports from `acts/shared.js`. The full list, as planned:
 
 The helpers more than one verb uses, passed as one object instead of reached by closure:
 
@@ -128,7 +131,13 @@ node tools/snapshot.js compare verbs
 
 **Every generated fixture is recorded once, at the end**, before the last step lands. That is the only full run.
 
-Still to write: a list of bad acts and the error each gives, compared the same way. Snapshots only cover acts that work.
+Snapshots only cover acts that work. `tools/bad-acts.js` covers the ones the bench must refuse, and compares the words of each error with another tree:
+
+```bash
+node tools/bad-acts.js --base 8871
+```
+
+Add a case there for any check a step moves that has none.
 
 ## Order
 
@@ -136,9 +145,9 @@ One commit per step. Each must pass with **zero differences** on `compare verbs`
 
 | Step | What | Why here |
 | --- | --- | --- |
-| 0 | The safety net: built, except the list of bad acts | Nothing is safe without it |
+| 0 | Done: the safety net | Nothing is safe without it |
 | 1 | Done: `acts/index.js` with flags only; delete the lists | Shows the table carries everything, with no logic moved |
-| 2 | label, mix, pipette, drops | Already written as separate functions; they set the shape of `B` |
+| 2 | Done: label, mix, pipette, drops | Already written as separate functions; they set the shape of `B` |
 | 3 | fit | The hardest test of the hooks. **If the contract is wrong, it shows here, so stop and review** |
 | 4 | scoop, read, record, align | Already half separate, in `measure()` |
 | 5 | play, run, lid, lapse, spin, attach, release, discard, stir, dip, cut | Small and mostly independent |

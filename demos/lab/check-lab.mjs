@@ -10,7 +10,7 @@
  * on lab/gen/verbs-sampler: the µL ledger, mixed as it is scrubbed, and each refusal.
  *
  *   node lab/check-lab.mjs          exit 1 on any failure */
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 
 const src = (f) => readFileSync(new URL(f, import.meta.url), 'utf8');
 const url = (code) => 'data:text/javascript,' + encodeURIComponent(code);
@@ -444,7 +444,7 @@ ok(!bench({ init: { tube: { dpip: 5, water: 1 } }, cond: { lit: true } }).occ('d
 }
 
 /* the table is the code: spec.js names no rule, and a rule added to RULES runs through it */
-const specCode = src('./spec.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+const specCode = ['./spec.js', ...readdirSync(new URL('./acts/', import.meta.url)).map((f) => `./acts/${f}`)].map(src).join('\n').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
 for (const key of Object.keys(R.RULES)) ok(!new RegExp(`\\b${key}\\b`).test(specCode), `spec.js names no rule: '${key}' appears in its code`);
 ok(/\breactor\(/.test(specCode) && !/\bRULES\b/.test(specCode), 'spec.js runs the table through reactor() and nothing else');
 R.RULES.rust = {   // a toy: iron in water rusts over ten real seconds
