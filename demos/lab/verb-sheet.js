@@ -4,8 +4,8 @@
  *
  * Every row is a generated lab in miniature ({ props, steps } as a model writes it), run through
  * gen/schema.js toSpec and spec.js buildBench, so the sheet sees what a generated lab gets: layout,
- * landing, chains, the contents ledger. pipette and drops are not in spec.js's VERBS yet, so their
- * rows build the bench the same way and call verbs.js directly.
+ * landing, chains, the contents ledger. The pipette and drops rows build
+ * the bench the same way and call verbs.js directly.
  *
  *   await SHEET.render('pour')   → { png (data URL), rows: [{ label, cols, error }] }
  *   SHEET.verbs                   the verbs with rows, in order

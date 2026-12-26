@@ -1,8 +1,8 @@
-<!-- KIND: recipe, scoped. The brief for moving each verb's code out of bench() in demos/lab/spec.js. Load whole when doing a step of it. Retire it when the last step lands: the contract below moves into demos/docs/AddingALab.md. -->
+<!-- KIND: recipe, scoped. The brief for moving each verb's code out of bench() in demos/lab/spec.js. Load whole when doing a step of it. Part 1 moves the verbs (steps 0 to 8); Part 2 is what that leaves (9 to 12). Retired after step 12. -->
 
 # Splitting the verbs out of `bench()`
 
-**Status: the safety net is built; no verb has moved.** Line numbers are `demos/lab/spec.js` at `99470a17`; find by content once anything lands.
+**Status: step 1 is done.** Every verb has an entry in `lab/acts/index.js`, and the lists at the top of `spec.js` are gone. No verb logic has moved. Line numbers are `demos/lab/spec.js` at `99470a17`, before step 1; find by content.
 
 `bench()` is 1,654 lines. About 550 of them belong to one verb or a pair. They sit in up to seven places per verb, so adding a verb means editing the function everything else runs through. After the split, a verb's bench code is one entry in one file, and `bench()` is about 1,120 lines that name no verb.
 
@@ -21,7 +21,7 @@
 | `tools.js` | stir, dip, spin, bore, cut, label | 77 |
 | `measuring.js` | align, scoop, read, record | 116 |
 | `devices.js` | play, run, lapse | 32 |
-| `index.js` | the table `spec.js` reads, and `VOCAB` derived from it | new |
+| `index.js` | the table `spec.js` reads. `VOCAB` stays in `spec.js`, built from it: most of it is how options are read | new |
 
 `weigh` gets no entry. `ledger.js` already rewrites it as other acts, and `gen/replay.js` shares that code.
 
@@ -29,7 +29,7 @@
 
 ```js
 export const label = {
-  build: (marker, on, o) => LAB.label(marker, o),
+  build: (marker, on, o) => V.label(marker, o),   // V: verbs.js
   roles: ['obj', 'on'],
   carried: true,            // in the hand while it moves
   atStart: true,            // set up on the bench as the acts before it leave it
@@ -40,11 +40,12 @@ export const label = {
 };
 ```
 
-**Flags replace the lists at the top of `spec.js`** (lines 305 to 334):
+**Flags replaced the lists at the top of `spec.js`** (then lines 305 to 334). `acts/index.js`'s header says what each one means:
 
 | Flag | Replaces | Verbs |
 | --- | --- | --- |
-| `roles` | `ROLES`, `PROP_ROLES` | all |
+| `roles` | `ROLES` | those that take more than `obj` |
+| `propRoles` | `PROP_ROLES` | align, scoop |
 | `carried` | `CARRIED` | move, bore, cut, align, scoop, pipette, mix, fit, label |
 | `atStart` | `ON_TWO`, `HAND` | release, bore, cut, scoop, pipette, drops, mix, fit, label |
 | `chains: 'origin'` or `'to'` | `CHAINS` | bore, cut, scoop, stir, pour |
@@ -136,19 +137,98 @@ One commit per step. Each must pass with **zero differences** on `compare verbs`
 | Step | What | Why here |
 | --- | --- | --- |
 | 0 | The safety net: built, except the list of bad acts | Nothing is safe without it |
-| 1 | `acts/index.js` with flags only; delete the lists | Shows the table carries everything, with no logic moved |
+| 1 | Done: `acts/index.js` with flags only; delete the lists | Shows the table carries everything, with no logic moved |
 | 2 | label, mix, pipette, drops | Already written as separate functions; they set the shape of `B` |
 | 3 | fit | The hardest test of the hooks. **If the contract is wrong, it shows here, so stop and review** |
 | 4 | scoop, read, record, align | Already half separate, in `measure()` |
 | 5 | play, run, lid, lapse, spin, attach, release, discard, stir, dip, cut | Small and mostly independent |
 | 6 | pour, transfer | Share the amounts and effects code |
 | 7 | move, bore | Share landing, and most later acts depend on where they leave things |
-| 8 | Record every fixture once. Update `AddingALab.md` and the `spec.js` header; retire this file | |
+| 8 | Record every fixture once. Update `AddingALab.md` and the `spec.js` header | Part 1 done: stop here and it is still worth having |
 
 Do not add verbs to `spec.js` from another session while a step is open.
 
-## What this does not fix
+# Part 2: what the split leaves
 
-* **A new verb still touches other files**: its motion and description in `verbs.js`, its checks in `gen/schema.js`, its replay in `gen/replay.js`, its caption in `captions.js`. The checks and replay run in node without three.js, so they cannot simply join these files. Captions could move later.
-* **Loading**: Strawberry and generated labs still load every prop.
-* **`bench()` is still long.** Landing (1001 to 1118) is the next piece to move, as its own job.
+Three jobs, each worth doing on its own, all after step 8. In this order:
+
+| Step | Job | Worth it because |
+| --- | --- | --- |
+| 9 | Captions join their verb | Small, and one less file per new verb |
+| 10 | Each rule about a verb written once | The checker and the bench can disagree today |
+| 11 | Landing and expressions leave `bench()` | `bench()` drops to about 940 lines |
+| 12 | A lab loads only its own props | Generated labs download about 40% less. Do it with the bundler, before students use the Builder |
+
+## A new verb touches too many files
+
+Today: motion and description in `verbs.js`, bench code in `spec.js`, checks in `gen/schema.js`, replay in `gen/replay.js`, caption in `captions.js`. Part 1 fixes only the second.
+
+**Target: three places.** Motion in `verbs.js`, bench code and caption in `acts/<family>.js`, and everything that must run without three.js in `acts/<family>.check.js`.
+
+### Step 9: captions
+
+`actCues` in `captions.js` is one 145-line `switch` over verbs. Only `spec.js` loads it, so nothing stops each case becoming a `caption(rec, C)` hook on the verb's entry. `C` carries the shared words: `nameOf`, `mainLiquid`, `contentsAt`, `say`. Rule captions, merging a run of moves, and pacing stay in `captions.js`.
+
+**Snapshots will not check this**: the fixtures bring their own captions, which hide the default ones. So save every default caption of the five labs as text before and after, and compare.
+
+### Step 10: checks and replay
+
+The two halves cannot merge. The bench measures real 3D props; the checker runs in node on `library.json`, before anything is built. But they repeat the same rules, worded separately:
+
+| Rule | Bench | Checker |
+| --- | --- | --- |
+| A pipette's range | `HANDS.pipette` | `hands()` |
+| Shake and invert need it closed | `HANDS.mix` | `hands()` |
+| Has its own cap, already closed, nothing to take off | `HANDS.fit` | `hands()` |
+| Which stopper or balloon goes on which neck | `HANDS.fit` | `hands()` |
+| A label is 12 characters at most | `LABEL_MAX` | a typed `12` |
+| The ways to mix | `verbs.js` | a copied list, held equal by `check-lab.mjs` |
+| Read before record, align before read | `measure()` | `measuring()` |
+
+Each `acts/<family>.check.js` has no three.js and holds, per verb:
+
+* **`info`**: its entry from `VERB_INFO`, so what the model is told sits beside what is enforced
+* **`rules`**: small functions on plain numbers, such as `inRange(size, uL)` or `seats(number, radius)`. The bench passes measured sizes, the checker passes `library.json`'s
+* **`check(args, C)`**: its branch of `hands()`, `measuring()` or the inline checks
+* **`moves(args, R)`**: what it takes and gives, for `gen/replay.js`
+
+**The two keep their own messages.** The bench's are for us; the checker's are quoted back to the model for its retry, and rewording one can change what it writes. So this step must leave the checker's output on every fixture and eval lab identical.
+
+`schema.js` imports nothing today. `api/_lab-builder.js` already follows imports, if they are relative and in single quotes. `tools/lab-reference.js` (line 372) does not, and needs the same loader first.
+
+**Then make a missing piece fail.** `check-lab.mjs` should assert that every verb has a motion, an entry, `info`, a check, a caption, and a place in the five snapshot labs. The verb sheet has no rows for mix, fit, label, run or record: add them here.
+
+**Leave alone**: `ledger.js` and the rules reactor. The bench and the checker already share those, and they are the pattern this step copies.
+
+## `bench()` is still long
+
+After Part 1 it is about 1,120 lines. The test for what else should leave: **can it be called with a few plain inputs?** Length alone is no reason.
+
+| Piece | Lines today | Do it? |
+| --- | --- | --- |
+| **Landing**: where a carried thing comes to rest | 1001 to 1118 | **Step 11.** One question in, one pose out. After step 7 only move and bore ask it |
+| **Expressions**: `state`, `bind`, `frame`, and `compile()` above | 398 to 459, 1896 to 1955 | **Step 11.** Only hand-written specs use it, so work on generated labs never has to open it |
+| Heat and light wiring | 858 to 900 | When next edited. `thermal.js` already holds the model |
+| Weighing | 1808 to 1832 | When next edited |
+| The table | 2106 to 2131 | When next edited, beside `read` in `measuring.js` |
+| Building props: labels, tube sizes, placing | 496 to 668 | When next edited |
+| **The act loop, contents replay, state replay, `pose`** | the rest | **No.** They read each other on every frame, and splitting them would only hide that |
+
+Files go in `lab/bench/`. Step 11 is checked with `compare verbs`; Strawberry is the lab that runs the expressions.
+
+## Every prop loads
+
+A generated lab downloads 97 files, 725 KB compressed. It needs about 57 files and 400 to 430 KB, measured over the 19 generated fixtures. The bundler cannot fix this alone, because `spec.js` finds props by name as the page runs.
+
+Step 12:
+
+1. **Generate `props/index.js` from the catalog**: key, name, group, call, resting pose, and `load: () => import('./glassware.js')`. The catalog already names each prop's file. Write the paths out in full, so the bundler can follow them. `check-lab.mjs` fails if the index is stale.
+2. **`spec.js` reads the index instead of the catalog and `lab.js`.** That also drops the catalog's 44 KB of demo code. `lab.js` stays for the hand-built labs.
+3. **`await loadProps(spec)` before `runLab`**, in `gen/boot.js` and Strawberry. It must count what the library adds by itself: weigh boat, pipette stand, timers and calendars. `buildBench` stays synchronous, so rebuild and Restart do not change.
+4. **Move stopper sizes and pipette ranges into a file with no 3D in it**, or the verbs that check them pull those props in. Step 10 wants the same file.
+
+A prop missing from the load must fail with its name, not draw nothing. Check it by running every fixture to its end and looking for page errors: `check-lab-spec.js <name> --run`.
+
+**About 300 KB remains**: the library itself, comments included. That part is the bundler's to shrink.
+
+When step 12 lands, the contract moves into `AddingALab.md` and this file is retired.

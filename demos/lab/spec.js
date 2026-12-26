@@ -42,7 +42,7 @@
  *                                    props the acts touch, from the start view's angle, at their
  *                                    step's start and end. targets: none is the first act's subject
  *                                    (obj, or a transfer's from) if it is a target
- *     acts: [{ name, verb, obj, ...timing, ...opts }]   a verb from verbs.js (VERBS) posed across a
+ *     acts: [{ name, verb, obj, ...timing, ...opts }]   a verb from acts/index.js (ACTS) posed across a
  *                                    window of the clock. obj is the prop it acts on (pour: into,
  *                                    the target; move: to, a point; transfer: from and into, no
  *                                    obj; attach: to, 'id.anchor' it holds obj at; release: obj
@@ -78,7 +78,7 @@
  *                                    `*Ease` names, the rest pass as they are. One prop through
  *                                    several acts picks up where the last left it, as in chain(),
  *                                    and a tool repeating its verb in a row (pour, scoop, stir,
- *                                    bore, cut) goes straight on and home once (CHAINS), across
+ *                                    bore, cut) goes straight on and home once (chains), across
  *                                    the steps of one phase too.
  *                                    The hand verbs (HANDS): pipette: obj a micropipette, from,
  *                                    into, uL (or mL), tips: a tip box, bin: a waste bin; drops: obj
@@ -294,46 +294,24 @@ import { defaultCaptions, catalogName } from './captions.js';
 import { layout, land, benchItems, withClocks, clockId, TIMERS, BENCH } from './layout.js';
 import { realClock, putBack, withWeighing, expand, DROP_ML, dropsOf, MIXING, unmixed } from './ledger.js';
 import { loadGraph, graphRows } from './datagraph.js';
-import { DAY, clockFor, waitSecs, waits, lapseReal } from './days.js';
+import { DAY, clockFor, waitSecs, waits } from './days.js';
+import { ACTS, rolesOf } from './acts/index.js';
 import { thermal, setting, standIn, lightAt, isLit, BOIL_C, HEATED_C, ROOM_C } from './thermal.js';
 
 const { clamp, lerp, ph, win, Ease, anim, newSession, disposeTree, toast, isInstant, fmt, T,
   createStage, createMaterials, createInteraction, createLesson, createFollowCam, cueAt, createZoom,
   createIntro, chromeInsets, bindChrome, makeStream, makeBubbles, makeDrips, makeParticles } = LAB;
 
-// verbs whose options are all points, vectors and numbers, and the hand verbs, whose options HANDS works out
-const VERBS = { pour: LAB.pour, move: LAB.move, spin: LAB.spin, transfer: LAB.transfer, attach: LAB.attach, release: LAB.release, discard: LAB.discard, lid: LAB.lid, stir: LAB.stir, dip: LAB.dip, play: LAB.play, run: LAB.run, bore: LAB.bore, cut: LAB.cut,
-  align: LAB.align, scoop: LAB.scoop, read: LAB.read, record: LAB.record,
-  pipette: (pip, from, into, o) => LAB.pipette(pip, o),
-  drops: (tool, into, o) => LAB.drops(tool, o),
-  mix: LAB.mix,
-  fit: (fitting, into, o) => LAB.fit(fitting, o),
-  label: (marker, on, o) => LAB.label(marker, o),
-  lapse: (obj, { dur, secs, days } = {}) => LAB.lapse(0, dur ?? lapseReal(waitSecs({ secs, days }) ?? 0)) };   // how much real time it stands for is the rules' call (below)
-const ROLES = { weigh: ['from', 'into'], pour: ['obj', 'into'], move: ['obj', 'to'], transfer: ['from', 'into'], attach: ['obj', 'to'], bore: ['obj', 'into'], cut: ['obj', 'into'], align: ['obj', 'to'], scoop: ['obj', 'from', 'into'],   // a verb's positional arguments; the rest take obj alone
-  pipette: ['obj', 'from', 'into'],
-  drops: ['obj', 'into'],
-  fit: ['obj', 'into'],
-  label: ['obj', 'on'],
-};
 /** Where a tube stands in a rack's hole or a float's slot named by anchor (holeN, slotN: the anchor is the rim), local; null for any other anchor. */
 const holeAt = (host, anchor) => { const m = /^(?:hole|slot)(\d+)$/.exec(anchor || ''), v = m && (host.holes || host.slots)?.[+m[1]]; return v?.isVector3 ? v : null; };
-const HAND = ['pipette', 'drops', 'mix', 'fit', 'label'];   // verbs HANDS checks and sets up against the bench at their start
-const ON_TWO = ['release', 'bore', 'cut', 'scoop', ...HAND];   // verbs built on the whole bench as the acts before them leave it at their start
 const PROP_OPTS = ['core', 'from', 'tips', 'bin'];   // option keys that name a prop
-const LOOSE = ['transfer', 'lapse', 'record'];
-/* Tool verbs with a trip home a repeat skips, and the option that sends the chain's last act back to
-   where its first began (a pose in the hand's space for a carried tool, else its parent's). */
-const CHAINS = { bore: 'origin', cut: 'origin', scoop: 'origin', stir: 'origin', pour: 'to' };
-const CARRIED = ['move', 'bore', 'cut', 'align', 'scoop', 'pipette', 'mix', 'fit', 'label'];   // verbs that carry their prop in the hand (bench space)
-const PROP_ROLES = ['align', 'scoop'];        // verbs whose roles are all prop ids
 const LIQUID_ROLES = ['into', 'from'];        // read as a liquid: 'id' or 'id.layer'
 const TIMING = ['span', 'start', 'after', 'delay', 'len', 'with', 'times'];
 const POSES = ['to', 'home'];                 // option keys read as a point, turned by ry / rot
 const POINTS = ['at', 'over', 'floor'];       // option keys read as points
 const VECTORS = ['axis', 'swingAxis', 'clear'];
 /** How this file reads an act, for the generated reference (tools/lab-reference.js). */
-export const VOCAB = { verbs: [...Object.keys(VERBS), 'weigh'], defaults: { pour: { open: true } }, roles: ROLES, loose: LOOSE, liquidRoles: LIQUID_ROLES, timing: TIMING, poses: POSES, points: POINTS, vectors: VECTORS };
+export const VOCAB = { verbs: [...Object.keys(ACTS), 'weigh'], defaults: { pour: { open: true } }, roles: { weigh: ['from', 'into'], ...Object.fromEntries(Object.keys(ACTS).map((v) => [v, rolesOf(v)])) }, loose: Object.keys(ACTS).filter((v) => ACTS[v].loose), liquidRoles: LIQUID_ROLES, timing: TIMING, poses: POSES, points: POINTS, vectors: VECTORS };
 
 /** What a prop is to a weigh act (lab/ledger.js withWeighing), by its catalog maker. */
 const WEIGHING = { Scoop: 'scoop', WeighBoat: 'boat', Balance: 'balance' };
@@ -1364,7 +1342,7 @@ function bench(spec, mat, root, local = {}) {
     const lapsed = [];   // the step's lapses: the first is the wait Watch holds on, the card shows the one under way
     const ids = new Set(), mine = {};
     const paceOf = (a) => {
-      if (a.len != null || a.verb === 'lapse' || a.verb === 'read') return 1;
+      if (a.len != null || ACTS[a.verb]?.paced === false) return 1;
       const kind = (spec.props.find((d) => d.id === (typeof a.obj === 'string' ? a.obj : null)) || {}).prop;
       const key = `${a.verb}:${kind}`, n = seen.get(key) || 0;
       seen.set(key, n + 1);
@@ -1373,6 +1351,8 @@ function bench(spec, mat, root, local = {}) {
     const acts = stepActs[si] = clearPans(expandActs(s.acts || []));
     for (const [ai, a] of acts.entries()) {
       const { name, verb, ...rest } = a;
+      const def = ACTS[verb];
+      if (!def) throw new Error(`spec: no verb '${verb}'`);
       const pace = paceOf(a);
       /* A tool going straight on to the same act again (the next core bored, the next cup stirred,
          the bottle on to the next tube) chains: it skips its trip home, and the last one goes back to
@@ -1380,13 +1360,12 @@ function bench(spec, mat, root, local = {}) {
          into the next step of the same phase (one scoop per step): the tool waits where it stopped. */
       const next = beside(si, ai, 1), prevAct = beside(si, ai, -1);
       const chained = (x) => x && x.verb === verb && x.obj === rest.obj && x.back == null;
-      const link = CHAINS[verb] && rest.back == null && typeof rest.obj === 'string' ? (chained(prevAct) ? (chained(next) ? 'mid' : 'last') : chained(next) ? 'first' : null) : null;
+      const link = def.chains && rest.back == null && typeof rest.obj === 'string' ? (chained(prevAct) ? (chained(next) ? 'mid' : 'last') : chained(next) ? 'first' : null) : null;
       if (link === 'first' || link === 'mid') rest.back = false;
       if (link && verb === 'pour') rest.close = link === 'last';
-      if (!VERBS[verb]) throw new Error(`spec: no verb '${verb}'`);
       const ref = (nm) => { const r = byName[nm]; if (!r) throw new Error(`spec: no earlier act '${nm}'`); return r; };
       let t0 = a.span ? a.span[0] : a.with ? ref(a.with).t0 : (a.start != null ? s0 + a.start : a.after ? ref(a.after).t1 : prev ? prev.t1 : s0) + (a.delay || 0);
-      const roles = ROLES[verb] || ['obj'];
+      const roles = rolesOf(verb);
       if (verb !== 'record') for (const r of [...roles, 'to', ...PROP_OPTS]) { const id = idOf(rest[r]); if (id && props[id]) ids.add(id); }
       if (verb === 'lapse' && clockFor(waitSecs(rest) ?? 0) !== 'timer') { const c = clockId(spec, rest); if (c && props[c]) ids.add(c); }   // a wait of days frames its calendar
       /* A transfer out of a vessel this step fills runs as it fills, unless the act times itself:
@@ -1410,7 +1389,7 @@ function bench(spec, mat, root, local = {}) {
       };
       const pos = roles.map((r) => {
         if (verb === 'lapse' && rest[r] == null) return null;   // the whole bench
-        if (PROP_ROLES.includes(verb)) return objOf(rest[r]);
+        if (def.propRoles) return objOf(rest[r]);
         if (verb === 'attach' && r === 'to') return null;
         if (LIQUID_ROLES.includes(r)) return vessel(rest[r]);
         return POSES.includes(r) || POINTS.includes(r) ? asPoint(r, rest[r]) : objOf(rest[r]);
@@ -1542,15 +1521,15 @@ function bench(spec, mat, root, local = {}) {
         }
       }
       Object.assign(opts, effects(verb, rest, pos[0], verb === 'transfer' && isBox(pos[0]) ? passColor(pos[0], fill ? fill.end : t0) : null));
-      const g = LOOSE.includes(verb) ? null : pos[0].group;
+      const g = def.loose ? null : pos[0].group;
       const prior = g ? chains.get(g) || [] : [];
       prior.forEach((r) => r.v.pose(1));
       if (link === 'first') {   // where the tool lies as the chain begins
         const pos = g.position.clone(), quat = g.quaternion.clone();
-        if (CARRIED.includes(verb)) { root.updateMatrixWorld(true); root.matrixWorld.clone().invert().multiply(g.matrixWorld).decompose(pos, quat, new THREE.Vector3()); }
+        if (def.carried) { root.updateMatrixWorld(true); root.matrixWorld.clone().invert().multiply(g.matrixWorld).decompose(pos, quat, new THREE.Vector3()); }
         chainHome.set(rest.obj, { pos, quat });
       }
-      if (link === 'last') opts[CHAINS[verb]] = chainHome.get(rest.obj);
+      if (link === 'last') opts[def.chains] = chainHome.get(rest.obj);
       /* where a moved prop or a bored core comes to rest, and a carry high enough to clear the rim
          of a container it leaves or enters */
       const lander = verb === 'move' ? self : verb === 'bore' && rest.core ? objOf(rest.core) : null;
@@ -1592,19 +1571,19 @@ function bench(spec, mat, root, local = {}) {
           else if (!opts.clear) opts.arc = 1.5;
         }
       }
-      if (CARRIED.includes(verb)) opts.carry = root;   // in the hand while it moves
+      if (def.carried) opts.carry = root;   // in the hand while it moves
       const measuring = measure(verb, rest, pos, opts, t0);
       if (verb === 'release') opts.into = rest.onto ? objOf(rest.onto).group : root;
       if (verb === 'bore') { const h = landed ? landed.host : hostOf(rest.to); opts.onto = h ? h.group : root; }   // what the core is pushed out onto
-      if (ON_TWO.includes(verb)) poseBench(t0);
+      if (def.atStart) poseBench(t0);
       const hand = HANDS[verb] ? HANDS[verb](rest, pos, opts, t0) : null;
-      let v = VERBS[verb_ || verb](...pos, opts);
+      let v = ACTS[verb_ || verb].build(...pos, opts);
       let parent = null;   // the group a move or release leaves the prop in
       if (verb === 'move') {   // set down on or in what it was carried to, it rides that
         v.pose(1);
         parent = landed ? landed.host?.group ?? null : supportOf(g, rest.to);
         v.pose(0);
-        if (parent) v = VERBS.move(...pos, { ...opts, into: parent });
+        if (parent) v = ACTS.move.build(...pos, { ...opts, into: parent });
       }
       if (verb === 'release') parent = opts.into;
       const t1 = a.span ? a.span[1] : a.with ? ref(a.with).t1 : fill ? Math.max(t0 + v.dur, fill.end + v.dur / 2) : t0 + (a.len ?? v.dur * pace);
