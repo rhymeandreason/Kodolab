@@ -122,6 +122,12 @@ Going back or jumping ahead calls `rebuild()`, replays the earlier clicks instan
 
 **Hand actions are verbs:** `lab/verbs.js` builds each action as a pose function of progress, so Hands-on, Watch scrubbing and replay share it: `pour`, `pipette`, `drops`, `move`, `discard`, `lid`, `stir`, `dip`, `lapse`, `chain`, and `makeVerb` for a lab's own. Its header has the rules. Use one before writing your own, and add one there when a second lab would repeat it.
 
+**A verb a spec lab can use** (`lab/spec.js`: Strawberry and every generated lab) needs more than its motion:
+
+* **Its entry**, in its family's file in `lab/acts/` and listed in `acts/index.js`, whose header is the contract: flags for what the bench already does (carried in the hand, chained with a repeat), hooks for what only this verb does. Don't name a verb in `spec.js`. What it needs of the bench comes through `B`; what it remembers goes in `B.own(verb)`, never at the top of the file, since a bench can be built twice
+* **For a generated lab**: its words in `VERB_INFO` (`verbs.js`), its check in `gen/schema.js`, what it moves in `gen/replay.js`, its caption in `captions.js`, then `node tools/lab-reference.js`
+* **Its tests**: an act in one of the labs `snapshot.js compare verbs` records (`gen/verbs-sampler-2` is written for this), and a case in `tools/bad-acts.js` for each act it refuses
+
 **A step finished off the bench** (a panel where the student counts or measures: Onion's eyepiece, Gel's gel image) keeps its state in that panel, not in `S`, so a rebuild leaves it alone and only restart clears it. The step's `isDone` reads the panel and returns true in Watch (`lesson.mode === 'watch'`), since Watch stops at the bench; `progress` reads it too; its `run` opens the panel unless `isInstant()`. The panel's change handler calls `lesson.jumpTo(i + 1)` once it is done, because no bench click is coming to advance the step.
 
 **A graded question must survive the noise in the student's data.** Work out the spread before writing the choices: Mendel's ~120 peas pick "ratio nearest 3:1 or 2:1" wrong about one run in eight, while "about 1 in 4 green, or 1 in 2" is 3.6 σ safe. A prediction is never graded; show what they said beside what happened. Once answered and passed, a question folds to its result line, or the panel grows over the zoom circles.

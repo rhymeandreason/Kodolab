@@ -3,7 +3,8 @@
  * open, squash, air, foam, formed ...) is recomputed on every pose by replaying the acts up to t,
  * and the props draw themselves from it (props/behaviours.js), so a scrub, Watch and a bake agree.
  * The spec is what a lab template or a generated app writes; this file is the only code that
- * reads it. strawberry/lab-spec.js is the worked example, with every timing hand-tuned;
+ * reads it, with acts/ holding what each verb checks and does on the bench: a new verb goes there
+ * (docs/AddingALab.md), not here. strawberry/lab-spec.js is the worked example, with every timing hand-tuned;
  * strawberry/simple-spec.js is the same lab with no clock numbers at all, everything derived.
  *
  *   import { runLab } from '../spec.js';

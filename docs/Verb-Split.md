@@ -2,9 +2,9 @@
 
 # Splitting the verbs out of `bench()`
 
-**Status: steps 0 to 7 are done.** Every verb has an entry in `lab/acts/index.js`. All 24 have their bench code in `lab/acts/`. Line numbers are `demos/lab/spec.js` at `99470a17`, before step 1; find by content.
+**Status: Part 1 is done (steps 0 to 8); Part 2 is not started.** Every verb has an entry in `lab/acts/index.js`. All 24 have their bench code in `lab/acts/`. Line numbers are `demos/lab/spec.js` at `99470a17`, before step 1; find by content.
 
-`bench()` is 1,654 lines. About 550 of them belong to one verb or a pair. They sit in up to seven places per verb, so adding a verb means editing the function everything else runs through. After the split, a verb's bench code is one entry in one file, and `bench()` is about 1,120 lines that name no verb.
+`bench()` was 1,654 lines before the split, and is 1,103 after it. About 550 of them belong to one verb or a pair. They sat in up to seven places per verb, so adding a verb meant editing the function everything else runs through. Now a verb's bench code is one entry in one file. `bench()` still names a verb in four places: clicks (`times`), a pH strip's wetting, and the reads and records that Watch and the table collect.
 
 **Nothing on screen may change.** Any fix found on the way is its own commit.
 
@@ -156,7 +156,7 @@ One commit per step. Each must pass with **zero differences** on `compare verbs`
 | 5 | Done: play, run, lid, lapse, spin, attach, release, discard, stir, dip, cut | Small and mostly independent |
 | 6 | Done: pour, transfer | Share the amounts and effects code |
 | 7 | Done: move, bore | Share landing, and most later acts depend on where they leave things |
-| 8 | Record every fixture once. Update `AddingALab.md` and the `spec.js` header | Part 1 done: stop here and it is still worth having |
+| 8 | Done: every fixture recorded once against the tree before step 1, no differences. `AddingALab.md`, `lab/README.md` and the `spec.js` header updated | Part 1 done: stop here and it is still worth having |
 
 Do not add verbs to `spec.js` from another session while a step is open.
 
