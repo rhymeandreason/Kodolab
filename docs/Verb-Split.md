@@ -2,7 +2,7 @@
 
 # Splitting the verbs out of `bench()`
 
-**Status: steps 0 to 2 are done.** Every verb has an entry in `lab/acts/index.js`. label, mix, pipette and drops have all their bench code in `lab/acts/`; the rest still have theirs in `bench()`. Line numbers are `demos/lab/spec.js` at `99470a17`, before step 1; find by content.
+**Status: steps 0 to 3 are done.** Every verb has an entry in `lab/acts/index.js`. label, mix, pipette, drops and fit have all their bench code in `lab/acts/`; the rest still have theirs in `bench()`. Line numbers are `demos/lab/spec.js` at `99470a17`, before step 1; find by content.
 
 `bench()` is 1,654 lines. About 550 of them belong to one verb or a pair. They sit in up to seven places per verb, so adding a verb means editing the function everything else runs through. After the split, a verb's bench code is one entry in one file, and `bench()` is about 1,120 lines that name no verb.
 
@@ -56,7 +56,9 @@ export const label = {
 
 | Hook | When | Used by |
 | --- | --- | --- |
-| `brings(act)`, `neck(act)` | before any prop is built, to size a test tube | pour, transfer, pipette, drops · fit |
+| `brings(act)` | before any prop is built, to size a test tube by what goes in | pour, transfer, pipette, drops |
+| `neck`, `suits` | then too: the tube's neck its part needs, the part's size a neck needs | fit (a stopper) |
+| `room(act, p)` | laying out a generated bench: cm to keep clear | fit (a balloon) |
 | `begins` (data) | once every prop is built: state its `obj` starts the lab with | mix |
 | `defaults(A, B)` | before roles are read | bore, lid |
 | `start(A, B)` | to choose its own start | transfer |
@@ -71,7 +73,7 @@ export const label = {
 
 ### What `B` offers
 
-Built so far: `root`, `mat`, `worldAt`, `contentsAt`, `setAt`, `stateNow`, `shut`, `flow`, `event`, `own`. **Add a helper when a verb that moves needs it**, never ahead. `isBox`, `linHex` and `AFTER` know nothing of a bench, so they are plain imports from `acts/shared.js`. The full list, as planned:
+Built so far: `root`, `mat`, `space`, `worldAt`, `contentsAt`, `setAt`, `bornWith`, `stateNow`, `shut`, `caught`, `flow`, `event`, `moved`, `own`. **Add a helper when a verb that moves needs it**, never ahead. `isBox`, `linHex` and `AFTER` know nothing of a bench, so they are plain imports from `acts/shared.js`. The full list, as planned:
 
 The helpers more than one verb uses, passed as one object instead of reached by closure:
 
@@ -148,7 +150,7 @@ One commit per step. Each must pass with **zero differences** on `compare verbs`
 | 0 | Done: the safety net | Nothing is safe without it |
 | 1 | Done: `acts/index.js` with flags only; delete the lists | Shows the table carries everything, with no logic moved |
 | 2 | Done: label, mix, pipette, drops | Already written as separate functions; they set the shape of `B` |
-| 3 | fit | The hardest test of the hooks. **If the contract is wrong, it shows here, so stop and review** |
+| 3 | Done: fit | The hardest test of the hooks. Reviewed below |
 | 4 | scoop, read, record, align | Already half separate, in `measure()` |
 | 5 | play, run, lid, lapse, spin, attach, release, discard, stir, dip, cut | Small and mostly independent |
 | 6 | pour, transfer | Share the amounts and effects code |
@@ -156,6 +158,14 @@ One commit per step. Each must pass with **zero differences** on `compare verbs`
 | 8 | Record every fixture once. Update `AddingALab.md` and the `spec.js` header | Part 1 done: stop here and it is still worth having |
 
 Do not add verbs to `spec.js` from another session while a step is open.
+
+### Review after step 3
+
+**The contract holds.** `setup` and the function it returns carried all five verbs with no change to their shape, and `bench()` no longer mentions a stopper, film or balloon outside comments.
+
+* **What it cost**: fit alone needed five more hooks. `state` and `draw` were planned. `neck`, `suits` and `room` run before the bench exists, so `setup` cannot do their work. No other verb is expected to need them
+* **What to watch**: if step 5 or 7 wants another hook for one verb, leave that code in `bench()` instead. The hooks are worth having only while a new verb can ignore most of them
+* **Still untested**: `aim`, `start`, `defaults` and `finish`. Step 5 is the first to use `aim`
 
 # Part 2: what the split leaves
 

@@ -16,6 +16,14 @@
  *   paced      false: a repeat in the same phase plays no faster
  *   begins     state its obj starts the lab with, wherever the act comes
  *   brings     (act) → mL it adds to its `into`, to size a test tube before any prop is built
+ *   neck       (act, d, p) → what its obj (d in the spec, p once built) needs of the neck of the tube
+ *              it goes into: a test of an inner radius, null for no need, undefined to not say
+ *   suits      (act, d, r) → options its obj takes to suit a neck of inner radius r (null: a tube
+ *              given its size), undefined to not say
+ *   room       (act, p) → cm its `into` needs clear each side on a generated bench, for its obj p
+ *   state      (B, p, t, st) → each time prop p's state is replayed: write to st what no event can
+ *              hold, such as a total over time
+ *   draw       (B, t, S) → each pose, after every prop has its state (S: prop → state)
  *   setup      ({ rest, pos, opts, t0, prior }, B) → run just before build, with the bench posed at
  *              t0. rest: the act as written. pos: its roles as props and points. opts: what build
  *              gets, filled in here. prior: the acts already on its prop. It throws when the act
@@ -27,7 +35,7 @@
 import * as V from '../verbs.js';
 import { waitSecs, lapseReal } from '../days.js';
 import { pipette, drops } from './pipetting.js';
-import { mix } from './vessels.js';
+import { mix, fit } from './vessels.js';
 import { label } from './tools.js';
 
 export const ACTS = {
@@ -52,7 +60,7 @@ export const ACTS = {
   pipette,
   drops,
   mix,
-  fit: { build: (fitting, into, o) => V.fit(fitting, o), roles: ['obj', 'into'], carried: true, atStart: true },
+  fit,
   label,
   // how much real time it stands for is the rules' call (spec.js)
   lapse: { build: (obj, { dur, secs, days } = {}) => V.lapse(0, dur ?? lapseReal(waitSecs({ secs, days }) ?? 0)), loose: true, paced: false },

@@ -439,12 +439,20 @@ export function compile(src) {
 /* ---------- the bench ---------- */
 
 const addTo = (c, moves, k) => { for (const [s, v] of Object.entries(moves)) c[s] = (c[s] || 0) + v * k; };
-const BALLOON_ROOM = 5;   // cm each side of a container a balloon goes over, on a generated bench
-
+/** The prop a ref names: 'id', 'id.anchor' or { at }. */
+const idOf = (ref) => (typeof ref === 'string' ? ref : ref && typeof ref.at === 'string' ? ref.at : null)?.split('.')[0];
+/** The spec's acts as written, one flat list, a generated spec's args beside its verb. */
+const flatActs = (spec) => spec.steps.flatMap((s) => s.acts || []).map((a) => (a.args ? { ...a, ...a.args } : a));
+/** What the acts into tube id need of its neck: a test of an inner radius, or undefined. partOf(id):
+ *  [the spec's prop, the built one if there is one]. */
+const neckOf = (acts, id, partOf) => {
+  for (const a of acts) {
+    const n = idOf(a.into) === id ? ACTS[a.verb]?.neck?.(a, ...partOf(idOf(a.obj))) : undefined;
+    if (n !== undefined) return n || undefined;
+  }
+};
 /** Build the bench a spec describes under root. pose(t) whenever t changes; tick(t, time) every
  *  frame (it poses first if t moved). */
-/** A stopper number n's seat: whether a mouth of inner radius r (cm) takes it. */
-const seats = (n) => (r) => !!LAB.STOPPER_SIZES[n] && LAB.STOPPER_SIZES[n][1] / 20 < r && r < LAB.STOPPER_SIZES[n][0] / 20;
 /** A generated bench sizes a tube it was not given a size for by its liquid (tubeFor); what the
  *  rules then make in it (foam) is only known once the bench is built. Built once, and again with
  *  the stock tube that holds liquid and foam if any such tube would overflow. */
@@ -456,8 +464,7 @@ export function buildBench(spec, mat, root, local = {}) {
   for (const d of spec.props) {
     if (d.prop !== 'tube' || ['od', 'r', 'h'].some((k) => d.opts?.[k] != null)) continue;
     const p = B.props[d.id], need = liquidML(C[d.id] || {}) + (S[d.id]?.froth || 0);
-    const fit = spec.steps.flatMap((s) => s.acts || []).map((a) => (a.args ? { ...a, ...a.args } : a)).find((a) => a.verb === 'fit' && !a.off && a.into === d.id && B.props[a.obj]?.number != null);   // keep the neck its stopper seats
-    if (p?.capacity && need > p.capacity * 0.95) grow[d.id] = tubeFor(need, 0.9, fit ? seats(B.props[fit.obj].number) : undefined);
+    if (p?.capacity && need > p.capacity * 0.95) grow[d.id] = tubeFor(need, 0.9, neckOf(flatActs(spec), d.id, (id) => [spec.props.find((q) => q.id === id), B.props[id]]));
   }
   if (!Object.keys(grow).length) return B;
   for (const o of [...root.children]) if (!before.has(o)) { root.remove(o); disposeTree(o); }
@@ -489,7 +496,6 @@ function bench(spec, mat, root, local = {}) {
   // a pose's turn: rot or ry, and set down on the bench (rest) with neither, the way it was made
   const turnOf = (ref) => (ref && ref.rot ? euler(ref.rot) : ref && ref.ry != null ? euler([0, ref.ry, 0]) : ref && ref.rest != null ? new THREE.Quaternion() : null);
   const levelY = (p, f) => (p.levelY ? p.levelY(f) : p.liquid.yAt(f * p.liquid.max));
-  const idOf = (ref) => (typeof ref === 'string' ? ref : ref && typeof ref.at === 'string' ? ref.at : null)?.split('.')[0];
 
   /** obj's meshes bounded in frame's space; riders: also the props resting on or in it. */
   const boxIn = (obj, frame = obj, riders = false) => {
@@ -514,8 +520,8 @@ function bench(spec, mat, root, local = {}) {
         const g = props[d.id]?.group;
         if (!g || g.parent !== root) return null;
         const b = boxIn(g, root, true), f = [b.min.x - g.position.x, b.min.z - g.position.z, b.max.x - g.position.x, b.max.z - g.position.z];
-        const swells = spec.steps.some((s) => (s.acts || []).some((a) => { const r = a.args ? { ...a, ...a.args } : a; return r.verb === 'fit' && idOf(r.into) === d.id && LAB.can(props[idOf(r.obj)], 'balloon'); }));
-        return swells ? f.map((v, i) => (i < 2 ? Math.min(v, -BALLOON_ROOM) : Math.max(v, BALLOON_ROOM))) : f;   // room for a balloon to swell beside the next one's
+        const room = Math.max(0, ...flat.map((a) => (idOf(a.into) === d.id && ACTS[a.verb]?.room?.(a, props[idOf(a.obj)])) || 0));
+        return f.map((v, i) => (!room ? v : i < 2 ? Math.min(v, -room) : Math.max(v, room)));
       },
       holds: (d) => isBox(props[d.id]),
     });
@@ -561,7 +567,7 @@ function bench(spec, mat, root, local = {}) {
      the most liquid it could hold: what it starts with plus every measured pour, transfer, pipette
      and drops in; one a numbered stopper is fit into, the smallest whose neck that stopper seats.
      A stopper with no number fit into such a tube takes the middle size its neck seats. */
-  const flat = spec.steps.flatMap((s) => s.acts || []).map((a) => (a.args ? { ...a, ...a.args } : a));
+  const flat = flatActs(spec);
   const inflow = (id) => flat.reduce((v, a) => {
     if (idOf(a.into) !== id) return v;
     if (a.verb === 'pour' || a.verb === 'transfer') return v + (typeof a.mL === 'number' ? a.mL : 0);
@@ -569,14 +575,15 @@ function bench(spec, mat, root, local = {}) {
   }, 0);
   const tubeOpts = (d) => resolveOpts(d.opts || {});
   const autoTube = (d) => d?.prop === 'tube' && !local.tube && ['od', 'r', 'h'].every((k) => tubeOpts(d)[k] == null);
-  const fits = flat.filter((a) => a.verb === 'fit' && !a.off).map((a) => ({ stopper: spec.props.find((q) => q.id === idOf(a.obj)), tube: spec.props.find((q) => q.id === idOf(a.into)) })).filter((f) => f.stopper?.prop === 'stopper' && f.tube);
-  const neckFor = (tubeId) => { const n = fits.find((f) => f.tube.id === tubeId)?.stopper; const k = n && resolveOpts(n.opts || {}).number; return k != null ? seats(k) : undefined; };
-  const sizeOf = (d, need = liquidML(d.contents || {}) + inflow(d.id), fill = 0.7) => tubeFor(need, fill, neckFor(d.id));
-  const stopperFor = (d) => {
-    const f = fits.find((x) => x.stopper.id === d.id);
-    if (!f || !autoTube(f.tube)) return null;
-    const r = tubeMouth(sizeOf(f.tube).od), ns = Object.keys(LAB.STOPPER_SIZES).filter((n) => seats(n)(r));
-    return ns.length ? +ns[Math.floor((ns.length - 1) / 2)] : null;
+  const defOf = (id) => { const d = spec.props.find((q) => q.id === id); return d && { ...d, opts: tubeOpts(d) }; };
+  const sizeOf = (d, need = liquidML(d.contents || {}) + inflow(d.id), fill = 0.7) => tubeFor(need, fill, neckOf(flat, d.id, (id) => [defOf(id)]));
+  /** Options an act gives its obj to suit what it goes into: a stopper's size, by a tube's neck. */
+  const suited = (d) => {
+    for (const a of flat) {
+      const host = idOf(a.obj) === d.id && ACTS[a.verb]?.suits && spec.props.find((q) => q.id === idOf(a.into));
+      const o = host ? ACTS[a.verb].suits(a, defOf(d.id), autoTube(host) ? tubeMouth(sizeOf(host).od) : null) : undefined;
+      if (o !== undefined) return o;
+    }
   };
   const inBath = (id) => [...spec.props.filter((q) => idOf(q.at) === id).map((q) => q.id),
     ...spec.steps.flatMap((st) => st.acts || []).filter((a) => ['to', 'at', 'into'].some((k) => idOf(a[k] ?? a.args?.[k]) === id)).map((a) => idOf(a.obj ?? a.args?.obj))].filter(Boolean);
@@ -586,7 +593,7 @@ function bench(spec, mat, root, local = {}) {
     /* a water bath's foam float holds tubes: anything else set in the bath stands on its false bottom, floatless */
     if (spec.layout && d.prop === 'waterbath' && opts.float == null && inBath(d.id).some((id) => !/tube/i.test(spec.props.find((q) => q.id === id)?.prop || ''))) opts.float = false;
     if (spec.layout && autoTube(d)) Object.assign(opts, sizeOf(d));
-    if (spec.layout && d.prop === 'stopper' && opts.number == null) { const n = stopperFor(d); if (n != null) opts.number = n; }
+    if (spec.layout) Object.assign(opts, suited(d));
     const own = opts.label != null || (spec.layout && ['title', 'line', 'sub'].some((k) => opts[k] != null));
     if (!own && d.prop !== 'waterbath') { const l = labelFor(d); if (l !== undefined) opts.label = l; }   // a water bath's label is its panel's mode, not a name
     let p = local[d.prop] ? make(mat, { root, props, point, opts }) : make(mat, opts);
@@ -1107,93 +1114,15 @@ function bench(spec, mat, root, local = {}) {
   /* What a verb's setup (acts/index.js) works the bench through: B. */
   const owns = {};
   const B = {
-    root, mat, worldAt, contentsAt, setAt, stateNow, shut,
+    root, mat, space, worldAt, contentsAt, setAt, stateNow, shut,
+    bornWith: (p) => born.get(p) || {},         // its state before any act
+    caught: (box, t0, t1) => caught(occs, box, t0, t1),   // the gas a container gives off between two times, { mL, g }
     flow: (f) => flows2.push(f),                // { from, into, moves, k, raw, start, end, rec }: liquid leaving or arriving
     event: (p, e) => eventsOf(p).push(e),       // { t0, at(t, st), rec }: state it sets on a prop from t0 on
+    moved: (p, m) => { if (!movesOf.has(p)) movesOf.set(p, []); movesOf.get(p).push(m); },   // { into, on, rec }: what it rests in and on from rec's end
     own: (verb) => (owns[verb] ??= {}),         // a verb's own memory, new with each bench
   };
-  const films = [];   // { host, kind, g }: film over a mouth, shown from the host's closed state
-  const filmOver = (box, F) => {
-    let f = films.find((x) => x.host === box && x.kind === F.kind);
-    if (f) return f;
-    const r = (box.outerRadius ?? box.radius + 0.15) + 0.2, m = mat.make.standard({ color: linHex(F.color), roughness: 0.5, transparent: F.opacity < 1, opacity: F.opacity, side: THREE.DoubleSide });
-    const cap = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.04, 40), m), skirt = new THREE.Mesh(new THREE.CylinderGeometry(r + 0.02, r + 0.02, 1, 40, 1, true), m);
-    cap.renderOrder = skirt.renderOrder = 4;
-    skirt.position.y = -0.5;
-    const g = new THREE.Group();
-    g.add(cap, skirt);
-    g.position.copy(box.anchors.top).add(new THREE.Vector3(0, 0.03, 0));
-    g.visible = false;
-    space(box).add(g);
-    f = { host: box, kind: F.kind, g, skirt };
-    films.push(f);
-    return f;
-  };
-  const balloonsOn = new Map();   // balloon → its fit acts in order: { box, rec, off }
-  const balloonHome = new Map();   // balloon → { pos, quat } on the bench before it was first fitted
-  /** What a balloon has caught by t: { mL, g }, from when it closed over a mouth until it is taken off. */
-  const caughtIn = (p, t) => {
-    let on = null, end = t;
-    for (const f of balloonsOn.get(p) || []) {
-      if (f.off) { if (on && f.rec.t0 <= t) end = f.rec.t0; } else if (f.rec.edge('press')[1] <= t) { on = f; end = t; }
-    }
-    return on ? caught(occs, on.box, on.rec.edge('press')[1], end) : { mL: 0, g: 0 };
-  };
-  /** The stopper sizes whose taper takes a neck of inner radius r. */
-  const stoppersFor = (r) => Object.entries(LAB.STOPPER_SIZES).filter(([, [t, b]]) => b / 20 < r && r < t / 20).map(([n]) => '#' + n);
-  const HANDS = {   // fit, until it has a setup of its own
-    fit(rest, [fitting, box], opts, t0) {
-      if (!isBox(box) || !box.anchors.top) throw new Error(`spec: fit into '${rest.into}': not a container with a mouth`);
-      const film = LAB.can(fitting, 'film'), off = !!rest.off, balloon = LAB.can(fitting, 'balloon'), kind = film ? fitting.sealer.kind : balloon ? 'balloon' : 'stopper';
-      if (!film && !balloon && !LAB.can(fitting, 'stopper')) throw new Error(`spec: fit '${rest.obj}': not a stopper, parafilm, tape or balloon`);
-      if ('open' in (born.get(box) || {})) throw new Error(`spec: fit into '${rest.into}': it has its own cap; close it (lid)`);
-      const st = stateNow(box, t0);
-      if (!off && st.closed > 0.5) throw new Error(`spec: fit into '${rest.into}': it is closed already (${st.fitting})`);
-      if (off && !(st.closed > 0.5 && st.fitting === kind)) throw new Error(`spec: fit off '${rest.into}': no ${kind} on it then`);
-      const rim = box.outerRadius;
-      if (balloon) {
-        const S = fitting.stretches, sp = space(box);
-        if (!(rim >= S.min && rim <= S.max)) throw new Error(`spec: fit '${rest.obj}' into '${rest.into}': a balloon's neck goes over a round mouth ${round(2 * S.min, 1)} to ${round(2 * S.max, 1)} cm across, a bottle's, flask's or test tube's${rim > 0 ? `, not one ${round(2 * rim, 1)} cm across` : ''}`);
-        const worn = (balloonsOn.get(fitting) || []).slice(-1)[0];
-        if (!off && worn && !worn.off) throw new Error(`spec: fit '${rest.obj}' into '${rest.into}': it is on another container already`);
-        sp.updateWorldMatrix(true, false);
-        const g = fitting.group;
-        if (off) {   // back where it was picked up, which the layout keeps clear
-          const home = balloonHome.get(fitting) || { pos: worldAt(box, new THREE.Vector3()).add(new THREE.Vector3(4.5, 0, 8)).setY(0.12), quat: new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, -Math.PI / 2)) };
-          Object.assign(opts, { to: home, into: root });
-        } else {
-          g.updateWorldMatrix(true, false);
-          if (!balloonHome.has(fitting)) balloonHome.set(fitting, { pos: g.getWorldPosition(new THREE.Vector3()), quat: g.getWorldQuaternion(new THREE.Quaternion()) });
-          Object.assign(opts, { seat: { pos: worldAt(box, box.anchors.top), quat: sp.getWorldQuaternion(new THREE.Quaternion()) }, into: sp });
-        }
-      } else if (!film) {
-        const r = box.radius, y = r > 0 ? fitting.seatY(r) : null;
-        if (y == null) {
-          const ok = r > 0 ? stoppersFor(r) : [];
-          throw new Error(`spec: fit '${rest.obj}' (stopper #${fitting.number}) into '${rest.into}': ${!(r > 0) ? 'its mouth has no inner radius' : `its ${round(20 * r, 0)} mm neck takes ${ok.length ? `${ok.join(' or ')} (opts { number: ${ok[ok.length - 1].slice(1)} })` : 'no stopper'}`}`);
-        }
-        const sp = space(box);
-        sp.updateWorldMatrix(true, false);
-        if (off) {
-          const at = worldAt(box, new THREE.Vector3()).add(new THREE.Vector3(4.5, 0, 2));
-          Object.assign(opts, { to: { pos: at.setY(0.05), quat: new THREE.Quaternion() }, into: root });
-        } else {
-          Object.assign(opts, { seat: { pos: worldAt(box, box.anchors.top.clone().sub(new THREE.Vector3(0, y, 0))), quat: sp.getWorldQuaternion(new THREE.Quaternion()) }, into: sp });
-        }
-      } else if (!off) filmOver(box, fitting.sealer);
-      return (rec) => {
-        const [c0, c1] = rec.v.closes, u = (t) => clamp((rec.u(t) - c0) / (c1 - c0));
-        eventsOf(box).push({ get t0() { return lerp(rec.t0, rec.t1, c0); }, rec, at: (t, s) => (off ? { closed: Math.min(s.closed ?? 1, 1 - u(t)), ...(u(t) >= 1 ? { fitting: '' } : {}) } : { closed: u(t), fitting: kind }) });
-        if (balloon) {
-          if (!balloonsOn.has(fitting)) balloonsOn.set(fitting, []);
-          balloonsOn.get(fitting).push({ box, rec, off });
-          eventsOf(fitting).push({ get t0() { return lerp(rec.t0, rec.t1, c0); }, rec, at: (t) => ({ rim, fitted: off ? 1 - u(t) : u(t) }) });
-        }
-        if (!film) { if (!movesOf.has(fitting)) movesOf.set(fitting, []); movesOf.get(fitting).push({ into: null, on: off ? null : box, rec }); }
-      };
-    },
-  };
-
+  const acting = Object.values(ACTS);
 
   let clock = 0;
   /* An act repeating one earlier in its step, or in the steps before it in the same phase (the
@@ -1457,7 +1386,7 @@ function bench(spec, mat, root, local = {}) {
       if (verb === 'release') opts.into = rest.onto ? objOf(rest.onto).group : root;
       if (verb === 'bore') { const h = landed ? landed.host : hostOf(rest.to); opts.onto = h ? h.group : root; }   // what the core is pushed out onto
       if (def.atStart) poseBench(t0);
-      const settle = def.setup ? def.setup({ rest, pos, opts, t0, prior }, B) : HANDS[verb] ? HANDS[verb](rest, pos, opts, t0) : null;
+      const settle = def.setup ? def.setup({ rest, pos, opts, t0, prior }, B) : null;
       let v = ACTS[verb_ || verb].build(...pos, opts);
       let parent = null;   // the group a move or release leaves the prop in
       if (verb === 'move') {   // set down on or in what it was carried to, it rides that
@@ -1722,7 +1651,7 @@ function bench(spec, mat, root, local = {}) {
         const set = o.rule.state(k, ctx)[role] || {};
         for (const [key, v] of Object.entries(set)) if (key in st) st[key] = v;
       }
-      if (balloonsOn.has(p)) { const G = caughtIn(p, t); st.gas = G.mL * st.fitted; st.mass += G.g * st.fitted; }
+      for (const A of acting) if (A.state) A.state(B, p, t, st);
       if (p.caps.includes('dates')) st.days = (st.days || 0) + real(t) / DAY;   // a calendar shows the lab's date
       if (isBox(p) && sources.length) st.temp = TH.tempAt(p, t);
       if (p.heats?.ramp > 0) st.temp = TH.tempAt(p, t);   // a bath's water as it warms
@@ -1843,7 +1772,7 @@ function bench(spec, mat, root, local = {}) {
     binds.forEach((b) => b());
     const C = contentsAt(t), S = stateAt(t, C);
     for (const [p, st] of S) p.set(st);
-    for (const F of films) { const st = S.get(F.host) || {}, k = st.fitting === F.kind ? st.closed || 0 : 0; F.g.visible = k > 0.02; F.skirt.scale.y = Math.max(0.01, k); F.skirt.position.y = -0.5 * k; }
+    for (const A of acting) if (A.draw) A.draw(B, t, S);
     showTimers(t);
     setLevels(t);
     root.updateMatrixWorld();
