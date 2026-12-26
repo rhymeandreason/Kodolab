@@ -42,6 +42,7 @@ const CASES = [
   ['drops: more than the source', [cup, dry, pip], [act('drops', { obj: 'pip', from: 'dry', into: 'cup', n: 3 })]],
   ['drops: into a stoppered tube', [rack, tube, stp, cup, pip], [plug, act('drops', { obj: 'pip', from: 'cup', into: 't', n: 3 })]],
   ['drops: from a stoppered tube', [rack, tube, stp, cup, pip], [plug, act('drops', { obj: 'pip', from: 't', into: 'cup', n: 3 })]],
+  ['transfer: all of what holds nothing', [cup, rack], [act('transfer', { from: 'rack', into: 'cup', mL: 'all' })]],
   ['mix: not a container', [rack], [act('mix', { obj: 'rack' })]],
   ['mix: no such way', [cup], [act('mix', { obj: 'cup', how: 'blend' })]],
   ['mix: shaken open', [cup], [act('mix', { obj: 'cup', how: 'shake' })]],

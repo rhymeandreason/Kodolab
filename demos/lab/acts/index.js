@@ -23,9 +23,13 @@
  *   suits      (act, d, r) → options its obj takes to suit a neck of inner radius r (null: a tube
  *              given its size), undefined to not say
  *   room       (act, p) → cm its `into` needs clear each side on a generated bench, for its obj p
+ *   start      ({ rest, t0, s0, timed }, B) → before its roles are read: to fill in what the act
+ *              leaves out, or, unless the act is timed, to set its own start (t0). s0: its step's
  *   aim        ({ rest, pos, opts, t0, self, next, ids }, B) → as setup, but with the acts before it on
- *              its prop not yet posed to their ends. self: its obj. next: the act after it. ids:
- *              the props its step's camera frames, to add to
+ *              its prop not yet posed to their ends. self: its obj. next: the act after it. link:
+ *              first, mid or last of a chain, or null. ids: the props its step's camera frames, to
+ *              add to. It may set all (it takes everything its source holds), mixAt (the clock its
+ *              source's mix is read at) and until (v) → its end
  *   finish     (B) → once every act of the lab is built, for what depends on them all
  *   state      (B, p, t, st) → each time prop p's state is replayed: write to st what no event can
  *              hold, such as a total over time
@@ -39,6 +43,7 @@
  *
  * The order is the reference's (tools/lab-reference.js). */
 import * as V from '../verbs.js';
+import { pour, transfer } from './pouring.js';
 import { pipette, drops } from './pipetting.js';
 import { lid, mix, fit } from './vessels.js';
 import { label, stir, dip, spin, cut } from './tools.js';
@@ -47,10 +52,10 @@ import { attach, release, discard } from './carrying.js';
 import { play, run, lapse } from './devices.js';
 
 export const ACTS = {
-  pour: { build: V.pour, roles: ['obj', 'into'], chains: 'to' },
+  pour,
   move: { build: V.move, roles: ['obj', 'to'], carried: true },
   spin,
-  transfer: { build: V.transfer, roles: ['from', 'into'], loose: true },
+  transfer,
   attach,
   release,
   discard,
