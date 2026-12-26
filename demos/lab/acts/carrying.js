@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import * as V from '../verbs.js';
 import { isBox, holeAt, ownBox } from './shared.js';
+import { idOf } from './words.js';
 
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 
@@ -37,7 +38,45 @@ export const move = {
     opts.support = () => (on = landed ? landed.host?.group ?? null : B.supportOf(g, rest.to));
     return (rec) => { B.moved(self, ridesOn(B, on, rec)); if (landed) B.lands(self, landed, rec); };
   },
+  caption(rec, C) {
+    const { props, nameOf, places } = C, id = rec.act.obj, last = C.run[C.run.length - 1], to = idOf(last.act.to);
+    const seated = C.defOf(id)?.seat, seat = seated && !places.has(id) ? idOf(seated) : null;
+    const p0 = posAt(C, id, last.t0), p1 = posAt(C, id, last.t1);   // the last leg says which way it goes
+    const dy = p1[1] - p0[1], dxz = Math.hypot(p1[0] - p0[0], p1[2] - p0[2]);
+    const held = C.attachedTo(id, rec.t0), from = places.get(id);
+    let text;
+    if (seat) text = `Take the ${nameOf(id)} off the ${nameOf(seat)}.`;
+    else if (isBox(props[to]) && typeof last.act.to === 'string') text = `Put the ${nameOf(id)} in the ${nameOf(to)}.`;
+    else if (dy > 1 && dxz < 4 && held.length) text = `Lift out the ${nameOf(held[0])} on the ${nameOf(id)}.`;
+    else if (dy > 1 && dxz < 4 && from) text = `Lift the ${nameOf(id)} out of the ${nameOf(from)}.`;
+    else if (dy < -1 && dxz < 4 && to) text = `Lower the ${nameOf(id)} to the ${nameOf(to)}.`;
+    else text = to ? `Move the ${nameOf(id)} to the ${nameOf(to)}.` : `Move the ${nameOf(id)}.`;
+    if (to && to !== id) places.set(id, to);
+    C.say(rec.t0, text);
+    // a read act on a balance, next in the step, says the reading itself
+    const read = C.after.some((x) => x.verb === 'read' && props[x.act.obj]?.reads) ? null : weighed(C, last.t0, last.t1);
+    if (read) C.say(last.t1, read);   // the reading is what the step is for: shown once the sample rests
+  },
 };
+
+/** Where a prop is at t, in the world. It poses the bench there; captions.js puts it back. */
+function posAt({ bench, props }, id, t) {
+  bench.pose(t);
+  const e = props[id].group.matrixWorld.elements;
+  return [e[12], e[13], e[14]];
+}
+
+/** What a balance whose reading changed between t0 and t1 then reads, said; null when none did. */
+function weighed({ bench, props, nameOf }, t0, t1) {
+  const scales = Object.keys(props).filter((k) => props[k].state && 'load' in props[k].state);
+  if (!scales.length || !bench.state) return null;
+  const S0 = bench.state(t0), S1 = bench.state(t1 + 1e-6);
+  for (const k of scales) {
+    const net = (st) => (st.load || 0) - (st.tare || 0), d = props[k].d ?? 0.1, dp = d < 0.1 ? 2 : 1;
+    if (Math.abs(net(S1[k]) - net(S0[k])) >= d / 2) return `The ${nameOf(k, { short: true })} reads ${net(S1[k]).toFixed(dp)} g.`;
+  }
+  return null;
+}
 
 /** A carry high enough to clear the rim of a container it leaves or enters, and on a generated bench
  *  what stands in its path (a tile, a rack's plate). */
@@ -87,6 +126,7 @@ export const attach = {
     if (/jaw|clamp|grip/.test(anchor || '')) opts.grip ??= self.anchors?.grip || self.anchors?.neck || self.anchors?.top || null;   // a clamp holds the neck; a seat (a rack hole) takes the base
     if (rest.len == null) opts.dur ??= 0.8;
   },
+  caption: ({ act, t0 }, { say, nameOf }) => say(t0, `The ${nameOf(act.obj)} catches on the ${nameOf(idOf(act.to))}.`, true),
 };
 
 export const release = {
@@ -120,4 +160,5 @@ export const discard = {
     const off = 2 * Math.abs(c[k]), reach = len * Math.sin(rz);
     Object.assign(opts, { within: Math.max(0, R - reach / 2) + (off * Math.sin(rz)) / 2, len: off, body, tip: [rz * 0.8, rz], spread: 0 });
   },
+  caption: ({ act, t0 }, { say, nameOf }) => say(t0, `Throw away the ${nameOf(act.obj)}.`),
 };

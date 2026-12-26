@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { clamp, lerp, Ease } from '../core/math.js';
 import * as V from '../verbs.js';
 import { isBox, ownBox } from './shared.js';
+import { idOf } from './words.js';
 
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 
@@ -29,6 +30,10 @@ export const label = {
       const [w0, w1] = rec.v.writes, u = (t) => clamp((rec.u(t) - w0) / (w1 - w0));
       B.event(host, { get t0() { return lerp(rec.t0, rec.t1, w0); }, rec, at: (t) => { const k = Math.ceil(u(t) * text.length - 1e-9); return k > 0 ? { label: text.slice(0, k), ink: marker.ink } : {}; } });
     };
+  },
+  caption({ act, t0, t1 }, { say, nameOf, bench }) {
+    const text = (bench.state ? bench.state(t1)?.[act.on]?.label : null) || act.text;
+    say(t0, `Label the ${nameOf(act.on)} "${text}".`);
   },
 };
 
@@ -59,6 +64,7 @@ export const stir = {
     opts.r = Math.min(opts.r ?? 1.3, Math.max(0.15, In.R * 0.45));   // it circles inside the walls
     opts.lean = Math.min(opts.lean ?? 0.16, Math.atan2(Math.max(0, In.R - 0.15 - opts.r), Math.max(0.1, In.topY - (opts.at?.y ?? In.y))));
   },
+  caption: ({ act, t0 }, { say, nameOf }) => say(t0, `Stir the ${nameOf(act.obj)}.`),
 };
 
 export const dip = {
@@ -69,6 +75,7 @@ export const dip = {
     if (opts.quat == null && self) tipDown(self, rest, opts, B);
     if (rest.back == null && !(next && next.obj === rest.obj && next.verb !== 'read')) opts.back = true;   // home unless its next act carries it on
   },
+  caption: ({ act, t0 }, { say, nameOf }) => say(t0, `Dip the ${nameOf(act.obj)}.`),
 };
 
 /** A tool lying on the bench turns tip-down to go in. */
@@ -101,6 +108,10 @@ export const spin = {
     }
     const spins = winds.get(p);
     if (spins) st.wound = spins.reduce((m, r) => Math.max(m, Ease.inOut(r.u(t))), 0);
+  },
+  caption({ act, t0 }, { say, nameOf, attachedTo, groupOf }) {
+    const id = act.obj, held = attachedTo(id, t0), turn = groupOf(id) === 'Hand tools' ? 'Twirl' : 'Spin', n = act.turns ?? 1;
+    say(t0, `${turn} the ${nameOf(id)}${n > 1 ? ` ${n} times` : ''}${held.length ? ` to wind up the ${nameOf(held[0])}` : ''}.`);
   },
 };
 
@@ -140,8 +151,24 @@ export const bore = {
       if (landed) B.lands(core, landed, rec);
     };
   },
+  caption(rec, { say, nameOf }) {
+    const a = rec.act, into = idOf(a.into);
+    say(rec.t0, `Bore a core from the ${nameOf(into)} with the ${nameOf(a.obj)}.`);
+    if (a.core && rec.edge) say(rec.edge('eject')[0], `Push the core out onto the ${nameOf(idOf(a.to) || into)}.`, true);
+  },
 };
 
 /* ---------- cut ---------- */
 
-export const cut = { build: V.cut, roles: ['obj', 'into'], carried: true, atStart: true, chains: 'origin' };
+export const cut = {
+  build: V.cut,
+  roles: ['obj', 'into'],
+  carried: true,
+  atStart: true,
+  chains: 'origin',
+  caption({ act, t0, t1 }, { say, nameOf, the, bench }) {   // the length it reached: a cut only shortens
+    const into = idOf(act.into), got = bench.state ? bench.state(t1 + 1e-6)[into]?.length : null;
+    const len = typeof got === 'number' ? `${Math.round(got * 10) / 10} cm` : 'length';
+    say(t0, `Trim ${the(into)} to ${len} with the ${nameOf(act.obj)}.`);
+  },
+};

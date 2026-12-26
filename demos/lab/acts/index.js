@@ -40,6 +40,18 @@
  *              cannot happen, and may return a function (rec) run once the act has its clock: what
  *              it pours (B.flow) and the state it sets (B.event). B is spec.js's; a verb keeps its
  *              own memory in B.own(verb), never in its file, since a bench can be built twice.
+ *   caption    (rec, C) → its default caption, said by C.say(t, text, aside): an aside shows only
+ *              where it can be read before the next act's. C is captions.js's, by prop id:
+ *                nameOf, the (the prop's name, full the first time it is said and short after),
+ *                contentsAt(id, t), mainLiquid(contents), layerName(layer, id), attachedTo(id, t),
+ *                defOf, groupOf (its prop in the spec, its catalog group), props, spec, T (the
+ *                text), bench (buildBench's), step
+ *                run     this act and the moves of its prop straight after it, told as one
+ *                after   the acts left in the step
+ *                places  prop → where its last move took it
+ *                own     (verb) → its memory
+ *              Take amounts and readings from the bench, never from the act's own numbers: a pour
+ *              or a cut may do less than it asks.
  *
  * The order is the reference's (tools/lab-reference.js). */
 import { pour, transfer } from './pouring.js';

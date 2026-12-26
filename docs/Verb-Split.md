@@ -2,7 +2,7 @@
 
 # Splitting the verbs out of `bench()`
 
-**Status: Part 1 is done (steps 0 to 8); Part 2 is not started.** Every verb has an entry in `lab/acts/index.js`. All 24 have their bench code in `lab/acts/`. Line numbers are `demos/lab/spec.js` at `99470a17`, before step 1; find by content.
+**Status: Part 1 is done (steps 0 to 8), and step 9 of Part 2.** Every verb has an entry in `lab/acts/index.js`. All 24 have their bench code in `lab/acts/`. Line numbers are `demos/lab/spec.js` at `99470a17`, before step 1; find by content.
 
 `bench()` was 1,654 lines before the split, and is 1,103 after it. About 550 of them belong to one verb or a pair. They sat in up to seven places per verb, so adding a verb meant editing the function everything else runs through. Now a verb's bench code is one entry in one file. `bench()` still names a verb in four places: clicks (`times`), a pH strip's wetting, and the reads and records that Watch and the table collect.
 
@@ -174,22 +174,24 @@ Three jobs, each worth doing on its own, all after step 8. In this order:
 
 | Step | Job | Worth it because |
 | --- | --- | --- |
-| 9 | Captions join their verb | Small, and one less file per new verb |
+| 9 | Done: captions join their verb | Small, and one less file per new verb |
 | 10 | Each rule about a verb written once | The checker and the bench can disagree today |
 | 11 | Landing and expressions leave `bench()` | `bench()` drops to about 940 lines |
 | 12 | A lab loads only its own props | Generated labs download about 40% less. Do it with the bundler, before students use the Builder |
 
 ## A new verb touches too many files
 
-Today: motion and description in `verbs.js`, bench code in `spec.js`, checks in `gen/schema.js`, replay in `gen/replay.js`, caption in `captions.js`. Part 1 fixes only the second.
+Today: motion and description in `verbs.js`, bench code in `spec.js`, checks in `gen/schema.js`, replay in `gen/replay.js`. Part 1 moved the second, and step 9 the caption, from `captions.js` into the verb's entry.
 
 **Target: three places.** Motion in `verbs.js`, bench code and caption in `acts/<family>.js`, and everything that must run without three.js in `acts/<family>.check.js`.
 
 ### Step 9: captions
 
-`actCues` in `captions.js` is one 145-line `switch` over verbs. Only `spec.js` loads it, so nothing stops each case becoming a `caption(rec, C)` hook on the verb's entry. `C` carries the shared words: `nameOf`, `mainLiquid`, `contentsAt`, `say`. Rule captions, merging a run of moves, and pacing stay in `captions.js`.
+Done. The `switch` in `captions.js` is now a `caption(rec, C)` hook on each verb's entry; `acts/index.js`'s header lists what `C` carries. Names, rule captions, merging a run of moves, and pacing stay in `captions.js`. The words both use are in `acts/words.js`.
 
-**Snapshots will not check this**: the fixtures bring their own captions, which hide the default ones. So save every default caption of the five labs as text before and after, and compare.
+**Snapshots do not check captions**: the fixtures bring their own, which hide the default ones. This step was checked by comparing the default captions as text before and after, with each lab's names and without.
+
+**Left as they were**: `run` and `release` have no caption, so a step of only those shows its title. Step 10's assertion needs one for each. `mix` says a prop's short name on its first mention, unless it is shaken.
 
 ### Step 10: checks and replay
 

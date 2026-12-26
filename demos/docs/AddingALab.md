@@ -125,7 +125,8 @@ Going back or jumping ahead calls `rebuild()`, replays the earlier clicks instan
 **A verb a spec lab can use** (`lab/spec.js`: Strawberry and every generated lab) needs more than its motion:
 
 * **Its entry**, in its family's file in `lab/acts/` and listed in `acts/index.js`, whose header is the contract: flags for what the bench already does (carried in the hand, chained with a repeat), hooks for what only this verb does. Don't name a verb in `spec.js`. What it needs of the bench comes through `B`; what it remembers goes in `B.own(verb)`, never at the top of the file, since a bench can be built twice
-* **For a generated lab**: its words in `VERB_INFO` (`verbs.js`), its check in `gen/schema.js`, what it moves in `gen/replay.js`, its caption in `captions.js`, then `node tools/lab-reference.js`
+* **Its caption**, the entry's `caption` hook: what the step says when nobody wrote its words
+* **For a generated lab**: its words in `VERB_INFO` (`verbs.js`), its check in `gen/schema.js`, what it moves in `gen/replay.js`, then `node tools/lab-reference.js`
 * **Its tests**: an act in one of the labs `snapshot.js compare verbs` records (`gen/verbs-sampler-2` is written for this), and a case in `tools/bad-acts.js` for each act it refuses
 
 **A step finished off the bench** (a panel where the student counts or measures: Onion's eyepiece, Gel's gel image) keeps its state in that panel, not in `S`, so a rebuild leaves it alone and only restart clears it. The step's `isDone` reads the panel and returns true in Watch (`lesson.mode === 'watch'`), since Watch stops at the bench; `progress` reads it too; its `run` opens the panel unless `isInstant()`. The panel's change handler calls `lesson.jumpTo(i + 1)` once it is done, because no bench click is coming to advance the step.

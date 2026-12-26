@@ -6,8 +6,20 @@
 import * as V from '../verbs.js';
 import { waitSecs, clockFor, lapseReal } from '../days.js';
 import { isBox } from './shared.js';
+import { cap } from './words.js';
 
-export const play = { build: V.play };
+export const play = {
+  build: V.play,
+  caption({ act, t0 }, { say, nameOf, props, contentsAt, places, own }) {
+    const id = act.obj, clip = act.clip;
+    if (clip !== 'squish') { say(t0, `${cap({ unseal: 'open', close: 'close' }[clip] || clip)} the ${nameOf(id)}.`); return; }
+    const mashed = (own('play').mashed ??= new Set());   // props a squeeze has mashed: the next one mixes
+    const inner = Object.keys(props).find((k) => props[k].becomes && places.get(k) === id && !mashed.has(k));
+    if (inner) { mashed.add(inner); say(t0, `Mash the ${nameOf(inner)} through the ${nameOf(id)}.`); }
+    else if (isBox(props[id]) && Object.keys(contentsAt(id, t0)).length) say(t0, `Squeeze the ${nameOf(id)} to mix.`);
+    else say(t0, `Squeeze the ${nameOf(id)}.`);
+  },
+};
 
 export const run = { build: V.run, raw: ['to'] };   // to: a setting (°C), not a place
 
@@ -46,5 +58,9 @@ export const lapse = {
       Object.defineProperty(L, 'since', { get: () => done().since });
       B.lapse(L);
     };
+  },
+  caption(rec, { say, bench, step }) {
+    const L = (bench.lapsesOf?.[step] || []).find((x) => x.rec === rec) || bench.lapseOf[step], secs = L ? L.since + L.secs : 0;
+    say(rec.t0, secs >= 5400 ? `Wait about ${Math.round(secs / 3600)} hours.` : secs >= 90 ? `Wait about ${Math.round(secs / 60)} minutes.` : `Wait ${Math.round(secs)} seconds.`);
   },
 };

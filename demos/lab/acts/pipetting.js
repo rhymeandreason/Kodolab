@@ -9,6 +9,7 @@ import { substance, liquidML, streamColor } from '../substances.js';
 import { round } from '../measure.js';
 import { DROP_ML, dropsOf } from '../ledger.js';
 import { isBox, linHex, AFTER } from './shared.js';
+import { idOf, subName } from './words.js';
 
 const DROPS_SHOWN = 12;   // drops beyond this play as this many squeezes; the ledger moves them all
 const up = (v, y) => v.clone().add(new THREE.Vector3(0, y, 0));
@@ -51,6 +52,13 @@ const unstoppered = (B, verb, role, ref, p, t) => {
   if (isBox(p) && B.stateNow(p, t).closed > 0.5) throw new Error(`spec: ${verb} ${role} '${ref}': it is stoppered then; fit it off first`);
 };
 
+/** ' of water' for a caption: what act a draws from container `from`, or the substance it names. */
+const ofWhat = (a, from, t, { mainLiquid, contentsAt }) => {
+  const what = from ? mainLiquid(contentsAt(from, t)) : a.substance ? subName(a.substance) : null;
+  return what ? ` of ${what}` : '';
+};
+const liquidIn = (c) => Object.entries(c).reduce((s, [k, v]) => s + (v > 0 && substance(k).phase === 'liquid' ? v : 0), 0);
+
 export const pipette = {
   build: (pip, from, into, o) => V.pipette(pip, o),
   roles: ['obj', 'from', 'into'],
@@ -90,6 +98,11 @@ export const pipette = {
     }
     return (rec) => carryLiquid(B, rec, src, dst, mL, rec.v.drawn, rec.v.blown);
   },
+  caption({ act, t0, t1 }, C) {
+    const into = idOf(act.into), from = idOf(act.from) || (isBox(C.props[act.obj]) ? act.obj : null);
+    const got = liquidIn(C.contentsAt(into, t1)) - liquidIn(C.contentsAt(into, t0)), uL = (got > 1e-9 ? got : (act.uL ?? act.mL * 1000) / 1000) * 1000;
+    C.say(t0, `Pipette ${uL >= 100 ? Math.round(uL) : Math.round(uL * 10) / 10} µL${ofWhat(act, from, t0, C)} from the ${C.nameOf(from)} into the ${C.nameOf(into)}.`);
+  },
 };
 
 export const drops = {
@@ -125,5 +138,10 @@ export const drops = {
       const v = rec.v, d = v.stages.draw, s = v.stages.drops;
       carryLiquid(B, rec, src, dst, mL, d || [s[0], s[0] + 1e-6], [s[0], Math.min(1, s[1] + 0.15), v.landed], rest.substance || 'water');
     };
+  },
+  caption({ act, t0 }, C) {
+    const from = idOf(act.from) || (isBox(C.props[act.obj]) ? act.obj : null);
+    const n = act.n ?? Math.max(1, Math.round(act.mL / (C.props[act.obj]?.dropML ?? DROP_ML)));
+    C.say(t0, `Add ${n} drop${n === 1 ? '' : 's'}${ofWhat(act, from, t0, C)} to the ${C.nameOf(idOf(act.into))}.`);
   },
 };

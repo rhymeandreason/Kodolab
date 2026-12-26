@@ -12,6 +12,7 @@ import * as V from '../verbs.js';
 import { alignPose, round } from '../measure.js';
 import { substance, scoopOf } from '../substances.js';
 import { isBox, linHex } from './shared.js';
+import { idOf, cap, lower, subName } from './words.js';
 
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 
@@ -45,6 +46,7 @@ export const align = {
     }
     if (aligned.length) B.pose(0);
   },
+  caption: ({ act, t0 }, { say, nameOf, the }) => say(t0, `Line the ${nameOf(act.obj)} up with ${the(idOf(act.to))}.`),
 };
 
 /** On a generated bench the scale lies beside what it measures, not through it or through what holds
@@ -101,15 +103,35 @@ export const scoop = {
       B.flow(Object.defineProperties({ from: src, into: dst, moves, rec, raw, k: raw }, { start: { get: () => lerp(rec.t0, rec.t1, u0) }, end: { get: () => lerp(rec.t0, rec.t1, u1) } }));
     };
   },
+  caption({ act, t0, t1 }, { say, nameOf, contentsAt }) {   // the grams the bench moved, not the act's
+    const into = idOf(act.into), c0 = contentsAt(into, t0), c1 = contentsAt(into, t1);
+    const [k, mL] = Object.entries(c1).map(([s, v]) => [s, v - (c0[s] || 0)]).filter(([s, v]) => v > 1e-9 && substance(s).powder).sort((x, y) => y[1] - x[1])[0] || [];
+    const g = k ? mL * substance(k).density : 0;
+    say(t0, k ? `Add ${g >= 10 ? Math.round(g) : Math.round(g * 100) / 100} g of ${subName(k)} to the ${nameOf(into)}.` : `Scoop from the ${nameOf(idOf(act.from))} into the ${nameOf(into)}.`);
+  },
 };
 
 /* ---------- read, record ---------- */
+
+/** What an aligned ruler's reading says, by the measure it was laid along. */
+const READ_CAPTIONS = {
+  length: ({ of, v, drawn }) => `${of} is ${v} long.${drawn ? ` Its swelling is drawn ${drawn.k}× so it shows: its end sits at ${drawn.v}.` : ''}`,
+  liquid: ({ v }) => `The liquid stands ${v} high.`,
+  foam: ({ v }) => `The foam stands ${v} high.`,
+};
+/** A value and its unit as said: '4.21 g', and 'pH 4.21'. */
+const said = (v, dp, unit) => (unit === 'pH' ? `pH ${v.toFixed(dp)}` : `${v.toFixed(dp)} ${unit}`);
 
 export const read = {
   build: V.read,
   paced: false,
   setup({ rest, pos: [p] }, B) {
     if (!p.reads && !B.recs.some((r) => r.al && r.al.tool === p)) throw new Error(`spec: read '${rest.obj}': it has no display, and no align before it laid it against anything`);
+  },
+  caption(rec, { say, nameOf, the, bench }) {
+    const R = bench.reading(rec), v = said(R.value, R.dp, R.unit), says = R.what && READ_CAPTIONS[R.what];
+    const drawn = R.drawn != null && Math.abs(R.drawn - R.value) >= 0.05 ? { v: `${R.drawn.toFixed(R.dp)} ${R.unit}`, k: R.exaggerated } : null;
+    say(rec.t0, says ? cap(says({ of: the(R.of, { short: true }), v, drawn })) : `The ${nameOf(rec.act.obj, { short: true })} reads ${v}.`);
   },
 };
 
@@ -122,6 +144,12 @@ export const record = {
     const col = table && (table.columns || []).find((c) => c.id === rest.column);
     if (!col || col.calc || col.of) throw new Error(`spec: record into '${rest.column}': ${!table ? 'the spec has no table' : col?.of ? 'a setup column fills itself' : col ? 'a derived column fills itself' : 'no such column'}`);
     return (rec) => { rec.reads = last; };
+  },
+  caption({ act, t0, reads }, { say, the, bench, spec, T }) {
+    const R = bench.reading(reads), col = (spec.table.columns || []).find((c) => c.id === act.column) || {};
+    const textAt = (path) => path.split('.').reduce((o, k) => (o == null ? o : o[k]), T);   // a label '@key.path' is the text's
+    const label = col.label && col.label[0] !== '@' ? col.label : (T.table || {})[act.column] || (col.label ? textAt(col.label.slice(1)) : null) || act.column;
+    say(t0, `Record ${said(R.value, R.dp, R.unit)} for ${the(act.obj, { short: true })}: ${lower(String(label))}.`);
   },
 };
 

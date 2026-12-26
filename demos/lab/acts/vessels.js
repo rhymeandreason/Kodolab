@@ -12,6 +12,7 @@ import { MIXING } from '../ledger.js';
 import { round } from '../measure.js';
 import { STOPPER_SIZES } from '../props/separation.js';
 import { isBox, linHex } from './shared.js';
+import { idOf } from './words.js';
 
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 
@@ -31,6 +32,10 @@ export const mix = {
       B.event(box, { t0: rec.t0, rec, u, ...(how === 'shake' ? { clip: 'shake' } : {}), at: (t, st) => ({ mixed: Math.max(st.mixed || 0, MIXING + (1 - MIXING) * u(t)) }) });
     };
   },
+  caption({ act: a, t0 }, { say, nameOf }) {
+    const how = a.how ?? 'shake', n = a.n ? ` ${a.n} times` : '';
+    say(t0, { shake: `Shake the ${nameOf(a.obj)}${n} to mix.`, invert: `Invert the ${nameOf(a.obj)} gently${n} to mix.`, swirl: `Swirl the ${nameOf(a.obj)}${n}.`, flick: `Flick the ${nameOf(a.obj)}${n} to mix.` }[how] || `Mix the ${nameOf(a.obj)}.`);
+  },
 };
 /* ---------- lid ---------- */
 
@@ -43,6 +48,7 @@ export const lid = {
     const clip = rest.open === false ? 'close' : 'open';
     if (!rest.to && self?.clips?.[clip]) { opts.clip = clip; delete opts.open; }
   },
+  caption: ({ act, t0 }, { say, nameOf }) => say(t0, `${act.open === false ? 'Close' : 'Open'} the ${nameOf(act.obj)}.`),
 };
 
 /* ---------- fit ---------- */
@@ -163,5 +169,11 @@ export const fit = {
       F.skirt.scale.y = Math.max(0.01, k);
       F.skirt.position.y = -0.5 * k;
     }
+  },
+  caption({ act, t0 }, { say, nameOf, props }) {
+    const box = nameOf(idOf(act.into)), part = props[act.obj], kind = part?.sealer?.kind, off = act.off;
+    if (part?.stretches) say(t0, off ? `Pull the ${nameOf(act.obj)} off the ${box}.` : `Stretch the ${nameOf(act.obj)} over the mouth of the ${box}.`);
+    else if (!kind) say(t0, off ? `Take the ${nameOf(act.obj)} out of the ${box}.` : `Push the ${nameOf(act.obj)} into the ${box}.`);
+    else say(t0, off ? `Peel the ${kind === 'tape' ? 'tape' : 'film'} off the ${box}.` : `${kind === 'tape' ? 'Tape' : 'Stretch film'} over the mouth of the ${box}.`);
   },
 };
