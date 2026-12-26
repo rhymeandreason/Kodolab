@@ -15,13 +15,19 @@
  *  replay, means every folder with a *-lab.html. compare records the lab from
  *  two dev servers (a baseline worktree on --base, the working tree on --port)
  *  and diffs them. Without --base it makes the baseline itself: a worktree at
- *  --ref (default HEAD) served on a free port, its recordings cached under
- *  <out>/base/<commit>/ so a commit is recorded once. `changed` picks the labs
- *  the working tree's changes since --ref can reach (tools/lab-deps.js), and
- *  diffs the generated fixtures' checker output (tools/check-lab-spec.js) the
- *  same way when anything it reads changed: the usual run while working. A
- *  merge still compares all. Snapshots are not committed: record
- *  and compare write to --out (a file, or for compare a directory), default
+ *  --ref (default HEAD) served on a free port. `changed` picks the labs that ran
+ *  code changed since --ref (tools/lab-runs.js), out of those that import it
+ *  (tools/lab-deps.js), and diffs the generated fixtures' checker output
+ *  (tools/check-lab-spec.js) the same way when anything it reads changed: the
+ *  usual run while working. A merge still compares all.
+ *
+ *  Every recording compare makes is kept with the files it loaded and the
+ *  functions it ran, the last few per lab, under <tmpdir>/kodolab-snapshots/cache/
+ *  whatever --out says. It stands in for the baseline of any commit where those
+ *  files are the same, or differ only in code the lab never ran, so the working
+ *  tree recorded before a commit is the baseline after it. `all` takes only the
+ *  same files, and always records the working tree. None of it is committed.
+ *  record and compare also write to --out (a file, or for compare a directory), default
  *  <tmpdir>/kodolab-snapshots/. diff and compare exit 1 on any difference
  *  above --tol; replay jumps each lab to its end and exits 1 on any page error.
  *
@@ -81,7 +87,9 @@ const { execFileSync, spawn } = require('child_process');
 const net = require('net');
 const http = require('http');
 const { launch, openPage } = require('./shot.js');
+const crypto = require('crypto');
 const deps = require('./lab-deps.js');
+const runs = require('./lab-runs.js');
 
 const LAB_DIR = path.join(__dirname, '..', 'lab');
 const ALL_LABS = () => fs.readdirSync(LAB_DIR).filter((d) => {
@@ -311,14 +319,32 @@ function args(argv) {
 const labsOf = (list) => (!list.length || list.includes('all') ? ALL_LABS() : list);
 
 /** A browser whose pages get the seeded Math.random before any script runs. */
-function seeded(browser) {
-  return { newPage: async (opts) => { const p = await browser.newPage(opts); await p.addInitScript(SEED_SCRIPT); return p; } };
+function seeded(browser, ready = async () => {}) {
+  return { newPage: async (opts) => { const p = await browser.newPage(opts); await p.addInitScript(SEED_SCRIPT); await ready(p); return p; } };
+}
+
+/** What a lab loaded and ran, for lab-runs.js: the served source of each script, V8's count for each
+ *  function in it, and the other files by name. */
+function whatRan(coverage, served) {
+  const js = {};
+  for (const e of coverage) {
+    const rel = decodeURIComponent(new URL(e.url).pathname.slice(1));
+    if (!served.has(rel) || !/\.m?js$/.test(rel) || e.source == null) continue;
+    const fns = e.functions.map((f) => [f.ranges[0].startOffset, f.ranges[0].endOffset, f.ranges[0].count]);
+    if (!js[rel]) js[rel] = { source: e.source, fns }; else js[rel].fns.push(...fns);
+  }
+  return { js, other: [...served].filter((rel) => !js[rel]) };
 }
 
 async function record(browser, lab, { port, dt = 0.01, limit = 30, quiet = false }) {
   const errors = [];
   const say = quiet ? () => {} : (m) => process.stderr.write(m + '\n');
-  const { page, url } = await openPage(seeded(browser), lab, { port, dpr: 0.5, log: (m) => { errors.push(m); say(`  ${lab}: ${m}`); } });
+  const served = new Set();
+  const watch = async (p) => {
+    p.on('response', (r) => { const u = new URL(r.url()); if (u.port === String(port) && r.ok()) served.add(decodeURIComponent(u.pathname.slice(1))); });
+    await p.coverage.startJSCoverage({ resetOnNavigation: false });
+  };
+  const { page, url } = await openPage(seeded(browser, watch), lab, { port, dpr: 0.5, log: (m) => { errors.push(m); say(`  ${lab}: ${m}`); } });
   try {
     // zoom levels build after the first frame; record them only once all exist
     await page.waitForFunction(() => !LAB.zoom || !LAB.zoom.worlds || !LAB.zoom.names
@@ -341,7 +367,7 @@ async function record(browser, lab, { port, dt = 0.01, limit = 30, quiet = false
       samples.push(...got);
       say(`  ${lab}: played step ${k + 1}/${N}, ${got.length} samples, ${((Date.now() - t0) / 1000).toFixed(1)} s`);
     }
-    return { header: { lab, url, steps: N, tEnd, dt: tEnd != null ? dt : null, recorded: new Date().toISOString(), pinned: PINNED, excluded: EXCLUDED }, errors, samples };
+    return { header: { lab, url, steps: N, tEnd, dt: tEnd != null ? dt : null, recorded: new Date().toISOString(), pinned: PINNED, excluded: EXCLUDED }, errors, samples, ran: whatRan(await page.coverage.stopJSCoverage(), served) };
   } finally { await page.close(); }
 }
 
@@ -462,7 +488,10 @@ function baseline(sha) {
       if (tree && tree.port) return tree.port;
       const dir = await this.dir(), port = await freePort();
       tree.server = spawn(process.execPath, [path.join(dir, 'demos', 'tools', 'dev-server.js'), String(port)], { stdio: 'ignore' });
-      for (let i = 0; i < 100 && !(await up(port)); i++) await new Promise((r) => setTimeout(r, 100));
+      for (let i = 0; !(await up(port)); i++) {
+        if (i > 600) throw new Error(`the baseline server in ${dir} did not start in a minute`);
+        await new Promise((r) => setTimeout(r, 100));
+      }
       return (tree.port = port);
     },
     close() {
@@ -472,6 +501,50 @@ function baseline(sha) {
     },
   };
 }
+
+/* ------------------------------------------------------------ recordings, kept by what they ran */
+
+const CACHE = path.join(DEFAULT_OUT, 'cache'), KEEP = 4;
+const readJSON = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
+const writeWhole = (f, text) => { fs.mkdirSync(path.dirname(f), { recursive: true }); const t = `${f}.${process.pid}`; fs.writeFileSync(t, text); fs.renameSync(t, f); };
+const srcFile = (sha) => path.join(CACHE, 'src', sha);
+
+/** Recordings of any version of the labs, each with the files it loaded. One serves as a tree's
+ *  recording when those files are the same there (exact), or differ only in code the lab never ran. */
+function cache(tool) {
+  const metas = (lab) => {
+    const dir = path.join(CACHE, lab);
+    return !fs.existsSync(dir) ? [] : fs.readdirSync(dir).filter((f) => f.endsWith('.meta.json')).map((f) => ({ ...readJSON(path.join(dir, f)), at: path.join(dir, f) }))
+      .sort((a, b) => b.time - a.time);
+  };
+  return {
+    /** Keep a recording made from the files under root; false if the server sent something else. */
+    keep(lab, data, root) {
+      const files = {}, fns = {}, tree = runs.workTree(root);
+      for (const [rel, { source, fns: f }] of Object.entries(data.ran.js)) { files[rel] = runs.shaOf(source); fns[rel] = f; }
+      for (const rel of data.ran.other) { const sha = tree.sha(rel); if (sha) files[rel] = sha; }
+      if (Object.keys(data.ran.js).some((rel) => files[rel] !== tree.sha(rel))) return false;
+      if (data.errors.length) return true;
+      for (const [rel, { source }] of Object.entries(data.ran.js)) if (!fs.existsSync(srcFile(files[rel]))) writeWhole(srcFile(files[rel]), source);
+      const id = crypto.createHash('sha1').update(tool + JSON.stringify(Object.entries(files).sort())).digest('hex').slice(0, 16), at = path.join(CACHE, lab, id);
+      const { ran, ...rest } = data;
+      writeWhole(`${at}.json`, JSON.stringify(rest));
+      writeWhole(`${at}.meta.json`, JSON.stringify({ tool, time: Date.now(), files, fns }));
+      for (const old of metas(lab).slice(KEEP)) for (const f of [old.at, old.at.replace('.meta.json', '.json')]) fs.rmSync(f, { force: true });
+      return true;
+    },
+    /** A kept recording that holds for tree, or null. */
+    find(lab, tree, { exact = false } = {}) {
+      const all = metas(lab).filter((m) => m.tool === tool && fs.existsSync(m.at.replace('.meta.json', '.json')) && Object.keys(m.fns).every((rel) => fs.existsSync(srcFile(m.files[rel]))));
+      const same = (m) => Object.entries(m.files).every(([rel, sha]) => tree.sha(rel) === sha);
+      const hit = all.find(same) || (!exact && all.find((m) => !runs.touched(ran(m), tree).length));
+      return hit ? { ran: ran(hit), data: () => readJSON(hit.at.replace('.meta.json', '.json')) } : null;
+    },
+  };
+}
+const ran = (m) => ({ files: m.files, fns: m.fns, src: (sha) => fs.readFileSync(srcFile(sha), 'utf8') });
+/** The recorder's own code and browser: a recording made by another is not comparable. */
+const toolId = (browser, key) => crypto.createHash('sha1').update([key, browser.version(), SEED_SCRIPT, installSampler, record, openPage, require('./shot.js').settle].join('\n')).digest('hex');
 
 /** A generated fixture's checker output, one problem a line, from the tree at dir. */
 function fixtureLines(dir, name) {
@@ -513,33 +586,40 @@ async function main() {
     const dir = o.out || DEFAULT_OUT;
     const ref = o.ref || 'HEAD';
     const base = o.base ? null : baseline(git(['rev-parse', ref]));
+    const changed = pos.includes('changed'), all = ALL_LABS();
     let labs = labsOf(pos.filter((p) => p !== 'changed')), fixtures = null;
-    if (pos.includes('changed')) {
+    if (changed) {
       const r = deps.reach(deps.changed(ref)), rel = (f) => path.relative(deps.DEMOS, f);
       labs = [...r.labs.keys()];
       fixtures = r.fixtures;
-      console.log(`changed since ${ref}: ${labs.length} of ${ALL_LABS().length} bench labs (${labs.join(' ') || 'none'}), ${fixtures ? fixtures.length : 0} fixtures`);
+      console.log(`changed since ${ref}: ${labs.length} of ${all.length} bench labs import it, ${fixtures ? fixtures.length : 0} fixtures`);
       if (r.unreached.length) console.log(`  reached by no lab: ${r.unreached.map(rel).join(', ')}`);
     }
-    const key = `dt${dt}-l${limit}`;
+    const exact = pos.includes('all') || !pos.length;
     let bad = 0;
     const browser = labs.length ? await launch() : null;
+    const kept = browser && cache(toolId(browser, `dt${dt}-l${limit}`)), work = runs.workTree(), from = base && runs.gitTree(base.sha);
+    const idle = [];
     try {
       for (const lab of labs) {
-        let a;
-        const cached = base && path.join(dir, 'base', base.sha, `${lab}-${key}.json`);
-        if (cached && fs.existsSync(cached)) a = load(cached);
-        else {
-          a = await record(browser, lab, { port: base ? await base.port() : Number(o.base), dt, limit, quiet: !!base });
-          if (cached && !a.errors.length) save(cached, a);
+        let a = base && kept.find(lab, from, { exact });
+        if (!a) {
+          const data = await record(browser, lab, { port: base ? await base.port() : Number(o.base), dt, limit, quiet: !!base });
+          if (base) kept.keep(lab, data, await base.dir());
+          a = (base && kept.find(lab, from, { exact })) || { data: () => data };
         }
+        const why = changed && a.ran ? runs.touched(a.ran, work) : null;
+        if (why && !why.length) { idle.push(lab); continue; }
+        if (why) console.log(`${lab} runs ${why.slice(0, 3).join('; ')}${why.length > 3 ? `; +${why.length - 3}` : ''}`);
         const b = await record(browser, lab, { port, dt, limit, quiet: !!base });
-        save(path.join(dir, `${lab}-base.json`), a);
+        if (!kept.keep(lab, b, deps.ROOT)) console.log(`  ${lab}: port ${port} served files that differ from ${deps.ROOT}; not kept`);
+        save(path.join(dir, `${lab}-base.json`), a.data());
         save(path.join(dir, `${lab}-${port}.json`), b);
-        bad |= report(lab, diff(a, b, tol), tol);
+        bad |= report(lab, diff(a.data(), b, tol), tol);
       }
+      if (idle.length) console.log(`not compared, they run none of the changed code: ${idle.join(' ')}`);
       for (const name of fixtures || []) {
-        const cached = base && path.join(dir, 'base', base.sha, `fixture-${name}.json`);
+        const cached = base && path.join(CACHE, 'fixtures', base.sha, `${name}.json`);
         let a = cached && fs.existsSync(cached) ? load(cached) : null;
         if (!a) {
           if (!base) { console.log(`fixture ${name}: needs --ref, not --base`); continue; }
@@ -576,6 +656,6 @@ async function main() {
   throw new Error(USAGE);
 }
 
-module.exports = { record, diff, seeded, installSampler };
+module.exports = { record, diff, seeded, installSampler, baseline, cache, toolId, ALL_LABS };
 
 if (require.main === module) main().then((code) => process.exit(code || 0), (e) => { console.error(e.message); process.exit(2); });

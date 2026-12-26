@@ -64,7 +64,24 @@ node tools/bake-prop-thumbs.js beaker tube         # bench prop thumbnails → m
 
 Headless Chromium at 1440x900 on the Metal GPU, so rAF, glides and shader compiles all run, and the shot waits for them to settle. `--eval "<js>"` drives the page first (click a target, scrub a slider); `--size`, `--dark`, `--out` are in its header. It prints the paths it wrote. **An agent runs it with the Bash sandbox off**, since the pages load three.js from a CDN. Chromium, not Safari: a Safari-only bug still needs the human. `tools/fit-views.js <lab>` is the same harness walking every step and reporting the camera's target-fit moves. `tools/shot-panels.js` walks the bench labs for review, playing the student's answers; what it shoots is `lab/LABS.md` "Panel screenshots", and its `ANSWERS` table needs an entry for each new step the student answers.
 
-`tools/snapshot.js compare changed` is the same harness recording every object's pose, liquid levels and captions across a bench lab's procedure, for the labs your changes since HEAD can reach (`tools/lab-deps.js`, by import graph), against a baseline worktree it makes at `--ref` and caches per commit; it also diffs the generated fixtures' checker output when the checker's inputs changed. Exit 1 on any change. `compare all` before a merge; `--base <port>` compares against a dev server you run; `replay` jumps every lab to its end and fails on page errors. Usage in its header.
+`tools/snapshot.js compare changed` is the same harness recording every object's pose, liquid levels and captions across a bench lab's procedure, for the labs that ran code you changed since HEAD (`tools/lab-runs.js`: each recording keeps the functions its lab ran), against a baseline worktree it makes at `--ref`. Recordings are kept and stand in for the baseline while the code their lab ran is the same, so a commit already compared is not recorded again. It also diffs the generated fixtures' checker output when the checker's inputs changed. Exit 1 on any change. `compare all` before a merge; `--base <port>` compares against a dev server you run; `replay` jumps every lab to its end and fails on page errors. Usage in its header.
+
+## How much to check a bench lab change
+
+For `lab/`: its library, rules, props and labs.
+
+**While building**, only these:
+
+1. The changed lab in the browser first (`shot.js`, or a fixture that uses the new rule), read against the numbers it should show. Node misses load crashes and wrong values on the real bench.
+2. `node lab/check-lab.mjs`, about 30 s, when a rule, substance or behaviour changed.
+
+**Once, when the edits are finished**:
+
+3. `snapshot.js compare changed`, with no other heavy job running: under load its pages time out and the run is lost. An edit after it makes it out of date, so if it finds a difference, fix that and rerun only the labs that differed. It names the labs it left out and what the others ran; `compare all` is for a merge.
+4. `node tools/fuzz-substances.mjs --trials 200 --quiet`, one round, only if the reactor (`rules.js` `reactor`, `substances.js`, `acids.js`, `enzymes.js`, `eggs.js`) changed.
+5. `node tools/eval-labs.js --run <run> --rescore`, only if a rule or the validator changed.
+
+A copy or doc change needs none of these.
 
 ## Driving a page from a probe tab
 

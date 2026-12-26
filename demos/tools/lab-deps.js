@@ -2,7 +2,8 @@
 /* =====================================================================
  *  lab-deps.js: which bench labs and generated fixtures a change can
  *  reach, from each one's static import graph, so tools/snapshot.js
- *  compare re-records only those.
+ *  compare looks at only those. lab-runs.js narrows the labs to the ones that
+ *  run the changed code.
  *
  *  Run:  node tools/lab-deps.js [--since <ref>]    what the working tree's
  *                                                  changes since ref (HEAD) reach
@@ -86,9 +87,7 @@ function reach(files) {
   all.forEach((f) => used.add(f));
   const own = fixtures().filter((n) => files.some((f) => f.startsWith(path.join(GEN, n) + path.sep) && (used.add(f), true)));
   const fx = all.length ? fixtures() : own.length ? own : null;
-  const tools = new Set(['snapshot.js', 'shot.js'].map((f) => path.join(DEMOS, 'tools', f)));
   const unreached = files.filter((f) => !used.has(f) && /\.(m?js|json|html)$/.test(f) && f.startsWith(DEMOS + path.sep) && !f.startsWith(path.join(DEMOS, 'tools') + path.sep));
-  if (files.some((f) => tools.has(f))) for (const lab of benchLabs()) if (!labs.has(lab)) labs.set(lab, ['(the snapshot tool changed)']);
   return { labs, fixtures: fx, unreached };
 }
 

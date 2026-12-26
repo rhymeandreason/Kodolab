@@ -159,6 +159,8 @@ Reuse first: `lab/props.html` searches the catalog (`/`) and shows every prop as
 
 ## 9. Check it
 
+Which checks a library or rule change needs, and when: `dev.md` "How much to check a bench lab change". For a lab itself:
+
 * `?intro=0` skips the intro, `?speed=8` speeds up every animation, `?mode=watch` opens in Watch
 * at \~1440×900 and at phone width, in both modes, on every step with a side panel
 * back, jump ahead and scrub from every step: the bench must come back the same
