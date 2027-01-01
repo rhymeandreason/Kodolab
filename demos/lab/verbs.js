@@ -403,6 +403,12 @@ export function move(obj, to, { dur = 1.4, clear = 0, arc = 0, ease = Ease.inOut
   }
   const fixed = typeof to === 'function' ? null : asPose(to, h0.quat);
   const end = () => fixed || asPose(to(), h0.quat);
+  let seat = null;   // its place in `into` as that stands now: a beaker carried off later takes it along
+  if (fixed && into && into !== space) {
+    into.updateWorldMatrix(true, false); space.updateWorldMatrix(true, false);
+    seat = { pos: V(0, 0, 0), quat: new THREE.Quaternion(), scale: V(1, 1, 1) };
+    into.matrixWorld.clone().invert().multiply(space.matrixWorld).multiply(new THREE.Matrix4().compose(fixed.pos, fixed.quat, hs)).decompose(seat.pos, seat.quat, seat.scale);
+  }
   const carried = (e, k) => tween(g, h0, end(), arc)(e, k);
   const seg = clear
     ? { stage: 'move', dur, ease: Ease.linear, apply: (e, k) => {
@@ -415,7 +421,10 @@ export function move(obj, to, { dur = 1.4, clear = 0, arc = 0, ease = Ease.inOut
   const reset = () => { if (g.parent !== space) space.add(g); g.position.copy(h0.pos); g.quaternion.copy(h0.quat); if (away || into) g.scale.copy(hs); };
   const settle = (u, st, t) => {
     if (away && u <= 0) { own.add(g); g.position.copy(local0.pos); g.quaternion.copy(local0.quat); g.scale.copy(s0); }
-    else if (into && into !== space && u >= 1) into.attach(g);
+    else if (into && into !== space && u >= 1) {
+      if (seat) { into.add(g); g.position.copy(seat.pos); g.quaternion.copy(seat.quat); g.scale.copy(seat.scale); }
+      else into.attach(g);
+    }
     onPose?.(u, st, t);
   };
   return Object.assign(makeVerb('move', [seg], reset, settle), { obj: g });
