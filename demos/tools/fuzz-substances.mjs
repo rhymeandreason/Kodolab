@@ -47,19 +47,8 @@
  * ===================================================================== */
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { load, DEMOS } from './load-esm.mjs';
 
-const DEMOS = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const inlined = new Map();
-/** An ES module and its relative imports as data: URLs: node reads these .js files as CommonJS. */
-function moduleURL(file) {
-  if (inlined.has(file)) return inlined.get(file);
-  const src = readFileSync(file, 'utf8').replace(/(from\s+)'(\.{1,2}\/[^']+)'/g, (m, f, rel) => f + JSON.stringify(moduleURL(path.resolve(path.dirname(file), rel))));
-  const url = 'data:text/javascript,' + encodeURIComponent(src);
-  inlined.set(file, url);
-  return url;
-}
-const load = (rel) => import(moduleURL(path.join(DEMOS, rel)));
 const S = await load('lab/substances.js');
 const R = await load('lab/rules.js');
 const { realClock } = await load('lab/ledger.js');

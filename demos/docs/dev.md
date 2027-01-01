@@ -74,6 +74,7 @@ For `lab/`: its library, rules, props and labs.
 
 1. The changed lab in the browser first (`shot.js`, or a fixture that uses the new rule), read against the numbers it should show. Node misses load crashes and wrong values on the real bench.
 2. `node lab/check-lab.mjs`, about 30 s, when a rule, substance or behaviour changed.
+   And `node tools/check-chemistry.mjs`, about 3 s, when a rule or substance did: known experiments against their textbook results (`lab/experiments.js`), and every pair of substances against what should react (`lab/pairs.js`). Write a new rule's expected results there before running it. It lists the known gaps.
 
 **Once, when the edits are finished**:
 
