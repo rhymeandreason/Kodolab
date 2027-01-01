@@ -68,21 +68,40 @@ Headless Chromium at 1440x900 on the Metal GPU, so rAF, glides and shader compil
 
 ## How much to check a bench lab change
 
-For `lab/`: its library, rules, props and labs.
+For `lab/`: its library, rules, props and labs. **Before running a check, say what it could catch in this change. If you can't, skip it.**
 
-**While building**, only these:
+**Always: play the thing you changed in the browser.** No checker stands in for this, and it comes first.
 
-1. The changed lab in the browser first (`shot.js`, or a fixture that uses the new rule), read against the numbers it should show. Node misses load crashes and wrong values on the real bench.
-2. `node lab/check-lab.mjs`, about 30 s, when a rule, substance or behaviour changed.
-   And `node tools/check-chemistry.mjs`, about 3 s, when a rule or substance did: known experiments against their textbook results (`lab/experiments.js`), and every pair of substances against what should react (`lab/pairs.js`). Write a new rule's expected results there before running it. It lists the known gaps.
+* Look **during** the action as well as after it. Leaf disks stayed behind while their beaker was carried off, and every check and end-of-lab shot passed.
+* `shot.js --step` shows a step before it plays. For a moment inside one, pass `--eval "LAB.B.tick(t, t)"` (a spec lab; `LAB.B.recs` has each act's `t0` and `t1`). `pose(t)` alone draws no particles.
+* Close up on what should have changed: a wrong colour is invisible in a full-bench shot.
+* For a bug, reproduce it first, then run the same steps after the fix.
 
-**Once, when the edits are finished**:
+**Then only the row that fits:**
 
-3. `snapshot.js compare changed`, with no other heavy job running: under load its pages time out and the run is lost. An edit after it makes it out of date, so if it finds a difference, fix that and rerun only the labs that differed. It names the labs it left out and what the others ran; `compare all` is for a merge.
-4. `node tools/fuzz-substances.mjs --trials 200 --quiet`, one round, only if the reactor (`rules.js` `reactor`, `substances.js`, `acids.js`, `enzymes.js`, `eggs.js`) changed.
-5. `node tools/eval-labs.js --run <run> --rescore`, only if a rule or the validator changed.
+| What changed | Run |
+| --- | --- |
+| Words, docs, colours | nothing more |
+| One lab's own files | nothing more |
+| A prop | `check-props.js`, and its thumbnail if its look changed |
+| A rule or substance | `check-chemistry.mjs` (3 s), its expected result written in `experiments.js` or `pairs.js` first; then `check-lab.mjs` (30 s) |
+| The reactor (`reactor()` in `rules.js`, `substances.js`, `acids.js`, `enzymes.js`, `eggs.js`) | the row above, and `fuzz-substances.mjs --trials 200 --quiet` once at the end |
+| The validator (`gen/schema.js`, `gen/replay.js`, `acts/*.check.js`) | `check-lab.mjs`; `check-lab-spec.js <name>` on two or three `gen/` labs |
+| What a generated lab may use (catalog, verbs, rules, substances) | `lab-reference.js`, to regenerate `LabSpec.md` and `library.json` |
+| A small fix in shared bench code (`verbs.js`, `spec.js`, `layout.js`, `acts/`, `core/`) | `snapshot.js compare <lab>` on one or two labs that use it |
+| A refactor, or a wide change to shared bench code | `snapshot.js compare changed`, once, when the edits are finished |
+| A merge | `snapshot.js compare all` |
 
-A copy or doc change needs none of these.
+`eval-labs.js --run <run> --rescore` only when scores are about to be compared across a rule or validator change.
+
+**What `snapshot.js compare` can say**: that a lab looks different from the last commit. It can't say a lab is right, and it can't see a bug that was already there. So it suits changes meant to alter nothing, and says little about a new feature.
+
+* Run it with no other heavy job: under load its pages time out and the run is lost.
+* A difference is one of three things: meant (say so), a bug (fix it, rerun only the labs that differed), or a shifted random layout. Building a geometry or material as a module loads causes the last, since three.js draws its id from `Math.random`: build it on first use.
+
+**Cost**: run quick checks together in one command, and anything over two minutes in the background, and wait for it before calling the work done. Don't repeat a check that passed unless something it reads has changed.
+
+**Report** what was looked at and what wasn't. A count of passed checks says nothing about what they don't cover.
 
 ## Driving a page from a probe tab
 
