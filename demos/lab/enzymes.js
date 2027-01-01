@@ -36,7 +36,7 @@
  * Integration runs on a grid anchored at each breakpoint (an act's edge, a flow's start or end), steps
  * growing from H0 by GROW since a temperature settles exponentially, each step read at its left end:
  * so a value at t never depends on acts after t, and the dose never falls. */
-import { substance, settle, ROOM_C } from './substances.js';
+import { substance, settle, ROOM_C, SOLUTES, alcoholIn, osmolarity, grams } from './substances.js';
 
 const R = 8.314e-3;                 // kJ/(mol K)
 const K = (c) => c + 273.15;
@@ -67,14 +67,18 @@ const H0 = 0.5, GROW = 1.03;        // real s: the first step after a breakpoint
    fermentation: a living yeast cell's whole pathway from sugar to ethanol, counted as one enzyme.
      Baker's yeast makes gas fastest near 35-38 °C and dies between 50 and 55 °C, sooner than its
      catalase is lost; it keeps its own cytoplasm near neutral, so it works across a wide band of
-     medium pH, best at 4-6. */
+     medium pH, best at 4-6. living: alcohol and strong solutions slow it (stressOf), and alcohol past
+     about a quarter of the liquid kills it (killRate).
+   electron-transport: thylakoids pass electrons from water when lit, so its pace is also the light's
+     (lightFactor). Spinach thylakoids lose photosystem II within minutes past 45-50 °C. */
 export const ENZYMES = {
   catalase: { name: 'catalase', Topt: 37, Tm: 55, pHopt: 7, pHspan: 5, reads: 'h2o2', substrate: 'hydrogen peroxide', product: 'water and oxygen', rule: 'catalase' },
   amylase: { name: 'amylase', Topt: 37, Tm: 60, pHopt: 6.8, pHspan: 3, reads: 'starch', substrate: 'starch', product: 'maltose', rule: 'amylase' },
-  chymosin: { name: 'chymosin (rennet)', Topt: 41, Tm: 55, pHopt: 6, pHspan: 2.5, reads: 'casein', substrate: 'kappa-casein in milk', product: 'para-casein curd', rule: null, needs: 'milk, and a curd state on a container' },
-  protease: { name: 'protease', Topt: 55, Tm: 65, pHopt: 7, pHspan: 4, reads: 'protein', substrate: 'protein (gelatin, egg white)', product: 'peptides: gelatin that will not set', rule: null, needs: 'gelatin, and a set or liquid state on a container' },
-  lactase: { name: 'lactase', Topt: 37, Tm: 50, pHopt: 6.8, pHspan: 2.5, reads: 'lactose', substrate: 'lactose in milk', product: 'glucose and galactose', rule: null, needs: 'milk, and a glucose test strip that reads it' },
-  fermentation: { name: 'yeast fermentation', Topt: 36, Tm: 52, pHopt: 5, pHspan: 5, reads: 'sugar', substrate: 'glucose, fructose, sucrose or maltose', product: 'ethanol and carbon dioxide', rule: 'ferment' },
+  chymosin: { name: 'chymosin (rennet)', Topt: 41, Tm: 55, pHopt: 6, pHspan: 2.5, reads: 'casein', substrate: 'kappa-casein in milk', product: 'para-casein curd', rule: 'rennet' },
+  protease: { name: 'protease', Topt: 55, Tm: 65, pHopt: 7, pHspan: 4, reads: 'protein', substrate: 'protein (gelatin, egg white)', product: 'peptides: gelatin that will not set', rule: 'protease' },
+  lactase: { name: 'lactase', Topt: 37, Tm: 50, pHopt: 6.8, pHspan: 2.5, reads: 'lactose', substrate: 'lactose in milk', product: 'glucose and galactose', rule: 'lactase' },
+  fermentation: { name: 'yeast fermentation', Topt: 36, Tm: 52, pHopt: 5, pHspan: 5, reads: 'sugar', substrate: 'glucose, fructose, sucrose or maltose', product: 'ethanol and carbon dioxide', rule: 'ferment', living: true },
+  'electron-transport': { name: 'photosynthetic electron transport', Topt: 30, Tm: 48, pHopt: 7.5, pHspan: 4, reads: 'dpip', substrate: 'water, in light', product: 'electrons, which reduce DPIP', rule: 'dpip', lit: true },
 };
 /** What a source substance may give of its own, and the range each may take. */
 export const OWN = { strength: [0, 100], Topt: [0, 100], Tm: [0, 120], pHopt: [0, 14], active: [0, 1] };
@@ -100,6 +104,15 @@ const raw = (P, c) => Math.exp(-EA / (R * K(c))) / (1 + Math.exp((DH_EQ / R) * (
 export const tempFactor = (P, c) => raw(P, c) / raw(P, ROOM_C);
 /** First-order denaturation rate, per real second, at c °C. */
 export const denatureRate = (P, c) => (Math.LN2 / T50_SECS) * Math.exp(Math.min(700, (ED / R) * (1 / K(P.Tm) - 1 / K(c))));
+/* Yeast and its surroundings. Baker's yeast slows as alcohol builds and stops near 12% by mass (15% by
+   volume). It loses water to a strong solution: a little sugar is nothing to it, 1 osmol/L costs a few
+   percent, and 15 g of salt in 100 mL all but stops it. */
+const osmolIn = (c) => { const L = liquidNet(c); return L > 0 ? osmolarity(c) + Object.entries(c).reduce((a, [k, v]) => { const S = v > 0 && SOLUTES[substance(k).dissolves]; return a + (S ? Math.min((grams(k, v) * 1000) / S.mw / L, S.sat) * S.i : 0); }, 0) : 0; };
+export const stressOf = (c) => Math.max(0, 1 - alcoholIn(c) / 0.12) / (1 + (osmolIn(c) / 2) ** 4);
+/** First-order death in alcohol, per real second: half in ten minutes at a quarter alcohol by mass. */
+export const killRate = (c) => { const a = alcoholIn(c); return a > 0.1 ? (Math.LN2 / T50_SECS) * 10 ** Math.min(3, (a - 0.25) / 0.05) : 0; };
+/** Photosynthesis against light, 1 at 1 (LIGHT_REF): steep when dim, levelling off when bright. */
+export const lightFactor = (light) => (light > 0 ? (1.5 * light) / (light + 0.5) : 0);
 const bell = (P, pH) => 1 / (1 + 10 ** (P.pHopt - P.pHspan / 2 - pH) + 10 ** (pH - P.pHopt - P.pHspan / 2));
 /** Relative rate at pH, 1 at the optimum and where pH is unknown (null). */
 export const pHFactor = (P, pH) => (pH == null || !Number.isFinite(pH) ? 1 : bell(P, pH) / bell(P, P.pHopt));
@@ -108,6 +121,7 @@ const pHIn = (contents) => settle(contents)?.pH ?? null;
 /** A bench's enzymes over time. The host supplies what the reactor has (boxes, flows with start and
  *  end, base(t) contents from flows alone, real, version) and:
  *    temp(box, t)   its °C at clock t (lab/thermal.js tempAt); room temperature without one
+ *    light(box, t)  the light on it (lab/thermal.js lightAt), for a kind that runs on it
  *    breaks()       clock times anything may change (act edges), shared by every box
  *  active(box, key, t, kind): key's active fraction there, 0..1 (its first enzyme's with no kind);
  *  work(box, kind, t): the integral from 0 of f(T) f(pH) x (g of each source x strength x active
@@ -116,7 +130,9 @@ const pHIn = (contents) => settle(contents)?.pH ?? null;
  *  first-order rule's extent is 1 - exp(-rate x dose); rate(box, kind, t): the dose's growth per real
  *  second at t; at(box, kind, t): { temp, factor, active }
  *  now, factor and active averaged over the kind's sources by amount. */
-export function enzymeHistory({ boxes = [], flows = [], base, temp = () => ROOM_C, breaks = () => [], real = (t) => t, version = () => 0 }) {
+export function enzymeHistory({ boxes = [], flows = [], base, temp = () => ROOM_C, light = () => 0, breaks = () => [], real = (t) => t, version = () => 0 }) {
+  /* f(T) f(pH), and what a living cell or a lit membrane adds to them */
+  const speed = (P, T, pH, c, box, t) => tempFactor(P, T) * pHFactor(P, pH) * (P.living ? stressOf(c) : 1) * (P.lit ? lightFactor(light(box, t)) : 1);
   let seen = null, kept = new Map(), memo = new Map();
   const fresh = () => { const v = version(); if (v !== seen) { seen = v; kept = new Map(); memo = new Map(); } };
   const sourcesIn = (c) => Object.entries(c || {}).flatMap(([k, v]) => (v > 1e-12 ? enzymesOf(k).map((e) => [k, v, paramsOf(e)]) : []));
@@ -142,11 +158,11 @@ export function enzymeHistory({ boxes = [], flows = [], base, temp = () => ROOM_
       const ds = Math.min(h, span - x), at = clock(x), T = temp(box, at), c = c0 || base(at).get(box) || {};
       const L = liquidNet(c), src = sourcesIn(c), pH = c0 ? pH0 : src.length ? pHIn(c) : null;
       for (const [k, v, P] of src) {
-        const id = slot(k, P.kind), kd = denatureRate(P, T), a0 = out.a.get(id) ?? P.active, e = kd * ds;
+        const id = slot(k, P.kind), kd = denatureRate(P, T) + (P.living ? killRate(c) : 0), a0 = out.a.get(id) ?? P.active, e = kd * ds;
         const mean = e > 1e-12 ? (a0 * -Math.expm1(-e)) / e : a0;
         out.a.set(id, a0 * Math.exp(-e));
         if (!(L > 0)) continue;
-        const w = tempFactor(P, T) * pHFactor(P, pH) * v * substance(k).density * P.strength * mean * ds;
+        const w = speed(P, T, pH, c, box, at) * v * substance(k).density * P.strength * mean * ds;
         out.D[P.kind] = (out.D[P.kind] || 0) + w / L;
         out.W[P.kind] = (out.W[P.kind] || 0) + w;
       }
@@ -197,7 +213,7 @@ export function enzymeHistory({ boxes = [], flows = [], base, temp = () => ROOM_
     for (const [k, v, P] of sourcesIn(c)) {
       if (P.kind !== kind) continue;
       const w = v * substance(k).density * P.strength;
-      g += w; f += w * tempFactor(P, T) * pHFactor(P, pH); a += w * active(box, k, t, kind);
+      g += w; f += w * speed(P, T, pH, c, box, t); a += w * active(box, k, t, kind);
     }
     return { temp: T, factor: g > 0 ? f / g : 0, active: g > 0 ? a / g : 0 };
   }
@@ -206,7 +222,7 @@ export function enzymeHistory({ boxes = [], flows = [], base, temp = () => ROOM_
     if (!(L > 0)) return 0;
     const T = temp(box, t), pH = pHIn(c);
     let r = 0;
-    for (const [k, v, P] of sourcesIn(c)) if (P.kind === kind) r += (tempFactor(P, T) * pHFactor(P, pH) * v * substance(k).density * P.strength * active(box, k, t, kind)) / L;
+    for (const [k, v, P] of sourcesIn(c)) if (P.kind === kind) r += (speed(P, T, pH, c, box, t) * v * substance(k).density * P.strength * active(box, k, t, kind)) / L;
     return r;
   }
   return { active, dose, work, rate, at };

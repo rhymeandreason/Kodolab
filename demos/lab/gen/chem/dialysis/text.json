@@ -1,0 +1,68 @@
+{
+ "title": "Dialysis tubing",
+ "intro": {
+  "kicker": "Chemistry check",
+  "title": "Dialysis tubing",
+  "body": "Dialysis tubing"
+ },
+ "phases": {
+  "main": {
+   "title": "Dialysis tubing",
+   "desc": ""
+  }
+ },
+ "steps": {
+  "dip": {
+   "title": "Lower the bag in",
+   "short": "Lower the bag in",
+   "action": "go",
+   "hint": "Click <b>it</b>.",
+   "detail": "Lower the bag in.",
+   "captions": {
+    "a1": "Lower the bag in."
+   }
+  },
+  "soak": {
+   "title": "Let it soak",
+   "short": "Let it soak",
+   "action": "go",
+   "hint": "Click <b>it</b>.",
+   "detail": "Let it soak.",
+   "captions": {
+    "a2": "Let it soak."
+   }
+  },
+  "end": {
+   "title": "Look",
+   "short": "Look",
+   "action": "go",
+   "hint": "Click <b>it</b>.",
+   "detail": "Look.",
+   "captions": {
+    "a3": "Look."
+   }
+  }
+ },
+ "objects": {
+  "b": {
+   "name": "b",
+   "short": "b",
+   "desc": "b"
+  },
+  "bag": {
+   "name": "bag",
+   "short": "bag",
+   "desc": "bag"
+  }
+ },
+ "why": [
+  {
+   "lab": "-"
+  }
+ ],
+ "complete": {
+  "hint": "Done.",
+  "caption": "Done.",
+  "toast": "Done"
+ }
+}

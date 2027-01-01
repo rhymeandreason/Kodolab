@@ -2,6 +2,12 @@
  *
  *   const c = makeSwingCentrifuge(mat);  c.seat(makeConicalTube(mat, { capacity: 50 }), 0);  c.setOpen(0);  c.setSpin(3000);
  *
+ * v2 (spins, openable): c.set({ g: 600 }) spins it at 600 × g and shows it; clips spin { g }, stop, open,
+ * close; a tube stands in it at anchors slot0 … slot3 with the rotor at rest. It takes any g up to maxG,
+ * 20 000, past what a real swing-out rotor bears (about 3 300 × g at this one's 4400 rpm), so one machine
+ * does every spin of a cell fractionation: the screen shows the g asked for, and the rotor turns no
+ * faster than its own limit.
+ *
  * Origin: centre of the base. Faces +z. The render loop turns the rotor and swings the buckets, so a
  * lab only calls setters. */
 import * as THREE from 'three';
@@ -10,6 +16,7 @@ import { FONT, roundRect } from '../core/canvas.js';
 import { mesh, rbox, lathe, roundedRectShape } from '../core/geometry.js';
 import { toLinear } from '../materials.js';
 import { live, paint } from './shapes.js';
+import { prop, spins, openable } from './behaviours.js';
 import { MONO, screen, printedPanel, sideSlab, slopeFrame, makeKnob, led, ticker } from './instruments.js';
 
 const css = (lin) => '#' + new THREE.Color(lin).convertLinearToSRGB().getHexString();
@@ -175,10 +182,10 @@ export function makeSwingCentrifuge(mat, { color = toLinear('#8eb2e4'), lidColor
   runLed.mesh.position.copy(pxAt(430, pv.ch * 0.22)).setZ(0.02); lidLed.mesh.position.copy(pxAt(430, pv.ch * 0.5)).setZ(0.02);
   face.group.add(runLed.mesh, lidLed.mesh);
 
-  let lastScreen = '';
+  let lastScreen = '', asked = null;   // asked: the × g a spins state set, which the screen shows
   const api = {
     group: g, rotor, buckets, slots, rMax, lidPivot: pivot, startKey: keys[0], stopKey: keys[1], openKey: keys[2],
-    open: 0, rpm: 0, time: 0, swing: 0, angle: 0, units: 'rpm', maxRpm: MAX,
+    rpm: 0, time: 0, swing: 0, angle: 0, units: 'rpm', maxRpm: MAX,
     anchors: {
       top: V3(0, H + LT + HD, ZB + ZC), rotor: V3(0, ROT_Y, ZB + ZC),
       screen: face.at(scr.mesh.position.clone().setZ(0.3)).add(V3(0, 0, ZB)),
@@ -187,8 +194,8 @@ export function makeSwingCentrifuge(mat, { color = toLinear('#8eb2e4'), lidColor
     },
     rcf(rpm) { return 1.118e-5 * rMax * rpm * rpm; },
     rpmFor(xg) { return Math.sqrt(xg / (1.118e-5 * rMax)); },
-    setOpen(k) { this.open = clamp(k); pivot.rotation.x = -1.3 * this.open; lidLed.set(this.open > 0.01 ? 1 : 0, g); return this; },
-    setSpin(rpm) {
+    setSpin(rpm, xg = null) {
+      asked = xg;
       this.rpm = clamp(rpm, 0, MAX); speedK.set(this.rpm / MAX); runLed.set(this.rpm > 0 ? 1 : 0, g);
       // conical pendulum: tan φ = ω²(r_p + ℓ sin φ) / g, ℓ the bucket's centre of mass below its pins
       const w2 = (this.rpm * Math.PI / 30) ** 2, l = 0.045;
@@ -202,7 +209,7 @@ export function makeSwingCentrifuge(mat, { color = toLinear('#8eb2e4'), lidColor
     seat(t, i) { const s = slots[i]; s.bucket.add(t.group); t.group.position.copy(s.pos); t.group.rotation.set(0, 0, 0); return t; },
     setScreen({ rpm = this.rpm, time = this.time, running = rpm > 0, units = this.units } = {}) {
       this.units = units;
-      const big = units === 'rcf' ? Math.round(this.rcf(rpm) / 10) * 10 : Math.round(rpm / 10) * 10;
+      const big = units === 'rcf' ? Math.round((asked ?? this.rcf(rpm)) / 10) * 10 : Math.round(rpm / 10) * 10;
       const t = Math.max(0, Math.round(time)), mmss = `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
       const key = `${big}|${mmss}|${running}|${units}`;
       if (key === lastScreen) return this;
@@ -211,7 +218,7 @@ export function makeSwingCentrifuge(mat, { color = toLinear('#8eb2e4'), lidColor
       x.fillStyle = '#0b1220'; x.fillRect(0, 0, cw, ch);
       x.textBaseline = 'alphabetic';
       x.fillStyle = '#64748b'; x.font = `700 24px ${FONT}`; x.textAlign = 'left'; x.fillText(units === 'rcf' ? 'RCF' : 'SPEED', 28, 40);
-      x.fillStyle = running ? '#7ef0b5' : '#5eead4'; x.font = `700 132px ${MONO}`; x.textAlign = 'right';
+      x.fillStyle = running ? '#7ef0b5' : '#5eead4'; x.font = `700 ${big >= 1e4 ? 112 : 132}px ${MONO}`; x.textAlign = 'right';
       x.fillText(big.toLocaleString('en-US'), 470, 170);
       x.font = `600 38px ${FONT}`; x.textAlign = 'left'; x.fillText(units === 'rcf' ? '× g' : 'rpm', 482, 112);
       x.fillStyle = '#64748b'; x.font = `700 24px ${FONT}`; x.fillText('TIME', 482, 160);
@@ -222,6 +229,16 @@ export function makeSwingCentrifuge(mat, { color = toLinear('#8eb2e4'), lidColor
       return this;
     },
   };
+  g.updateMatrixWorld(true);
+  slots.forEach((s, i) => { api.anchors[`slot${i}`] = s.bucket.localToWorld(s.pos.clone()); });   // g is still at the origin
+  prop(api, [
+    openable({ apply: (k) => { pivot.rotation.x = -1.3 * k; lidLed.set(k > 0.01 ? 1 : 0, g); }, style: 'hinge' }),
+    spins({ maxG: 20000, apply: (s) => {
+      api.units = 'rcf';
+      api.setSpin(api.rpmFor(Math.max(0, s.g)), s.g);
+      if (!(s.g > 0)) api.setAngle(0);   // stops with its buckets at the slot anchors
+    } }),
+  ]);
   api.setOpen(0); api.setTime(300); api.setSpin(0);
 
   ticker(tie, (dt) => {

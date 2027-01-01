@@ -1,0 +1,164 @@
+{
+ "theme": "green",
+ "props": [
+  {
+   "id": "b",
+   "prop": "beaker50",
+   "contents": {
+    "bicarb-0.024M": 35
+   }
+  },
+  {
+   "id": "lamp",
+   "prop": "lamp",
+   "opts": {
+    "on": false
+   }
+  },
+  {
+   "id": "d0",
+   "prop": "leafdisk"
+  },
+  {
+   "id": "d1",
+   "prop": "leafdisk"
+  },
+  {
+   "id": "d2",
+   "prop": "leafdisk"
+  },
+  {
+   "id": "d3",
+   "prop": "leafdisk"
+  }
+ ],
+ "steps": [
+  {
+   "id": "drop",
+   "acts": [
+    {
+     "id": "a1",
+     "verb": "move",
+     "args": {
+      "obj": "d0",
+      "to": {
+       "at": "b.floor",
+       "add": [
+        -0.8,
+        0.0,
+        -0.5
+       ]
+      },
+      "arc": 4
+     }
+    },
+    {
+     "id": "a2",
+     "verb": "move",
+     "args": {
+      "obj": "d1",
+      "to": {
+       "at": "b.floor",
+       "add": [
+        0.7,
+        0.05,
+        -0.6
+       ]
+      },
+      "arc": 4
+     }
+    },
+    {
+     "id": "a3",
+     "verb": "move",
+     "args": {
+      "obj": "d2",
+      "to": {
+       "at": "b.floor",
+       "add": [
+        0,
+        0.1,
+        0.7
+       ]
+      },
+      "arc": 4
+     }
+    },
+    {
+     "id": "a4",
+     "verb": "move",
+     "args": {
+      "obj": "d3",
+      "to": {
+       "at": "b.floor",
+       "add": [
+        0.9,
+        0.15000000000000002,
+        0.6
+       ]
+      },
+      "arc": 4
+     }
+    }
+   ]
+  },
+  {
+   "id": "on",
+   "acts": [
+    {
+     "id": "a5",
+     "verb": "move",
+     "args": {
+      "obj": "b",
+      "to": "lamp.spot",
+      "arc": 4
+     }
+    },
+    {
+     "id": "a6",
+     "verb": "run",
+     "args": {
+      "obj": "lamp",
+      "on": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "wait",
+   "acts": [
+    {
+     "id": "a7",
+     "verb": "lapse",
+     "args": {
+      "obj": "b",
+      "secs": 900
+     }
+    }
+   ]
+  },
+  {
+   "id": "end",
+   "acts": [
+    {
+     "id": "a8",
+     "verb": "lapse",
+     "args": {
+      "secs": 1
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "main",
+   "steps": [
+    "drop",
+    "on",
+    "wait",
+    "end"
+   ]
+  }
+ ]
+}

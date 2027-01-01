@@ -59,6 +59,13 @@
  *   mw, mol        a solute counted in mmol: g/mol, and mol of each SOLUTES entry a mol of it adds. Negative
  *                  for what has left a solution that keeps its own key (CO2 given off, sugar used up)
  *   cells          { kind, ... }: a second enzyme, or living cells' whole pathway (yeast ferments, and has catalase)
+ *   h2o2, vitC     mmol of hydrogen peroxide, or of vitamin C, in a mL
+ *   oxidant        { mmol, to }: a dye vitamin C reduces, mmol of it in a mL, and what it becomes
+ *   salts          mol/L of a juice's own cations (mostly potassium), which shield DNA as added salt does
+ *   sets           { solid, liquid, share }: what heat, acid or alcohol turns a protein into, share by mass solid
+ *   adds           { property: g } a mmol of a solute adds, for one that changes what a solution is made of and
+ *                  not its mass (mw 0): sugars split in place
+ *   gel            true: it has set and does not pour
  *   declared       a declared substance's mark: student-defined, unchecked
  *   recipe, over   a prepped reagent's ingredients [{ of, mL | g }], and any solute past its solubility
  *                  that did not go in [{ solute, g }] */
@@ -68,28 +75,37 @@ import { solvePH, sidFor, neutralised, ventedAt, co2Share, chargeOf, PH_COLORS }
 /* What each of these liquids turns into carries the same acids, so a colour test moves no pH. */
 const BENEDICTS = { pH: 10.5, acids: { carbonate: 0.94, citrate: 0.59 } }, BIURET = { pH: 13 };
 // citric and malic acid counted as citric; sugars as USDA FoodData Central gives them, per litre
-const PINEAPPLE = { pH: 3.5, acids: { citrate: 0.05 }, molar: { sucrose: 0.18, glucose: 0.1, fructose: 0.12 } };
+const PINEAPPLE = { pH: 3.5, acids: { citrate: 0.05 }, molar: { sucrose: 0.18, glucose: 0.1, fructose: 0.12 }, has: ['reducing-sugar'] };
+/* Milk's protein clumps with its fat into curd, about 15% of its mass, and leaves the lactose in the whey. */
+export const CLOT = { solid: 'curd', liquid: 'whey', share: 0.15, casein: 2.6 };
 
 export const SUBSTANCES = {
   water: { name: 'water', phase: 'liquid', color: 0xcfe3f5, density: 1.0, blend: 'aqueous', filterable: true },
   /* Blue dish soap, about 1.03 g/mL (dish detergents run 1.02-1.06). Untinted, so a buffer made
      with it stays clear; its raw colour gives the extraction buffer the pale blue it was drawn in. */
-  'dish-soap': { name: 'dish soap', phase: 'liquid', color: 0x2ed9f5, density: 1.03, blend: 'aqueous', filterable: true, has: ['detergent'], pH: 9, acids: { pair9: 0.02 } },
-  juice: { name: 'strawberry juice', phase: 'liquid', color: '#c8284a', tint: 1, opacity: 0.9, density: 1.04, blend: 'aqueous', filterable: true },
+  'dish-soap': { name: 'dish soap', phase: 'liquid', color: 0x2ed9f5, density: 1.03, blend: 'aqueous', filterable: true, has: ['detergent'], pct: { detergent: 100 }, pH: 9, acids: { pair9: 0.02 } },
+  // USDA FoodData Central, strawberries, raw: 2.0% glucose, 2.4% fructose, 0.5% sucrose, 59 mg vitamin C and 153 mg potassium in 100 g
+  juice: { name: 'strawberry juice', phase: 'liquid', color: '#c8284a', tint: 1, opacity: 0.9, density: 1.04, blend: 'aqueous', filterable: true, pH: 3.5, acids: { citrate: 0.05 }, molar: { glucose: 0.11, fructose: 0.135, sucrose: 0.014 }, has: ['reducing-sugar'], salts: 0.04, vitC: 0.0033 },
   // dna: µg per mL, an order of magnitude for the ledger, not a measured yield
-  pulp: { name: 'strawberry pulp', phase: 'solid', color: '#c9304d', density: 1.05, filterable: false, look: 'pulp', dna: 30, lyses: 'debris' },
-  debris: { name: 'lysed pulp', phase: 'solid', color: '#c9304d', density: 1.05, filterable: false, look: 'pulp' },
+  pulp: { name: 'strawberry pulp', phase: 'solid', color: '#c9304d', density: 1.05, filterable: false, look: 'pulp', dna: 30, lyses: 'debris', has: ['reducing-sugar'], pct: { 'reducing-sugar': 4 }, vitC: 0.0033, enzyme: { kind: 'catalase', strength: 0.0005 } },
+  debris: { name: 'lysed pulp', phase: 'solid', color: '#c9304d', density: 1.05, filterable: false, look: 'pulp', has: ['reducing-sugar'], pct: { 'reducing-sugar': 4 } },
+  'banana-pulp': { name: 'mashed banana', phase: 'solid', color: '#ecd98e', density: 1.05, filterable: false, look: 'banana', dna: 15, lyses: 'banana-debris', has: ['reducing-sugar'], pct: { 'reducing-sugar': 10 }, enzyme: { kind: 'catalase', strength: 0.001 } },
+  'banana-debris': { name: 'lysed banana', phase: 'solid', color: '#ecd98e', density: 1.05, filterable: false, look: 'banana', has: ['reducing-sugar'], pct: { 'reducing-sugar': 10 } },
+  'kiwi-pulp': { name: 'mashed kiwi', phase: 'solid', color: '#8fb63c', density: 1.05, filterable: false, look: 'kiwi', dna: 25, lyses: 'kiwi-debris', has: ['reducing-sugar'], pct: { 'reducing-sugar': 8 }, vitC: 0.005, enzyme: { kind: 'catalase', strength: 0.0005 } },
+  'kiwi-debris': { name: 'lysed kiwi', phase: 'solid', color: '#8fb63c', density: 1.05, filterable: false, look: 'kiwi', has: ['reducing-sugar'], pct: { 'reducing-sugar': 8 } },
   /* Isopropanol is miscible with water. Poured gently down the side of the tube, cold, it floats on
      the denser salty filtrate and stays a layer for the minutes the protocol needs, because mixing
      across the boundary is slow diffusion; stirring would mix it. Its own blend group says that. */
-  isopropanol: { name: 'isopropyl alcohol 91%', phase: 'liquid', color: 0xc9e3fb, opacity: 0.42, density: 0.79, blend: 'alcohol', filterable: true },
+  isopropanol: { name: 'isopropyl alcohol 91%', phase: 'liquid', color: 0xc9e3fb, opacity: 0.42, density: 0.79, blend: 'alcohol', filterable: true, has: ['alcohol'], pct: { alcohol: 87 } },
+  'ethanol-95': { name: 'ethanol 95%', phase: 'liquid', color: 0xc9e3fb, opacity: 0.42, density: 0.81, blend: 'alcohol', filterable: true, has: ['alcohol'], pct: { alcohol: 92 } },
   dna: { name: 'DNA, dissolved', phase: 'solute', unit: 'µg', filterable: true },
   'dna-fibres': { name: 'DNA, precipitated', phase: 'solid', unit: 'µg', color: '#eef0f8', density: 1.7, filterable: false },
 
   /* DPIP (2,6-dichlorophenolindophenol) is blue oxidized, absorbing near 600 nm, and colourless
      once reduced; rules.js's dpip reduces it with electrons from lit chloroplasts. The two forms are
      the same solution, so they share a blend group and a density. */
-  dpip: { name: 'DPIP solution', phase: 'liquid', color: '#2c4fc4', tint: 1, opacity: 0.85, density: 1.0, blend: 'aqueous', filterable: true },
+  // blue above its pKa, 5.7, and pink in acid
+  dpip: { name: 'DPIP solution', phase: 'liquid', color: '#2c4fc4', tint: 1, opacity: 0.85, density: 1.0, blend: 'aqueous', filterable: true, indicator: [[4.7, '#d0508a', 0.8], [5.7, '#8a4fb4'], [6.5, '#2c4fc4']], oxidant: { mmol: 0.001, to: 'dpip-reduced' } },
   'dpip-reduced': { name: 'DPIP solution, reduced', phase: 'liquid', color: 0xd6e6f2, density: 1.0, blend: 'aqueous', filterable: true },
   /* Chloroplasts isolated from spinach, suspended in buffer. 'electron-transport' says their
      thylakoid membranes can pass electrons from water when lit. Boiling denatures the photosystems'
@@ -100,6 +116,7 @@ export const SUBSTANCES = {
   /* 3% w/v hydrogen peroxide, the drugstore strength: 30 g/L over 34.01 g/mol is 0.88 mol/L
      (h2o2). rules.js's catalase decomposes it. */
   peroxide: { name: 'hydrogen peroxide 3%', phase: 'liquid', color: 0xd3e5f3, density: 1.01, blend: 'aqueous', filterable: true, h2o2: 0.88 },
+  'peroxide-6': { name: 'hydrogen peroxide 6%', phase: 'liquid', color: 0xd3e5f3, density: 1.02, blend: 'aqueous', filterable: true, h2o2: 1.76 },
 
   /* Powders, as a scoop carries them: density is bulk density (loose-poured, g/mL), so grams and
      the ledger's mL convert through it. Active dry yeast 0.8 (granules), table salt 1.2, cornstarch
@@ -128,10 +145,10 @@ export const SUBSTANCES = {
      partly neutralised by its potassium, so pH 2.3 where the pure acid would be 1.9. Household
      ammonia is about 5% NH3. The phosphate buffer is 0.1 M. */
   vinegar: { name: 'white vinegar', phase: 'liquid', color: 0xdfe6e8, density: 1.006, blend: 'aqueous', filterable: true, pH: 2.4, acids: { acetate: 0.83 } },
-  'lemon-juice': { name: 'lemon juice', phase: 'liquid', color: '#f3ea9e', tint: 0.25, opacity: 0.7, density: 1.03, blend: 'aqueous', filterable: true, pH: 2.3, acids: { citrate: 0.25 } },
+  'lemon-juice': { name: 'lemon juice', phase: 'liquid', color: '#f3ea9e', tint: 0.25, opacity: 0.7, density: 1.03, blend: 'aqueous', filterable: true, pH: 2.3, acids: { citrate: 0.25 }, vitC: 0.0025 },
   /* Light corn syrup, 1.37 g/mL: 24% water, the rest sugars, a fifth of them glucose and a seventh
      maltose (grocery syrup of about 42 DE). Its longer chains, a third of its osmotic pull, are left out. */
-  'corn-syrup': { name: 'light corn syrup', phase: 'liquid', color: '#f0c45c', tint: 0.5, opacity: 0.55, density: 1.37, blend: 'aqueous', filterable: true, molar: { glucose: 1.1, maltose: 0.43 } },
+  'corn-syrup': { name: 'light corn syrup', phase: 'liquid', color: '#f0c45c', tint: 0.5, opacity: 0.55, density: 1.37, blend: 'aqueous', filterable: true, molar: { glucose: 1.1, maltose: 0.43 }, has: ['reducing-sugar'] },
   ammonia: { name: 'household ammonia', phase: 'liquid', color: 0xd3e5f3, density: 0.98, blend: 'aqueous', filterable: true, pH: 11.8, acids: { ammonium: 2.9 } },
   'phosphate-buffer': { name: 'phosphate buffer, pH 7', phase: 'liquid', color: 0xd3e5f3, density: 1.01, blend: 'aqueous', filterable: true, pH: 7, acids: { phosphate: 0.1 } },
 
@@ -139,7 +156,7 @@ export const SUBSTANCES = {
      anthocyanins run red, pink, violet, blue, green, yellow from acid to base; the juice is used by
      the mL, the dye solutions by the drop, so their tints differ. Turning ranges: bromothymol blue
      6.0-7.6, phenolphthalein 8.2-10 (CRC Handbook). */
-  'cabbage-juice': { name: 'red cabbage juice', phase: 'liquid', color: '#6a3fae', tint: 8, opacity: 0.85, density: 1.01, blend: 'aqueous', filterable: true, has: ['ph-indicator'], pH: 6.8, acids: { citrate: 0.002 },
+  'cabbage-juice': { name: 'red cabbage juice', phase: 'liquid', color: '#6a3fae', tint: 8, opacity: 0.85, density: 1.01, blend: 'aqueous', filterable: true, has: ['ph-indicator', 'reducing-sugar'], pH: 6.8, acids: { citrate: 0.002 }, molar: { glucose: 0.09, fructose: 0.08 },
     indicator: [[2, '#e0243f'], [4, '#d94f93'], [6, '#9148b8'], [7, '#6240b4'], [8, '#3c5cc0'], [9, '#2a80b4'], [10, '#22988a'], [11, '#3aa455'], [12, '#8dbb3c'], [13, '#dccb38']] },
   'bromothymol-blue': { name: 'bromothymol blue', phase: 'liquid', color: '#4f9a4a', tint: 100, opacity: 0.8, density: 1.0, blend: 'aqueous', filterable: true, has: ['ph-indicator'], indicator: [[6, '#f2c81e'], [6.6, '#b9c42c'], [7.1, '#4f9a4a'], [7.6, '#2468b8']] },
   phenolphthalein: { name: 'phenolphthalein', phase: 'liquid', color: '#e0218a', tint: 100, opacity: 0.8, density: 0.93, blend: 'aqueous', filterable: true, has: ['ph-indicator'], indicator: [[8.2, '#f5b6da', 0], [9, '#ee6cb4', 0.35], [10, '#e0218a', 1]] },
@@ -151,7 +168,50 @@ export const SUBSTANCES = {
   'calcium-bicarbonate': { name: 'calcium, dissolved', phase: 'solute', unit: 'mmol', filterable: true, mw: 100.09, ions: { sid: 2, carbonate: 1 } },
   co2: { name: 'carbon dioxide, dissolved', phase: 'solute', unit: 'mmol', filterable: true, mw: 44.01, ions: { carbonate: 1 } },
   'co2-off': { name: 'carbon dioxide given off', phase: 'solute', unit: 'mmol', filterable: true, mw: -44.01, ions: { carbonate: -1 } },
-  ethanol: { name: 'ethanol, dissolved', phase: 'solute', unit: 'mmol', filterable: true, mw: 46.07 },
+  ethanol: { name: 'ethanol, dissolved', phase: 'solute', unit: 'mmol', filterable: true, mw: 46.07, has: ['alcohol'], pct: { alcohol: 100 } },
+  /* A double sugar split in place by lactase or by hot acid, in mmol. Its solution keeps its key, so the
+     split trades one sugar for two and, mw 0, leaves the mass alone (the water it takes is in the liquid). */
+  'lactose-split': { name: 'lactose split by lactase', phase: 'solute', unit: 'mmol', filterable: true, mw: 0, mol: { lactose: -1, glucose: 1, galactose: 1 }, has: ['reducing-sugar'], adds: { 'reducing-sugar': 0.089 } },
+  'sucrose-split': { name: 'sucrose split by acid', phase: 'solute', unit: 'mmol', filterable: true, mw: 0, mol: { sucrose: -1, glucose: 1, fructose: 1 }, has: ['reducing-sugar'], adds: { 'reducing-sugar': 0.36 } },
+  /* Cornstarch cooked into the liquid, in mmol of its glucose units, each counted with its share of the
+     water digestion takes up, so 2 of them make a maltose and no mass moves. density: g a mmol (cloudOf). */
+  'starch-cooked': { name: 'cooked starch', phase: 'solute', unit: 'mmol', filterable: true, mw: 171.15, density: 0.17115, has: ['starch'], pct: { starch: 88 }, clouds: { color: '#eceee8', share: 0.5 } },
+  'starch-digested': { name: 'maltose from starch', phase: 'solute', unit: 'mmol', filterable: true, mw: 342.3, mol: { maltose: 1 }, has: ['reducing-sugar'], pct: { 'reducing-sugar': 64 } },
+
+  /* What milk, egg white and oil turn into. curd and whey: CLOT. Egg white sets white and opaque, its
+     protein in the solid. An emulsion is the oil's own droplets, held in the water by soap. */
+  curd: { name: 'milk curd', phase: 'solid', color: '#fbf5e2', density: 1.05, filterable: false, look: 'curd', has: ['protein', 'lipid'], pct: { protein: 17, lipid: 21 }, clouds: { color: '#f8f4e6', share: 0.006 } },
+  whey: { name: 'whey', phase: 'liquid', color: '#e3e2a6', tint: 0.15, opacity: 0.65, density: 1.025, blend: 'aqueous', filterable: true, has: ['protein', 'reducing-sugar'], pct: { protein: 0.8, 'reducing-sugar': 4.3 }, pH: 6.7, acids: { phosphate: 0.024, citrate: 0.011 }, molar: { lactose: 0.18 } },
+  'egg-white-set': { name: 'set egg white', phase: 'solid', color: '#fffdf4', density: 1.05, filterable: false, look: 'eggwhite', has: ['protein'], pct: { protein: 25 }, clouds: { color: '#fdfcf4', share: 0.1 } },
+  'egg-white-thin': { name: 'egg white, its protein set', phase: 'liquid', color: '#f3f1e2', opacity: 0.6, density: 1.025, blend: 'aqueous', filterable: true, has: ['protein', 'reducing-sugar'], pct: { protein: 1.5, 'reducing-sugar': 1.15 }, pH: 8.8, acids: { carbonate: 0.033 } },
+  'oil-droplets': { name: 'oil held in droplets by soap', phase: 'liquid', color: '#f7f2de', opacity: 0.95, density: 0.92, blend: 'aqueous', filterable: true, has: ['lipid'], pct: { lipid: 100 }, clouds: { color: '#f7f2de', share: 0.06 } },
+
+  /* Gelatin, 2.5% in warm water (a packet in about 300 mL): collagen's strands, which cold sets into a
+     mesh and a protease cuts too short to. */
+  /* Liver blended in cold buffer, and what spinning it sorts (rules.js sediment). Most of the cell's
+     catalase is in peroxisomes, which come down with the mitochondria; some break in the blender and
+     leave theirs in the cytosol. pellet: packed in the tip, so a pour leaves it behind. */
+  'liver-homogenate': { name: 'liver homogenate', phase: 'liquid', color: '#a5523f', tint: 3, opacity: 0.92, density: 1.03, blend: 'aqueous', filterable: true, has: ['protein', 'catalase'], pct: { protein: 3 }, enzyme: { kind: 'catalase', strength: 0.02 } },
+  'homogenate-spun': { name: 'supernatant, nuclei spun out', phase: 'liquid', color: '#b06a50', tint: 2, opacity: 0.85, density: 1.03, blend: 'aqueous', filterable: true, has: ['protein', 'catalase'], pct: { protein: 2.6 }, enzyme: { kind: 'catalase', strength: 0.0175 } },
+  cytosol: { name: 'cytosol, organelles spun out', phase: 'liquid', color: '#d98f78', tint: 1, opacity: 0.6, density: 1.03, blend: 'aqueous', filterable: true, has: ['protein', 'catalase'], pct: { protein: 1.8 }, enzyme: { kind: 'catalase', strength: 0.005 } },
+  'nuclei-pellet': { name: 'pellet of nuclei', phase: 'solid', color: '#cfa98a', density: 1.1, filterable: false, pellet: true, has: ['protein'], enzyme: { kind: 'catalase', strength: 0.07 } },
+  'organelle-pellet': { name: 'pellet of mitochondria and peroxisomes', phase: 'solid', color: '#7d4a33', density: 1.1, filterable: false, pellet: true, has: ['protein', 'catalase'], enzyme: { kind: 'catalase', strength: 0.27 } },
+  nuclei: { name: 'nuclei, resuspended', phase: 'solid', color: '#cfa98a', density: 1.1, filterable: false, has: ['protein'], enzyme: { kind: 'catalase', strength: 0.07 } },
+  organelles: { name: 'mitochondria and peroxisomes, resuspended', phase: 'solid', color: '#7d4a33', density: 1.1, filterable: false, has: ['protein', 'catalase'], enzyme: { kind: 'catalase', strength: 0.27 } },
+
+  /* What is in a respirometer's vial. breathes: mL of O2 a gram takes up in an hour at room temperature. */
+  'peas-germinating': { name: 'germinating peas', phase: 'solid', color: '#8fc24a', density: 1.05, filterable: false, breathes: 0.24 },
+  'peas-dry': { name: 'dry peas', phase: 'solid', color: '#d3c98c', density: 1.3, filterable: false, breathes: 0.004 },
+  'peas-boiled': { name: 'boiled peas', phase: 'solid', color: '#a3a466', density: 1.05, filterable: false },
+  'glass-beads': { name: 'glass beads', phase: 'solid', color: '#bfe0ea', density: 2.5, filterable: false },
+
+  'crystal-violet': { name: 'crystal violet', phase: 'liquid', color: '#4b1f9e', tint: 12, opacity: 0.95, density: 1.0, blend: 'aqueous', filterable: true },
+  safranin: { name: 'safranin', phase: 'liquid', color: '#e0264f', tint: 8, opacity: 0.92, density: 1.0, blend: 'aqueous', filterable: true },
+  'chroma-solvent': { name: 'chromatography solvent (petroleum ether and acetone)', phase: 'liquid', color: 0xe6edee, density: 0.67, blend: 'organic', filterable: true },
+
+  'gelatin-solution': { name: 'gelatin, dissolved warm', phase: 'liquid', color: '#f0dc9c', tint: 0.12, opacity: 0.6, density: 1.007, blend: 'aqueous', filterable: true, has: ['protein', 'gelatin'], pct: { protein: 2.5, gelatin: 2.5 } },
+  'gelatin-set': { name: 'set gelatin', phase: 'liquid', color: '#f2d680', tint: 0.18, opacity: 0.8, density: 1.007, blend: 'aqueous', filterable: false, gel: true, has: ['protein'], pct: { protein: 2.5 } },
+  'gelatin-cut': { name: 'gelatin, cut up by protease', phase: 'liquid', color: '#f0dc9c', tint: 0.12, opacity: 0.6, density: 1.007, blend: 'aqueous', filterable: true, has: ['protein'], pct: { protein: 2.5 } },
 
   /* Enzyme sources (lab/enzymes.js has each kind's parameters and what its reaction still lacks).
      Saliva, about 1.004 g/mL, carries salivary amylase. The supply-house amylase is fungal
@@ -161,8 +221,8 @@ export const SUBSTANCES = {
      beta-galactosidase in glycerol, about 1.15 g/mL. */
   saliva: { name: 'saliva', phase: 'liquid', color: '#eef0ec', opacity: 0.6, density: 1.004, blend: 'aqueous', filterable: true, enzyme: { kind: 'amylase' }, pH: 6.8, acids: { carbonate: 0.01, phosphate: 0.005 } },
   'amylase-solution': { name: 'amylase solution 1%', phase: 'liquid', color: 0xe4e8dc, density: 1.0, blend: 'aqueous', filterable: true, enzyme: { kind: 'amylase', Topt: 50, Tm: 62, pHopt: 5.5 } },
-  'pineapple-juice': { name: 'fresh pineapple juice', phase: 'liquid', color: '#f0cc5a', tint: 0.4, opacity: 0.85, density: 1.05, blend: 'aqueous', filterable: true, enzyme: { kind: 'protease' }, ...PINEAPPLE },
-  'pineapple-juice-canned': { name: 'canned pineapple juice', phase: 'liquid', color: '#eec85a', tint: 0.4, opacity: 0.85, density: 1.05, blend: 'aqueous', filterable: true, enzyme: { kind: 'protease', active: 0 }, ...PINEAPPLE },
+  'pineapple-juice': { name: 'fresh pineapple juice', phase: 'liquid', color: '#f0cc5a', tint: 0.4, opacity: 0.85, density: 1.05, blend: 'aqueous', filterable: true, enzyme: { kind: 'protease' }, ...PINEAPPLE, vitC: 0.0025 },
+  'pineapple-juice-canned': { name: 'canned pineapple juice', phase: 'liquid', color: '#eec85a', tint: 0.4, opacity: 0.85, density: 1.05, blend: 'aqueous', filterable: true, enzyme: { kind: 'protease', active: 0 }, ...PINEAPPLE, vitC: 0.0006 },
   rennet: { name: 'liquid rennet', phase: 'liquid', color: '#e6d6b0', tint: 0.2, density: 1.1, blend: 'aqueous', filterable: true, enzyme: { kind: 'chymosin' } },
   'lactase-drops': { name: 'lactase drops', phase: 'liquid', color: '#efe3bf', tint: 0.2, density: 1.15, blend: 'aqueous', filterable: true, enzyme: { kind: 'lactase' } },
 
@@ -178,8 +238,8 @@ export const SUBSTANCES = {
   'starch-solution': { name: '1% starch solution', phase: 'liquid', color: '#e9ece8', opacity: 0.55, density: 1.004, blend: 'aqueous', filterable: true, has: ['starch'], pct: { starch: 1 }, digests: 'maltose-solution' },
   'maltose-solution': { name: 'digested starch (maltose)', phase: 'liquid', color: 0xd6e6f2, density: 1.004, blend: 'aqueous', filterable: true, has: ['reducing-sugar'], pct: { 'reducing-sugar': 0.68 }, molar: { maltose: 0.031 } },
   'glucose-solution': { name: '1% glucose solution', phase: 'liquid', color: 0xd3e5f3, density: 1.004, blend: 'aqueous', filterable: true, has: ['reducing-sugar'], pct: { 'reducing-sugar': 1 }, molar: { glucose: 0.0557 } },
-  'egg-white': { name: 'egg white', phase: 'liquid', color: '#f1eed6', opacity: 0.6, density: 1.035, blend: 'aqueous', filterable: true, has: ['protein', 'reducing-sugar'], pct: { protein: 10.9, 'reducing-sugar': 0.7 }, pH: 8.8, acids: { carbonate: 0.02 } },
-  milk: { name: 'whole milk', phase: 'liquid', color: '#f7f5ee', opacity: 0.97, density: 1.03, blend: 'aqueous', filterable: true, has: ['protein', 'lipid', 'reducing-sugar'], pct: { protein: 3.2, lipid: 3.3, 'reducing-sugar': 3.7 }, pH: 6.7, acids: { phosphate: 0.02, citrate: 0.009 } },
+  'egg-white': { name: 'egg white', phase: 'liquid', color: '#f1eed6', opacity: 0.6, density: 1.035, blend: 'aqueous', filterable: true, has: ['protein', 'reducing-sugar'], pct: { protein: 10.9, 'reducing-sugar': 0.7 }, pH: 8.8, acids: { carbonate: 0.02 }, sets: { solid: 'egg-white-set', liquid: 'egg-white-thin', share: 0.4 } },
+  milk: { name: 'whole milk', phase: 'liquid', color: '#f7f5ee', opacity: 0.97, density: 1.03, blend: 'aqueous', filterable: true, has: ['protein', 'casein', 'lipid', 'reducing-sugar'], pct: { protein: 3.2, casein: 2.6, lipid: 3.3, 'reducing-sugar': 3.7 }, pH: 6.7, acids: { phosphate: 0.02, citrate: 0.009 }, molar: { lactose: 0.15 }, clouds: { color: '#f7f5ee', share: 0.06 } },
   'vegetable-oil': { name: 'vegetable oil', phase: 'liquid', color: '#e8c650', tint: 0.08, opacity: 0.7, density: 0.92, blend: 'oil', filterable: true, has: ['lipid'], pct: { lipid: 100 } },
 
   /* Food-test reagents, each with the property its test reads, and what it turns into (rules.js).
@@ -198,13 +258,17 @@ export const SUBSTANCES = {
      Sudan III: a red lipid dye in alcohol. In water it has nothing to dissolve in and disperses as a
      pale red haze; with an oil layer it moves into the oil and stains it red; with fat emulsified in
      the sample (milk) it stains the droplets and the whole tube reads orange-red. */
-  lugol: { name: "Lugol's iodine", phase: 'liquid', color: '#9a4f12', tint: 2, opacity: 0.85, density: 1.02, blend: 'aqueous', filterable: true, has: ['iodine'] },
+  lugol: { name: "Lugol's iodine", phase: 'liquid', color: '#9a4f12', tint: 2, opacity: 0.85, density: 1.02, blend: 'aqueous', filterable: true, has: ['iodine'], oxidant: { mmol: 0.039, to: 'lugol-spent' } },
+  'lugol-spent': { name: "Lugol's iodine, bleached by vitamin C", phase: 'liquid', color: 0xd9e4ec, density: 1.02, blend: 'aqueous', filterable: true },
   'starch-iodine': { name: 'starch-iodine complex', phase: 'liquid', color: '#2a2f8a', tint: 30, opacity: 0.95, density: 1.02, blend: 'aqueous', filterable: true },
   benedicts: { name: "Benedict's reagent", phase: 'liquid', color: '#1268c8', tint: 0.8, opacity: 0.8, density: 1.05, blend: 'aqueous', filterable: true, has: ['benedicts'], ...BENEDICTS },
   'benedicts-reduced': { name: "Benedict's reagent, copper reduced", phase: 'liquid', color: '#d9861a', tint: 0.8, opacity: 0.9, density: 1.05, blend: 'aqueous', filterable: true, ...BENEDICTS },
   'benedicts-red': { name: "Benedict's reagent, brick-red precipitate", phase: 'liquid', color: '#8c2c14', tint: 0.8, opacity: 0.95, density: 1.05, blend: 'aqueous', filterable: true, ...BENEDICTS },
   biuret: { name: 'biuret reagent', phase: 'liquid', color: '#5b9de0', tint: 0.6, opacity: 0.66, density: 1.04, blend: 'aqueous', filterable: true, has: ['biuret'], ...BIURET },
   'biuret-violet': { name: 'biuret reagent, violet (protein)', phase: 'liquid', color: '#5a2096', tint: 0.6, opacity: 0.75, density: 1.04, blend: 'aqueous', filterable: true, ...BIURET },
+  /* Bradford: Coomassie dye in phosphoric acid, red-brown, blue once it binds protein. Its own acid is left unstated. */
+  'bradford-reagent': { name: 'Bradford reagent', phase: 'liquid', color: '#8a4a2a', tint: 1, opacity: 0.8, density: 1.03, blend: 'aqueous', filterable: true, has: ['bradford'] },
+  'bradford-blue': { name: 'Bradford reagent, blue (protein)', phase: 'liquid', color: '#2244b8', tint: 1.4, opacity: 0.88, density: 1.03, blend: 'aqueous', filterable: true },
   sudan: { name: 'Sudan III stain', phase: 'liquid', color: '#c81e1e', tint: 0.4, opacity: 0.6, density: 0.87, blend: 'aqueous', filterable: true, has: ['sudan'] },
   'sudan-oil': { name: 'Sudan III, dissolved in the oil', phase: 'liquid', color: '#b01010', tint: 1.5, opacity: 0.9, density: 0.87, blend: 'oil', filterable: true },
   'sudan-fat': { name: 'Sudan III, staining fat droplets', phase: 'liquid', color: '#d8401c', tint: 2, opacity: 0.9, density: 0.87, blend: 'aqueous', filterable: true },
@@ -254,6 +318,7 @@ export const SOLUTES = {
   fructose: { name: 'fructose', i: 1, mw: 180.2, density: 0.066, sat: 22, has: ['reducing-sugar'], ferments: 2 },
   maltose: { name: 'maltose', i: 1, mw: 342.3, density: 0.13, sat: 3, has: ['reducing-sugar'], reducing: 0.64, ferments: 4, pace: 0.3 },
   lactose: { name: 'lactose', i: 1, mw: 342.3, density: 0.13, sat: 0.63, has: ['reducing-sugar'], reducing: 0.74 },
+  galactose: { name: 'galactose', i: 1, mw: 180.2, density: 0.066, sat: 3.8, has: ['reducing-sugar'], reducing: 0.9 },
   nacl: { name: 'NaCl', i: 1.85, mw: 58.44, density: 0.04, sat: 6.16, has: ['salt'] },
   hcl: { name: 'hydrochloric acid', i: 1.9, mw: 36.46, density: 0.018, sat: 15, ions: { sid: -1 } },
   naoh: { name: 'sodium hydroxide', i: 1.85, mw: 40.0, density: 0.042, sat: 25, ions: { sid: 1 } },
@@ -264,6 +329,8 @@ export const SOLUTES = {
 for (const [k, S] of Object.entries(SOLUTES)) SUBSTANCES[`${k}-dissolved`] = { name: `${S.name}, dissolved`, phase: 'solute', unit: 'mmol', filterable: true, mw: S.mw, mol: { [k]: 1 }, ...(S.ions ? { ions: S.ions } : {}), ...(S.has ? { has: S.has, ...(S.has.includes('reducing-sugar') ? { pct: { 'reducing-sugar': 100 * (S.reducing ?? 1) } } : {}) } : {}) };
 /* A sugar yeast has used, counted with the water that splits a double sugar, so its mass is the
    ethanol's and the carbon dioxide's: 90.08 g for each mol of CO2. */
+/* '<solute>-out', in mmol: what a container has lost through a membrane (rules.js dialysed), where it is '<solute>-dissolved'. */
+for (const [k, S] of Object.entries(SOLUTES)) if (!S.ions) { const d = SUBSTANCES[`${k}-dissolved`]; SUBSTANCES[`${k}-out`] = { ...d, name: `${S.name}, gone through a membrane`, mw: -S.mw, mol: { [k]: -1 }, ...(d.pct ? { pct: Object.fromEntries(Object.entries(d.pct).map(([p, v]) => [p, -v])) } : {}) }; }
 for (const [k, S] of Object.entries(SOLUTES)) if (S.ferments) SUBSTANCES[`${k}-used`] = { name: `${S.name} used by yeast`, phase: 'solute', unit: 'mmol', filterable: true, mw: -90.08 * S.ferments, mol: { [k]: -1 }, ...(S.has ? { has: S.has, pct: { 'reducing-sugar': (100 * (S.reducing ?? 1) * S.mw) / (90.08 * S.ferments) } } : {}) };
 /** The key of a solution of solute at M mol/L, to six figures: few enough that keys made along a
  *  dissolve repeat, enough that the rounding moves a balance reading by well under a milligram. */
@@ -306,17 +373,22 @@ export const substance = (key) => {
 export const PROPERTIES = {
   acid: 'an acid: any liquid of pH 5 or less (vinegar, lemon-juice, a declared one), hcl-<M>M. Known from its pH, never listed in has',
   base: 'a base: any liquid of pH 9 or more (ammonia), naoh-<M>M, baking soda. Known from its pH, never listed in has',
-  detergent: 'dissolves lipid membranes (lysis, with salt)',
-  salt: 'Na⁺ in solution (lysis buffer; DNA precipitation)',
+  detergent: 'dissolves lipid membranes (lysis), breaks oil into droplets, holds a foam; pct its % soap (10)',
+  salt: 'Na⁺ in solution, which lets DNA clump in alcohol (precipitation); the more of it, the more DNA comes out',
+  dna: 'a mashed tissue with DNA in its cells (a declared solid: pea-pulp), which detergent frees and alcohol brings out',
+  alcohol: 'ethanol or isopropanol: stops yeast, curdles milk, sets egg white. A liquid with blend alcohol layers on water; an aqueous one (mouthwash) mixes in; its strength is 20%, or a recipe\'s',
   catalase: 'the enzyme that splits hydrogen peroxide (catalase foam), or enzyme: { kind: catalase } for a source with its own strength or optimum',
   amylase: 'the enzyme that digests starch to maltose (the amylase rule), which the iodine and Benedict\'s tests then read',
-  chymosin: 'rennet\'s enzyme, which clots milk (data only: no library rule shows it yet)',
-  protease: 'an enzyme that digests protein, as bromelain digests gelatin (data only: no library rule shows it yet)',
-  lactase: 'the enzyme that splits lactose (data only: no library rule shows it yet)',
+  chymosin: 'rennet\'s enzyme, which clots milk to curd (the rennet rule)',
+  protease: 'an enzyme that digests protein, as bromelain cuts gelatin so it will not set (the protease rule)',
+  lactase: 'the enzyme that splits lactose into glucose and galactose (the lactase rule)',
   'electron-transport': 'thylakoids that pass electrons when lit (DPIP)',
   starch: 'starch, which iodine turns blue-black and amylase digests to maltose; pct: { starch } its % (1)',
   'reducing-sugar': 'a reducing sugar (glucose, maltose, lactose; not sucrose), which turns Benedict\'s green to brick red when heated; pct its % as glucose (1)',
-  protein: 'protein, which turns biuret violet; pct its % (1)',
+  protein: 'protein, which turns biuret violet and Bradford reagent blue; pct its % (1)',
+  casein: 'milk protein, which acid, alcohol or rennet clumps into curd and whey',
+  gelatin: 'gelatin in warm water, which sets when it is chilled',
+  bradford: 'Bradford reagent: the sensitive protein test',
   lipid: 'fat or oil, which Sudan III stains red: a liquid with its own blend group (an oil) floats as a red layer, an aqueous one (an emulsion like milk) turns orange-red',
   iodine: 'Lugol\'s iodine: the starch test',
   benedicts: 'Benedict\'s reagent: the reducing-sugar test, heated',
@@ -326,7 +398,7 @@ export const PROPERTIES = {
   'ph-indicator': 'a pH indicator: with indicator: [[pH, color], ...] it takes the colour of the pH it is in',
 };
 /* How much of a property a substance carries where it says no pct: a typical class sample. */
-export const PCT = { starch: 1, 'reducing-sugar': 1, protein: 1, lipid: 100 };
+export const PCT = { starch: 1, 'reducing-sugar': 1, protein: 1, lipid: 100, casein: 2.6, detergent: 10, alcohol: 20 };
 function pctIn(s, prop) {
   if (!s || !(s.has || []).includes(prop)) return 0;
   if (s.pct && Number.isFinite(s.pct[prop])) return s.pct[prop];
@@ -336,7 +408,15 @@ function pctIn(s, prop) {
 /** g per 100 g of prop in substance key: its pct, else from a solution's molarity, else PCT's; 0 if it has none. */
 export const pctOf = (key, prop) => pctIn(substance(key), prop);
 /** Grams of prop present in contents, its positive entries. */
-export const gramsOf = (contents, prop) => amounts(contents).reduce((a, [k, v]) => a + (grams(k, v) * pctOf(k, prop)) / 100, 0);
+export const gramsOf = (contents, prop) => amounts(contents).reduce((a, [k, v]) => a + (grams(k, v) * pctOf(k, prop)) / 100 + v * (substance(k).adds?.[prop] || 0), 0);
+/** Alcohol's share of the liquid by mass, 0..1. */
+export const alcoholIn = (contents) => { const m = amounts(contents).reduce((a, [k, v]) => a + (substance(k).phase === 'solid' ? 0 : grams(k, v)), 0); return m > 0 ? gramsOf(contents, 'alcohol') / m : 0; };
+/** mol/L of cations that shield DNA: salt, and a juice's own. */
+export const cationsIn = (contents) => { const L = liquidML(contents); return L > 0 ? (mmolOf(contents, 'nacl') + amounts(contents).reduce((a, [k, v]) => { const s = substance(k); return a + v * (s.salts ?? ((s.has || []).includes('salt') && s.phase === 'liquid' && !s.molar?.nacl ? 0.15 : 0)); }, 0)) / L : 0; };
+/** Whether a pour leaves a substance behind: a set gel, or a packed pellet. */
+export const stuck = (key) => !!(substance(key).gel || substance(key).pellet);
+/** Whether contents have set: a gel that holds its shape and does not pour. */
+export const isSet = (contents) => { const L = liquidML(contents); return L > 0 && amounts(contents).reduce((a, [k, v]) => a + (substance(k).gel ? v : 0), 0) > 0.25 * L; };
 export const PHASES = ['liquid', 'solid', 'powder'];
 
 /* A generated spec's own substances (schema.js checks them): { id, name, phase: liquid | solid |
@@ -362,7 +442,10 @@ export function declare(list = []) {
       ...(Array.isArray(d.has) && d.has.length ? { has: d.has.slice() } : {}), ...(d.pH != null ? { pH: d.pH, ...declaredBuffer(d) } : {}),
       ...(liquid && Array.isArray(d.indicator) && d.indicator.length ? { indicator: d.indicator.map((x) => x.slice()).sort((a, b) => a[0] - b[0]) } : {}),
       ...(d.enzyme && typeof d.enzyme.kind === 'string' ? { enzyme: { ...d.enzyme } } : {}), declared: true,
+      ...(!liquid && (d.has || []).includes('dna') ? { dna: 20, lyses: `${d.id}-lysed` } : {}),
     });
+    const made = DECLARED.get(d.id);
+    if (made.lyses) { const { dna, lyses, ...rest } = made; DECLARED.set(lyses, { ...rest, name: `lysed ${made.name}`, has: (made.has || []).filter((x) => x !== 'dna') }); }
   }
   return [...DECLARED.keys()];
 }
@@ -428,7 +511,7 @@ export function mixed(name, recipe) {
   const sum = (f) => parts.reduce((a, p) => a + p.mL * f(p.s), 0) / L;
   const molar = {};
   for (const p of parts) for (const [k, M] of Object.entries(p.s.molar || {})) molar[k] = (molar[k] || 0) + (p.mL * M) / L;
-  const has = [...new Set(parts.flatMap((p) => p.s.has || []))], h2o2 = sum((s) => s.h2o2 || 0);
+  const has = [...new Set(parts.flatMap((p) => p.s.has || []))], h2o2 = sum((s) => s.h2o2 || 0), vitC = sum((s) => s.vitC || 0), salts = sum((s) => s.salts || 0);
   const mass = parts.reduce((a, p) => a + p.mL * p.s.density, 0);
   const pct = Object.fromEntries(has.filter((h) => PCT[h] != null).map((h) => [h, (100 * parts.reduce((a, p) => a + (p.mL * p.s.density * pctIn(p.s, h)) / 100, 0)) / mass]));
   const diluted = (field) => {
@@ -454,7 +537,7 @@ export function mixed(name, recipe) {
   const sub = {
     name, phase: 'liquid', color, ...(tint ? { tint, opacity: tinted[0].s.opacity ?? 0.5 } : {}), density: sum((s) => s.density),
     blend: parts.slice().sort((a, b) => b.mL - a.mL)[0].s.blend || 'aqueous', filterable: true,
-    ...(Object.keys(molar).length ? { molar } : {}), ...(h2o2 ? { h2o2 } : {}), ...(has.length ? { has } : {}), ...(Object.keys(pct).length ? { pct } : {}), ...(enzyme ? { enzyme } : {}), ...(cells ? { cells } : {}), ...(ions ? { ions } : {}),
+    ...(Object.keys(molar).length ? { molar } : {}), ...(h2o2 ? { h2o2 } : {}), ...(vitC ? { vitC } : {}), ...(salts ? { salts } : {}), ...(has.length ? { has } : {}), ...(Object.keys(pct).length ? { pct } : {}), ...(enzyme ? { enzyme } : {}), ...(cells ? { cells } : {}), ...(ions ? { ions } : {}),
     recipe: recipe.map((r) => ({ ...r })), ...(over.length ? { over } : {}), ...(declared ? { declared: true } : {}),
   };
   return { sub, problems };
@@ -582,9 +665,11 @@ export const waterPotential = (contents, tempC = ROOM_C) => -osmolarity(contents
    denaturation, so Tm is the °C at which ten minutes leave half the cells intact. Plant membranes
    leak as they pass 50-60 °C (the beetroot pigment-leakage class lab; electrolyte leakage from heated
    tuber discs), so 55: a core in boiling water is dead within a minute of reaching it, one at 40 °C
-   for an hour is unharmed. */
+   for an hour is unharmed.
+   catalase: strength per gram against dry yeast's (lab/enzymes.js), for a core bubbling in 3% peroxide:
+   some 10 to 20 mL of oxygen from 2 g in ten minutes, an order of magnitude. */
 export const TISSUES = {
-  potato: { name: 'potato tuber', density: 1.08, water: 0.79, inactive: 0.35, psiS: -0.95, psiP: 0.2, eps: 1.5, tau: 35 * 60, Tm: 55 },
+  potato: { name: 'potato tuber', density: 1.08, water: 0.79, inactive: 0.35, psiS: -0.95, psiP: 0.2, eps: 1.5, tau: 35 * 60, Tm: 55, starch: true, catalase: 0.002 },
 };
 
 const amounts = (contents) => Object.entries(contents || {}).filter(([, v]) => v > 1e-9);
@@ -668,7 +753,7 @@ export function layerColor(subs, { clear = null, depth = 1 } = {}) {
   }
   const out = [1, 1, 1], pH = tinted.some(([k]) => substance(k).indicator) ? readPH(subs) ?? 7 : 7;
   for (const [k, v] of tinted) {
-    const s = substance(k), I = s.indicator ? shownAt(s, pH) : { color: linear(s.color), tint: s.tint }, x = (v / total) * I.tint * depth, e = s.indicator ? DYE_FULL * -Math.expm1(-x / DYE_FULL) : x;
+    const s = substance(k), I = s.indicator ? shownAt(s, pH) : { color: linear(s.color), tint: s.tint }, x = (v / total) * I.tint * depth, e = (s.has || []).includes('ph-indicator') ? DYE_FULL * -Math.expm1(-x / DYE_FULL) : x;
     I.color.forEach((c, i) => { out[i] *= Math.max(c, 1e-4) ** e; });
   }
   return toHex(out);

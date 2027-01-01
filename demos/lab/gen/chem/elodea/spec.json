@@ -1,0 +1,72 @@
+{
+ "theme": "green",
+ "props": [
+  {
+   "id": "dish",
+   "prop": "dish",
+   "contents": {
+    "nacl-0.86M": 15
+   }
+  },
+  {
+   "id": "slide",
+   "prop": "sampleslide"
+  },
+  {
+   "id": "view",
+   "prop": "cellview",
+   "of": "slide"
+  }
+ ],
+ "steps": [
+  {
+   "id": "dip",
+   "acts": [
+    {
+     "id": "a1",
+     "verb": "move",
+     "args": {
+      "obj": "slide",
+      "to": "dish.floor",
+      "arc": 4
+     }
+    }
+   ]
+  },
+  {
+   "id": "soak",
+   "acts": [
+    {
+     "id": "a2",
+     "verb": "lapse",
+     "args": {
+      "obj": "dish",
+      "secs": 180
+     }
+    }
+   ]
+  },
+  {
+   "id": "end",
+   "acts": [
+    {
+     "id": "a3",
+     "verb": "lapse",
+     "args": {
+      "secs": 1
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "main",
+   "steps": [
+    "dip",
+    "soak",
+    "end"
+   ]
+  }
+ ]
+}

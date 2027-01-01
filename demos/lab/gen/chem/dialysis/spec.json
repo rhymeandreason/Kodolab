@@ -1,0 +1,72 @@
+{
+ "theme": "green",
+ "props": [
+  {
+   "id": "b",
+   "prop": "beaker",
+   "contents": {
+    "water": 180,
+    "lugol": 4
+   }
+  },
+  {
+   "id": "bag",
+   "prop": "dialysisbag",
+   "contents": {
+    "glucose-1.66M": 7.5,
+    "starch-solution": 7.5
+   }
+  }
+ ],
+ "steps": [
+  {
+   "id": "dip",
+   "acts": [
+    {
+     "id": "a1",
+     "verb": "move",
+     "args": {
+      "obj": "bag",
+      "to": "b.floor",
+      "arc": 4
+     }
+    }
+   ]
+  },
+  {
+   "id": "soak",
+   "acts": [
+    {
+     "id": "a2",
+     "verb": "lapse",
+     "args": {
+      "obj": "b",
+      "secs": 1800
+     }
+    }
+   ]
+  },
+  {
+   "id": "end",
+   "acts": [
+    {
+     "id": "a3",
+     "verb": "lapse",
+     "args": {
+      "secs": 1
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "main",
+   "steps": [
+    "dip",
+    "soak",
+    "end"
+   ]
+  }
+ ]
+}

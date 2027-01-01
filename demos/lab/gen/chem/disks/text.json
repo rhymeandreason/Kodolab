@@ -1,0 +1,98 @@
+{
+ "title": "Floating leaf disks",
+ "intro": {
+  "kicker": "Chemistry check",
+  "title": "Floating leaf disks",
+  "body": "Floating leaf disks"
+ },
+ "phases": {
+  "main": {
+   "title": "Floating leaf disks",
+   "desc": ""
+  }
+ },
+ "steps": {
+  "drop": {
+   "title": "Sink the disks",
+   "short": "Sink the disks",
+   "action": "go",
+   "hint": "Click <b>it</b>.",
+   "detail": "Sink the disks.",
+   "captions": {
+    "a1": "Sink the disks."
+   }
+  },
+  "on": {
+   "title": "Light them",
+   "short": "Light them",
+   "action": "go",
+   "hint": "Click <b>it</b>.",
+   "detail": "Light them.",
+   "captions": {
+    "a5": "Light them."
+   }
+  },
+  "wait": {
+   "title": "Wait for oxygen",
+   "short": "Wait for oxygen",
+   "action": "go",
+   "hint": "Click <b>it</b>.",
+   "detail": "Wait for oxygen.",
+   "captions": {
+    "a7": "Wait for oxygen."
+   }
+  },
+  "end": {
+   "title": "Look",
+   "short": "Look",
+   "action": "go",
+   "hint": "Click <b>it</b>.",
+   "detail": "Look.",
+   "captions": {
+    "a8": "Look."
+   }
+  }
+ },
+ "objects": {
+  "b": {
+   "name": "b",
+   "short": "b",
+   "desc": "b"
+  },
+  "lamp": {
+   "name": "lamp",
+   "short": "lamp",
+   "desc": "lamp"
+  },
+  "d0": {
+   "name": "d0",
+   "short": "d0",
+   "desc": "d0"
+  },
+  "d1": {
+   "name": "d1",
+   "short": "d1",
+   "desc": "d1"
+  },
+  "d2": {
+   "name": "d2",
+   "short": "d2",
+   "desc": "d2"
+  },
+  "d3": {
+   "name": "d3",
+   "short": "d3",
+   "desc": "d3"
+  }
+ },
+ "why": [
+  {
+   "lab": "-"
+  }
+ ],
+ "complete": {
+  "hint": "Done.",
+  "caption": "Done.",
+  "toast": "Done"
+ }
+}

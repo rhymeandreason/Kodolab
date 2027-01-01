@@ -210,6 +210,7 @@ const fleshTexture = () => texCache('potato-flesh', () => {
    1.6 times that, so 10% is visible at bench scale. Limp cores also slump, flattening under their own
    weight and bowing a little, and turn glassy and grey-yellow as air spaces fill and cells shrink. */
 const FRESH = lc('#f2e2b4'), LIMP = lc('#cdb988'), FIRM = lc('#f7ebc6');
+const STAINED = lc('#1f2050');   // its starch, in iodine (rules.js stain)
 const SEG = 28, RINGS = 18;
 const SWELL = 1.6;   // the drawn change in length over the real one
 /** Linear scale of a core at tissue water `wet`, real (k 1) or drawn (k SWELL). */
@@ -264,6 +265,7 @@ export function makePotatoCore(mat, { length = 4, diameter = 0.85, seed = null }
     skinDisc.rotation.copy(cap1.rotation);
     skinDisc.scale.set(rz * 1.01, ry * 1.01, 1);
     const color = FRESH.clone().lerp(LIMP, limp).lerp(FIRM, firm);
+    color.lerp(STAINED, clamp(s.stained || 0));
     paint(g, flesh, (m) => { m.color.copy(color); m.roughness = lerp(0.5, 0.26, limp) - 0.06 * firm; m.clearcoat = 0.25 + 0.5 * limp; });
     paint(g, cutFace, (m) => { m.color.copy(color).multiplyScalar(1.05); });
     anchors.start.set(0, ry, 0); anchors.center.set(L / 2, ry, 0); anchors.end.set(L, ry, 0);
@@ -301,7 +303,7 @@ export function makePotatoCore(mat, { length = 4, diameter = 0.85, seed = null }
     },
   };
   const p = prop(api, [osmotic({ tissue: 'potato', mass: massOf(length, diameter, null) })],
-    { state: { length, diameter, skin: 1 }, keys: null, react: draw });
+    { state: { length, diameter, skin: 1, stained: 0 }, keys: null, react: draw });
   Object.assign(p.clips, clips);
   draw(p.state);
   return p;

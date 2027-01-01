@@ -1,0 +1,94 @@
+{
+ "theme": "green",
+ "props": [
+  {
+   "id": "bath",
+   "prop": "waterbath",
+   "opts": {
+    "setpoint": 25,
+    "on": true
+   }
+  },
+  {
+   "id": "g",
+   "prop": "respirometer"
+  },
+  {
+   "id": "d",
+   "prop": "respirometerDry"
+  }
+ ],
+ "steps": [
+  {
+   "id": "dip",
+   "acts": [
+    {
+     "id": "a1",
+     "verb": "move",
+     "args": {
+      "obj": "g",
+      "to": {
+       "at": "bath.floor",
+       "add": [
+        0,
+        0,
+        2.2
+       ]
+      },
+      "arc": 4
+     }
+    },
+    {
+     "id": "a2",
+     "verb": "move",
+     "args": {
+      "obj": "d",
+      "to": {
+       "at": "bath.floor",
+       "add": [
+        0,
+        0,
+        -2.2
+       ]
+      },
+      "arc": 4
+     }
+    }
+   ]
+  },
+  {
+   "id": "wait",
+   "acts": [
+    {
+     "id": "a3",
+     "verb": "lapse",
+     "args": {
+      "secs": 1200
+     }
+    }
+   ]
+  },
+  {
+   "id": "end",
+   "acts": [
+    {
+     "id": "a4",
+     "verb": "lapse",
+     "args": {
+      "secs": 1
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "main",
+   "steps": [
+    "dip",
+    "wait",
+    "end"
+   ]
+  }
+ ]
+}

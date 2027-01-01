@@ -1,0 +1,120 @@
+{
+ "theme": "green",
+ "props": [
+  {
+   "id": "m1",
+   "prop": "beaker50",
+   "contents": {
+    "milk": 30
+   }
+  },
+  {
+   "id": "v",
+   "prop": "dropperbottle",
+   "contents": {
+    "vinegar": 25
+   }
+  },
+  {
+   "id": "m2",
+   "prop": "beaker50",
+   "contents": {
+    "water": 25,
+    "vegetable-oil": 5
+   }
+  },
+  {
+   "id": "det",
+   "prop": "dropperbottle",
+   "contents": {
+    "dish-soap": 25
+   }
+  },
+  {
+   "id": "rod",
+   "prop": "rod"
+  }
+ ],
+ "steps": [
+  {
+   "id": "sour",
+   "acts": [
+    {
+     "id": "a1",
+     "verb": "drops",
+     "args": {
+      "obj": "v",
+      "into": "m1",
+      "mL": 4
+     }
+    },
+    {
+     "id": "a2",
+     "verb": "stir",
+     "args": {
+      "obj": "rod",
+      "at": "m1.floor"
+     }
+    },
+    {
+     "id": "a3",
+     "verb": "lapse",
+     "args": {
+      "obj": "m1"
+     }
+    }
+   ]
+  },
+  {
+   "id": "soap",
+   "acts": [
+    {
+     "id": "a4",
+     "verb": "drops",
+     "args": {
+      "obj": "det",
+      "into": "m2",
+      "mL": 3
+     }
+    },
+    {
+     "id": "a5",
+     "verb": "stir",
+     "args": {
+      "obj": "rod",
+      "at": "m2.floor"
+     }
+    },
+    {
+     "id": "a6",
+     "verb": "lapse",
+     "args": {
+      "obj": "m2"
+     }
+    }
+   ]
+  },
+  {
+   "id": "end",
+   "acts": [
+    {
+     "id": "a7",
+     "verb": "lapse",
+     "args": {
+      "secs": 1
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "main",
+   "steps": [
+    "sour",
+    "soap",
+    "end"
+   ]
+  }
+ ]
+}

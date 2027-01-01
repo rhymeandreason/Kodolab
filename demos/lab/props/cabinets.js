@@ -1,7 +1,8 @@
-/* Cabinet instruments: a benchtop incubator, a 96-well thermal cycler and a digital water bath.
+/* Cabinet instruments: a benchtop incubator, a benchtop freezer, a 96-well thermal cycler and a digital water bath.
  * Built on the helpers in instruments.js.
  *
  *   const inc = makeIncubator(mat);  inc.setOpen(1);  inc.setInnerDoor(1);  plate.group.position.copy(inc.shelves[1]);
+ *   const fz = makeFreezer(mat);  fz.setOpen(1);  rack.group.position.copy(fz.anchors.floor);
  *   const pcr = makeThermalCycler(mat);  pcr.setOpen(1);  tube.group.position.copy(pcr.slots[pcr.well('A1')]);
  *   const wb = makeWaterBath(mat, { setpoint: '42.0' });  wb.setActive(true);  wb.update(t);   // update each frame, or it animates itself
  *
@@ -9,11 +10,12 @@
 import * as THREE from 'three';
 import { LIGHT, DECAY } from '../core/three-compat.js';
 import { V3, clamp } from '../core/math.js';
-import { prop, heats } from './behaviours.js';
+import { prop, heats, openable } from './behaviours.js';
 import { ROOM_C } from '../substances.js';
 import { makeCanvas, canvasTex, FONT, roundRect } from '../core/canvas.js';
 import { mesh, rbox, roundedRectShape } from '../core/geometry.js';
 import { toLinear } from '../materials.js';
+import { seeded } from '../core/random.js';
 import { live, paint, merge } from './shapes.js';
 import { MONO, screen, printedPanel, sideSlab, slopeFrame, feet, led, ticker } from './instruments.js';
 import { makeSteam, makeBubbles } from './effects.js';
@@ -150,6 +152,119 @@ export function makeIncubator(mat, { color = toLinear('#eef1f4'), accent = toLin
   };
   api.setOpen(0); api.setInnerDoor(0); api.setScreen();
   return prop(api, [heats({ setpoint, on, min: 25, max: 70, coupling: 'air', apply: (s) => api.setScreen({ temp: s.on >= 0.5 ? s.setpoint : ROOM_C, setpoint: s.setpoint }) })]);
+}
+
+/** Benchtop freezer, 36 × 40 cm, 46 cm tall: a rounded ice-blue cabinet over a dark compressor base that
+ *  carries the vents and the readout, a door hinged on the left with a lever latch, a frosted white
+ *  liner, one wire shelf and a clear-blue drawer under it.
+ *  setOpen(0..1)        the door, to 110° open; the light inside follows it. Clips open, close
+ *  setTemp(°C)          the reading, to 0.1; null (default) follows the state
+ *  shelves[0]           the shelf's top at its centre, local; shelfSize [w, d]; anchors.floor is there
+ *  setpoint             °C (-25 to -5), always running: v2 (heats, openable), what stands on the shelf
+ *                       cools toward it through the chamber's air */
+export function makeFreezer(mat, { color = toLinear('#7fb9e2'), accent = toLinear('#274f7d'), setpoint = -18 } = {}) {
+  const g = new THREE.Group();
+  const W = 36, H = 46, FOOT = 1.2, PL = 9.4, T = 3, ZB = -20, ZF = 14.6, DOOR = 4.6, Z1 = ZF + DOOR;
+  const body = mat.make.solid(color, 0.34, { metalness: 0.08 }), base = mat.make.solid(accent, 0.42);
+  const add = (geo, m, x, y, z, o) => { const b = mesh(geo, m, o); b.position.set(x, y, z); g.add(b); return b; };
+
+  // cabinet: one rounded tube, front to back, over the compressor base
+  const CW = W - 2 * T, CY0 = PL + T, CH = H - T - CY0, BH = H - PL - 0.04, BY = PL + 0.04 + BH / 2, b = 0.3;
+  const ring = roundedRectShape(W - 2 * b, BH - 2 * b, 2.6), hole = roundedRectShape(CW + 2 * b, CH + 2 * b, 0.3);
+  ring.holes.push(hole);
+  const cab = new THREE.ExtrudeGeometry(ring, { depth: ZF - ZB - 2 * b, bevelEnabled: true, bevelThickness: b, bevelSize: b, bevelSegments: 3, curveSegments: 10 });
+  cab.translate(0, BY, ZB + b);
+  g.add(mesh(cab, body));
+  add(rbox(CW + 1, CH + 1, 1.2, 0.3), body, 0, CY0 - 0.5, ZB + 1);
+  add(rbox(W - 1, PL - FOOT, Z1 - ZB - 0.3, 1), base, 0, FOOT, (Z1 + ZB) / 2);
+  feet(mat, g, W / 2 - 4, 16, FOOT, 1.2);
+
+  // liner, seen from inside, frost thickest at the top and in the corners
+  const LZ0 = ZB + 2.3, LD = ZF - LZ0, c = makeCanvas(512, 512), x = c.getContext('2d'), R = seeded(18);
+  x.fillStyle = '#dfeef8'; x.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 1500; i++) {
+    const edge = R() < 0.6, px = R() * 512, py = edge ? R() * R() * 200 : R() * 512, r = 4 + R() * (edge ? 26 : 12);
+    const gr = x.createRadialGradient(px, py, 0, px, py, r); gr.addColorStop(0, `rgba(255,255,255,${0.25 + R() * 0.4})`); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    x.fillStyle = gr; x.fillRect(px - r, py - r, 2 * r, 2 * r);
+  }
+  for (let i = 0; i < 2600; i++) { x.fillStyle = R() < 0.6 ? 'rgba(255,255,255,0.8)' : 'rgba(150,190,220,0.35)'; x.fillRect(R() * 512, R() * 512, 1.5, 1.5); }
+  const frost = canvasTex(c);
+  add(new THREE.BoxGeometry(CW - 0.06, CH - 0.06, LD), mat.make.standard({ map: frost, bumpMap: frost, bumpScale: 0.6, roughness: 0.75, side: THREE.BackSide }), 0, CY0 + CH / 2, LZ0 + LD / 2, { cast: false });
+
+  // the shelf, and a clear-blue drawer under it
+  const SW = CW - 0.9, SD = LD - 2.6, SZ = LZ0 + SD / 2 + 0.4, SY = CY0 + 10.5, list = [], wire = mat.make.solid(toLinear('#eef3f7'), 0.35);
+  const x0 = -SW / 2, x1 = SW / 2, z0 = SZ - SD / 2, z1 = SZ + SD / 2;
+  list.push([x0, SY, z0, x1, SY, z0, 0.24], [x0, SY, z1, x1, SY, z1, 0.24], [x0, SY, z0, x0, SY, z1, 0.24], [x1, SY, z0, x1, SY, z1, 0.24]);
+  for (let q = x0 + 1.9; q < x1 - 0.8; q += 1.9) list.push([q, SY + 0.22, z0, q, SY + 0.22, z1, 0.13]);
+  g.add(rods(list, wire));
+  for (const s of [-1, 1]) add(new THREE.BoxGeometry(0.4, 0.5, SD), wire, s * (CW / 2 - 0.26), SY - 0.5, SZ);
+  const shelf = V3(0, SY + 0.36, SZ);
+  const DW = CW - 1.6, tub = mat.make.physical({ color: toLinear('#4f9fe0'), roughness: 0.25, transparent: true, opacity: 0.55, clearcoat: 0.6, depthWrite: false });
+  add(rbox(DW, 8.2, 0.5, 0.2), tub, 0, CY0 + 0.1, z1 - 0.3, { cast: false }).renderOrder = 3;
+  add(rbox(DW * 0.4, 1.1, 1.1, 0.35), mat.make.solid(toLinear('#eef3f7'), 0.4), 0, CY0 + 6.1, z1 + 0.35);
+
+  const lampMat = live(mat.make.standard({ color: toLinear('#e9edf1'), roughness: 0.3, emissive: 0x000000 }));
+  add(new THREE.BoxGeometry(14, 0.3, 1.2), lampMat, 0, H - T - 0.3, ZF - 4, { cast: false }).userData.noHL = true;
+  const lamp = new THREE.PointLight(0xe8f4ff, 0, 30, DECAY);
+  lamp.position.set(0, H - T - 2.5, ZF - 5); g.add(lamp);
+
+  // door: a thick rounded slab, gasket, white inner panel, a lever latch, a snowflake
+  const door = new THREE.Group(); door.position.set(-W / 2, 0, ZF + 0.3); g.add(door);
+  const DT = DOOR - 0.3, df = new THREE.ExtrudeGeometry(roundedRectShape(W - 1.4, BH - 1.4, 2.2), { depth: DT - 1.4, bevelEnabled: true, bevelThickness: 0.7, bevelSize: 0.65, bevelSegments: 5, curveSegments: 10 });
+  const slab = mesh(df, body); slab.position.set(W / 2, BY, 0.7); door.add(slab);
+  const gasket = mesh(rbox(CW + 1.8, CH + 1.8, 0.5, 0.2), mat.make.solid(toLinear('#3c4856'), 0.85)); gasket.position.set(W / 2, CY0 - 0.9, -0.2); door.add(gasket);
+  const inner = mesh(rbox(CW - 1.2, CH - 1.2, 0.8, 0.3), mat.make.solid(toLinear('#f1f6fa'), 0.5)); inner.position.set(W / 2, CY0 + 0.6, -0.65); door.add(inner);
+  const HX = W - 3.6, HY = PL + BH * 0.5, metal = mat.make.standard({ color: toLinear('#dbe2e9'), metalness: 0.8, roughness: 0.28 });
+  const plate = mesh(rbox(3, 7, 0.8, 0.35), base); plate.position.set(HX, HY - 3.5, DT + 0.25); door.add(plate);
+  const post = mesh(new THREE.CylinderGeometry(0.75, 0.9, 1.6, 20), metal); post.rotation.x = Math.PI / 2; post.position.set(HX, HY + 1.8, DT + 1.3); door.add(post);
+  const lever = mesh(rbox(1.7, 13, 1.2, 0.5), metal); lever.position.set(HX, HY - 9.6, DT + 1.9); door.add(lever);
+  const fc = makeCanvas(256, 256), f = fc.getContext('2d');
+  f.translate(128, 128); f.strokeStyle = '#ffffff'; f.lineWidth = 13; f.lineCap = 'round';
+  for (let i = 0; i < 6; i++) { f.beginPath(); f.moveTo(0, 0); f.lineTo(0, -108); f.moveTo(0, -62); f.lineTo(-28, -90); f.moveTo(0, -62); f.lineTo(28, -90); f.stroke(); f.rotate(Math.PI / 3); }
+  const flake = mesh(new THREE.PlaneGeometry(7, 7), mat.make.standard({ map: canvasTex(fc), transparent: true, roughness: 0.5 }), { cast: false });
+  flake.position.set(7.4, H - 8.6, DT + 0.03); flake.renderOrder = 5; flake.userData.noSketch = true; door.add(flake);
+
+  // the base's front: vents, then the readout
+  const PY = FOOT + (PL - FOOT) / 2, PZ = Z1 - 0.13;
+  const vents = printedPanel(mat, W - 20, 5.4, 640, (v, cw, ch) => {
+    v.fillStyle = '#274f7d'; v.fillRect(0, 0, cw, ch); v.fillStyle = '#10243c';
+    for (let i = 0; i < 6; i++) { roundRect(v, 24, 14 + i * 33, cw - 48, 15, 7); v.fill(); }
+  });
+  vents.mesh.position.set(-7.4, PY, PZ); g.add(vents.mesh);
+  const bez = add(rbox(14.4, 6, 0.6, 0.3), mat.make.solid(toLinear('#16202c'), 0.45), W / 2 - 9.4, PY - 3, Z1 - 0.3);
+  const scr = screen(13, 4.8, 640); scr.mesh.position.set(bez.position.x, PY, Z1 + 0.04); g.add(scr.mesh);
+
+  let last = '', shown = null, now = { temp: setpoint, set: setpoint };
+  const num = (t) => (Math.round(t * 10) < 0 ? '−' : '') + Math.abs(t).toFixed(1);
+  const print = () => {
+    const key = `${num(shown ?? now.temp)}|${num(now.set)}`;
+    if (key === last) return;
+    last = key;
+    const [big, small] = key.split('|'), { ctx: q, cw, ch } = scr;
+    q.fillStyle = '#0b1220'; q.fillRect(0, 0, cw, ch);
+    q.textBaseline = 'alphabetic'; q.textAlign = 'right'; q.fillStyle = '#7dd3fc'; q.font = `700 138px ${MONO}`; q.fillText(big, 448, 166);
+    q.textAlign = 'left'; q.font = `600 48px ${FONT}`; q.fillText('°C', 462, 100);
+    q.fillStyle = '#5eead4'; q.font = `700 28px ${FONT}`; q.fillText('SET', 462, 158); q.font = `700 40px ${MONO}`; q.fillText(small, 462, 206);
+    q.fillStyle = '#8193a8'; q.font = `700 24px ${FONT}`; q.fillText('FREEZER', 34, 210);
+    scr.tex.needsUpdate = true;
+  };
+  const api = {
+    group: g, door, lamp, shelves: [shelf], shelfSize: [SW, SD],
+    anchors: { floor: shelf.clone(), handle: V3(HX - W / 2, HY - 3, ZF + DOOR + 2.8), chamber: V3(0, SY + 7, SZ), screen: scr.mesh.position.clone() },
+    setTemp(t = null) { shown = t; print(); return this; },
+  };
+  const swing = (k) => {
+    door.rotation.y = -1.92 * k;
+    const on = clamp(k * 6);
+    lamp.intensity = 0.8 * LIGHT * on;
+    paint(g, lampMat, (m) => m.emissive.setRGB(1.4 * on, 1.55 * on, 1.7 * on));
+  };
+  const p = prop(api, [
+    openable({ apply: swing, style: 'hinge' }),
+    heats({ setpoint, on: true, min: -25, max: -5, coupling: 'air', fixed: true, apply: (s) => { now = { temp: s.on >= 0.5 ? s.setpoint : ROOM_C, set: s.setpoint }; print(); } }),
+  ]);
+  swing(0); print();
+  return p;
 }
 
 /** 96-well thermal cycler, 26 × 42 cm, 18 cm tall: an aluminium block (8 rows A–H × 12 columns,

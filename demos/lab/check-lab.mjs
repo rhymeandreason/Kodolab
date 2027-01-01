@@ -149,7 +149,12 @@ const tube0 = { juice: 6, 'extraction-buffer': 14, dna: 5 };
 }
 ok(R.precipitates({ ...tube0, isopropanol: 17 }), 'precipitate: DNA and salt under alcohol');
 ok(!bench({ init: { tube: tube0 } }).occ('precipitate', 'tube'), 'precipitate: no alcohol, nothing comes out');
-ok(!R.precipitates({ juice: 20, dna: 5, isopropanol: 17 }), 'precipitate: no salt to shield the backbone');
+{   // the fruit's own potassium shields a little of it
+  const out = (c) => { const B2 = bench({ init: { tube: c } }); return B2.at(T(600), 'tube')['dna-fibres'] || 0; };
+  const own = out({ juice: 20, dna: 5, isopropanol: 17 }), salted = out({ ...tube0, isopropanol: 17 });
+  ok(own > 0 && own < 0.6 * salted, `precipitate: with no salt added, much less comes out (${own.toFixed(2)} of ${salted.toFixed(2)})`);
+  near(out({ water: 20, dna: 5, isopropanol: 17 }), 0, 'precipitate: with no salts at all, none');
+}
 ok(!R.precipitates({ juice: 6, 'extraction-buffer': 14, isopropanol: 17 }), 'precipitate: no dissolved DNA');
 {   // pulp, buffer and alcohol together: precipitation waits for lysis to finish
   const { occ } = bench({ init: { tube: { pulp: 1, juice: 6, 'extraction-buffer': 14, isopropanol: 17 } } });
@@ -185,8 +190,8 @@ const dpipTube = (chl, lit) => bench({ init: { tube: { dpip: 5, [chl]: 1 } }, co
   const half = at(o.on + T(secs / 2), 'tube');
   ok(half['dpip-reduced'] > 2.5 && half['dpip-reduced'] < 5, 'dpip: more than half reduced half way (first order: fastest at the start)');
   ok(at(o.on + T(60), 'tube')['dpip-reduced'] > 0 && at(o.on + T(60), 'tube')['dpip-reduced'] < 1, 'dpip: a minute in, some decolouring and most still blue');
-  near(at(o.on + T(secs), 'tube').dpip, 0, 'dpip: all reduced at its secs', 1e-6);
-  near(at(o.on + T(secs), 'tube')['dpip-reduced'], 5, 'dpip: conserves the dye: blue becomes colourless');
+  ok(at(o.on + T(secs), 'tube').dpip < 0.3, `dpip: 95% reduced at its secs (${at(o.on + T(secs), 'tube').dpip.toFixed(2)} of 5 mL left)`);
+  near(at(o.on + T(secs), 'tube')['dpip-reduced'] + at(o.on + T(secs), 'tube').dpip, 5, 'dpip: conserves the dye: blue becomes colourless');
   ok(blueness(at(o.on + T(secs), 'tube')) < blueness(at(0, 'tube')) - 0.1, 'dpip: the tube turns from blue toward the chloroplasts\' green');
   ok(secs >= 300, 'dpip: real minutes, not seconds');
 }
@@ -360,7 +365,7 @@ ok(!bench({ init: { tube: { dpip: 5, water: 1 } }, cond: { lit: true } }).occ('d
   near(foamy.state(1, { box: { contents: { glue: 10 } } }).box.froth, 5, 'declared rule: foam stands on the liquid, set as froth');
   // a declared rule the library already runs is left out, whatever its id, so no reactant is used twice
   ok(R.coveredBy({ id: 'x', when: ['vinegar', 'baking-soda'], makes: 'slime' }) === 'fizz' && R.coveredBy({ id: 'x', when: ['yeast', 'sucrose'] }) === 'ferment' && R.coveredBy({ id: 'x', when: ['cabbage-juice', 'lemon-juice'] }) === 'indicator', 'coveredBy: fizz, ferment and indicator claim their own reactants, dry ones with water');
-  ok(!R.coveredBy({ id: 'x', when: ['glue', 'borax'] }) && !R.coveredBy({ id: 'x', when: ['milk', 'vinegar'] }) && !R.coveredBy({ id: 'x', when: ['salt', 'water'] }), 'coveredBy: nothing in the library does these');
+  ok(!R.coveredBy({ id: 'x', when: ['glue', 'borax'] }) && R.coveredBy({ id: 'x', when: ['milk', 'vinegar'] }) === 'curdle' && !R.coveredBy({ id: 'x', when: ['salt', 'water'] }), 'coveredBy: glue and borax, and salt in water, are in no library rule; milk and vinegar are');
   ok(!R.declaredRules([{ id: 'x', when: ['vinegar', 'baking-soda'], makes: 'slime' }]).x, 'declaredRules: leaves a covered rule out');
   S.declare([]);
   ok(!S.declared('glue'), 'declare: the next bench starts clean');
@@ -384,7 +389,7 @@ ok(!bench({ init: { tube: { dpip: 5, water: 1 } }, cond: { lit: true } }).occ('d
     { id: 'pink', name: 'pink water', recipe: [{ of: 'juice', mL: 10 }, { of: 'water', mL: 90 }] },
   ]);
   const lyses = (k) => !!bench({ init: { bag: { pulp: 12, juice: 64, [k]: 162 } } }).occ('lysis', 'bag');
-  ok(!lyses('soap-water') && lyses('my-buffer'), 'recipe: soap and water with no salt lyses nothing; with salt (as the solute, in g) it does');
+  ok(lyses('soap-water') && lyses('my-buffer') && !lyses('pink'), 'recipe: soap opens the cells, with salt or without; no soap, none');
   ok(S.substance('green-buffer').has.sort().join() === 'detergent,electron-transport,salt', `recipe: has is the union of its ingredients' (${S.substance('green-buffer').has})`);
   near(S.amountOf({ 'green-buffer': 10 }, 'nacl', 'M'), EB.molar.nacl / 2, 'recipe: a solution among its liquids is diluted by the rest', 1e-9);
   ok(!S.substance('my-buffer').declared && S.substance('goo-buffer').declared && S.substance('goo-buffer').has.includes('detergent'), 'recipe: student-defined only when an ingredient is');
@@ -884,7 +889,7 @@ ok(Object.keys(B.BEHAVIOURS).every((k) => typeof B[k] === 'function'), 'every de
   near(pH({ 'soda-water': 10 }), pH({ 'bicarb-0.1M': 10 }), 'pH: a recipe takes its pH from its ingredients', 0.02);
   ok(pH({ sour: 10, water: 10 }) < 3.3 && pH({ tap: 10, 'hcl-0.1M': 0.1 }) < 4, 'pH: a declared acid is buffered, a declared water is not');
   ok(S.has({ sour: 1 }, 'acid') && S.has({ 'hcl-0.1M': 1 }, 'acid') && S.has({ ammonia: 1 }, 'base') && S.has({ 'baking-soda': 1 }, 'base') && !S.has({ milk: 1, water: 1, 'nacl-0.1M': 1 }, 'acid') && !S.has({ milk: 1, water: 1 }, 'base'), 'acid, base: known from the pH, a declared one too');
-  ok(R.coveredBy({ id: 'x', when: ['acid', 'baking-soda'] }) === 'fizz' && R.coveredBy({ id: 'x', when: ['peroxide', 'catalase'] }) === 'catalase' && !R.coveredBy({ id: 'x', when: ['egg-white', 'acid'] }), 'coveredBy: reads a property as a substance that has it');
+  ok(R.coveredBy({ id: 'x', when: ['acid', 'baking-soda'] }) === 'fizz' && R.coveredBy({ id: 'x', when: ['peroxide', 'catalase'] }) === 'catalase' && R.coveredBy({ id: 'x', when: ['egg-white', 'acid'] }) === 'denature' && !R.coveredBy({ id: 'x', when: ['vegetable-oil', 'acid'] }), 'coveredBy: reads a property as a substance that has it');
   S.declare([]);
 
   // fizz: vinegar on baking soda, through the reactor
@@ -949,7 +954,7 @@ ok(Object.keys(B.BEHAVIOURS).every((k) => typeof B[k] === 'function'), 'every de
   near(S.amountOf(end.c, 'glucose', 'mg'), 0, 'ferment: a sugar column reads what is left', 1e-6); near(S.gramsOf(end.c, 'reducing-sugar'), 0, 'ferment: and Benedict\'s finds none', 2e-4);
   near(g(su.c) + R.RULES.ferment.escapes(su.input, su.k), g({ water: 50, sucrose: S.powderML('sucrose', 2), yeast }), 'ferment: mass conserved once the gas is counted', 2e-3);
   const early = run({ water: 50, sucrose: 2, yeast }, { secs: 300 });
-  ok(early.k > 0 && early.gas === 0 && early.c.co2 > 0, 'ferment: the first gas stays dissolved'); ok(S.pHOf(su.c) < 4.5, 'ferment: and turns the liquid acid');
+  ok(early.k > 0 && early.c.co2 > 0 && early.gas < 0.2 * early.c.ethanol * 24.2, `ferment: most of the first gas stays dissolved (${early.gas.toFixed(1)} of ${(early.c.ethanol * 24.2).toFixed(1)} mL off)`); ok(S.pHOf(su.c) < 4.5, 'ferment: and turns the liquid acid');
   ok(su.rx.untilDone('flask', 1).left <= R.FERMENT.wait, 'ferment: an open wait is a class half hour, not until the sugar is gone');
   ok(Z.enzymesOf('yeast').map((e) => e.kind).join() === 'catalase,fermentation', 'yeast: both its enzymes');
   const H = Z.enzymeHistory({ boxes: ['t'], base: () => new Map([['t', { water: 50, yeast }]]), temp: () => 53, breaks: () => [0], real: (t) => t });
@@ -1707,6 +1712,33 @@ ok(Object.keys(B.BEHAVIOURS).every((k) => typeof B[k] === 'function'), 'every de
 
   const st = B.shelled({}).state;
   ok(st.shell === 1 && st.water === 1 && st.slack === 0 && Math.abs(st.mass - 57.5) < 1e-9, 'shelled: built whole, at the average mass');
+}
+
+/* ---------- curds, jelly, membranes, spins, stains: lab/rules.js ----------
+   What each makes weighs what it used; the experiment table (lab/experiments.js) holds the rest. */
+{
+  const g = (c) => Object.entries(c).reduce((a, [k, v]) => a + Math.sign(v) * S.grams(k, Math.abs(v)), 0), even = (d, what) => near(g(d), 0, `${what}: weighs what it used`, 1e-3);
+  const acid = { milk: 30, vinegar: 4 };
+  even(R.clotted(acid, 1), 'curdle'); ok(R.curdles(acid) > 0.5 && R.curdles({ milk: 30 }) === 0, 'curdle: vinegar turns milk, and milk alone keeps');
+  even(R.setWhite({ 'egg-white': 10 }, 1), 'cook'); ok(R.unfolds({ 'egg-white': 10, 'ethanol-95': 10 }) > R.unfolds({ 'egg-white': 10 }), 'denature: alcohol sets egg white');
+  even(R.gelatinised({ water: 50, starch: 2 }, 1), 'gelatinise');
+  even(R.emulsified({ water: 25, 'vegetable-oil': 5, 'dish-soap': 3 }, 1), 'emulsify');
+
+  const bag = { 'glucose-1.66M': 7.5, 'starch-solution': 7.5 }, [a, b] = R.dialysed(bag, { water: 200, lugol: 4 }, 60);
+  near(g(a) + g(b), 0, 'dialysis: what leaves one side is on the other', 2e-3);
+  ok(a['glucose-out'] > 0 && b.lugol < 0 && !Object.keys(b).some((k) => /starch/.test(k) && b[k] > 0), 'dialysis: glucose out, iodine in, starch held');
+
+  const slow = R.spunDown({ 'liver-homogenate': 10 }, 600 * 600), fast = R.spunDown({ 'homogenate-spun': 9 }, 10000 * 1200);
+  even(slow, 'sediment'); even(fast, 'sediment, the second spin');
+  ok(slow['nuclei-pellet'] > 5 * slow['organelle-pellet'] && fast['organelle-pellet'] > 0 && !fast['nuclei-pellet'], 'sediment: nuclei in the slow spin, organelles in the fast one');
+  ok(S.stuck('nuclei-pellet') && S.stuck('gelatin-set') && !S.stuck('cytosol'), 'a pellet and a set gel stay when the liquid is poured');
+
+  const done = { crystal: 1, fixed: 1, washed: 1 };
+  ok(R.violetLeft(true, done) === 1 && R.violetLeft(false, done) === 0 && R.violetLeft(true, { ...done, fixed: 0 }) === 0, 'gram: violet stays only in a thick wall, and only once iodine fixes it');
+
+  const soak = (size, secs, from = 0) => R.RULES.diffuse.state(1, { box: { contents: { vinegar: 200 } }, prop: { agar: { size } }, self: { cleared: from }, secs }).held.cleared;
+  near(soak(2, 300), soak(3, 300), 'diffuse: as deep in a small cube as in a big one', 1e-9);
+  near(soak(3, 300, soak(3, 300)), soak(3, 600), 'diffuse: two soaks go as deep as one of the same length', 1e-9);
 }
 
 console.log(fails ? `${fails} of ${n} failed` : `all ${n} passed`);

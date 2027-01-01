@@ -29,6 +29,7 @@ import { V3, clamp, lerp } from '../core/math.js';
 import { seeded } from '../core/random.js';
 import { mesh } from '../core/geometry.js';
 import { makeCanvas, canvasTex } from '../core/canvas.js';
+import { matCache } from './shapes.js';
 import { prop, becomes, forms } from './behaviours.js';
 
 const lin = (hex) => new THREE.Color(hex).convertSRGBToLinear();
@@ -404,8 +405,21 @@ export function makeLeaf(mat, { seed = 1 } = {}) {
 
 const DISK_GEO = new THREE.CylinderGeometry(0.3, 0.3, 0.05, 24); DISK_GEO.userData.shared = true;
 const diskMats = new WeakMap(); // per material set, shared by every disk
+/* Where oxygen beads on a disk: [angle, distance from the centre, radius, side (1 top, -1 under, 0 rim), the gas
+   at which it starts to grow]. */
+const DISK_BEADS = (() => {
+  const r = seeded(77);
+  return Array.from({ length: 26 }, (_, i) => {
+    const side = i % 3 === 0 ? 0 : i % 3 === 1 ? 1 : -1;
+    return [i * 2.4 + r() * 0.5, side ? 0.27 * Math.sqrt((i + 0.5) / 26) : 0.3, 0.02 + r() * 0.022, side, 0.55 * r()];
+  });
+})();
+let beadGeo = null;
+const beadOf = () => { if (!beadGeo) { beadGeo = new THREE.SphereGeometry(1, 14, 10); beadGeo.userData.shared = true; } return beadGeo; };
 /** A leaf disk punched from the leaf, 6 mm across. shade 0..2 picks one of three greens.
- *  setInfiltrated(true) darkens it, as when water replaces the air in the leaf. */
+ *  setInfiltrated(true) darkens it, as when water replaces the air in the leaf.
+ *  v2 state: gas, the oxygen in its air spaces, 0 (sinks) to 1 (floats), shown as small silver bubbles
+ *  growing on it; lift, cm the bench has it floated up. leaf: true marks it for the chemistry. */
 export function makeLeafDisk(mat, { shade = 0 } = {}) {
   if (!diskMats.has(mat)) {
     const sh = (m) => { m.userData.shared = true; return m; };
@@ -416,5 +430,25 @@ export function makeLeafDisk(mat, { shade = 0 } = {}) {
   }
   const M = diskMats.get(mat);
   const m = mesh(DISK_GEO, M.green[shade % 3]);
-  return { group: m, mesh: m, setInfiltrated(on) { m.material = on ? M.wet : M.green[shade % 3]; } };
+  let beads = null;   // made once there is gas to show
+  const draw = ({ gas }) => {
+    const k = clamp(gas || 0);
+    if (!beads) {
+      if (k <= 0) return;
+      beads = new THREE.InstancedMesh(beadOf(), matCache(mat, 'leaf-bead', () => mat.make.physical({ color: 0xf4f9fc, roughness: 0.08, metalness: 0.35, clearcoat: 1, envMapIntensity: 1.8 })), DISK_BEADS.length);
+      beads.frustumCulled = false; beads.userData.noHL = true; beads.userData.noSketch = true;
+      m.add(beads);
+    }
+    beads.visible = k > 0;
+    const m4 = new THREE.Matrix4();
+    DISK_BEADS.forEach(([a, d, r, side, from], i) => {
+      const s = Math.max(1e-4, r * Math.cbrt(clamp((k - from) / (1 - from))));
+      m4.makeScale(s, s, s).setPosition(Math.cos(a) * d, side * (0.025 + s * 0.6), Math.sin(a) * d);
+      beads.setMatrixAt(i, m4);
+    });
+    beads.instanceMatrix.needsUpdate = true;
+  };
+  const g = new THREE.Group(); g.add(m);
+  const api = { group: g, mesh: m, leaf: true, setInfiltrated(on) { m.material = on ? M.wet : M.green[shade % 3]; } };
+  return prop(api, [], { state: { gas: 0, lift: 0 }, keys: ['gas', 'lift'], react: (s) => { m.position.y = s.lift; draw(s); } });
 }

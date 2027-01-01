@@ -12,7 +12,8 @@
  *   t.setOpen(1)                       // 0 closed, 0..0.6 unscrews, 1 lifted clear (true/false work)
  *
  * Each has capacity (mL, nominal) and height (rim height, cm). makeFlask is v2: container and
- * pourable from its spout, and openable when made with a closure (open lifts it off).
+ * pourable from its spout, and openable when made with a closure (open lifts it off). makeConicalTube
+ * is v2: container, pourable, openable, and pellets: a packed solid shows in its tip.
  *
  * Origins: centre of the base. An unskirted conical tube's origin is its tip: it does not stand
  * by itself, so it goes in a rack. Anchors: top (centre of the opening), floor (inner floor, or
@@ -25,7 +26,8 @@ import { FONT } from '../core/canvas.js';
 import { mesh, wrapLabel, lathe } from '../core/geometry.js';
 import { makeLiquid } from '../core/liquid.js';
 import { toLinear } from '../materials.js';
-import { prop, container, pourable, openable } from './behaviours.js';
+import { pelletIn } from './shapes.js';
+import { prop, container, pourable, openable, pellets } from './behaviours.js';
 
 const WHITE = 'rgba(255,255,255,0.97)', BLACK = 'rgba(28,34,44,0.92)', BLUE = 'rgba(29,72,160,0.95)';
 const WATER = toLinear('#8cc4ee');
@@ -387,7 +389,7 @@ const CONICALS = { 15: [0.85, 11.75, 2.2, 0.12, 0.08, 1.06, 1.25, 0.5, 1], 50: [
 /** Polypropylene conical centrifuge tube, 15 or 50 mL: screw cap (blue on a 15, orange on a
  *  50 unless capColor), black printed scale, white writing patch (label writes on it).
  *  skirted (50 only) adds the moulded skirt it stands on. setOpen(0..1 or bool); open reads it.
- *  cap is the screw cap's Object3D. */
+ *  cap is the screw cap's Object3D. v2 (container, pourable, openable, pellets). */
 export function makeConicalTube(mat, { capacity = 15, skirted = false, capColor, label, liquidColor = WATER } = {}) {
   if (!CONICALS[capacity]) capacity = 15;
   const [r, L, ch, rt, t, rc, hc, minor, num] = CONICALS[capacity];
@@ -451,17 +453,19 @@ export function makeConicalTube(mat, { capacity = 15, skirted = false, capColor,
   const capBase = pivot.position.y;
 
   const api = {
-    group: g, liquid, capacity, height: yo + L, cap: pivot, open: 0,
+    group: g, liquid, capacity, height: yo + L, cap: pivot,
     anchors: { top: V3(0, yo + L, 0), floor: V3(0, yo + floor, 0), spout: V3(r, yo + L, 0) },
-    /** 0 closed; to 0.6 unscrews two turns; to 1 lifts the cap 3 cm clear. true / false work. */
-    setOpen(k) {
-      k = k === true ? 1 : k === false ? 0 : clamp(k);
-      this.open = k;
-      const u = clamp(k / 0.6), v = clamp((k - 0.6) / 0.4);
-      pivot.rotation.y = u * turns * Math.PI * 2;
-      pivot.position.y = capBase + u * (y1 - y0) + v * 3;
-      return this;
-    },
   };
-  return api.setOpen(0);
+  /** setOpen: 0 closed; to 0.6 unscrews two turns; to 1 lifts the cap 3 cm clear. true / false work. */
+  const turnCap = (k) => {
+    const u = clamp(k / 0.6), v = clamp((k - 0.6) / 0.4);
+    pivot.rotation.y = u * turns * Math.PI * 2;
+    pivot.position.y = capBase + u * (y1 - y0) + v * 3;
+  };
+  return prop(api, [
+    container({ capacity, liquid, clear: liquidColor, depth: 2 * r }),
+    pourable({ spout: api.anchors.spout }),
+    openable({ apply: turnCap, style: 'unscrew' }),
+    pellets({ draw: pelletIn(mat, body, innerUp, liquid) }),
+  ]).setOpen(0);
 }

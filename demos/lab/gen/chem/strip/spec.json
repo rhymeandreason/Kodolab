@@ -1,0 +1,67 @@
+{
+ "theme": "green",
+ "props": [
+  {
+   "id": "j",
+   "prop": "chromaTube",
+   "contents": {
+    "chroma-solvent": 5
+   }
+  },
+  {
+   "id": "p",
+   "prop": "pigmentstrip"
+  }
+ ],
+ "steps": [
+  {
+   "id": "dip",
+   "acts": [
+    {
+     "id": "a1",
+     "verb": "move",
+     "args": {
+      "obj": "p",
+      "to": "j.floor",
+      "arc": 4
+     }
+    }
+   ]
+  },
+  {
+   "id": "wait",
+   "acts": [
+    {
+     "id": "a2",
+     "verb": "lapse",
+     "args": {
+      "obj": "j",
+      "secs": 600
+     }
+    }
+   ]
+  },
+  {
+   "id": "end",
+   "acts": [
+    {
+     "id": "a3",
+     "verb": "lapse",
+     "args": {
+      "secs": 1
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "main",
+   "steps": [
+    "dip",
+    "wait",
+    "end"
+   ]
+  }
+ ]
+}

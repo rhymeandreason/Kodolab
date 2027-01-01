@@ -1,0 +1,113 @@
+{
+ "title": "Cell fractionation",
+ "intro": {
+  "kicker": "Chemistry check",
+  "title": "Cell fractionation",
+  "body": "Cell fractionation"
+ },
+ "phases": {
+  "main": {
+   "title": "Cell fractionation",
+   "desc": ""
+  }
+ },
+ "steps": {
+  "load": {
+   "title": "Load the tube",
+   "short": "Load the tube",
+   "action": "go",
+   "hint": "Click <b>it</b>.",
+   "detail": "Load the tube.",
+   "captions": {
+    "a1": "Load the tube."
+   }
+  },
+  "slow": {
+   "title": "Spin slowly",
+   "short": "Spin slowly",
+   "action": "go",
+   "hint": "Click <b>it</b>.",
+   "detail": "Spin slowly.",
+   "captions": {
+    "a4": "Spin slowly."
+   }
+  },
+  "next": {
+   "title": "Pour off the liquid",
+   "short": "Pour off the liquid",
+   "action": "go",
+   "hint": "Click <b>it</b>.",
+   "detail": "Pour off the liquid.",
+   "captions": {
+    "a5": "Pour off the liquid."
+   }
+  },
+  "fast": {
+   "title": "Spin fast",
+   "short": "Spin fast",
+   "action": "go",
+   "hint": "Click <b>it</b>.",
+   "detail": "Spin fast.",
+   "captions": {
+    "a9": "Spin fast."
+   }
+  },
+  "last": {
+   "title": "Pour again",
+   "short": "Pour again",
+   "action": "go",
+   "hint": "Click <b>it</b>.",
+   "detail": "Pour again.",
+   "captions": {
+    "a10": "Pour again."
+   }
+  },
+  "end": {
+   "title": "Look",
+   "short": "Look",
+   "action": "go",
+   "hint": "Click <b>it</b>.",
+   "detail": "Look.",
+   "captions": {
+    "a12": "Look."
+   }
+  }
+ },
+ "objects": {
+  "fuge": {
+   "name": "fuge",
+   "short": "fuge",
+   "desc": "fuge"
+  },
+  "t1": {
+   "name": "t1",
+   "short": "t1",
+   "desc": "t1"
+  },
+  "t2": {
+   "name": "t2",
+   "short": "t2",
+   "desc": "t2"
+  },
+  "t3": {
+   "name": "t3",
+   "short": "t3",
+   "desc": "t3"
+  },
+  "r": {
+   "name": "r",
+   "short": "r",
+   "desc": "r"
+  }
+ },
+ "why": [
+  {
+   "lab": "-"
+  }
+ ],
+ "complete": {
+  "hint": "Done.",
+  "caption": "Done.",
+  "toast": "Done"
+ }
+}

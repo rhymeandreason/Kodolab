@@ -76,7 +76,7 @@ function rng(seed) {
 /* Containers that start empty: jars and labelled bottles come filled by their makers, which node
    cannot build, and filters pass to waste by a rule of spec.js's own. */
 const BOXES = Object.entries(LIB.props).filter(([k, p]) => p.container && !p.powder && !p.caps.includes('filters') && !/^(wash|benedicts|biuret|peroxide)/.test(k)).map(([k]) => k);
-const ITEMS = Object.entries(LIB.props).filter(([k]) => ['strawberry', 'potatocore', 'egg'].includes(k)).map(([k]) => k);
+const ITEMS = Object.entries(LIB.props).filter(([k]) => ['strawberry', 'potatocore', 'egg', 'agarcube', 'pigmentstrip', 'sampleslide', 'sampleslideGram'].includes(k)).map(([k]) => k);
 const SUBS = [...Object.keys(S.SUBSTANCES).filter((k) => S.substance(k).unit !== 'mmol'),   // a dissolved one only a rule makes
   ...[2, 4, 7, 10, 12].map((n) => `buffer-pH${n}`), ...Object.keys(S.SOLUTES).flatMap((s) => [`${s}-0.2M`, `${s}-0.8M`])];
 /* half the adds draw from substances a rule is likely to read: a property, DNA, peroxide, a dye, a
@@ -141,7 +141,7 @@ function ledger(session) {
   const clockAt = (r) => { if (r <= 0) return 0; let lo = 0, hi = 1; while (real(hi) < r && hi < 1e9) hi *= 2; for (let k = 0; k < 60; k++) { const m = (lo + hi) / 2; if (real(m) < r) lo = m; else hi = m; } return hi; };
   const moves = acts.filter((a) => a.verb === 'move');
   const holds = (box, id, t) => { const m = moves.filter((x) => x.obj === id && x.t1 <= t).pop(); return !!m && m.to.split('.')[0] === box; };
-  const heldObj = (id) => ({ id, tissue: info(id).tissue ? S.TISSUES.potato : null, becomes: info(id).becomes || null, egg: !!info(id).egg });
+  const heldObj = (id) => ({ id, tissue: info(id).tissue ? S.TISSUES.potato : null, becomes: info(id).becomes || null, egg: !!info(id).egg, ...Object.fromEntries(['agar', 'leaf', 'paper', 'sample'].filter((k) => info(id)[k]).map((k) => [k, info(id)[k]])) });
   const plays = acts.filter((a) => a.verb === 'play');
   /* a switch is on from its act's start (spec.js: u(act) > 0) */
   const switchAt = (name, t) => { let on = false; for (const s of switches) if (s.name === name && s.act && t > byId[s.act].t0) on = s.on; return on; };
@@ -154,7 +154,7 @@ function ledger(session) {
     ],
     moments: (box) => [...acts.flatMap((a) => [a.t0, a.t1]), ...moves.filter((m) => m.to.split('.')[0] === box).map((m) => m.t1)],   // spec.js: a switch changes at an act's edge
     held: (box, t) => spec.props.filter((d) => holds(box, d.id, t)).map((d) => heldObj(d.id)),
-    stays: () => spec.props.filter((d) => info(d.id).egg).flatMap(({ id }) => { const L = moves.filter((m) => m.obj === id); return L.map((m, i) => ({ id, box: m.to.split('.')[0], t0: m.t1, t1: L[i + 1]?.t0 ?? null })); }),
+    stays: () => spec.props.filter((d) => info(d.id).egg || info(d.id).tissue || info(d.id).becomes).flatMap(({ id }) => { const L = moves.filter((m) => m.obj === id); return L.map((m, i) => ({ id, prop: heldObj(id), tissue: heldObj(id).tissue, box: m.to.split('.')[0], t0: m.t1, t1: L[i + 1]?.t0 ?? null })); }),
     breaks: () => acts.flatMap((a) => [a.t0, a.t1]),
     cond: (box, name, t) => (Object.values({ lit: 'lit', heat: 'heat' }).includes(name) ? switchAt(name, t) : undefined),
   });
@@ -166,7 +166,7 @@ function ledger(session) {
       let moved;
       if (from) {   // spec.js addFlow: the mix the source holds as the flow starts, scaled to mL of its liquid
         const c = at(start + 1e-6).get(from), L = S.liquidML(c), k = a.mL === 'all' ? 1 : L > 0 ? Math.min(1, a.mL / L) : 0;   // spec.js addFlow
-        moved = Object.fromEntries(Object.entries(c).filter(([, v]) => v > 0).map(([s, v]) => [s, v * k]));
+        moved = Object.fromEntries(Object.entries(c).filter(([s, v]) => v > 0 && !S.stuck(s)).map(([s, v]) => [s, v * k]));
       } else moved = { [a.substance || 'water']: a.mL };
       const f = { from, into, moves: moved, start, end, rec: a, k: (t) => clamp((t - start) / (end - start)) };
       flows.push(f);
@@ -272,8 +272,8 @@ function failures(session, { prefix = true } = {}) {
       for (const box of L.boxes) {
         if (occ.some((o) => o.key === key && o.box === box)) continue;
         const held = L.spec.props.filter((d) => L.holds(box, d.id, L.end)).map((d) => ({ id: d.id, tissue: L.info(d.id).tissue ? S.TISSUES.potato : null, becomes: L.info(d.id).becomes || null, egg: !!L.info(d.id).egg }));
-        const conds = Object.entries(rule.conditions || {}).every(([n, test]) => test(L.switchAt(n, L.end)));
-        if (rule.inputs(C.get(box), held, (p) => L.rx.egg(p.id, L.end)) && conds) fail('stalled', `${key} in ${box}: inputs and conditions hold at the end (${fmtC(C.get(box))}${rule.conditions ? `; ${Object.keys(rule.conditions).join(', ')} on` : ''}) and it never started`);
+        const conds = Object.entries(rule.conditions || {}).every(([n, test]) => test(n === 'lit' || n === 'heat' ? L.switchAt(n, L.end) : undefined));
+        if (rule.inputs(C.get(box), held, (p) => L.rx.egg(p.id, L.end), () => ({ leak: 0 })) && conds) fail('stalled', `${key} in ${box}: inputs and conditions hold at the end (${fmtC(C.get(box))}${rule.conditions ? `; ${Object.keys(rule.conditions).join(', ')} on` : ''}) and it never started`);
       }
     }
   } catch (e) { fail(`throws: ledger ${e.message.slice(0, 50)}`, `ledger (spec.js's reactor and clock): ${e.message}`); }

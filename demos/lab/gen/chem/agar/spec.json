@@ -1,0 +1,168 @@
+{
+ "theme": "green",
+ "props": [
+  {
+   "id": "b",
+   "prop": "beaker",
+   "contents": {
+    "vinegar": 150
+   }
+  },
+  {
+   "id": "c1",
+   "prop": "agarcube",
+   "opts": {
+    "size": 1
+   }
+  },
+  {
+   "id": "c2",
+   "prop": "agarcube",
+   "opts": {
+    "size": 2
+   }
+  },
+  {
+   "id": "c3",
+   "prop": "agarcube",
+   "opts": {
+    "size": 3
+   }
+  }
+ ],
+ "steps": [
+  {
+   "id": "drop",
+   "acts": [
+    {
+     "id": "a1",
+     "verb": "move",
+     "args": {
+      "obj": "c3",
+      "to": {
+       "at": "b.floor",
+       "add": [
+        -1.2,
+        0,
+        0.5
+       ]
+      },
+      "arc": 4
+     }
+    },
+    {
+     "id": "a2",
+     "verb": "move",
+     "args": {
+      "obj": "c2",
+      "to": {
+       "at": "b.floor",
+       "add": [
+        1.6,
+        0,
+        0.8
+       ]
+      },
+      "arc": 4
+     }
+    },
+    {
+     "id": "a3",
+     "verb": "move",
+     "args": {
+      "obj": "c1",
+      "to": {
+       "at": "b.floor",
+       "add": [
+        0.6,
+        0,
+        -2
+       ]
+      },
+      "arc": 4
+     }
+    }
+   ]
+  },
+  {
+   "id": "soak",
+   "acts": [
+    {
+     "id": "a4",
+     "verb": "lapse",
+     "args": {
+      "obj": "b",
+      "secs": 600
+     }
+    }
+   ]
+  },
+  {
+   "id": "out",
+   "acts": [
+    {
+     "id": "a5",
+     "verb": "move",
+     "args": {
+      "obj": "c3",
+      "to": [
+       -12,
+       0,
+       8
+      ],
+      "arc": 4
+     }
+    },
+    {
+     "id": "a6",
+     "verb": "move",
+     "args": {
+      "obj": "c2",
+      "to": [
+       -18,
+       0,
+       8
+      ],
+      "arc": 4
+     }
+    },
+    {
+     "id": "a7",
+     "verb": "move",
+     "args": {
+      "obj": "c1",
+      "to": [
+       -3,
+       0,
+       8
+      ],
+      "arc": 4
+     }
+    }
+   ]
+  },
+  {
+   "id": "end",
+   "acts": [
+    {
+     "id": "a8",
+     "verb": "lapse",
+     "args": {
+      "secs": 1
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "main",
+   "steps": [
+    "drop",
+    "soak",
+    "out",
+    "end"
+   ]
+  }
+ ]
+}

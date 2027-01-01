@@ -1,0 +1,126 @@
+{
+ "theme": "green",
+ "props": [
+  {
+   "id": "fz",
+   "prop": "freezer"
+  },
+  {
+   "id": "cup",
+   "prop": "beaker"
+  },
+  {
+   "id": "s",
+   "prop": "strawberry"
+  }
+ ],
+ "steps": [
+  {
+   "id": "put",
+   "acts": [
+    {
+     "id": "a1",
+     "verb": "move",
+     "args": {
+      "obj": "s",
+      "to": "cup.floor",
+      "arc": 4
+     }
+    }
+   ]
+  },
+  {
+   "id": "freeze",
+   "acts": [
+    {
+     "id": "a2",
+     "verb": "lid",
+     "args": {
+      "obj": "fz"
+     }
+    },
+    {
+     "id": "a3",
+     "verb": "move",
+     "args": {
+      "obj": "cup",
+      "to": "fz.floor",
+      "arc": 4
+     }
+    },
+    {
+     "id": "a4",
+     "verb": "lid",
+     "args": {
+      "obj": "fz",
+      "open": false
+     }
+    },
+    {
+     "id": "a5",
+     "verb": "lapse",
+     "args": {
+      "obj": "cup",
+      "secs": 43200
+     }
+    }
+   ]
+  },
+  {
+   "id": "thaw",
+   "acts": [
+    {
+     "id": "a6",
+     "verb": "lid",
+     "args": {
+      "obj": "fz"
+     }
+    },
+    {
+     "id": "a7",
+     "verb": "move",
+     "args": {
+      "obj": "cup",
+      "to": [
+       0,
+       0,
+       14
+      ],
+      "arc": 4
+     }
+    },
+    {
+     "id": "a8",
+     "verb": "lapse",
+     "args": {
+      "obj": "cup",
+      "secs": 7200
+     }
+    }
+   ]
+  },
+  {
+   "id": "end",
+   "acts": [
+    {
+     "id": "a9",
+     "verb": "lapse",
+     "args": {
+      "secs": 1
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "main",
+   "steps": [
+    "put",
+    "freeze",
+    "thaw",
+    "end"
+   ]
+  }
+ ]
+}

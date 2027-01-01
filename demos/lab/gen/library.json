@@ -696,6 +696,7 @@
    "opts": [
     "color",
     "glow",
+    "filter",
     "on"
    ]
   },
@@ -760,6 +761,7 @@
     "height",
     "color",
     "glow",
+    "filter",
     "on"
    ]
   },
@@ -824,6 +826,7 @@
     "height",
     "color",
     "glow",
+    "filter",
     "on"
    ]
   },
@@ -2166,7 +2169,9 @@
   },
   "leafdisk": {
    "name": "Leaf disk",
-   "caps": [],
+   "caps": [
+    "clips"
+   ],
    "anchors": [],
    "clips": {},
    "container": false,
@@ -2179,6 +2184,11 @@
     0.03,
     0.3
    ],
+   "state": [
+    "gas",
+    "lift"
+   ],
+   "leaf": true,
    "opts": [
     "shade"
    ]
@@ -4575,15 +4585,28 @@
     "pours",
     "liquid",
     "volume",
-    "opens"
+    "opens",
+    "clips"
    ],
    "anchors": [
     "top",
     "floor",
-    "spout"
+    "spout",
+    "mouth"
    ],
-   "clips": {},
-   "container": false,
+   "clips": {
+    "open": {
+     "stages": [
+      "open"
+     ]
+    },
+    "close": {
+     "stages": [
+      "close"
+     ]
+    }
+   },
+   "container": true,
    "capacity": 15,
    "box": [
     -1.09,
@@ -4592,6 +4615,10 @@
     1.09,
     11.95,
     1.09
+   ],
+   "state": [
+    "contents",
+    "open"
    ],
    "opts": [
     "capacity",
@@ -4607,15 +4634,28 @@
     "pours",
     "liquid",
     "volume",
-    "opens"
+    "opens",
+    "clips"
    ],
    "anchors": [
     "top",
     "floor",
-    "spout"
+    "spout",
+    "mouth"
    ],
-   "clips": {},
-   "container": false,
+   "clips": {
+    "open": {
+     "stages": [
+      "open"
+     ]
+    },
+    "close": {
+     "stages": [
+      "close"
+     ]
+    }
+   },
+   "container": true,
    "capacity": 50,
    "box": [
     -1.75,
@@ -4624,6 +4664,10 @@
     1.75,
     11.72,
     1.75
+   ],
+   "state": [
+    "contents",
+    "open"
    ],
    "opts": [
     "capacity",
@@ -6351,16 +6395,46 @@
   "swingfuge": {
    "name": "Swing-bucket centrifuge",
    "caps": [
-    "opens"
+    "opens",
+    "clips",
+    "spins"
    ],
    "anchors": [
     "top",
     "rotor",
     "screen",
     "start",
-    "latch"
+    "latch",
+    "slot0",
+    "slot1",
+    "slot2",
+    "slot3"
    ],
-   "clips": {},
+   "clips": {
+    "open": {
+     "stages": [
+      "open"
+     ]
+    },
+    "close": {
+     "stages": [
+      "close"
+     ]
+    },
+    "spin": {
+     "stages": [
+      "spin"
+     ],
+     "opts": {
+      "g": "× g it comes up to (600)"
+     }
+    },
+    "stop": {
+     "stages": [
+      "stop"
+     ]
+    }
+   },
    "container": false,
    "capacity": null,
    "box": [
@@ -6370,6 +6444,10 @@
     22,
     26.84,
     28.5
+   ],
+   "state": [
+    "open",
+    "g"
    ],
    "opts": [
     "color",
@@ -8113,6 +8191,7 @@
     "length",
     "diameter",
     "skin",
+    "stained",
     "mass",
     "water",
     "alive"
@@ -8340,6 +8419,616 @@
    "opts": [
     "size",
     "color"
+   ]
+  },
+  "dialysisbag": {
+   "name": "Dialysis bag",
+   "caps": [
+    "liquid",
+    "volume",
+    "clips"
+   ],
+   "anchors": [
+    "top",
+    "floor",
+    "mouth"
+   ],
+   "clips": {},
+   "container": true,
+   "capacity": 20,
+   "box": [
+    -2.83,
+    0.02,
+    -2.13,
+    2.83,
+    0.83,
+    2.19
+   ],
+   "state": [
+    "contents"
+   ],
+   "membrane": true,
+   "opts": [
+    "capacity",
+    "liquidColor",
+    "string"
+   ]
+  },
+  "agarcube": {
+   "name": "Agar cube",
+   "caps": [
+    "clips"
+   ],
+   "anchors": [
+    "top",
+    "center",
+    "floor"
+   ],
+   "clips": {
+    "halve": {
+     "stages": [
+      "halve"
+     ]
+    }
+   },
+   "container": false,
+   "capacity": null,
+   "measures": {
+    "core": "the side of its pink core, where the acid has not reached",
+    "side": "its side"
+   },
+   "box": [
+    -1,
+    0.02,
+    -1,
+    1,
+    2.02,
+    1
+   ],
+   "state": [
+    "cleared",
+    "cut"
+   ],
+   "agar": {
+    "size": 2
+   },
+   "opts": [
+    "size"
+   ]
+  },
+  "freezer": {
+   "name": "Benchtop freezer",
+   "caps": [
+    "opens",
+    "clips",
+    "heats"
+   ],
+   "anchors": [
+    "floor",
+    "handle",
+    "chamber",
+    "screen"
+   ],
+   "clips": {
+    "open": {
+     "stages": [
+      "open"
+     ]
+    },
+    "close": {
+     "stages": [
+      "close"
+     ]
+    }
+   },
+   "container": false,
+   "capacity": null,
+   "heats": {
+    "setpoint": -18,
+    "on": 1,
+    "min": -25,
+    "max": -5,
+    "coupling": "air",
+    "fixed": true
+   },
+   "box": [
+    -18,
+    0.02,
+    -20,
+    18,
+    46,
+    21.7
+   ],
+   "state": [
+    "open",
+    "on",
+    "setpoint"
+   ],
+   "opts": [
+    "color",
+    "accent",
+    "setpoint"
+   ]
+  },
+  "respirometer": {
+   "name": "Respirometer, germinating peas",
+   "caps": [
+    "clips",
+    "volume"
+   ],
+   "anchors": [
+    "top",
+    "floor",
+    "center",
+    "drop",
+    "end",
+    "mouth"
+   ],
+   "clips": {},
+   "container": true,
+   "capacity": 20,
+   "reads": {
+    "is": "mL of oxygen taken in: the mark at the vial side of the coloured drop",
+    "unit": "mL",
+    "dp": 2
+   },
+   "contents": {
+    "peas-germinating": 9.523809523809524
+   },
+   "box": [
+    -1.6,
+    0.02,
+    -1.6,
+    16.3,
+    9.47,
+    1.6
+   ],
+   "radius": 1.43,
+   "outer": 1.55,
+   "state": [
+    "uptake",
+    "contents"
+   ],
+   "opts": [
+    "seeds",
+    "seed",
+    "dye"
+   ]
+  },
+  "respirometerDry": {
+   "name": "Respirometer, dry peas",
+   "caps": [
+    "clips",
+    "volume"
+   ],
+   "anchors": [
+    "top",
+    "floor",
+    "center",
+    "drop",
+    "end",
+    "mouth"
+   ],
+   "clips": {},
+   "container": true,
+   "capacity": 20,
+   "reads": {
+    "is": "mL of oxygen taken in: the mark at the vial side of the coloured drop",
+    "unit": "mL",
+    "dp": 2
+   },
+   "contents": {
+    "peas-dry": 7.692307692307692
+   },
+   "box": [
+    -1.6,
+    0.02,
+    -1.6,
+    16.3,
+    9.47,
+    1.6
+   ],
+   "radius": 1.43,
+   "outer": 1.55,
+   "state": [
+    "uptake",
+    "contents"
+   ],
+   "opts": [
+    "seeds",
+    "seed",
+    "dye"
+   ]
+  },
+  "respirometerBoiled": {
+   "name": "Respirometer, boiled peas",
+   "caps": [
+    "clips",
+    "volume"
+   ],
+   "anchors": [
+    "top",
+    "floor",
+    "center",
+    "drop",
+    "end",
+    "mouth"
+   ],
+   "clips": {},
+   "container": true,
+   "capacity": 20,
+   "reads": {
+    "is": "mL of oxygen taken in: the mark at the vial side of the coloured drop",
+    "unit": "mL",
+    "dp": 2
+   },
+   "contents": {
+    "peas-boiled": 9.523809523809524
+   },
+   "box": [
+    -1.65,
+    0.02,
+    -1.6,
+    16.3,
+    9.47,
+    1.6
+   ],
+   "radius": 1.43,
+   "outer": 1.55,
+   "state": [
+    "uptake",
+    "contents"
+   ],
+   "opts": [
+    "seeds",
+    "seed",
+    "dye"
+   ]
+  },
+  "respirometerBeads": {
+   "name": "Respirometer, glass beads",
+   "caps": [
+    "clips",
+    "volume"
+   ],
+   "anchors": [
+    "top",
+    "floor",
+    "center",
+    "drop",
+    "end",
+    "mouth"
+   ],
+   "clips": {},
+   "container": true,
+   "capacity": 20,
+   "reads": {
+    "is": "mL of oxygen taken in: the mark at the vial side of the coloured drop",
+    "unit": "mL",
+    "dp": 2
+   },
+   "contents": {
+    "glass-beads": 4
+   },
+   "box": [
+    -1.6,
+    0.02,
+    -1.6,
+    16.3,
+    9.47,
+    1.6
+   ],
+   "radius": 1.43,
+   "outer": 1.55,
+   "state": [
+    "uptake",
+    "contents"
+   ],
+   "opts": [
+    "seeds",
+    "seed",
+    "dye"
+   ]
+  },
+  "cellview": {
+   "name": "Field of view, elodea",
+   "caps": [
+    "clips"
+   ],
+   "anchors": [
+    "top",
+    "center"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null,
+   "box": [
+    -4.1,
+    0.02,
+    -1.6,
+    4.1,
+    9.13,
+    1.6
+   ],
+   "state": [
+    "plasmolysed"
+   ],
+   "view": {
+    "sample": "elodea"
+   },
+   "opts": [
+    "sample",
+    "seed"
+   ]
+  },
+  "cellviewPositive": {
+   "name": "Field of view, gram-positive",
+   "caps": [
+    "clips"
+   ],
+   "anchors": [
+    "top",
+    "center"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null,
+   "box": [
+    -4.1,
+    0.02,
+    -1.6,
+    4.1,
+    9.13,
+    1.6
+   ],
+   "state": [
+    "crystal",
+    "fixed",
+    "washed",
+    "counter"
+   ],
+   "view": {
+    "sample": "gram-positive"
+   },
+   "opts": [
+    "sample",
+    "seed"
+   ]
+  },
+  "cellviewNegative": {
+   "name": "Field of view, gram-negative",
+   "caps": [
+    "clips"
+   ],
+   "anchors": [
+    "top",
+    "center"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null,
+   "box": [
+    -4.1,
+    0.02,
+    -1.6,
+    4.1,
+    9.13,
+    1.6
+   ],
+   "state": [
+    "crystal",
+    "fixed",
+    "washed",
+    "counter"
+   ],
+   "view": {
+    "sample": "gram-negative"
+   },
+   "opts": [
+    "sample",
+    "seed"
+   ]
+  },
+  "cellviewGram": {
+   "name": "Field of view, gram mix",
+   "caps": [
+    "clips"
+   ],
+   "anchors": [
+    "top",
+    "center"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null,
+   "box": [
+    -4.1,
+    0.02,
+    -1.6,
+    4.1,
+    9.13,
+    1.6
+   ],
+   "state": [
+    "crystal",
+    "fixed",
+    "washed",
+    "counter"
+   ],
+   "view": {
+    "sample": "gram-mix"
+   },
+   "opts": [
+    "sample",
+    "seed"
+   ]
+  },
+  "pigmentstrip": {
+   "name": "Pigment strip",
+   "caps": [
+    "clips"
+   ],
+   "anchors": [
+    "tip",
+    "origin",
+    "top",
+    "clip"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null,
+   "measures": {
+    "front": "how far the solvent front has run, from the pencil line",
+    "carotene": "how far carotene has run, from the pencil line",
+    "xanthophyll": "how far xanthophyll has run, from the pencil line",
+    "chlorophyllA": "how far chlorophyll a has run, from the pencil line",
+    "chlorophyllB": "how far chlorophyll b has run, from the pencil line"
+   },
+   "box": [
+    -0.9,
+    0,
+    -0.01,
+    0.9,
+    16,
+    0.01
+   ],
+   "state": [
+    "spotted",
+    "front"
+   ],
+   "paper": true
+  },
+  "sampleslide": {
+   "name": "Slide, elodea leaf",
+   "caps": [
+    "clips"
+   ],
+   "anchors": [
+    "top",
+    "center",
+    "end"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null,
+   "box": [
+    -3.81,
+    0.01,
+    -1.31,
+    3.8,
+    0.17,
+    1.31
+   ],
+   "state": [
+    "plasmolysed"
+   ],
+   "sample": {
+    "kind": "elodea"
+   },
+   "opts": [
+    "sample"
+   ]
+  },
+  "sampleslidePositive": {
+   "name": "Slide, gram-positive smear",
+   "caps": [
+    "clips"
+   ],
+   "anchors": [
+    "top",
+    "center",
+    "end"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null,
+   "box": [
+    -3.81,
+    0.01,
+    -1.31,
+    3.8,
+    0.12,
+    1.31
+   ],
+   "state": [
+    "crystal",
+    "fixed",
+    "washed",
+    "counter"
+   ],
+   "sample": {
+    "kind": "gram-positive"
+   },
+   "opts": [
+    "sample"
+   ]
+  },
+  "sampleslideNegative": {
+   "name": "Slide, gram-negative smear",
+   "caps": [
+    "clips"
+   ],
+   "anchors": [
+    "top",
+    "center",
+    "end"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null,
+   "box": [
+    -3.81,
+    0.01,
+    -1.31,
+    3.8,
+    0.12,
+    1.31
+   ],
+   "state": [
+    "crystal",
+    "fixed",
+    "washed",
+    "counter"
+   ],
+   "sample": {
+    "kind": "gram-negative"
+   },
+   "opts": [
+    "sample"
+   ]
+  },
+  "sampleslideGram": {
+   "name": "Slide, gram mix smear",
+   "caps": [
+    "clips"
+   ],
+   "anchors": [
+    "top",
+    "center",
+    "end"
+   ],
+   "clips": {},
+   "container": false,
+   "capacity": null,
+   "box": [
+    -3.81,
+    0.01,
+    -1.31,
+    3.8,
+    0.12,
+    1.31
+   ],
+   "state": [
+    "crystal",
+    "fixed",
+    "washed",
+    "counter"
+   ],
+   "sample": {
+    "kind": "gram-mix"
+   },
+   "opts": [
+    "sample"
    ]
   }
  },
@@ -8850,19 +9539,79 @@
   },
   "juice": {
    "name": "strawberry juice",
-   "phase": "liquid"
+   "phase": "liquid",
+   "has": [
+    "reducing-sugar"
+   ],
+   "pH": 3.5
   },
   "pulp": {
    "name": "strawberry pulp",
-   "phase": "solid"
+   "phase": "solid",
+   "has": [
+    "reducing-sugar"
+   ],
+   "enzyme": {
+    "kind": "catalase",
+    "strength": 0.0005
+   }
   },
   "debris": {
    "name": "lysed pulp",
-   "phase": "solid"
+   "phase": "solid",
+   "has": [
+    "reducing-sugar"
+   ]
+  },
+  "banana-pulp": {
+   "name": "mashed banana",
+   "phase": "solid",
+   "has": [
+    "reducing-sugar"
+   ],
+   "enzyme": {
+    "kind": "catalase",
+    "strength": 0.001
+   }
+  },
+  "banana-debris": {
+   "name": "lysed banana",
+   "phase": "solid",
+   "has": [
+    "reducing-sugar"
+   ]
+  },
+  "kiwi-pulp": {
+   "name": "mashed kiwi",
+   "phase": "solid",
+   "has": [
+    "reducing-sugar"
+   ],
+   "enzyme": {
+    "kind": "catalase",
+    "strength": 0.0005
+   }
+  },
+  "kiwi-debris": {
+   "name": "lysed kiwi",
+   "phase": "solid",
+   "has": [
+    "reducing-sugar"
+   ]
   },
   "isopropanol": {
    "name": "isopropyl alcohol 91%",
-   "phase": "liquid"
+   "phase": "liquid",
+   "has": [
+    "alcohol"
+   ]
+  },
+  "ethanol-95": {
+   "name": "ethanol 95%",
+   "phase": "liquid",
+   "has": [
+    "alcohol"
+   ]
   },
   "dna": {
    "name": "DNA, dissolved",
@@ -8893,6 +9642,10 @@
   },
   "peroxide": {
    "name": "hydrogen peroxide 3%",
+   "phase": "liquid"
+  },
+  "peroxide-6": {
+   "name": "hydrogen peroxide 6%",
    "phase": "liquid"
   },
   "yeast": {
@@ -8995,7 +9748,10 @@
   },
   "corn-syrup": {
    "name": "light corn syrup",
-   "phase": "liquid"
+   "phase": "liquid",
+   "has": [
+    "reducing-sugar"
+   ]
   },
   "ammonia": {
    "name": "household ammonia",
@@ -9011,7 +9767,8 @@
    "name": "red cabbage juice",
    "phase": "liquid",
    "has": [
-    "ph-indicator"
+    "ph-indicator",
+    "reducing-sugar"
    ],
    "pH": 6.8
   },
@@ -9050,7 +9807,210 @@
   },
   "ethanol": {
    "name": "ethanol, dissolved",
-   "phase": "solute"
+   "phase": "solute",
+   "has": [
+    "alcohol"
+   ]
+  },
+  "lactose-split": {
+   "name": "lactose split by lactase",
+   "phase": "solute",
+   "has": [
+    "reducing-sugar"
+   ]
+  },
+  "sucrose-split": {
+   "name": "sucrose split by acid",
+   "phase": "solute",
+   "has": [
+    "reducing-sugar"
+   ]
+  },
+  "starch-cooked": {
+   "name": "cooked starch",
+   "phase": "solute",
+   "has": [
+    "starch"
+   ]
+  },
+  "starch-digested": {
+   "name": "maltose from starch",
+   "phase": "solute",
+   "has": [
+    "reducing-sugar"
+   ]
+  },
+  "curd": {
+   "name": "milk curd",
+   "phase": "solid",
+   "has": [
+    "protein",
+    "lipid"
+   ]
+  },
+  "whey": {
+   "name": "whey",
+   "phase": "liquid",
+   "has": [
+    "protein",
+    "reducing-sugar"
+   ],
+   "pH": 6.7
+  },
+  "egg-white-set": {
+   "name": "set egg white",
+   "phase": "solid",
+   "has": [
+    "protein"
+   ]
+  },
+  "egg-white-thin": {
+   "name": "egg white, its protein set",
+   "phase": "liquid",
+   "has": [
+    "protein",
+    "reducing-sugar"
+   ],
+   "pH": 8.8
+  },
+  "oil-droplets": {
+   "name": "oil held in droplets by soap",
+   "phase": "liquid",
+   "has": [
+    "lipid"
+   ]
+  },
+  "liver-homogenate": {
+   "name": "liver homogenate",
+   "phase": "liquid",
+   "has": [
+    "protein",
+    "catalase"
+   ],
+   "enzyme": {
+    "kind": "catalase",
+    "strength": 0.02
+   }
+  },
+  "homogenate-spun": {
+   "name": "supernatant, nuclei spun out",
+   "phase": "liquid",
+   "has": [
+    "protein",
+    "catalase"
+   ],
+   "enzyme": {
+    "kind": "catalase",
+    "strength": 0.0175
+   }
+  },
+  "cytosol": {
+   "name": "cytosol, organelles spun out",
+   "phase": "liquid",
+   "has": [
+    "protein",
+    "catalase"
+   ],
+   "enzyme": {
+    "kind": "catalase",
+    "strength": 0.005
+   }
+  },
+  "nuclei-pellet": {
+   "name": "pellet of nuclei",
+   "phase": "solid",
+   "has": [
+    "protein"
+   ],
+   "enzyme": {
+    "kind": "catalase",
+    "strength": 0.07
+   }
+  },
+  "organelle-pellet": {
+   "name": "pellet of mitochondria and peroxisomes",
+   "phase": "solid",
+   "has": [
+    "protein",
+    "catalase"
+   ],
+   "enzyme": {
+    "kind": "catalase",
+    "strength": 0.27
+   }
+  },
+  "nuclei": {
+   "name": "nuclei, resuspended",
+   "phase": "solid",
+   "has": [
+    "protein"
+   ],
+   "enzyme": {
+    "kind": "catalase",
+    "strength": 0.07
+   }
+  },
+  "organelles": {
+   "name": "mitochondria and peroxisomes, resuspended",
+   "phase": "solid",
+   "has": [
+    "protein",
+    "catalase"
+   ],
+   "enzyme": {
+    "kind": "catalase",
+    "strength": 0.27
+   }
+  },
+  "peas-germinating": {
+   "name": "germinating peas",
+   "phase": "solid"
+  },
+  "peas-dry": {
+   "name": "dry peas",
+   "phase": "solid"
+  },
+  "peas-boiled": {
+   "name": "boiled peas",
+   "phase": "solid"
+  },
+  "glass-beads": {
+   "name": "glass beads",
+   "phase": "solid"
+  },
+  "crystal-violet": {
+   "name": "crystal violet",
+   "phase": "liquid"
+  },
+  "safranin": {
+   "name": "safranin",
+   "phase": "liquid"
+  },
+  "chroma-solvent": {
+   "name": "chromatography solvent (petroleum ether and acetone)",
+   "phase": "liquid"
+  },
+  "gelatin-solution": {
+   "name": "gelatin, dissolved warm",
+   "phase": "liquid",
+   "has": [
+    "protein",
+    "gelatin"
+   ]
+  },
+  "gelatin-set": {
+   "name": "set gelatin",
+   "phase": "liquid",
+   "has": [
+    "protein"
+   ]
+  },
+  "gelatin-cut": {
+   "name": "gelatin, cut up by protease",
+   "phase": "liquid",
+   "has": [
+    "protein"
+   ]
   },
   "saliva": {
    "name": "saliva",
@@ -9073,6 +10033,9 @@
   "pineapple-juice": {
    "name": "fresh pineapple juice",
    "phase": "liquid",
+   "has": [
+    "reducing-sugar"
+   ],
    "enzyme": {
     "kind": "protease"
    },
@@ -9081,6 +10044,9 @@
   "pineapple-juice-canned": {
    "name": "canned pineapple juice",
    "phase": "liquid",
+   "has": [
+    "reducing-sugar"
+   ],
    "enzyme": {
     "kind": "protease",
     "active": 0
@@ -9136,6 +10102,7 @@
    "phase": "liquid",
    "has": [
     "protein",
+    "casein",
     "lipid",
     "reducing-sugar"
    ],
@@ -9154,6 +10121,10 @@
    "has": [
     "iodine"
    ]
+  },
+  "lugol-spent": {
+   "name": "Lugol's iodine, bleached by vitamin C",
+   "phase": "liquid"
   },
   "starch-iodine": {
    "name": "starch-iodine complex",
@@ -9189,6 +10160,17 @@
    "name": "biuret reagent, violet (protein)",
    "phase": "liquid",
    "pH": 13
+  },
+  "bradford-reagent": {
+   "name": "Bradford reagent",
+   "phase": "liquid",
+   "has": [
+    "bradford"
+   ]
+  },
+  "bradford-blue": {
+   "name": "Bradford reagent, blue (protein)",
+   "phase": "liquid"
   },
   "sudan": {
    "name": "Sudan III stain",
@@ -9237,6 +10219,13 @@
     "reducing-sugar"
    ]
   },
+  "galactose-dissolved": {
+   "name": "galactose, dissolved",
+   "phase": "solute",
+   "has": [
+    "reducing-sugar"
+   ]
+  },
   "nacl-dissolved": {
    "name": "NaCl, dissolved",
    "phase": "solute",
@@ -9255,6 +10244,52 @@
   "bicarb-dissolved": {
    "name": "baking soda, dissolved",
    "phase": "solute"
+  },
+  "sucrose-out": {
+   "name": "sucrose, gone through a membrane",
+   "phase": "solute"
+  },
+  "glucose-out": {
+   "name": "glucose, gone through a membrane",
+   "phase": "solute",
+   "has": [
+    "reducing-sugar"
+   ]
+  },
+  "fructose-out": {
+   "name": "fructose, gone through a membrane",
+   "phase": "solute",
+   "has": [
+    "reducing-sugar"
+   ]
+  },
+  "maltose-out": {
+   "name": "maltose, gone through a membrane",
+   "phase": "solute",
+   "has": [
+    "reducing-sugar"
+   ]
+  },
+  "lactose-out": {
+   "name": "lactose, gone through a membrane",
+   "phase": "solute",
+   "has": [
+    "reducing-sugar"
+   ]
+  },
+  "galactose-out": {
+   "name": "galactose, gone through a membrane",
+   "phase": "solute",
+   "has": [
+    "reducing-sugar"
+   ]
+  },
+  "nacl-out": {
+   "name": "NaCl, gone through a membrane",
+   "phase": "solute",
+   "has": [
+    "salt"
+   ]
   },
   "sucrose-used": {
    "name": "sucrose used by yeast",
@@ -9296,6 +10331,7 @@
   "fructose": "fructose",
   "maltose": "maltose",
   "lactose": "lactose",
+  "galactose": "galactose",
   "nacl": "NaCl",
   "hcl": "hydrochloric acid",
   "naoh": "sodium hydroxide",
@@ -9313,16 +10349,39 @@
   "lysis",
   "precipitate",
   "lather",
+  "emulsify",
   "catalase",
+  "tissue-catalase",
   "scald",
+  "cook",
+  "denature",
+  "gelatinise",
+  "rennet",
+  "curdle",
+  "protease",
+  "jell",
   "swell",
   "osmosis",
+  "diffuse",
+  "photosynthesise",
+  "wick",
+  "plasmolyse",
+  "gram",
+  "respire",
+  "thaw",
+  "sediment",
+  "resuspend",
+  "ascorbate",
   "dpip",
   "amylase",
+  "lactase",
+  "hydrolyse",
   "ferment",
   "indicator",
   "iodine",
+  "stain",
   "biuret",
+  "bradford",
   "benedicts",
   "sudan"
  ],
@@ -9354,17 +10413,22 @@
  "properties": {
   "acid": "an acid: any liquid of pH 5 or less (vinegar, lemon-juice, a declared one), hcl-<M>M. Known from its pH, never listed in has",
   "base": "a base: any liquid of pH 9 or more (ammonia), naoh-<M>M, baking soda. Known from its pH, never listed in has",
-  "detergent": "dissolves lipid membranes (lysis, with salt)",
-  "salt": "Na⁺ in solution (lysis buffer; DNA precipitation)",
+  "detergent": "dissolves lipid membranes (lysis), breaks oil into droplets, holds a foam; pct its % soap (10)",
+  "salt": "Na⁺ in solution, which lets DNA clump in alcohol (precipitation); the more of it, the more DNA comes out",
+  "dna": "a mashed tissue with DNA in its cells (a declared solid: pea-pulp), which detergent frees and alcohol brings out",
+  "alcohol": "ethanol or isopropanol: stops yeast, curdles milk, sets egg white. A liquid with blend alcohol layers on water; an aqueous one (mouthwash) mixes in; its strength is 20%, or a recipe's",
   "catalase": "the enzyme that splits hydrogen peroxide (catalase foam), or enzyme: { kind: catalase } for a source with its own strength or optimum",
   "amylase": "the enzyme that digests starch to maltose (the amylase rule), which the iodine and Benedict's tests then read",
-  "chymosin": "rennet's enzyme, which clots milk (data only: no library rule shows it yet)",
-  "protease": "an enzyme that digests protein, as bromelain digests gelatin (data only: no library rule shows it yet)",
-  "lactase": "the enzyme that splits lactose (data only: no library rule shows it yet)",
+  "chymosin": "rennet's enzyme, which clots milk to curd (the rennet rule)",
+  "protease": "an enzyme that digests protein, as bromelain cuts gelatin so it will not set (the protease rule)",
+  "lactase": "the enzyme that splits lactose into glucose and galactose (the lactase rule)",
   "electron-transport": "thylakoids that pass electrons when lit (DPIP)",
   "starch": "starch, which iodine turns blue-black and amylase digests to maltose; pct: { starch } its % (1)",
   "reducing-sugar": "a reducing sugar (glucose, maltose, lactose; not sucrose), which turns Benedict's green to brick red when heated; pct its % as glucose (1)",
-  "protein": "protein, which turns biuret violet; pct its % (1)",
+  "protein": "protein, which turns biuret violet and Bradford reagent blue; pct its % (1)",
+  "casein": "milk protein, which acid, alcohol or rennet clumps into curd and whey",
+  "gelatin": "gelatin in warm water, which sets when it is chilled",
+  "bradford": "Bradford reagent: the sensitive protein test",
   "lipid": "fat or oil, which Sudan III stains red: a liquid with its own blend group (an oil) floats as a red layer, an aqueous one (an emulsion like milk) turns orange-red",
   "iodine": "Lugol's iodine: the starch test",
   "benedicts": "Benedict's reagent: the reducing-sugar test, heated",
@@ -9399,8 +10463,7 @@
    "pHopt": 6,
    "substrate": "kappa-casein in milk",
    "product": "para-casein curd",
-   "rule": null,
-   "needs": "milk, and a curd state on a container"
+   "rule": "rennet"
   },
   "protease": {
    "name": "protease",
@@ -9409,8 +10472,7 @@
    "pHopt": 7,
    "substrate": "protein (gelatin, egg white)",
    "product": "peptides: gelatin that will not set",
-   "rule": null,
-   "needs": "gelatin, and a set or liquid state on a container"
+   "rule": "protease"
   },
   "lactase": {
    "name": "lactase",
@@ -9419,8 +10481,7 @@
    "pHopt": 6.8,
    "substrate": "lactose in milk",
    "product": "glucose and galactose",
-   "rule": null,
-   "needs": "milk, and a glucose test strip that reads it"
+   "rule": "lactase"
   },
   "fermentation": {
    "name": "yeast fermentation",
@@ -9430,6 +10491,15 @@
    "substrate": "glucose, fructose, sucrose or maltose",
    "product": "ethanol and carbon dioxide",
    "rule": "ferment"
+  },
+  "electron-transport": {
+   "name": "photosynthetic electron transport",
+   "Topt": 30,
+   "Tm": 48,
+   "pHopt": 7.5,
+   "substrate": "water, in light",
+   "product": "electrons, which reduce DPIP",
+   "rule": "dpip"
   }
  }
 }

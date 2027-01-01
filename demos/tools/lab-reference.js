@@ -95,8 +95,8 @@ async function harvest(port) {
           // a heat source's range and a lamp's beam, for lab/thermal.js in node (gen/replay.js)
           ...(caps.includes('heats') ? { heats: { ...p.heats } } : {}), ...(caps.includes('lights') ? { beam: JSON.parse(JSON.stringify(p.beam)) } : {}),
           // what lab/gen/replay.js needs to run the rules and the bores in node
-          ...(p.sites && p.clips?.bore ? { sites: p.sites.map((x) => x.depth) } : {}), ...(p.tissue ? { tissue: true } : {}), ...(p.egg ? { egg: true } : {}), ...(p.becomes ? { becomes: p.becomes } : {}),
-          ...(() => { const k = Object.keys((p.state && p.state.contents) || {}).find((x) => SUBSTANCES[x] && SUBSTANCES[x].powder); return k ? { powder: k } : {}; })(),
+          ...(p.sites && p.clips?.bore ? { sites: p.sites.map((x) => x.depth) } : {}), ...(p.tissue ? { tissue: true } : {}), ...(p.egg ? { egg: true } : {}), ...Object.fromEntries(['agar', 'leaf', 'paper', 'sample', 'membrane', 'view'].filter((k) => p[k]).map((k) => [k, p[k] === true || (Object.getPrototypeOf(p[k]) === Object.prototype && !p[k].isObject3D && Object.values(p[k]).every((v) => typeof v !== 'object')) ? p[k] : null]).filter(([, v]) => v)), ...(p.becomes ? { becomes: p.becomes } : {}),
+          ...(() => { const k = Object.keys((p.state && p.state.contents) || {}).find((x) => SUBSTANCES[x] && SUBSTANCES[x].powder); return k ? { powder: k } : Object.keys((p.state && p.state.contents) || {}).length ? { contents: p.state.contents } : {}; })(),
           // what the hand verbs check with no browser: a micropipette's range per size, a dropper's drop, a stopper's taper per number, a film's kind
           ...(V.can(p, 'pipette') && p.size ? { size: p.size, ranges: PIPETTE_RANGES } : {}), ...(typeof p.dropML === 'number' ? { drop: p.dropML } : {}), ...(p.dropper ? { dropper: true } : {}),
           ...(V.can(p, 'stopper') ? { number: p.number, seats: STOPPER_TAPERS } : {}), ...(V.can(p, 'film') ? { film: p.sealer.kind } : {}), ...(V.can(p, 'balloon') ? { stretches: [p.stretches.min, p.stretches.max] } : {}),
@@ -344,8 +344,8 @@ function render(H, schema) {
 /** The slice of the harvest the validator reads. */
 function library(H) {
   return {
-    props: Object.fromEntries(Object.entries(H.props).map(([k, p]) => [k, { name: p.name, caps: p.caps, anchors: p.anchors, clips: p.clips, container: p.container, capacity: p.capacity, ...(p.measures ? { measures: p.measures } : {}), ...(p.reads ? { reads: p.reads } : {}), ...(p.heats ? { heats: p.heats } : {}), ...(p.beam ? { beam: p.beam } : {}), ...(p.powder ? { powder: p.powder } : {}), box: p.box, ...(p.radius != null ? { radius: p.radius } : {}), ...(p.outer != null ? { outer: p.outer } : {}),
-      ...(p.state ? { state: p.state } : {}), ...(p.sites ? { sites: p.sites } : {}), ...(p.tissue ? { tissue: true } : {}), ...(p.egg ? { egg: true } : {}), ...(p.becomes ? { becomes: p.becomes } : {}),
+    props: Object.fromEntries(Object.entries(H.props).map(([k, p]) => [k, { name: p.name, caps: p.caps, anchors: p.anchors, clips: p.clips, container: p.container, capacity: p.capacity, ...(p.measures ? { measures: p.measures } : {}), ...(p.reads ? { reads: p.reads } : {}), ...(p.heats ? { heats: p.heats } : {}), ...(p.beam ? { beam: p.beam } : {}), ...(p.powder ? { powder: p.powder } : {}), ...(p.contents ? { contents: p.contents } : {}), box: p.box, ...(p.radius != null ? { radius: p.radius } : {}), ...(p.outer != null ? { outer: p.outer } : {}),
+      ...(p.state ? { state: p.state } : {}), ...(p.sites ? { sites: p.sites } : {}), ...(p.tissue ? { tissue: true } : {}), ...(p.egg ? { egg: true } : {}), ...Object.fromEntries(['agar', 'leaf', 'paper', 'sample', 'membrane', 'view'].filter((k) => p[k]).map((k) => [k, p[k] === true || (Object.getPrototypeOf(p[k]) === Object.prototype && !p[k].isObject3D && Object.values(p[k]).every((v) => typeof v !== 'object')) ? p[k] : null]).filter(([, v]) => v)), ...(p.becomes ? { becomes: p.becomes } : {}),
       ...Object.fromEntries(['size', 'ranges', 'drop', 'dropper', 'number', 'seats', 'film', 'stretches'].filter((f) => p[f] != null).map((f) => [f, p[f]])),
       ...(optsOf(p.makerSrc) ? { opts: optsOf(p.makerSrc) } : {}) }])),
     verbs: Object.fromEntries(Object.entries(H.verbs).map(([k, v]) => [k, { roles: v.roles, opts: v.opts, stages: v.stages }])),

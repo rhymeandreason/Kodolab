@@ -14,6 +14,8 @@
  *   equilibrium(tissue, psi, vary) · soaked(tissue, psi, secs, { diameter, vary, alive }) · survived(dose) · froth(contents, secs, f) ·
  *   frothOf(contents, k) · decomposed(contents, k) · escaped(contents, k) · dissolution(contents, k) ·
  *   fizzed(contents, k) · sugars(contents) · fermented(contents, k) · fermentGas(contents, k) ·
+ *   curdles(contents) · clotted(contents, x) · unfolds(contents) · setWhite(contents, x) · gelatinised(contents, k) ·
+ *   split(contents, sugar, k) · bleached(contents, k) · emulsified(contents, k) · shielded(contents) ·
  *   digested(contents, k) · iodineTest · biuretTest · benedictTest · sudanTest (contents, k)
  *                                       the pure pieces the entries are made of, exported for checks
  *
@@ -40,12 +42,15 @@
  *                            work(kind): the enzyme work since onset, which dilution does not slow,
  *                            input(): the container's contents now, before this rule acts,
  *                            eggs: { k, left() } for the container (lab/eggs.js),
- *                            heat(C, f): the integral since onset of f(°C) over the real seconds the
- *                            container spent at C or hotter }.
+ *                            tissue(): { dose, rate } of the catalase in the tissues it holds, as dose(kind),
+ *                            heat(C, f): the integral since onset of f(°C, at) over the real seconds the
+ *                            container spent at C or hotter, at() its contents from flows alone then }.
  *                            Default: secs / this.secs, or u for a triggered rule
  *   enzyme                   the kind (lab/enzymes.js ENZYMES) whose activity drives it: its pace follows
  *                            the container's temperature, pH and the enzyme's active fraction
  *   escapes(contents, k)     grams that leave as gas by progress k, from contents before it
+ *   heat(contents, k)        kJ given off by progress k, negative for taken in: what a thermometer reads over
+ *                            the container's own temperature (warmed). No rule's pace reads it
  *   gas                      which gas that is, a key of GASES: a balloon over the container keeps it (caught)
  *   product(contents, k, held)   the change to contents at progress k, from contents before it.
  *                            Once something it consumes is poured out, it stops where it was
@@ -73,15 +78,240 @@
  *   why                      the science
  *   needs, makes             what it takes and what it gives, in words: the generated reference
  *                            (tools/lab-reference.js) prints them for the model writing a spec */
-import { SOLUTES, substance, solutionKey, molarityOf, layers, has, liquidML, waterPotential, TISSUES, ROOM_C, gramsOf, pctOf, grams, settle, mmolOf, carries, CO2_SAT, SUBSTANCES } from './substances.js';
-import { HEATED_C } from './thermal.js';
+import { SOLUTES, substance, solutionKey, molarityOf, layers, has, liquidML, waterPotential, TISSUES, ROOM_C, gramsOf, pctOf, grams, settle, mmolOf, carries, CO2_SAT, SUBSTANCES, CLOT, alcoholIn, cationsIn, osmolarity } from './substances.js';
+import { HEATED_C, tauOf } from './thermal.js';
 import { eggHistory, takes, THIN, EGG } from './eggs.js';
-import { enzymeHistory, enzymeOf, paramsOf, ENZYMES, Q10, denatureRate } from './enzymes.js';
+import { enzymeHistory, enzymeOf, paramsOf, ENZYMES, Q10, denatureRate, tempFactor, lightFactor } from './enzymes.js';
 
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const smooth = (k) => { k = clamp(k); return k < 0.5 ? 4 * k * k * k : 1 - (2 - 2 * k) ** 3 / 2; };   // core/math.js's Ease.inOut
 const addTo = (c, moves, k = 1) => { for (const [s, v] of Object.entries(moves)) c[s] = (c[s] || 0) + v * k; };
 const AFTER = 1e-6;   // just past a flow's start, where its first drop has moved
+
+/* ---------- proteins that clump or set ---------- */
+
+/* Casein stays in milk as charged micelles. Acid takes the charge: they start to clump near pH 5.3 and
+   all have by 4.6, casein's isoelectric point. Alcohol strips their water instead, from about a fifth of
+   the liquid up. Baking soda raises the pH and stops it. */
+const pHIn = (c) => settle(c)?.pH ?? 7;
+const milks = (c) => Object.entries(c || {}).filter(([s, v]) => v > 1e-9 && substance(s).phase === 'liquid' && (substance(s).has || []).includes('casein'));
+/** Share of the milk in contents that acid or alcohol would curdle. */
+export const curdles = (c) => (milks(c).length ? Math.max(clamp((5.3 - pHIn(c)) / 0.7), clamp((alcoholIn(c) - 0.15) / 0.15)) : 0);
+/** At share x of the milk: curd and whey, mass for mass. */
+export function clotted(c, x) {
+  const out = {};
+  for (const [s, v] of milks(c)) {
+    const g = v * x * substance(s).density, y = CLOT.share * Math.min(2, pctOf(s, 'casein') / CLOT.casein);
+    addTo(out, { [s]: -v * x, [CLOT.solid]: (g * y) / substance(CLOT.solid).density, [CLOT.liquid]: (g * (1 - y)) / substance(CLOT.liquid).density });
+  }
+  return out;
+}
+/* rennet: kappa-casein must be about four fifths cut before micelles clump, so a clot comes late and
+   fast (the power). rate: 0.5 mL of liquid rennet sets 100 mL of warm milk in 10 to 15 min. */
+export const RENNET = { rate: 0.27, lag: 4 };
+
+const settable = (c) => Object.entries(c || {}).filter(([s, v]) => v > 1e-9 && substance(s).sets);
+/** Share of the egg white in contents whose protein acid (ovomucin and ovalbumin near pH 4.5, a haze of
+ *  strands) or alcohol (most of it) unfolds at room temperature. */
+export const unfolds = (c) => (settable(c).length ? Math.max(0.15 * clamp((5.5 - pHIn(c)) / 1.5), 0.6 * clamp((alcoholIn(c) - 0.15) / 0.2)) : 0);
+/** At share x of it: white solid and thin liquid, mass for mass. */
+export function setWhite(c, x) {
+  const out = {};
+  for (const [s, v] of settable(c)) {
+    const T = substance(s).sets, g = v * x * substance(s).density;
+    addTo(out, { [s]: -v * x, [T.solid]: (g * T.share) / substance(T.solid).density, [T.liquid]: (g * (1 - T.share)) / substance(T.liquid).density });
+  }
+  return out;
+}
+/* Cooking: first order, by the law lab/enzymes.js gives denaturation. Ovotransferrin sets at 61-65 °C and
+   ovalbumin near 80; cornstarch granules swell and burst at 62-72 °C. Tm: half done in ten minutes. */
+export const COOK = { white: { Tm: 66 }, starch: { Tm: 66 }, from: 50 };
+const cooked = (time, P) => -Math.expm1(-time.heat(COOK.from, (T) => denatureRate(P, T)));
+
+/** At progress k: that share of the starch powder swollen and burst into the liquid. */
+export function gelatinised(c, k) {
+  const out = {}, powders = Object.entries(c || {}).filter(([s, v]) => v > 1e-9 && substance(s).powder && pctOf(s, 'starch') > 0);
+  const mw = SUBSTANCES['starch-cooked'].mw, all = powders.reduce((a, [s, v]) => a + (grams(s, v) * 1000) / mw, 0), o = owed(c, 'starch-cooked');
+  if (!(all > 0)) return o > 0 ? { 'starch-cooked': o } : out;
+  const n = Math.min(all, o + k * Math.max(0, all - o));
+  for (const [s, v] of powders) addTo(out, { [s]: (-v * n) / all });
+  addTo(out, { 'starch-cooked': n });
+  return out;
+}
+
+/* ---------- gelatin ---------- */
+
+/* Below about 20 °C gelatin's strands wind back into collagen's triple helix and join into a mesh: an
+   ice bath or a fridge sets a 2.5% solution in tens of minutes. Strands cut short cannot span it, so
+   once most are cut nothing sets, and a set gel turns runny where a protease reaches it. Melting a gel
+   again by warming it is not modelled. rate: fresh pineapple juice, a fifth of the liquid, keeps
+   gelatin liquid within minutes at room temperature. */
+export const GELATIN = { rate: 0.1, secs: 2400, min: 0.5 };
+const swap = (c, from, to, x) => (c[from] > 0 ? { [from]: -c[from] * x, [to]: c[from] * x } : {});
+const intact = (c) => { const a = Math.max(0, c['gelatin-solution'] || 0), b = Math.max(0, c['gelatin-cut'] || 0); return a + b > 0 ? a / (a + b) : 0; };
+
+/* ---------- double sugars split ---------- */
+
+/* lactase: first order in the lactose; 1 mL of drops in 100 mL of milk splits about a third of it in
+   half an hour at room temperature and nearly all in a few hours warm. */
+export const LACTASE = { rate: 0.02 };
+/* Sucrose in acid: first order in sucrose and in H+. 3.5e-3 /(M min) at 25 °C with 108 kJ/mol
+   (textbook values for the HCl inversion), so a boiling bath does in minutes what the bench takes days to. */
+export const INVERT = { k25: 3.5e-3 / 60, EA: 108, from: 40 };
+const inverting = (T) => INVERT.k25 * Math.exp((INVERT.EA / 8.314e-3) * (1 / 298.15 - 1 / (T + 273.15)));
+/** At progress k: that share of a dissolved sugar split, counted beside it ('<sugar>-split'). */
+export function split(c, sugar, k) {
+  const key = `${sugar}-split`, { [key]: had = 0, ...rest } = c || {}, n = Math.max(0, mmolOf(rest, sugar)) * k + Math.max(0, -had);
+  return n > 0 ? { [key]: n } : {};
+}
+
+/* ---------- vitamin C ---------- */
+
+const vitC = (c) => Object.entries(c || {}).reduce((a, [s, v]) => a + (v > 0 ? v * (substance(s).vitC || 0) : 0), 0);   // mmol
+/** Each dye vitamin C reduces, one for one, until one of them runs out. */
+export function bleached(c, k) {
+  const out = {};
+  let left = vitC(c);
+  for (const [s, v] of Object.entries(c || {})) {
+    const X = v > 1e-9 && substance(s).oxidant;
+    if (!X || !(left > 0)) continue;
+    const mL = Math.min(v, left / X.mmol);
+    left -= mL * X.mmol;
+    addTo(out, { [s]: -mL, [X.to]: mL }, k);
+  }
+  return out;
+}
+
+/* ---------- soap and oil ---------- */
+
+/* Soap's tails sit in the oil and its heads in the water, so shaken oil stays as droplets: a gram of
+   dish soap holds about 3 g. */
+const OIL_PER_SOAP = 3;
+export function emulsified(c, k) {
+  const oils = Object.entries(c || {}).filter(([s, v]) => v > 1e-9 && substance(s).phase === 'liquid' && !['aqueous', 'alcohol'].includes(substance(s).blend) && pctOf(s, 'lipid') > 0);
+  const g = oils.reduce((a, [s, v]) => a + grams(s, v), 0), x = g > 0 ? Math.min(1, (OIL_PER_SOAP * gramsOf(c, 'detergent')) / g) * k : 0, out = {};
+  for (const [s, v] of x > 0 ? oils : []) addTo(out, { [s]: -v * x, 'oil-droplets': (grams(s, v) * x) / substance('oil-droplets').density });
+  return out;
+}
+
+/* ---------- samples carried from one liquid to the next ---------- */
+
+/** Props a liquid works on: each keeps what it has become as it moves on. */
+export const soaks = (p) => !!(p && (p.egg || p.tissue || p.agar || p.leaf || p.paper || p.sample || p.membrane));
+const perLitre = (c, sol) => { const L = liquidML(c); return L > 0 ? mmolOf(c, sol) / L : 0; };
+
+/* Acid into agar: a sharp front, its depth growing as the square root of time (the shrinking core).
+   D in cm²/s is between acetic acid's and H+'s; held, the alkali the gel takes up, mol/L, is set so vinegar
+   clears about 4 mm in ten minutes, a class result. */
+const AGAR = { D: 1.5e-5, held: 0.1 };
+const sourness = (c) => Math.max(0, settle(c)?.acid || 0);
+
+/* A punched leaf disk floats once its air spaces hold enough oxygen: about ten minutes at 20 cm from a
+   lamp in 0.2% baking soda. half: mol/L of bicarbonate at half pace. */
+const DISK = { secs: 600, half: 0.006, usual: 0.024 };
+const fed = (c) => { const b = perLitre(c, 'bicarb'); return (b / (b + DISK.half)) * ((DISK.usual + DISK.half) / DISK.usual); };
+
+/* An Elodea cell's protoplast shrinks to where its sap matches what is outside, in about a minute:
+   it lets go of the wall past limit (MPa), and is drawn balled up once `most` of its volume is gone. */
+const ELODEA = { limit: 0.7, tau: 40, most: 0.75 };
+const shrunk = (c) => { const out = -waterPotential(c); return out > ELODEA.limit ? clamp((1 - ELODEA.limit / out) / ELODEA.most) : 0; };
+
+/* Stains take in seconds; ten seconds of alcohol is a proper rinse, and twenty strips everything. */
+const GRAM = { tau: 12, rinse: 10 };
+/** Violet left in a smear, 0 to 1, by its states: what the microscope shows (props/fieldview.js). Alcohol strips
+ *  gram-negative cells, and gram-positive ones where iodine has not fixed the dye or the wash ran over. */
+export function violetLeft(positive, s) {
+  const washed = clamp(s.washed || 0, 0, 2), once = Math.min(1, washed), over = washed - once;
+  return clamp(s.crystal || 0) * (positive ? (1 - once * (1 - clamp(s.fixed || 0))) * (1 - over) : 1 - once);
+}
+const dyeIn = (c, key) => (c[key] > 0 ? Math.min(1, (5 * c[key]) / liquidML(c)) : 0);
+
+/* Solvent climbs paper as the square root of time: the strip's run in 15 minutes. */
+const WICK = 900;
+
+/* ---------- breathing seeds ---------- */
+
+const BREATH = { Topt: 35, Tm: 50 };
+const breath = (c) => Object.entries(c || {}).reduce((a, [s, v]) => a + (v > 0 ? (grams(s, v) * (substance(s).breathes || 0)) / 3600 : 0), 0);   // mL O2 a second
+
+/* ---------- freezing ---------- */
+
+/* Ice grows in the cells as they freeze and tears them, so a thawed berry drips about a third of its
+   juice. Sugar soaked in keeps more of the water liquid: leak falls by e with each `spare` osmol/L of
+   it, which is an estimate; its direction is what syrup-packed fruit shows. */
+const ICE = { from: -3, leak: 0.33, spare: 0.5, soak: 1200, thaw: 1200 };
+
+/* ---------- spinning ---------- */
+
+/* Pellets come down by how hard and how long they are spun: 95% of the nuclei in 600 x g for 10 min,
+   and of the mitochondria and peroxisomes in 10,000 x g for 20. g s. */
+const SPIN = { nuclei: 3.6e5, organelles: 1.2e7, packs: { nuclei: 0.04, organelles: 0.05 } };
+/** At a dose of D g s: the homogenate's nuclei, then its organelles, packed in the tip. */
+export function spunDown(c, D) {
+  const out = {}, n = -Math.expm1((-3 * D) / SPIN.nuclei), o = -Math.expm1((-3 * D) / SPIN.organelles);
+  const drop = (from, to, pellet, share, x) => {   // mass for mass
+    const g = from * substance('cytosol').density, p = from * share;
+    addTo(out, { [pellet]: p * x, [to]: ((g - p * substance(pellet).density) / substance(to).density) * x });
+    return ((g - p * substance(pellet).density) / substance(to).density) * x;
+  };
+  const H = Math.max(0, c['liver-homogenate'] || 0), S1 = Math.max(0, c['homogenate-spun'] || 0);
+  const made = H > 0 ? drop(H, 'homogenate-spun', 'nuclei-pellet', SPIN.packs.nuclei, n) : 0, all = S1 + made;
+  if (H > 0) addTo(out, { 'liver-homogenate': -H * n });
+  if (all > 0) { drop(all, 'cytosol', 'organelle-pellet', SPIN.packs.organelles, o); addTo(out, { 'homogenate-spun': -all * o }); }
+  return out;
+}
+
+/* ---------- dialysis ---------- */
+
+/* A membrane's pores pass small molecules (sugars, salt, iodine) and stop starch and protein. tau: how
+   fast sugars and salt even out, s, and iodine, which is smaller; water: mL drawn in per mL of bag, per osmol/L of difference, a second,
+   for a gram or two in a 15 mL bag in half an hour. grip: how much more iodine a side with starch holds. */
+const PORES = { tau: 3600, iodine: 900, mw: 400, water: 1e-4, grip: 6 };
+const THROUGH = Object.entries(SOLUTES).filter(([, s]) => !s.ions && s.mw < PORES.mw).map(([k]) => k);
+/** What dt real seconds move from contents a (the bag) to b (the bath): [change in a, change in b]. */
+export function dialysed(a, b, dt) {
+  const A = {}, B = {}, Va = liquidML(a), Vb = liquidML(b), x = -Math.expm1(-dt / PORES.tau);
+  if (!(Va > 0 && Vb > 0)) return [A, B];
+  for (const sol of THROUGH) {
+    const na = mmolOf(a, sol), nb = mmolOf(b, sol), n = ((na * Vb - nb * Va) / (Va + Vb)) * x;
+    if (Math.abs(n) < 1e-12) continue;
+    const [from, to] = n > 0 ? [A, B] : [B, A];
+    addTo(from, { [`${sol}-out`]: Math.abs(n) }); addTo(to, { [`${sol}-dissolved`]: Math.abs(n) });
+  }
+  const grip = (c) => (gramsOf(c, 'starch') > 0 ? PORES.grip : 1), la = a.lugol || 0, lb = b.lugol || 0, wa = Va * grip(a), wb = Vb * grip(b);
+  if (la + lb > 1e-9) { const m = ((la + lb) * (wa / (wa + wb)) - la) * -Math.expm1(-dt / PORES.iodine); addTo(A, { lugol: m }); addTo(B, { lugol: -m }); }
+  const w = PORES.water * Va * (osmolarity(a) - osmolarity(b)) * dt, m = w > 0 ? Math.min(w, 0.5 * (b.water || 0)) : -Math.min(-w, 0.5 * (a.water || 0));
+  if (m) { addTo(A, { water: m }); addTo(B, { water: -m }); }
+  return [A, B];
+}
+/** base(t) with what membranes have let through: each bag and its bath, evened out step by step
+ *  between the times anything on the bench changes. */
+function throughMembranes({ membranes, base, breaks, real, version }) {
+  let seen = null, kept = [], memo = new Map();
+  const on = (C, D) => { for (const [box, d] of D) addTo(C.get(box), d); return C; };
+  const step = (D, from, to) => {
+    const out = new Map([...D].map(([b, d]) => [b, { ...d }])), N = Math.min(40, Math.max(4, Math.ceil((real(to) - real(from)) / 60))), dt = (real(to) - real(from)) / N;
+    const live = membranes().filter((m) => m.t0 <= from && (m.t1 == null || m.t1 > from));
+    if (!live.length || !(dt > 0)) return out;
+    for (let n = 0; n < N; n++) {
+      const C = on(new Map([...base(from + ((to - from) * (n + 0.5)) / N)].map(([b, c]) => [b, { ...c }])), out);
+      for (const m of live) [m.bag, m.bath].forEach((box, i, pair) => { if (i) return; const ch = dialysed(C.get(pair[0]), C.get(pair[1]), dt); pair.forEach((b, j) => { if (!out.has(b)) out.set(b, {}); addTo(out.get(b), ch[j]); addTo(C.get(b), ch[j]); }); });
+    }
+    return out;
+  };
+  return (t) => {
+    const M = membranes();
+    if (!M.length) return base(t);
+    const v = version();
+    if (v !== seen) { seen = v; kept = [[Math.min(...M.map((m) => m.t0)), new Map()]]; memo = new Map(); }
+    if (!memo.has(t)) {
+      if (t > kept[0][0]) for (const b of [...new Set([...breaks(), ...M.flatMap((m) => [m.t0, m.t1 ?? Infinity])])].filter((x) => x > kept.at(-1)[0] && x <= t).sort((p, q) => p - q)) kept.push([b, step(kept.at(-1)[1], kept.at(-1)[0], b)]);
+      const k = kept.filter(([b]) => b <= t).at(-1);
+      memo.set(t, k ? (k[0] === t ? k[1] : step(k[1], k[0], t)) : new Map());
+    }
+    return on(base(t), memo.get(t));
+  };
+}
 
 /* ---------- mash: a prop becomes contents ---------- */
 
@@ -113,11 +343,13 @@ export function precipitates(contents) {
   const L = layers(contents);
   for (let i = 0; i + 1 < L.length; i++) {
     const a = L[i], b = L[i + 1];
-    const salty = Object.keys(a.subs).some((k) => (substance(k).has || []).includes('salt'));
-    if (a.blend === 'aqueous' && b.blend === 'alcohol' && (a.subs.dna || 0) > 0 && salty) return true;
+    if (a.blend === 'aqueous' && b.blend === 'alcohol' && (a.subs.dna || 0) > 0 && shielded(a.subs) > 0) return true;
   }
   return false;
 }
+/** Share of the DNA alcohol brings out, by the cations that shield it: all from about 0.1 mol/L, a little
+ *  with only a fruit's own potassium. */
+export const shielded = (contents) => clamp(cationsIn(Object.fromEntries(Object.entries(contents || {}).filter(([k]) => (substance(k).blend || 'aqueous') === 'aqueous'))) / 0.1);
 
 /* ---------- lather ---------- */
 
@@ -149,12 +381,13 @@ export function foam(secs, agitations) {
    strength x f(T) f(pH) x active fraction): `rate` (mL/g/s at room temperature) puts 0.5 g of dry
    yeast in 10 mL at a 30 s time constant, an order-of-magnitude fit to a class tube frothing up
    within a minute, not a measured kcat. `trap`: the share of the oxygen that stays as foam with no
-   detergent; the rest escapes. The foam is modelled as standing, not draining. */
+   detergent; the rest escapes; `soapy` the share with detergent, whose films hold (elephant toothpaste). The foam is modelled as standing, not draining. */
 /** Real seconds until a first-order extent 1 - exp(-rate x dose) reaches DONE, at the dose rate it
  *  has now: 0 once there, or with no live enzyme to get it there. */
 export const DONE = 0.99;
 export const leftOf = (rate, dose, perSec) => (perSec > 0 ? Math.max(0, (-Math.log(1 - DONE) / rate - dose) / perSec) : 0);
-export const CATALASE = { rate: 0.67, trap: 0.25, gas: 24.2, secs: 180 };
+export const CATALASE = { rate: 0.67, trap: 0.25, soapy: 0.9, gas: 24.2, secs: 180 };
+const H2O2_KJ = 98;   // given off per mol split
 const O2_MG = 16;   // mg of O2 given off per mmol of H2O2 (32 g/mol, two H2O2 to one O2)
 
 const h2o2In = (c) => Object.entries(c || {}).reduce((a, [k, v]) => a + (v > 0 ? v * (substance(k).h2o2 || 0) : 0), 0);   // mmol
@@ -164,7 +397,7 @@ const catalaseIn = (c) => Object.entries(c || {}).reduce((a, [k, v]) => {
   return P && P.kind === 'catalase' ? a + v * substance(k).density * P.strength * P.active : a;
 }, 0);
 /** mL of foam once a share k of the peroxide in contents has split. */
-export const frothOf = (contents, k) => CATALASE.trap * (h2o2In(contents) / 2) * CATALASE.gas * clamp(k);
+export const frothOf = (contents, k) => (has(contents, 'detergent') ? CATALASE.soapy : CATALASE.trap) * (h2o2In(contents) / 2) * CATALASE.gas * clamp(k);
 /** mL of foam `secs` real seconds after peroxide met the enzyme, at a steady temperature whose
  *  factor (lab/enzymes.js tempFactor) is f: the rule's closed form at constant conditions. */
 export function froth(contents, secs, f = 1) {
@@ -310,6 +543,7 @@ export function dissolution(contents, k, test = false) {
 
 const GAS = 24.2;   // mL of gas per mmol at 22 °C, 1 atm
 const CO2_G = 0.04401;   // g per mmol
+const FIZZ_KJ = 35;   // taken in per mol of CO2 as baking soda dissolves and reacts with a weak acid
 /** The gases rules give off, g per mmol: any of them takes GAS mL per mmol at room temperature. */
 export const GASES = { co2: CO2_G, o2: 0.032 };
 /** Gas the rules running in box give off between clock times t0 and t1, all of it: { mL, g }. What foam
@@ -330,7 +564,9 @@ export function caught(occurrences, box, t0, t1) {
 export function fizzes(contents) {
   const S = settle(contents), L = liquidML(contents);
   if (!S || !(L > 0)) return false;
-  return S.gas > 2e-3 * L || S.calcium > 1e-3 * L || (S.acid > CO2_SAT && Object.keys({ ...S.soda, ...S.lime }).length > 0);
+  /* milk and saliva take up a trace of chalk and give off nothing: with no real acid, a trace does not count */
+  const sour = () => pHIn(Object.fromEntries(Object.entries(contents).filter(([k]) => !(k in (S.lime || {})) && !(k in (S.soda || {}))))) < 5;
+  return S.gas > 2e-3 * L || S.calcium > (S.calcium > 1e-2 * L || sour() ? 1e-3 : 1e-2) * L || (S.acid > CO2_SAT && Object.keys({ ...S.soda, ...S.lime }).length > 0);
 }
 /** At progress k: the powders an acid takes gone into solution, and the carbon dioxide the liquid
  *  cannot hold given off (substances.js settle). */
@@ -365,8 +601,8 @@ export function fizzed(contents, k) {
    per second at room temperature, 2 mmol (50 mL) an hour, about twice that at 36 °C: an
    order-of-magnitude fit to the class balloon (a 7 g packet in warm sugar water fills one within the
    hour), not a measured rate constant.
-   `lag`: dried cells take minutes to rehydrate and start; the first gas also stays dissolved until the
-   liquid is saturated. `trap`: the share of the gas that stands as froth. `wait`: the real seconds a
+   `lag`: dried cells take minutes to rehydrate and start; most of the first gas also stays dissolved, less
+   as the liquid fills with it. `trap`: the share of the gas that stands as froth. `wait`: the real seconds a
    lapse with no length of its own gives it. */
 export const FERMENT = { rate: 0.56e-3, lag: 300, trap: 0.3, wait: 1800 };
 /** Sugars yeast can use in contents: { solute: mmol }, dissolved and still powder, less what is used. */
@@ -384,7 +620,7 @@ export function sugars(contents) {
 const gasIn = (c) => Object.entries(sugars(c)).reduce((a, [sol, n]) => a + n * SOLUTES[sol].ferments, 0);   // mmol of CO2 its sugars could make
 const paceIn = (c) => { const all = gasIn(c); return all > 0 ? Object.entries(sugars(c)).reduce((a, [sol, n]) => a + n * SOLUTES[sol].ferments * (SOLUTES[sol].pace ?? 1), 0) / all : 0; };
 const splitCO2 = (c, k) => {   // of the CO2 made: what stays dissolved, up to saturation, and what leaves
-  const made = gasIn(c) * clamp(k), stays = Math.min(made, Math.max(0, CO2_SAT * liquidML(c) - (c.co2 || 0)));
+  const made = gasIn(c) * clamp(k), room = Math.max(0, CO2_SAT * liquidML(c) - (c.co2 || 0)), stays = room > 0 ? -room * Math.expm1(-made / room) : 0;   // bubbles leave from round the cells before the whole liquid is full
   return { made, stays, leaves: made - stays };
 };
 /** mL of carbon dioxide that has left the liquid at progress k. */
@@ -418,7 +654,8 @@ const starchLiquids = (c) => Object.entries(c || {}).filter(([s, v]) => v > 1e-9
  *  solution unless it says), volume for volume. A product entry below zero is the share of it an
  *  aliquot took: netted from what is left, so sampling never makes or loses starch. */
 export function digested(contents, k) {
-  const out = {}, by = new Map();
+  const out = {}, by = new Map(), n = Math.max(0, contents['starch-cooked'] || 0), gone = owed(contents, 'starch-digested');
+  if (n > 0 || gone > 0) { const left = Math.max(0, n - 2 * gone); addTo(out, { 'starch-cooked': left * (1 - k) - n, 'starch-digested': (left * k) / 2 + gone }); }
   for (const [s, v] of starchLiquids(contents)) { const d = substance(s).digests || 'maltose-solution'; by.set(d, [...(by.get(d) || []), [s, v]]); }
   for (const [d, list] of by) {
     const tot = list.reduce((a, [, v]) => a + v, 0), neg = Math.min(0, contents[d] || 0);
@@ -440,6 +677,7 @@ export function digested(contents, k) {
    carries 10 mg of iodine a mL. Three drops on 2 mL of 1% starch complex two thirds of it.
    biuret: the Gornall biuret assay is linear to about 10 mg of protein in 4 mL of reagent, so a mL of
    reagent saturates at 2.5 mg.
+   bradford: the standard assay, 5 mL of reagent to 0.1 mL of sample, levels off near 0.15 mg of protein.
    benedicts: the semi-quantitative chart for 5 mL of reagent and 0.5 mL of sample reads green near
    0.5% glucose, orange at 1-1.5% and brick red at 2%: 1 mg of glucose per mL of reagent reduces all its
    copper to yellow-orange grains, 2 mg coarsens them all to brick red. The reduction needs heat:
@@ -447,7 +685,7 @@ export function digested(contents, k) {
    boiling in 3 to 4 min (lab/thermal.js), finishes it in the 5 min the protocol gives; below
    HEATED_C it is too slow to see in a class period.
    sudan: the dye partitions into lipid almost entirely, so any oil layer takes all of it. */
-export const FOOD = { iodineBinds: 0.05, iodineMg: 10, biuretMg: 2.5, benedictMg: 1, tau: 30, Q10: 2.5 };
+export const FOOD = { iodineBinds: 0.05, iodineMg: 10, biuretMg: 2.5, benedictMg: 1, bradfordMg: 0.03, tau: 30, Q10: 2.5 };
 const reagents = (c, prop) => Object.entries(c || {}).filter(([s, v]) => v > 1e-9 && substance(s).phase === 'liquid' && (substance(s).has || []).includes(prop));
 const reagentML = (c, prop) => reagents(c, prop).reduce((a, [, v]) => a + v, 0);
 /** Each reagent liquid with prop turned, at share x, into products { key: share of the turned volume }. */
@@ -472,6 +710,7 @@ export function sudanTest(c, k) {
   const layer = Object.entries(c || {}).some(([s, v]) => v > 1e-9 && substance(s).phase === 'liquid' && substance(s).blend !== 'aqueous' && pctOf(s, 'lipid') > 0);
   return turn(c, 'sudan', k, { [layer ? 'sudan-oil' : 'sudan-fat']: 1 });
 }
+const DPIP_RATE = 3 / (1200 * 0.17);   // per g/mL of suspension, s
 const firstOrder = (secs, span, n = 4) => clamp((1 - Math.exp((-n * secs) / span)) / (1 - Math.exp(-n)));
 
 /** Conditions a declared rule may name in `if`, and the library's own heat test: a test carries
@@ -491,7 +730,7 @@ export const RULES = {
   },
   shell: {
     needs: 'an egg in a container of an acid (vinegar, lemon-juice, a declared liquid of pH 5 or less), whichever goes in first', makes: 'carbon dioxide bubbles and a shell eaten away in patches: gone in about 2 days in 150 mL or more of vinegar an egg, only partly in a soda, whose little acid runs out, untouched in water. A soda egg then reads a little lighter, by the shell it lost; a vinegar egg reads heavier, since it takes in more liquid than it lost shell. The pH rises',
-    inputs: (c, held, egg) => held.some((p) => p.egg && (egg?.(p)?.shell ?? 1) > 0) && takes(c) > 2e-3,
+    inputs: (c, held, egg) => held.some((p) => p.egg && (egg?.(p)?.shell ?? 1) > 0) && takes(c) > 6e-3,
     each: true, aliquots: true, eggs: true,
     progress: (time) => time.eggs?.k ?? 0,
     left: (time) => time.eggs?.left() ?? 0,
@@ -509,6 +748,7 @@ export const RULES = {
     product: fizzed,
     gas: 'co2',
     escapes: (c, k) => (fizzed(c, k)['co2-off'] || 0) * CO2_G,
+    heat: (c, k) => (-FIZZ_KJ * Math.max(0, (fizzed(c, k)['co2-off'] || 0) - (settle(c)?.calcium || 0) * k)) / 1000,   // chalk's reaction gives off a little instead
     state: (k, { box, input }) => { const c = input ? input() : box.contents; return { box: { froth: (box.froth || 0) + Math.min(0.6 * liquidML(c), 0.1 * GAS * (settle(c)?.gas || 0)) * 4 * k * (1 - k) } }; },
     fx: ['bubbles', 'gas'],
     why: 'an acid gives H⁺ to bicarbonate or carbonate, making carbonic acid, which falls apart into water and carbon dioxide. Water holds only so much of the gas; the rest bubbles off. An antacid tablet is calcium carbonate doing this to stomach acid',
@@ -527,8 +767,8 @@ export const RULES = {
     why: 'squeezing tears the fruit\'s flesh apart: juice runs once it splits, and what is left is pulp, cells broken loose but with their membranes, and the DNA inside them, still whole',
   },
   lysis: {
-    needs: 'detergent and salt (extraction-buffer, or a recipe with dish-soap and salt) with pulp that holds DNA; in a container a mix act works, it waits until it is mixed', makes: 'dissolved DNA, and the pulp lysed',
-    inputs: (c) => has(c, 'detergent') && has(c, 'salt') && dnaIn(c) > 0,
+    needs: 'detergent (extraction-buffer, or a recipe with dish-soap) with pulp that holds DNA; in a container a mix act works, it waits until it is mixed', makes: 'dissolved DNA, and the pulp lysed',
+    inputs: (c) => has(c, 'detergent') && dnaIn(c) > 0,
     // a container no mix act works leaves mixed unset: its labs mix some other way (strawberry's bag is kneaded)
     conditions: { mixed: (v) => v == null || v > 0 },
     secs: 60,
@@ -536,12 +776,12 @@ export const RULES = {
     why: 'detergent dissolves the lipid membranes of the cells and their nuclei, freeing the DNA into the buffer; mixing for about a minute is the protocol',
   },
   precipitate: {
-    needs: 'a salty aqueous layer holding dissolved DNA, with alcohol layered on top (poured gently, not mixed)', makes: 'DNA fibres where the layers meet, shown by a prop whose of names the container',
+    needs: 'an aqueous layer holding dissolved DNA, with alcohol (isopropanol, ethanol-95) layered on top (poured gently, not mixed)', makes: 'DNA fibres where the layers meet, all of it with salt in the buffer and much less with only the fruit\'s own salts, shown by a prop whose of names the container',
     inputs: precipitates,
     waits: 'lysis',
     secs: 300,
-    product: (c, k) => (c.dna > 0 ? { dna: -c.dna * k, 'dna-fibres': c.dna * k } : {}),
-    state: (k) => ({ of: { formed: k } }),
+    product: (c, k) => { const n = (c.dna > 0 ? c.dna : 0) * k * shielded(c); return n > 0 ? { dna: -n, 'dna-fibres': n } : {}; },
+    state: (k, ctx) => ({ of: { formed: k * (ctx?.input ? shielded(ctx.input()) : 1) } }),
     why: "Na⁺ shields the phosphate backbone's negative charges; alcohol lowers the solvent's dielectric constant, so the shielded strands aggregate where alcohol meets the filtrate. Strands show within a minute; most has gathered in about five",
   },
   lather: {
@@ -553,6 +793,14 @@ export const RULES = {
     ...LATHER,
     why: 'detergent lowers surface tension, so agitation traps air as bubbles; a head takes a moment to build, and with nothing stirring it the bubbles drain and pop within seconds',
   },
+  emulsify: {
+    needs: 'detergent (dish-soap) with an oil and water; where a mix act works the container, it waits until it is mixed', makes: 'the oil broken into droplets that stay in the water (oil-droplets): one cloudy layer where there were two, for about 3 g of oil a gram of soap',
+    inputs: (c) => has(c, 'detergent') && Object.keys(emulsified(c, 1)).length > 0 && layers(c).some((L) => L.blend === 'aqueous'),
+    conditions: { mixed: (v) => v == null || v > 0 },
+    secs: 60,
+    product: emulsified,
+    why: 'a soap molecule has one end that dissolves in oil and one that dissolves in water, so soap coats each droplet and keeps it from joining the next. Bile does the same to fat in the gut',
+  },
   catalase: {
     needs: 'hydrogen peroxide and a catalase source (dry yeast scooped in, or a declared substance with enzyme catalase) in one container; its pace follows the container\'s temperature', makes: 'oxygen foam standing on the liquid (froth, mL) on a container that shows it, as the peroxide turns to water; a balloon fitted over the container catches the oxygen',
     enzyme: 'catalase',
@@ -561,10 +809,25 @@ export const RULES = {
     progress: (time) => -Math.expm1(-CATALASE.rate * time.dose('catalase')),
     left: (time) => leftOf(CATALASE.rate, time.dose('catalase'), time.rate('catalase')),
     product: decomposed,
+    heat: (c, k) => (H2O2_KJ * h2o2In(c) * k) / 1000,
     gas: 'o2',
     escapes: escaped,
     state: (k, { box, input }) => ({ box: { froth: (box.froth || 0) + frothOf(input ? input() : box.contents, k) } }),
     why: `catalase, one of the fastest enzymes known, splits hydrogen peroxide into water and oxygen; the oxygen bubbles up through the yeast and stands as foam. More yeast means more enzyme and a faster rise; more peroxide means more gas in the end. Cold slows it, about ${Q10} times for every 10 °C cooler; it is fastest near ${ENZYMES.catalase.Topt} °C; heat past about ${ENZYMES.catalase.Tm} °C unfolds it for good, so boiled yeast gives no foam even once it has cooled`,
+  },
+  'tissue-catalase': {
+    needs: 'a living tissue prop (a potato core) in hydrogen peroxide', makes: 'oxygen bubbles at its surface, as the peroxide turns to water. A core boiled first gives none',
+    inputs: (c, held) => h2o2In(c) > 0 && held.some((p) => p.tissue?.catalase),
+    secs: 600,
+    progress: (time) => -Math.expm1(-CATALASE.rate * time.tissue().dose),
+    left: (time) => leftOf(CATALASE.rate, time.tissue().dose, time.tissue().rate),
+    product: decomposed,
+    gas: 'o2',
+    escapes: escaped,
+    heat: (c, k) => (H2O2_KJ * h2o2In(c) * k) / 1000,
+    state: (k, { box, input }) => ({ box: { froth: (box.froth || 0) + frothOf(input ? input() : box.contents, k) } }),
+    fx: ['bubbles'],
+    why: 'nearly every cell makes some peroxide as waste and keeps catalase to split it. Potato is the plant classes use, since it has plenty. Boiling unfolds the enzyme',
   },
   scald: {
     needs: `a tissue prop (a potato core) in a container of hot liquid (${SCALD_C} °C or more: boiling water on a hot plate, a hot water bath)`, makes: `dead cells: heat breaks the membranes for good, about half in ten minutes at ${TISSUES.potato.Tm} °C and all within a minute of boiling, so the osmosis rule no longer moves water in or out of it, even once it has cooled`,
@@ -578,6 +841,73 @@ export const RULES = {
       return { held: { alive: (self.alive ?? 1) * survived(heat(SCALD_C, (T) => denatureRate(P, T))) } };
     },
     why: 'heat unfolds the proteins and melts the lipids of the cell membranes, which then leak: a cooked potato cell can no longer keep sugar out while letting water in, so it is no osmometer any more. The cell walls stay, which is why a boiled core keeps its shape',
+  },
+  cook: {
+    needs: 'egg-white in a container heated past about 60 °C (a hot water bath, a hot plate)', makes: 'its protein set white and solid (egg-white-set) in a thin liquid. Cooling does not bring it back',
+    inputs: (c) => settable(c).length > 0,
+    conditions: { temp: ranged((v) => (v ?? ROOM_C) >= COOK.from, { min: COOK.from }) },
+    secs: 600,
+    progress: (time) => cooked(time, COOK.white),
+    product: setWhite,
+    particles: { appear: (k) => smooth(k), spread: () => 1 },
+    why: 'heat shakes the folded proteins open, and their sticky insides join into a solid mesh that scatters light: white. They do not refold on cooling',
+  },
+  denature: {
+    needs: 'egg-white with an acid (lemon-juice, vinegar) or an alcohol (isopropanol, ethanol-95)', makes: 'white strands of set protein (egg-white-set): a haze in acid, clumps in alcohol',
+    inputs: (c) => unfolds(c) > 0.01,
+    secs: 600,
+    progress(time) { return firstOrder(time.secs, this.secs); },
+    product: (c, k) => setWhite(c, unfolds(c) * k),
+    particles: { appear: (k) => smooth(k), spread: () => 1 },
+    why: 'acid changes the charges that hold a protein folded, and alcohol gets between its water-fearing parts. Either way it opens, sticks to its neighbours and turns white, with no heat',
+  },
+  gelatinise: {
+    needs: 'cornstarch (starch) in water heated past about 65 °C', makes: 'cooked starch spread through the liquid (starch-cooked), which amylase can reach. Raw starch it can hardly touch',
+    inputs: (c) => liquidML(c) > 0 && Object.keys(gelatinised(c, 1)).length > 0,
+    conditions: { temp: ranged((v) => (v ?? ROOM_C) >= COOK.from, { min: COOK.from }) },
+    aliquots: true,
+    secs: 600,
+    progress: (time) => cooked(time, COOK.starch),
+    product: gelatinised,
+    why: 'hot water pushes into starch granules until they swell and burst, and their chains spill out and thicken the liquid. That is why gravy thickens, and why cooked starch is easier to digest',
+  },
+  rennet: {
+    needs: 'milk and rennet in one container; its pace follows the container\'s temperature', makes: 'curd and whey, at first nothing and then all at once: 10 to 15 minutes warm, hardly at all cold, never with boiled rennet',
+    enzyme: 'chymosin',
+    inputs: (c) => milks(c).length > 0 && has(c, 'chymosin'),
+    secs: 1800,
+    progress: (time) => (-Math.expm1(-RENNET.rate * time.dose('chymosin'))) ** RENNET.lag,
+    left: (time) => leftOf(RENNET.rate, time.dose('chymosin'), time.rate('chymosin')),
+    product: clotted,
+    particles: { appear: (k) => smooth(k), spread: () => 1 },
+    why: `chymosin cuts the hairy casein that keeps milk's protein clusters apart, and once most is cut they clump, trapping the fat: cheese curd. It is fastest near ${ENZYMES.chymosin.Topt} °C, and boiling destroys it`,
+  },
+  curdle: {
+    needs: 'milk with enough acid (vinegar, lemon-juice) to bring it near pH 4.6, or with a lot of alcohol', makes: 'curd and whey, more the closer the pH comes to 4.6',
+    inputs: (c) => curdles(c) > 0.01,
+    secs: 120,
+    progress(time) { return firstOrder(time.secs, this.secs); },
+    product: (c, k) => clotted(c, curdles(c) * k),
+    particles: { appear: (k) => smooth(k), spread: () => 1 },
+    why: 'casein floats in milk because its clusters all carry a negative charge and push each other away. Acid takes the charge, and near pH 4.6 they clump into curd. Lactose and the other proteins stay in the whey',
+  },
+  protease: {
+    needs: 'gelatin-solution and a protease source (fresh pineapple-juice; the canned has lost it to heat)', makes: 'gelatin cut too short to set (gelatin-cut)',
+    enzyme: 'protease',
+    inputs: (c) => (c['gelatin-solution'] || 0) > 0 && has(c, 'protease'),
+    secs: 1800,
+    progress: (time) => -Math.expm1(-GELATIN.rate * time.dose('protease')),
+    left: (time) => leftOf(GELATIN.rate, time.dose('protease'), time.rate('protease')),
+    product: (c, k) => swap(c, 'gelatin-solution', 'gelatin-cut', k),
+    why: 'bromelain cuts gelatin\'s long protein strands into pieces. Canned pineapple was heated, which unfolded the enzyme, so it sets in a jelly where fresh will not',
+  },
+  jell: {
+    needs: 'gelatin-solution chilled below about 15 °C (an ice bath), its strands not cut by a protease', makes: 'a set gel (gelatin-set) that stays put when the container is tipped',
+    inputs: (c) => intact(c) > GELATIN.min,
+    conditions: { temp: ranged((v) => (v ?? ROOM_C) <= 15, { max: 15 }) },
+    secs: GELATIN.secs,
+    product: (c, k) => swap(c, 'gelatin-solution', 'gelatin-set', k * clamp((intact(c) - GELATIN.min) / 0.2)),
+    why: 'gelatin is collagen with its strands unwound. Cold lets them wind together again in places, and the joins make a mesh that holds the water',
   },
   swell: {
     needs: 'an egg whose shell an acid has eaten (the shell rule) in a container of liquid: water, a solution such as sucrose-1M or nacl-0.15M, corn-syrup, or the acid itself', makes: 'an egg that swells and firms, or shrinks and wrinkles, toward the liquid\'s water potential, and a balance reads it: about +30% on the shell-less egg while in vinegar, then over a day +12% in water, near 0 in nacl-0.15M, -40% in corn-syrup. An egg with its shell on does not change',
@@ -595,27 +925,134 @@ export const RULES = {
     each: true,
     secs: 4 * TAU_REF,
     progress: (time) => clamp((1 - Math.exp(-time.secs / TAU_REF)) / (1 - Math.exp(-4))),
-    state(k, { box, prop, id, self, secs }) {
+    state(k, { box, prop, id, self, secs, heat }) {
       if (!prop?.tissue || !self || !(self.mass > 0)) return {};
-      const { water, gain } = soaked(prop.tissue, waterPotential(box.contents), secs, { diameter: self.diameter, vary: tissueVary(id), alive: self.alive ?? 1 });
+      // water crosses faster warm: Q10 about 1.5, between diffusion's and a membrane's
+      const felt = heat ? heat(-50, (T) => 1.5 ** ((T - ROOM_C) / 10)) : secs;
+      const { water, gain } = soaked(prop.tissue, waterPotential(box.contents), felt, { diameter: self.diameter, vary: tissueVary(id), alive: self.alive ?? 1 });
       return { held: { water: (self.water ?? 1) * water, mass: self.mass * (1 + gain) } };
     },
     why: 'water crosses the cell membranes toward the lower water potential: into the cells from a dilute solution, until the stretched walls push back, and out to a concentrated one, until the membranes pull away from the walls (plasmolysis). Where the solution matches the cells, the mass does not change. A 1 cm core makes most of its change in the first hour or two. Cells killed by heat have leaky membranes and barely change',
   },
+  diffuse: {
+    needs: 'an agar cube with phenolphthalein (agarcube) in an acid (vinegar, hcl-0.1M)', makes: 'the pink gone from the outside in, to the same depth in a cube of any size (its cleared state, cm)',
+    inputs: (c, held) => held.some((p) => p.agar) && sourness(c) > 1e-3,
+    each: true,
+    secs: 600,
+    state(k, { box, prop, self, secs, heat }) {
+      if (!prop?.agar || !self) return {};
+      const felt = heat ? heat(-50, (T) => 1.25 ** ((T - ROOM_C) / 10)) : secs, x2 = (self.cleared || 0) ** 2 + 2 * AGAR.D * (sourness(box.contents) / AGAR.held) * felt;
+      return { held: { cleared: Math.min(prop.agar.size / 2, Math.sqrt(x2)) } };
+    },
+    why: 'the acid gets in by diffusion, as far in a small cube as in a big one in the same time. That depth is most of a small cube and little of a big one, which is why cells stay small: a big one\'s middle would wait too long for what it needs',
+  },
+  photosynthesise: {
+    needs: 'leaf disks (leafdisk, their air drawn out) in baking soda water (bicarb-0.02M) under a lamp', makes: 'oxygen in the disks (gas, 0 to 1): they float at 1, sooner the brighter the light. Green light does little',
+    inputs: (c, held) => liquidML(c) > 0 && held.some((p) => p.leaf) && perLitre(c, 'bicarb') > 1e-4,
+    conditions: { light: (v) => v > 0.01 },
+    each: true,
+    secs: DISK.secs,
+    state(k, { box, prop, self, light }) {
+      if (!prop?.leaf || !self || !light) return {};
+      return { held: { gas: Math.min(1, (self.gas || 0) + (fed(box.contents) * light(lightFactor)) / DISK.secs) } };
+    },
+    why: 'light splits water in the chloroplasts and oxygen comes off, filling the air spaces until the disk floats. The baking soda supplies the carbon dioxide that keeps the Calvin cycle taking up what the light reactions make',
+  },
+  wick: {
+    needs: 'chromatography paper spotted with leaf extract (pigmentstrip) standing in chroma-solvent', makes: 'the solvent climbing the paper (front, 0 to 1), fast and then slower, carrying each pigment its own share of the way',
+    inputs: (c, held) => (c['chroma-solvent'] || 0) > 0 && held.some((p) => p.paper),
+    each: true,
+    secs: WICK,
+    state: (k, { prop, self, secs }) => (prop?.paper && self ? { held: { front: Math.min(1, Math.sqrt((self.front || 0) ** 2 + secs / WICK)) } } : {}),
+    why: 'a pigment moves while it is dissolved and waits while it clings to the paper. Carotene dissolves best in this solvent and clings least, so it runs with the front; chlorophyll b clings most',
+  },
+  plasmolyse: {
+    needs: 'an Elodea leaf on a slide (sampleslide) in a solution', makes: 'its cells\' protoplasts pulled off the walls in strong salt or sugar (plasmolysed, 0 to 1), and filled out again in water',
+    inputs: (c, held) => liquidML(c) > 0 && held.some((p) => p.sample?.kind === 'elodea'),
+    each: true,
+    secs: 180,
+    state(k, { box, prop, self, secs }) {
+      if (prop?.sample?.kind !== 'elodea' || !self) return {};
+      const to = shrunk(box.contents), now = self.plasmolysed || 0;
+      return { held: { plasmolysed: to + (now - to) * Math.exp(-secs / ELODEA.tau) } };
+    },
+    why: 'water leaves the cell toward the saltier side, and the membrane shrinks away from a wall that keeps its shape. In fresh water it flows back in',
+  },
+  gram: {
+    needs: 'a fixed smear (sampleslideGram) dipped in turn into crystal-violet, lugol, ethanol-95 and safranin, rinsed in water between', makes: 'gram-positive cells purple and gram-negative ones pink (its states crystal, fixed, washed, counter). Without the iodine, or with the alcohol left on, both lose the violet',
+    inputs: (c, held) => held.some((p) => /^gram/.test(p.sample?.kind || '')) && (dyeIn(c, 'crystal-violet') > 0 || dyeIn(c, 'safranin') > 0 || dyeIn(c, 'lugol') > 0 || alcoholIn(c) > 0.5),
+    each: true,
+    secs: 60,
+    state(k, { box, prop, self, secs }) {
+      if (!/^gram/.test(prop?.sample?.kind || '') || !self) return {};
+      const c = box.contents, toward = (now, to) => now + (Math.max(now, to) - now) * -Math.expm1(-secs / GRAM.tau), S = {};
+      const dye = dyeIn(c, 'crystal-violet'), iodine = dyeIn(c, 'lugol'), red = dyeIn(c, 'safranin');
+      if (dye > 0) S.crystal = toward(self.crystal || 0, dye);
+      if (iodine > 0) S.fixed = toward(self.fixed || 0, iodine * (self.crystal || 0));   // iodine has nothing to lock in before the dye
+      if (alcoholIn(c) > 0.5) S.washed = Math.min(2, (self.washed || 0) + secs / GRAM.rinse);
+      if (red > 0) S.counter = toward(self.counter || 0, red);
+      return { held: S };
+    },
+    why: 'iodine joins crystal violet into clumps too big to leave a thick peptidoglycan wall once alcohol has dried it. A gram-negative cell\'s wall is thin, and alcohol dissolves the membrane over it, so the clumps wash out and the pink safranin shows',
+  },
+  respire: {
+    needs: 'a respirometer of living peas (peas-germinating) standing in a water bath', makes: 'oxygen taken up, which its pipette reads in mL (uptake, to 1): faster warm, almost none from dry peas, none from boiled ones',
+    inputs: (c) => breath(c) > 0,
+    secs: 1200,
+    progress: (time) => clamp(time.breathed()),   // mL, of the pipette's 1
+    state: (k) => ({ box: { uptake: k } }),
+    why: 'mitochondria use oxygen and give off as much carbon dioxide, which the KOH takes up, so the gas in the vial shrinks by the oxygen used. Warmth speeds the enzymes. A dry seed is dormant, and a boiled one is dead',
+  },
+  thaw: {
+    needs: 'strawberries frozen in a container (a freezer) and then left to thaw in it; soaked in sucrose syrup first, they leak less', makes: 'juice leaked from the torn cells',
+    inputs: (c, held, eggs, frozen) => held.some((p) => p.becomes?.juice) && frozen().leak > 0,
+    conditions: { temp: ranged((v) => (v ?? ROOM_C) >= 0, { min: 0 }) },
+    secs: 3600,
+    progress: (time) => time.frozen().leak * -Math.expm1(-time.secs / ICE.thaw),
+    product: (c, k, held) => { const all = held.reduce((a, p) => a + (p.becomes?.juice || 0), 0), n = Math.max(0, all * k - Math.max(0, c.juice || 0)); return n > 0 ? { juice: n } : {}; },   // juice already squeezed out is not leaked too
+    why: 'ice crystals tear the cells as they grow, and the juice runs out once they melt. Sugar soaked into the fruit keeps more of its water from freezing',
+  },
+  sediment: {
+    needs: 'liver-homogenate in a tube spun in a centrifuge: 600 x g for 10 min, then its supernatant at 10,000 x g for 20', makes: 'a pellet of nuclei (nuclei-pellet), then one of mitochondria and peroxisomes (organelle-pellet), which a pour leaves behind; the liquid left is cytosol',
+    inputs: (c) => (c['liver-homogenate'] || 0) > 0 || (c['homogenate-spun'] || 0) > 0,
+    conditions: { g: (v) => v > 50 },
+    secs: 600,
+    progress: (time) => clamp(time.spun() / (4 * SPIN.organelles)),
+    left: () => 0,   // it runs only as long as the centrifuge does
+    product: (c, k) => spunDown(c, 4 * SPIN.organelles * k),
+    why: 'spinning pulls everything outward, and big, dense parts reach the tip first. Nuclei come down in a slow spin, and the smaller mitochondria and peroxisomes need a fast one. Ribosomes and dissolved proteins stay up',
+  },
+  resuspend: {
+    needs: 'a pellet (nuclei-pellet, organelle-pellet) in liquid, shaken', makes: 'the pellet back in suspension (nuclei, organelles), so it pours',
+    on: ['shake'],
+    inputs: (c) => liquidML(c) > 0 && ((c['nuclei-pellet'] || 0) > 0 || (c['organelle-pellet'] || 0) > 0),
+    product: (c, k) => ({ ...swap(c, 'nuclei-pellet', 'nuclei', k), ...swap(c, 'organelle-pellet', 'organelles', k) }),
+    why: 'packed cells and organelles are only pressed together, so shaking them in buffer spreads them again',
+  },
+  ascorbate: {
+    needs: 'DPIP or Lugol\'s iodine with fruit or juice that has vitamin C (lemon-juice, pineapple-juice, juice, pulp, kiwi-pulp)', makes: 'the dye bleached (dpip-reduced, lugol-spent), as much of it as the vitamin C can reduce: the fewer drops of juice it takes, the more vitamin C',
+    inputs: (c) => vitC(c) > 0 && Object.keys(c).some((s) => c[s] > 1e-9 && substance(s).oxidant),
+    secs: 5,
+    product: bleached,
+    why: 'vitamin C gives up electrons easily. DPIP takes two and loses its colour, and iodine takes two and becomes colourless iodide, so either one measures the vitamin',
+  },
   dpip: {
-    needs: 'DPIP solution and a chloroplast suspension in one container, lit', makes: 'reduced (colourless) DPIP',
+    needs: 'DPIP solution and a chloroplast suspension in one container, lit', makes: 'reduced (colourless) DPIP, faster with more light or more chloroplasts; none with boiled ones',
+    enzyme: 'electron-transport',
     inputs: (c) => (c.dpip || 0) > 0 && has(c, 'electron-transport'),
     conditions: { lit: (v) => !!v },
     secs: 1200,
-    // first order in the dye (the rate falls as oxidized DPIP runs out), scaled to finish at secs
-    progress(time) { return clamp((1 - Math.exp((-3 * time.secs) / this.secs)) / (1 - Math.exp(-3))); },
+    /* first order in the dye, at the pace of the live, lit thylakoids in each mL: one part suspension to
+       five of dye, lit at 1, is 95% done in 20 min */
+    progress: (time) => -Math.expm1(-DPIP_RATE * time.dose('electron-transport')),
+    left: (time) => Math.min(3600, leftOf(DPIP_RATE, time.dose('electron-transport'), time.rate('electron-transport'))),
     product: (c, k) => (c.dpip > 0 ? { dpip: -c.dpip * k, 'dpip-reduced': c.dpip * k } : {}),
     why: 'light excites photosystem II, which splits water and passes electrons down the transport chain; DPIP takes them in place of NADP⁺ (the Hill reaction) and turns from blue to colourless as it is reduced. Boiled chloroplasts\' photosystems are denatured and pass no electrons, and in the dark nothing excites them, so DPIP stays blue',
   },
   amylase: {
-    needs: 'a starch solution (starch-solution, or a liquid with has starch) and an amylase source (saliva, amylase-solution) in one container with no iodine in it; its pace follows the container\'s temperature', makes: 'maltose (maltose-solution, a reducing sugar) from the starch, so iodine on a sample taken later reads less starch and Benedict\'s turns positive. Sample it as often as you like: it keeps going in what is left',
+    needs: 'a starch solution (starch-solution, a liquid with has starch, or cornstarch cooked in water) and an amylase source (saliva, amylase-solution) in one container with no iodine in it; its pace follows the container\'s temperature', makes: 'maltose (maltose-solution, a reducing sugar) from the starch, so iodine on a sample taken later reads less starch and Benedict\'s turns positive. Sample it as often as you like: it keeps going in what is left',
     enzyme: 'amylase',
-    inputs: (c) => starchLiquids(c).length > 0 && has(c, 'amylase') && !reagents(c, 'iodine').length,
+    inputs: (c) => (starchLiquids(c).length > 0 || c['starch-cooked'] > 1e-9) && has(c, 'amylase') && !reagents(c, 'iodine').length,
     aliquots: true,
     secs: AMYLASE.secs,
     progress: (time) => -Math.expm1(-AMYLASE.rate * time.dose('amylase')),
@@ -623,10 +1060,31 @@ export const RULES = {
     product: digested,
     why: `amylase in saliva cuts starch's long chains into maltose, a sugar two glucoses long. Starch is gone in minutes; ${ENZYMES.amylase.Topt} °C is its best temperature, about ${Q10} times slower for every 10 °C cooler, and heat past about ${ENZYMES.amylase.Tm} °C destroys it for good, so boiled saliva leaves the starch as it was`,
   },
+  lactase: {
+    needs: 'lactose (milk, or lactose in water) and lactase (lactase-drops); its pace follows the container\'s temperature', makes: 'glucose and galactose from the lactose, which a glucose strip reads and yeast can ferment',
+    enzyme: 'lactase',
+    inputs: (c) => has(c, 'lactase') && mmolOf(c, 'lactose') > 1e-12,
+    aliquots: true,
+    secs: 1800,
+    progress: (time) => -Math.expm1(-LACTASE.rate * time.dose('lactase')),
+    left: (time) => Math.min(7200, leftOf(LACTASE.rate, time.dose('lactase'), time.rate('lactase'))),
+    product: (c, k) => split(c, 'lactose', k),
+    why: 'lactose is two sugars joined, too big to cross the gut wall. Lactase cuts the join. People who stop making it in childhood leave the lactose to their gut bacteria, and lactose-free milk has had it cut already',
+  },
+  hydrolyse: {
+    needs: 'sucrose dissolved in an acid, heated (a boiling water bath, a few minutes)', makes: 'glucose and fructose from the sucrose, so Benedict\'s turns positive once baking soda has taken up the acid',
+    inputs: (c) => mmolOf(c, 'sucrose') > 1e-12 && pHIn(c) < 4.5,
+    conditions: { temp: ranged((v) => (v ?? ROOM_C) >= INVERT.from, { min: INVERT.from }) },
+    aliquots: true,
+    secs: 600,
+    progress: (time) => -Math.expm1(-time.heat(INVERT.from, (T, at) => inverting(T) * 10 ** -pHIn(at()))),
+    product: (c, k) => split(c, 'sucrose', k),
+    why: 'acid helps water break the bond between the two halves of sucrose. Each half then has a free end that reduces copper, which sucrose itself has not. Heat speeds it thousands of times',
+  },
   ferment: {
     needs: 'living yeast (yeast scooped in, or yeast-suspension) and a sugar it can use (glucose, fructose, sucrose, or maltose, more slowly; not lactose or starch) in one container of liquid; its pace follows the container\'s temperature', makes: 'carbon dioxide (bubbles, and froth in mL on a container that shows it), ethanol dissolved in the liquid, and less sugar for a Benedict\'s test to find. The first gas dissolves, so bubbles start after a few minutes. A balloon fitted over the container catches the gas and swells',
     enzyme: 'fermentation',
-    inputs: (c) => liquidML(c) > 0 && has(c, 'fermentation') && gasIn(c) > 1e-6,
+    inputs: (c) => liquidML(c) > 0 && has(c, 'fermentation') && (gasIn(c) > 1e-6 || c['lactose-split'] > 0),
     aliquots: true,
     secs: FERMENT.wait,
     // the sugar used is the gas the live yeast has had time to make, over the gas the sugar can make
@@ -643,7 +1101,7 @@ export const RULES = {
     escapes: (c, k) => splitCO2(c, k).leaves * CO2_G,
     state: (k, { box, input }) => { const c = input ? input() : box.contents, H = 1.2 * liquidML(c); return { box: { froth: (box.froth || 0) + (H > 0 ? H * -Math.expm1((-FERMENT.trap * fermentGas(c, k)) / H) : 0) } }; },
     fx: ['bubbles'],
-    why: `with no oxygen to spare, yeast gets its ATP from glycolysis alone, and turns the pyruvate into ethanol and carbon dioxide to free up NAD⁺ for more. More yeast works faster; more sugar only lasts longer. It has no enzyme to split lactose or starch. Cold slows it, it is fastest near ${ENZYMES.fermentation.Topt} °C, and past about ${ENZYMES.fermentation.Tm} °C the cells die, so boiled yeast makes no gas`,
+    why: `with no oxygen to spare, yeast gets its ATP from glycolysis alone, and turns the pyruvate into ethanol and carbon dioxide to free up NAD⁺ for more. More yeast works faster; more sugar only lasts longer. It has no enzyme to split lactose or starch. Cold slows it, it is fastest near ${ENZYMES.fermentation.Topt} °C, and past about ${ENZYMES.fermentation.Tm} °C the cells die, so boiled yeast makes no gas. Alcohol slows it and stops it near 15%, which is as strong as wine gets by itself, and strong salt draws the water out of it`,
   },
   indicator: {
     needs: 'a pH indicator (cabbage-juice, bromothymol-blue, phenolphthalein, universal-indicator) and another liquid in one container', makes: 'the indicator\'s colour at the pH of the mix, which follows as more acid or base goes in',
@@ -658,6 +1116,14 @@ export const RULES = {
     product: iodineTest,
     why: 'iodine slides inside the coiled amylose chains of starch, and the chain of iodine in the coil absorbs most visible light: blue-black. Sugars and short chains cannot coil round it, so with no starch the iodine stays amber',
   },
+  stain: {
+    needs: 'a starchy tissue prop (a potato core) in Lugol\'s iodine', makes: 'the tissue stained blue-black',
+    inputs: (c, held) => reagentML(c, 'iodine') > 0 && held.some((p) => p.tissue?.starch),
+    each: true,
+    secs: 30,
+    state: (k, { self }) => (self ? { held: { stained: Math.max(self.stained || 0, k) } } : {}),
+    why: 'a potato stores its food as starch grains, and iodine turns them blue-black where it reaches them',
+  },
   biuret: {
     needs: 'biuret reagent mixed with a sample', makes: 'violet (biuret-violet) as deep as the protein present; with no protein it stays blue',
     inputs: (c) => reagentML(c, 'biuret') > 0 && gramsOf(c, 'protein') > 0,
@@ -665,6 +1131,14 @@ export const RULES = {
     progress(time) { return firstOrder(time.secs, this.secs, 5); },
     product: biuretTest,
     why: 'in alkali, copper ions bind the nitrogens of the peptide bonds that join amino acids in a protein, and the complex is violet. Free amino acids and sugars have no peptide bonds, so the reagent stays blue. It shows within a minute and deepens over a few',
+  },
+  bradford: {
+    needs: 'Bradford reagent (bradford-reagent) and a small sample', makes: 'blue (bradford-blue) as deep as the protein present, from far less protein than biuret needs; with none it stays brown',
+    inputs: (c) => reagentML(c, 'bradford') > 0 && gramsOf(c, 'protein') > 0,
+    secs: 300,
+    progress(time) { return firstOrder(time.secs, this.secs, 5); },
+    product: (c, k) => turn(c, 'bradford', clamp(share(c, 'protein', 'bradford', FOOD.bradfordMg)) * k, { 'bradford-blue': 1 }),
+    why: 'the dye is brown in acid and blue when it is held against a protein, so the colour counts protein. A spectrophotometer reads it at 595 nm',
   },
   benedicts: {
     needs: 'Benedict\'s reagent (benedicts) and a sample in one container, heated (a boiling water bath: waterbath run to 100, the tube in it, a few minutes)', makes: 'green, yellow, orange or brick red by how much reducing sugar there is (benedicts-reduced, benedicts-red); with none, or never heated, it stays blue',
@@ -766,6 +1240,42 @@ export const rulesFor = (spec) => (spec && Array.isArray(spec.rules) && spec.rul
 
 /* ---------- the reactor ---------- */
 
+/** The catalase in tissues standing in containers: (box, t) → { dose, rate } in g s/mL, as enzymes.js's
+ *  dose. Each tissue keeps what heat has left of its enzyme as it goes from container to container. */
+function tissueHistory({ stays, base, temp, breaks, real, version }) {
+  let seen = null, memo = new Map();
+  return (box, t) => {
+    const v = version();
+    if (v !== seen) { seen = v; memo = new Map(); }
+    const key = `${box.id ?? boxKey(box)}:${t}`;
+    if (memo.has(key)) return memo.get(key);
+    const list = stays().filter((x) => x.tissue?.catalase && x.t0 < t), out = { dose: 0, rate: 0 };
+    for (const id of new Set(list.map((x) => x.id))) {
+      let dead = 0;
+      for (const x of list.filter((y) => y.id === id).sort((a, b) => a.t0 - b.t0)) {
+        const end = Math.min(t, x.t1 ?? Infinity), P = { ...ENZYMES.catalase, Tm: x.tissue.Tm };
+        const pts = [x.t0, ...new Set(breaks().filter((b) => b > x.t0 && b < end).sort((a, b) => a - b)), end];
+        for (let j = 0; j + 1 < pts.length; j++) {
+          const ds = (real(pts[j + 1]) - real(pts[j])) / 12;
+          for (let n = 0; n < 12 && ds > 0; n++) {
+            const at = pts[j] + ((pts[j + 1] - pts[j]) * (n + 0.5)) / 12, T = temp(x.box, at);
+            dead += denatureRate(P, T) * ds;
+            const L = x.box === box ? liquidML(base(at).get(box) || {}) : 0;
+            if (!(L > 0)) continue;
+            out.rate = ((x.mass ?? 2) * x.tissue.catalase * tempFactor(P, T) * Math.exp(-dead)) / L;
+            out.dose += out.rate * ds;
+          }
+        }
+      }
+    }
+    memo.set(key, out);
+    return out;
+  };
+}
+const boxKeys = new WeakMap();
+let boxN = 0;
+const boxKey = (box) => { if (typeof box !== 'object') return box; if (!boxKeys.has(box)) boxKeys.set(box, `box${++boxN}`); return boxKeys.get(box); };
+
 /** The table run over a bench's containers, from what spec.js knows of its clock:
  *    boxes                 the containers
  *    base(t)               Map box → contents at clock t from flows alone, a fresh copy
@@ -777,7 +1287,9 @@ export const rulesFor = (spec) => (spec && Array.isArray(spec.rules) && spec.rul
  *                          lamp switched, a warming container crossing a test's range), tried only
  *                          for rules with conditions
  *    held(box, t)          the props it holds at t
- *    stays()               [{ id, box, t0, t1 }]: each egg's time in each container (t1 null: still there)
+ *    membranes()           [{ bag, bath, t0, t1 }]: each dialysis bag's time in each container
+ *    stays()               [{ id, box, t0, t1, prop, tissue, mass }]: each egg's, and each tissue's, time in each
+ *                          container (t1 null: still there); tissue, mass: a tissue prop's own
  *    cond(box, name, t)    a condition's value
  *    temp(box, t), breaks()   its °C (lab/thermal.js; room temperature without), and clock times
  *                          anything may change: what enzyme rules read (lab/enzymes.js enzymeHistory)
@@ -786,7 +1298,7 @@ export const rulesFor = (spec) => (spec && Array.isArray(spec.rules) && spec.rul
  *  → { contentsAt(t), occurrences(), made(o), untilDone(box, t), enzyme, egg(id, t), shelled(box, t) }. An occurrence is one rule
  *  under way in one box: { key, rule, box, on, held, k(t), input(t), enzyme(t) }: input its contents
  *  before the rule acts, enzyme an enzyme rule's { temp, factor, active } there (lab/enzymes.js). */
-export function reactor({ rules = RULES, boxes, base, flows, triggers = () => [], moments = () => [], edges = () => [], held = () => [], stays = () => [], cond = () => undefined, idOf = (p) => p.id, temp = () => ROOM_C, breaks = () => [], real = (t) => t, clockAt = (r) => r, version = () => 0 }) {
+export function reactor({ rules = RULES, boxes, base, flows, triggers = () => [], moments = () => [], edges = () => [], held = () => [], stays = () => [], membranes = () => [], cond = () => undefined, idOf = (p) => p.id, temp = () => ROOM_C, breaks = () => [], real = (t) => t, clockAt = (r) => r, version = () => 0 }) {
   const list = Object.entries(rules).map(([key, rule], i) => ({ key, rule, i }));
   const index = Object.fromEntries(list.map(({ key, i }) => [key, i]));
   for (const { key, rule, i } of list) {
@@ -794,7 +1306,10 @@ export function reactor({ rules = RULES, boxes, base, flows, triggers = () => []
     if (!rule.on && !(rule.secs > 0) && !rule.progress) throw new Error(`rules: continuous '${key}' needs secs`);
   }
   const progressOf = (rule, time) => (rule.progress ? rule.progress(time) : rule.on ? time.u : clamp(time.secs / rule.secs));
-  const E = enzymeHistory({ boxes, flows, base, temp, breaks, real, version });
+  const lightOn = (box, t) => { const L = cond(box, 'light', t); return Number.isFinite(L) ? L : cond(box, 'lit', t) ? 1 : 0; };
+  base = throughMembranes({ membranes, base, breaks: () => [...breaks(), ...flows.flatMap((f) => [f.start, f.end ?? f.start])], real, version });
+  const E = enzymeHistory({ boxes, flows, base, temp, light: lightOn, breaks, real, version });
+  const tissueDose = tissueHistory({ stays, base, temp, breaks, real, version });
 
   /* Every contents query shares one memo for a version of the bench; callers outside get copies. */
   let shared = new Map(), sharedV = null;
@@ -804,8 +1319,17 @@ export function reactor({ rules = RULES, boxes, base, flows, triggers = () => []
     return shared;
   };
   /* An egg reads its containers as the rules before its shell's leave them. */
-  const X = eggHistory({ boxes, stays, contents: (box, t) => upTo(index.shell ?? 0, t, memo()).get(box) || {}, equilibrium, breaks: () => [...breaks(), ...flows.flatMap((f) => [f.start, f.end ?? f.start])], real, version });
+  const X = eggHistory({ boxes, stays: () => stays().filter((x) => !x.prop || x.prop.egg), contents: (box, t) => upTo(index.shell ?? 0, t, memo()).get(box) || {}, equilibrium, breaks: () => [...breaks(), ...flows.flatMap((f) => [f.start, f.end ?? f.start])], real, version });
   const eggIn = (t) => (p) => X.at(p.id ?? idOf(p), t);
+  /** What freezing did by t to the fruit held in box: { leak }, the share of its juice it will drip, by the
+   *  sugar it had soaked up (osmol/L) before the box first froze. */
+  const frozen = (box, fruit, t) => {
+    const when = [...new Set([...breaks(), ...flows.map((f) => f.start)])].filter((b) => b < t && temp(box, b) < ICE.from).sort((a, b) => a - b)[0];
+    const ids = fruit.filter((p) => p.becomes?.juice).map((p) => p.id ?? idOf(p));
+    if (when == null || !ids.length) return { leak: 0 };
+    const sweet = (id) => stays().filter((x) => x.id === id && x.t0 < when).reduce((a, x) => a + osmolarity(base(x.t0 + AFTER).get(x.box) || {}) * -Math.expm1(-(real(Math.min(when, x.t1 ?? when)) - real(x.t0)) / ICE.soak), 0);
+    return { leak: ids.reduce((a, id) => a + ICE.leak * Math.exp(-sweet(id) / ICE.spare), 0) / ids.length };
+  };
   const copy = (C) => new Map([...C].map(([b, c]) => [b, { ...c }]));
 
   /** Contents with the first n rules applied, at t. */
@@ -850,12 +1374,14 @@ export function reactor({ rules = RULES, boxes, base, flows, triggers = () => []
     const trig = triggers(box);
     const earlier = list.slice(0, i).map((x) => occOf(x.i, box, lim)).filter(Boolean);   // their products may complete its inputs
     const at = [...new Set([
-      0, ...flows.filter((f) => f.into === box).flatMap((f) => [f.start + AFTER, ...(f.end > f.start ? [f.end] : [])]), ...trig.map((e) => e.t0), ...moments(box), ...(key === 'swell' ? X.thinned(box, lim) : []), ...(rule.conditions ? edges(box, rule, lim) : []),
+      0, ...flows.filter((f) => f.into === box).flatMap((f) => [f.start + AFTER, ...(f.end > f.start ? [f.end] : [])]), ...trig.map((e) => e.t0), ...moments(box),
+      ...membranes().filter((m) => m.bag === box || m.bath === box).flatMap((m) => [1, 60, 600].map((s) => clockAt(real(m.t0) + s)).filter((c) => m.t1 == null || c < m.t1)),   /* what seeps in sets rules off a little after */
+       ...(key === 'swell' ? X.thinned(box, lim) : []), ...(rule.conditions ? edges(box, rule, lim) : []),
       ...earlier.flatMap((o) => [o.on + AFTER, ...o.events.map((e) => e.t1)]),
     ])].filter((c) => c <= lim).sort((a, b) => a - b);
     // a trigger a flow's first drop set off counts from the flow's start
     const from = (c) => (rule.on ? trig.find((e) => e.on === 'pour-in' && e.t0 + AFTER === c)?.t0 ?? c : c);
-    const pass = (c) => rule.inputs(upTo(i, c, memo()).get(box) || {}, held(box, c), eggIn(c))
+    const pass = (c) => rule.inputs(upTo(i, c, memo()).get(box) || {}, held(box, c), eggIn(c), () => frozen(box, held(box, c), c))
       && Object.entries(rule.conditions || {}).every(([name, test]) => test(cond(box, name, c)));
     let ready = null;
     for (let j = 0; j < at.length; j++) {
@@ -887,7 +1413,7 @@ export function reactor({ rules = RULES, boxes, base, flows, triggers = () => []
       if (segMemo.has(k)) return segMemo.get(k);
       const ra = real(a), rb = real(b), N = 12;
       let sum = 0;
-      if (rb > ra) for (let n = 0; n < N; n++) { const T = temp(box, clockAt(ra + ((rb - ra) * (n + 0.5)) / N)); if (T >= C) sum += (f(T) * (rb - ra)) / N; }
+      if (rb > ra) for (let n = 0; n < N; n++) { const T = temp(box, clockAt(ra + ((rb - ra) * (n + 0.5)) / N)); if (T >= C) sum += (f(T, () => base(clockAt(ra + ((rb - ra) * (n + 0.5)) / N)).get(box) || {}) * (rb - ra)) / N; }
       segMemo.set(k, sum);
       return sum;
     };
@@ -913,8 +1439,20 @@ export function reactor({ rules = RULES, boxes, base, flows, triggers = () => []
       work: (kind) => Math.max(0, E.work(box, kind, t) - E.work(box, kind, on)),
       input: () => o.input(t),
       eggs: { get k() { return X.k(box, t); }, left: () => X.left(box, t) },
+      tissue: () => { const a = tissueDose(box, on), b = tissueDose(box, t); return { dose: Math.max(0, b.dose - a.dose), rate: b.rate }; },
       heat: (C, f) => heat(t, C, f),
+      light: (f) => over(t, (at) => f(lightOn(box, at))),
+      spun: () => over(t, (at) => cond(box, 'g', at) || 0),
+      breathed: () => over(t, (at) => breath(base(at).get(box)) * tempFactor(BREATH, temp(box, at))),
+      frozen: () => frozen(box, o.held, t),
     });
+    /* ∫ f(clock) real ds over [on, t], between the bench's breaks */
+    const over = (t, f) => {
+      const pts = [on, ...new Set(breaks().filter((x) => x > on && x < t).sort((a, b) => a - b)), t];
+      let sum = 0;
+      for (let j = 0; j + 1 < pts.length; j++) { const d = (real(pts[j + 1]) - real(pts[j])) / 8; for (let n = 0; n < 8; n++) sum += f(pts[j] + ((pts[j + 1] - pts[j]) * (n + 0.5)) / 8) * d; }
+      return sum;
+    };
     o.k = (t) => (t < on ? 0 : progressOf(rule, o.time(t)));
     o.input = (t) => ({ ...upTo(i, t, memo()).get(box) });
     if (rule.enzyme) o.enzyme = (t) => E.at(box, rule.enzyme, t);
@@ -927,6 +1465,23 @@ export function reactor({ rules = RULES, boxes, base, flows, triggers = () => []
 
   return {
     enzyme: E,
+    /** °C that reactions have warmed (or cooled) box by at t: each rule's heat as it came, leaking away as the
+     *  container cools in air. */
+    warmed(box, t) {
+      let dT = 0;
+      for (const { rule, i } of list) {
+        const o = rule.heat ? occOf(i, box, t) : null;
+        if (!o || !(t > o.on)) continue;
+        const r0 = real(o.on), span = Math.min(real(t), real(Math.min(o.stop, t))) - r0, now = real(t);
+        let was = 0;
+        for (let n = 1; n <= 24 && span > 0; n++) {   // finer at the start, where it is fastest
+          const at = span * (n / 24) ** 2, c = Math.min(t, clockAt(r0 + at)), q = rule.heat(o.input(c), o.k(c)), mL = liquidML(o.input(c));
+          if (mL > 0) dT += ((q - was) / (4.18e-3 * mL)) * Math.exp(-(now - r0 - at) / tauOf(mL));
+          was = q;
+        }
+      }
+      return dT;
+    },
     egg: (id, t) => X.at(id, t),
     shelled: (box, t) => X.made(box, t),
     contentsAt: (t) => copy(upTo(list.length, t, memo())),

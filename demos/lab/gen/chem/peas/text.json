@@ -1,0 +1,73 @@
+{
+ "title": "Peas breathing",
+ "intro": {
+  "kicker": "Chemistry check",
+  "title": "Peas breathing",
+  "body": "Peas breathing"
+ },
+ "phases": {
+  "main": {
+   "title": "Peas breathing",
+   "desc": ""
+  }
+ },
+ "steps": {
+  "dip": {
+   "title": "Stand the vials in the bath",
+   "short": "Stand the vials in the bath",
+   "action": "go",
+   "hint": "Click <b>it</b>.",
+   "detail": "Stand the vials in the bath.",
+   "captions": {
+    "a1": "Stand the vials in the bath."
+   }
+  },
+  "wait": {
+   "title": "Wait twenty minutes",
+   "short": "Wait twenty minutes",
+   "action": "go",
+   "hint": "Click <b>it</b>.",
+   "detail": "Wait twenty minutes.",
+   "captions": {
+    "a3": "Wait twenty minutes."
+   }
+  },
+  "end": {
+   "title": "Look",
+   "short": "Look",
+   "action": "go",
+   "hint": "Click <b>it</b>.",
+   "detail": "Look.",
+   "captions": {
+    "a4": "Look."
+   }
+  }
+ },
+ "objects": {
+  "bath": {
+   "name": "bath",
+   "short": "bath",
+   "desc": "bath"
+  },
+  "g": {
+   "name": "g",
+   "short": "g",
+   "desc": "g"
+  },
+  "d": {
+   "name": "d",
+   "short": "d",
+   "desc": "d"
+  }
+ },
+ "why": [
+  {
+   "lab": "-"
+  }
+ ],
+ "complete": {
+  "hint": "Done.",
+  "caption": "Done.",
+  "toast": "Done"
+ }
+}

@@ -5,6 +5,8 @@
  *   strip.setPencil(k); strip.setPigment(line); strip.setWet(front);
  *   strip.setBands(bandsAt(front, rf, line), RESIDUE); strip.setFrontMark(y); strip.setDry(k);
  *
+ *   const leaf = makePigmentStrip(mat);      // v2, the same strip: leaf.set({ spotted: 1, front: 0.8 })
+ *
  *   const tube = makeChromaTube(mat);        // origin at the lowest point of the bottom
  *   tube.liquid.setLevel(1.2);               // solvent depth, cm above the inner floor
  *   strip.group.position.copy(tube.cork.anchors.clip).sub(strip.anchors.clip);
@@ -204,6 +206,39 @@ export function makeChromaStrip(mat, { len = 16, w = 1.8, point = 1.0, origin = 
     /** 0 wet … 1 the solvent has evaporated; bands stay. */
     setDry(k) { u.uWet.value = 1 - clamp(k); },
   };
+}
+
+/* ------------------------------------------------------------------ pigment strip */
+
+/** Spinach's pigments on a strip, top band first. rf: distance run over the solvent's, in petroleum
+ *  ether : acetone; amount: how dense the band is. */
+export const LEAF_PIGMENTS = [
+  { key: 'carotene', is: 'carotene', rf: 0.95, color: '#ffae1f', amount: 0.3 },
+  { key: 'xanthophyll', is: 'xanthophyll', rf: 0.71, color: '#ecd21e', amount: 0.46 },
+  { key: 'chlorophyllA', is: 'chlorophyll a', rf: 0.65, color: '#1f9a78', amount: 0.52 },
+  { key: 'chlorophyllB', is: 'chlorophyll b', rf: 0.45, color: '#93a83a', amount: 0.42 },
+];
+
+/** A makeChromaStrip driven by state (v2): `spotted` 0..1 (1), the extract loaded on the pencil line, and
+ *  `front` 0..1, how far the solvent has climbed from that line to 1 cm below the top. Each band stands
+ *  at its Rf times the front's distance, so Rf measured with a ruler comes out as the one it was given. */
+export function makePigmentStrip(mat, opts = {}) {
+  const strip = makeChromaStrip(mat, opts), { len, w, origin } = strip, RUN = len - 1 - origin;
+  const runOf = (s) => clamp(s.front) * RUN;
+  const measure = (is, rf) => ({ is: `how far ${is} has run, from the pencil line`, axis: [0, 1, 0], face: [0, 0, 1], at: () => [-(w / 2 + 0.06), origin, 0], value: (s) => rf * runOf(s) });
+  strip.setPencil(1);
+  return prop({
+    group: strip.group, paper: true, len, w, origin, run: RUN, anchors: strip.anchors,
+    measures: { front: measure('the solvent front', 1), ...Object.fromEntries(LEAF_PIGMENTS.map((b) => [b.key, measure(b.is, b.rf)])) },
+  }, [], {
+    state: { spotted: 1, front: 0 }, keys: ['spotted', 'front'],
+    react: (s) => {
+      const run = runOf(s), line = clamp(s.spotted);
+      strip.setPigment(line);
+      strip.setWet(run > 0 ? run + origin * ss(0, 0.25, run) : 0);   // up the dipped foot first, then the line
+      strip.setBands(LEAF_PIGMENTS.map((b) => { const d = b.rf * run; return { color: b.color, y: origin + d, sigma: 0.06 + 0.03 * Math.sqrt(d) * (1.3 - b.rf), amount: b.amount * line }; }), { color: '#6b7040', amount: 0.12 * line });
+    },
+  }).set({ spotted: opts.spotted ?? 1, front: 0 });
 }
 
 /* ------------------------------------------------------------------ tube, cork, clip */

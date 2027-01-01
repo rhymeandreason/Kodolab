@@ -288,9 +288,9 @@ import { PROPS as CATALOG } from './props/catalog.js';
 import { tubeFor } from './props/glassware.js';
 import { tubeMouth } from './limits.js';
 import { levelFromScene } from './scene-level.js';
-import { substance, liquidML, scoopOf, declare, grams, amountOf, readPH } from './substances.js';
+import { substance, stuck, liquidML, scoopOf, declare, grams, amountOf, readPH } from './substances.js';
 import { fillTable, round, lapseSecs, timerReading, derivedDp, holderAt, amountDp, groupsOf, GROUP } from './measure.js';
-import { reactor, rulesFor, caught } from './rules.js';
+import { reactor, rulesFor, caught, soaks } from './rules.js';
 import { ruleEffects } from './rule-fx.js';
 import { defaultCaptions, catalogName } from './captions.js';
 import { layout, land, benchItems, withClocks, clockId, TIMERS, BENCH } from './layout.js';
@@ -300,7 +300,8 @@ import { DAY, clockFor, waits } from './days.js';
 import { ACTS, rolesOf } from './acts/index.js';
 import { readingOf as reading, readFrame } from './acts/measuring.js';
 import { isBox, linHex, AFTER, holeAt } from './acts/shared.js';
-import { thermal, setting, standIn, lightAt, isLit, BOIL_C, HEATED_C, ROOM_C } from './thermal.js';
+import { piecesIn } from './props/particles.js';
+import { thermal, setting, standIn, lightAt, usable, isLit, BOIL_C, HEATED_C, ROOM_C } from './thermal.js';
 
 const { clamp, lerp, ph, win, Ease, anim, newSession, disposeTree, toast, isInstant, fmt, T,
   createStage, createMaterials, createInteraction, createLesson, createFollowCam, cueAt, createZoom,
@@ -745,7 +746,7 @@ function bench(spec, mat, root, local = {}, grown = {}) {
       const fed = mixAt != null || flows2.some((x) => x.into === from && x.start < g.end && x.end > g.start);
       const c = contentsAt(mixAt ?? g.start + AFTER).get(from), L = liquidML(c), factor = all ? 1 : L > 0 ? (fed ? f.mL / L : Math.min(1, f.mL / L)) : 0;
       g.moves = {};
-      for (const [s, v] of Object.entries(c)) if (v > 0 && !(from.holds && from.holds(s))) g.moves[s] = v * factor;
+      for (const [s, v] of Object.entries(c)) if (v > 0 && !(from.holds && from.holds(s)) && !stuck(s)) g.moves[s] = v * factor;
     } else {
       g.moves = { [act.substance || 'water']: f.mL };
     }
@@ -792,7 +793,7 @@ function bench(spec, mat, root, local = {}, grown = {}) {
   const holds = (box, p, t = Infinity) => {
     let last = null;
     for (const m of movesOf.get(p) || []) if (m.rec.t1 <= t && (!last || m.rec.t1 >= last.rec.t1)) last = m;
-    return last ? last.into === box : !!(p.egg || p.tissue) && bornOn.get(p) === box;   // set in it from the start
+    return last ? last.into === box : soaks(p) && bornOn.get(p) === box;   // set in it from the start
   };
   const allProps = () => Object.values(props).filter(Boolean);
   /** What q rests on at t: where its last move or release (or its placing) left it, null in the hand. */
@@ -830,8 +831,11 @@ function bench(spec, mat, root, local = {}, grown = {}) {
     own: (p, t) => { if (!p.caps?.includes('heats')) return null; const s = setting(p.heats, ownState(p, t)); return s ? Math.min(BOIL_C, s.target) : ROOM_C; },
     real, clockAt, version: benchV,
   });
+  /** A container's °C with what its own reactions give off or take in, which the rules' paces and a
+   *  setup column leave out. */
+  const felt = (p, t) => TH.tempAt(p, t) + (isBox(p) ? rx.warmed(p, t) : 0);
   /** What a thermometer reads at t: the nearest container (or heat source) down its supports. */
-  const probeAt = (p, t) => { for (let s = supportAt(p, t), n = 0; s && n < 32; s = supportAt(s, t), n++) if (isBox(s) || s.caps?.includes('heats')) return TH.tempAt(s, t); return ROOM_C; };
+  const probeAt = (p, t) => { for (let s = supportAt(p, t), n = 0; s && n < 32; s = supportAt(s, t), n++) if (isBox(s) || s.caps?.includes('heats')) return felt(s, t); return ROOM_C; };
   /** The container a pH meter's electrode stands in at t: the one last moved (or placed) to the meter's
    *  spot. { box, from, until }, until when it is next picked up; null with none there. */
   const underAt = (meter, t) => {
@@ -846,15 +850,25 @@ function bench(spec, mat, root, local = {}, grown = {}) {
   };
   const ARM = 0.6;   // clock seconds the meter's arm takes down, and up again
   let places = null;   // [{ t, at: Map box → centre, lamps: Map lamp → { head, aim } }], by clock, once the acts are built
-  const lightOf = (box, t) => {
+  /* used: only what photosynthesis can use of each lamp's colour */
+  const lightOf = (box, t, used = false) => {
     if (!places || !lamps.length) return 0;
     let k = 0;
     while (k < places.length - 1 && places[k + 1].t <= t) k++;
     const P = places[k], c = P.at.get(box);
-    return c ? lamps.reduce((a, L) => a + lightAt({ ...L.beam, ...P.lamps.get(L), on: ownState(L, t).on }, c), 0) : 0;
+    return c ? lamps.reduce((a, L) => a + lightAt({ ...L.beam, ...P.lamps.get(L), on: ownState(L, t).on }, c) * (used ? usable(L.beam.filter) : 1), 0) : 0;
   };
-  const condOf = { temp: (box, t) => TH.tempAt(box, t), heated: (box, t) => TH.tempAt(box, t) >= HEATED_C, light: lightOf, lit: (box, t) => isLit(lightOf(box, t)) };
-  const benchHas = (name) => (name === 'temp' || name === 'heated' ? sources.length > 0 : lamps.length > 0);
+  /** x g on a container at t: what the centrifuge it sits in is spinning at. */
+  const spinAt = (box, t) => { for (let s = supportAt(box, t), n = 0; s && n < 32; s = supportAt(s, t), n++) if (s.caps?.includes('spins')) return ownState(s, t).g || 0; return 0; };
+  const condOf = { temp: (box, t) => TH.tempAt(box, t), heated: (box, t) => TH.tempAt(box, t) >= HEATED_C, light: (box, t) => lightOf(box, t, true), g: spinAt, lit: (box, t) => isLit(lightOf(box, t)) };
+  const benchHas = (name) => name === 'g' || (name === 'temp' || name === 'heated' ? sources.length > 0 : lamps.length > 0);
+  /** Each container prop p has been in: { id, box, t0, t1, prop } (t1 null: still there). */
+  const staysOf = (p) => {
+    const L = (movesOf.get(p) || []).slice().sort((a, b) => a.rec.t0 - b.rec.t0);
+    const from = isBox(bornOn.get(p) || {}) ? [{ id: idOfProp(p), box: bornOn.get(p), t0: 0, t1: L[0]?.rec.t0 ?? null }] : [];
+    const all = [...from, ...L.flatMap((m, i) => (m.into ? [{ id: idOfProp(p), box: m.into, t0: m.rec.t1, t1: L[i + 1]?.rec.t0 ?? null }] : []))];
+    return all.map((s) => ({ ...s, prop: p, ...(p.tissue ? { tissue: p.tissue, mass: ownState(p, s.t0).mass } : {}) }));
+  };
   rx = reactor({
     rules: rulesFor(spec),
     boxes: [...init.keys()], base: baseAt, flows: flows2, real, clockAt,
@@ -873,11 +887,8 @@ function bench(spec, mat, root, local = {}, grown = {}) {
       ...[...movesOf.values()].flat().filter((m) => m.into === box).map((m) => m.rec.t1),
     ],
     held: (box, t) => allProps().filter((p) => holds(box, p, t)), idOf: (p) => idOfProp(p),
-    stays: () => allProps().filter((p) => p.egg).flatMap((p) => {
-      const L = (movesOf.get(p) || []).slice().sort((a, b) => a.rec.t0 - b.rec.t0);
-      const from = isBox(bornOn.get(p) || {}) ? [{ id: idOfProp(p), box: bornOn.get(p), t0: 0, t1: L[0]?.rec.t0 ?? null }] : [];
-      return [...from, ...L.flatMap((m, i) => (m.into ? [{ id: idOfProp(p), box: m.into, t0: m.rec.t1, t1: L[i + 1]?.rec.t0 ?? null }] : []))];
-    }),
+    stays: () => allProps().filter((p) => soaks(p) || p.becomes).flatMap(staysOf),
+    membranes: () => allProps().filter((p) => p.membrane && isBox(p)).flatMap((p) => staysOf(p).map((s) => ({ bag: p, bath: s.box, t0: s.t0, t1: s.t1 }))),
     cond: (box, name, t) => {
       if (condOf[name] && benchHas(name)) return condOf[name](box, t);
       const st = JSON.parse(JSON.stringify(born.get(box) || {}));
@@ -1009,7 +1020,8 @@ function bench(spec, mat, root, local = {}, grown = {}) {
     const turn = spec.layout ? turnOf(ref) : null;
     let box = sampleBox(self, t0, then);
     if (turn) box = box.clone().applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(turn));
-    const b = [box.min.x, box.min.y, box.min.z, box.max.x, box.max.y, box.max.z];
+    const b = [box.min.x, box.min.y, box.min.z, box.max.x, box.max.y, box.max.z], r = self.outerRadius;
+    if (isBox(self) && r && host && walled(host) && b[3] - b[0] > 4 * r) { b[0] = b[2] = -r; b[3] = b[5] = r; }   // a vial whose pipette hangs over the rim stands on its own base
     let H, rim = null;
     if (host && walled(host)) {
       const fl = host.anchors.floor || V0, wall = host.profile;
@@ -1022,7 +1034,7 @@ function bench(spec, mat, root, local = {}, grown = {}) {
       H = { kind: 'flat', y: host.anchors[name].y, area: [area.min.x, area.min.z, area.max.x, area.max.z] };
     } else H = { kind: 'flat', y: 0, area: BENCH };
     const w = want ? frame.worldToLocal(want.clone()) : null;
-    const L = land({ box: b }, H, { want: w && H.kind === 'flat' ? [w.x, w.z] : null, occupants: rack?.spot && anchor === 'under' ? [] : occupants(frame, t0, self) });   // under an electrode it stands exactly there
+    const L = land({ box: b }, H, { want: w && (H.kind === 'flat' || isBox(self)) ? [w.x, w.z] : null, occupants: rack?.spot && anchor === 'under' ? [] : occupants(frame, t0, self) });   // under an electrode it stands exactly there
     const quat = frame.getWorldQuaternion(new THREE.Quaternion())
       .multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), L.tilt))
       .multiply(new THREE.Quaternion().setFromAxisAngle(UP, L.yaw));
@@ -1295,7 +1307,7 @@ function bench(spec, mat, root, local = {}, grown = {}) {
     }
     looks.set(look, L);
   }
-  const particles = [...looks].filter(([, L]) => L.holders.length && L.holders.every((h) => h.scatter)).map(([look, L]) => ({ ...L, fx: makeParticles(mat, root, look, L.holders) }));
+  const particles = [...looks].filter(([look, L]) => L.holders.length && L.holders.every((h) => piecesIn(look, h))).map(([look, L]) => ({ ...L, fx: makeParticles(mat, root, look, L.holders) }));
   for (const list of chains.values()) for (let k = list.length - 1; k >= 0; k--) list[k].v.pose(0);
   // chains that read another prop as they pose (a live target, an attach) go after the rest
   const order = [...chains.values()].sort((a, b) => a.some((r) => r.late) - b.some((r) => r.late));
@@ -1305,17 +1317,16 @@ function bench(spec, mat, root, local = {}, grown = {}) {
 
   /** Every v2 prop's state at t: as built, then each clip and flow event up to t, then contents and
    *  what the rules make of them. Containers first: what is inside reads its host. */
-  /** For a rule taking held props one at a time: { secs, from, to }, the real seconds p has spent in
-   *  o's container by t and the clock window they span, from when it went in (or the rule began) to
-   *  when it was lifted out or t; null if it never went in. */
-  const stay = (o, p, t) => {
+  /** For a rule taking held props one at a time: each { secs, from, to } p has spent in o's container
+   *  by t, real seconds and the clock window they span, from when it went in (or the rule began) to
+   *  when it was lifted out, the rule ended or t. */
+  const staysIn = (o, p, t) => {
     const list = movesOf.get(p) || [];
-    let inn = null;
-    for (const m of list) if (m.into === o.box && m.rec.t1 <= t && (!inn || m.rec.t1 >= inn.rec.t1)) inn = m;
-    if (!inn) return null;
-    const out = list.filter((m) => m !== inn && m.rec.t0 >= inn.rec.t1).reduce((a, m) => Math.min(a, m.rec.t0), Infinity);
-    const from = Math.max(inn.rec.t1, o.on), to = Math.min(t, out);
-    return t < from ? null : { secs: Math.max(0, real(to) - real(from)), from, to };
+    return list.filter((m) => m.into === o.box && m.rec.t1 <= t).map((inn) => {
+      const out = list.filter((m) => m !== inn && m.rec.t0 >= inn.rec.t1).reduce((a, m) => Math.min(a, m.rec.t0), Infinity);
+      const from = Math.max(inn.rec.t1, o.on), to = Math.min(t, out);
+      return { secs: Math.max(0, real(to) - real(from)), from, to };
+    }).filter((s) => s.from <= t && s.to >= s.from);
   };
   const weighs = (p) => 'load' in (born.get(p) || {});
   /* A container with no mass of its own weighs its wall: the inner profile's area (else a cylinder
@@ -1347,7 +1358,7 @@ function bench(spec, mat, root, local = {}, grown = {}) {
    *  weighing what rests on them. weigh: false leaves balances out. */
   const stateAt = (t, C, { weigh = true } = {}) => {
     const out = new Map();
-    const boxes = v2.filter(isBox), rest = v2.filter((p) => !isBox(p) && !weighs(p)), scales = weigh ? v2.filter((p) => weighs(p) && !isBox(p)) : [];
+    const boxes = v2.filter(isBox), rest = v2.filter((p) => !isBox(p) && !weighs(p)).sort((a, b) => !!a.view - !!b.view), scales = weigh ? v2.filter((p) => weighs(p) && !isBox(p)) : [];
     for (const p of [...boxes, ...rest, ...scales]) {
       const st = JSON.parse(JSON.stringify(born.get(p)));
       const scale = weighs(p);
@@ -1356,17 +1367,18 @@ function bench(spec, mat, root, local = {}, grown = {}) {
         Object.assign(st, e.at(t, st));
       }
       if (isBox(p)) st.contents = C.get(p);
-      for (const o of occs) {   // what each rule under way sets: on its container, what it holds, what shows it
-        if (t < o.on || !o.rule.state) continue;
+      // what each rule under way sets: on its container, what it holds, what shows it. A sample taken
+      // from one liquid to the next goes through its stays in order, each from where the last left it
+      const due = occs.filter((o) => t >= o.on && o.rule.state).flatMap((o) => (o.box !== p && o.rule.each ? staysIn(o, p, t).map((S) => ({ o, S, at: S.from })) : [{ o, S: null, at: o.on }]));
+      if (due.some((d) => d.S)) due.sort((a, b) => a.at - b.at);
+      for (const { o, S } of due) {
         const ctx = { box: out.get(o.box) || st, input: () => o.input(t) };
         let role = o.box === p ? 'box' : null, k = o.k(t);
         if (!role && o.rule.each) {
-          const S = stay(o, p, t);
-          if (S) {
-            const { secs, from, to } = S;
-            role = 'held'; ctx.secs = secs; k = o.rule.progress ? o.rule.progress({ secs }) : clamp(secs / o.rule.secs);
-            ctx.heat = (C, f) => o.time(to).heat(C, f) - (from > o.on ? o.time(from).heat(C, f) : 0);
-          }
+          const { secs, from, to } = S;
+          role = 'held'; ctx.secs = secs; k = o.rule.progress ? o.rule.progress({ secs }) : clamp(secs / o.rule.secs);
+          ctx.heat = (C, f) => o.time(to).heat(C, f) - (from > o.on ? o.time(from).heat(C, f) : 0);
+          ctx.light = (f) => o.time(to).light(f) - (from > o.on ? o.time(from).light(f) : 0);
         } else if (!role && o.held.includes(p)) role = 'held';
         if (!role && showsOf.get(p) === o.box) role = 'of';
         if (!role) continue;
@@ -1374,6 +1386,11 @@ function bench(spec, mat, root, local = {}, grown = {}) {
         const set = o.rule.state(k, ctx)[role] || {};
         for (const [key, v] of Object.entries(set)) if (key in st) st[key] = v;
       }
+      if (p.leaf) {   // a leaf disk full of oxygen rises to the top of its liquid
+        const box = allProps().find((b) => isBox(b) && holds(b, p, t)), L = box ? liquidML(C.get(box)) : 0;
+        st.lift = L > 0 && box.liquid?.levelAt ? ease(clamp((st.gas - 0.96) / 0.04)) * Math.max(0, box.liquid.levelAt(L) - 0.1) : 0;
+      }
+      if (p.view && showsOf.has(p)) { const seen = out.get(showsOf.get(p)); for (const k of Object.keys(seen || {})) if (k in st) st[k] = seen[k]; }   // a field of view shows the slide it is of
       for (const A of acting) if (A.state) A.state(B, p, t, st);
       if (p.caps.includes('dates')) st.days = (st.days || 0) + real(t) / DAY;   // a calendar shows the lab's date
       if (isBox(p) && sources.length) st.temp = TH.tempAt(p, t);
@@ -1479,6 +1496,7 @@ function bench(spec, mat, root, local = {}, grown = {}) {
     const { secs, running } = timerAt(t);
     for (const p of timers) if (p.draw) p.draw(secs, running); else p.setTime?.(secs);
   };
+  const spun = spec.props.map((d) => props[d.id]).filter((p) => p && isBox(p) && (movesOf.get(p) || []).some((m) => m.on?.caps?.includes('spins')));
   function pose(t) {
     posedAt = env.t = t;
     env.memo = {};
@@ -1495,6 +1513,7 @@ function bench(spec, mat, root, local = {}, grown = {}) {
     const C = contentsAt(t), S = stateAt(t, C);
     for (const [p, st] of S) p.set(st);
     for (const A of acting) if (A.draw) A.draw(B, t, S);
+    for (const p of spun) { const g = spinAt(p, t) > 1; if (g !== !!p.blurred) { p.blurred = g; p.group.visible = !g; } }   // a blur in the turning rotor
     showTimers(t);
     setLevels(t);
     root.updateMatrixWorld();
@@ -1576,7 +1595,7 @@ function bench(spec, mat, root, local = {}, grown = {}) {
     manifest: () => LAB.manifest(props),
     layout: placed, timerAt,
     state: (t) => Object.fromEntries([...stateAt(t, contentsAt(t))].map(([p, st]) => [idOfProp(p), st])),
-    temp: (id, t) => (isBox(objOf(id)) ? TH.tempAt(objOf(id), t) : probeAt(objOf(id), t)), light: (id, t) => lightOf(objOf(id), t),
+    temp: (id, t) => (isBox(objOf(id)) ? felt(objOf(id), t) : probeAt(objOf(id), t)), light: (id, t) => lightOf(objOf(id), t),
   };
 }
 

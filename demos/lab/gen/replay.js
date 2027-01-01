@@ -33,12 +33,12 @@
  * these checks. Positions are modelled only for light, roughly: a prop where layout.js puts it, on
  * what it was moved onto, or at the point it was moved to, so a container near a beam's edge may be
  * lit on one and not the other. A move's host is the prop its point names. */
-import { reactor, rulesFor, coveredBy, RULES, caught } from '../rules.js';
-import { scoopOf, liquidML, declare, amountOf, substance, SOLUTES, readPH } from '../substances.js';
+import { reactor, rulesFor, coveredBy, RULES, caught, soaks } from '../rules.js';
+import { stuck, scoopOf, liquidML, TISSUES, declare, amountOf, substance, SOLUTES, readPH } from '../substances.js';
 import { holderAt } from '../measure.js';
 import { realClock, putBack, withWeighing, expand, DROP_ML, MIXING, unmixed } from '../ledger.js';
 import { waitSecs } from '../days.js';
-import { thermal, setting, standIn, stateAt, lightAt, isLit, beamWorld, HEAT_CLIPS, LIGHT_CLIPS, runOf, tauOf, BOIL_C, HEATED_C, ROOM_C } from '../thermal.js';
+import { thermal, setting, standIn, stateAt, lightAt, usable, isLit, beamWorld, HEAT_CLIPS, LIGHT_CLIPS, runOf, tauOf, BOIL_C, HEATED_C, ROOM_C } from '../thermal.js';
 import { benchItems, layout, withClocks } from '../layout.js';
 import { CHECKS } from '../acts/checks.js';
 import { normalized } from './schema.js';
@@ -80,7 +80,7 @@ export function replay(spec, text, lib, { inspect = null } = {}) {
   const holdsThings = (id) => !!P[id] && (isBox(id) || ['top', 'floor', 'mouth', 'pan'].some((k) => info(id).anchors.includes(k)) || info(id).anchors.some((k) => /^hole\d+$/.test(k)));   // a rack holds what is moved into its holes
   const weighs = (id) => !!info(id)?.caps.includes('weighs');
   const name = (id) => (T.objects?.[id]?.name ? `'${id}' (${String(T.objects[id].name).replace(/<[^>]*>/g, '')})` : `'${id}'`);
-  const heldObj = new Map(Object.keys(P).map((id) => [id, { id, tissue: info(id).tissue || null, becomes: info(id).becomes || null, egg: !!info(id).egg }]));
+  const heldObj = new Map(Object.keys(P).map((id) => [id, { id, tissue: info(id).tissue ? TISSUES.potato : null, becomes: info(id).becomes || null, egg: !!info(id).egg, ...Object.fromEntries(['agar', 'leaf', 'paper', 'sample', 'membrane'].filter((k) => info(id)[k]).map((k) => [k, info(id)[k]])) }]));
 
   /* acts, with the balance's put-backs inserted, on a clock of ACT s each */
   const home = new Map();
@@ -122,7 +122,7 @@ export function replay(spec, text, lib, { inspect = null } = {}) {
   const boxes = Object.keys(P).filter(isBox);
   const init = new Map(boxes.map((id) => {
     const c = P[id].d.contents;
-    return [id, c && Object.keys(c).length ? { ...c } : info(id).powder ? { [info(id).powder]: info(id).capacity || 100 } : {}];
+    return [id, c && Object.keys(c).length ? { ...c } : info(id).powder ? { [info(id).powder]: info(id).capacity || 100 } : { ...info(id).contents }];
   }));
   const flows = [], lapses = [];
   const base = (t) => {
@@ -182,13 +182,20 @@ export function replay(spec, text, lib, { inspect = null } = {}) {
     const local = b && anchor === 'spot' ? beamWorld({ ...b, head: b.spot }, o, (P[id].d.ry || 0) * RAD).head : o;
     return [local[0] + add[0], local[1] + add[1], local[2] + add[2]];
   };
-  const lightOf = (box, t) => {
+  const lightOf = (box, t, used = false) => {
     const at0 = acts.filter((a) => a.t1 <= t).reduce((m, a) => Math.max(m, a.t1), 0), o = posAt(box, at0), b = boxOf(box);
     const c = [o[0] + (b[0] + b[3]) / 2, o[1] + (b[1] + b[4]) / 2, o[2] + (b[2] + b[5]) / 2];
-    return lamps.reduce((a, L) => a + lightAt({ ...beamWorld(beamOf(L), posAt(L, at0), (P[L].d.ry || 0) * RAD), on: ownAt(L, t).on }, c), 0);
+    return lamps.reduce((a, L) => a + lightAt({ ...beamWorld(beamOf(L), posAt(L, at0), (P[L].d.ry || 0) * RAD), on: ownAt(L, t).on }, c) * (used ? usable(optsOf(L).filter) : 1), 0);
   };
-  const condOf = { temp: (box, t) => TH.tempAt(box, t), heated: (box, t) => TH.tempAt(box, t) >= HEATED_C, light: lightOf, lit: (box, t) => isLit(lightOf(box, t)) };
-  const benchHas = (k) => (k === 'temp' || k === 'heated' ? sources.length > 0 : lamps.length > 0);
+  const spinAt = (box, t) => {   // x g at t, by the centrifuge it stands in
+    for (let s = supportAt(box, t), n = 0; s && n < 32; s = supportAt(s, t), n++) if (info(s)?.caps.includes('spins')) {
+      const r = clipOf(s, acts.filter((a) => a.obj === s && a.t1 <= t && /^(spin|stop)$/.test(clipOf(s, a)?.clip || '')).pop() || {}), g = r?.clip === 'spin' ? r.opts?.g ?? 600 : 0;
+      return g;
+    }
+    return 0;
+  };
+  const condOf = { temp: (box, t) => TH.tempAt(box, t), heated: (box, t) => TH.tempAt(box, t) >= HEATED_C, light: (box, t) => lightOf(box, t, true), g: spinAt, lit: (box, t) => isLit(lightOf(box, t)) };
+  const benchHas = (k) => k === 'g' || (k === 'temp' || k === 'heated' ? sources.length > 0 : lamps.length > 0);
   const mixes = acts.filter((a) => a.verb === 'mix' && isBox(a.obj));
   const lin = (a, t0, t1) => (t) => clamp((t - t0) / (t1 - t0));
   /* mixed, as spec.js sets it: unset where no mix act works the container; from 0, under way as a mix
@@ -204,6 +211,12 @@ export function replay(spec, text, lib, { inspect = null } = {}) {
     for (const e of evs) if (t >= e.t0) m = e.at(t, m);
     return m;
   };
+  const staysOf = (id) => {   // each container a prop has been in
+    const prop = heldObj.get(id), tissue = prop.tissue, list = moves.get(id);
+    const L = list.slice().sort((a, b) => a.t0 - b.t0);
+    const from = placedOn(P[id].d);
+    return [...(from && isBox(from) ? [{ id, prop, tissue, box: from, t0: 0, t1: L[0]?.t0 ?? null }] : []), ...L.flatMap((m, i) => (m.on && isBox(m.on) ? [{ id, prop, tissue, box: m.on, t0: m.t1, t1: L[i + 1]?.t0 ?? null }] : []))];
+  };
   const rx = reactor({
     rules, boxes, base, flows, real, clockAt,
     version: () => `${flows.length}:${lapses.length}`,
@@ -215,11 +228,8 @@ export function replay(spec, text, lib, { inspect = null } = {}) {
     ],
     moments: (box) => [...[...moves.values()].flat().filter((m) => m.on === box).map((m) => m.t1), ...mixes.filter((a) => a.obj === box).map((a) => a.t0)],
     held: (box, t) => Object.keys(P).filter((id) => holds(box, id, t)).map((id) => heldObj.get(id)),
-    stays: () => [...moves].filter(([id]) => info(id)?.egg).flatMap(([id, list]) => {
-      const L = list.slice().sort((a, b) => a.t0 - b.t0);
-      const from = placedOn(P[id].d);
-      return [...(from && isBox(from) ? [{ id, box: from, t0: 0, t1: L[0]?.t0 ?? null }] : []), ...L.flatMap((m, i) => (m.on && isBox(m.on) ? [{ id, box: m.on, t0: m.t1, t1: L[i + 1]?.t0 ?? null }] : []))];
-    }),
+    stays: () => [...moves.keys()].filter((id) => soaks(heldObj.get(id)) || heldObj.get(id).becomes).flatMap(staysOf),
+    membranes: () => boxes.filter((id) => info(id).membrane).flatMap((id) => staysOf(id).map((s) => ({ bag: id, bath: s.box, t0: s.t0, t1: s.t1 }))),
     cond: (box, name, t) => (name === 'mixed' ? mixedAt(box, t) : condOf[name] && benchHas(name) ? condOf[name](box, t) : undefined),
     edges: (box, rule, lim) => [
       ...acts.flatMap((a) => [a.t0, a.t1]),
@@ -262,7 +272,7 @@ export function replay(spec, text, lib, { inspect = null } = {}) {
       if (!from && !into) continue;
       if (!from) { flow(a, null, into, { [a.substance || 'water']: +m.mL || 0 }); continue; }
       const c = at(a.t0 + 0.4 * ACT + 1e-6, from), L = liquidML(c), k = m.mL === 'all' ? 1 : L > 0 ? (+m.mL || 0) / L : 0;
-      flow(a, from, into, Object.fromEntries(Object.entries(c).filter(([, v]) => v > 0).map(([s, v]) => [s, v * k])));
+      flow(a, from, into, Object.fromEntries(Object.entries(c).filter(([s, v]) => v > 0 && !stuck(s)).map(([s, v]) => [s, v * k])));
     } else if (a.verb === 'lapse') {
       const list = a.obj ? [a.obj] : boxes, rec = { over: [a.t0, a.t1], memo: null, busy: false };
       Object.defineProperty(rec, 'left', { get: () => {
@@ -389,7 +399,7 @@ export function replay(spec, text, lib, { inspect = null } = {}) {
     }
   }
   inspect?.({ balloon, at, acts, end: clock, setup, rx, boxes, init, isBox, mixedAt, pHReads, temp: TH.tempAt, light: lightOf, state: (id, t) => occ.filter((x) => x.box === id && x.rule.state && !x.rule.on && t >= x.on).reduce((st, o) => Object.assign(st, o.rule.state(o.k(t), { box: { ...st, contents: at(t, id) }, input: () => o.input(t) }).box || {}), {}) });
-  textNumbers(spec, T, lib, rules, { lapses: waits.map(({ a, L }) => ({ id: a.id, secs: L.secs })), at, boxes, end: clock, enzymic: occ.some((o) => o.rule.enzyme), heatTested: tested.length > 0 || occ.some((o) => !o.rule.declared && Object.keys(o.rule.conditions || {}).some((k) => /temp|heated/i.test(k))) }, warn);
+  textNumbers(spec, T, lib, rules, { lapses: waits.map(({ a, L }) => ({ id: a.id, secs: L.secs })), at, boxes, end: clock, ran: occ.map((o) => o.rule), enzymic: occ.some((o) => o.rule.enzyme), heatTested: tested.length > 0 || occ.some((o) => !o.rule.declared && Object.keys(o.rule.conditions || {}).some((k) => /temp|heated/i.test(k))) }, warn);
   // the replayed bench, for check-lab.mjs: contents and mixed at a clock time, the acts and the rules under way
   return Object.defineProperty(out, 'bench', { value: { at, boxes, acts, end: clock, mixedAt, occurrences: () => rx.occurrences() } });
 }
@@ -409,12 +419,12 @@ const near = (a, b) => Math.abs(a - b) <= Math.max(1e-6, 0.02 * Math.abs(b));
 
 /** Warnings for numbers with units in the text that the runtime owns, or that match nothing in the
  *  spec: the student reads the bench's own numbers, so typed ones go stale or contradict it. */
-function textNumbers(spec, T, lib, RULES, { lapses, at, boxes, end, enzymic, heatTested }, warn) {
+function textNumbers(spec, T, lib, RULES, { lapses, at, boxes, end, ran, enzymic, heatTested }, warn) {
   const acts = (spec.steps || []).flatMap((s) => (s.acts || []).map((a) => ({ verb: a.verb, id: a.id, ...(a.args || {}) })));
   const balances = (spec.props || []).filter((d) => lib.props[d.prop]?.caps.includes('weighs'));
   const res = balances.map((d) => 10 ** -(lib.props[d.prop].reads?.dp ?? 1));
   const grams = acts.filter((a) => (a.verb === 'scoop' || a.verb === 'weigh') && typeof a.g === 'number').map((a) => a.g);
-  const secs = [...lapses.map((L) => L.secs).filter((s) => s > 0), ...Object.values(RULES).map((r) => r.secs).filter(Boolean)];
+  const secs = [...lapses.map((L) => L.secs).filter((s) => s > 0), ...ran.map((r) => r.secs).filter(Boolean)];
   const mls = new Set();
   for (const a of acts) if (typeof a.mL === 'number') mls.add(a.mL);
   for (const a of acts) if (a.verb === 'pipette' && typeof a.uL === 'number') mls.add(a.uL / 1000);

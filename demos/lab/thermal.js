@@ -69,11 +69,12 @@ export const HEAT_CLIPS = { on: flip(1), off: flip(0) };
 export const LIGHT_CLIPS = { on: flip(1), off: flip(0) };
 
 /** The run verb: a device operated with settings, by the capability it declares, as the clip that
- *  does it. { to } sets a heat source to that °C and on; { on: false } switches either off. A later
- *  device (spins, shakes, cycles, powers) is another row. */
+ *  does it. { to } sets a heat source to that °C and on; { to } spins a centrifuge at that many x g;
+ *  { on: false } switches any of them off. A later device (shakes, cycles, powers) is another row. */
 export const RUN = {
   heats: ({ to, on }) => (on === false ? { clip: 'off' } : { clip: 'on', opts: Number.isFinite(to) ? { C: to } : {} }),
   lights: ({ on }) => ({ clip: on === false ? 'off' : 'on' }),
+  spins: ({ to, on }) => (on === false ? { clip: 'stop' } : { clip: 'spin', opts: Number.isFinite(to) ? { g: to } : {} }),
 };
 export const runOf = (caps = [], args = {}) => { for (const c of caps) if (RUN[c]) return RUN[c](args); return null; };
 
@@ -253,6 +254,10 @@ export function lightAt(L, p) {
   const cone = smoothstep(Math.cos(L.angle), Math.cos(L.angle * (1 - (L.penumbra ?? 0.5))), dot(d, L.aim) / r);
   return cone * (LIGHT_REF / Math.max(2, r)) ** 2;
 }
+/** Share of a beam photosynthesis uses through each coloured film: chlorophyll takes in red and blue, and
+ *  lets most green by. */
+const USED = { red: 0.9, blue: 0.8, green: 0.2 };
+export const usable = (filter) => USED[filter] ?? 1;
 export const isLit = (v) => (v || 0) >= LIT_MIN;
 
 /** A lamp's beam (local { head, aim, angle, penumbra }) in bench space, for a lamp standing at `at`

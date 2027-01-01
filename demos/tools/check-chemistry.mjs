@@ -28,7 +28,7 @@ import { load, DEMOS } from './load-esm.mjs';
 
 const S = await load('lab/substances.js');
 const R = await load('lab/rules.js');
-const { HEATED_C } = await load('lab/thermal.js');
+const { HEATED_C, usable } = await load('lab/thermal.js');
 
 const { EXPERIMENTS, ELSEWHERE, DECLARED } = await load('lab/experiments.js');
 const { PAIRS, NOTHING } = await load('lab/pairs.js');
@@ -49,21 +49,21 @@ const amounts = (c) => Object.fromEntries(Object.entries(c).map(([k, v]) => {
   return [k, typeof v === 'string' ? S.powderML(k, parseFloat(v)) : v];
 }));
 /** tubes: [{ in, add, C, lit }]; stays: [{ id, box, t0, t1 }] of props { id, tissue | egg } */
-function bench(tubes, props = [], stays = []) {
+function bench(tubes, props = [], stays = [], membranes = []) {
   const boxes = tubes.map((_, i) => `b${i}`), start = tubes.map((a) => amounts(a.in));
   const flows = tubes.flatMap((a, i) => (a.add || []).map(([t, c]) => ({ from: null, into: `b${i}`, moves: amounts(c), start: t, end: t + 1 })));   // poured over a second, as a pour is: enzymes.js reads what is there as one starts
-  const steps = tubes.map((a) => (Array.isArray(a.C) ? a.C : [[0, a.C ?? S.ROOM_C]]));
+  const steps = tubes.map((a) => (Array.isArray(a.C) ? a.C : [[0, a.C ?? S.ROOM_C]])), sun = (box) => { const a = tubes[+box.slice(1)]; return (a.lit || 0) * usable(a.film); };
   const temp = (box, t) => steps[+box.slice(1)].filter(([t0]) => t0 <= t).at(-1)[1];
   const turns = [...new Set([...steps.flat().map(([t]) => t), ...flows.flatMap((f) => [f.start, f.end]), ...stays.flatMap((s) => [s.t0, s.t1])])].sort((a, b) => a - b);
   const rx = R.reactor({
-    boxes, flows, temp, breaks: () => turns, edges: () => turns, moments: () => turns, stays: () => stays.filter((s) => props.find((p) => p.id === s.id).egg),
+    boxes, flows, temp, breaks: () => turns, edges: () => turns, moments: () => turns, stays: () => stays.map((s) => { const p = props.find((x) => x.id === s.id); return { ...s, prop: p, tissue: p.tissue, mass: 2 }; }), membranes: () => membranes,
     base: (t) => { const M = new Map(boxes.map((b, i) => [b, { ...start[i] }])); for (const f of flows) if (t > f.start) for (const [k, v] of Object.entries(f.moves)) M.get(f.into)[k] = (M.get(f.into)[k] || 0) + v * Math.min(1, t - f.start); return M; },
     triggers: (box) => flows.filter((f) => f.into === box).map((f) => ({ on: 'pour-in', t0: f.start, t1: f.end, u: (t) => Math.min(1, Math.max(0, t - f.start)) })),
     held: (box, t) => props.filter((p) => stays.some((s) => s.id === p.id && s.box === box && s.t0 <= t && t < s.t1)),
-    cond: (box, name, t) => ({ temp: temp(box, t), heated: temp(box, t) >= HEATED_C, lit: tubes[+box.slice(1)].lit || 0 })[name],
+    cond: (box, name, t) => ({ temp: temp(box, t), heated: temp(box, t) >= HEATED_C, lit: (tubes[+box.slice(1)].lit || 0) > 0, light: sun(box), g: tubes[+box.slice(1)].g || 0 })[name],
     real: (t) => t, clockAt: (r) => r,
   });
-  return { rx, start, flows, temp, at: (t, i = 0) => rx.contentsAt(t).get(`b${i}`) };
+  return { rx, start, flows, temp, sun, at: (t, i = 0) => rx.contentsAt(t).get(`b${i}`) };
 }
 
 /* ---------- reading it ---------- */
@@ -99,8 +99,17 @@ const READS = {
   layers: { unit: '', see: 1, rel: 0, of: (B, t) => S.layers(B.at(t)).length },
   colour: { of: (B, t) => layerColour(S.layers(B.at(t))[0]) },
   top: { of: (B, t) => layerColour(S.layers(B.at(t)).at(-1)) },
-  warmth: { unit: '°C', see: 0.5, rel: 0, of: () => 0 },   // no rule gives off or takes in heat
+  warmth: { unit: '°C', see: 0.5, rel: 0, of: (B, t) => B.rx.warmed('b0', t) },
+  set: { unit: '% set', see: 5, rel: 0, of: (B, t) => { const c = B.at(t), all = sum(['gelatin-solution', 'gelatin-set', 'gelatin-cut'].map((k) => Math.max(0, c[k] || 0))); return all > 0 ? (100 * (c['gelatin-set'] || 0)) / all : 0; } },
+  uptake: { unit: 'mL O2', see: 0.03, rel: 0.05, of: (B, t) => sum(B.rx.occurrences().filter((o) => o.key === 'respire').map((o) => o.k(t))) },
+  bagMass: { unit: '% gained', see: 1, rel: 0, of: (B, t) => { const g = (c) => sum(Object.entries(c).map(([k, v]) => S.grams(k, v))); return 100 * (g(B.at(t, 1)) / g(B.at(0, 1)) - 1); } },
+  bagColour: { of: (B, t) => layerColour(S.layers(B.at(t, 1))[0]) },
+  bathColour: { of: (B, t) => layerColour(S.layers(B.at(t, 0))[0]) },
   // a prop's, after its last soak
+  ...Object.fromEntries([['cleared', 'cm', 0.05], ['floats', 'of the gas to float', 0.03], ['front', 'of the paper', 0.03], ['plasmolysed', '', 0.05]].map(([k, unit, see]) => [k, { unit, see, rel: 0, soak: (B) => propAfter(B, B.prop)[1][k === 'floats' ? 'gas' : k] || 0 }])),
+  violet: { unit: 'violet left', see: 0.1, rel: 0, soak: (B) => { const s = propAfter(B, B.prop)[1]; return R.violetLeft(B.prop.sample.kind === 'gram-positive', s); } },
+  clearedShare: { unit: '% of the cube', see: 3, rel: 0, soak: (B) => { const a = B.prop.agar.size, x = propAfter(B, B.prop)[1].cleared || 0; return 100 * (1 - ((a - 2 * x) / a) ** 3); } },
+  drip: { unit: 'mL', see: 0.1, rel: 0.05, soak: (B) => B.at(B.end, B.stays.length - 1).juice || 0 },
   gasOff: { unit: 'mL', see: 1, rel: 0.05, soak: (B) => R.caught(B.rx.occurrences(), 'b0', 0, B.end).mL },
   core: { unit: '%', see: 0.5, rel: 0, soak: (B) => coreAfter(B) },
   shell: { unit: '% left', see: 1, rel: 0, soak: (B) => 100 * B.rx.egg('egg', B.end).shell },
@@ -109,27 +118,43 @@ const READS = {
 
 /** A 1 cm potato core's change in mass over its last soak, as spec.js replays it: each rule's state in
  *  turn, one container after another. */
-function coreAfter(B) {
-  let self = { mass: 2, water: 1, diameter: 1, alive: 1 }, from = 2;
+function coreAfter(B) { const [was, is] = propAfter(B, CORE, { mass: 2, water: 1, diameter: 1, alive: 1 }); return 100 * (is.mass / was.mass - 1); }
+/** A prop's state before and after its last soak. */
+function propAfter(B, prop, born = {}) {
+  let self = born, from = born;
   for (const s of B.stays) {
-    from = self.mass;
+    from = self;
     const secs = s.t1 - s.t0, t = s.t1 - 1e-6, C = B.temp(s.box, s.t0);
     for (const o of B.rx.occurrences().filter((x) => x.box === s.box && x.rule.each && x.rule.state)) {
-      const ctx = { box: { contents: B.rx.contentsAt(t).get(s.box) }, prop: CORE, id: CORE.id, self, secs, heat: (min, f) => (C >= min ? f(C) * secs : 0) };
+      const ctx = { box: { contents: B.rx.contentsAt(t).get(s.box) }, prop, id: prop.id, self, secs, light: (f) => f(B.sun(s.box)) * secs, heat: (min, f) => (C >= min ? f(C) * secs : 0) };
       self = { ...self, ...o.rule.state(o.k(t), ctx).held };
     }
   }
-  return 100 * (self.mass / from - 1);
+  return [from, self];
 }
+/* What a row's `prop` names, moved through its soaks. */
+const SAMPLES = {
+  agar1: { agar: { size: 1 } }, agar2: { agar: { size: 2 } }, agar3: { agar: { size: 3 } }, disk: { leaf: true }, paper: { paper: true },
+  elodea: { sample: { kind: 'elodea' } }, positive: { sample: { kind: 'gram-positive' } }, negative: { sample: { kind: 'gram-negative' } }, berry: { becomes: { juice: 10, pulp: 2 } },
+};
 const CORE = { id: 'core', tissue: S.TISSUES.potato }, EGG = { id: 'egg', egg: true };
 
 function read(row, arm) {
   const M = READS[row.read];
+  if (arm.bag) return M.of(bench([{ in: arm.in }, { in: arm.bag }], [], [], [{ bag: 'b1', bath: 'b0', t0: 0, t1: null }]), row.at);
+  if (arm.spins) {   // each spin's supernatant goes on to the next; `take` is what is tested, in peroxide
+    let c = arm.in, pellet = {};
+    for (const [g, secs] of arm.spins) {
+      const all = Object.entries(bench([{ in: c, g }]).at(secs)).filter(([, v]) => v > 1e-9);
+      pellet = Object.fromEntries(all.filter(([k]) => S.stuck(k))); c = Object.fromEntries(all.filter(([k]) => !S.stuck(k)));
+    }
+    return M.of(bench([{ in: { peroxide: 5 }, add: [[1, arm.take === 'pellet' ? pellet : c]] }]), 1 + row.at);
+  }
   if (!arm.soak) { const last = Math.max(0, ...(arm.add || []).map(([t]) => t)); return M.of(bench([arm]), last + row.at); }
   let t = 0;
-  const prop = row.egg ? EGG : CORE, stays = arm.soak.map((s, i) => ({ id: prop.id, box: `b${i}`, t0: t, t1: (t += s.secs) }));
+  const prop = row.egg ? EGG : arm.prop ? { id: arm.prop, ...SAMPLES[arm.prop] } : CORE, stays = arm.soak.map((s, i) => ({ id: prop.id, box: `b${i}`, t0: t, t1: (t += s.secs) }));
   const B = bench(arm.soak, [prop], stays);
-  return M.soak({ ...B, stays, end: t - 1e-6 });
+  return M.soak({ ...B, stays, prop, end: t - 1e-6 });
 }
 
 /* ---------- the experiments ---------- */
@@ -189,7 +214,7 @@ function table() {
 /* ---------- every pair ---------- */
 
 /* Not on a shelf: what a reaction makes, or a solute that rides in a liquid. */
-const MADE = ['debris', 'dpip-reduced', 'starch-iodine', 'benedicts-reduced', 'benedicts-red', 'biuret-violet', 'sudan-oil', 'sudan-fat', 'dna-fibres'];
+const MADE = ['debris', 'dpip-reduced', 'starch-iodine', 'benedicts-reduced', 'benedicts-red', 'biuret-violet', 'sudan-oil', 'sudan-fat', 'dna-fibres', 'banana-debris', 'kiwi-debris', 'curd', 'whey', 'egg-white-set', 'egg-white-thin', 'oil-droplets', 'gelatin-set', 'gelatin-cut', 'lugol-spent', 'bradford-blue'];
 const SOLUTIONS = ['hcl-0.1M', 'naoh-0.1M', 'nacl-0.5M', 'sucrose-0.5M'], PROPS = ['potato core', 'egg'];
 const SHELF = [...Object.keys(S.SUBSTANCES).filter((k) => S.substance(k).phase !== 'solute' && !MADE.includes(k)), ...SOLUTIONS, ...PROPS];
 const WHEN = { room: {}, hot: { C: 100 }, lit: { lit: 1 } }, WAIT = 1800;
@@ -203,7 +228,7 @@ function runs(keys, when) {
   const props = [CORE, EGG].filter((p) => keys.includes(p.egg ? 'egg' : 'potato core'));
   const B = bench([{ in: c, ...WHEN[when] }], props, props.map((p) => ({ id: p.id, box: 'b0', t0: 0, t1: WAIT })));
   const ran = B.rx.occurrences().filter((o) => o.k(WAIT - 1) > 1e-3).map((o) => o.key);
-  if (S.has(c, 'ph-indicator') && S.pHOf(B.at(WAIT - 1)) != null && !ran.includes('indicator')) ran.push('indicator');   // its colour follows the pH of a dissolved powder with no rule
+  if (keys.some((k) => S.SUBSTANCES[k]?.indicator) && S.pHOf(B.at(WAIT - 1)) != null && !ran.includes('indicator')) ran.push('indicator');   // its colour follows the pH of a dissolved powder with no rule
   return ran;
 }
 /* Anything wet sets these off, so they answer a pair that was asked about and surprise nobody. */

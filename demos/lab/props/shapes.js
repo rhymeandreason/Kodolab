@@ -2,6 +2,7 @@
  * sheets, morph targets, merging, and caches so a bench of plants shares its geometry. */
 import * as THREE from 'three';
 import { V3, clamp, smooth } from '../core/math.js';
+import { mesh, lathe } from '../core/geometry.js';
 import { toLinear } from '../materials.js';
 
 export const ss = (a, b, x) => smooth(clamp((x - a) / (b - a)));
@@ -93,6 +94,34 @@ export function addMorphs(base, shapes, relative = false) {
   base.morphAttributes.position = P;
   base.morphAttributes.normal = N;
   return base;
+}
+
+/** A pellet packed in the tip of a vessel: draw(mL, color) for the `pellets` behaviour. wall: the inner
+ *  profile [[r, y], ...] from the floor up; liquid: the core/liquid.js liquid on that wall, whose volume
+ *  table sets the height. Solid, so it stays in the tip when the tube tilts or swings out. */
+export function pelletIn(mat, parent, wall, liquid) {
+  let m = null, last = '';
+  const skin = live(mat.make.solid(0xffffff, 0.85));
+  return (mL, color) => {
+    const key = mL > 0 ? `${mL.toFixed(3)}|${color}` : '';
+    if (key === last) return;
+    last = key;
+    if (m) m.visible = mL > 0;
+    if (!(mL > 0)) return;
+    const y0 = wall[0][1], y = y0 + liquid.levelAt(mL), pts = [[0.0001, y0 + 0.004]];
+    let r = wall[0][0];
+    for (let i = 1; i < wall.length; i++) {
+      const [ra, ya] = wall[i - 1], [rb, yb] = wall[i];
+      r = yb >= y ? ra + (rb - ra) * clamp((y - ya) / Math.max(1e-6, yb - ya)) : rb;
+      pts.push([Math.max(0.0001, r - 0.004), Math.min(y, yb)]);   // outside the liquid's own inset, so it shows through the wall untinted
+      if (yb >= y) break;
+    }
+    for (let i = 1; i <= 8; i++) pts.push([Math.max(0.0001, (r - 0.004) * (1 - i / 8)), y + 0.12 * r * Math.sin((i / 8) * Math.PI / 2)]);   // a low crown
+    const geo = lathe(pts, 40);
+    if (!m) { m = mesh(geo, skin); parent.add(m); } else { m.geometry.dispose(); m.geometry = geo; }
+    // deepened, since the liquid and plastic in front wash it paler
+    paint(m, skin, (x) => { x.color.set(typeof color === 'string' ? toLinear(color) : color ?? toLinear('#c9a878')); for (const k of ['r', 'g', 'b']) x.color[k] **= 1.5; });
+  };
 }
 
 /** One geometry from several (indexed), keeping position, normal, uv, color and morph targets

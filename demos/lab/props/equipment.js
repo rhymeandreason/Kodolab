@@ -6,6 +6,7 @@ import { makeCanvas, canvasTex, FONT } from '../core/canvas.js';
 import { mesh, rbox, lathe, roundedRectShape } from '../core/geometry.js';
 import { toLinear } from '../materials.js';
 import { makeRingStand } from './stand.js';
+import { live, paint } from './shapes.js';
 import { prop, lights } from './behaviours.js';
 
 /** Light shaft: soft at the edges (alpha falls off where you look along the cone's
@@ -33,10 +34,30 @@ function beamMaterial(glow) {
   });
 }
 
+/* Coloured film (stage gel) over a lamp's head: film, what it looks like; light, what comes through it. */
+const FILTERS = {
+  red: { film: '#e5383b', light: toLinear('#ff3b30') },
+  green: { film: '#2fa84f', light: toLinear('#35d657') },
+  blue: { film: '#2f6fe0', light: toLinear('#2f62ff') },
+};
+const filterOf = (name) => {
+  if (name && !FILTERS[name]) throw new Error(`lamp: no filter '${name}' (${Object.keys(FILTERS).join(', ')})`);
+  return name ? FILTERS[name] : null;
+};
+/** The film's mesh. set(e) lights it from behind, e 0..1. */
+function filterFilm(mat, geo, F) {
+  const film = live(mat.make.standard({ color: toLinear(F.film), roughness: 0.3, transparent: true, opacity: 0.84, side: THREE.DoubleSide, emissive: F.light, emissiveIntensity: 0 }));
+  const m = mesh(geo, film, { cast: false });
+  m.renderOrder = 4; m.userData.noHL = true;
+  return { mesh: m, set: (e, root) => paint(root, film, (x) => { x.emissiveIntensity = 0.75 * e; }) };
+}
+
 /** Desk lamp with a working spotlight and a warm yellow glow. setOn(0..1) fades it. The head is at local (0, 27.6, 24).
- *  color = body and shade; glow = the light's colour; on: on as a spec bench starts. v2 (lights). */
-export function makeLamp(mat, { color = toLinear('#2f8f8a'), glow = 0xffc93c, on = false } = {}) {
-  const g = new THREE.Group();
+ *  color = body and shade; glow = the light's colour; on: on as a spec bench starts.
+ *  filter: 'red', 'green' or 'blue' puts a coloured film over the shade's mouth. v2 (lights). */
+export function makeLamp(mat, { color = toLinear('#2f8f8a'), glow = 0xffc93c, filter = null, on = false } = {}) {
+  const g = new THREE.Group(), F = filterOf(filter);
+  if (F) glow = F.light;
   const body = mat.make.solid(color, 0.4);
   const base = mesh(new THREE.CylinderGeometry(5.2, 5.8, 1.4, 48), body);
   base.position.y = 0.7;
@@ -70,7 +91,7 @@ export function makeLamp(mat, { color = toLinear('#2f8f8a'), glow = 0xffc93c, on
   const bulb = mesh(new THREE.SphereGeometry(1.7, 28, 18), bulbMat, { cast: false });
   bulb.position.set(0, 27.6, 24);
   bulb.userData.noHL = true;
-  const spot = new THREE.SpotLight(new THREE.Color(0xffffff).lerp(new THREE.Color(glow), 0.7), 0, 0, 0.72, 0.65, DECAY);
+  const spot = new THREE.SpotLight(new THREE.Color(0xffffff).lerp(new THREE.Color(glow), F ? 1 : 0.7), 0, 0, 0.72, 0.65, DECAY);
   spot.position.set(0, 27.6, 24);
   spot.target.position.set(0, 0, 24);
   spot.castShadow = true;
@@ -84,6 +105,14 @@ export function makeLamp(mat, { color = toLinear('#2f8f8a'), glow = 0xffc93c, on
   cone.userData.noHL = true;
   cone.raycast = () => {};
   g.add(base, baseRing, sw, pole, j1, arm, j2, neck, shadeOuter, shadeInner, shadeTop, lip, bulb, cone);
+  let film = null;
+  if (F) {   // the film across the mouth, held by a clip-on ring below the lip
+    const disc = new THREE.CircleGeometry(7.55, 64); disc.rotateX(Math.PI / 2);
+    film = filterFilm(mat, disc, F); film.mesh.position.set(0, 24.86, 24);
+    const ring = mesh(new THREE.TorusGeometry(7.6, 0.2, 10, 64), mat.charcoal, { cast: false });
+    ring.rotation.x = Math.PI / 2; ring.position.set(0, 24.86, 24);
+    g.add(film.mesh, ring);
+  }
   const api = {
     group: g, lever, on: false,
     anchors: { head: V3(0, 27.6, 24), spot: V3(0, 0, 24), switch: V3(2.8, 1.9, 2.6) },
@@ -92,11 +121,12 @@ export function makeLamp(mat, { color = toLinear('#2f8f8a'), glow = 0xffc93c, on
       spot.intensity = 1.9 * LIGHT * e;
       bulb.material.emissiveIntensity = 1.8 * e;
       shadeInner.material.emissiveIntensity = 0.55 * e;
-      cone.material.uniforms.opacity.value = 0.2 * e;
+      cone.material.uniforms.opacity.value = (F ? 0.3 : 0.2) * e;
+      film?.set(e, g);
     },
     setLever(e) { lever.rotation.x = lerp(-0.35, 0.35, e); },
   };
-  return prop(api, [lights({ beam: { head: [0, 27.6, 24], aim: [0, -1, 0], angle: spot.angle, penumbra: spot.penumbra }, on, apply: (s) => { api.setOn(s.on); api.setLever(s.on); } })]);
+  return prop(api, [lights({ beam: { head: [0, 27.6, 24], aim: [0, -1, 0], angle: spot.angle, penumbra: spot.penumbra, filter }, on, apply: (s) => { api.setOn(s.on); api.setLever(s.on); } })]);
 }
 
 /** Clamp lamp: LED flood bulb in an aluminium dome reflector, on a ring stand, shining along +x.
@@ -231,9 +261,11 @@ export function makeClampLamp(mat, { height = 12, color = toLinear('#3b4652'), g
  *  to shine across a row of tubes set parallel to it).
  *  height = panel centre above the bench; color = the plastic; glow = the LEDs' colour (cool white).
  *  setOn(0..1) fades it; setLever(0..1) presses the button on the base. on: on as a spec bench starts.
+ *  filter: 'red', 'green' or 'blue' clips a coloured film over the panel.
  *  v2 (lights): the bar's two spots are taken as one at its middle. */
-export function makeLedLamp(mat, { head: kind = 'disc', height = 12, color = toLinear('#f1f2f0'), glow = toLinear('#eef3fb'), on = false } = {}) {
-  const g = new THREE.Group();
+export function makeLedLamp(mat, { head: kind = 'disc', height = 12, color = toLinear('#f1f2f0'), glow = toLinear('#eef3fb'), filter = null, on = false } = {}) {
+  const g = new THREE.Group(), F = filterOf(filter);
+  if (F) glow = F.light;
   const disc = kind !== 'bar';
   const h = Math.max(disc ? 9.5 : 9, height);   // a lower disc hits the base
   const body = mat.make.solid(color, 0.62);
@@ -338,6 +370,20 @@ export function makeLedLamp(mat, { head: kind = 'disc', height = 12, color = toL
   beam.raycast = () => {};
 
   g.add(base, fork, lever, cord, shell, diffuser, dots, knuckle, caps, lower, upper, joint(pivot), joint(elbow), beam);
+  let film = null;
+  if (F) {   // the film stands just off the panel in a dark clip-on frame
+    const x = panelX + 0.34, geo = disc ? new THREE.CircleGeometry(R - 0.15, 48) : new THREE.PlaneGeometry(L - 0.9, W - 0.5);
+    geo.rotateY(Math.PI / 2);
+    film = filterFilm(mat, geo, F); film.mesh.position.set(x, h, 0);
+    let frame;
+    if (disc) { frame = new THREE.TorusGeometry(R - 0.1, 0.24, 10, 64); frame.rotateY(Math.PI / 2); }
+    else {
+      const s = roundedRectShape(L - 0.3, W - 0.1, 0.6); s.holes.push(roundedRectShape(L - 1.3, W - 1.1, 0.35));
+      frame = new THREE.ExtrudeGeometry(s, { depth: 0.4, bevelEnabled: false, curveSegments: 6 }); frame.translate(0, 0, -0.2); frame.rotateY(Math.PI / 2);
+    }
+    const fr = mesh(frame, mat.charcoal); fr.position.set(x, h, 0);
+    g.add(film.mesh, fr);
+  }
   const api = {
     group: g, lever, on: false,
     anchors: { head: V3(panelX, h, 0), beam: V3(1, 0, 0), switch: V3(btnPos.x, btnPos.y + 0.25, 0) },
@@ -346,11 +392,12 @@ export function makeLedLamp(mat, { head: kind = 'disc', height = 12, color = toL
       for (const s of spots) s.intensity = (disc ? 5 : 3.5) * LIGHT * e;
       dotMat.emissiveIntensity = 3 * e;
       diffMat.emissiveIntensity = 0.45 * e;
-      beam.material.uniforms.opacity.value = 0.12 * e;
+      beam.material.uniforms.opacity.value = (F ? 0.26 : 0.12) * e;
+      film?.set(e, g);
     },
     setLever(e) { lever.position.y = btnPos.y - 0.18 * e; },
   };
-  return prop(api, [lights({ beam: { head: [panelX, h, 0], aim: [1, 0, 0], angle: spots[0].angle, penumbra: spots[0].penumbra }, on, apply: (s) => { api.setOn(s.on); api.setLever(s.on); } })]);
+  return prop(api, [lights({ beam: { head: [panelX, h, 0], aim: [1, 0, 0], angle: spots[0].angle, penumbra: spots[0].penumbra, filter }, on, apply: (s) => { api.setOn(s.on); api.setLever(s.on); } })]);
 }
 
 /** Digital lab timer (orange case). draw(seconds, running) updates the screen. */

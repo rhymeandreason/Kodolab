@@ -24,7 +24,7 @@ export const play = {
 export const run = {
   build: V.run,
   raw: ['to'],   // a setting (°C), not a place
-  caption: ({ act, t0 }, { say, nameOf }) => say(t0, act.on === false ? `Switch off the ${nameOf(act.obj)}.` : act.to != null ? `Set the ${nameOf(act.obj)} to ${act.to} °C.` : `Switch on the ${nameOf(act.obj)}.`),
+  caption: ({ act, t0 }, { say, nameOf, props }) => say(t0, act.on === false ? `Switch off the ${nameOf(act.obj)}.` : act.to != null && props[act.obj]?.caps.includes('spins') ? `Spin at ${act.to.toLocaleString('en-US')} × g.` : act.to != null ? `Set the ${nameOf(act.obj)} to ${act.to} °C.` : `Switch on the ${nameOf(act.obj)}.`),
 };
 
 export const lapse = {

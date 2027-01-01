@@ -10,53 +10,59 @@
  * A pair in neither list is one nobody has an opinion on: --all prints those that react. */
 const ACIDS = ['vinegar', 'lemon-juice', 'hcl-0.1M'], PINEAPPLE = ['pineapple-juice', 'pineapple-juice-canned'];
 const YEAST = ['yeast', 'yeast-suspension'], INDICATORS = ['cabbage-juice', 'bromothymol-blue', 'phenolphthalein', 'universal-indicator'];
-const GAP = { gap: true }, HOT = { when: 'hot' };
+const HOT = { when: 'hot' };
 
 export const PAIRS = [
   // acids and bases
   [[...ACIDS, ...PINEAPPLE], ['baking-soda', 'calcium-carbonate'], 'fizzes'],
-  [['juice'], ['baking-soda', 'calcium-carbonate'], 'fizzes: strawberry juice is about pH 3.5', GAP],
+  [['juice'], ['baking-soda', 'calcium-carbonate'], 'fizzes: strawberry juice is about pH 3.5'],
   [INDICATORS, [...ACIDS, 'ammonia', 'naoh-0.1M', 'baking-soda', 'water', 'milk', 'phosphate-buffer'], 'takes the colour of its pH'],
   [['egg'], [...ACIDS, ...PINEAPPLE], 'loses shell'],
-  [['dpip'], ['vinegar', 'hcl-0.1M'], 'turns pink in acid', GAP],
+  [['dpip'], ['vinegar', 'hcl-0.1M'], 'turns pink in acid'],
 
   // enzymes and yeast
   [['peroxide'], YEAST, 'foams'],
-  [['peroxide'], ['pulp', 'potato core'], 'foams: living tissue has catalase', { rule: 'catalase', gap: true }],
+  [['peroxide'], ['pulp', 'banana-pulp', 'kiwi-pulp', 'potato core'], 'foams: living tissue has catalase'],
   [YEAST, ['glucose', 'fructose', 'sucrose', 'maltose', 'glucose-solution', 'maltose-solution', 'sucrose-0.5M', 'corn-syrup', ...PINEAPPLE], 'ferments'],
-  [YEAST, ['juice'], 'ferments: strawberry juice has sugar', GAP],
+  [YEAST, ['juice'], 'ferments: strawberry juice has sugar'],
   [['saliva', 'amylase-solution'], ['starch-solution'], 'digests the starch'],
-  [['lactase-drops'], ['milk', 'lactose'], 'frees glucose', GAP],
-  [['milk'], ['rennet'], 'sets to curd', GAP],
+  [['lactase-drops'], ['milk', 'lactose'], 'frees glucose'],
+  [['milk'], ['rennet'], 'sets to curd'],
 
   // food tests, and what a few drops of a dye show
   [['lugol'], ['starch', 'starch-solution'], 'blue-black'],
-  [['lugol'], ['potato core'], 'blue-black', { rule: 'iodine', gap: true }],
-  [['lugol', 'dpip'], ['lemon-juice', 'pineapple-juice', 'juice', 'pulp'], 'loses its colour: vitamin C', GAP],
+  [['lugol'], ['potato core'], 'blue-black', { rule: 'stain' }],
+  [['lugol', 'dpip'], ['lemon-juice', 'pineapple-juice', 'juice', 'pulp'], 'loses its colour: vitamin C'],
   [['dpip'], ['chloroplasts'], 'loses its blue', { when: 'lit' }],
   [['benedicts'], ['glucose', 'fructose', 'maltose', 'lactose', 'glucose-solution', 'maltose-solution', 'milk'], 'green to brick red', HOT],
-  [['benedicts'], ['corn-syrup', 'juice', 'pulp', 'cabbage-juice', ...PINEAPPLE], 'green to brick red: glucose and fructose', { when: 'hot', rule: 'benedicts', gap: true }],
-  [['biuret'], ['egg-white', 'milk'], 'violet'],
+  [['benedicts'], ['corn-syrup', 'juice', 'pulp', 'cabbage-juice', ...PINEAPPLE], 'green to brick red: glucose and fructose', { when: 'hot', rule: 'benedicts' }],
+  [['biuret'], ['egg-white', 'milk', 'gelatin-solution'], 'violet'],
+  [['bradford-reagent'], ['egg-white', 'milk', 'gelatin-solution'], 'turns blue'],
   [['sudan'], ['vegetable-oil', 'milk'], 'stains the fat red'],
 
   // proteins, starch and fat changing form
-  [['milk'], [...ACIDS, 'isopropanol', 'pineapple-juice'], 'curdles', GAP],
-  [['egg-white'], ['vinegar', 'lemon-juice', 'isopropanol'], 'turns white and clumps', GAP],
-  [['water'], ['egg-white'], 'cooks white', { when: 'hot', gap: true }],
-  [['water'], ['starch'], 'thickens', { when: 'hot', gap: true }],
-  [['vegetable-oil'], ['dish-soap', 'extraction-buffer'], 'the oil mixes in', GAP],
+  [['milk'], [...ACIDS, ...PINEAPPLE, 'isopropanol', 'ethanol-95'], 'curdles'],
+  [['egg-white'], [...ACIDS, 'isopropanol', 'ethanol-95'], 'turns white and clumps'],
+  [['gelatin-solution'], ['pineapple-juice'], 'will not set: its protease cuts the gelatin'],
+  [['water'], ['egg-white'], 'cooks white', { when: 'hot' }],
+  [['water'], ['starch'], 'thickens', { when: 'hot' }],
+  [['vegetable-oil'], ['dish-soap', 'extraction-buffer'], 'the oil mixes in'],
 
   // cells
   [['extraction-buffer'], ['pulp'], 'frees the DNA'],
+  [['dish-soap', 'extraction-buffer'], ['banana-pulp', 'kiwi-pulp'], 'frees the DNA'],
   [['potato core'], ['water', 'nacl-0.5M', 'sucrose-0.5M', 'corn-syrup'], 'gains or loses water', { rule: 'osmosis' }],
 ];
 
 export const NOTHING = [
-  [['calcium-carbonate'], ['milk', 'saliva'], 'no gas comes off, but the page draws bubbles', GAP],
-  [['egg'], ['milk'], 'milk takes 1% of a shell in three days, but the page draws bubbles', GAP],
+  [['calcium-carbonate'], ['milk', 'saliva'], 'takes up a trace, with no gas'],
+  [['egg'], ['milk'], 'takes 1% of a shell in three days'],
   [['egg'], ['water', 'corn-syrup', 'nacl-0.5M'], 'no acid'],
   [['peroxide'], ['water', 'salt', 'sucrose', 'glucose', 'baking-soda', 'vinegar'], 'no enzyme'],
   [YEAST, ['lactose', 'starch', 'starch-solution', 'milk', 'salt', 'water'], 'no sugar yeast can use'],
+  [['gelatin-solution'], ['pineapple-juice-canned', 'water'], 'no live protease'],
+  [['bradford-reagent'], ['water', 'glucose', 'starch-solution'], 'no protein'],
+  [['lactase-drops'], ['sucrose', 'maltose', 'water'], 'no lactose'],
   [['saliva', 'amylase-solution'], ['sucrose', 'lactose', 'glucose', 'egg-white', 'vegetable-oil', 'water'], 'no starch'],
   [['lugol'], ['water', 'glucose', 'sucrose', 'egg-white', 'vegetable-oil'], 'no starch'],
   [['benedicts'], ['water', 'sucrose', 'starch-solution', 'vegetable-oil'], 'no reducing sugar'],

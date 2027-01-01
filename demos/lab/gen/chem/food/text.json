@@ -1,0 +1,83 @@
+{
+ "title": "Curds, jelly and oil",
+ "intro": {
+  "kicker": "Chemistry check",
+  "title": "Curds, jelly and oil",
+  "body": "Curds, jelly and oil"
+ },
+ "phases": {
+  "main": {
+   "title": "Curds, jelly and oil",
+   "desc": ""
+  }
+ },
+ "steps": {
+  "sour": {
+   "title": "Vinegar into milk",
+   "short": "Vinegar into milk",
+   "action": "go",
+   "hint": "Click <b>it</b>.",
+   "detail": "Vinegar into milk.",
+   "captions": {
+    "a1": "Vinegar into milk."
+   }
+  },
+  "soap": {
+   "title": "Detergent into oil",
+   "short": "Detergent into oil",
+   "action": "go",
+   "hint": "Click <b>it</b>.",
+   "detail": "Detergent into oil.",
+   "captions": {
+    "a4": "Detergent into oil."
+   }
+  },
+  "end": {
+   "title": "Look",
+   "short": "Look",
+   "action": "go",
+   "hint": "Click <b>it</b>.",
+   "detail": "Look.",
+   "captions": {
+    "a7": "Look."
+   }
+  }
+ },
+ "objects": {
+  "m1": {
+   "name": "m1",
+   "short": "m1",
+   "desc": "m1"
+  },
+  "v": {
+   "name": "v",
+   "short": "v",
+   "desc": "v"
+  },
+  "m2": {
+   "name": "m2",
+   "short": "m2",
+   "desc": "m2"
+  },
+  "det": {
+   "name": "det",
+   "short": "det",
+   "desc": "det"
+  },
+  "rod": {
+   "name": "rod",
+   "short": "rod",
+   "desc": "rod"
+  }
+ },
+ "why": [
+  {
+   "lab": "-"
+  }
+ ],
+ "complete": {
+  "hint": "Done.",
+  "caption": "Done.",
+  "toast": "Done"
+ }
+}

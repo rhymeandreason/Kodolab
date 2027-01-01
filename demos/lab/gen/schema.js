@@ -248,7 +248,7 @@ export function check(spec, text, lib) {
     }
     P[d.id] = { d, info };
   });
-  for (const { d } of Object.values(P)) if (d.of != null && !(P[d.of] && P[d.of].info && P[d.of].info.container)) err(`props (${d.id}).of`, `'${d.of}' is not a container prop`);
+  for (const { d } of Object.values(P)) if (d.of != null && !(P[d.of] && P[d.of].info && (P[d.of].info.container || (P[d.id].info?.view && P[d.of].info.sample)))) err(`props (${d.id}).of`, P[d.id].info?.view ? `'${d.of}' is not a slide (sampleslide)` : `'${d.of}' is not a container prop`);
 
   /** A °C a heat source is set to: a number in its range. */
   function setpointIn(where, p, v) {

@@ -1,0 +1,73 @@
+{
+ "title": "Elodea in salt",
+ "intro": {
+  "kicker": "Chemistry check",
+  "title": "Elodea in salt",
+  "body": "Elodea in salt"
+ },
+ "phases": {
+  "main": {
+   "title": "Elodea in salt",
+   "desc": ""
+  }
+ },
+ "steps": {
+  "dip": {
+   "title": "Lay the slide in salt water",
+   "short": "Lay the slide in salt water",
+   "action": "go",
+   "hint": "Click <b>it</b>.",
+   "detail": "Lay the slide in salt water.",
+   "captions": {
+    "a1": "Lay the slide in salt water."
+   }
+  },
+  "soak": {
+   "title": "Watch the cells",
+   "short": "Watch the cells",
+   "action": "go",
+   "hint": "Click <b>it</b>.",
+   "detail": "Watch the cells.",
+   "captions": {
+    "a2": "Watch the cells."
+   }
+  },
+  "end": {
+   "title": "Look",
+   "short": "Look",
+   "action": "go",
+   "hint": "Click <b>it</b>.",
+   "detail": "Look.",
+   "captions": {
+    "a3": "Look."
+   }
+  }
+ },
+ "objects": {
+  "dish": {
+   "name": "dish",
+   "short": "dish",
+   "desc": "dish"
+  },
+  "slide": {
+   "name": "slide",
+   "short": "slide",
+   "desc": "slide"
+  },
+  "view": {
+   "name": "view",
+   "short": "view",
+   "desc": "view"
+  }
+ },
+ "why": [
+  {
+   "lab": "-"
+  }
+ ],
+ "complete": {
+  "hint": "Done.",
+  "caption": "Done.",
+  "toast": "Done"
+ }
+}

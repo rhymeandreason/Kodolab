@@ -237,6 +237,10 @@ export function land(sample, host, { want = null, occupants = [], clear = 0.12 }
     const xs = pts.map((p) => p[0] + x), zs = pts.map((p) => p[2] + z);
     return { pos: [x, y, z], yaw, tilt: f, rect: [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)] };
   };
+  if (want) {   // a vessel stood in a bath goes where it was aimed, if there is room
+    const x = want[0] - cx, z = want[1] - cz, r = fp(box, x, z);
+    if (within(r) && !occupants.some((q) => hit(r, q, 0.05))) return seat(0, x, z);
+  }
   // flat, at the centre, else beside what is in already, stepping across the long axis
   const step = W + 0.15;
   for (let k = 0; k < 9; k++) {

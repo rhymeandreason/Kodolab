@@ -10,6 +10,7 @@
  *   liquid.setFraction(0.5);    // of `max`
  *   liquid.setRange(0.4, 0.7);  // a layer between two fractions (stacked liquids)
  *   liquid.setPour(k);          // 0 upright … 1 surface pulled up to the lip, while you tilt the container
+ *   liquid.setGel(true);        // set solid: its surface tilts with the container and nothing pours
  *   liquid.surfaceY();          // world y of the surface
  *
  * How it works: the mesh fills the whole inside and a horizontal world-space
@@ -53,6 +54,7 @@ const OFF = 1e5; // a plane constant that clips nothing
 const UPRIGHT = Math.cos(0.18); // the cap shows while the container's up axis is within ~10° of world up
 const _inv = new THREE.Matrix4();
 const _v = new THREE.Vector3(), _up = new THREE.Vector3(), _s = new THREE.Vector3();
+const _tilt = new THREE.Quaternion(), _rot = new THREE.Matrix4();
 const _flat = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2);
 const CAP_GEO = new THREE.CircleGeometry(1, 48); CAP_GEO.userData.shared = true;
 const EDGE_GEO = new THREE.TorusGeometry(1, 0.016, 8, 72); EDGE_GEO.userData.shared = true;
@@ -108,7 +110,7 @@ export function makeLiquid(mat, group, {
   const worldY = (y) => { _v.set(0, y, 0); return group.localToWorld(_v).y; };
 
   const api = {
-    mesh: m, cap, group, floor, max, level: 0, base: 0, pour: 0, cloud: 0,
+    mesh: m, cap, group, floor, max, level: 0, base: 0, pour: 0, cloud: 0, gel: false, opaque: null,
 
     setLevel(cm) { this.level = Math.max(0, cm); this._vis(); return this; },
     setFraction(f) { return this.setLevel(f * this.max); },
@@ -117,6 +119,9 @@ export function makeLiquid(mat, group, {
     setBase(cm) { this.base = Math.max(0, cm); this._vis(); return this; },
     setVolume(mL) { return this.setLevel(this.levelAt(mL)); },
     setPour(k) { this.pour = k; return this; },
+    /** Opaque (milk) at 0..1, or null for the vessel's own clearness. */
+    setOpaque(k) { this.opaque = k; return this.setCloud(this.cloud); },
+    setGel(on) { this.gel = !!on; return this; },
     get fraction() { return this.max > 0 ? this.level / this.max : 0; },
     get volume() { return this.volumeAt(this.level); },
 
@@ -128,7 +133,7 @@ export function makeLiquid(mat, group, {
       if (color != null) cloud.set(color);
       for (const x of mats()) {
         x.color.copy(baseColor).lerp(cloud, c * 0.85);
-        x.opacity = lerp(opacity, Math.max(opacity, 0.82), c);
+        x.opacity = this.opaque ?? lerp(opacity, Math.max(opacity, 0.82), c);
       }
       if (ring) ring.material.color.copy(material.color).multiplyScalar(0.38);
       return this;
@@ -181,6 +186,13 @@ export function makeLiquid(mat, group, {
   const setPlanes = (mtl) => {
     const planes = mtl.clippingPlanes;
     if (!planes || planes.length < 2) return;
+    if (api.gel) {   // the plane is the container's own, not the world's
+      planes[0].normal.setFromMatrixColumn(group.matrixWorld, 1).normalize().negate();
+      planes[0].constant = -planes[0].normal.dot(group.localToWorld(_v.set(0, floor + api.level, 0)));
+      planes[1].constant = OFF;
+      return;
+    }
+    planes[0].normal.set(0, -1, 0);
     planes[0].constant = api._surface();
     planes[1].constant = api.base > 0 ? -worldY(floor + api.base) : OFF;
   };
@@ -188,13 +200,13 @@ export function makeLiquid(mat, group, {
   const lay = (disc, r, y, thick) => {
     group.localToWorld(_v.set(0, floor + api.level, 0));
     _v.y += y;
-    disc.matrixWorld.compose(_v, _flat, _s.set(r, r, thick));
+    disc.matrixWorld.compose(_v, api.gel ? _tilt.setFromRotationMatrix(_rot.extractRotation(group.matrixWorld)).multiply(_flat) : _flat, _s.set(r, r, thick));
     // keep the local transform in step, so bounds (marker rings, hit boxes, the follow cam)
     // see the disc where it is drawn, not an upright unit disc at the origin
     disc.matrix.copy(_inv.copy(group.matrixWorld).invert()).multiply(disc.matrixWorld);
     disc.matrix.decompose(disc.position, disc.quaternion, disc.scale);
   };
-  const across = () => { _up.setFromMatrixColumn(group.matrixWorld, 1).normalize(); return api.pour > 0 || _up.y < UPRIGHT ? 1e-5 : api.radiusAt(api.level); };
+  const across = () => { if (api.gel) return api.radiusAt(api.level); _up.setFromMatrixColumn(group.matrixWorld, 1).normalize(); return api.pour > 0 || _up.y < UPRIGHT ? 1e-5 : api.radiusAt(api.level); };
   if (ring) ring.onBeforeRender = () => { const r = across(); lay(ring, r, 0, r); };
   if (cap) {
     // the renderer reads matrixWorld after this, so setting it here places the disc this frame

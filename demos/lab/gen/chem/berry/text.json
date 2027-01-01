@@ -1,0 +1,83 @@
+{
+ "title": "Frozen strawberry",
+ "intro": {
+  "kicker": "Chemistry check",
+  "title": "Frozen strawberry",
+  "body": "Frozen strawberry"
+ },
+ "phases": {
+  "main": {
+   "title": "Frozen strawberry",
+   "desc": ""
+  }
+ },
+ "steps": {
+  "put": {
+   "title": "Berry into the beaker",
+   "short": "Berry into the beaker",
+   "action": "go",
+   "hint": "Click <b>it</b>.",
+   "detail": "Berry into the beaker.",
+   "captions": {
+    "a1": "Berry into the beaker."
+   }
+  },
+  "freeze": {
+   "title": "Freeze it",
+   "short": "Freeze it",
+   "action": "go",
+   "hint": "Click <b>it</b>.",
+   "detail": "Freeze it.",
+   "captions": {
+    "a2": "Freeze it."
+   }
+  },
+  "thaw": {
+   "title": "Let it thaw",
+   "short": "Let it thaw",
+   "action": "go",
+   "hint": "Click <b>it</b>.",
+   "detail": "Let it thaw.",
+   "captions": {
+    "a6": "Let it thaw."
+   }
+  },
+  "end": {
+   "title": "Look",
+   "short": "Look",
+   "action": "go",
+   "hint": "Click <b>it</b>.",
+   "detail": "Look.",
+   "captions": {
+    "a9": "Look."
+   }
+  }
+ },
+ "objects": {
+  "fz": {
+   "name": "fz",
+   "short": "fz",
+   "desc": "fz"
+  },
+  "cup": {
+   "name": "cup",
+   "short": "cup",
+   "desc": "cup"
+  },
+  "s": {
+   "name": "s",
+   "short": "s",
+   "desc": "s"
+  }
+ },
+ "why": [
+  {
+   "lab": "-"
+  }
+ ],
+ "complete": {
+  "hint": "Done.",
+  "caption": "Done.",
+  "toast": "Done"
+ }
+}

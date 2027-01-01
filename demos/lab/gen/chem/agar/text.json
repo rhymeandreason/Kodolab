@@ -1,0 +1,88 @@
+{
+ "title": "Agar cubes in vinegar",
+ "intro": {
+  "kicker": "Chemistry check",
+  "title": "Agar cubes in vinegar",
+  "body": "Agar cubes in vinegar"
+ },
+ "phases": {
+  "main": {
+   "title": "Agar cubes in vinegar",
+   "desc": ""
+  }
+ },
+ "steps": {
+  "drop": {
+   "title": "Drop the cubes in",
+   "short": "Drop the cubes in",
+   "action": "go",
+   "hint": "Click <b>it</b>.",
+   "detail": "Drop the cubes in.",
+   "captions": {
+    "a1": "Drop the cubes in."
+   }
+  },
+  "soak": {
+   "title": "Let the acid in",
+   "short": "Let the acid in",
+   "action": "go",
+   "hint": "Click <b>it</b>.",
+   "detail": "Let the acid in.",
+   "captions": {
+    "a4": "Let the acid in."
+   }
+  },
+  "out": {
+   "title": "Lift them out",
+   "short": "Lift them out",
+   "action": "go",
+   "hint": "Click <b>it</b>.",
+   "detail": "Lift them out.",
+   "captions": {
+    "a5": "Lift them out."
+   }
+  },
+  "end": {
+   "title": "Look",
+   "short": "Look",
+   "action": "go",
+   "hint": "Click <b>it</b>.",
+   "detail": "Look.",
+   "captions": {
+    "a8": "Look."
+   }
+  }
+ },
+ "objects": {
+  "b": {
+   "name": "b",
+   "short": "b",
+   "desc": "b"
+  },
+  "c1": {
+   "name": "c1",
+   "short": "c1",
+   "desc": "c1"
+  },
+  "c2": {
+   "name": "c2",
+   "short": "c2",
+   "desc": "c2"
+  },
+  "c3": {
+   "name": "c3",
+   "short": "c3",
+   "desc": "c3"
+  }
+ },
+ "why": [
+  {
+   "lab": "-"
+  }
+ ],
+ "complete": {
+  "hint": "Done.",
+  "caption": "Done.",
+  "toast": "Done"
+ }
+}

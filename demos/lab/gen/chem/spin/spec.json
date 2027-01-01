@@ -1,0 +1,182 @@
+{
+ "theme": "green",
+ "props": [
+  {
+   "id": "fuge",
+   "prop": "swingfuge"
+  },
+  {
+   "id": "t1",
+   "prop": "conical15",
+   "contents": {
+    "liver-homogenate": 10
+   }
+  },
+  {
+   "id": "t2",
+   "prop": "conical15"
+  },
+  {
+   "id": "t3",
+   "prop": "conical15"
+  },
+  {
+   "id": "r",
+   "prop": "rack"
+  }
+ ],
+ "steps": [
+  {
+   "id": "load",
+   "acts": [
+    {
+     "id": "a1",
+     "verb": "lid",
+     "args": {
+      "obj": "fuge"
+     }
+    },
+    {
+     "id": "a2",
+     "verb": "move",
+     "args": {
+      "obj": "t1",
+      "to": "fuge.slot0",
+      "arc": 4
+     }
+    },
+    {
+     "id": "a3",
+     "verb": "lid",
+     "args": {
+      "obj": "fuge",
+      "open": false
+     }
+    }
+   ]
+  },
+  {
+   "id": "slow",
+   "acts": [
+    {
+     "id": "a4",
+     "verb": "run",
+     "args": {
+      "obj": "fuge",
+      "to": 600,
+      "secs": 600
+     }
+    }
+   ]
+  },
+  {
+   "id": "next",
+   "acts": [
+    {
+     "id": "a5",
+     "verb": "lid",
+     "args": {
+      "obj": "fuge"
+     }
+    },
+    {
+     "id": "a6",
+     "verb": "move",
+     "args": {
+      "obj": "t1",
+      "to": [
+       0,
+       0,
+       14
+      ],
+      "arc": 4
+     }
+    },
+    {
+     "id": "a7",
+     "verb": "pour",
+     "args": {
+      "obj": "t1",
+      "into": "t2",
+      "mL": 9.3
+     }
+    },
+    {
+     "id": "a8",
+     "verb": "move",
+     "args": {
+      "obj": "t2",
+      "to": "fuge.slot0",
+      "arc": 4
+     }
+    }
+   ]
+  },
+  {
+   "id": "fast",
+   "acts": [
+    {
+     "id": "a9",
+     "verb": "run",
+     "args": {
+      "obj": "fuge",
+      "to": 10000,
+      "secs": 1200
+     }
+    }
+   ]
+  },
+  {
+   "id": "last",
+   "acts": [
+    {
+     "id": "a10",
+     "verb": "move",
+     "args": {
+      "obj": "t2",
+      "to": [
+       5,
+       0,
+       14
+      ],
+      "arc": 4
+     }
+    },
+    {
+     "id": "a11",
+     "verb": "pour",
+     "args": {
+      "obj": "t2",
+      "into": "t3",
+      "mL": 8.8
+     }
+    }
+   ]
+  },
+  {
+   "id": "end",
+   "acts": [
+    {
+     "id": "a12",
+     "verb": "lapse",
+     "args": {
+      "secs": 1
+     }
+    }
+   ]
+  }
+ ],
+ "phases": [
+  {
+   "key": "main",
+   "steps": [
+    "load",
+    "slow",
+    "next",
+    "fast",
+    "last",
+    "end"
+   ]
+  }
+ ]
+}

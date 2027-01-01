@@ -71,13 +71,13 @@ export const RULE_CAPTIONS = {
     visible: ({ way, solution }) => ({ gain: `The egg in ${solution} takes in water and swells.`, lose: `The egg in ${solution} loses water and wrinkles.`, hold: `The egg in ${solution} hardly changes.` }[way]),
   },
   ferment: {
-    // the first gas stays in solution; bubbles rise once the liquid is saturated with it
+    // most of the first gas stays in solution; bubbles rise more as the liquid fills with it
     byProgress: true,
     track: (c) => ratioOf(c.co2 || 0, CO2_SAT * liquidML(c)),
     inert: ({ source }) => `No bubbles: heat killed the yeast in the ${source}.`,
-    begins: ({ source }) => `The ${source} starts on the sugar. Its first carbon dioxide stays dissolved.`,
-    visibleAt: 0.99,
-    visible: () => 'Now the liquid can hold no more carbon dioxide, and bubbles rise.',
+    begins: ({ source }) => `The ${source} starts on the sugar. Most of its first carbon dioxide stays dissolved.`,
+    visibleAt: 0.4,
+    visible: () => 'The liquid fills with carbon dioxide, and more and more of it leaves as bubbles.',
   },
   osmosis: {
     byProgress: true,

@@ -1,0 +1,68 @@
+{
+ "title": "Spinach pigments",
+ "intro": {
+  "kicker": "Chemistry check",
+  "title": "Spinach pigments",
+  "body": "Spinach pigments"
+ },
+ "phases": {
+  "main": {
+   "title": "Spinach pigments",
+   "desc": ""
+  }
+ },
+ "steps": {
+  "dip": {
+   "title": "Stand the strip in solvent",
+   "short": "Stand the strip in solvent",
+   "action": "go",
+   "hint": "Click <b>it</b>.",
+   "detail": "Stand the strip in solvent.",
+   "captions": {
+    "a1": "Stand the strip in solvent."
+   }
+  },
+  "wait": {
+   "title": "Let it climb",
+   "short": "Let it climb",
+   "action": "go",
+   "hint": "Click <b>it</b>.",
+   "detail": "Let it climb.",
+   "captions": {
+    "a2": "Let it climb."
+   }
+  },
+  "end": {
+   "title": "Look",
+   "short": "Look",
+   "action": "go",
+   "hint": "Click <b>it</b>.",
+   "detail": "Look.",
+   "captions": {
+    "a3": "Look."
+   }
+  }
+ },
+ "objects": {
+  "j": {
+   "name": "j",
+   "short": "j",
+   "desc": "j"
+  },
+  "p": {
+   "name": "p",
+   "short": "p",
+   "desc": "p"
+  }
+ },
+ "why": [
+  {
+   "lab": "-"
+  }
+ ],
+ "complete": {
+  "hint": "Done.",
+  "caption": "Done.",
+  "toast": "Done"
+ }
+}

@@ -31,7 +31,7 @@
  * that moment (spec.js replays the acts up to t), and set() draws it.
  *
  * BEHAVIOURS is each behaviour's description without a prop, for a manifest built with no meshes. */
-import { liquidML, layers, layerColor, layerOpacity, cloudOf, passes, TISSUES, ROOM_C } from '../substances.js';
+import { liquidML, layers, layerColor, layerOpacity, cloudOf, isSet, passes, substance, TISSUES, ROOM_C } from '../substances.js';
 import { eggOf, egged } from '../eggs.js';
 import { HEAT_CLIPS, LIGHT_CLIPS, LIGHT_REF, LIT_MIN, BOIL_C } from '../thermal.js';
 
@@ -102,6 +102,14 @@ export const BEHAVIOURS = {
     clips: { on: 'switches it on', off: 'switches it off' },
     does: `a lamp, switched by run: a container in its beam gets light, 1 at ${LIGHT_REF} cm on the axis and falling as the inverse square of distance; it is lit at ${LIT_MIN} or more. spot: where the beam's axis is ${LIGHT_REF} cm from the lamp, on the bench`,
   },
+  spins: {
+    state: { g: '× g at the tip of a tube in it now' }, fields: ['maxG'], caps: ['spins'],
+    clips: { spin: '{ g }: brings it up to g × g (600)', stop: 'brings it back to rest' },
+    does: 'a centrifuge: what stands in its slots (slot0, slot1 ...) is spun at g × g, and what is dense enough packs into a pellet at the tip; opposite slots balance',
+  },
+  pellets: {
+    does: 'a tube whose packed solids (substances marked pellet) show as a pellet in its tip, the liquid above it',
+  },
   senses: {
     state: { temp: '°C at its tip: the container it stands in, else the room (set by the bench, read only)' }, caps: ['senses'],
     does: 'a thermometer: stood in a container it shows that container\'s temperature; a read act reads it',
@@ -170,6 +178,7 @@ export const manifest = (props) => Object.fromEntries(Object.entries(props).filt
 
 /* ---------- the behaviours ---------- */
 
+const OPAQUE = 0.95;   // a liquid as dense as milk hides what is behind it in any vessel
 /** Holds contents. liquid: the core/liquid.js liquid that shows them. layer(opacity): a factory for
  *  one more liquid on the same wall (a test tube's addLayer), so blend groups stack; without one
  *  everything shows in `liquid`. clear: the colour a clear liquid shows in this vessel (its
@@ -203,7 +212,12 @@ export function container({ capacity, liquid = null, layer = null, clear = null,
         if (!api.liquid) return;
         const mL = liquidML(s.contents);
         api.liquid.setVolume(mL);
-        if (mL > 0) { api.liquid.setColor(layerColor(s.contents, { clear, depth })); murk(api.liquid, s, api); }
+        api.liquid.setGel?.(isSet(s.contents));
+        if (mL > 0) {
+          const op = layerOpacity(s.contents);
+          if (op >= OPAQUE || api.liquid.opaque) api.liquid.setOpaque?.(op >= OPAQUE ? op : null);
+          api.liquid.setColor(layerColor(s.contents, { clear, depth })); murk(api.liquid, s, api);
+        }
         return;
       }
       api.prepare(s.contents);
@@ -215,6 +229,7 @@ export function container({ capacity, liquid = null, layer = null, clear = null,
         mL += l.mL;
         liq.setRange(f0, liq.levelAt(mL) / liq.max);
         liq.setColor(layerColor(l.subs, { clear, depth }));
+        liq.setGel?.(isSet(l.subs));
         if (l.blend === 'aqueous') murk(liq, s, api);
       }
     },
@@ -388,19 +403,51 @@ export function heats({ setpoint = ROOM_C, on = 0, min = 0, max = 100, coupling 
 
 /** A lamp. beam: { head, aim, angle, penumbra } in its own space (aim a unit vector, angle the
  *  half-angle in radians), as its spotlight shines; anchors.spot is set where the axis is LIGHT_REF
- *  cm out, dropped to the bench. apply(state) draws it on or off. */
+ *  cm out, dropped to the bench. beam.filter: the name of the coloured film over the head ('red',
+ *  'green', 'blue'), absent for white light. apply(state) draws it on or off. */
 export function lights({ beam, on = 0, apply = null }) {
   const [hx, hy, hz] = beam.head, [ax, ay, az] = beam.aim;
   const spot = [hx + ax * LIGHT_REF, 0, hz + az * LIGHT_REF];
   return {
     name: 'lights', state: { on: on ? 1 : 0 }, keys: ['on'], caps: ['lights'], clips: LIGHT_CLIPS,
     attach(api) {
-      api.beam = { head: beam.head.slice(), aim: beam.aim.slice(), angle: beam.angle, penumbra: beam.penumbra ?? 0.5, spot };
+      api.beam = { head: beam.head.slice(), aim: beam.aim.slice(), angle: beam.angle, penumbra: beam.penumbra ?? 0.5, spot, ...(beam.filter ? { filter: beam.filter } : {}) };
       if (!api.anchors.spot && api.anchors.head?.clone) api.anchors.spot = api.anchors.head.clone().set(...spot);
     },
     react: (s) => apply?.(s),
   };
 }
+
+/** A centrifuge. maxG: the most it is asked for. apply(state) turns the rotor and draws the display. */
+export function spins({ maxG = 20000, apply } = {}) {
+  return {
+    name: 'spins', state: { g: 0 }, keys: ['g'], caps: ['spins'],
+    clips: {
+      spin: { dur: 2, stages: { spin: [0, 1] }, opts: { g: '× g it comes up to (600)' }, at: (u, s0, { g = 600 } = {}) => ({ g: lerp(s0.g || 0, clamp(g, 0, maxG), smooth(u)) }) },
+      stop: { dur: 1.6, stages: { stop: [0, 1] }, at: (u, s0) => ({ g: lerp(s0.g || 0, 0, smooth(u)) }) },
+    },
+    attach(api) { api.maxG = maxG; },
+    react: (s) => apply(s),
+  };
+}
+
+/** Packed solids in a tube's tip: draw(mL, color) shows them (props/shapes.js pelletIn). It goes after
+ *  container, and raises the liquid to lie above them. */
+const LEAST_PELLET = 0.05;   // mL: a smaller one is drawn this big, to be seen
+export const pellets = ({ draw }) => ({
+  name: 'pellets', keys: ['contents'],
+  react(s, api) {
+    let mL = 0, color = null, most = 0;
+    for (const [k, v] of Object.entries(s.contents || {})) {
+      if (!(v > 1e-9) || !substance(k).pellet) continue;
+      mL += v;
+      if (v > most) { most = v; color = substance(k).color; }
+    }
+    const shown = mL > 0 ? Math.max(LEAST_PELLET, mL) : 0, liquid = liquidML(s.contents);
+    draw(shown, color);
+    if (shown && liquid > 0) api.liquid?.setVolume(liquid + shown);
+  },
+});
 
 /** A thermometer. temp is set by the bench from what it stands in; apply(temp) draws the column or
  *  the screen. dp: decimal places it reads to; at: the anchor a read frames. */
