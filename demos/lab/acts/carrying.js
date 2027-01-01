@@ -137,6 +137,7 @@ export const release = {
     opts.into = rest.onto ? B.objOf(rest.onto).group : B.root;
     return (rec) => B.moved(self, ridesOn(B, opts.into, rec));
   },
+  caption: ({ act, t0 }, { say, nameOf }) => say(t0, `Let go of the ${nameOf(act.obj)}.`),
 };
 
 /* It drops into the bin in bench space (a tube taken from a rack would read the bin's points in the

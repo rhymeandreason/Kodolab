@@ -36,10 +36,11 @@
 import { reactor, rulesFor, coveredBy, RULES, caught } from '../rules.js';
 import { scoopOf, liquidML, declare, amountOf, substance, SOLUTES, readPH } from '../substances.js';
 import { holderAt } from '../measure.js';
-import { realClock, putBack, withWeighing, expand, DROP_ML, dropsOf, MIXING, unmixed } from '../ledger.js';
+import { realClock, putBack, withWeighing, expand, DROP_ML, MIXING, unmixed } from '../ledger.js';
 import { waitSecs } from '../days.js';
 import { thermal, setting, standIn, stateAt, lightAt, isLit, beamWorld, HEAT_CLIPS, LIGHT_CLIPS, runOf, tauOf, BOIL_C, HEATED_C, ROOM_C } from '../thermal.js';
 import { benchItems, layout, withClocks } from '../layout.js';
+import { CHECKS } from '../acts/checks.js';
 import { normalized } from './schema.js';
 
 const ACT = 2;   // clock seconds an act takes here
@@ -254,27 +255,14 @@ export function replay(spec, text, lib, { inspect = null } = {}) {
   const waits = [];   // { a, boxes, L }
   for (const a of acts) {
     const where = a.id ? `${a.step}.${a.id}` : a.step;
-    if (a.verb === 'pour' || a.verb === 'transfer') {
-      const from = a.verb === 'pour' ? a.obj : a.from, into = a.into;
-      const src = isBox(from) ? from : null, dst = isBox(into) ? into : null;
-      if (!src && !dst) continue;
-      let moved;
-      if (src) {
-        const c = at(a.t0 + 0.4 * ACT + 1e-6, src), L = liquidML(c), k = a.mL === 'all' ? 1 : L > 0 ? (+a.mL || 0) / L : 0;
-        moved = Object.fromEntries(Object.entries(c).filter(([, v]) => v > 0).map(([s, v]) => [s, v * k]));
-      } else moved = { [a.substance || 'water']: +a.mL || 0 };
-      flow(a, src, dst, moved);
-    } else if (a.verb === 'pipette' || a.verb === 'drops') {
-      const tool = info(a.obj) || {}, src = a.verb === 'pipette' ? a.from : a.from ?? (isBox(a.obj) ? a.obj : null);
-      const mL = a.verb === 'pipette' ? (typeof a.uL === 'number' ? a.uL / 1000 : +a.mL || 0) : dropsOf(a, tool.drop || DROP_ML).mL || 0;
-      const from = isBox(src) ? src : null, into = isBox(a.into) ? a.into : null;
+    const m = CHECKS[a.verb]?.moves?.(a, { info, isBox });
+    if (m) {
+      const from = isBox(m.from) ? m.from : null, into = isBox(m.into) ? m.into : null;
+      if ('g' in m) { if (from) flow(a, from, into, scoopOf(at(a.t0, from), +m.g || 0)); continue; }
       if (!from && !into) continue;
-      let moved;
-      if (from) { const c = at(a.t0 + 0.4 * ACT + 1e-6, from), L = liquidML(c), k = L > 0 ? mL / L : 0; moved = Object.fromEntries(Object.entries(c).filter(([, v]) => v > 0).map(([s, v]) => [s, v * k])); }
-      else moved = { [a.substance || 'water']: mL };
-      flow(a, from, into, moved);
-    } else if (a.verb === 'scoop' && isBox(a.from)) {
-      flow(a, a.from, isBox(a.into) ? a.into : null, scoopOf(at(a.t0, a.from), +a.g || 0));
+      if (!from) { flow(a, null, into, { [a.substance || 'water']: +m.mL || 0 }); continue; }
+      const c = at(a.t0 + 0.4 * ACT + 1e-6, from), L = liquidML(c), k = m.mL === 'all' ? 1 : L > 0 ? (+m.mL || 0) / L : 0;
+      flow(a, from, into, Object.fromEntries(Object.entries(c).filter(([, v]) => v > 0).map(([s, v]) => [s, v * k])));
     } else if (a.verb === 'lapse') {
       const list = a.obj ? [a.obj] : boxes, rec = { over: [a.t0, a.t1], memo: null, busy: false };
       Object.defineProperty(rec, 'left', { get: () => {

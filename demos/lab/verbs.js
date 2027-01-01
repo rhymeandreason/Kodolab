@@ -50,6 +50,7 @@ import { clamp, lerp, smooth, Ease } from './core/math.js';
 import { anim } from './core/tween.js';
 import { rand } from './core/random.js';
 import { runOf } from './thermal.js';
+import { MIX, MIX_HOW } from './limits.js';
 
 const UP = new THREE.Vector3(0, 1, 0);
 const _v = new THREE.Vector3();
@@ -935,10 +936,6 @@ const settleIn = (g, { own, space, local0, away }, { home = false, into = null, 
 const placeAt = (g) => (p) => { g.position.copy(p.pos); g.quaternion.copy(p.quat); };
 const resetIn = (g, S, more = () => {}) => () => { if (g.parent !== S.space) S.space.add(g); placeAt(g)(S.h0); more(); };
 
-/* Each way of mixing: seconds a stroke takes, and the strokes by default. */
-const MIX = { shake: { stroke: 0.22, n: 8 }, invert: { stroke: 1.0, n: 5 }, swirl: { stroke: 0.6, n: 4 }, flick: { stroke: 0.35, n: 3 } };
-export const MIX_HOW = Object.keys(MIX);
-
 /** Mix a container in the hand: lifted `lift` cm, worked n strokes, set back where it was. how:
  *  'shake' side to side; 'invert' turned over about its middle and back; 'swirl' its base circling,
  *  tipped a little; 'flick' tapped at the base so it rocks. Turns are about `center` (local; default
@@ -1260,73 +1257,3 @@ export function dropPlan(floor, { spread = 0.9, tip = [1.1, 1.5], within, len = 
     },
   };
 }
-
-/* What each verb is, as data: tools/lab-reference.js prints it into docs/LabSpec.md and
- * tools/check-lab-spec.js checks acts against it. roles: the props an act names (spec.js's role
- * keys) and what each must be able to do (CAPS); opts: the options a spec may set. Defaults are
- * read from each function's own signature, so they are not restated here. Seconds (dur, durs,
- * lead, trail, flow, hold) are the library's and absent on purpose. sets: container state the verb
- * sets, which a rule's condition may read. weigh has no function here: a spec writes it out as
- * move, play, scoop, read and pour (lab/ledger.js expand). */
-export const VERB_INFO = {
-  pour: {
-    does: 'lifts the source, opens it if it has a cap, tips it over the target\'s mouth clear of the rim, pours, and sets it back where it was. Pours from one source in a row go straight from one target to the next and back once',
-    roles: { obj: { is: 'the source', needs: ['pours'] }, into: { is: 'the container poured into', needs: ['liquid'] } },
-    opts: { mL: 'real mL poured, or "all" (everything the source holds, solids too). With mL, both props need volume', substance: 'what flows when the source holds no contents (default water)', open: 'false: leave its cap on', stream: 'false hides the stream; { color: "#hex" } colours it', bubbles: '{ count }: bubbles rise through the poured layer', at: 'a point the spout goes to, instead of over the mouth', arc: 'cm the carry rises' },
-  },
-  move: {
-    does: 'carries a prop to a point: off what it rested on, and set down in or on the prop the point names when it lands over it. A balance weighs everything resting on it: moving a sample onto it (or into the weigh boat on it) first puts back each sample already read there; unread ones stay, so several moved on before one read are weighed together',
-    roles: { obj: { is: 'the prop carried' }, to: { is: 'a point' } },
-    opts: { arc: 'cm it rises on the way (0: straight up, across, down)' },
-  },
-  transfer: {
-    does: 'liquid moving with nothing carried: a filter dripping into the vessel under it, liquid soaking away. From a vessel filled in the same step, it runs as that fills',
-    roles: { from: { is: 'the source container, or none (off the bench)', needs: ['liquid'] }, into: { is: 'the container it runs into, or none (waste)', needs: ['liquid'] } },
-    opts: { mL: 'real mL', substance: 'with no from: what comes in from off the bench (a substance key; default water)', drips: 'false: no drops; on by default from a prop with a stem or tip' },
-  },
-  spin: { does: 'turns a prop about its own origin where it is: a skewer twirled, a tube rolled', roles: { obj: { is: 'the prop turned' } }, opts: { turns: 'how many turns', axis: '[x, y, z], default up' } },
-  attach: { does: 'holds obj at an anchor of another prop, so it rides that prop from then on (DNA on a skewer\'s tip)', roles: { obj: { is: 'the prop held' }, to: { is: '"id.anchor" it is held at' } }, opts: {} },
-  release: { does: 'lets go of a held prop where it is; it rides onto, else stays on the bench. Has no motion: follow it with a move', roles: { obj: { is: 'the prop let go' } }, opts: { onto: 'a prop id it then rides' } },
-  discard: { does: 'carries a prop over a bin and drops it in, tipped and scattered', roles: { obj: { is: 'the prop thrown away' } }, opts: { over: 'a point over the bin (e.g. "bin.top")', floor: 'the point it lands on (e.g. "bin.floor")' } },
-  lid: { does: 'opens or closes a cap or lid', roles: { obj: { is: 'the prop with the cap', needs: ['opens'] } }, opts: { open: 'true opens, false closes' } },
-  stir: { does: 'lowers a rod into a vessel, circles, lifts it out. Stirs in a row go from one vessel to the next and home once', roles: { obj: { is: 'the rod (origin at its tip)' } }, opts: { at: 'the point it circles round (e.g. "beaker.floor")', turns: 'circles', r: 'cm radius of the circle' } },
-  dip: { does: 'lowers a tool to a point, a beat there, and back up: a loop into a colony, forceps onto a disk', roles: { obj: { is: 'the tool (origin at its tip)' } }, opts: { at: 'the point it dips to', wiggle: 'cm side to side while down' } },
-  play: { does: 'one of a prop\'s own clips (the catalog lists them). Mashing a bag is play squish', roles: { obj: { is: 'the prop', needs: ['clips'] } }, opts: { clip: 'the clip\'s name (required)', n: 'presses, for a clip that takes n', times: 'the step takes this many clicks; the clip plays n x times presses' } },
-  run: { does: 'operates a device with settings: a heat source (catalog: heats) is set to a temperature and switched on, a lamp (catalog: lights) switched on or off. What stands in or on a heat source then warms or cools toward it; a container in a lamp\'s beam is lit. A water bath\'s own water warms about 1.5 °C a minute (one on as the bench starts is preheated), and what stands in it follows the water: switch it on well before the tubes go in, or start it on', roles: { obj: { is: 'the device', needs: ['clips'] } }, opts: { to: '°C a heat source is set to, in its range (else its own setpoint)', on: 'false switches it off; true (default) on', secs: 'real seconds it runs, then switches off, played as a wait with a clock (an incubator at 37 °C for 30 minutes is 1800); leave out to leave it on', days: 'the same in days' } },
-  lapse: { does: 'waiting: as long, in real time, as the rules still need (a minute of lysis, five of precipitation), played in a few seconds. On one container, or with no obj on the whole bench: one wait while several containers sit at once. Name the step for what happens during it (the cores soak), not the act of waiting. A clock shows it (yours, else one the page adds beside the container): under a day a timer, running during the wait and holding it after; 1 to 5 days a tear-off day calendar, a page off each day; longer a month calendar, each day crossed off and the month torn off at its end', roles: { obj: { is: 'the container the rules run in; leave it out to wait for the whole bench', needs: ['liquid'] } }, opts: { with: 'an earlier act\'s id: runs alongside it (keep mixing while the minute passes)', secs: 'real seconds of the procedure (a 30 minute soak is 1800), when the protocol sets the time rather than the rule', days: 'the same in days, for a wait of days (seeds germinating for 3 days is 3)' } },
-  bore: { does: 'pushes a cork borer down into a tissue with a twist, draws it out leaving a hole, carries it level and slides the core out at a point. A tissue gives as many cores as the bore sites its catalog line lists: more need another one', roles: { obj: { is: 'the cork borer' }, into: { is: 'the tissue bored (a potato)' } }, opts: { core: 'the id of a core prop (potatocore, declared with no place) that comes out', to: 'the point the core is set down at (e.g. "tile.top")', at: 'which bore site, default the next free one', depth: 'cm bored, default the site\'s own' } },
-  cut: { does: 'brings a scalpel down square across a core and trims it to length; its mass scales with it. A cut only shortens: a core is as long as it was bored (the site\'s depth, about 3 to 5 cm)', roles: { obj: { is: 'the scalpel' }, into: { is: 'the core trimmed' } }, opts: { length: 'cm the core is cut to, less than its bored length' } },
-   align: { does: 'carries a ruler to a prop and lays it against it, its zero mark on the prop\'s own zero (a core\'s end face, a tube\'s floor, the liquid\'s surface) along what it measures. It stays there until moved', roles: { obj: { is: 'the ruler', needs: ['scale'] }, to: { is: 'the prop measured: one the catalog marks measures' } }, opts: { what: 'which of its measures, when it has more than one (default the first)' } },
-  read: { does: 'the camera looks close at an instrument\'s display (a balance) or at an aligned ruler\'s mark for a beat; the reading is the display\'s own value at that moment, or what the ruler shows of the measured prop\'s state (a core\'s length, a foam\'s height)', roles: { obj: { is: 'the instrument (catalog: reads), or a ruler an earlier align laid down' } }, opts: {} },
-  record: { does: 'writes the last reading into the lab\'s table, in the row for obj and the column given; a derived column fills itself once its inputs are in', roles: { obj: { is: 'the row: a prop id, the thing the value belongs to' } }, opts: { column: 'a column id of spec.table, not a derived one (required)' } },
-  pipette: {
-    does: 'a micropipette transfer: a fresh tip from the tip box if given, the plunger to the first stop and released in the source to draw the set volume, then to the second stop in the target to blow it all out, the tip ejected into the bin if given, and back where it was. The set volume must be within the pipette\'s range (a P20 sets 2 to 20 µL; opts { size: "P200" } or "P1000" for more). The source must hold that much, and neither container may be stoppered',
-    roles: { obj: { is: 'the micropipette', needs: ['pipette'] }, from: { is: 'the container drawn from', needs: ['liquid'] }, into: { is: 'the container dispensed into', needs: ['liquid'] } },
-    opts: { uL: 'µL moved (or mL); the dial is set to it', mL: 'mL moved, instead of uL', tips: 'a tip box prop id: a fresh tip for this transfer (stage tip)', bin: 'a waste bin prop id the used tip is ejected into (stage eject)' },
-  },
-  drops: {
-    does: 'drops from a squeeze bulb: a dropper bottle\'s dropper lifted out and squeezed over the target; a transfer pipette first draws from `from`. A drop is the tool\'s own volume (about 0.05 mL). More than 12 drops play as 12 squeezes, the amount still all of them. The target may not be stoppered',
-    roles: { obj: { is: 'the dropper: a dropper bottle or transfer pipette', needs: ['bulb'] }, into: { is: 'the container the drops fall into', needs: ['liquid'] } },
-    opts: { n: 'how many drops', mL: 'mL dropped, instead of n', from: 'a container a transfer pipette draws from first (a dropper bottle drops its own)', substance: 'what a dropper bottle holds (default water)' },
-  },
-  mix: {
-    does: 'picks a container up and mixes it, then sets it back: shake (vigorous, foams detergent), invert (turned over and back, gentle: the way DNA and cells are mixed), swirl (the base circled) or flick (tapped at the base). Shake and invert need it closed: a fit stopper or film, or a shut cap. A rule that needs mixing (lysis) waits for it in a container a mix act works; liquid added after unmixes it in proportion',
-    roles: { obj: { is: 'the container', needs: ['liquid'] } },
-    opts: { how: 'shake, invert, swirl or flick (shake)', n: 'strokes: shakes, inversions, circles or flicks' },
-    sets: ['mixed'],
-  },
-  fit: {
-    does: 'closes a container\'s mouth: a rubber stopper is carried over and pressed into its neck, and rides it after (so a mix carries it); parafilm or tape is stretched over the mouth; a balloon is stretched over the mouth of a bottle, flask or tube and swells with the gas made inside from then on. off: true takes it off again (a balloon loses its gas). The stopper must be the size of the neck: a test tube takes a #3 or #4 (opts { number: 4 })',
-    roles: { obj: { is: 'the fitting: a stopper, parafilm, tape or balloon', needs: ['stopper | film | balloon'] }, into: { is: 'the container closed', needs: ['liquid'] } },
-    opts: { off: 'true: take it off' },
-    sets: ['closed'],
-  },
-  label: {
-    does: 'a marker uncapped, carried to the prop\'s label and written on, capped and set back; the text shows on the prop\'s tape. For a blind design, write a code, not what is inside',
-    roles: { obj: { is: 'the marker', needs: ['marks'] }, on: { is: 'the prop written on', needs: ['labels'] } },
-    opts: { text: 'what is written, up to 12 characters (required)' },
-    sets: ['label'],
-  },
-  scoop: { does: 'dips a scoop into a jar of powder, lifts a heaped load, carries it level over the target, tips it in, taps and goes home (scoops in a row go from one target to the next and home once); the powder moves from the jar\'s contents to the target\'s. More grams than one heaped load (the scoop\'s mL x the powder\'s bulk density) take several trips on their own. With a balance on the bench, weigh instead', roles: { obj: { is: 'the scoop', needs: ['scoops'] }, from: { is: 'the jar of powder (catalog: powder)' }, into: { is: 'the container it goes into', needs: ['liquid'] } }, opts: { g: 'grams of powder (required): protocols give powders by mass, and a balance reads the same grams' } },
-  weigh: { does: 'to add a powder by mass when a balance is on the bench, weigh it: a weigh boat onto the balance, tare, scoop the grams into the boat (as many trips as they need), read the balance, pour the boat into the target, the boat back and the balance zeroed. One click for all of it', roles: { from: { is: 'the jar of powder (catalog: powder)' }, into: { is: 'the container the powder goes into', needs: ['liquid'] } }, opts: { g: 'grams of powder (required)', obj: 'the scoop (default the one on the bench); pick a size whose heaped load is near the grams', boat: 'the weigh boat (default the one on the bench; one is added if there is none)', on: 'the balance (default the one on the bench)' } },
-};

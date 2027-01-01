@@ -5,19 +5,19 @@ import { V3, clamp } from '../core/math.js';
 import { makeCanvas, canvasTex, roundRect } from '../core/canvas.js';
 import { mesh, lathe, rbox, roundedRectShape } from '../core/geometry.js';
 import { toLinear } from '../materials.js';
+import { PIPETTE_RANGES } from '../limits.js';
 
-/* Per size: max volume (µL), the tip it takes (length, rim radius, point radius, tint), the
+/* Per size: its range (µL), the tip it takes (length, rim radius, point radius, tint), the
  * button colour, and how the counter reads. Tip tints are the standard ones: 200 µL tips
  * yellow, 1000 µL blue, small ones clear. */
-const SIZES = {
-  P10: { max: 10, min: 0.5, tip: { L: 3.4, R: 0.28, p: 0.04, tint: '#eef2f4' }, color: '#ef7d7d', digits: (v) => [v * 10, 3, 1] },
-  P20: { max: 20, min: 2, tip: { L: 4.2, R: 0.36, p: 0.05, tint: '#f6efc8' }, color: '#f5c542', digits: (v) => [v * 10, 3, 1] },
-  P200: { max: 200, min: 20, tip: { L: 5.1, R: 0.42, p: 0.06, tint: '#f7dc5a' }, color: '#79c69a', digits: (v) => [v, 3, 0] },
-  P1000: { max: 1000, min: 100, tip: { L: 7.6, R: 0.6, p: 0.09, tint: '#7cb8e8' }, color: '#4fb3d9', digits: (v) => [v, 4, 0] },
-};
+const SIZES = ranged({
+  P10: { tip: { L: 3.4, R: 0.28, p: 0.04, tint: '#eef2f4' }, color: '#ef7d7d', digits: (v) => [v * 10, 3, 1] },
+  P20: { tip: { L: 4.2, R: 0.36, p: 0.05, tint: '#f6efc8' }, color: '#f5c542', digits: (v) => [v * 10, 3, 1] },
+  P200: { tip: { L: 5.1, R: 0.42, p: 0.06, tint: '#f7dc5a' }, color: '#79c69a', digits: (v) => [v, 3, 0] },
+  P1000: { tip: { L: 7.6, R: 0.6, p: 0.09, tint: '#7cb8e8' }, color: '#4fb3d9', digits: (v) => [v, 4, 0] },
+});
 export const PIPETTE_SIZES = Object.keys(SIZES);
-/** Each size's settable range, µL: { P20: [2, 20], ... }. */
-export const PIPETTE_RANGES = Object.fromEntries(Object.entries(SIZES).map(([k, s]) => [k, [s.min, s.max]]));
+function ranged(sizes) { return Object.fromEntries(Object.entries(sizes).map(([k, s]) => [k, { min: PIPETTE_RANGES[k][0], max: PIPETTE_RANGES[k][1], ...s }])); }
 
 /* The body, from the reference photo (side view), shortened to 19 cm without a tip so it sits with the other props. Origin of these numbers
  * is the bottom of the body; +z is the side with the counter, -x the finger hook, +x the

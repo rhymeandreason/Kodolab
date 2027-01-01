@@ -5,7 +5,7 @@
  * setLevel(cm), setFraction(f), setPour(k), surfaceY() and so on, the same on all of them.
  *
  * Sizes are real catalogue ones, named by their spec: makeBeaker capacity (mL), makeTestTube od x len
- * (mm), makeDish d (mm). The tables are exported (BEAKER_SIZES, TUBE_SIZES, DISH_SIZES).
+ * (mm), makeDish d (mm). The tables are exported (BEAKER_SIZES, DISH_SIZES); tubes' are lab/limits.js's.
  * Every container has capacity (mL), height (rim height, cm) and anchors top and floor; radius
  * (inner radius at the rim) where the size is radial. wallML(wall) is the mL inside an inner wall [[r, y], ...].
  *
@@ -44,6 +44,7 @@ import { makeLiquid } from '../core/liquid.js';
 import { toLinear } from '../materials.js';
 import { prop, container, pourable, openable, filters, labelled } from './behaviours.js';
 import { liquidML } from '../substances.js';
+import { TUBE_SIZES, STOCK_TUBES, tubeMouth } from '../limits.js';
 
 /** A ring of mat.glassEdge: the denser lip or foot of a vessel, at radius r and height y. */
 function edgeRing(mat, r, y, tube) {
@@ -179,16 +180,6 @@ export function makeDish(mat, { d = 100, r, liquidColor = 0xcfe6ff } = {}) {
   }, [container({ capacity, liquid, clear: liquidColor, depth: 0.5 }), pourable({ spout })]);
 }
 
-/** Test tubes by outer diameter (mm): standard lengths (mm, first is the default) and wall (cm). */
-export const TUBE_SIZES = {
-  10: { len: [75, 100], wall: 0.07 },
-  13: { len: [100], wall: 0.09 },
-  16: { len: [125, 150], wall: 0.1 },
-  18: { len: [150], wall: 0.11 },
-  20: { len: [150], wall: 0.12 },
-  25: { len: [150, 200], wall: 0.13 },
-};
-
 /** A tube's inner wall [[r, y], ...]: a round bottom, then straight to 0.2 cm under the rim. */
 const tubeInner = (r, wall, h) => {
   const ri = r - wall, in0 = r - ri, inner = [[0, in0]];
@@ -196,10 +187,6 @@ const tubeInner = (r, wall, h) => {
   inner.push([ri, h - 0.2]);
   return inner;
 };
-/** The tubes a lab with no size reaches for, smallest first: 16 x 150 is the class test tube. */
-export const STOCK_TUBES = [[16, 150], [18, 150], [20, 150], [25, 150], [25, 200]];
-/** Inner radius (cm) of an od mm tube's mouth. */
-export const tubeMouth = (od) => od / 20 - TUBE_SIZES[od].wall;
 /** { od, len } of the smallest stock tube that holds mL at most `fill` full, leaving room for
  *  foam or a sample, among those whose mouth fits(inner radius) (a stopper's seat); the largest
  *  of those if none holds it, and the largest of all if none fits. */

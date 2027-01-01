@@ -4,7 +4,8 @@
 import * as THREE from 'three';
 import { clamp, lerp } from '../core/math.js';
 import * as V from '../verbs.js';
-import { PIPETTE_RANGES } from '../props/micropipette.js';
+import { PIPETTE_RANGES } from '../limits.js';
+import { microlitres, inRange, sizesFor } from './pipetting.check.js';
 import { substance, liquidML, streamColor } from '../substances.js';
 import { round } from '../measure.js';
 import { DROP_ML, dropsOf } from '../ledger.js';
@@ -64,12 +65,12 @@ export const pipette = {
   roles: ['obj', 'from', 'into'],
   carried: true,
   atStart: true,
-  brings: (a) => (typeof a.uL === 'number' ? a.uL / 1000 : typeof a.mL === 'number' ? a.mL : 0),
+  brings: (a) => (microlitres(a) ?? 0) / 1000,
   setup({ rest, pos: [pip, src, dst], opts, t0, prior }, B) {
-    const uL = rest.uL ?? (rest.mL != null ? rest.mL * 1000 : null);
+    const uL = microlitres(rest);
     if (!(uL > 0)) throw new Error(`spec: pipette '${rest.obj}' needs uL, the µL it moves`);
-    if (pip.min != null && (uL < pip.min - 1e-9 || uL > pip.max + 1e-9)) {
-      const fits = Object.entries(PIPETTE_RANGES).filter(([, [a, b]]) => uL >= a && uL <= b).map(([k]) => k);
+    if (pip.min != null && !inRange([pip.min, pip.max], uL)) {
+      const fits = sizesFor(PIPETTE_RANGES, uL);
       throw new Error(`spec: pipette '${rest.obj}' is a ${pip.size}, set from ${pip.min} to ${pip.max} µL, not ${uL}${fits.length ? `; a ${fits.join(' or ')} sets it (opts { size: '${fits[fits.length - 1]}' })` : ''}`);
     }
     for (const [r, p] of [['from', src], ['into', dst]]) {

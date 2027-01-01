@@ -16,7 +16,7 @@ import { makeCanvas, canvasTex, FONT } from '../core/canvas.js';
 import { makeLiquid } from '../core/liquid.js';
 import { toLinear } from '../materials.js';
 import { live, paint, sheet, merge } from './shapes.js';
-import { TUBE_SIZES } from './glassware.js';
+import { TUBE_SIZES } from '../limits.js';
 import { rrLoft, bead } from './dissection.js';
 
 const plasticMat = (mat, hex, o = {}) => mat.make.physical(Object.assign({ color: toLinear(hex), roughness: 0.42, clearcoat: 0.3, clearcoatRoughness: 0.45 }, o));

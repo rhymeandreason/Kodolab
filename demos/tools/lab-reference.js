@@ -10,7 +10,7 @@
  *
  *  Builds every catalog prop the way lab/spec.js does (makerOf) in a headless
  *  page and reads what it can do: capabilities (verbs.js can), anchors, v2
- *  describe(), capacity. Verbs from verbs.js VERB_INFO, their defaults from
+ *  describe(), capacity. Verbs from lab/acts/checks.js info, their defaults from
  *  each function's own signature and their stages from a sample build; the
  *  generated spec's fields from lab/gen/schema.js; behaviours, substances and
  *  rules from their tables. The only prose here is the short frame around
@@ -64,8 +64,8 @@ async function harvest(port) {
       const { ENZYMES } = await import('./enzymes.js');
       const LABM = await import('./lab.js');
       const { WEIGH_STAGES } = await import('./ledger.js');
-      const { PIPETTE_RANGES } = await import('./props/micropipette.js');
-      const { STOPPER_SIZES } = await import('./props/separation.js');
+      const { PIPETTE_RANGES, STOPPER_TAPERS } = await import('./limits.js');
+      const { CHECKS } = await import('./acts/checks.js');
       const mat = window.VIEWER.mat;
       const CAPS = ['pours', 'liquid', 'volume', 'bulb', 'opens', 'pipette', 'clips', 'scale', 'scoops', 'marks', 'labels', 'stopper', 'film', 'balloon'];
       const props = {}, skipped = [], built = {};
@@ -99,7 +99,7 @@ async function harvest(port) {
           ...(() => { const k = Object.keys((p.state && p.state.contents) || {}).find((x) => SUBSTANCES[x] && SUBSTANCES[x].powder); return k ? { powder: k } : {}; })(),
           // what the hand verbs check with no browser: a micropipette's range per size, a dropper's drop, a stopper's taper per number, a film's kind
           ...(V.can(p, 'pipette') && p.size ? { size: p.size, ranges: PIPETTE_RANGES } : {}), ...(typeof p.dropML === 'number' ? { drop: p.dropML } : {}), ...(p.dropper ? { dropper: true } : {}),
-          ...(V.can(p, 'stopper') ? { number: p.number, seats: Object.fromEntries(Object.entries(STOPPER_SIZES).map(([n, [t, b]]) => [n, [b / 20, t / 20]])) } : {}), ...(V.can(p, 'film') ? { film: p.sealer.kind } : {}), ...(V.can(p, 'balloon') ? { stretches: [p.stretches.min, p.stretches.max] } : {}),
+          ...(V.can(p, 'stopper') ? { number: p.number, seats: STOPPER_TAPERS } : {}), ...(V.can(p, 'film') ? { film: p.sealer.kind } : {}), ...(V.can(p, 'balloon') ? { stretches: [p.stretches.min, p.stretches.max] } : {}),
           ...(d ? { behaviours: d.behaviours, state: Object.keys(d.state), clips: Object.fromEntries(Object.entries(d.clips).map(([k, c]) => [k, { stages: Object.keys(c.stages || {}), ...(c.opts ? { opts: c.opts } : {}) }])) } : { clips: {} }),
         };
       }
@@ -122,7 +122,7 @@ async function harvest(port) {
       for (const name of VOCAB.verbs) {
         let stages = null;
         try { const v = samples[name] && samples[name](); if (v && v.stages) stages = Object.keys(v.stages); } catch { /* listed without stages */ }
-        verbs[name] = { ...V.VERB_INFO[name], stages, src: V[name] ? V[name].toString().slice(0, 1500) : '' };
+        verbs[name] = { ...CHECKS[name]?.info, stages, src: V[name] ? V[name].toString().slice(0, 1500) : '' };
       }
       const rules = Object.fromEntries(Object.entries(RULES).map(([k, r]) => [k, {
         needs: r.needs || null, makes: r.makes || null, on: r.on || null, secs: r.secs || null, waits: r.waits || null,
@@ -356,20 +356,20 @@ function library(H) {
   };
 }
 
-/** VERB_INFO's roles against how spec.js reads an act: a role list that drifted fails here. */
+/** Each verb's info roles against how spec.js reads an act: a role list that drifted fails here. */
 function assertRoles(H) {
   const bad = [];
   for (const [name, v] of Object.entries(H.verbs)) {
-    if (!v.roles) { bad.push(`${name}: no VERB_INFO entry in verbs.js`); continue; }
+    if (!v.roles) { bad.push(`${name}: no info in lab/acts/*.check.js`); continue; }
     const want = H.vocab.roles[name] || ['obj'];
     const have = Object.keys(v.roles);
-    if (want.some((r) => !have.includes(r))) bad.push(`${name}: spec.js reads ${want.join(', ')}, VERB_INFO says ${have.join(', ')}`);
+    if (want.some((r) => !have.includes(r))) bad.push(`${name}: spec.js reads ${want.join(', ')}, its info says ${have.join(', ')}`);
   }
-  if (bad.length) throw new Error('verbs.js VERB_INFO is out of step with spec.js:\n  ' + bad.join('\n  '));
+  if (bad.length) throw new Error('lab/acts/checks.js info is out of step with spec.js:\n  ' + bad.join('\n  '));
 }
 
 (async () => {
-  const schema = await import('data:text/javascript,' + encodeURIComponent(fs.readFileSync(path.join(DEMOS, 'lab/gen/schema.js'), 'utf8')));
+  const schema = await require('../../api/_lab-builder.js').lib();   // schema.js's exports, its imports inlined
   const srv = await serve();
   let H;
   try { H = await harvest(srv.port); } finally { srv.stop(); }

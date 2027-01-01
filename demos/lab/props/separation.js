@@ -24,6 +24,7 @@ import { makeLiquid } from '../core/liquid.js';
 import { texCache } from './shapes.js';
 import { rounded } from './porcelain.js';
 import { toLinear } from '../materials.js';
+import { STOPPER_SIZES } from '../limits.js';
 
 const Y0 = 0.015;
 const WATER = toLinear('#8cc4ee');
@@ -370,9 +371,6 @@ export function makeSeparatoryFunnel(mat, { capacity: cap = 125, lowerColor = WA
 }
 
 /* ----- rubber stoppers ----- */
-
-// rubber stopper numbers: top diameter, bottom diameter (mm), all 25 mm long
-export const STOPPER_SIZES = { 0: [17, 13], 1: [19, 14], 2: [20, 16], 3: [24, 18], 4: [26, 20], 5: [27, 23], 6: [32, 26], 7: [37, 30], 8: [41, 33] };
 
 /** Tapered rubber stopper, number 0 to 8 (real diameters), with 0, 1 or 2 bored holes for 6 mm
  *  tubing. Origin at the centre of the narrow end, standing as it sits in a neck. seatY(r) is the

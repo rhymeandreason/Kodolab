@@ -34,6 +34,8 @@ const water = (n, s = 'water') => ({ [s]: n });
 const R = (label, props, act, more = {}) => ({ label, props, act, ...more });
 const rack = { id: 'rack', prop: 'rack', at: [0, 0, 0] };
 const tubeIn = (id = 'tube', prop = 'tube', hole = 1, fill = null) => ({ id, prop, seat: `rack.hole${hole}`, ...(fill ? { fill } : {}) });
+const stopper = { id: 'stp', prop: 'stopper', at: [12, 0, 4] }, plug = (into) => ({ id: 'plug', verb: 'fit', args: { obj: 'stp', into } });
+const MIXING = [0, 0.16, 0.25, 0.5, 1];   // mid-stroke: a mix's stages all end upright
 
 export const ROWS = {
   pour: [
@@ -173,6 +175,34 @@ export const ROWS = {
     R('beaker50 → tube (rack)', [{ id: 'a', prop: 'beaker50', at: [-10, 0, 0], fill: water(40) }, rack, tubeIn('b', 'tube', 1), { id: 'tips', prop: 'tipbox', at: [-20, 0, -4] }, { id: 'bin', prop: 'wastebin', at: [10, 0, 0] }, { id: 'pip', prop: 'micropipette', at: [18, 0, 4] }],
       null, { direct: micro('a', 'b') }),
   ],
+  mix: [
+    R('shake, stoppered tube', [rack, tubeIn('x', 'tube', 1, water(15)), stopper], { verb: 'mix', args: { obj: 'x', how: 'shake' } }, { cols: MIXING, pre: [plug('x')] }),
+    R('invert, stoppered tube', [rack, tubeIn('x', 'tube', 1, water(15)), stopper], { verb: 'mix', args: { obj: 'x', how: 'invert' } }, { cols: MIXING, pre: [plug('x')] }),
+    R('invert, capped microtube', [{ id: 'x', prop: 'microtube', at: [0, 0, 0], fill: water(1) }], { verb: 'mix', args: { obj: 'x', how: 'invert' } }, { cols: MIXING }),
+    R('swirl, erlenmeyer', [{ id: 'x', prop: 'erlenmeyer', at: [0, 0, 0], fill: water(100) }], { verb: 'mix', args: { obj: 'x', how: 'swirl' } }, { cols: MIXING }),
+    R('flick, microtube', [{ id: 'x', prop: 'microtube', at: [0, 0, 0], fill: water(1) }], { verb: 'mix', args: { obj: 'x', how: 'flick' } }, { cols: MIXING }),
+  ],
+  fit: [
+    R('stopper → tube (rack)', [rack, tubeIn('x', 'tube', 1, water(15)), stopper], { verb: 'fit', args: { obj: 'stp', into: 'x' } }),
+    R('stopper off', [rack, tubeIn('x', 'tube', 1, water(15)), stopper], { verb: 'fit', args: { obj: 'stp', into: 'x', off: true } }, { pre: [plug('x')] }),
+    R('parafilm → beaker50', [{ id: 'x', prop: 'beaker50', at: [0, 0, 0], fill: water(30) }, { id: 'film', prop: 'parafilm', at: [12, 0, 0] }], { verb: 'fit', args: { obj: 'film', into: 'x' } }),
+    R('balloon → erlenmeyer', [{ id: 'x', prop: 'erlenmeyer', at: [0, 0, 0], fill: water(100) }, { id: 'bal', prop: 'balloon', at: [12, 0, 4] }], { verb: 'fit', args: { obj: 'bal', into: 'x' } }),
+    R('balloon → tube25 (rack)', [rack, tubeIn('x', 'tube25', 1, water(15)), { id: 'bal', prop: 'balloon', at: [14, 0, 6] }], { verb: 'fit', args: { obj: 'bal', into: 'x' } }),
+  ],
+  label: [
+    R('tube (rack)', [rack, tubeIn('x', 'tube', 1), { id: 'pen', prop: 'marker', at: [12, 0, 6] }], { verb: 'label', args: { obj: 'pen', on: 'x', text: 'A1' } }),
+    R('microtube', [{ id: 'x', prop: 'microtube', at: [0, 0, 0] }, { id: 'pen', prop: 'marker', at: [10, 0, 4] }], { verb: 'label', args: { obj: 'pen', on: 'x', text: 'B' } }),
+    R('12 characters', [rack, tubeIn('x', 'tube', 1), { id: 'pen', prop: 'marker', at: [12, 0, 6] }], { verb: 'label', args: { obj: 'pen', on: 'x', text: 'ABCDEFGHIJKL' } }),
+  ],
+  run: [   // untinted: what shows is the display and the glow
+    R('water bath to 60 °C', [{ id: 'x', prop: 'waterbath', at: [0, 0, 0] }], { verb: 'run', args: { obj: 'x', to: 60 } }, { tint: 'none' }),
+    R('hot plate on', [{ id: 'x', prop: 'hotplate', at: [0, 0, 0] }], { verb: 'run', args: { obj: 'x', to: 200 } }, { tint: 'none' }),
+    R('lamp on', [{ id: 'x', prop: 'lamp', at: [0, 0, 0] }], { verb: 'run', args: { obj: 'x' } }, { tint: 'none' }),
+  ],
+  record: [   // no motion: the bench holds still while the table takes the reading
+    R('balance reading', [{ id: 'bal', prop: 'balance', at: [0, 0, 0] }, { id: 'boat', prop: 'weighboat', seat: 'bal.pan' }], { verb: 'record', args: { obj: 'boat', column: 'mass' } },
+      { cols: [0, 1], table: { columns: [{ id: 'mass', label: 'Mass', unit: 'g' }] }, pre: [{ id: 'r', verb: 'read', args: { obj: 'bal' } }] }),
+  ],
   drops: [
     R('bulb pipette: beaker → slide', [{ id: 'a', prop: 'beaker', at: [-8, 0, 0], fill: water(100) }, { id: 'sl', prop: 'slide', at: [4, 0, 0] }, { id: 'p', prop: 'pipette', at: [14, 0, 4] }], null, { direct: squeeze('a', 'sl') }),
     R('transfer pipette: tube → watch glass', [rack, tubeIn('a', 'tube', 0, water(20)), { id: 'sl', prop: 'watchglass', at: [10, 0, 0] }, { id: 'p', prop: 'transferpipette', at: [18, 0, 4] }], null, { direct: squeeze('a', 'sl') }),
@@ -241,7 +271,7 @@ function specOf(row) {
   const steps = [];
   if (row.pre) steps.push({ id: 'pre', acts: row.pre });
   steps.push({ id: 'act', acts: row.act ? [{ id: 'act', ...row.act }] : [] });
-  return { props, steps, phases: [{ key: 'p', steps: steps.map((s) => s.id) }] };
+  return { props, steps, phases: [{ key: 'p', steps: steps.map((s) => s.id) }], ...(row.table ? { table: row.table } : {}) };
 }
 
 /** The frames of a row: [{ name, u, t }] and a pose(t) that draws them. */
@@ -261,7 +291,7 @@ function focusOf(row) {
   if (row.focus) return row.focus;
   const a = (row.act && row.act.args) || {}, id = (r) => (typeof r === 'string' ? r : r && typeof r.at === 'string' ? r.at : null)?.split('.')[0];
   if (row.direct) return row.props.find((d) => d.id === 'b' || d.id === 'sl')?.id;
-  return id(a.into) || id(a.at) || id(a.over) || id(a.to) || id(a.obj);
+  return id(a.into) || (typeof a.on === 'string' && a.on) || id(a.at) || id(a.over) || id(a.to) || id(a.obj);
 }
 function cols(v, row) {
   if (row.cols) return row.cols.map((u) => [v.stage(u), u]);

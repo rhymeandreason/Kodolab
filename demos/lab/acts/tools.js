@@ -5,14 +5,14 @@
 import * as THREE from 'three';
 import { clamp, lerp, Ease } from '../core/math.js';
 import * as V from '../verbs.js';
+import { LABEL_MAX } from '../limits.js';
+import { labelText } from './tools.check.js';
 import { isBox, ownBox } from './shared.js';
 import { idOf } from './words.js';
 
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 
 /* ---------- label ---------- */
-
-const LABEL_MAX = 12;   // characters a marker writes on a tube's tape
 
 export const label = {
   build: (marker, on, o) => V.label(marker, o),
@@ -22,8 +22,8 @@ export const label = {
   setup({ rest, pos: [marker, host], opts }, B) {
     if (!V.can(marker, 'marks')) throw new Error(`spec: label '${rest.obj}': not a marker`);
     if (!V.can(host, 'labels')) throw new Error(`spec: label on '${rest.on}': it takes no label`);
-    const text = String(rest.text ?? '').trim();
-    if (!text || text.length > LABEL_MAX) throw new Error(`spec: label needs text, 1 to ${LABEL_MAX} characters`);
+    const text = labelText(rest.text);
+    if (!text) throw new Error(`spec: label needs text, 1 to ${LABEL_MAX} characters`);
     const at = B.worldAt(host, host.anchors.label), mid = B.worldAt(host, new THREE.Vector3(0, host.anchors.label.y, 0));
     Object.assign(opts, { at, normal: at.clone().sub(mid).setY(0), w: clamp(0.22 * text.length, 0.4, 1.6) });
     return (rec) => {

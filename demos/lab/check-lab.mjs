@@ -27,6 +27,9 @@ const G = await import(eggURL);
 const R = await import(url(src('./rules.js').replace("'./substances.js'", JSON.stringify(subsURL)).replace("'./thermal.js'", JSON.stringify(thermURL)).replace("'./enzymes.js'", JSON.stringify(enzURL)).replace("'./eggs.js'", JSON.stringify(eggURL))));
 const B = await import(url(src('./props/behaviours.js').replace("'../substances.js'", JSON.stringify(subsURL)).replace("'../thermal.js'", JSON.stringify(thermURL)).replace("'../eggs.js'", JSON.stringify(eggURL))));
 
+/* Verbs whose roles and options schema.js checks for every verb, with nothing of their own to add. */
+const UNCHECKED = ['attach', 'release', 'discard', 'stir', 'spin', 'bore'];
+
 let fails = 0, n = 0;
 const ok = (cond, msg) => { n++; if (!cond) { fails++; console.log('  FAIL ' + msg); } };
 const near = (a, b, msg, eps = 1e-6) => ok(Math.abs(a - b) <= eps, `${msg}: ${a} vs ${b}`);
@@ -443,8 +446,8 @@ ok(!bench({ init: { tube: { dpip: 5, water: 1 } }, cond: { lit: true } }).occ('d
   ok(Object.keys(S.scoopOf({ water: 10 }, 1)).length === 0 && S.scoopOf({ salt: 0.1 }, 5).salt === 0.1, 'scoop: nothing from a jar of no powder, no more than it holds');
 }
 
-/* the table is the code: spec.js names no rule, and a rule added to RULES runs through it */
-const specCode = ['./spec.js', ...readdirSync(new URL('./acts/', import.meta.url)).map((f) => `./acts/${f}`)].map(src).join('\n').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+/* the table is the code: spec.js names no rule (the words for the model in acts/*.check.js may), and a rule added to RULES runs through it */
+const specCode = ['./spec.js', ...readdirSync(new URL('./acts/', import.meta.url)).filter((f) => !f.endsWith('.check.js')).map((f) => `./acts/${f}`)].map(src).join('\n').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
 for (const key of Object.keys(R.RULES)) ok(!new RegExp(`\\b${key}\\b`).test(specCode), `spec.js names no rule: '${key}' appears in its code`);
 ok(/\breactor\(/.test(specCode) && !/\bRULES\b/.test(specCode), 'spec.js runs the table through reactor() and nothing else');
 R.RULES.rust = {   // a toy: iron in water rusts over ten real seconds
@@ -1115,7 +1118,7 @@ ok(Object.keys(B.BEHAVIOURS).every((k) => typeof B[k] === 'function'), 'every de
     if (!inlined.has(u)) inlined.set(u, url(readFileSync(new URL(u), 'utf8').replace(/(from\s+)'(\.{1,2}\/[^']+)'/g, (m, f, r) => f + JSON.stringify(modURL(r, u)))));
     return inlined.get(u);
   };
-  const { check, inventions, MIX_HOW } = await import(modURL('./gen/schema.js'));
+  const { check, inventions } = await import(modURL('./gen/schema.js'));
   const LG = await import(modURL('./ledger.js'));
   const { replay } = await import(modURL('./gen/replay.js'));
   const lib = JSON.parse(src('./gen/library.json'));
@@ -1567,12 +1570,6 @@ ok(Object.keys(B.BEHAVIOURS).every((k) => typeof B[k] === 'function'), 'every de
     t2.text.steps.mixIt.captions = { lyse: 'Wait.' };
     ok(says(run(t2.spec, t2.text), 'warn', /lysis runs in 't1'.*which nothing mixes/), 'hands: lysis where no mix act works the tube warns');
   }
-  {   // schema.js restates the stock tubes' mouths (it imports nothing)
-    const g = src('./props/glassware.js'), walls = Object.fromEntries([...g.match(/TUBE_SIZES = \{([\s\S]*?)\n\};/)[1].matchAll(/(\d+): \{[^}]*wall: ([\d.]+)/g)].map((m) => [m[1], +m[2]]));
-    const ods = [...new Set([...g.match(/STOCK_TUBES = \[(.*)\];/)[1].matchAll(/\[(\d+),/g)].map((m) => +m[1]))];
-    const { STOCK_MOUTHS } = await import(modURL('./gen/schema.js'));
-    ok(ods.map((od) => Math.round((od / 20 - walls[od]) * 100) / 100).join() === STOCK_MOUTHS.join(), `hands: schema.js STOCK_MOUTHS are glassware.js's stock tube mouths (${ods})`);
-  }
   /* the food tests in replay: lab/gen/food-tests, each test on a positive and a negative, and saliva
      on starch sampled into iodine each minute */
   {
@@ -1613,7 +1610,40 @@ ok(Object.keys(B.BEHAVIOURS).every((k) => typeof B[k] === 'function'), 'every de
       ok(says(run(t.spec, t.text), 'warn', /Benedict's reagent bottle starts empty/), 'validator: a reagent bottle with no contents pours nothing');
     }
   }
-  ok(MIX_HOW.join() === [...src('./verbs.js').match(/const MIX = \{([^}]*\}){4}/)[0].matchAll(/(\w+): \{ stroke/g)].map((m) => m[1]).join(), 'hands: schema.js MIX_HOW is verbs.js MIX\'s keys');
+  /* every verb has all its pieces. The bench's half needs THREE, so its files are loaded with a stand-in
+     for it: the entries are read, nothing is built */
+  {
+    const code = new Map();
+    const collect = (u) => { if (code.has(u)) return; const s = readFileSync(new URL(u), 'utf8'); code.set(u, s); for (const m of s.matchAll(/from\s+'(\.{1,2}\/[^']+)'/g)) collect(new URL(m[1], u).href); };
+    collect(new URL('./acts/index.js', import.meta.url).href);
+    const names = new Set([...code.values()].flatMap((s) => [...s.matchAll(/THREE\.(\w+)/g)].map((m) => m[1])));
+    const three = url([...names].map((k) => `export const ${k} = class { constructor() { return new Proxy(this, { get: (o, p) => p in o ? o[p] : () => this }); } };`).join('\n'));
+    const made = new Map();
+    const benchURL = (u) => { if (!made.has(u)) made.set(u, url(code.get(u).replace(/(from\s+)'(\.{1,2}\/[^']+|three)'/g, (m, f, r) => f + JSON.stringify(r === 'three' ? three : benchURL(new URL(r, u).href))))); return made.get(u); };
+    globalThis.location ??= { search: '' };   // core/tween.js reads the page's address
+    const { ACTS } = await import(benchURL(new URL('./acts/index.js', import.meta.url).href));
+    const { CHECKS } = await import(modURL('./acts/checks.js'));
+    const Verbs = await import(benchURL(new URL('./verbs.js', import.meta.url).href));
+    const sheet = new Set([...src('./verb-sheet.js').split('export const ROWS = {')[1].split('\n};')[0].matchAll(/^  (\w+): \[/gm)].map((m) => m[1]));
+    const snap = src('../tools/snapshot.js').match(/VERB_LABS = \[(.*?)\]/)[1].match(/[\w/-]+/g);   // the labs that between them run every verb
+    const ran = new Set(snap.flatMap((l) => (l.startsWith('gen/') ? JSON.parse(src(`./${l}/spec.json`)).steps.flatMap((s) => s.acts.map((a) => a.verb)) : [...src(`./${l}/lab-spec.js`).matchAll(/verb: '(\w+)'/g)].map((m) => m[1]))));
+    const all = Object.keys(ACTS);
+    for (const v of all) {
+      ok(typeof Verbs[v] === 'function', `verb ${v}: its motion, in verbs.js`);
+      ok(typeof ACTS[v].build === 'function', `verb ${v}: build, in acts/`);
+      ok(typeof ACTS[v].caption === 'function', `verb ${v}: a default caption, in acts/`);
+      ok(sheet.has(v), `verb ${v}: rows on the verb sheet (verb-sheet.js)`);
+    }
+    for (const v of [...all, 'weigh']) {   // weigh is written out as other acts, so it has no bench half
+      const I = CHECKS[v]?.info;
+      ok(I && I.does && I.roles && I.opts, `verb ${v}: info, in acts/*.check.js`);
+      ok(ran.has(v), `verb ${v}: an act in one of snapshot.js's VERB_LABS`);
+      ok(JSON.stringify(lib.verbs[v]?.roles) === JSON.stringify(I?.roles) && JSON.stringify(lib.verbs[v]?.opts) === JSON.stringify(I?.opts), `verb ${v}: library.json is current (node tools/lab-reference.js)`);
+      ok(CHECKS[v]?.check || UNCHECKED.includes(v), `verb ${v}: a check, in acts/*.check.js, or a place in UNCHECKED`);
+    }
+    ok(Object.keys(CHECKS).every((v) => v === 'weigh' || ACTS[v]), 'verbs: every check has its bench half');
+    ok(Object.keys(CHECKS).length === all.length + 1, 'verbs: as many checks as verbs');
+  }
 }
 
 /* eggs: lab/eggs.js and the shell and swell rules, through the reactor, an egg moved from bath to bath.

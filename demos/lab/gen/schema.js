@@ -1,7 +1,7 @@
 /* A generated lab: what a model writes, how it becomes a spec for lab/spec.js's runLab, and the
  * structural checks a reply must pass. Plain JSON in, so a fast model writes no code and a reply
- * is checked before anything runs. No imports and no THREE: run.html, tools/check-lab-spec.js and
- * tools/lab-reference.js all load this one file.
+ * is checked before anything runs. No THREE: run.html, tools/check-lab-spec.js and
+ * tools/lab-reference.js all load it. What an act is checked for is its verb's (lab/acts/checks.js).
  *
  *   toSpec(json)                       the generated spec → runLab's spec
  *   check(spec, text, lib)             [{ level: 'error' | 'warn', where, msg }]
@@ -13,6 +13,8 @@
  * JSON has no PI; a step's captions are the text's, keyed by act id; and nothing on the clock is
  * written (DENIED). `lib` is lab/gen/library.json, written by tools/lab-reference.js from the
  * library's own self-descriptions. */
+import { CHECKS } from '../acts/checks.js';
+import { isObj, round, stoppered } from '../acts/shared.check.js';
 
 export const FIELDS = {
   theme: 'optional accent: green, teal, sky, blue, indigo, violet, rose or orange',
@@ -59,7 +61,6 @@ export const TEXT = {
 
 const RAD = Math.PI / 180;
 const deg = (v) => (Array.isArray(v) ? v.map((x) => x * RAD) : v * RAD);
-const isObj = (x) => x && typeof x === 'object' && !Array.isArray(x);
 
 /** A point with ry / rot in degrees → radians, anything else as it is. */
 function pointRad(p) {
@@ -337,17 +338,18 @@ export function check(spec, text, lib) {
 
   /* steps and acts */
   const stepIds = new Set(), actIds = new Map();   // act id → step index
-  const wetted = new Set();   // pH meters something has stood under, strips dipped
-  const aligned = new Set();   // ruler ids an align has laid down, in act order
-  let reads = 0;   // read acts so far: a record needs one before it
-  let lastRead = null;   // { id, unit } of the last read: what a record writes
-  const cutTo = new Map();   // prop id → cm a cut has trimmed it to, in act order
-  for (const { d } of Object.values(P)) if (typeof d.at === 'string' && d.at.endsWith('.under')) wetted.add(d.at.split('.')[0]);
-  for (const { d } of Object.values(P)) if (d.in != null && P[d.in]) fits(d.id, d.in, `props (${d.id}).in`);
-  const ledger = new Map();   // container id → mL, as the acts leave it, in order
-  const worn = new Map();   // balloon id → the container it is on
-  const closed = new Map(), opened = new Set();   // container id → what closes it (fit), and capped ones a lid act opened
-  for (const [id, { d, info }] of Object.entries(P)) if (info && info.container) ledger.set(id, sumML(d.contents));
+  /* the bench as the acts so far leave it, and what a verb's check may ask (lab/acts/checks.js) */
+  const mem = {}, info = (id) => P[id]?.info || null;
+  const C = {
+    P, lib, err, warn, table, cols, info, isBox: (id) => !!info(id)?.container, substance: (k) => substanceIn(lib, k),
+    capHint, fits, setpointIn, own: (verb) => (mem[verb] ??= {}),
+    ledger: new Map(), closed: new Map(), opened: new Set(), aligned: new Set(), wetted: new Set(), cutTo: new Map(), lastRead: null,
+  };
+  for (const [id, { d }] of Object.entries(P)) {
+    if (typeof d.at === 'string' && d.at.endsWith('.under')) C.wetted.add(d.at.split('.')[0]);
+    if (d.in != null && P[d.in]) fits(id, d.in, `props (${id}).in`);
+    if (C.isBox(id)) C.ledger.set(id, sumML(d.contents));
+  }
   if (!Array.isArray(spec.steps) || !spec.steps.length) err('spec.steps', 'must be a non-empty array');
   const TS = isObj(T.steps) ? T.steps : {};
   (spec.steps || []).forEach((s, si) => {
@@ -373,18 +375,19 @@ export function check(spec, text, lib) {
       const V = lib.verbs[a.verb];
       if (!V) return err(aw, `no verb '${a.verb}'; verbs: ${Object.keys(lib.verbs).join(', ')}`);
       const args = isObj(a.args) ? a.args : (err(aw, 'args must be an object'), {});
-      const roles = Object.keys(V.roles);
+      const roles = Object.keys(V.roles), K = CHECKS[a.verb] || {};
       for (const k of Object.keys(args)) {
         if (DENIED.act[k]) err(`${aw}.args.${k}`, `not allowed in a generated lab: ${DENIED.act[k]}`);
         else if (!roles.includes(k) && !(k in V.opts) && !['after', 'with'].includes(k)) err(`${aw}.args.${k}`, `${a.verb} takes ${[...roles, ...Object.keys(V.opts), 'after', 'with'].join(', ')}`);
       }
       for (const k of ['after', 'with']) if (args[k] != null && !mine.includes(args[k]) && !actIds.has(args[k])) err(`${aw}.args.${k}`, `'${args[k]}' is not an earlier act's id`);
-      // roles: a prop id each, except a point (move.to) and an anchor (attach.to); transfer's may be absent
+      // roles: a prop id each, except one that names a place
       for (const r of roles) {
         const v = args[r];
-        if (a.verb === 'move' && r === 'to') { if (v == null) err(aw, 'move needs to: a point'); else checkPoint(`${aw}.args.to`, v); continue; }
-        if (a.verb === 'attach' && r === 'to') { if (v == null) err(aw, 'attach needs to: "id.anchor"'); else checkAnchorRef(`${aw}.args.to`, v); continue; }
-        if (v == null) { if (a.verb !== 'transfer' && a.verb !== 'lapse') err(aw, `${a.verb} needs ${r}: ${V.roles[r].is}`); continue; }
+        const place = K.points?.[r];
+        if (place && v == null) { err(aw, `${a.verb} needs ${r}: ${place === 'anchor' ? '"id.anchor"' : 'a point'}`); continue; }
+        if (place) { (place === 'anchor' ? checkAnchorRef : checkPoint)(`${aw}.args.${r}`, v); continue; }
+        if (v == null) { if (!K.optional) err(aw, `${a.verb} needs ${r}: ${V.roles[r].is}`); continue; }
         const id = typeof v === 'string' ? v.split('.')[0] : null;
         const p = id && P[id];
         if (!p) { err(`${aw}.args.${r}`, `'${v}' is not a declared prop id`); continue; }
@@ -394,67 +397,9 @@ export function check(spec, text, lib) {
         }
       }
       for (const k of ['at', 'over', 'floor', 'home']) if (args[k] != null && k in V.opts) checkPoint(`${aw}.args.${k}`, args[k]);
-      if (a.verb === 'cut' && typeof args.length === 'number' && P[args.into]) cutTo.set(args.into, args.length);
-      if (a.verb === 'move' && args.to != null) {
-        const ref = typeof args.to === 'string' ? args.to : isObj(args.to) && typeof args.to.at === 'string' && !args.to.add ? args.to.at : null;
-        const [host, anchor] = ref ? ref.split('.') : [];
-        if (host && (!anchor || ['floor', 'mouth'].includes(anchor))) fits(args.obj, host, aw);
-      }
-      const wet = a.verb === 'move' ? args.to : a.verb === 'dip' ? args.at : null;
-      if (wet != null) {
-        const tool = P[args.obj]?.info, onto = String((typeof wet === 'string' ? wet : wet.at) || '').split('.'), host = P[onto[0]]?.info;
-        if (host?.caps.includes('tests-pH') && host.anchors.includes('under')) {
-          if (onto[1] === 'under') wetted.add(onto[0]); else err(`${aw}.args.to`, `a container is read by '${onto[0]}' at '${onto[0]}.under'`);
-        }
-        if (tool?.caps.includes('tests-pH')) {
-          if (tool.anchors.includes('under')) { if (a.verb === 'dip') err(aw, `'${args.obj}' stays where it stands: move the container to '${args.obj}.under' instead`); } else if (host?.container) wetted.add(args.obj);
-        }
-      }
-      if (a.verb === 'play') {
-        const p = P[args.obj];
-        if (!args.clip) err(aw, 'play needs clip');
-        else if (p && p.info && !(args.clip in p.info.clips)) err(`${aw}.args.clip`, `'${p.d.prop}' has no clip '${args.clip}'; it has ${Object.keys(p.info.clips).join(', ') || 'none'}`);
-      }
-      if (a.verb === 'run') {
-        const p = P[args.obj], caps = (p && p.info && p.info.caps) || [];
-        if (p && p.info && !caps.includes('heats') && !caps.includes('lights')) err(`${aw}.args.obj`, `'${args.obj}' (${p.d.prop}) is no device run can operate: a heat source (heats) or a lamp (lights)`);
-        if (args.on != null && typeof args.on !== 'boolean') err(`${aw}.args.on`, 'is true or false');
-        if (args.to != null && !caps.includes('heats')) err(`${aw}.args.to`, 'to is the °C a heat source is set to');
-        else if (args.to != null && args.on === false) err(`${aw}.args.to`, 'a device switched off has no setting: leave to out');
-        else if (args.to != null) setpointIn(`${aw}.args.to`, p, args.to);
-        for (const k of ['secs', 'days']) if (args[k] != null && !(typeof args[k] === 'number' && args[k] > 0)) err(`${aw}.args.${k}`, k === 'secs' ? 'is real seconds, a positive number' : 'is days, a positive number');
-        if ((args.secs != null || args.days != null) && args.on === false) err(aw, 'a run for secs switches the device on for that long, then off: leave on out');
-        if (args.secs != null && args.days != null) err(aw, 'give secs or days, not both');
-      }
       for (const k of ['times', 'n', 'turns']) if (args[k] != null && !(Number.isInteger(args[k]) && args[k] > 0)) err(`${aw}.args.${k}`, 'is a whole number');
-      measuring(a.verb, args, aw);
-      hands(a.verb, args, aw);
-      if (a.verb === 'lapse' && P[args.obj] && !(P[args.obj].info && P[args.obj].info.container)) err(aw, `lapse is on a container; '${args.obj}' is not one`);
-      if (a.verb === 'scoop' && P[args.into] && !(P[args.into].info && P[args.into].info.container)) err(`${aw}.args.into`, `scoop tips into a container that keeps a ledger; '${args.into}' (${P[args.into].d.prop}) does not: use a beaker, cup or tube`);
-      if (a.verb === 'pour' || a.verb === 'transfer') {
-        const src = a.verb === 'pour' ? args.obj : args.from;
-        const v = args.mL;
-        if (v == null) { if (a.verb === 'transfer') err(aw, 'transfer needs mL'); else warn(aw, 'a pour with no mL moves nothing; give real mL or "all"'); }
-        else if (!(v === 'all' || (typeof v === 'number' && v > 0))) err(`${aw}.args.mL`, 'is a positive number of mL, or "all"');
-        if (a.verb === 'pour' && typeof v === 'number') for (const r of ['obj', 'into']) {
-          const p = P[args[r]];
-          if (p && p.info && !p.info.caps.includes('volume')) err(`${aw}.args.${r}`, `'${args[r]}' (${p.d.prop}) has no measured volume, so it cannot take a pour in mL`);
-        }
-        if (args.substance != null && !substanceIn(lib, args.substance)) err(`${aw}.args.substance`, `no substance '${args.substance}'`);
-        // the ledger: a container poured from must hold something by then
-        const has = src != null && ledger.has(src) ? ledger.get(src) : null;
-        if (has != null && has <= 1e-6) err(aw, `pours from '${src}', which holds nothing at that point: give it contents, or fill it first`);
-        else if (has != null && typeof v === 'number' && v > has * 1.05) warn(aw, `pours ${v} mL from '${src}', which holds about ${round(has)} mL then`);
-        if (src != null && ledger.has(src) && P[src].info && P[src].info.container && args.substance != null) warn(`${aw}.args.substance`, `'${src}' has contents, so what flows is what it holds; substance is ignored`);
-        const moved = v === 'all' ? (has ?? 0) : typeof v === 'number' ? v : 0;
-        if (has != null) ledger.set(src, Math.max(0, has - moved));
-        const into = args.into;
-        if (into != null && ledger.has(into)) {
-          ledger.set(into, ledger.get(into) + moved);
-          const cap = P[into].info.capacity;
-          if (cap && !P[into].info.caps.includes('filters') && ledger.get(into) > cap * 1.05) warn(aw, `'${into}' would hold ${round(ledger.get(into))} mL, over its ${cap} mL`);
-        }
-      }
+      if (!K.mouths) for (const r of ['from', 'into']) if (C.closed.get(args[r]) === 'balloon') stoppered(r, args, C, aw);
+      K.check?.(args, C, aw);
       mine.push(a.id);
     });
     // words for the step
@@ -561,151 +506,6 @@ export function check(spec, text, lib) {
 
   return out;
 
-  /** The hand verbs, in act order: a pipette's volume against its range, drops' count, how a mix
-   *  goes, what a fit closes and a label says; containers closed and opened as the acts leave them,
-   *  and the mL ledger the pipettes and droppers move. */
-  function hands(verb, args, aw) {
-    const info = (id) => (P[id] && P[id].info) || null;
-    const isBox = (id) => !!(info(id) && info(id).container);
-    const stoppered = (role) => { const id = args[role]; if (id != null && closed.has(id)) err(`${aw}.args.${role}`, `'${id}' is closed (${closed.get(id)}) then: fit it off first`); };
-    if (!['fit', 'pipette', 'drops'].includes(verb)) for (const role of ['from', 'into']) if (closed.get(args[role]) === 'balloon') stoppered(role);
-    const take = (src, mL) => {   // the ledger, as pour's
-      const has = src != null && ledger.has(src) ? ledger.get(src) : null;
-      if (has != null && has + 1e-9 < mL) err(aw, `takes ${round3(mL)} mL from '${src}', which holds ${round3(has)} mL then`);
-      if (has != null) ledger.set(src, Math.max(0, has - mL));
-    };
-    const give = (into, mL) => { if (into != null && ledger.has(into)) ledger.set(into, ledger.get(into) + mL); };
-    if (verb === 'pipette') {
-      const uL = typeof args.uL === 'number' ? args.uL : typeof args.mL === 'number' ? args.mL * 1000 : null;
-      if (!(uL > 0)) return err(aw, 'pipette needs uL: the µL it moves (or mL)');
-      const i = info(args.obj), size = optsOf(P[args.obj] && P[args.obj].d).size ?? (i && i.size), range = i && i.ranges && i.ranges[size];
-      if (range && (uL < range[0] - 1e-9 || uL > range[1] + 1e-9)) {
-        const fits = Object.entries(i.ranges).filter(([, [lo, hi]]) => uL >= lo && uL <= hi).map(([k]) => k);
-        err(`${aw}.args.uL`, `a ${size} sets ${range[0]} to ${range[1]} µL, not ${uL}${fits.length ? `: give the micropipette opts { size: "${fits[fits.length - 1]}" }` : ''}`);
-      }
-      stoppered('from'); stoppered('into');
-      take(args.from, uL / 1000); give(args.into, uL / 1000);
-    } else if (verb === 'drops') {
-      const i = info(args.obj), drop = (i && i.drop) || 0.05;
-      const n = typeof args.n === 'number' ? args.n : typeof args.mL === 'number' ? Math.max(1, Math.round(args.mL / drop)) : null;
-      if (!(n > 0)) return err(aw, 'drops needs n (how many drops) or mL');
-      const mL = typeof args.mL === 'number' ? args.mL : n * drop;
-      const src = args.from != null ? args.from : isBox(args.obj) ? args.obj : null;
-      if (args.from != null && !P[args.from]) err(`${aw}.args.from`, `'${args.from}' is not a declared prop id`);
-      else if (args.from != null && P[args.from].info && !P[args.from].info.caps.includes('liquid')) err(`${aw}.args.from`, `'${args.from}' (${P[args.from].d.prop}) cannot be the container drawn from: it has no 'liquid'${capHint('liquid')}`);
-      if (src == null && i && !i.dropper) err(aw, `'${args.obj}' (${P[args.obj].d.prop}) draws before it drops: give from, the container it draws from`);
-      if (args.substance != null && !substanceIn(lib, args.substance)) err(`${aw}.args.substance`, `no substance '${args.substance}'`);
-      // past one bulbful the bench draws again (lab/ledger.js expand), up to MAX_TRIPS draws
-      if (args.from != null && i && i.capacity && trips(mL, i.capacity) > MAX_TRIPS) err(aw, `draws ${round3(mL)} mL, ${trips(mL, i.capacity)} bulbfuls of '${args.obj}' (${i.capacity} mL each): pour it, or draw at most ${MAX_TRIPS * i.capacity} mL`);
-      stoppered('from'); stoppered('into');
-      take(src, mL); give(args.into, mL);
-    } else if (verb === 'mix') {
-      const how = args.how ?? 'shake';
-      if (!MIX_HOW.includes(how)) return err(`${aw}.args.how`, `is ${MIX_HOW.join(', ')}`);
-      if (P[args.obj] && !isBox(args.obj)) err(aw, `mix is on a container; '${args.obj}' is not one`);
-      const capped = (info(args.obj) && (info(args.obj).state || []).includes('open')) && !opened.has(args.obj);
-      if ((how === 'shake' || how === 'invert') && !closed.has(args.obj) && !capped) err(aw, `${how} needs '${args.obj}' closed: fit a stopper, parafilm or tape first (or swirl it open)`);
-    } else if (verb === 'fit') {
-      const f = info(args.obj), box = info(args.into);
-      if (!f || !box) return;
-      const kind = f.film || (f.caps.includes('stopper') ? 'stopper' : f.caps.includes('balloon') ? 'balloon' : null);
-      if (!box.container) return err(`${aw}.args.into`, `'${args.into}' is not a container`);
-      if ((box.state || []).includes('open')) return err(`${aw}.args.into`, `'${args.into}' (${P[args.into].d.prop}) has its own cap: open or close it with lid`);
-      if (args.off) {
-        if (closed.get(args.into) !== kind) err(aw, `fit off: '${args.into}' has no ${kind} on it then`);
-        closed.delete(args.into);
-        worn.delete(args.obj);
-        return;
-      }
-      if (kind === 'balloon') {
-        const [lo, hi] = f.stretches, R = box.outer, own = P[args.into].d, auto = own.prop === 'tube' && ['od', 'r', 'h'].every((k) => optsOf(own)[k] == null);   // a tube sized by the bench is always one it grips
-        if (!auto && !(R >= lo && R <= hi)) err(`${aw}.args.into`, `a balloon does not go over '${args.into}' (${own.prop}): it needs a round mouth ${round(2 * lo)} to ${round(2 * hi)} cm across; use ${Object.entries(lib.props).filter(([, p]) => p.container && p.outer >= lo && p.outer <= hi && !(p.state || []).includes('open')).map(([k]) => k).slice(0, 6).join(', ')}`);
-        if (worn.has(args.obj)) err(`${aw}.args.obj`, `'${args.obj}' is on '${worn.get(args.obj)}' already: give each container a balloon of its own`);
-        worn.set(args.obj, args.into);
-      }
-      if (closed.has(args.into)) err(aw, `'${args.into}' is closed already (${closed.get(args.into)})`);
-      const td = P[args.into] && P[args.into].d, sized = td && td.prop !== 'tube' || ['od', 'r', 'h'].some((k) => optsOf(td)[k] != null);
-      if (kind === 'stopper' && f.seats && box.radius && sized) {
-        const n = optsOf(P[args.obj].d).number ?? f.number, s = f.seats[n], ok = Object.entries(f.seats).filter(([, [lo, hi]]) => lo < box.radius && box.radius < hi).map(([k]) => k);
-        if (s && !(s[0] < box.radius && box.radius < s[1])) err(`props (${args.obj})`, `stopper #${n} does not fit '${args.into}' (a ${Math.round(box.radius * 20)} mm neck)${ok.length ? `: give it opts { number: ${ok[ok.length - 1]} }` : ''}`);
-      } else if (kind === 'stopper' && f.seats && !sized) {   // a tube with no size is sized to its stopper: the stopper needs only to fit some stock tube
-        const n = optsOf(P[args.obj].d).number, s = n != null && f.seats[n], ok = Object.entries(f.seats).filter(([, [lo, hi]]) => STOCK_MOUTHS.some((r) => lo < r && r < hi)).map(([k]) => k);
-        if (s && !STOCK_MOUTHS.some((r) => s[0] < r && r < s[1])) err(`props (${args.obj})`, `stopper #${n} fits no stock test tube (${STOCK_MOUTHS.map((r) => Math.round(r * 20)).join(', ')} mm necks): give it opts { number: ${ok[Math.floor((ok.length - 1) / 2)]} }, or leave number out and it takes the tube's`);
-      }
-      closed.set(args.into, kind);
-    } else if (verb === 'label') {
-      if (!(typeof args.text === 'string' && args.text.trim() && args.text.trim().length <= 12)) err(`${aw}.args.text`, 'label needs text: 1 to 12 characters (a code for a blind design)');
-    } else if (verb === 'lid' && args.obj != null) {
-      if (args.open === false) opened.delete(args.obj); else opened.add(args.obj);
-    }
-  }
-
-  /** align, read, record, scoop and weigh: what each needs of the props it names, in act order. */
-  function measuring(verb, args, aw) {
-    const info = (id) => (P[id] && P[id].info) || null;
-    const with_ = (key) => Object.entries(lib.props).filter(([, p]) => p[key]).map(([k]) => k).slice(0, 8).join(', ');
-    if (verb === 'align') {
-      const m = info(args.to) && info(args.to).measures;
-      if (P[args.to] && !m) err(`${aw}.args.to`, `'${args.to}' (${P[args.to].d.prop}) offers nothing to measure; props that do: ${with_('measures')}`);
-      else if (m && args.what != null && !m[args.what]) err(`${aw}.args.what`, `'${args.to}' measures ${Object.keys(m).join(', ')}`);
-      if (P[args.obj] && info(args.obj) && info(args.obj).caps.includes('scale')) aligned.add(args.obj);
-    } else if (verb === 'read') {
-      const i = info(args.obj);
-      if (i && !i.reads) {
-        if (!i.caps.includes('scale')) err(`${aw}.args.obj`, `'${args.obj}' (${P[args.obj].d.prop}) has no display or reading; instruments that do: ${with_('reads')}, or a ruler after an align`);
-        else if (!aligned.has(args.obj)) err(aw, `read '${args.obj}': align it against something first`);
-      }
-      if (i && i.caps.includes('tests-pH') && args.obj) {
-        const meter = i.anchors.includes('under');
-        if (!wetted.has(args.obj)) err(aw, meter ? `read '${args.obj}': move a container to '${args.obj}.under' first, so its electrode is in something` : `read '${args.obj}': dip it in a container first`);
-      }
-      lastRead = i ? { id: args.obj, unit: i.reads ? i.reads.unit : i.caps.includes('scale') ? 'cm' : null } : null;
-      reads++;
-    } else if (verb === 'record') {
-      if (table == null) err(aw, 'record needs spec.table');
-      else if (args.column == null) err(aw, 'record needs column: a column id of spec.table');
-      else if (!cols.has(args.column)) err(`${aw}.args.column`, `no column '${args.column}'; columns: ${[...cols.keys()].join(', ')}`);
-      else if (cols.get(args.column).group) err(`${aw}.args.column`, `'${args.column}' holds the group names table.groups gives`);
-      else if (cols.get(args.column).calc) err(`${aw}.args.column`, `'${args.column}' is derived (calc); it fills itself`);
-      else if (cols.get(args.column).of != null) err(`${aw}.args.column`, `'${args.column}' is a setup column (of); it reads the bench itself`);
-      else if (lastRead && lastRead.unit && typeof cols.get(args.column).unit === 'string' && cols.get(args.column).unit.trim() && cols.get(args.column).unit.trim() !== lastRead.unit) err(`${aw}.args.column`, `column '${args.column}' is ${cols.get(args.column).unit.trim()}; ${P[lastRead.id] && P[lastRead.id].info && P[lastRead.id].info.caps.includes('scale') ? 'the ruler' : `'${lastRead.id}'`} reads ${lastRead.unit}: give the column unit "${lastRead.unit}"`);
-      if (table && Array.isArray(table.rows) && args.obj != null && !table.rows.includes(args.obj)) err(`${aw}.args.obj`, `'${args.obj}' is not one of table.rows`);
-      if (!reads) err(aw, 'record before any read: read the instrument (or the aligned ruler) first');
-    } else if (verb === 'scoop' || verb === 'weigh') {
-      if (!(typeof args.g === 'number' && args.g > 0)) err(aw, `${verb} needs g: grams of powder`);
-      const p = P[args.from];
-      const sub = p && (Object.keys(p.d.contents || {}).find((k) => substanceIn(lib, k) && substanceIn(lib, k).powder) || (p.info && p.info.powder));
-      if (p && !sub) err(`${aw}.args.from`, `'${args.from}' (${p.d.prop}) holds no powder; jars that do: ${with_('powder')}`);
-      const balances = Object.keys(P).filter((id) => P[id].info && P[id].info.caps.includes('weighs'));
-      let tool = args.obj;
-      if (verb === 'weigh') {
-        const own = (k, cap, what) => {
-          if (args[k] == null) return null;
-          if (!P[args[k]]) { err(`${aw}.args.${k}`, `'${args[k]}' is not a declared prop id`); return null; }
-          if (!cap(P[args[k]].info || { caps: [] })) err(`${aw}.args.${k}`, `'${args[k]}' (${P[args[k]].d.prop}) is not ${what}`);
-          return args[k];
-        };
-        own('obj', (i) => i.caps.includes('scoops'), 'a scoop');
-        own('boat', (i) => i.container && i.caps.includes('pours'), 'a weigh boat (a container that pours)');
-        own('on', (i) => i.caps.includes('weighs'), 'a balance');
-        tool = args.obj ?? Object.keys(P).find((id) => P[id].info && P[id].info.caps.includes('scoops'));
-        if (tool == null) err(aw, `weigh needs a scoop on the bench: add one (${scoopKeys().join(', ')})`);
-        if (args.on == null && !balances.length) err(aw, 'weigh needs a balance on the bench: add one (balance)');
-      } else if (balances.length && ledger.get(args.into) > 1e-6) warn(aw, `scoops ${args.g} g straight into '${args.into}' with a balance on the bench: weigh it (verb weigh), so the balance shows the grams`);
-      const cap = info(tool) && info(tool).capacity, dens = sub && lib.substances[sub] ? lib.substances[sub].density || 1 : null;
-      if (typeof args.g === 'number' && cap && dens) {
-        const n = trips(args.g, cap * dens);
-        if (n > MAX_TRIPS) {
-          const fit = scoopKeys().find((k) => trips(args.g, lib.props[k].capacity * dens) === 1) || scoopKeys().slice(-1)[0];
-          warn(`${aw}.args.g`, `${args.g} g of ${sub} is ${n} trips of '${tool}' (${round(cap * dens)} g a heaped scoop): use a bigger scoop (${fit}, ${lib.props[fit].capacity} mL)`);
-        }
-      }
-    }
-  }
-
-  /** The catalog's scoops, smallest first. */
-  function scoopKeys() { return Object.keys(lib.props).filter((k) => lib.props[k].caps.includes('scoops') && lib.props[k].capacity).sort((a, b) => lib.props[a].capacity - lib.props[b].capacity); }
-
   /** A prop put into a round container: a warning when it is wider at its narrowest than the
    *  container is inside, or too long to lean in it without standing out of the top. */
   function fits(id, host, where) {
@@ -713,7 +513,7 @@ export function check(spec, text, lib) {
     if (!p || !h || !p.info || !h.info || !h.info.container || !(h.info.radius > 0) || !p.info.box || !h.info.box) return;
     const b = p.info.box, s = (p.d.scale || 1);
     const dims = [b[3] - b[0], b[4] - b[1], b[5] - b[2]].map((x) => x * s).sort((x, y) => x - y);
-    if (cutTo.has(id)) dims[2] = Math.max(dims[1], Math.min(dims[2], cutTo.get(id)));
+    if (C.cutTo.has(id)) dims[2] = Math.max(dims[1], Math.min(dims[2], C.cutTo.get(id)));
     const across = 2 * h.info.radius * (h.d.scale || 1), tall = h.info.box[4] * (h.d.scale || 1);
     const name = (x) => `'${x}' (${P[x].d.prop})`;
     if (dims[0] > across * 1.02) warn(where, `${name(id)} is ${round(dims[0])} cm across at its narrowest; ${name(host)} is ${round(across)} cm across inside, so it cannot go in: pick a wider container`);
@@ -889,17 +689,6 @@ const WATERY = /\b(water|distilled|deionized|deionised|tap|h2o|h₂o|control|bla
 const VESSEL = /\b(beaker|cup|tube|test|flask|bottle|jar|container|vessel|dish|glass|cylinder|graduated|measuring|wash|empty|sample|small|large|big|left|right|first|second|third|fourth|fifth|the|a|an|of|for|with|ml|no|number|set|[a-z])\b|\d+/g;
 
 const vec3 = (v) => Array.isArray(v) && v.length === 3 && v.every((x) => typeof x === 'number' && Number.isFinite(x));
-const round = (x) => Math.round(x * 10) / 10;
-/* Trips a scoop of g grams takes at load grams a heaped scoop (lab/ledger.js trips, restated: this file imports nothing). */
-const trips = (g, load) => (load > 0 && g > 0 ? Math.max(1, Math.ceil(g / load - 1e-9)) : 1);
-const MAX_TRIPS = 6;
-/** Inner radii (cm) of the stock test tubes a generated tube with no size is drawn from (glassware.js STOCK_TUBES, tubeMouth; check-lab.mjs holds them equal). */
-export const STOCK_MOUTHS = [0.7, 0.79, 0.88, 1.12];
-const round3 = (x) => Math.round(x * 1000) / 1000;
-/** A prop entry's opts merged (an object, or a list of them; '@text' entries skipped). */
-const optsOf = (d) => Object.assign({}, ...[].concat((d && d.opts) || []).filter(isObj));
-/** How a mix act may go: verbs.js MIX_HOW (check-lab.mjs holds them equal). */
-export const MIX_HOW = ['shake', 'invert', 'swirl', 'flick'];
 function sumML(c) { return Object.values(c || {}).reduce((a, v) => a + (typeof v === 'number' ? v : 0), 0); }
 
 /** ", did you mean 'x'?" for the closest key by edit distance, or ''. */

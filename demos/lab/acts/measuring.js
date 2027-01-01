@@ -11,6 +11,7 @@ import { clamp, lerp } from '../core/math.js';
 import * as V from '../verbs.js';
 import { alignPose, round } from '../measure.js';
 import { substance, scoopOf } from '../substances.js';
+import { isGrams, filledBy, readable } from './measuring.check.js';
 import { isBox, linHex } from './shared.js';
 import { idOf, cap, lower, subName } from './words.js';
 
@@ -92,7 +93,7 @@ export const scoop = {
   chains: 'origin',
   setup({ rest, pos: [tool, src, dst], opts, t0 }, B) {
     if (!V.can(tool, 'scoops')) throw new Error(`spec: scoop '${rest.obj}': not a scoop`);
-    if (!(rest.g > 0)) throw new Error('spec: scoop needs g, the grams it carries');
+    if (!isGrams(rest.g)) throw new Error('spec: scoop needs g, the grams it carries');
     const moves = isBox(src) ? scoopOf(B.contentsAt(t0).get(src), rest.g) : {};
     const [key, mL] = Object.entries(moves)[0] || [];
     if (!key) throw new Error(`spec: scoop from '${rest.from}', which holds no powder then`);
@@ -126,7 +127,7 @@ export const read = {
   build: V.read,
   paced: false,
   setup({ rest, pos: [p] }, B) {
-    if (!p.reads && !B.recs.some((r) => r.al && r.al.tool === p)) throw new Error(`spec: read '${rest.obj}': it has no display, and no align before it laid it against anything`);
+    if (!readable(p, B.recs.some((r) => r.al && r.al.tool === p))) throw new Error(`spec: read '${rest.obj}': it has no display, and no align before it laid it against anything`);
   },
   caption(rec, { say, nameOf, the, bench }) {
     const R = bench.reading(rec), v = said(R.value, R.dp, R.unit), says = R.what && READ_CAPTIONS[R.what];
@@ -142,7 +143,7 @@ export const record = {
     const last = B.recs.filter((r) => r.verb === 'read' && r.t1 <= t0 + 1e-9).pop(), table = B.table;
     if (!last) throw new Error(`spec: record '${rest.obj}' before any read`);
     const col = table && (table.columns || []).find((c) => c.id === rest.column);
-    if (!col || col.calc || col.of) throw new Error(`spec: record into '${rest.column}': ${!table ? 'the spec has no table' : col?.of ? 'a setup column fills itself' : col ? 'a derived column fills itself' : 'no such column'}`);
+    if (!col || filledBy(col)) throw new Error(`spec: record into '${rest.column}': ${!table ? 'the spec has no table' : !col ? 'no such column' : filledBy(col) === 'of' ? 'a setup column fills itself' : 'a derived column fills itself'}`);
     return (rec) => { rec.reads = last; };
   },
   caption({ act, t0, reads }, { say, the, bench, spec, T }) {

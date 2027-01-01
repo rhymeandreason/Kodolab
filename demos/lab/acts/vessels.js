@@ -10,7 +10,8 @@ import { clamp, lerp } from '../core/math.js';
 import * as V from '../verbs.js';
 import { MIXING } from '../ledger.js';
 import { round } from '../measure.js';
-import { STOPPER_SIZES } from '../props/separation.js';
+import { STOPPER_TAPERS, MIX_HOW } from '../limits.js';
+import { mixBlock, fitBlock, seats, stoppersFor, grips } from './vessels.check.js';
 import { isBox, linHex } from './shared.js';
 import { idOf } from './words.js';
 
@@ -24,8 +25,9 @@ export const mix = {
   setup({ rest, pos: [box], t0 }, B) {
     if (!isBox(box)) throw new Error(`spec: mix '${rest.obj}': not a container`);
     const how = rest.how ?? 'shake';
-    if (!V.MIX_HOW.includes(how)) throw new Error(`spec: mix how is ${V.MIX_HOW.join(', ')}, not '${how}'`);
-    if ((how === 'invert' || how === 'shake') && !B.shut(box, t0)) throw new Error(`spec: mix '${rest.obj}' (${how}): it is open then; fit a stopper or film, or close its cap, first`);
+    const no = mixBlock(how, B.shut(box, t0));
+    if (no === 'how') throw new Error(`spec: mix how is ${MIX_HOW.join(', ')}, not '${how}'`);
+    if (no === 'open') throw new Error(`spec: mix '${rest.obj}' (${how}): it is open then; fit a stopper or film, or close its cap, first`);
     return (rec) => {
       const [a0, a1] = rec.v.agitate, u = (t) => clamp((rec.u(t) - a0) / (a1 - a0));
       // under way from the moment it is picked up, worked up to 1 across the strokes
@@ -55,10 +57,6 @@ export const lid = {
 
 const BALLOON_ROOM = 5;   // cm each side of a container a balloon goes over, to swell beside the next one's
 
-/** Whether a mouth of inner radius r (cm) takes stopper n: its taper passes through r. */
-const seats = (n, r) => !!STOPPER_SIZES[n] && STOPPER_SIZES[n][1] / 20 < r && r < STOPPER_SIZES[n][0] / 20;
-const stoppersFor = (r) => Object.keys(STOPPER_SIZES).filter((n) => seats(n, r));
-
 /* films: { host, kind, g, skirt }, shown from the host's closed state. worn: balloon → its fit acts in
    order, { box, rec, off }. home: balloon → { pos, quat } on the bench before it was first fitted. */
 const mine = (B) => {
@@ -73,7 +71,7 @@ const mine = (B) => {
 function plug({ rest, part, box, opts, off }, B) {
   const r = box.radius, y = r > 0 ? part.seatY(r) : null;
   if (y == null) {
-    const ok = r > 0 ? stoppersFor(r) : [];
+    const ok = r > 0 ? stoppersFor(STOPPER_TAPERS, r) : [];
     throw new Error(`spec: fit '${rest.obj}' (stopper #${part.number}) into '${rest.into}': ${!(r > 0) ? 'its mouth has no inner radius' : `its ${round(20 * r, 0)} mm neck takes ${ok.length ? `${ok.map((n) => '#' + n).join(' or ')} (opts { number: ${ok[ok.length - 1]} })` : 'no stopper'}`}`);
   }
   const neck = B.space(box);
@@ -99,7 +97,7 @@ function cover({ part, box, off }, B) {
 
 function stretch({ rest, part, box, opts, off }, B) {
   const { worn, home } = mine(B), S = part.stretches, neck = B.space(box), rim = box.outerRadius;
-  if (!(rim >= S.min && rim <= S.max)) throw new Error(`spec: fit '${rest.obj}' into '${rest.into}': a balloon's neck goes over a round mouth ${round(2 * S.min, 1)} to ${round(2 * S.max, 1)} cm across, a bottle's, flask's or test tube's${rim > 0 ? `, not one ${round(2 * rim, 1)} cm across` : ''}`);
+  if (!grips([S.min, S.max], rim)) throw new Error(`spec: fit '${rest.obj}' into '${rest.into}': a balloon's neck goes over a round mouth ${round(2 * S.min, 1)} to ${round(2 * S.max, 1)} cm across, a bottle's, flask's or test tube's${rim > 0 ? `, not one ${round(2 * rim, 1)} cm across` : ''}`);
   const last = (worn.get(part) || []).slice(-1)[0];
   if (!off && last && !last.off) throw new Error(`spec: fit '${rest.obj}' into '${rest.into}': it is on another container already`);
   neck.updateWorldMatrix(true, false);
@@ -126,11 +124,11 @@ export const fit = {
   neck(a, d) {
     if (a.off || d?.prop !== 'stopper') return undefined;
     const n = d.opts.number;
-    return n != null ? (r) => seats(n, r) : null;
+    return n != null ? (r) => seats(STOPPER_TAPERS[n], r) : null;
   },
   suits(a, d, r) {   // a stopper given no number: the middle size of those the neck takes
     if (a.off || d.prop !== 'stopper') return undefined;
-    const ns = d.opts.number == null && r != null ? stoppersFor(r) : [];
+    const ns = d.opts.number == null && r != null ? stoppersFor(STOPPER_TAPERS, r) : [];
     return ns.length ? { number: +ns[Math.floor((ns.length - 1) / 2)] } : {};
   },
   room: (a, p) => (V.can(p, 'balloon') ? BALLOON_ROOM : 0),
@@ -138,10 +136,10 @@ export const fit = {
     if (!isBox(box) || !box.anchors.top) throw new Error(`spec: fit into '${rest.into}': not a container with a mouth`);
     const film = V.can(part, 'film'), balloon = V.can(part, 'balloon'), off = !!rest.off, kind = film ? part.sealer.kind : balloon ? 'balloon' : 'stopper';
     if (!film && !balloon && !V.can(part, 'stopper')) throw new Error(`spec: fit '${rest.obj}': not a stopper, parafilm, tape or balloon`);
-    if ('open' in B.bornWith(box)) throw new Error(`spec: fit into '${rest.into}': it has its own cap; close it (lid)`);
-    const st = B.stateNow(box, t0);
-    if (!off && st.closed > 0.5) throw new Error(`spec: fit into '${rest.into}': it is closed already (${st.fitting})`);
-    if (off && !(st.closed > 0.5 && st.fitting === kind)) throw new Error(`spec: fit off '${rest.into}': no ${kind} on it then`);
+    const st = B.stateNow(box, t0), no = fitBlock({ capped: 'open' in B.bornWith(box), on: st.closed > 0.5 ? st.fitting : undefined, kind, off });
+    if (no === 'capped') throw new Error(`spec: fit into '${rest.into}': it has its own cap; close it (lid)`);
+    if (no === 'closed') throw new Error(`spec: fit into '${rest.into}': it is closed already (${st.fitting})`);
+    if (no === 'off') throw new Error(`spec: fit off '${rest.into}': no ${kind} on it then`);
     const also = (film ? cover : balloon ? stretch : plug)({ rest, part, box, opts, off }, B);
     return (rec) => {
       const [c0, c1] = rec.v.closes, u = (t) => clamp((rec.u(t) - c0) / (c1 - c0)), from = () => lerp(rec.t0, rec.t1, c0);

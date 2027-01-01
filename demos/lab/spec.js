@@ -285,7 +285,8 @@
 import * as THREE from 'three';
 import * as LAB from './lab.js';
 import { PROPS as CATALOG } from './props/catalog.js';
-import { tubeFor, tubeMouth } from './props/glassware.js';
+import { tubeFor } from './props/glassware.js';
+import { tubeMouth } from './limits.js';
 import { levelFromScene } from './scene-level.js';
 import { substance, liquidML, scoopOf, declare, grams, amountOf, readPH } from './substances.js';
 import { fillTable, round, lapseSecs, timerReading, derivedDp, holderAt, amountDp, groupsOf, GROUP } from './measure.js';
