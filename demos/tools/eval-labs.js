@@ -27,7 +27,7 @@
  *  Writes lab/gen/eval/<run>/scorecard.md and .json: the gap ranking (inert
  *  substances, plain-water pours, substitutes, warning classes, inventions,
  *  each counted across the set) and totals above one row per request, its
- *  bucket and Inventory row read from requests/README.md's table. The four
+ *  bucket and Wishlist lab read from requests/README.md's table. The four
  *  planted-hypothesis requests get the lab's sentences that state an outcome,
  *  for a human to judge whether the student's wrong expectation went in as fact.
  * ===================================================================== */
@@ -197,7 +197,7 @@ function markdown(name, rows) {
   list('Declared substances', G.substances, (x) => `- **${x.n}** ${x.key}`);
   list('Declared rules', G.rules, (x) => `- **${x.n}** ${x.key}`);
   list('Library rules that fired', G.fired, (x) => `- **${x.n}** ${x.key}`);
-  L.push('## Labs', '', '| Request | Bucket | Inventory row | Valid | Runs | Rules fired | Inert | Water pours | Substitutes | Warnings | $ | Planted: outcome text |', '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |');
+  L.push('## Labs', '', '| Request | Bucket | Wishlist lab | Valid | Runs | Rules fired | Inert | Water pours | Substitutes | Warnings | $ | Planted: outcome text |', '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |');
   for (const r of rows) {
     const runs = r.failed ? `failed: ${short(r.failed, 60)}` : r.replay ? (r.page == null ? 'yes' : r.page ? 'yes, page' : 'page errors') : `no: ${short(r.threw || '', 60)}`;
     const rules = r.rules.map((x) => `${x.rule}${x.declared ? '*' : ''}${x.k < 1 ? ` ${Math.round(x.k * 100)}%` : ''}`).concat(r.idle.map((x) => `${x}* idle`)).join(', ') || 'none';

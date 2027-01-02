@@ -26,7 +26,7 @@ Teachers decide unit by unit: one who finds nothing for this month's unit may no
 
 **What ranks a lab high:** a class can do the bench part of any lab. Software adds *why* the result happens, so a lab ranks high when the bench result is puzzling until you see the small scale.
 
-**Between two good labs, build the one that shares an engine.** [Inventory.md](Inventory.md) counts what each lab asks of the library.
+**Between two good labs, build the one that shares an engine.** [Architecture.md](../../docs/Architecture.md) §9 has the engines and what each tier unlocks; §8 here has the panels.
 
 ## 2. The launch list (30)
 
@@ -69,7 +69,7 @@ Balance: 26 classic, 2 historic, 2 question-driven; eleven suit design-your-own 
 
 ### Build order
 
-Each wave builds a piece of the library and uses it several times. Wave 1 is most of [Architecture.md](../../docs/Architecture.md)'s Tier 1, plus the cheek cells. [Inventory.md](Inventory.md) §7 has each wave's verbs, rules and props.
+Each wave builds a piece of the library and uses it several times. Wave 1 is most of [Architecture.md](../../docs/Architecture.md)'s Tier 1, plus the cheek cells.
 
 | Wave | Labs, in order | Library work |
 |---|---|---|
@@ -437,3 +437,45 @@ The student makes the design decisions, the sim plays nature (realistic noise an
 | Daphnia heart rate | caffeine, temperature, alcohol | beats per minute | individual variation; counting error; order effects | the heartbeat |
 | Yeast fermentation | sugar type and amount, temperature | balloon size, gas volume | sugar × temperature interaction; yeast batch | glucose to ethanol and CO₂ |
 | Pillbug choice | wet/dry, light/dark, food | count per zone over time | repeated counts aren't independent; animals reused | none needed |
+
+## 8. What a lab can wait on besides the bench
+
+### Panels
+
+The pieces around the bench that don't exist yet, or exist only inside one lab, most needed first. A lab in the last column can't be built without its panel, even with every prop and rule ready.
+
+| Panel | Today | Blocks |
+|---|---|---|
+| Microscope view of any specimen (cells, smears, pond, pollen) | bespoke in the onion and fly labs; `cellview` shows Elodea and a Gram smear | pond water, cheek and onion cells |
+| Count or mark on a plate or view, graded against the truth | bespoke in several labs | |
+| Design worksheet, critique, run 100 times, reveal (§7) | no | yeast design mode |
+| Calculator for working: dilution factors, CFU/mL, Rf, crossover % | no | serial dilution |
+| Record review, with pins and counterfactuals | no | serial dilution |
+| Population over generations | no | MEGA-plate, Fast Plants, Hardy-Weinberg |
+| Band strip: read positions by click or drag | bespoke in gel and pigments | |
+| Stats: t, ANOVA, chi-square, regression | no | field sampling |
+| Tap counter against a clock, graded against a hidden schedule | no | Daphnia heart rate |
+| Drag to a slot, sort | no | owl pellet |
+| Subject switch (self or sim) and consent | no | CO₂ after exercise |
+| Hypothesis board | no | Meselson–Stahl, Hershey–Chase |
+| Signal trace or chart recorder | no | Loewi, cockroach leg |
+| Bar chart of intermediates | no | how respiration was cracked |
+| Map in step with a scene | no | field sampling |
+| Sequence puzzle | no | Crick and Brenner |
+| Draw a path on a surface, graded | no | streak plate |
+| Dichotomous key | no | owl pellet |
+| Class data, pooled through class codes | no | CO₂ after exercise |
+| Notebook log of every act and reading | no | |
+| Punnett square with chi-square | bespoke in Mendel, fly and blood typing | |
+
+### Labs that stay hard, and why
+
+- **Field sampling:** an outdoor stage in metres, a spatial truth model, and no bench prop exists.
+- **Owl pellet:** no chemistry; it needs procedural bones, a dichotomous key, drag-to-place, and goals instead of steps.
+- **CO₂ after exercise, heart rate and reaction time, senses:** the actor is the student's own body.
+- **Loewi, SpikerBox, Hodgkin–Huxley:** a signal trace model and electrophysiology props.
+- **Streak plate:** a graded drawn gesture and a hot-loop model.
+- **MEGA-plate, Lenski, Luria–Delbrück, Hardy–Weinberg, Fast Plants:** selection over generations needs a population engine.
+- **Meselson–Stahl, Hershey–Chase:** tracer labels, a density gradient and strand lineage; the hypothesis board is half the lab.
+- **Crick–Brenner and the mini-sims with no bench:** sequence puzzles and explainers, so they need a shell, not props.
+- **Photo 51, Gorter–Grendel, Miller–Urey, Keilin, Warburg:** one-off apparatus, one lab each.

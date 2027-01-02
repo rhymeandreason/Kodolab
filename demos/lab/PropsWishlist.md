@@ -27,15 +27,13 @@ Tell the human what to open in Safari and what still looks off. Remove what was 
 
 ## 1. Props the launch labs need
 
-The bench props still missing for [LabsWishlist.md](LabsWishlist.md) §2, by build wave. No new bench props: amylase, potato cores, Gram stain, cheek and onion cells, PCR, ELISA, lac operon. Zoom-level shapes are in §5.
+The bench props still missing for [LabsWishlist.md](LabsWishlist.md) §2, by build wave. No new bench props: amylase, potato cores, respiration in peas, dialysis tubing, Gram stain, cheek and onion cells, PCR, ELISA, lac operon. Zoom-level shapes are in §5.
 
 | Wave | Lab | Missing props |
 |---|---|---|
-| 1 | Food tests | food samples, colour reference card |
-| 1 | Respiration in germinating peas | respirometer, germinating peas |
-| 1 | Yeast fermentation | sugar jars (a new ingredient colour), string |
-| 1 | Elodea plasmolysis | Elodea sprig in a tube of pond water, salt-solution dropper (the existing dropper with a label) |
-| 1 | Dialysis tubing | knotted dialysis bag that swells, string, iodine colour in the beaker outside |
+| 1 | Food tests | solid food samples (milk, egg white and oil are substances), colour reference card (Benedict's, iodine, BTB, test strips) |
+| 1 | Yeast fermentation | string, to measure round the balloon |
+| 1 | Elodea plasmolysis | whole Elodea sprig in a tube of pond water (the leaf on a slide is built) |
 | 2 | Antibiotic disks | labelled antibiotic disks and a disk dispenser, zone-of-inhibition plate |
 | 2 | The MEGA-plate | giant rectangular agar plate with antibiotic bands |
 | 2 | Algae bloom | pond-water jars that green over days, fertilizer bottle, dissolved-oxygen kit |
@@ -91,20 +89,29 @@ For labs off the launch list, in [LabsWishlist.md](LabsWishlist.md)'s order. The
 
 | Lab | Missing props |
 |---|---|
-| Pineapple in gelatin | gelatin cups that set and liquefy, pineapple chunks (fresh and canned), knife |
+| Pineapple in gelatin | pineapple chunks (fresh and canned), knife (the gelatin sets and liquefies as a substance) |
 | Pasteur's swan-neck flask | swan-neck and broken-neck flasks, broth that clouds over days |
 | Meselson–Stahl | ultracentrifuge with a CsCl gradient tube and its bands |
 | Daphnia heart rate | live Daphnia, cotton fibres and petroleum jelly, tally counter |
 | Hershey–Chase | phage suspension, centrifuge tube with pellet and supernatant, radioactive-label colours, radiation counter |
 | Engelmann's spectrum | light beam and spectrum effect, filamentous alga on a slide |
 | Loewi's two hearts | two-heart setup with a drum recorder |
-| In reserve | agar cubes with dye, kombucha jar with SCOBY, microplastics filter funnel |
+| Streak plate, serial dilution | turntable, metal loop that glows when flamed, tally counter |
+| Owl pellet | pellet, bones, skeleton template, sorting tray |
+| CO₂ after exercise, heart rate | human figure with poses, drinking straw that bubbles |
+| Field sampling | quadrat, tape reel, flags, clipboard, field plants, ground |
+| Cockroach leg | electrodes, stimulator, oscilloscope or SpikerBox |
+| SDS-PAGE and western blot | SDS gel, blot membrane |
+| Water quality | water and soil test strips, filter stack (gravel, sand, charcoal) |
+| In reserve | kombucha jar with SCOBY, microplastics filter funnel |
+
+Animals and plants are one generator with a species table, as `flyswarm` and `peaPlant` are: the cost is the generator once, then a species per lab.
 
 Idea pools from LabsWishlist.md follow. The launch labs' zoom shapes are under *Microscope field and cell scale* and *Molecule scale*.
 
 **Settings.** Period rooms: a 17th-century study, a 19th-century lab, a 1950s lab. Outdoor scenes: garden patch, woods, tide pool, stream, island, field with quadrats. Shelves that hold experiment units.
 
-**Bench apparatus.** Minced-muscle sample; bell jar; flat "lollipop" flask (Calvin); respirometer; potometer; choice chamber; Winogradsky column; agar cubes soaking in dye; filter funnel for water samples; food colouring bottle; shoebox maze; vase with cut stems; terrarium and fish bowl; plastic bottle cut open; paper bag with fruit; peat pot, hydroponic net cup, burial pot with sample tags; seed packet; soil, compost bag and bin; watering can; velvet stamp for replica plating; metal-plate DNA model; aquarium pump and air stone; kitchen appliance fronts (microwave, stove, fridge); test strips (glucose, rapid test); UV-colour beads; sensor probes and datalogger (CO₂, O₂, temperature, heart rate, soil moisture, light); microcontroller with breadboard, muscle sensor pads, multimeter, mini all-in-one gel kit with a built-in light; Geiger counter; Hooke's and Leeuwenhoek's microscopes, paper microscope, phone adapter.
+**Bench apparatus.** Minced-muscle sample; bell jar; flat "lollipop" flask (Calvin); gas syringe; Smith fermentation tube; potometer; choice chamber; Winogradsky column; filter funnel for water samples; food colouring bottle; shoebox maze; vase with cut stems; terrarium and fish bowl; plastic bottle cut open; paper bag with fruit; peat pot, hydroponic net cup, burial pot with sample tags; seed packet; soil, compost bag and bin; watering can; velvet stamp for replica plating; metal-plate DNA model; aquarium pump and air stone; kitchen appliance fronts (microwave, stove, fridge); test strips (glucose, rapid test); UV-colour beads; sensor probes and datalogger (CO₂, O₂, temperature, heart rate, soil moisture, light); microcontroller with breadboard, muscle sensor pads, multimeter, mini all-in-one gel kit with a built-in light; Geiger counter; Hooke's and Leeuwenhoek's microscopes, paper microscope, phone adapter.
 
 **Historical apparatus**. Miller–Urey spark apparatus, X-ray diffraction setup, ice calorimeter, Warburg manometer, electrodes and an oscilloscope, sequencing gel, poison bottles, spectroscope with absorption bands, flash lamp with oxygen electrode, laser trap, patch pipette.
 

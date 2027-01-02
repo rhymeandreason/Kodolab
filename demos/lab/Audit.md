@@ -32,7 +32,7 @@ Each gap below belongs to one. The principle is what the library holds once the 
 - **Most instruments cannot be read.** pH meter, spectrophotometer, stopwatch, kitchen scale and triple beam look readable but have no `reads`; a model will read them, fail, then type the number into text. *Give each a reading from state, or mark them display-only in the reference.* (seen)
 
 ### B. Magnitudes
-- **Card clock tops out at hours** (the card's `clock` in spec.js). Days-long labs (24 in `Inventory.md`) read "52 h 00 min". *Days above 48 h, as the lapse caption does.* (seen)
+- **Card clock tops out at hours** (the card's `clock` in spec.js). Days-long labs read "52 h 00 min". *Days above 48 h, as the lapse caption does.* (seen)
 - **The balance has no maximum** (`weighs` in behaviours.js). A 250 mL beaker of water reads 250.00 g on a balance labelled max 200 g. *Display Err over max, or a validator warning.* (seen, low)
 
 ### F. Defaults
