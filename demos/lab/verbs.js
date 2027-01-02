@@ -532,7 +532,7 @@ export function discard(obj, { over, floor, within, len = 0, body, spread, tip, 
   const above = { pos: over.clone(), quat: h0.quat.clone() };
   const plan = end ? null : dropPlan(floor, { within, len, ...(body ? { body } : {}), ...(spread != null ? { spread } : {}), ...(tip ? { tip } : {}) });
   const segs = [
-    { stage: 'carry', dur: 0.8, apply: (e, k) => { if (g.parent !== space) space.attach(g); tween(g, h0, above, arc)(e, k); } },
+    { stage: 'carry', dur: 0.8, apply: (e, k) => { if (k <= 0) return; if (g.parent !== space) space.attach(g); tween(g, h0, above, arc)(e, k); } },
     { stage: 'drop', dur: 0.45, ease: Ease.in, apply: (e) => {
       if (end) { g.position.lerpVectors(over, end.pos, e); g.quaternion.copy(h0.quat).slerp(end.quat, e); return; }
       g.position.lerpVectors(over, plan.land.pos, e); g.quaternion.copy(h0.quat).slerp(plan.land.quat, e);
@@ -1136,7 +1136,7 @@ export function drops(tool, { move = tool.group, tip = tool.anchors.tip, lift = 
     squeeze(0); fill?.(draw ? 0 : idle ?? charge);
     dropsM.forEach((d) => { d.visible = false; }); rings.forEach((g) => { g.visible = false; });
   };
-  if (lift) segs[0].apply = ((a) => (e, k) => { if (move.parent !== space) space.attach(move); if (!draw) fill?.(charge); a(e, k); })(segs[0].apply);
+  if (lift) segs[0].apply = ((a) => (e, k) => { if (k <= 0) return; if (move.parent !== space) space.attach(move); if (!draw) fill?.(charge); a(e, k); })(segs[0].apply);
   const after = (u, st, tt) => {
     const c = pts.map(() => 0);
     rel.forEach((d, i) => {
@@ -1151,8 +1151,11 @@ export function drops(tool, { move = tool.group, tip = tool.anchors.tip, lift = 
     });
     onDrops?.(c);
     if (onPoint) { let k = -1; while (k + 1 < pt0.length && tt >= pt0[k + 1]) k++; onPoint(u >= 1 ? -1 : k); }
-    // back in its own parent at the very end, so the scene graph is as it began
-    if (lift && u >= 1 && move.parent !== own) own.attach(move);
+    // at either end it is its own parent's child, in its own place there, so it rides the bottle's hover lift
+    if (lift && u >= 1 && move.parent !== own) {
+      own.attach(move);
+      if (rest == null) { move.position.copy(local0.pos); move.quaternion.copy(local0.quat); }
+    }
   };
   const v = makeVerb('drops', segs, reset, after);
   const landed = (u) => (rel.length ? rel.reduce((a, d) => a + clamp((clamp(u) * v.dur - d.t - fall) / land), 0) / rel.length : 0);
