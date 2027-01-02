@@ -24,7 +24,7 @@ export default {
     { id: 'stock', prop: 'beaker50', opts: '@props.stock', at: [-30.8, 0, 3], contents: { 'glucose-1.66M': 12.5, 'starch-solution': 12.5 } },
     { id: 'holder', prop: 'beaker50', opts: { label: '' }, at: [-22.8, 0, 3] },
     { id: 'bag', prop: 'dialysisbag', opts: { tied: 0 }, in: 'holder', at: [1.37, 3.15, 0], rot: [0, 0, UP] },   // its axis over the holder's middle
-    { id: 'rinse', prop: 'beaker', opts: [{ capacity: 150 }, '@props.rinse'], at: [-16, 0, -9], contents: { water: 110 } },
+    { id: 'rinse', prop: 'beaker', opts: [{ capacity: 150 }, '@props.rinse'], at: [-16, 0, -9], contents: { water: 150 } },
     { id: 'towel', prop: 'towel', at: [-5, 0, 8] },
     // 7 cm across and seen against a pale bench, so light crosses it twice: depth 14. No label, or it hides the bag
     { id: 'bath', prop: 'beaker', opts: { label: '', depth: 14 }, at: [8, 0, 2.5], contents: { water: 200 } },
@@ -42,8 +42,9 @@ export default {
     {
       id: 'weigh0', view: 'rinse', targets: ['bag'],
       acts: [
-        { name: 'rinseBag', verb: 'move', obj: 'bag', to: { at: 'rinse.floor', rot: LIES }, arc: 5 },
-        { name: 'blot', verb: 'move', obj: 'bag', to: { at: 'towel.top', rot: LIES }, arc: 9 },
+        // upright, so it must rise its own length past the rim on the way in and out
+        { name: 'rinseBag', verb: 'move', obj: 'bag', to: { at: 'rinse.floor', add: [0.8, 3, 0], rot: [0, 0, UP] }, clear: 9, dur: 2.2 },
+        { name: 'blot', verb: 'move', obj: 'bag', to: { at: 'towel.top', rot: LIES }, clear: 9, dur: 2 },
         { name: 'toPan', verb: 'move', obj: 'bag', to: { at: 'balance.pan', rot: LIES }, arc: 6 },
         { name: 'readMass', verb: 'read', obj: 'balance' },
         { verb: 'record', obj: 'bag', column: 'before' },
