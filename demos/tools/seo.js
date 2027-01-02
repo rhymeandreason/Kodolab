@@ -116,6 +116,8 @@ const PAGES = {
     description: 'Enzymes in a 3D virtual lab: float yeast-soaked paper disks in five strengths of hydrogen peroxide, time them, then boil the yeast and zoom to the catalase molecule to see why it stops.' },
   '/labs/plant-pigments': {
     description: 'Paper chromatography in a 3D virtual lab: separate spinach pigments on a paper strip, measure each band\'s Rf, then zoom into the paper and to the molecules to see why they travel different distances.' },
+  '/labs/dialysis-tubing': {
+    description: 'Diffusion and osmosis in a 3D virtual lab: fill dialysis tubing with glucose and starch, soak it in iodine, test what crossed, then zoom into the membrane to see why starch stays in.' },
   '/nodes': {
     description: 'All of Bio 101 as one interactive map: how the concepts connect, from molecules to cells to organisms and ecosystems.' },
   '/labs':
