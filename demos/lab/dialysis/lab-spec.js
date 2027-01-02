@@ -100,7 +100,8 @@ export default {
     params: {
       filled: 'u(pourStock)', wet: 'u(lower)', soak: 'u(soak)',
       glucoseIn: "amount('bag', 'glucose', 'mg')", glucoseOut: "amount('bath', 'glucose', 'mg')",
-      iodineIn: "amount('bag', 'lugol', 'mL')", iodineOut: "amount('bath', 'lugol', 'mL')",
+      // free, and held by starch: the iodine rule turns one into the other, mL for mL
+      iodineIn: "amount('bag', 'lugol', 'mL') + amount('bag', 'starch-iodine', 'mL')", iodineOut: "amount('bath', 'lugol', 'mL')",
     },
   }],
 };

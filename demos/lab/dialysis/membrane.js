@@ -36,10 +36,12 @@ const RADIUS = { C: 0.17, O: 0.152, H: 0.12, I: 0.198 }, FILL = 0.8;   // Bondi 
 const TRIIODIDE = [-0.29, 0, 0.29];   // I-I 0.29 nm, in a line
 const COIL = { r: 0.45, rise: 0.8 / 6, turn: Math.PI / 3 };   // V-amylose: where its rings sit, and each glucose's step
 
+const STAINED = '#5a2bb8';   // starch with iodine in its coil: blue-black in bulk, drawn lighter so the coil still shows
+
 const HALF = 2, CUT = 1.1, PORE = 1.25;   // the film's half-thickness, the plane it is cut at, a pore's radius
 const PORES = [[5.6, 0.5], [0.2, 0.7], [-5.4, 0.4]];   // y, z; the cut runs through each, so the passage shows
 
-const NG = 64, NI = 84, NW = 110, TRADERS = 26;
+const NG = 64, NI = 150, NW = 110, TRADERS = 26;
 
 function rng(seed) {
   let s = seed >>> 0;
@@ -124,12 +126,23 @@ export function create(_THREE, root, _camera, { params, text } = {}) {
       units.push({ p: c.clone().addScaledVector(out, COIL.r), q, near: null });
       if (i % 5 === 0) spine.push(c);
     }
-    for (let s = 1; s < L - 0.6; s += 1.05) { const u = s / L; slots.push({ p: curve.getPointAt(u), t: curve.getTangentAt(u) }); }
+    for (let s = 1; s < L - 0.6; s += 1.5) { const u = s / L; slots.push({ p: curve.getPointAt(u), t: curve.getTangentAt(u) }); }
   }
   const sugar = (seg) => merged(GLUCOSE.map(([el, x, y, z]) => ball(el, x, y, z, seg)));
-  const starch = put(sugar(6), mat({ clearcoat: 0 }), units.length);
+  /* The stain replaces a glucose's own colours instead of multiplying them, which would leave its red
+   * oxygens brown; a little of the light and dark between atoms stays. */
+  const stain = new THREE.InstancedBufferAttribute(new Float32Array(units.length), 1);
+  const starchMat = mat({ clearcoat: 0 });
+  starchMat.onBeforeCompile = (sh) => {
+    sh.uniforms.stainColor = { value: C(STAINED) };
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float stain; varying float vStain;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvStain = stain;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 stainColor; varying float vStain;')
+      .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, stainColor * (0.75 + 0.6 * dot(diffuseColor.rgb, vec3(0.333))), vStain);');
+  };
+  const starch = put(sugar(6).setAttribute('stain', stain), starchMat, units.length);
   const sway = new THREE.Group(); root.add(sway); sway.add(starch);
-  units.forEach((u, i) => { M.compose(u.p, u.q, S); starch.setMatrixAt(i, M); starch.setColorAt(i, C('#ffffff')); });
+  units.forEach((u, i) => { M.compose(u.p, u.q, S); starch.setMatrixAt(i, M); });
   const clearOf = (p, d) => spine.every((q) => q.distanceTo(p) > d);
 
   /* ---------- what drifts ---------- */
@@ -143,7 +156,7 @@ export function create(_THREE, root, _camera, { params, text } = {}) {
   slots.sort((p, q) => q.p.x - p.p.x);
   const iodine = Array.from({ length: NI }, (_, i) => ({ ...drifter(i + 1), a: home(1), slot: slots[i] || null })).sort((p, q) => p.a.x - q.a.x);
   iodine.forEach((d, i) => { d.slot = slots[i] || null; });
-  units.forEach((u) => { let best = 1.15; slots.slice(0, NI).forEach((s, i) => { const d = s.p.distanceTo(u.p); if (d < best) { best = d; u.near = i; } }); });
+  units.forEach((u) => { let best = 1.6; slots.slice(0, NI).forEach((s, i) => { const d = s.p.distanceTo(u.p); if (d < best) { best = d; u.near = i; } }); });
 
   const gMesh = put(sugar(12), mat(), NG);
   const iMesh = put(merged(TRIIODIDE.map((x) => ball('I', x, 0, 0, 14))), mat(), NI);
@@ -162,7 +175,6 @@ export function create(_THREE, root, _camera, { params, text } = {}) {
   /* The n-th of N has crossed once the share passes n / N; each takes TAKES of them to get through. */
   const TAKES = 5;
   const crossed = (i, N, s) => clamp((s * (N + TAKES) - i) / TAKES);
-  const pale = C('#ffffff'), dark = C('#3a3f8f');
   let bound = new Float32Array(NI), shown = '';
 
   function draw() {
@@ -198,12 +210,11 @@ export function create(_THREE, root, _camera, { params, text } = {}) {
     const key = bound.join();
     if (key !== shown) {
       shown = key;
-      units.forEach((u, i) => starch.setColorAt(i, Z2.copy(pale).lerp(dark, u.near == null ? 0 : 0.85 * bound[u.near])));
-      starch.instanceColor.needsUpdate = true;
+      units.forEach((u, i) => { stain.array[i] = u.near == null ? 0 : bound[u.near]; });
+      stain.needsUpdate = true;
     }
     S.setScalar(1);
   }
-  const Z2 = new THREE.Color();
 
   /* ---------- anchors, library, pick, cues ---------- */
   const at = (mesh, i) => { mesh.getMatrixAt(i, M); return root.localToWorld(V().setFromMatrixPosition(M)); };
