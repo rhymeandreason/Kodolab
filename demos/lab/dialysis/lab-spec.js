@@ -13,7 +13,7 @@ export default {
     fill: { t: [-24, 5, 2], p: [-22, 23, 34] },
     // each holds its step's whole action, so Hands-on never slides back to reach the first click
     rinse: { t: [-13, 2, -2], p: [-13, 31, 42] },   // tubing beaker to balance
-    weigh: { t: [1.5, 2, -2], p: [1.5, 27, 35] },   // balance to iodine beaker
+    weigh: { t: [1.5, 3, -3.5], p: [1.5, 30, 37] },   // balance to iodine beaker
     test: { t: [15.5, 4.4, 1.5], p: [14.5, 31, 39] },
     soak: { t: [13, 3, 1], p: [12, 16, 27] },   // on the beaker while the bag soaks
   },
@@ -59,7 +59,7 @@ export default {
         { verb: 'record', obj: 'bath', column: 'before' },
       ],
     },
-    { id: 'lower', view: 'weigh', acts: [{ name: 'lower', verb: 'move', obj: 'bag', to: { at: 'bath.floor', rot: LIES }, arc: 9 }] },
+    { id: 'lower', view: 'weigh', acts: [{ name: 'lower', verb: 'move', obj: 'bag', to: { at: 'bath.floor', rot: LIES }, clear: 6.3, dur: 2.2 }] },
     { id: 'wait', targets: ['timer'], view: 'soak', acts: [{ name: 'soak', verb: 'lapse', obj: 'bath', secs: 1800, len: 14 }] },
     {
       id: 'strip1', view: 'test', targets: ['strip1'],
@@ -72,7 +72,7 @@ export default {
     {
       id: 'weigh1', view: 'weigh', targets: ['bag'],
       acts: [
-        { name: 'lift', verb: 'move', obj: 'bag', to: { at: 'towel.top', rot: LIES }, arc: 9 },
+        { name: 'lift', verb: 'move', obj: 'bag', to: { at: 'towel.top', rot: LIES }, clear: 11.5, dur: 2.2 },
         { name: 'backToPan', verb: 'move', obj: 'bag', to: { at: 'balance.pan', rot: LIES }, arc: 6 },
         { name: 'readAgain', verb: 'read', obj: 'balance' },
         { verb: 'record', obj: 'bag', column: 'after' },
