@@ -30,10 +30,8 @@ export const move = {
     if (rest.to != null) B.poseBench(t0);   // its host where the acts before it left it (a beaker moved into a bath)
     const landed = B.landing(self, rest.to, t0);
     B.leave(self, t0);
-    if (landed) {
-      pos[1] = landed.pose;
-      if (rest.clear == null) lift(self, from, landed, rest, opts, B);
-    }
+    if (landed) pos[1] = landed.pose;
+    if (rest.to != null && rest.clear == null && (landed || !B.generated)) lift(self, from, landed, rest, pos, opts, B, t0);
     let on = null;
     opts.support = () => (on = landed ? landed.host?.group ?? null : B.supportOf(g, rest.to));
     return (rec) => { B.moved(self, ridesOn(B, on, rec)); if (landed) B.lands(self, landed, rec); };
@@ -78,33 +76,54 @@ function weighed({ bench, props, nameOf }, t0, t1) {
   return null;
 }
 
-/** A carry high enough to clear the rim of a container it leaves or enters, and on a generated bench
- *  what stands in its path (a tile, a rack's plate). */
-function lift(self, from, landed, rest, opts, B) {
-  const g = self.group, rims = [landed.rim, from && from.rim].filter((y) => y != null);
-  if (rims.length) {
-    g.updateWorldMatrix(true, false);
-    const y0 = g.getWorldPosition(V3()).y, top = Math.max(...rims) + Math.max(landed.size.x, landed.size.y, landed.size.z) + 0.5;
-    opts.clear = Math.max(0.5, top - Math.max(y0, landed.pose.pos.y));
-  }
-  if (!B.generated || rest.arc != null) return;
+const GAP = 0.6;   // cm between what is carried and what it passes over
+
+/** The container g stands in, by what it is parented to, or null. */
+function holderOf(g, B) {
+  for (let o = g.parent; o; o = o.parent) { const q = B.allProps().find((p) => p.group === o); if (q) return B.walled(q) ? q : null; }
+  return null;
+}
+
+/** A carry over the rim of the container it leaves and the one it enters (opts.over, verbs.js
+ *  archOver), no higher than what hangs below the prop's origin needs, and on a generated bench over
+ *  what stands in its path (a tile, a rack's plate). A hand-built lab's own arc is kept. */
+function lift(self, from, landed, rest, pos, opts, B, t0) {
+  if (!B.generated && rest.arc != null) return;
+  const g = self.group, to = pos[1];
+  if (!landed && typeof to === 'function') return;   // a target that moves
   B.root.updateMatrixWorld(true);
-  const a0 = new THREE.Box3().setFromObject(g);
-  const a1 = a0.clone().translate(landed.pose.pos.clone().sub(g.getWorldPosition(V3())));
-  const lane = a0.clone().union(a1);
-  let top = -Infinity;
-  for (const q of B.allProps()) {
-    if (q === self || B.benchProps.has(q)) continue;
-    let mine = false;
-    for (let o = q.group; o; o = o.parent) if (o === g) mine = true;
-    for (let o = g.parent; o; o = o.parent) if (o === q.group) mine = true;   // what it stands in now
-    if (mine) continue;
-    const b = new THREE.Box3().setFromObject(q.group);
-    if (b.isEmpty() || b.max.x < lane.min.x || b.min.x > lane.max.x || b.max.z < lane.min.z || b.min.z > lane.max.z) continue;
-    top = Math.max(top, b.max.y);
+  const p0 = g.getWorldPosition(V3()), q0 = g.getWorldQuaternion(new THREE.Quaternion()), p1 = to.isVector3 ? to : to.pos, q1 = (!to.isVector3 && to.quat) || q0;
+  const box = B.sampleBox(self, t0).union(B.boxIn(g, g, true));
+  const q = new THREE.Quaternion(), below = (k) => -box.clone().applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(q.copy(q0).slerp(q1, k))).min.y;
+  const hang = Math.max(...Array.from({ length: 11 }, (_, i) => below(i / 10)));
+  const half = Math.max(...[box.min, box.max].map((v) => v.length()));
+  /* Its rim, if p (its origin, turned as at k) is in h and the other end is not. */
+  const wallAt = (h, p, other, k) => {
+    if (!h || h === self || !B.walled(h)) return null;
+    const rim = B.worldAt(h, h.anchors.top || h.anchors.floor), R = B.innerR(h);
+    const mid = box.getCenter(V3()).applyQuaternion(q.copy(q0).slerp(q1, k)), off = (v, m) => Math.hypot(v.x + m.x - rim.x, v.z + m.z - rim.z);
+    return off(p, mid) < R && off(other, V3()) >= R && p.y - below(k) < rim.y ? { y: rim.y + GAP + hang, reach: R + half } : null;
+  };
+  const known = (rim, h) => (rim != null ? { y: rim + GAP + hang, reach: ((h && B.innerR(h)) || 1.5) + half } : null);   // a landing knows its rim
+  const holder = holderOf(g, B), host = landed ? landed.host : B.hostOf(rest.to);
+  const over = { from: known(from && from.rim, holder) || wallAt(holder, p0, p1, 0), to: known(landed && landed.rim, host) || wallAt(host, p1, p0, 1) };
+  if (B.generated && rest.arc == null) {
+    const a0 = new THREE.Box3().setFromObject(g), lane = a0.clone().union(a0.clone().translate(p1.clone().sub(p0)));
+    let top = -Infinity;
+    for (const x of B.allProps()) {
+      if (x === self || B.benchProps.has(x) || (over.to && x === host)) continue;
+      let mine = false;
+      for (let o = x.group; o; o = o.parent) if (o === g) mine = true;
+      for (let o = g.parent; o; o = o.parent) if (o === x.group) mine = true;   // what it stands in now
+      if (mine) continue;
+      const b = new THREE.Box3().setFromObject(x.group);
+      if (b.isEmpty() || b.max.x < lane.min.x || b.min.x > lane.max.x || b.max.z < lane.min.z || b.min.z > lane.max.z) continue;
+      top = Math.max(top, b.max.y);
+    }
+    if (top > -Infinity) for (const end of ['from', 'to']) over[end] = { y: Math.max(top + GAP + hang, over[end]?.y ?? -Infinity), reach: over[end]?.reach ?? 0 };
+    else if (!over.from && !over.to) opts.arc = 1.5;
   }
-  if (top > -Infinity) opts.clear = Math.max(opts.clear || 0, top + 0.5 - Math.min(a0.min.y, a1.min.y));
-  else if (!opts.clear) opts.arc = 1.5;
+  if (over.from || over.to) opts.over = over;
 }
 
 /* ---------- attach, release, discard ---------- */

@@ -1082,7 +1082,7 @@ function bench(spec, mat, root, local = {}, grown = {}) {
     clockId: (act) => clockId(spec, act),       // the timer or calendar a wait is shown on
     untilDone: (box, t) => rx.untilDone(box, t),   // how long its rules still need, { left, since }
     lapse: (L) => { lapses.push(L); (lapsesOf[spans.length] ??= []).push(L); },   // a wait in this step: { rec, over, secs, since }
-    landing, restsIn, leave, hostOf, supportOf, poseBench, bornBox, home: homeOf,   // where things come to rest
+    landing, sampleBox, restsIn, leave, hostOf, supportOf, poseBench, bornBox, home: homeOf,   // where things come to rest
     lands: (q, L, rec) => landings.push({ q, on: L.frame, rect: L.rect, rim: L.rim, t1: rec.t1, until: null }),
     own: (verb) => (owns[verb] ??= {}),         // a verb's own memory, new with each bench
   };

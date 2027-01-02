@@ -382,8 +382,40 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const obj3 = (p) => (p.isObject3D ? p : p.group);
 const asPose = (p, q) => (p.isVector3 ? { pos: p.clone(), quat: q.clone() } : { pos: p.pos.clone(), quat: (p.quat || q).clone() });
 
+/** The way from a to b over walls: straight up to over.from's height, an arch, straight down from
+ *  over.to's. over.from, over.to: { y, reach } | null, the height a's or b's wall is cleared at and how
+ *  far from that end it still has to be; null is an open end, which the arch runs right into.
+ *  → at(k): { pos, turn }, k the share of its length, turn 0..1 how far across it is. */
+function archOver(a, b, { from = null, to = null }) {
+  const far = Math.hypot(b.x - a.x, b.z - a.z), STEPS = 48;
+  let ya = Math.max(a.y, from ? from.y : -Infinity), yb = Math.max(b.y, to ? to.y : -Infinity);
+  const yAt = (s, h) => (1 - s) ** 3 * ya + 3 * s * (1 - s) * h + s ** 3 * yb;   // a Bezier, both handles at h
+  const clears = (h) => {
+    for (let i = 0; i <= STEPS; i++) {
+      const s = i / STEPS, x = smooth(s) * far, y = yAt(s, h) + 1e-6;
+      if ((from && x < from.reach && y < from.y) || (to && far - x < to.reach && y < to.y)) return false;
+    }
+    return true;
+  };
+  const low = Math.max(ya, yb) + Math.min(1.5, 0.1 * far);
+  let h = low;
+  while (h < low + 4 && !clears(h)) h += 0.25;
+  if (!clears(h)) { ya = yb = Math.max(ya, yb); h = low; }   // too close to the wall to slant past it: straight up first
+  const P = [{ y: a.y, s: 0 }];
+  for (let i = 0; i <= STEPS; i++) P.push({ y: yAt(i / STEPS, h), s: smooth(i / STEPS) });
+  P.push({ y: b.y, s: 1 });
+  P.forEach((p, i) => { p.len = i ? P[i - 1].len + Math.hypot(p.y - P[i - 1].y, (p.s - P[i - 1].s) * far) : 0; });
+  const all = P[P.length - 1].len || 1;
+  return (k) => {
+    const d = clamp(k) * all, i = Math.max(1, P.findIndex((p) => p.len >= d - 1e-9)), p = P[i - 1], q = P[i], f = q.len > p.len ? clamp((d - p.len) / (q.len - p.len)) : 1;
+    const turn = lerp(p.s, q.s, f);
+    return { pos: V(lerp(a.x, b.x, turn), lerp(p.y, q.y, f), lerp(a.z, b.z, turn)), turn };
+  };
+}
+
 /** Carry obj (a prop or an Object3D) to `to` (a point, or { pos, quat }). clear (cm): lift
  *  straight up, carry level, lower straight down, so it leaves and enters a container over its wall;
+ *  over: { from, to } (archOver): the same on a rounded path, what a lab's move works out for itself;
  *  otherwise an arc `arc` cm high, eased by `ease`. swing: radians it tips about `swingAxis` (its
  *  own, default z) at the top of the arc, back level as it lands. Positions in obj's parent space,
  *  or in `carry`'s (an Object3D) when given: obj leaves its parent for carry once u > 0 (picked up
@@ -391,7 +423,7 @@ const asPose = (p, q) => (p.isVector3 ? { pos: p.clone(), quat: q.clone() } : { 
  *  kept, so it rides that from then on. At u = 0 it is back in its own parent where it started.
  *  `to` may be a function returning either, read on every pose: a target that moves (a bag that
  *  tips with the berry in it). */
-export function move(obj, to, { dur = 1.4, clear = 0, arc = 0, ease = Ease.inOut, swing = 0, swingAxis = V(0, 0, 1), home = null, carry = null, into = null, onPose = null } = {}) {
+export function move(obj, to, { dur = 1.4, clear = 0, over = null, arc = 0, ease = Ease.inOut, swing = 0, swingAxis = V(0, 0, 1), home = null, carry = null, into = null, onPose = null } = {}) {
   const g = obj3(obj), own = g.parent, local0 = poseOf(g), qs = new THREE.Quaternion();
   const space = carry || own, away = space !== own, s0 = g.scale.clone(), hs = s0.clone();
   let h0 = home || local0;
@@ -410,7 +442,10 @@ export function move(obj, to, { dur = 1.4, clear = 0, arc = 0, ease = Ease.inOut
     into.matrixWorld.clone().invert().multiply(space.matrixWorld).multiply(new THREE.Matrix4().compose(fixed.pos, fixed.quat, hs)).decompose(seat.pos, seat.quat, seat.scale);
   }
   const carried = (e, k) => tween(g, h0, end(), arc)(e, k);
-  const seg = clear
+  const arch = over && archOver(h0.pos, end().pos, over);
+  const seg = arch
+    ? { stage: 'move', dur, ease, apply: (e) => { const p = arch(e); g.position.copy(p.pos); g.quaternion.copy(h0.quat).slerp(end().quat, p.turn); } }
+    : clear
     ? { stage: 'move', dur, ease: Ease.linear, apply: (e, k) => {
       const b = end(), top = Math.max(h0.pos.y, b.pos.y) + clear, hh = smooth(clamp((k - 0.25) / 0.5));
       g.position.x = lerp(h0.pos.x, b.pos.x, hh); g.position.z = lerp(h0.pos.z, b.pos.z, hh);

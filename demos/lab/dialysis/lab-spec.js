@@ -42,9 +42,8 @@ export default {
     {
       id: 'weigh0', view: 'rinse', targets: ['bag'],
       acts: [
-        // upright, so it must rise its own length past the rim on the way in and out
-        { name: 'rinseBag', verb: 'move', obj: 'bag', to: { at: 'rinse.floor', add: [0.8, 3, 0], rot: [0, 0, UP] }, clear: 9, dur: 2.2 },
-        { name: 'blot', verb: 'move', obj: 'bag', to: { at: 'towel.top', rot: LIES }, clear: 9, dur: 2 },
+        { name: 'rinseBag', verb: 'move', obj: 'bag', to: { at: 'rinse.floor', add: [0.8, 3, 0], rot: [0, 0, UP] }, dur: 2.2 },
+        { name: 'blot', verb: 'move', obj: 'bag', to: { at: 'towel.top', rot: LIES }, dur: 2 },
         { name: 'toPan', verb: 'move', obj: 'bag', to: { at: 'balance.pan', rot: LIES }, arc: 6 },
         { name: 'readMass', verb: 'read', obj: 'balance' },
         { verb: 'record', obj: 'bag', column: 'before' },
@@ -59,7 +58,7 @@ export default {
         { verb: 'record', obj: 'bath', column: 'before' },
       ],
     },
-    { id: 'lower', view: 'weigh', acts: [{ name: 'lower', verb: 'move', obj: 'bag', to: { at: 'bath.floor', rot: LIES }, clear: 6.3, dur: 2.2 }] },
+    { id: 'lower', view: 'weigh', acts: [{ name: 'lower', verb: 'move', obj: 'bag', to: { at: 'bath.floor', rot: LIES }, dur: 2.2 }] },
     { id: 'wait', targets: ['timer'], view: 'soak', acts: [{ name: 'soak', verb: 'lapse', obj: 'bath', secs: 1800, len: 14 }] },
     {
       id: 'strip1', view: 'test', targets: ['strip1'],
@@ -72,7 +71,7 @@ export default {
     {
       id: 'weigh1', view: 'weigh', targets: ['bag'],
       acts: [
-        { name: 'lift', verb: 'move', obj: 'bag', to: { at: 'towel.top', rot: LIES }, clear: 11.5, dur: 2.2 },
+        { name: 'lift', verb: 'move', obj: 'bag', to: { at: 'towel.top', rot: LIES }, dur: 2.2 },
         { name: 'backToPan', verb: 'move', obj: 'bag', to: { at: 'balance.pan', rot: LIES }, arc: 6 },
         { name: 'readAgain', verb: 'read', obj: 'balance' },
         { verb: 'record', obj: 'bag', column: 'after' },
