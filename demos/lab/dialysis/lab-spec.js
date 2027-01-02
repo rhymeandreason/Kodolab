@@ -10,27 +10,29 @@ export default {
   controls: { minDistance: 8, maxDistance: 120 },
   views: {
     overview: { t: [0, 2, 0], p: [0, 36, 52] },
-    fill: { t: [-19, 3, 2], p: [-16, 20, 32] },
-    weigh: { t: [-4, 2, -2], p: [-4, 26, 34] },
-    test: { t: [15.5, 2.5, 1], p: [14.5, 27, 36] },
+    fill: { t: [-24, 5, 2], p: [-22, 23, 34] },
+    // each holds its step's whole action, so Hands-on never slides back to reach the first click
+    rinse: { t: [-13, 2, -2], p: [-13, 31, 42] },   // tubing beaker to balance
+    weigh: { t: [1.5, 2, -2], p: [1.5, 27, 35] },   // balance to iodine beaker
+    test: { t: [15.5, 4.4, 1.5], p: [14.5, 31, 39] },
     soak: { t: [13, 3, 1], p: [12, 16, 27] },   // on the beaker while the bag soaks
   },
 
   // cm, bench top at y = 0
   props: [
     { id: 'bench', prop: 'bench' },
-    { id: 'stock', prop: 'beaker50', opts: '@props.stock', at: [-25, 0, 3], contents: { 'glucose-1.66M': 12.5, 'starch-solution': 12.5 } },
-    { id: 'holder', prop: 'beaker50', opts: { label: '' }, at: [-17, 0, 3] },
+    { id: 'stock', prop: 'beaker50', opts: '@props.stock', at: [-30.8, 0, 3], contents: { 'glucose-1.66M': 12.5, 'starch-solution': 12.5 } },
+    { id: 'holder', prop: 'beaker50', opts: { label: '' }, at: [-22.8, 0, 3] },
     { id: 'bag', prop: 'dialysisbag', opts: { tied: 0 }, in: 'holder', at: [1.37, 3.15, 0], rot: [0, 0, UP] },   // its axis over the holder's middle
     { id: 'rinse', prop: 'beaker', opts: [{ capacity: 150 }, '@props.rinse'], at: [-16, 0, -9], contents: { water: 110 } },
     { id: 'towel', prop: 'towel', at: [-5, 0, 8] },
     // 7 cm across and seen against a pale bench, so light crosses it twice: depth 14. No label, or it hides the bag
-    { id: 'bath', prop: 'beaker', opts: { label: '', depth: 14 }, at: [8, 0, 0], contents: { water: 200 } },
+    { id: 'bath', prop: 'beaker', opts: { label: '', depth: 14 }, at: [8, 0, 2.5], contents: { water: 200 } },
     { id: 'iodine', prop: 'lugol', at: [15.5, 0, -6], contents: { lugol: 50 } },
-    { id: 'vial', prop: 'glucosestrips', at: [24.3, 0, -1.5] },
-    { id: 'strip0', prop: 'glucosestrip', at: [20.5, 0, 8.6] },
-    { id: 'strip1', prop: 'glucosestrip', at: [20.5, 0, 12.6] },
-    { id: 'balance', prop: 'balance', at: [-2, 0, -11] },
+    { id: 'vial', prop: 'glucosestrips', at: [25, 0, -1.5] },
+    { id: 'strip0', prop: 'glucosestrip', at: [20.5, 0, 7.4] },
+    { id: 'strip1', prop: 'glucosestrip', at: [20.5, 0, 10.4] },
+    { id: 'balance', prop: 'balance', at: [-3.4, 0, -13.5] },
     { id: 'timer', prop: 'timer', at: [16, 0, 4.5], ry: -0.1 },
   ],
 
@@ -38,7 +40,7 @@ export default {
     { id: 'fill', view: 'fill', acts: [{ name: 'pourStock', verb: 'pour', obj: 'stock', into: 'bag', mL: 15 }] },
     { id: 'tie', view: 'fill', acts: [{ name: 'tie', verb: 'play', obj: 'bag', clip: 'tie' }] },
     {
-      id: 'weigh0', view: 'weigh', targets: ['bag'],
+      id: 'weigh0', view: 'rinse', targets: ['bag'],
       acts: [
         { name: 'rinseBag', verb: 'move', obj: 'bag', to: { at: 'rinse.floor', rot: LIES }, arc: 5 },
         { name: 'blot', verb: 'move', obj: 'bag', to: { at: 'towel.top', rot: LIES }, arc: 9 },
