@@ -155,7 +155,8 @@
  *   phases: [{ key, steps: [ids] }]  T.phases[key]
  *   table: { rows, columns: [{ id, label, unit, from, calc, of, in }] }   the data table its record acts
  *                                    fill, shown as a panel (dataPanel): rows prop ids (default: as records name
- *                                    them); label '@text.path', else T.table[id]; from: [a, b] and calc
+ *                                    them), named T.table.rows[id] else T.objects'; rowsAre: 'mixed', each row its
+ *                                    own quantity, so its own decimal places; label '@text.path', else T.table[id]; from: [a, b] and calc
  *                                    ('percent', 'difference', 'ratio'), a derived column (lab/measure.js);
  *                                    of: a substance or solute, a setup column: how much of it (unit g, mg,
  *                                    mL, M or mM; substances.js amountOf) is in the row's prop (in: 'row')
@@ -244,7 +245,8 @@
  * it, replayed from the acts like everything else; with a lamp (`lights`), light and lit, from the
  * beams and where each container rested at the start or the last act's end. A source or lamp is
  * operated by the run verb (to: °C, on: false), which plays its on or off clip. A thermometer (`senses`) reads the
- * container it stands in, and a pH meter or strip (`tests-pH`) the one under its electrode or last dipped in. These are the conditions rules test: temp, heated, light, lit.
+ * container it stands in, a pH meter or strip (`tests-pH`) the one under its electrode or last dipped in, and a
+ * glucose strip (`tests-glucose`) the one it was last dipped in. These are the conditions rules test: temp, heated, light, lit.
  * B.temp(id, t), B.light(id, t).
  *
  * EXPRESSIONS: numbers, + - * / ( ), < > <= >= && ||, t (the clock), time (s, frame only),
@@ -253,7 +255,8 @@
  * 'stage', pad0, pad1) linear across that verb stage's stretch of t, padded; stageWin(act,
  * 'stage', a, b, c, d) a window round it; lerp, clamp, min, max, sin, cos, abs, pow;
  * mixColor('#hex', '#hex', k); y('point'); levelY('id', f); phase() the phase t is in plus how
- * far through it (2.5: halfway through the third). Colours: '#hex' is the colour as
+ * far through it (2.5: halfway through the third); amount('id', 'glucose', 'mg') how much of a
+ * substance or solute a container holds (substances.js amountOf). Colours: '#hex' is the colour as
  * picked (converted to linear), a number is raw.
  *
  * GAPS: what Strawberry needed that this vocabulary says badly, worst first. simple-spec.js is
@@ -374,6 +377,12 @@ function variantArgs(call, name) {
   if (!m[1]) return [];
   try { return new Function('toLinear', `return [${m[1]}];`)(LAB.toLinear); } catch { return null; }
 }
+
+/** What a strip keeps of the contents it is dipped in, by its capability. */
+const STRIPS = {
+  'tests-pH': (c) => ({ pH: readPH(c) }),
+  'tests-glucose': (c) => { const mL = liquidML(c); return { glucose: mL > 0 ? amountOf(c, 'glucose', 'mg') / (mL / 100) : null }; },
+};
 
 /* ---------- expressions ---------- */
 
@@ -1196,9 +1205,10 @@ function bench(spec, mat, root, local = {}, grown = {}) {
         const u = (t) => clamp((t - w0()) / (w1() - w0()));
         eventsOf(pl.prop).push({ get t0() { return w0(); }, at: (t, st) => c.at(u(t), st, pl.opts || {}), clip: pl.clip, u, rec });
       }
-      if (self?.caps?.includes('tests-pH') && !self.spot && (verb === 'dip' || verb === 'move')) {   // a strip takes the pH of what it is wetted in, and keeps it
+      const taking = self && !self.spot && self.caps?.find((c) => STRIPS[c]);
+      if (taking && (verb === 'dip' || verb === 'move')) {   // a strip takes the reading of what it is wetted in, and keeps it
         const cup = props[idOf(verb === 'dip' ? rest.at : rest.to)], wet = () => (verb === 'dip' ? (rec.t0 + rec.t1) / 2 : rec.t1);
-        if (cup && isBox(cup)) eventsOf(self).push({ get t0() { return wet(); }, at: () => ({ pH: readPH(contentsAt(wet()).get(cup)) }), rec });
+        if (cup && isBox(cup)) eventsOf(self).push({ get t0() { return wet(); }, at: () => STRIPS[taking](contentsAt(wet()).get(cup) || {}), rec });
       }
       if (settle) settle(rec);
       if (verb === 'read') (readsOf[spans.length] ??= []).push(rec);
@@ -1442,6 +1452,7 @@ function bench(spec, mat, root, local = {}, grown = {}) {
     y: (ref) => point(ref).y,
     levelY: (id, f) => levelY(objOf(id), f),
     phase: () => phaseAt(env.t),
+    amount: (id, of, unit) => amountOf(contentsAt(env.t).get(objOf(id)) || {}, of, unit),
   };
   const evalAt = (fn) => fn(env);
   stateV++;
@@ -1570,6 +1581,8 @@ function bench(spec, mat, root, local = {}, grown = {}) {
   }));
   /* an explicit group list names each row's group in a pseudo column, for a graph's x */
   const groupNames = Array.isArray(table?.groups) ? table.groups.flatMap((g) => g.rows.map((row) => ({ row, column: GROUP, value: g.name }))) : [];
+  /* rowsAre: 'mixed', each row its own quantity (a mass, a strip's reading), so each has its own places */
+  const mixed = table?.rowsAre === 'mixed';
   let setupDp = null, tableMemo = null;
   const tableAt = (t) => {
     if (!table) return null;
@@ -1579,6 +1592,7 @@ function bench(spec, mat, root, local = {}, grown = {}) {
       columns: table.columns, rows: rowIds,
       cells: fillTable(table, [...setupAt(t), ...groupNames, ...records.filter((r) => r.t0 <= t).map((r) => ({ row: r.act.obj, column: r.act.column, value: readingOf(r.reads).value }))]),
       dp: { ...setupDp, ...Object.fromEntries(records.map((r) => [r.act.column, readingOf(r.reads).dp])) },
+      rowDp: mixed ? Object.fromEntries(rowIds.map((row) => [row, Math.max(0, ...records.filter((r) => r.act.obj === row).map((r) => readingOf(r.reads).dp))])) : null,
     };
     tableMemo = { t, D };
     return D;
@@ -1613,7 +1627,7 @@ function dataPanel(table, spec) {
   document.getElementById('app').appendChild(el);
   const TT = T.table || {};
   const word = (c) => { const l = c.label ?? TT[c.id] ?? c.id; return typeof l === 'string' && l[0] === '@' ? textAt(l.slice(1)) ?? c.id : l; };
-  const rowName = (id) => (T.objects && T.objects[id] && (T.objects[id].short || T.objects[id].name)) || catalogName(spec, CATALOG, id);
+  const rowName = (id) => TT.rows?.[id] || (T.objects && T.objects[id] && (T.objects[id].short || T.objects[id].name)) || catalogName(spec, CATALOG, id);
   el.innerHTML = `<div class="panel-head"><span class="panel-title"><i class="ph ph-table"></i>${TT.title || 'Data'}</span></div><div class="lab-data-body"></div>`;
   const body = el.lastChild;
   const g = spec.graph || null, col = (id) => (id === GROUP && Array.isArray(table.groups) ? { id, label: TT.group ?? 'Group' } : (table.columns || []).find((c) => c.id === id));
@@ -1655,7 +1669,7 @@ function dataPanel(table, spec) {
       const cell = (row, c) => {
         const v = D.cells[row]?.[c.id];
         if (v == null) return '<span class="dash">–</span>';
-        return `${sign(c, v)}${v.toFixed(dp(c.id, v))}`;
+        return `${sign(c, v)}${v.toFixed(D.rowDp ? D.rowDp[row] : dp(c.id, v))}`;
       };
       /* a group's mean shows one place finer than its rows, its SD to the same places */
       const groups = groupsOf(table, D.cells, D.rows, dp);

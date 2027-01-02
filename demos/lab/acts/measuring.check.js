@@ -35,7 +35,7 @@ export const read = {
     const i = C.info(args.obj), scale = !!i?.caps.includes('scale');
     if (i && !i.reads && !scale) C.err(`${at}.args.obj`, `'${args.obj}' (${C.P[args.obj].d.prop}) has no display or reading; instruments that do: ${propsWith(C, 'reads')}, or a ruler after an align`);
     else if (i && !readable(i, C.aligned.has(args.obj))) C.err(at, `read '${args.obj}': align it against something first`);
-    if (i && i.caps.includes('tests-pH') && !C.wetted.has(args.obj)) C.err(at, i.anchors.includes('under') ? `read '${args.obj}': move a container to '${args.obj}.under' first, so its electrode is in something` : `read '${args.obj}': dip it in a container first`);
+    if (i && i.caps.some((c) => c === 'tests-pH' || c === 'tests-glucose') && !C.wetted.has(args.obj)) C.err(at, i.anchors.includes('under') ? `read '${args.obj}': move a container to '${args.obj}.under' first, so its electrode is in something` : `read '${args.obj}': dip it in a container first`);
     C.lastRead = { id: args.obj, what: scale ? 'the ruler' : `'${args.obj}'`, unit: i?.reads ? i.reads.unit : scale ? 'cm' : null };
   },
 };

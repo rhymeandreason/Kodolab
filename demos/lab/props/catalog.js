@@ -25,7 +25,7 @@ import { makeFlask, makeVolumetricFlask, makeGradCylinder, makeConicalTube } fro
 import { makeBurette, makeBuretteClamp, makeVolumetricPipette, makeMohrPipette, makePipetteBulb } from '../lab.js';
 import { makeScissors, makeRazorBlade, makeProbe, makeMarker, makeSwab, makeToothpick, makeSpreader, makeMortarPestle, makeWeighBoat, makePasteurPipette, makeStirBar, makeStirBarRetriever } from '../lab.js';
 import { makeRingStand, makeSupportRing, makeUtilityClamp, makeTestTubeClamp, makeWireGauze, makeBunsenBurner, makeAlcoholLamp, makeTongs, makeThermometer } from '../lab.js';
-import { makeWipesBox, makeGloveBox, makeGlove, makeGoggles, makeParafilmRoll, makeFoilRoll, makeTapeRoll, makePhStrips, makePhStrip, phColor, makeWellPlate, makeSpotPlate, makeWashBottle, makeSprayBottle } from '../lab.js';
+import { makeWipesBox, makeGloveBox, makeGlove, makeGoggles, makeParafilmRoll, makeFoilRoll, makeTapeRoll, makePhStrips, makePhStrip, phColor, makeGlucoseStrips, makeGlucoseStrip, makeWellPlate, makeSpotPlate, makeWashBottle, makeSprayBottle } from '../lab.js';
 import { makeVortex, makeStirHotPlate, makePhMeter, makeIncubator, makeThermalCycler } from '../lab.js';
 import { makeHeatBlock } from '../lab.js';
 import { makeSwingCentrifuge } from '../lab.js';
@@ -900,6 +900,12 @@ export const PROPS = [
   { key: 'phstrip', group: 'Bench', name: 'pH strip', file: 'consumables.js', call: 'makePhStrip(mat)',
     desc: 'One indicator strip, 0.6 × 8 cm, pad at +x. setPh(pH) colours the pad from the chart scale (phColor); null is the dry paper.',
     make: (mat) => makePhStrip(mat, { pH: 7 }), controls: [slider('pH', 0, 14, 0.1, 7, '', (p, v) => p.setPh(v)), toggle('Dry', false, (p, on) => p.setPh(on ? null : 7))] },
+  { key: 'glucosestrips', group: 'Bench', name: 'Glucose strips and chart', file: 'consumables.js', call: 'makeGlucoseStrips(mat)',
+    desc: 'Vial of glucose test strips with its chart card, blocks at 0, 100, 250, 500, 1000 and 2000 mg/dL (GLUCOSE_CHART). setOpen(0..1); chart.swatch(mg) is a block on the card.',
+    make: (mat) => makeGlucoseStrips(mat), controls: [toggle('Open', false, (p, on) => p.setOpen(on ? 1 : 0))] },
+  { key: 'glucosestrip', group: 'Bench', name: 'Glucose strip', file: 'consumables.js', call: 'makeGlucoseStrip(mat)',
+    desc: 'One glucose test strip, 0.5 × 7 cm, pad at +x. v2: glucose, mg/dL of what it was last dipped in, shows and reads as the nearest chart block; null is the dry pad.',
+    make: (mat) => makeGlucoseStrip(mat, { glucose: 500 }), controls: [slider('Glucose', 0, 2000, 10, 500, 'mg/dL', (p, v) => p.set({ glucose: v })), toggle('Dry', false, (p, on) => p.set({ glucose: on ? null : 500 }))] },
   { key: 'wellplate96', group: 'Plastic', name: '96-well plate', file: 'plates.js', call: 'makeWellPlate(mat, { wells: 96 })',
     desc: 'Clear polystyrene 96-well plate on the 127.8 × 85.5 mm footprint, A1 corner chamfered, A to H and 1 to 12 moulded on the rim. wells[i] top centres; setWell(i, { color, level }) fills one (instanced); index(\'B7\'); setOpen(0..1), 0 lid seated. Shown with a dilution series.',
     make: (mat) => { const p = makeWellPlate(mat, { wells: 96 }); for (let i = 0; i < 96; i++) if (i % 12 < 8) p.setWell(i, { color: phColor(2 + (i % 12) * 1.4), level: 0.75 }); return p; },
@@ -1334,9 +1340,9 @@ export const PROPS = [
     make: (mat) => makeBalloon(mat).set({ fitted: 1, rim: 1.35, gas: 400 }),
     controls: [slider('Gas', 0, 3000, 1, 400, 'mL', (p, v) => p.set({ gas: v })), slider('Fitted', 0, 1, 0.01, 1, '', (p, v) => p.set({ fitted: v, rim: 1.35 }))] },
   { key: 'dialysisbag', group: 'Specimens', name: 'Dialysis bag', file: 'diffusion.js', call: 'makeDialysisBag(mat, { capacity: 20 })',
-    desc: 'Clear dialysis tubing tied off with string at both ends, lying along x, 5.7 cm long: it lies in a 250 mL beaker. capacity (mL) is what it holds taut. v2 (container): slack and creased at 60% of capacity, round and taut at 100%. membrane: true. anchors top, floor, mouth.',
+    desc: 'Clear dialysis tubing tied off with string at both ends, lying along x, 5.7 cm long: it lies in a 250 mL beaker. capacity (mL) is what it holds taut. v2 (container): slack and creased at 60% of capacity, round and taut at 100%. tied: 0 (opts or state) leaves its +x end open to be filled, stood with +x up; clip tie closes it. membrane: true. anchors top, floor, mouth.',
     make: (mat) => makeDialysisBag(mat).set({ contents: { water: 15 } }),
-    controls: [slider('Volume', 0, 20, 0.1, 15, 'mL', (p, v) => p.set({ contents: { water: v } }))] },
+    controls: [slider('Volume', 0, 20, 0.1, 15, 'mL', (p, v) => p.set({ contents: { water: v } })), slider('Tied', 0, 1, 0.01, 1, '', (p, v) => p.set({ tied: v }))] },
   { key: 'agarcube', group: 'Specimens', name: 'Agar cube', file: 'diffusion.js', call: 'makeAgarCube(mat, { size: 2 })',
     desc: 'Agar holding phenolphthalein, pink until acid reaches it. size 1, 2 or 3 cm. v2: cleared, cm the acid has come in from every face (0 to size / 2), leaves a pink core of side size - 2 × cleared; cut 0..1 opens it in half, cut faces up (clip halve). measures core, side. anchors top, center, floor.',
     make: (mat) => makeAgarCube(mat).set({ cleared: 0.3 }),

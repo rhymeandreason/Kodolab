@@ -243,7 +243,7 @@ export function replay(spec, text, lib, { inspect = null } = {}) {
   const at = (t, id) => rx.contentsAt(t).get(id) || {};
   /* What a pH instrument is in at t, as spec.js has it: the container last moved (or placed) to a meter's
      electrode, or what a strip was last dipped or put in, and when. */
-  const testsPH = (id) => !!info(id)?.caps.includes('tests-pH'), isMeter = (id) => testsPH(id) && info(id).anchors.includes('under');
+  const testsPH = (id) => !!info(id)?.caps.includes('tests-pH'), isStrip = (id) => !!info(id)?.caps.includes('tests-glucose'), isMeter = (id) => testsPH(id) && info(id).anchors.includes('under');
   const wetIn = (id, t) => {
     if (isMeter(id)) {
       const b = boxes.find((q) => { const m = moves.get(q).filter((x) => x.t1 <= t).pop(); return idOf(m ? m.to : P[q].d.at) === id; });
@@ -298,11 +298,11 @@ export function replay(spec, text, lib, { inspect = null } = {}) {
         const on = Object.keys(P).filter((id) => id !== a.obj && restsOn(id, a.obj, a.t0));
         if (!on.length) warn(where, `reads an empty pan (0.00 g): move the sample onto ${name(a.obj)} first`);
         lastRead = { id: a.id, what: 'weighed', of: on.filter((id) => !(isBox(id) || info(id).anchors.includes('floor')) || !on.some((q) => supportAt(q, a.t0) === id)), all: on };
-      } else if (testsPH(a.obj)) {
+      } else if (testsPH(a.obj) || isStrip(a.obj)) {
         const w = wetIn(a.obj, a.t0);
         if (!w) err(where, isMeter(a.obj) ? `reads ${name(a.obj)} with nothing under its electrode: move the container to '${a.obj}.under' first` : `reads ${name(a.obj)} dry: dip it in the container first`);
-        else if (readPH(at(w.t, w.box)) == null) warn(where, `reads the pH of ${name(w.box)}, which holds no liquid then`);
-        if (w) pHReads.push(w);
+        else if (testsPH(a.obj) && readPH(at(w.t, w.box)) == null) warn(where, `reads the pH of ${name(w.box)}, which holds no liquid then`);
+        if (w && testsPH(a.obj)) pHReads.push(w);
         lastRead = { id: a.id, what: 'tested', of: w ? [w.box] : [], all: w ? [w.box, a.obj, ...Object.keys(P).filter((q) => restsOn(q, w.box, a.t0))] : [] };
       } else {
         const al = acts.filter((x) => x.verb === 'align' && x.obj === a.obj && x.t1 <= a.t0).pop();

@@ -54,7 +54,7 @@ export { makeSpectrophotometer, makeCuvette } from './props/spectro.js';
 export { makeBalloon, makeDrinkBottle } from './props/balloon.js';
 export { makeFlask, makeVolumetricFlask, makeGradCylinder, makeConicalTube } from './props/flasks.js';
 export { makeBurette, makeBuretteClamp, makeVolumetricPipette, makeMohrPipette, makePipetteBulb } from './props/volumetric.js';
-export { makeWipesBox, makeGloveBox, makeGlove, GLOVE_COLORS, makeGoggles, makeParafilmRoll, makeFoilRoll, makeTapeRoll, makePhStrips, makePhStrip, PH_COLORS, phColor } from './props/consumables.js';
+export { makeWipesBox, makeGloveBox, makeGlove, GLOVE_COLORS, makeGoggles, makeParafilmRoll, makeFoilRoll, makeTapeRoll, makePhStrips, makePhStrip, PH_COLORS, phColor, makeGlucoseStrips, makeGlucoseStrip, GLUCOSE_CHART, glucoseColor, glucoseBlock } from './props/consumables.js';
 export { makeWellPlate, makeSpotPlate, makePcrTube, PLATE_FORMATS } from './props/plates.js';
 export { makeStream, ripple, powderFall, drop, makeDrips, makeBubbles, makeSteam, FOOD_TESTS, colorChange, makeFoodTest } from './props/effects.js';
 export { makeRingStand, makeSupportRing, makeUtilityClamp, makeTestTubeClamp, makeWireGauze } from './props/stand.js';

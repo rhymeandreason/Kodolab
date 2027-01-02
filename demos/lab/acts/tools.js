@@ -42,10 +42,10 @@ export const label = {
 /** Where a tool put into a vessel goes on a generated bench: below its liquid, whichever anchor names
  *  the vessel (a model writes "beaker.mouth" as it would for a pour). Sets opts.at unless the act
  *  gives a level or an offset, whose height stands. { y, topY (the rim), R (inside its walls) }, or
- *  null when `at` names no vessel. deep(floorY, surfaceY, wet) → the height the tool's tip goes to. */
+ *  null when `at` names no vessel. On a hand-placed bench only an act with tipDown: true asks for this. deep(floorY, surfaceY, wet) → the height the tool's tip goes to. */
 function under({ rest, opts, t0 }, B, deep) {
   const id = typeof rest.at === 'string' ? B.idOf(rest.at) : typeof rest.at?.at === 'string' ? B.idOf(rest.at.at) : null;
-  if (!B.generated || !id || !B.props[id] || !B.walled(B.objOf(id))) return null;
+  if (!(B.generated || rest.tipDown) || !id || !B.props[id] || !B.walled(B.objOf(id))) return null;
   const host = B.objOf(id), a = host.anchors;
   B.setAt(t0);
   const fl = B.worldAt(host, a.floor || V3()), topY = B.worldAt(host, a.top || a.mouth || a.floor).y;

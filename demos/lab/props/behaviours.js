@@ -122,6 +122,10 @@ export const BEHAVIOURS = {
     state: { pH: 'what it reads (set by the bench, read only)' }, caps: ['tests-pH'],
     does: 'reads pH. A meter: move a container to its under anchor (meter.under), then read it; move the container away before the next. A strip: dip it in a container, then read it; one strip a sample. A read act reads it, unit pH, and a record writes it for the container (or the strip)',
   },
+  testsGlucose: {
+    state: { glucose: 'mg/dL it was last dipped in (set by the bench, read only)' }, caps: ['tests-glucose'],
+    does: 'a strip that reads glucose alone (not sucrose, maltose or starch): dip it in a container, then read it; one strip a sample. A read act reads it, unit mg/dL, and a record writes it for the container (or the strip)',
+  },
   dated: {
     state: { start: 'the first day, "YYYY-MM-DD"', days: 'days elapsed since it; in a spec lab the lab\'s real clock sets it' },
     caps: ['dates'], clips: { tear: 'on to the next page torn off' },
@@ -469,6 +473,16 @@ export function testsPH({ dp = 0, at, spot = null, rest = () => 0, apply }) {
       if (spot) Object.assign(api, { spot, armRest: rest });
       api.reads = { is: spot ? `the pH of the container moved to its ${spot} anchor` : 'the pH of the container it was last dipped in, to a whole number', unit: 'pH', dp, at, value: (s) => (s.pH == null ? NaN : +s.pH.toFixed(dp)) };
     },
+    react: apply,
+  };
+}
+
+/** A strip that reads glucose, set by the bench (null: dry): mg/dL of the container it was last dipped in.
+ *  block(mg): the chart block it is read to. apply(state) draws it. */
+export function testsGlucose({ at, block, apply }) {
+  return {
+    name: 'testsGlucose', state: { glucose: null }, keys: ['glucose'], caps: ['tests-glucose'],
+    attach(api) { api.reads = { is: 'the glucose in the container it was last dipped in, to the nearest block of its chart', unit: 'mg/dL', dp: 0, at, value: (s) => (s.glucose == null ? NaN : block(s.glucose)) }; },
     react: apply,
   };
 }

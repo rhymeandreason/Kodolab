@@ -71,7 +71,7 @@ export const wallML = (wall) => wall.reduce((v, [r1, y1], i) => (i ? v + (Math.P
 const nearestSize = (table, v) => Object.keys(table).map(Number).reduce((a, b) => (Math.abs(b - v) < Math.abs(a - v) ? b : a));
 
 /** capacity (mL) picks the real size from BEAKER_SIZES; explicit r/h win and keep the old scale rule. */
-export function makeBeaker(mat, { r, h, level, capacity: cap = 250, label, sub, color = '#0891b2', liquidColor = 0x5aa9e6, labelAt = 0.55, labelTop = false } = {}) {
+export function makeBeaker(mat, { r, h, level, capacity: cap = 250, label, sub, color = '#0891b2', liquidColor = 0x5aa9e6, labelAt = 0.55, labelTop = false, depth = 1 } = {}) {
   const sized = r === undefined && h === undefined;
   const S = BEAKER_SIZES[nearestSize(BEAKER_SIZES, cap)];
   const step = cap >= 200 ? 25 : 10;
@@ -121,7 +121,7 @@ export function makeBeaker(mat, { r, h, level, capacity: cap = 250, label, sub, 
   return prop({
     group: g, t, liquid, capacity: cap, radius: r - t, outerRadius: r, height: h,
     anchors: { spout, top: V3(0, h, 0), floor: V3(0, t, 0) },
-  }, [container({ capacity: cap, liquid, clear: liquidColor }), pourable({ spout })]);
+  }, [container({ capacity: cap, liquid, clear: liquidColor, depth }), pourable({ spout })]);
 }
 
 export function makeCup(mat, { label, sub, color = '#94a3b8', liquidColor = 0x5aa9e6 } = {}) {

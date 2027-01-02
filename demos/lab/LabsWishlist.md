@@ -30,7 +30,7 @@ Teachers decide unit by unit: one who finds nothing for this month's unit may no
 
 ## 2. The launch list (30)
 
-12 built, 18 to build. **Status:** the wave under Build order. **Kind:** Classic = a standard class lab · Historic = a famous experiment (§4) · Question = starts from an everyday question (§6) · D = also suits design-your-own mode (§7). **Extra chapters** are optional add-ons inside a lab, not needed for launch.
+13 built, 17 to build. **Status:** the wave under Build order. **Kind:** Classic = a standard class lab · Historic = a famous experiment (§4) · Question = starts from an everyday question (§6) · D = also suits design-your-own mode (§7). **Extra chapters** are optional add-ons inside a lab, not needed for launch.
 
 | # | Unit | Lab | Kind | The zoom | Extra chapters | Status |
 |---|---|---|---|---|---|---|
@@ -41,7 +41,7 @@ Teachers decide unit by unit: one who finds nothing for this month's unit may no
 | 5 | | Egg Osmosis | Classic | Water crossing the membrane each way; shell dissolving in acid | | built, needs zoom |
 | 6 | | Potato cores | Classic, D | Cells swell or shrink; water flows by concentration | | wave 1 |
 | 7 | | Elodea plasmolysis | Classic | The vacuole shrinks and the membrane pulls from the wall; chloroplasts stream | | wave 1 |
-| 8 | | Dialysis tubing | Classic | Small iodine and glucose pass the pores, big starch can't | | wave 1 |
+| 8 | | Dialysis tubing | Classic | Small iodine and glucose pass the pores, big starch can't | | built, not on lessons page |
 | 9 | Cell energy | Floating Leaf Disks | Classic, D | O₂ filling the leaf's air spaces | Kok's flashes; Emerson's two light colours | built, needs zoom |
 | 10 | | Plant Pigments | Classic | Pigments split between paper fibres and solvent | Autumn leaves | built |
 | 11 | | DPIP Photosynthesis | Classic, D | Light drives electrons from photosystem II to the dye | | built, not on lessons page |
@@ -74,7 +74,7 @@ Each wave builds a piece of the library and uses it several times. Wave 1 is mos
 | Wave | Labs, in order | Library work |
 |---|---|---|
 | Finish the 12 | Zoom for Egg Osmosis, Leaf Disks, Blood Typing; lessons-page rows for DPIP, Mendel, Fruit Fly | Egg's membrane level also serves potato cores and Elodea |
-| 1, chemistry and microscope (9) | Food tests, amylase, potato cores; then peas, yeast, Gram stain, cheek and onion cells; then Elodea, dialysis | `pipette`, `drops`, heat, mix, fit, peel, **view** (specimens in the eyepiece); concentration for any solute; **indicator**, **enzyme**, temperature, denaturation, gas, metabolism and diffusion rules; food samples, colour card, gas reader, balloon, drink bottle, sugar jars, string, dialysis bag, Elodea |
+| 1, chemistry and microscope (8) | Food tests, amylase, potato cores; then peas, yeast, Gram stain, cheek and onion cells; then Elodea | `pipette`, `drops`, heat, mix, fit, peel, **view** (specimens in the eyepiece); concentration for any solute; **indicator**, **enzyme**, temperature, denaturation, gas, metabolism and diffusion rules; food samples, colour card, gas reader, balloon, drink bottle, sugar jars, string, dialysis bag, Elodea |
 | 2, growth and plates (4) | Antibiotic disks, MEGA-plate, algae bloom, composting | **Days clock**, incubate, inoculate and spread, light; **growth**, plating and selection rules; polymer breakdown, experiment-set layout, colony render, population panel; antibiotic disks, giant plate, algae jars, oxygen kit, composter. Outline MEGA-plate, algae bloom and composting first |
 | 3, matching and copying (5) | PCR, ELISA, lac operon, Sordaria, transpiration | Thermocycler, centrifuge, gel run; **binding**, copying, inheritance, absorbance and organism-response rules; Sordaria plate, potometer, plant cutting |
 | All 30 | Teacher materials, data export, Chromebook budget | |

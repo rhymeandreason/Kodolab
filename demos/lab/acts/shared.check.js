@@ -27,12 +27,12 @@ export function stoppered(role, args, C, at) {
   if (id != null && C.closed.has(id)) C.err(`${at}.args.${role}`, `'${id}' is closed (${C.closed.get(id)}) then: fit it off first`);
 }
 
-/** A pH meter's electrode or a strip wetted, by what act moves or dips to (ref). */
+/** A pH meter's electrode or a test strip wetted, by what act moves or dips to (ref). */
 export function wets(ref, args, C, at, { dipped = false } = {}) {
   const tool = C.info(args.obj), [id, anchor] = String((typeof ref === 'string' ? ref : ref.at) || '').split('.'), host = C.info(id);
   if (host?.caps.includes('tests-pH') && host.anchors.includes('under')) {
     if (anchor === 'under') C.wetted.add(id); else C.err(`${at}.args.to`, `a container is read by '${id}' at '${id}.under'`);
   }
-  if (!tool?.caps.includes('tests-pH')) return;
+  if (!tool?.caps.some((c) => c === 'tests-pH' || c === 'tests-glucose')) return;
   if (!tool.anchors.includes('under')) { if (host?.container) C.wetted.add(args.obj); } else if (dipped) C.err(at, `'${args.obj}' stays where it stands: move the container to '${args.obj}.under' instead`);
 }

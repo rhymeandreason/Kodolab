@@ -55,6 +55,9 @@
                       // rather than as something bound to it. Violet keeps it
                       // clear of iron's rust and cobalt's teal, and clear of
                       // the base family it sits beside on a DNA complex.
+      I:  0x9c6212,   // iodine — amber brown, the colour of iodine solution on
+                      // the bench, so the atom and the liquid read as one thing.
+                      // No display radius: only lab/dialysis draws it.
       Co: 0x2f7f8f,   // cobalt — deep teal. Like Fe it arrives only from a
                       // DEPOSITION and has no display radius; proteinbox sizes
                       // both off carbon. NOT cobalt blue, which is the one

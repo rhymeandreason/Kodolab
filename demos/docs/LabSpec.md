@@ -129,6 +129,7 @@ What a v2 prop is made of, and what each brings.
 - **senses**: a thermometer: stood in a container it shows that container's temperature; a read act reads it. State: temp (°C at its tip: the container it stands in, else the room (set by the bench, read only)).
 - **catchesGas**: a balloon: fitted over the mouth of a bottle, flask or tube, it seals it and swells with the gas the rules give off inside (yeast fermenting, an acid on a carbonate, catalase on peroxide), and stays limp over one that gives off none. The gas is kept, so the container and balloon weigh the same as before it formed; taken off, the gas is lost. Fit one to each container before the wait, and align a ruler to the balloon to measure its width. State: fitted (0 off … 1 stretched over a mouth, by a fit act), rim (cm, the outer radius of that mouth), gas (mL of gas caught: what its container has given off since it was fitted (read only)), mass (g, itself and the gas in it).
 - **testsPH**: reads pH. A meter: move a container to its under anchor (meter.under), then read it; move the container away before the next. A strip: dip it in a container, then read it; one strip a sample. A read act reads it, unit pH, and a record writes it for the container (or the strip). State: pH (what it reads (set by the bench, read only)).
+- **testsGlucose**: a strip that reads glucose alone (not sucrose, maltose or starch): dip it in a container, then read it; one strip a sample. A read act reads it, unit mg/dL, and a record writes it for the container (or the strip). State: glucose (mg/dL it was last dipped in (set by the bench, read only)).
 - **dated**: a calendar: shows the date days after start, and tears its pages off as they pass. State: start (the first day, "YYYY-MM-DD"), days (days elapsed since it; in a spec lab the lab's real clock sets it). Clips: tear (on to the next page torn off).
 
 ## Substances
@@ -509,6 +510,8 @@ Every prop, `key`: name. What it is. Tags: `[holds N mL]` a container whose `con
 - `tape`: Labelling tape. film @end,top
 - `phstrips`: pH strips and chart. Vial of pH 1 to 14 indicator strips with its colour chart card in universal-indicator colours (PH_COLORS). opens @top,chart
 - `phstrip`: pH strip. One indicator strip, 0.6 × 8 cm, pad at +x. reads pH @tip,end
+- `glucosestrips`: Glucose strips and chart. Vial of glucose test strips with its chart card, blocks at 0, 100, 250, 500, 1000 and 2000 mg/dL (GLUCOSE_CHART). opens @top,chart
+- `glucosestrip`: Glucose strip. One glucose test strip, 0.5 × 7 cm, pad at +x. reads mg/dL @tip,end
 - `claytriangle`: Pipe-clay triangle. Three 4.6 cm fired-clay tubes on steel wire, the ends twisted into legs that rest on a 10 cm support ring (ring option = the ring radius). @seat,center
 - `vacuumhose`: Vacuum tubing. Thick-walled rubber vacuum tubing (1/4 in bore, 5/8 in OD) along a curve from `from` to `to`, leaving each end along fromDir / toDir and sagging… @tip,end
 - `rubbertubing`: Rubber tubing, thin wall. @tip,end
@@ -582,7 +585,7 @@ Every prop, `key`: name. What it is. Tags: `[holds N mL]` a container whose `con
 - `onion`: Onion with roots. Onion bulb sprouted over water, from OnionRoot. @cut,top,floor
 - `potato`: Potato. Russet potato tuber lying on its side, about 10 cm long (length): irregular, slightly bean-curved, narrower at the stem end, eyes clustered toward… clips: bore sites: 6 (cores it gives) @top,center
 - `potatocore`: Potato core. Cylinder of potato flesh as a cork borer cuts it, lying along +x from its origin end: pale, moist, starchy, a skin disc on its +x end until trimmed. clips: bore, cut measures: length (its length, from the end face at its origin) @start,center,end
-- `dialysisbag`: Dialysis bag. Clear dialysis tubing tied off with string at both ends, lying along x, 5.7 cm long: it lies in a 250 mL beaker. [holds 20 mL] @top,floor,mouth
+- `dialysisbag`: Dialysis bag. Clear dialysis tubing tied off with string at both ends, lying along x, 5.7 cm long: it lies in a 250 mL beaker. [holds 20 mL] clips: tie @top,floor,mouth
 - `agarcube`: Agar cube. Agar holding phenolphthalein, pink until acid reaches it. clips: halve measures: core (the side of its pink core, where the acid has not reached); side (its side) @top,center,floor
 
 ### Culture
@@ -680,7 +683,7 @@ Every prop, `key`: name. What it is. Tags: `[holds N mL]` a container whose `con
 The props whose state the acts drive: their behaviours, state and clips. A clip's stages name `actId.stage` captions on a `play` act; a clip whose only stage is its own name has none listed.
 
 - `beaker`, `beaker50`, `beaker1000`, `dish`, `dish60`, `dish150`, `cup`, `erlenmeyer`: container, pourable. State: contents.
-- `jar`, `saltjar`, `yeastjar`, `dropperbottle`, `dropperbottle125`, `lugol`, `methyleneblue`, `crystalviolet`, `safranin`, `weighboat`, `weighboatSmall`, `dialysisbag`: container. State: contents.
+- `jar`, `saltjar`, `yeastjar`, `dropperbottle`, `dropperbottle125`, `lugol`, `methyleneblue`, `crystalviolet`, `safranin`, `weighboat`, `weighboatSmall`: container. State: contents.
 - `lamp`, `ledlamp`, `ledbar`, `clamplamp`: lights. State: on. Clips: on (stages switch); off (stages switch).
 - `timer`: . State: .
 - `tube`, `tube10`, `tube25`: container, labelled. State: froth, contents, label, ink.
@@ -700,6 +703,7 @@ The props whose state the acts drive: their behaviours, state and clips. A clip'
 - `conical15`, `conical50`: container, pourable, openable, pellets. State: contents, open. Clips: open; close.
 - `thermometer`, `thermometer-digital`: senses. State: temp.
 - `phstrip`: testsPH. State: pH.
+- `glucosestrip`: testsGlucose. State: glucose.
 - `washbottle`, `washethanol`, `wash250`, `wash1000`: container, pourable, squeezable, openable. State: contents, squash, open. Clips: squish {"n":"presses, 0.8 s each (1)","strength":"0..1 (1)","vent":"share of a sealed bag's trapped air pressed out (0.65)"}; open; close.
 - `phmeter`: testsPH. State: pH, arm, temp.
 - `swingfuge`: openable, spins. State: open, g. Clips: open; close; spin {"g":"× g it comes up to (600)"}; stop.
@@ -708,6 +712,7 @@ The props whose state the acts drive: their behaviours, state and clips. A clip'
 - `calendarDay`, `calendarMonth`: dated. State: start, days. Clips: tear.
 - `drinkbottle`: container, pourable, labelled. State: froth, contents, label, ink.
 - `balloon`: catchesGas. State: fitted, rim, gas, mass.
+- `dialysisbag`: container. State: tied, contents. Clips: tie (stages gather, wind).
 - `agarcube`: . State: cleared, cut. Clips: halve.
 - `freezer`: openable, heats. State: open, on, setpoint. Clips: open; close.
 - `respirometer`, `respirometerDry`, `respirometerBoiled`, `respirometerBeads`: container. State: uptake, contents.

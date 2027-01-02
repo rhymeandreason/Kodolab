@@ -1,0 +1,8 @@
+/* Dialysis Tubing: only what's specific to this lab. Shared chrome is in ../lab.css. */
+
+.bg-mol, .zoom-lens.bg-mol { background: radial-gradient(1400px 900px at 58% 35%, #fbfdff 0%, #eaf1f8 50%, #d8e4ef 100%); }
+body[data-scale='mol'] .bg-mol { opacity: 1; }
+
+/* the row names carry the units here, so they may wrap */
+.lab-data-table td:first-child { white-space: normal; line-height: 1.3; }
+.lab-data-table td:first-child small { display: block; font-weight: 400; color: var(--muted); }

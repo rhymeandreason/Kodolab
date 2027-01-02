@@ -6,7 +6,7 @@ import { mesh, lathe, wrapLabel } from '../core/geometry.js';
 import { FONT, makeCanvas, canvasTex, roundRect } from '../core/canvas.js';
 import { toLinear } from '../materials.js';
 import { sheet, live, paint, weld } from './shapes.js';
-import { prop, testsPH } from './behaviours.js';
+import { prop, testsPH, testsGlucose } from './behaviours.js';
 
 const hexOf = (c) => (typeof c === 'string' ? toLinear(c) : c);
 /** A picked hex mixed toward white (k = 1) or black (k = −1), as a css hex. */
@@ -374,22 +374,63 @@ export function phColor(pH) {
  *  color: the vial, capColor: its cap. setOpen(0..1): 0 capped … 1 cap off beside it, strips showing; open reads it. anchors.top = the vial mouth,
  *  anchors.chart = the card centre; chart.swatch(pH) is a swatch's local point on the card. */
 export function makePhStrips(mat, { color = '#6f86d6', capColor = color } = {}) {
-  const VR = 1.55, VH = 7.2, g = new THREE.Group(), vial = new THREE.Group();
-  vial.position.set(-3.4, 0, -1.8); g.add(vial);
-  vial.add(mesh(lathe([[0, 0.015], [VR - 0.1, 0.015], [VR, 0.12], [VR, VH], [VR - 0.18, VH], [VR - 0.18, 0.3], [0, 0.3]], 40), mat.make.solid(toLinear(color), 0.45)));
   const row = (x, x0, y0, w, h, from = 1) => { for (let p = from; p <= 14; p++) { const sw = w / (15 - from); x.fillStyle = PH_COLORS[p]; x.fillRect(x0 + (p - from) * sw, y0, sw - 2, h); } };
-  vial.add(wrapLabel({
-    rTop: VR + 0.02, rBot: VR + 0.02, y0: 1.2, y1: 6.2, arc: 3.6, w: 720,
-    draw: (x, w, h) => {
-      x.fillStyle = '#fff'; x.fillRect(0, 0, w, h);
-      x.fillStyle = color; x.fillRect(0, 0, w, h * 0.12);
+  return stripVial(mat, {
+    color, capColor, dry: PH_DRY,
+    label: (x, w, h) => {
       text(x, 'pH 1 – 14', w / 2, h * 0.3, h * 0.16, { weight: 800 });
       text(x, 'INDICATOR STRIPS', w / 2, h * 0.47, h * 0.085, { color: '#4b5866' });
       row(x, w * 0.08, h * 0.6, w * 0.84, h * 0.14);
       text(x, '100 strips · dip 1 s · read at once', w / 2, h * 0.86, h * 0.06, { weight: 600, color: '#4b5866' });
     },
+    head: ['pH  colour chart', 'compare at once'],
+    // two rows of seven swatches, numbered
+    swatches: Array.from({ length: 14 }, (_, k) => ({ value: k + 1, color: PH_COLORS[k + 1], at: [36 + (k % 7) * 102, 92 + Math.floor(k / 7) * 178], size: [84, 104] })),
+    nearest: (p) => Math.round(clamp(p, 1, 14)),
+  });
+}
+
+/** What the glucose pad shows at each chart block, mg of glucose per dL: the enzymes in the pad turn it
+ *  from blue-green through green to brown, as on a urinalysis strip's chart. */
+export const GLUCOSE_CHART = [[0, '#6fc3bd'], [100, '#8fca86'], [250, '#9dae45'], [500, '#94833a'], [1000, '#86592c'], [2000, '#5f351f']];
+const GLUCOSE_DRY = '#a9dcd6';
+/** The chart block nearest a reading, mg/dL. */
+export const glucoseBlock = (mg) => GLUCOSE_CHART.reduce((a, [v]) => (Math.abs(v - mg) < Math.abs(a - mg) ? v : a), 0);
+/** Picked hex for a reading, one of the chart's blocks; null gives the dry pad. */
+export const glucoseColor = (mg) => (mg == null ? GLUCOSE_DRY : GLUCOSE_CHART.find(([v]) => v === glucoseBlock(mg))[1]);
+
+/** Vial of glucose test strips and its chart card, built as makePhStrips and with the same anchors and
+ *  setOpen; chart.swatch(mg) is a block's local point on the card. */
+export function makeGlucoseStrips(mat, { color = '#3f9d8f', capColor = color } = {}) {
+  return stripVial(mat, {
+    color, capColor, dry: GLUCOSE_DRY,
+    label: (x, w, h) => {
+      text(x, 'GLUCOSE', w / 2, h * 0.3, h * 0.15, { weight: 800 });
+      text(x, 'TEST STRIPS', w / 2, h * 0.47, h * 0.085, { color: '#4b5866' });
+      GLUCOSE_CHART.forEach(([, c], i) => { const sw = (w * 0.84) / GLUCOSE_CHART.length; x.fillStyle = c; x.fillRect(w * 0.08 + i * sw, h * 0.6, sw - 2, h * 0.14); });
+      text(x, '50 strips · dip 1 s · read at 30 s', w / 2, h * 0.86, h * 0.06, { weight: 600, color: '#4b5866' });
+    },
+    head: ['Glucose  mg/dL', 'read at 30 s'],
+    swatches: GLUCOSE_CHART.map(([value, c], i) => ({ value, color: c, at: [30 + i * 120, 130], size: [108, 190] })),
+    nearest: glucoseBlock,
+  });
+}
+
+/* A vial of test strips, its cap and its chart card, the card lying in front. label(x, w, h) draws the
+   vial's label under its coloured band; swatches: [{ value, color, at, size }] in the card's pixels. */
+function stripVial(mat, { color, capColor, dry, label, head, swatches, nearest }) {
+  const VR = 1.55, VH = 7.2, g = new THREE.Group(), vial = new THREE.Group();
+  vial.position.set(-3.4, 0, -1.8); g.add(vial);
+  vial.add(mesh(lathe([[0, 0.015], [VR - 0.1, 0.015], [VR, 0.12], [VR, VH], [VR - 0.18, VH], [VR - 0.18, 0.3], [0, 0.3]], 40), mat.make.solid(toLinear(color), 0.45)));
+  vial.add(wrapLabel({
+    rTop: VR + 0.02, rBot: VR + 0.02, y0: 1.2, y1: 6.2, arc: 3.6, w: 720,
+    draw: (x, w, h) => {
+      x.fillStyle = '#fff'; x.fillRect(0, 0, w, h);
+      x.fillStyle = color; x.fillRect(0, 0, w, h * 0.12);
+      label(x, w, h);
+    },
   }));
-  const stripMat = mat.make.solid(toLinear('#fafaf8'), 0.6), padMat = mat.make.solid(toLinear(PH_DRY), 0.85);
+  const stripMat = mat.make.solid(toLinear('#fafaf8'), 0.6), padMat = mat.make.solid(toLinear(dry), 0.85);
   const strips = new THREE.Group(); strips.position.y = VH - 4.8; vial.add(strips);
   for (let i = 0; i < 11; i++) {
     const a = i * 2.4, r = 0.25 + 0.75 * Math.sqrt((i + 0.5) / 11), s = mesh(new THREE.BoxGeometry(0.55, 6, 0.03), stripMat);
@@ -399,22 +440,20 @@ export function makePhStrips(mat, { color = '#6f86d6', capColor = color } = {}) 
   }
   const cap = mesh(lathe([[0, 1.85], [VR - 0.04, 1.85], [VR - 0.04, 0], [VR + 0.06, 0], [VR + 0.16, 0.1], [VR + 0.14, 2.0], [0, 2.0]], 40), mat.make.solid(toLinear(capColor), 0.45));
   vial.add(cap);
-  // chart card: two rows of seven swatches, numbered
+  // chart card
   const CW = 9.6, CD = 5.6, cc = makeCanvas(768, 448), x = cc.getContext('2d');
   x.fillStyle = '#ffffff'; x.fillRect(0, 0, 768, 448);
   x.fillStyle = '#1f2937'; x.fillRect(0, 0, 768, 64);
-  text(x, 'pH  colour chart', 28, 33, 30, { weight: 800, color: '#fff', align: 'left' });
-  text(x, 'compare at once', 740, 33, 22, { weight: 600, color: '#cbd5e1', align: 'right' });
-  const sw = (p) => { const k = p - 1, col = k % 7, r = Math.floor(k / 7); return [36 + col * 102, 92 + r * 178]; };
-  for (let p = 1; p <= 14; p++) {
-    const [px, py] = sw(p);
-    x.fillStyle = PH_COLORS[p]; roundRect(x, px, py, 84, 104, 8); x.fill();
-    text(x, String(p), px + 42, py + 136, 32, { weight: 800 });
+  text(x, head[0], 28, 33, 30, { weight: 800, color: '#fff', align: 'left' });
+  text(x, head[1], 740, 33, 22, { weight: 600, color: '#cbd5e1', align: 'right' });
+  for (const { value, color: c, at: [px, py], size: [sw, sh] } of swatches) {
+    x.fillStyle = c; roundRect(x, px, py, sw, sh, 8); x.fill();
+    text(x, String(value), px + sw / 2, py + sh + 32, 32, { weight: 800 });
   }
   const card = mesh(new THREE.BoxGeometry(CW, 0.05, CD), [stripMat, stripMat, mat.make.standard({ map: canvasTex(cc), roughness: 0.55 }), stripMat, stripMat, stripMat]);
   card.position.set(1.6, 0.04, 2.2); card.rotation.y = -0.12;
   g.add(card);
-  const chart = { group: card, swatch: (p) => { const [px, py] = sw(Math.round(clamp(p, 1, 14))); return V3(((px + 42) / 768 - 0.5) * CW, 0.03, ((py + 52) / 448 - 0.5) * CD); } };
+  const chart = { group: card, swatch: (v) => { const s = swatches.find((q) => q.value === nearest(v)); return V3(((s.at[0] + s.size[0] / 2) / 768 - 0.5) * CW, 0.03, ((s.at[1] + s.size[1] / 2) / 448 - 0.5) * CD); } };
   const api = {
     group: g, vial, cap, chart, open: 0, anchors: { top: V3(-3.4, VH, -1.8), chart: V3(1.6, 0.07, 2.2) },
     setOpen(k) {
@@ -448,5 +487,22 @@ export function makePhStrip(mat, { pH = null } = {}) {
   api.setPh(pH);
   prop(api, [testsPH({ at: 'tip', apply: (s) => api.setPh(s.pH) })]);
   if (pH != null) api.set({ pH });
+  return api;
+}
+
+/** One glucose test strip lying flat, 0.5 × 7 cm, the pad at +x. v2: dipped in a container, its pad takes
+ *  the colour of the chart block nearest that liquid's glucose, and a read act reads the block, mg/dL.
+ *  glucose: what it has read already (null: dry). anchors.tip (the pad), anchors.end (the handling end). */
+export function makeGlucoseStrip(mat, { glucose = null } = {}) {
+  const g = new THREE.Group();
+  const strip = mesh(new THREE.BoxGeometry(7, 0.03, 0.5), mat.make.solid(toLinear('#fafaf8'), 0.6));
+  strip.position.y = 0.03;
+  const padMat = live(mat.make.solid(toLinear(GLUCOSE_DRY), 0.85));
+  const pad = mesh(new THREE.BoxGeometry(0.55, 0.06, 0.5), padMat);
+  pad.position.set(3.15, 0.075, 0);
+  g.add(strip, pad);
+  const api = prop({ group: g, pad, anchors: { tip: V3(3.15, 0.11, 0), end: V3(-3.3, 0.05, 0) } },
+    [testsGlucose({ at: 'tip', block: glucoseBlock, apply: (s) => { const c = toLinear(glucoseColor(s.glucose)); paint(g, padMat, (m) => m.color.setHex(c)); } })]);
+  if (glucose != null) api.set({ glucose });
   return api;
 }
