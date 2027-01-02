@@ -147,7 +147,7 @@ export const poseOf = (obj) => ({ pos: obj.position.clone(), quat: obj.quaternio
 
 /** Pour mL from src (spout, volume) into dst (liquid). Options:
  *   at        world point the spout goes to (default: over dst's mouth, anchors.mouth or its top,
- *             a little toward src)
+ *             a little toward src: dst.pourInset cm, 0 for a narrow mouth poured dead centre)
  *   above     cm over dst's top for the default `at` (2.6)
  *   axis      tilt axis, world (default: horizontal, square to the spout's lean)
  *   tilt      a fixed pour angle, radians, instead of the one read from the level
@@ -195,7 +195,7 @@ export function pour(src, dst, { mL = null, at = null, above = 2.6, axis = null,
     dst.group.updateMatrixWorld(true);
     const top = dst.group.localToWorld(mouthOf(dst).clone());
     const toward = _v.copy(h0.pos).applyMatrix4(g.parent ? g.parent.matrixWorld : new THREE.Matrix4()).sub(top).setY(0).normalize();
-    target = top.add(toward.multiplyScalar(Math.min(1.2, (dst.radius ?? 3) * 0.4))).add(new THREE.Vector3(0, above, 0));
+    target = top.add(toward.multiplyScalar(dst.pourInset ?? Math.min(1.2, (dst.radius ?? 3) * 0.4))).add(new THREE.Vector3(0, above, 0));
   }
   target.applyMatrix4(toLocal);   // work in src's parent space from here
 

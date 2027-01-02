@@ -166,7 +166,7 @@ export function makeDialysisBag(mat, { capacity = 20, liquidColor = 0x5aa9e6, st
 
   const tie = { dur: 2.4, stages: { gather: [0, WOUND], wind: [WOUND, 1] }, at: (u, s0) => ({ tied: lerp(s0.tied ?? 1, 1, smooth(clamp(u))) }) };
   const scatter = (rand) => V3((rand() - 0.5) * 1.3 * HL, BASE + 0.12 + rand() * 0.2, (rand() - 0.5) * R);
-  const api = prop({ group: g, shell, liquid, capacity, membrane: true, length: 2 * (HL + 0.58), mass: +(0.5 * K * K).toFixed(2), anchors },
+  const api = prop({ group: g, shell, liquid, capacity, membrane: true, length: 2 * (HL + 0.58), mass: +(0.5 * K * K).toFixed(2), pourInset: 0, anchors },
     [container({ capacity, liquid, clear: liquidColor, depth: 2, scatter })],
     { state: { tied }, keys: ['tied'], react: (s) => { shut = s.tied ?? 1; shape(held); } });
   api.clips.tie = tie;
